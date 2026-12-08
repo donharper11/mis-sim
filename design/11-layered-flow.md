@@ -121,6 +121,44 @@ inspection needs P4 and P5 at 0.6 or more.
 hidden error rates in design/10 §9 stay). Data quality is counted there once, instead of as
 a separate factor.
 
+## 3C. The platform as students build it: Laudon ch. 5's seven components (proposal, S35)
+
+**One infrastructure, built from modules.** Laudon ch. 5 describes IT infrastructure as
+seven components "that must be coordinated" into one coherent infrastructure. It also says
+infrastructure is increasingly "an amalgam" of parts that are owned, rented, on site and in
+the cloud. So each firm has **one active infrastructure**, assembled component by component:
+composable, in the sense that each component can be swapped or upgraded on its own.
+- *View existing* shows the current infrastructure (at the start, the legacy estate),
+  component by component.
+- *+ Create new* starts the wizard. The result is a named plan, e.g. "Volt Hybrid 1.0".
+  A team may keep a draft to compare, but only one plan is active. Activating it starts the
+  move over the following rounds. Later rounds can modify single components.
+
+**Wizard steps** (one screen each; at most about five options a screen; a running budget):
+
+| Step | Laudon ch. 5 component | What students choose (tiers: basic, standard, advanced, premium) |
+|---|---|---|
+| 0 | — | Name the plan; where it mainly runs: on-premises, cloud or hybrid (sets sensible defaults for later steps) |
+| 1 | Computer hardware platforms | servers (keep, virtualise, rent in the cloud); staff devices (desktops, laptops, tablets and phones); plant devices (sensors, edge computers) |
+| 2 | Operating system platforms | server and device operating systems (Windows Server, Linux/open source); mostly pre-filled |
+| 3 | Enterprise software applications | middleware and web services for firm-wide integration; legacy front ends. (The applications themselves are chosen on the Applications screen.) |
+| 4 | Data management and storage (ch. 6) | core: relational database, NoSQL, data warehouse, data mart, data lake. Add-ons: Hadoop, in-memory computing, OLAP, data mining, data governance, data quality audit and cleansing |
+| 5 | Networking / telecommunications | office network, plant Wi-Fi or private 5G, VPN; mostly defaults (ch. 7) |
+| 6 | Internet platforms | website and web hosting, intranet and extranet portals |
+| 7 | Consulting and system integration services | who does the work: own IT team, a system integrator, or outsourcing; integrating legacy systems |
+| 8 | Review | spend, when each part goes live, included security defaults (ch. 8), Save / Activate |
+
+**The engine keeps the six platform features (P1–P6) behind the scenes**, computed from the
+components chosen, so the boost rules in §3 still hold:
+- P1 integration ← step 3 (and step 7);
+- P2 shared data ← step 4 (core plus governance and quality);
+- P3 security ← the defaults and the review step;
+- P4 plant connectivity ← steps 1 and 5;
+- P5 analytics and AI ← step 4 add-ons (and cloud AI services in step 1);
+- P6 mobile and portal ← steps 1 and 6.
+
+Students see Laudon's components. The engine sees the readiness of the six features.
+
 ## 3A. Layer 3a: application architecture (how the applications are sourced)
 
 Laudon ch. 9 (§9.5, "Composable ERP") and ch. 13 (§13.4, packages, SaaS, outsourcing,
