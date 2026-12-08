@@ -293,9 +293,9 @@ dependencies, follows once this table is agreed.
 | **Outbound logistics** | C1 pick, pack and ship on time · C2 tell customers where their order is · C3 optimise routes and loads | L4 handle returns · L5 prove where shipped packs came from (traceability) | C3 / C1 / C2 / C2 | 2, 6, 9, 11 |
 | **Sales & marketing** | C1 one view of each customer · C2 forecast demand and the pipeline · C3 know customer value and segments (lifetime value, churn) | L4 quotes, configuration and pricing · L5 customers order online (B2B storefront/portal) | C2 / C1 / C3 / C1 | 9, 11, 12; B2B 10★ |
 | **Service** | C1 resolve claims and requests fast · C2 trace a failed cell to its batch · C3 customers serve themselves (portal, chatbot) | L4 schedule and route field service · L5 monitor packs in use and service them before they fail | C3 / C2 / C1 / C1 | 6, 9, 12 |
-| **Firm infrastructure** | C1 close the books fast on one ledger · C2 budget and financial forecasts with what-if · C3 performance dashboards and the scorecard | L4 spot unusual transactions (fraud, errors) · L5 ESG and carbon reporting | C1 / C3 / C3 / C2 | 1, 2, 9, 12 |
+| **Firm infrastructure** | C1 close the books fast on one ledger · C2 budget and financial forecasts with what-if · C3 performance dashboards and the scorecard | L4 spot unusual transactions (fraud, errors) · L5 legal, compliance, ESG and carbon reporting | C1 / C3 / C3 / C2 | 1, 2, 9, 12 |
 | **Human resources** | C1 payroll and one employee record · C2 train and reskill staff for new systems · C3 recruit faster | L4 workforce planning · L5 find experts and keep their know-how | C1 / C2 / C2 / C3 | 2, 9, 12 |
-| **Technology** (see question 1) | C1 systems stay up and supported · C2 design and test cells faster (CAD, simulation, digital twin) · C3 share engineering knowledge | L4 optimise designs with AI · L5 share data securely with partners | C1 / C2 / C2 / C1 | 1, 2, 5, 11, 12; security 8★ |
+| **Technology development** (R&D, product and process engineering, data/analytics, IT) | C1 systems stay up and supported · C2 design and test cells faster (CAD, simulation, digital twin, AI design optimisation) · C3 trusted data and analytics for every unit | L4 share engineering knowledge · L5 share data securely with partners | C1 / C2 / C3 / C3 | 1, 2, 5, 6, 11, 12; security 8★ |
 | **Procurement** | C1 purchase orders and invoices match automatically · C2 share forecasts and schedules with suppliers · C3 select and rate suppliers | L4 see tier-2 and tier-3 supply risk · L5 evidence of ethical sourcing of raw materials | C1 / C3 / C3 / C2 | 6, 9; supplier AI 3 |
 
 Technology's support capacity limits every other unit (design/10 §8.6), so neglecting it is
@@ -343,10 +343,9 @@ growth. Revenue is the sum of the three.
 Answered 2026-12-09: the three customer groups are right; the change charge is $5M for now;
 ch. 3 is fine to use; ch. 7 and 8 items come in as default add-ons (§3B).
 
-1. **What is "Technology"?** In Porter's value chain (Laudon ch. 3), *technology
-   development* means R&D and product/process engineering, not IT. Our case has used it for
-   IT. Proposal: one unit, "Technology (R&D, engineering and IT)", as in §7.1. The
-   alternative is to keep Technology as R&D only and fold IT into Firm infrastructure.
+1. ~~What is "Technology"?~~ Settled 2026-12-09 from the user's source (Umbrex, Porter's
+   value chain): **Technology development = R&D, product and process engineering,
+   data/analytics and IT**, one unit. Firm infrastructure includes legal and compliance.
 2. **The five needs** (§7.1): is there any need or lead-need choice you would swap?
 3. **The architecture layer** (§3A) and **default add-ons** (§3B): does this match how you
    want suite, composable and custom to compete?
