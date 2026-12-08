@@ -2,7 +2,15 @@
 
 > Historical UI notes below. Current status is in [BATTLECARD.md](BATTLECARD.md),
 > [TODO.md](TODO.md), and the [paused handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md).
-> Barlow now ships locally; do not restore the external Google Fonts request.
+> **Design (2026-12-08):** the UI uses the Atlassian-style look ported from
+> `~/projects/aide-platform` (`src/theme/aide-theme.css`): Inter served locally,
+> navy text `#172b4d`, one blue accent `#0c66e4`, light sidebar, white top bar,
+> hairline borders, no table zebra. Barlow/teal-navy/green below is history; do
+> not restore it or any external Google Fonts request.
+> **Deployment:** live at https://mis-sim.camdani.com. API = `docker compose` on
+> this host (port 8211, frp tunnel `~/.config/frpc-mis-sim.toml`); frontend =
+> `frontend/dist` copied to `/var/www/mis-sim` on the relay `47.86.57.36`
+> (`ssh -i ~/.ssh/alibaba2.pem root@…`). Rebuild the API image after backend changes.
 > Market-share charts are not an implemented or approved scoring model.
 
 ## Project Overview

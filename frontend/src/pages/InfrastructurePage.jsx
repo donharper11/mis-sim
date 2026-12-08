@@ -4,13 +4,14 @@ import { apiClient } from "../api/client.js";
 import { ContextBanner, DetailTable, PageTabs, StatusBadge } from "../components/index.js";
 
 import { PeoplePanel, SecurityPanel } from "./Controls.jsx";
+import { errorMessage } from "../api/errors.js";
 
 const placementNames = { cloud: "Cloud", on_prem: "On-Premises", saas: "SaaS" };
 const typeLabels = { on_prem: "On-Premises", cloud: "Cloud" };
 const subtypeLabels = { iaas: "IaaS", paas: "PaaS", saas: "SaaS", aiaas: "AIaaS" };
 const statusBadgeMap = { active: ["complete", "Active"], pending: ["info", "Pending"], retired: ["neutral", "Retired"] };
-const modelBadgeColors = { iaas: "var(--status-info-bg)", paas: "var(--status-ok-bg)", saas: "var(--p-purple-100, #ede9fe)", aiaas: "var(--p-amber-100, #fef3c7)" };
-const modelBadgeTextColors = { iaas: "var(--status-info-text)", paas: "var(--status-ok-text)", saas: "var(--p-purple-700, #6d28d9)", aiaas: "var(--p-amber-700, #b45309)" };
+const modelBadgeColors = { iaas: "var(--status-info-bg)", paas: "var(--status-ok-bg)", saas: "var(--tag-purple-bg)", aiaas: "var(--status-warn-bg)" };
+const modelBadgeTextColors = { iaas: "var(--status-info-text)", paas: "var(--status-ok-text)", saas: "var(--tag-purple-text)", aiaas: "var(--status-warn-text)" };
 const categoryOrder = ["computing", "networking", "storage", "security", "data_management", "integration", "resilience", "productivity", "enterprise_software", "ai_ml", "management", "other"];
 
 function fmt$(n) { return n >= 1000 ? `$${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}K` : `$${n}`; }
@@ -52,7 +53,7 @@ function NewPlatformForm({ instanceId, onCreated, onCancel }) {
       onCreated(response.data.platforms);
       setPlatformType(""); setCloudSubtype(""); setName(""); setNotes("");
     } catch (requestError) {
-      setError(requestError.response?.data?.detail || "Could not create the platform.");
+      setError(errorMessage(requestError, "Could not create the platform."));
     } finally { setSaving(false); }
   }
 
@@ -146,8 +147,7 @@ function ServiceCatalogBrowser({ platform, team, instanceId, categories, onProvi
       } catch { warning = "The purchase was saved, but it could not be assigned to this host platform. Reload to check the purchase before trying again."; }
       await onProvisioned(response.data, warning);
     } catch (requestError) {
-      const detail = requestError.response?.data?.detail;
-      setError(typeof detail === "string" ? detail : detail?.code || "Could not provision the service.");
+      setError(errorMessage(requestError, "Could not provision the service."));
     } finally { setProvisioning(null); onBusyChange(false); }
   }
 
@@ -272,8 +272,7 @@ function ComponentCatalogBrowser({ platform, team, instanceId, categories, firmw
       const response = await apiClient.get(`/instances/${instanceId}/platform`);
       await onProvisioned(response.data, warning);
     } catch (requestError) {
-      const detail = requestError.response?.data?.detail;
-      setError(typeof detail === "string" ? detail : detail?.code || "Could not provision the component.");
+      setError(errorMessage(requestError, "Could not provision the component."));
     } finally { setProvisioning(null); onBusyChange(false); }
   }
 

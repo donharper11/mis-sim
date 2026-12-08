@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiClient } from "../api/client.js";
 import { DetailTable, SplitRule, StatusBadge } from "../components/index.js";
+import { errorMessage } from "../api/errors.js";
 
 const placementNames = { cloud: "Cloud", on_prem: "On-Premises", saas: "SaaS" };
 
@@ -56,7 +57,7 @@ export default function Platform({ data, instanceId }) {
       });
       setView(response.data); setServiceKey(""); setPlacement("");
     } catch (requestError) {
-      setError(requestError.response?.data?.detail || "The platform decision could not be saved.");
+      setError(errorMessage(requestError, "The platform decision could not be saved."));
     } finally { setSaving(false); }
   }
 

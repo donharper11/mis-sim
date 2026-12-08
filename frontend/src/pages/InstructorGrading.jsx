@@ -7,9 +7,10 @@ import {
   listInstructorCourses,
   clearAccessToken,
 } from "../api/client.js";
+import { errorMessage } from "../api/errors.js";
 
 function requestError(error) {
-  return error.response?.data?.detail || "The grading workspace could not complete that action.";
+  return errorMessage(error, "The grading workspace could not complete that action.");
 }
 
 export default function InstructorGrading() {
@@ -167,7 +168,6 @@ export default function InstructorGrading() {
     <AppShell me={state.me} activePath="/instructor/grading" pageTitle="Grading and export">
       <div className="instructor-workspace">
         <header className="page-header">
-          <p className="eyebrow">M5.5</p>
           <h2>Grade derivation and CSV export</h2>
           <p className="page-intro">View derived grades from completed rounds, configure BSC weights, set instructor overrides, and export grades as CSV.</p>
         </header>
@@ -207,7 +207,7 @@ export default function InstructorGrading() {
                     <option value="average">Average all rounds</option>
                   </select>
                 </label>
-                {!weightsValid && <span style={{ color: "var(--color-danger, red)" }}>Weights must sum to 1.0 (current: {weightsSum.toFixed(4)})</span>}
+                {!weightsValid && <span style={{ color: "var(--status-danger-text)" }}>Weights must sum to 1.0 (current: {weightsSum.toFixed(4)})</span>}
                 <button type="submit" disabled={!weightsValid}>Save weights</button>
               </form>
             </section>
@@ -265,7 +265,7 @@ export default function InstructorGrading() {
 
         {editOverride && (
           <div className="modal-backdrop" onClick={() => setEditOverride(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.3)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
-            <form onSubmit={saveOverride} onClick={(e) => e.stopPropagation()} style={{ background: "var(--color-surface, #fff)", padding: "1.5rem", borderRadius: "0.5rem", minWidth: "20rem" }}>
+            <form onSubmit={saveOverride} onClick={(e) => e.stopPropagation()} style={{ background: "var(--surface-card)", padding: "1.5rem", borderRadius: "var(--radius)", boxShadow: "var(--shadow-overlay)", minWidth: "20rem" }}>
               <h3>Override for {editOverride.team_name}</h3>
               <label>Override grade<input type="number" step="0.01" min="0" max="1" value={editOverride.override ?? ""} onChange={(e) => setEditOverride({ ...editOverride, override: e.target.value === "" ? null : parseFloat(e.target.value) })} style={{ width: "100%" }} /></label>
               <label>Reason<input type="text" maxLength={256} value={editOverride.reason} onChange={(e) => setEditOverride({ ...editOverride, reason: e.target.value })} style={{ width: "100%" }} /></label>

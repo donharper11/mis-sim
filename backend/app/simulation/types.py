@@ -10,7 +10,9 @@ from __future__ import annotations
 import math
 import re
 import copy
-from typing import Any, Literal
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any, Iterator, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, ValidationInfo, field_validator, model_validator
 
@@ -447,6 +449,27 @@ class RuntimeContentV1(StrictModel):
         return self
 
 
+# Detached views shared within one scope: {id(pack): (pack, {"casepack": copy, "runtime": copy})}.
+_SHARED_PACK_VIEWS: ContextVar[dict[int, tuple[Any, dict[str, Any]]] | None] = ContextVar("_SHARED_PACK_VIEWS", default=None)
+
+
+@contextmanager
+def pack_view_scope() -> Iterator[None]:
+    """Within this scope each RuntimePackV1 hands out one detached copy.
+
+    Used per service operation and per API request.  Nested scopes reuse the
+    outer one.  Copies are taken lazily on first access and discarded on exit.
+    """
+    if _SHARED_PACK_VIEWS.get() is not None:
+        yield
+        return
+    token = _SHARED_PACK_VIEWS.set({})
+    try:
+        yield
+    finally:
+        _SHARED_PACK_VIEWS.reset(token)
+
+
 class RuntimePackV1(StrictModel):
     """Bound immutable semantic bundle (the constructor copies its inputs)."""
 
@@ -468,13 +491,37 @@ class RuntimePackV1(StrictModel):
         capabilities = tuple(item.key for item in self.casepack.capabilities)
         return CheckpointStateV1.model_validate(value, context={"capabilities": capabilities})
 
+    @contextmanager
+    def shared_view(self) -> Iterator[None]:
+        """Share one detached copy of the semantic inputs for one operation.
+
+        Outside a sharing scope every access to ``casepack``/``runtime``
+        returns a fresh deep copy.  Inside one, accesses from the same context
+        return one copy taken on first use, so a single read no longer
+        deep-copies the whole pack hundreds of times.  The bound content and
+        digest stay unreachable: the shared object is itself a detached copy
+        and is dropped when the scope exits.
+        """
+        with pack_view_scope():
+            yield
+
     def __getattribute__(self, name: str):
         # Do not expose mutable aliases to the bound semantic inputs.  Later
         # packets receive detached copies; the digest and bound content remain
         # unchanged if a caller mutates a returned view.
         value = super().__getattribute__(name)
         if name in {"casepack", "runtime"}:
-            return copy.deepcopy(value)
+            views = _SHARED_PACK_VIEWS.get()
+            if views is None:
+                return copy.deepcopy(value)
+            entry = views.get(id(self))
+            if entry is None or entry[0] is not self:
+                entry = (self, {})
+                views[id(self)] = entry
+            detached = entry[1]
+            if name not in detached:
+                detached[name] = copy.deepcopy(value)
+            return detached[name]
         return value
 
 

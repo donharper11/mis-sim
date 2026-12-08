@@ -6,6 +6,36 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
 
+## 2026-12-08 — platform review, fixes, redeploy and restyle
+
+User resumed after a two-month gap. Findings: the live API container was built
+2026-10-05 (migration 0011) while the frontend was the 2026-10-07 build; the live
+database carried rehearsal residue and pack-digest mismatches (instance runs bound
+to an older digest), which made Review/Dashboard fail and the UI crash to blank.
+
+- [x] **OPS-03 — DONE:** live DB backed up (`~/backups/mis-sim/mis_sim-pre-rebuild-20261208.dump`),
+  API rebuilt from this branch (migrations 0012–0013), fresh database seeded with
+  `--cohort --users`, both sections started through the instructor UI
+  (Team 1 Cost Leadership, Team 2 Differentiation). Old frontend kept at
+  `/var/www/mis-sim.bak-20261208` on the relay.
+- [x] **BUG — DONE:** blank pages. API error details (objects/arrays) were rendered as
+  React children; now `src/api/errors.js` maps every failure to plain English, pages
+  show a retryable in-shell message, and an ErrorBoundary prevents blank screens.
+- [x] **PERF (READY-004 / PERF-01) — DONE:** `RuntimePackV1` deep-copied the pack on every
+  attribute access (≈95% of read time). A per-operation/per-request shared detached
+  view (`pack_view_scope`, `PackViewScopeMiddleware`) keeps the immutability contract;
+  `/review` 4.8 s → 0.11 s, `/platform` 0.32 s → 0.014 s. Frontend caches shared
+  context across pages and fetches in parallel; instructor/dev pages lazy-loaded
+  (main bundle 1.1 MB → 0.62 MB).
+- [x] **UX — DONE:** Atlassian restyle ported from aide-platform (Inter, navy/blue tokens),
+  duplicate "Review & Budget" nav entry removed, missing table headers fixed, raw
+  keys humanised, internal milestone labels removed, dev pages hidden in production.
+- [ ] **UX-03 — OPEN (user step d):** overall flow and navigation review. Noted so far:
+  duplicate "New Host Platform" buttons; dashboard "Implemented" lines list raw
+  per-deployment numbers; review shows baseline wages/maintenance as this round's
+  run-rate effect, so "was $0" in round 1 (consistent with the pack contract, but
+  confusing); instructors see student navigation with no simulation behind it.
+
 ## Readiness target — clarified by the user, 2026-10-07
 
 Launch/production-ready means the platform is usable and technically ready to bring in live

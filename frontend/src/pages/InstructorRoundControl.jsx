@@ -9,12 +9,10 @@ import {
   getCourseSetup,
   clearAccessToken,
 } from "../api/client.js";
+import { errorMessage } from "../api/errors.js";
 
 function requestError(error) {
-  const detail = error.response?.data?.detail;
-  if (typeof detail === "string") return detail;
-  if (detail?.code) return `${detail.code}: ${detail.field || ""}`;
-  return "The round control workspace could not complete that action.";
+  return errorMessage(error, "The round control workspace could not complete that action.");
 }
 
 function roundStatusBadge(status) {
@@ -146,7 +144,6 @@ export default function InstructorRoundControl() {
     <AppShell me={state.me} activePath="/instructor/round-control" pageTitle="Round control">
       <div className="instructor-workspace">
         <header className="page-header">
-          <p className="eyebrow">M5.3</p>
           <h2>Round control</h2>
           <p className="page-intro">Manage round progression, lock and reopen teams, pause the instance, and configure schedule settings.</p>
         </header>

@@ -153,7 +153,8 @@ class SimulationService:
             transaction = connection.begin()
         session = Session(bind=connection, expire_on_commit=False)
         try:
-            yield session
+            with self.runtime_pack.shared_view():
+                yield session
             session.flush()
             if transaction is None:
                 connection.commit()

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PlusCircle, Pencil } from "lucide-react";
 import { apiClient } from "../api/client.js";
 import { DetailTable, OptionCard, OptionRow } from "../components/index.js";
+import { errorMessage } from "../api/errors.js";
 
 const placementNames = { cloud: "Cloud", on_prem: "On-Premises", saas: "SaaS" };
 const wizardStepLabels = ["Select application", "Where will it run?", "Configuration tier", "Cost forecast", "Confirm & add"];
@@ -73,7 +74,7 @@ function SimpleAddForm({ team, instanceId, onSaved, onAdvanced, onCancel, hostPl
       });
       onSaved(response.data);
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The application decision could not be saved.");
+      setError(errorMessage(requestError, "The application decision could not be saved."));
     } finally { setSaving(false); }
   }
 
@@ -158,7 +159,7 @@ function EditAppModal({ asset, team, instanceId, onSaved, onClose, hostPlatforms
       });
       onSaved(response.data);
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The application decision could not be saved.");
+      setError(errorMessage(requestError, "The application decision could not be saved."));
     } finally { setSaving(false); }
   }
 
@@ -235,7 +236,7 @@ function AddWizard({ team, onClose, onSaved, instanceId }) {
       });
       onSaved(response.data); onClose();
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The component decision could not be saved.");
+      setError(errorMessage(requestError, "The component decision could not be saved."));
     } finally { setSaving(false); }
   }
 

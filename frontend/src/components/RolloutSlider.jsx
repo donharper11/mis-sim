@@ -4,6 +4,7 @@ import { Slider } from "antd";
 import { GraduationCap, Cog, Megaphone } from "lucide-react";
 import { apiClient } from "../api/client.js";
 import { StatusBadge } from "./index.js";
+import { errorMessage, errorCode } from "../api/errors.js";
 
 function percent(value) {
   return typeof value === "number" && Number.isFinite(value) ? `${Math.round(value * 100)}%` : "—";
@@ -117,10 +118,9 @@ export default function RolloutSlider({ deployment, team, instanceId, onSaved, o
       });
       onSaved(response.data);
     } catch (requestError) {
-      const detail = requestError.response?.data?.detail;
-      const conflict = detail?.code === "revision_conflict";
+      const conflict = errorCode(requestError) === "revision_conflict";
       setRevisionConflict(conflict);
-      setError(conflict ? "Another save changed this round. Your choices are still shown here. Reload the latest decisions before trying again; reloading discards these unsaved choices." : typeof detail === "string" ? detail : "The rollout decision could not be saved.");
+      setError(conflict ? "Another save changed this round. Your choices are still shown here. Reload the latest decisions before trying again; reloading discards these unsaved choices." : errorMessage(requestError, "The rollout decision could not be saved."));
     } finally { setSaving(false); }
   }
 

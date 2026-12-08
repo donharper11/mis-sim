@@ -11,10 +11,10 @@ import {
   listInstructorCourses,
   clearAccessToken
 } from "../api/client.js";
+import { errorMessage } from "../api/errors.js";
 
 function requestError(error) {
-  const detail = error.response?.data?.detail;
-  return typeof detail === "string" ? detail : "Check the selected settings and try again.";
+  return errorMessage(error, "Check the selected settings and try again.");
 }
 
 export default function InstructorSetup() {
@@ -168,7 +168,6 @@ export default function InstructorSetup() {
     <div className="instructor-workspace">
       <fieldset disabled={start.pending} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       <header className="page-header">
-        <p className="eyebrow">M5.1 / M5.2</p>
         <h2>Course, section, and roster setup</h2>
         <p className="page-intro">Use registered packs and existing student identities to prepare a setup-state section. Account provisioning and CSV import are separate work.</p>
       </header>

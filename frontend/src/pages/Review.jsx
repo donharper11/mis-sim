@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiClient } from "../api/client.js";
 import { ContextBanner, PageTabs, StatusBadge } from "../components/index.js";
 import { BudgetPanel } from "./Controls.jsx";
+import { errorMessage } from "../api/errors.js";
 
 const reviewTabs = [
   { key: "decisions", label: "Decision Sheet" },
@@ -28,7 +29,7 @@ export default function Review({ data, controlsData, instanceId }) {
       const response = await apiClient.post(`/instances/${instanceId}/review/lock`, { expected_revision: team.revision });
       setView(response.data);
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The round could not be locked.");
+      setError(errorMessage(requestError, "The round could not be locked."));
     } finally { setSaving(false); }
   }
   const locked = team.locked_revision !== null || team.status === "locked";

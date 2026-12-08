@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell.jsx";
 import { apiClient, getCurrentUser, listCasepacks, clearAccessToken } from "../api/client.js";
+import { errorMessage } from "../api/errors.js";
 
 function requestError(error) {
-  return error.response?.data?.detail || "The registry could not complete that action.";
+  return errorMessage(error, "The registry could not complete that action.");
 }
 
 function validationBadge(errors, warnings) {
@@ -100,7 +101,6 @@ export default function InstructorRegistry() {
     <AppShell me={state.me} activePath="/instructor/registry" pageTitle="Casepack registry">
       <div className="instructor-workspace">
         <header className="page-header">
-          <p className="eyebrow">M5.6</p>
           <h2>Casepack registry management</h2>
           <p className="page-intro">Register on-disk packs, view validation reports, and manage pack lifecycle.</p>
         </header>

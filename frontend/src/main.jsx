@@ -31,18 +31,18 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           colorBgLayout: token("--surface-page"),
           colorBgContainer: token("--surface-card"),
           fontFamily: token("--font-body"),
-          borderRadius: 0
+          borderRadius: 3
         },
         components: {
           Button: {
-            borderRadius: 0
+            borderRadius: 3
           },
           Select: {
-            borderRadius: 0
+            borderRadius: 3
           },
           Table: {
-            borderRadius: 0,
-            headerBorderRadius: 0
+            borderRadius: 4,
+            headerBorderRadius: 4
           }
         }
       }}

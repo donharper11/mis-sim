@@ -4,7 +4,7 @@ export default function DetailTable({ columns, rows, onRowClick }) {
     <div className="detail-table-wrap">
       <table className="detail-table">
         <thead>
-          <tr>{columns.map((column) => <th key={column.key} scope="col">{column.label}</th>)}<th scope="col"><span className="sr-only">Open</span></th></tr>
+          <tr>{columns.map((column) => <th key={column.key} scope="col">{column.label ?? column.title}</th>)}<th scope="col"><span className="sr-only">Open</span></th></tr>
         </thead>
         <tbody>
           {rows.map((row) => (

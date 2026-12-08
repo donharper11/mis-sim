@@ -8,6 +8,13 @@ const scorecard = [
   ["learning_growth", "Learning & Growth"],
 ];
 
+// The dashboard API reports unit and strategy keys; show them as words.
+function humanize(value) {
+  if (typeof value !== "string") return value;
+  const text = value.replace(/[_-]+/g, " ").trim();
+  return text.replace(/\b(it|hr|ai)\b/gi, (m) => m.toUpperCase()).replace(/^\w/, (c) => c.toUpperCase());
+}
+
 function percent(value) {
   return typeof value === "number" && Number.isFinite(value)
     ? `${Math.round(value * 100)}%`
@@ -34,7 +41,7 @@ export default function Dashboard({ data }) {
           <p className="eyebrow">Where the business stands this round</p>
           <p className="dashboard-context__copy">{team.name} · {team.latest_result_round ? `Results through round ${team.latest_result_round}` : "No round results yet"}</p>
         </div>
-        {team.strategy && <span className="dashboard-context__chip">{team.strategy}</span>}
+        {team.strategy && <span className="dashboard-context__chip">{humanize(team.strategy)}</span>}
       </section>
 
       {hasAttention && (
@@ -59,7 +66,7 @@ export default function Dashboard({ data }) {
             <p className="dashboard-muted dashboard-empty-inline">No unit response records have been persisted for this round.</p>
           ) : team.units.map((unit) => (
             <article className="dashboard-unit" key={unit.key}>
-              <h3>{unit.name}{unit.people !== null ? ` · ${unit.people} people` : ""}</h3>
+              <h3>{humanize(unit.name)}{unit.people !== null ? ` · ${unit.people} people` : ""}</h3>
               <p><b>Running</b> {unit.running.length ? unit.running.join(", ") : "No asset record"}</p>
               <p><b>Implemented</b> {unit.implemented.length ? unit.implemented.join(" · ") : "No rollout record"}</p>
               <p><b>Responding</b> adoption {percent(unit.adoption)}{unit.process ? ` · process ${unit.process}` : ""}</p>

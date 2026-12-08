@@ -23,6 +23,7 @@ from app.api import (
     runtime_round_control,
 )
 from app.database import engine
+from app.simulation.types import pack_view_scope
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -35,6 +36,26 @@ async def lifespan(app: FastAPI):
     await engine.dispose()
 
 
+class PackViewScopeMiddleware:
+    """Give each HTTP request one detached copy of each case pack it reads.
+
+    RuntimePackV1 deep-copies its content on every attribute access so callers
+    can never alias the bound pack.  Building one response can touch that
+    content hundreds of times; sharing one detached copy per request keeps the
+    same guarantee at a fraction of the cost.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        with pack_view_scope():
+            await self.app(scope, receive, send)
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="MIS Simulation",
@@ -42,6 +63,7 @@ def create_app() -> FastAPI:
         version="0.2.0",
         lifespan=lifespan,
     )
+    app.add_middleware(PackViewScopeMiddleware)
 
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")

@@ -1,13 +1,15 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import DevTokens from "./pages/DevTokens.jsx";
+const DevTokens = lazy(() => import("./pages/DevTokens.jsx"));
 import Login from "./pages/Login.jsx";
-import DevComponents from "./pages/DevComponents.jsx";
+const DevComponents = lazy(() => import("./pages/DevComponents.jsx"));
 import Shell from "./pages/Shell.jsx";
-import InstructorSetup from "./pages/InstructorSetup.jsx";
-import InstructorRegistry from "./pages/InstructorRegistry.jsx";
-import InstructorRoundControl from "./pages/InstructorRoundControl.jsx";
-import InstructorMonitoring from "./pages/InstructorMonitoring.jsx";
-import InstructorGrading from "./pages/InstructorGrading.jsx";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
+const InstructorSetup = lazy(() => import("./pages/InstructorSetup.jsx"));
+const InstructorRegistry = lazy(() => import("./pages/InstructorRegistry.jsx"));
+const InstructorRoundControl = lazy(() => import("./pages/InstructorRoundControl.jsx"));
+const InstructorMonitoring = lazy(() => import("./pages/InstructorMonitoring.jsx"));
+const InstructorGrading = lazy(() => import("./pages/InstructorGrading.jsx"));
 
 function NotFound() {
   return (
@@ -23,6 +25,8 @@ function NotFound() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ErrorBoundary>
+      <Suspense fallback={<main className="app-shell plain-state"><div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div></main>}>
       <Routes>
         <Route path="/" element={<Shell />} />
         <Route path="/strategy" element={<Shell view="strategy" />} />
@@ -46,10 +50,12 @@ export default function App() {
         <Route path="/instructor/round-control" element={<InstructorRoundControl />} />
         <Route path="/instructor/monitoring" element={<InstructorMonitoring />} />
         <Route path="/instructor/grading" element={<InstructorGrading />} />
-        <Route path="/_dev/tokens" element={<DevTokens />} />
-        <Route path="/_dev/components" element={<DevComponents />} />
+        {import.meta.env.DEV && <Route path="/_dev/tokens" element={<DevTokens />} />}
+        {import.meta.env.DEV && <Route path="/_dev/components" element={<DevComponents />} />}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

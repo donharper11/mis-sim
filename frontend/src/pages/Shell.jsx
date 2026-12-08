@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
 import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap } from "lucide-react";
 import AppShell from "../components/AppShell.jsx";
+import ErrorBoundary from "../components/ErrorBoundary.jsx";
+import { errorMessage } from "../api/errors.js";
 import Dashboard from "./Dashboard.jsx";
 import Rollout from "./Rollout.jsx";
 import Review from "./Review.jsx";
@@ -34,107 +36,107 @@ const viewIcons = {
   challenges: Zap,
 };
 
+// Data each page needs on top of the shared context. Requests run in parallel.
+const pageRequests = {
+  infrastructure: { platform: "/platform", controls: "/controls", hostPlatforms: "/host-platforms" },
+  applications: { components: "/components", hostPlatforms: "/host-platforms" },
+  rollout: { rollout: "/rollout", controls: "/controls", hostPlatforms: "/host-platforms", platform: "/platform" },
+  review: { review: "/review", controls: "/controls" },
+  strategy: { controls: "/controls" },
+  challenges: { controls: "/controls" },
+  debrief: { debrief: "/debrief" },
+};
+
+// Shared context (who you are, instance, schedule, dashboard) survives page
+// changes, so the sidebar and top bar render at once and only the page's own
+// data is awaited. It is refreshed in the background on every navigation.
+let contextCache = null;
+
+function currentToken() {
+  return window.sessionStorage.getItem("mis_sim.access_token");
+}
+
+async function loadContext() {
+  const me = (await apiClient.get("/auth/me")).data;
+  if (!me.instance_id) return { me, instance: null, schedule: null, dashboard: null };
+  const root = `/instances/${me.instance_id}`;
+  const [instance, schedule, dashboard] = await Promise.all([
+    apiClient.get(root).then((r) => r.data),
+    apiClient.get(`${root}/schedule`).then((r) => r.data),
+    apiClient.get(`${root}/dashboard`).then((r) => r.data),
+  ]);
+  return { me, instance, schedule, dashboard };
+}
+
+async function loadPage(view, instanceId) {
+  const requests = pageRequests[view];
+  if (!requests || !instanceId) return {};
+  const entries = await Promise.all(Object.entries(requests).map(async ([key, path]) => {
+    if (key === "hostPlatforms") {
+      // Optional panel: an unavailable host list must not block the page.
+      const response = await apiClient.get(`/instances/${instanceId}${path}`).catch(() => null);
+      return [key, response?.data?.platforms || []];
+    }
+    return [key, (await apiClient.get(`/instances/${instanceId}${path}`)).data];
+  }));
+  return Object.fromEntries(entries);
+}
+
 export default function Shell({ view = "dashboard" }) {
   const navigate = useNavigate();
-  const [state, setState] = useState({ status: "loading", me: null, instance: null, schedule: null, dashboard: null, platform: null, components: null, rollout: null, review: null, debrief: null, controls: null, hostPlatforms: null, error: "" });
+  const cached = contextCache?.token === currentToken() ? contextCache.value : null;
+  const [context, setContext] = useState(cached);
+  const [page, setPage] = useState({ view: null, status: "loading", data: {}, error: "" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
-    setState((prev) => ({ ...prev, status: "loading" }));
+    const token = currentToken();
+    setPage({ view, status: "loading", data: {}, error: "" });
+    function fail(requestError, fallback) {
+      if (!active) return;
+      const status = requestError.response?.status;
+      if (status === 401 || (status === 403 && !contextCache)) {
+        contextCache = null;
+        clearAccessToken();
+        navigate("/login", { replace: true });
+        return;
+      }
+      setPage({ view, status: "error", data: {}, error: errorMessage(requestError, fallback) });
+    }
     async function load() {
+      const known = contextCache?.token === token ? contextCache.value : null;
+      const contextPromise = loadContext();
+      // With a cached instance, page data starts at once alongside the context refresh.
+      const pagePromise = known?.me?.instance_id
+        ? loadPage(view, known.me.instance_id)
+        : contextPromise.then((fresh) => loadPage(view, fresh.me.instance_id));
+      // Observe a failure now; it is reported below once the context settles.
+      pagePromise.catch(() => {});
       try {
-        const meResponse = await apiClient.get("/auth/me");
-        const me = meResponse.data;
-        let instance = null;
-        let schedule = null;
-        let dashboard = null;
-        let platform = null;
-        let components = null;
-        let rollout = null;
-        let review = null;
-        let debrief = null;
-        let controls = null;
-        let hostPlatforms = null;
-        if (me.instance_id) {
-          const instanceResponse = await apiClient.get(`/instances/${me.instance_id}`);
-          instance = instanceResponse.data;
-          const scheduleResponse = await apiClient.get(`/instances/${me.instance_id}/schedule`);
-          schedule = scheduleResponse.data;
-          const dashboardResponse = await apiClient.get(`/instances/${me.instance_id}/dashboard`);
-          dashboard = dashboardResponse.data;
-
-          // Graceful host-platforms fetch (new endpoint may not be deployed yet)
-          const fetchHostPlatforms = () => apiClient.get(`/instances/${me.instance_id}/host-platforms`).then((r) => r.data.platforms).catch(() => []);
-
-          // Parallel data fetching for merged pages
-          if (view === "infrastructure") {
-            const [platformResponse, controlsResponse, hp] = await Promise.all([
-              apiClient.get(`/instances/${me.instance_id}/platform`),
-              apiClient.get(`/instances/${me.instance_id}/controls`),
-              fetchHostPlatforms(),
-            ]);
-            platform = platformResponse.data;
-            controls = controlsResponse.data;
-            hostPlatforms = hp;
-          }
-          if (view === "applications") {
-            const [componentsResponse, hp] = await Promise.all([
-              apiClient.get(`/instances/${me.instance_id}/components`),
-              fetchHostPlatforms(),
-            ]);
-            components = componentsResponse.data;
-            hostPlatforms = hp;
-          }
-          if (view === "rollout") {
-            const [rolloutResponse, controlsResponse, hp, platformResponse] = await Promise.all([
-              apiClient.get(`/instances/${me.instance_id}/rollout`),
-              apiClient.get(`/instances/${me.instance_id}/controls`),
-              fetchHostPlatforms(),
-              apiClient.get(`/instances/${me.instance_id}/platform`),
-            ]);
-            rollout = rolloutResponse.data;
-            platform = platformResponse.data;
-            controls = controlsResponse.data;
-            hostPlatforms = hp;
-          }
-          if (view === "review") {
-            const [reviewResponse, controlsResponse] = await Promise.all([
-              apiClient.get(`/instances/${me.instance_id}/review`),
-              apiClient.get(`/instances/${me.instance_id}/controls`),
-            ]);
-            review = reviewResponse.data;
-            controls = controlsResponse.data;
-          }
-          if (view === "strategy") {
-            const controlsResponse = await apiClient.get(`/instances/${me.instance_id}/controls`);
-            controls = controlsResponse.data;
-          }
-          if (view === "challenges") {
-            const controlsResponse = await apiClient.get(`/instances/${me.instance_id}/controls`);
-            controls = controlsResponse.data;
-          }
-          if (view === "debrief") {
-            const debriefResponse = await apiClient.get(`/instances/${me.instance_id}/debrief`);
-            debrief = debriefResponse.data;
-          }
-        }
-        if (active) setState({ status: "ready", me, instance, schedule, dashboard, platform, components, rollout, review, debrief, controls, hostPlatforms, error: "" });
+        const fresh = await contextPromise;
+        contextCache = { token, value: fresh };
+        if (active) setContext(fresh);
       } catch (requestError) {
-        if (!active) return;
-        if (requestError.response?.status === 401 || requestError.response?.status === 403) {
-          clearAccessToken();
-          navigate("/login", { replace: true });
-          return;
-        }
-        setState({ status: "error", me: null, instance: null, schedule: null, dashboard: null, platform: null, components: null, rollout: null, review: null, debrief: null, controls: null, hostPlatforms: null, error: requestError.response?.data?.detail || "The simulation context could not be loaded." });
+        fail(requestError, "Your simulation could not be loaded. Please try again.");
+        return;
+      }
+      try {
+        const data = await pagePromise;
+        if (active) setPage({ view, status: "ready", data, error: "" });
+      } catch (requestError) {
+        fail(requestError, "This page could not be loaded. Please try again.");
       }
     }
     load();
     return () => { active = false; };
-  }, [navigate, view]);
+  }, [navigate, view, attempt]);
 
-  if (state.status === "loading") return <main className="app-shell plain-state"><div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div></main>;
-  if (state.status === "error") return <main className="app-shell plain-state"><h1>We could not open this simulation</h1><p role="alert">{state.error}</p></main>;
+  if (!context) {
+    if (page.status === "error") return <main className="app-shell plain-state"><section className="page-problem" role="alert"><h2>We could not open this simulation</h2><p>{page.error}</p><button type="button" className="btn-primary" onClick={() => setAttempt((n) => n + 1)}>Try again</button></section></main>;
+    return <main className="app-shell plain-state"><div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div></main>;
+  }
+  const state = { ...context, ...(page.view === view ? page.data : {}) };
 
   const title = viewTitles[view] || "Dashboard";
   const activePath = view === "dashboard" ? "/" : `/${view}`;
@@ -160,9 +162,23 @@ export default function Shell({ view = "dashboard" }) {
     }
   }
 
+  function renderBody() {
+    if (page.view !== view || page.status === "loading") return <div className="loading-state" aria-live="polite"><div className="loading-spinner" /><span>Loading…</span></div>;
+    if (page.status === "error") {
+      return (
+        <section className="page-problem" role="alert">
+          <h2>This page could not be loaded</h2>
+          <p>{page.error}</p>
+          <button type="button" className="btn-primary" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+        </section>
+      );
+    }
+    return <ErrorBoundary resetKey={view}>{renderView()}</ErrorBoundary>;
+  }
+
   return (
     <AppShell me={state.me} instance={state.instance} schedule={state.schedule} dashboard={state.dashboard} activePath={activePath} pageTitle={title} pageIcon={viewIcons[view]}>
-      {renderView()}
+      {renderBody()}
     </AppShell>
   );
 }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { apiClient } from "../api/client.js";
 import { RolloutSlider, StatusBadge } from "../components/index.js";
+import { errorMessage } from "../api/errors.js";
 
 function formatOrgUnit(value) {
   if (!value) return "Firmwide";
@@ -38,7 +39,7 @@ export default function ApplicationDetailPage({ data, rolloutData, instanceId })
     try {
       const response = await apiClient.patch(`/instances/${instanceId}/components`, { version: 1, expected_revision: team.revision, replace_categories: { lifecycle: [{ key: `retire_${asset.id}`, op: "retire_asset", asset: asset.id }] } });
       setComponentsView(response.data);
-    } catch (requestError) { setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The lifecycle decision could not be saved."); }
+    } catch (requestError) { setError(errorMessage(requestError, "The lifecycle decision could not be saved.")); }
     finally { setSaving(false); }
   }
 

@@ -310,3 +310,26 @@ def test_bound_pack_views_and_digest_are_immutable():
     assert len(pack.casepack.catalog) == 14
     assert pack.pack_digest == digest
     with pytest.raises(Exception): pack.pack_digest = "a" * 64
+
+
+def test_shared_pack_view_scope_never_reaches_bound_content():
+    """One detached copy per scope: cheap repeated reads, same immutability."""
+    from app.simulation.types import pack_view_scope
+
+    pack = load_runtime_pack(PACK)
+    digest = pack.pack_digest
+    assert pack.casepack is not pack.casepack  # outside a scope: fresh copy per access
+    with pack_view_scope():
+        first = pack.casepack
+        assert pack.casepack is first and pack.runtime is pack.runtime
+        with pack.shared_view():  # nested scopes reuse the outer copy
+            assert pack.casepack is first
+        first.catalog.append(first.catalog[0])
+        pack.runtime.catalog["forged"] = pack.runtime.catalog["pos_system_2011"]
+        other = load_runtime_pack(PACK)
+        assert other.casepack is not first  # copies are per pack instance
+    assert len(pack.casepack.catalog) == 14  # scope exit discards the mutated copy
+    assert "forged" not in pack.runtime.catalog
+    assert pack.pack_digest == digest
+    with pack_view_scope():
+        assert len(pack.casepack.catalog) == 14  # a new scope starts from bound content

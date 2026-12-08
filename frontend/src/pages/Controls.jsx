@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiClient } from "../api/client.js";
 import { OptionCard } from "../components/index.js";
+import { errorMessage } from "../api/errors.js";
 
 const meta = {
   strategy: { title: "Strategy", eyebrow: "Declare the trade-offs that guide your decisions", description: "Choose one declared strategy. The engine uses it when it evaluates capability fit and events." },
@@ -45,6 +46,7 @@ export function StrategyPanel({ view, instanceId, onSaved }) {
   // sheet.  The pending declare_strategy command lives in selected_commands.
   const pendingStrategy = team?.selected_commands?.find((c) => c.op === "declare_strategy")?.strategy;
   const effectiveStrategy = pendingStrategy || team?.strategy || null;
+  const strategyLabel = (viewState?.strategies || []).find((item) => item.key === effectiveStrategy)?.label || effectiveStrategy?.replaceAll("_", " ");
 
   useEffect(() => {
     if (effectiveStrategy && !selection.strategy) {
@@ -65,7 +67,7 @@ export function StrategyPanel({ view, instanceId, onSaved }) {
       if (onSaved) onSaved(response.data);
       setSelection({});
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The strategy decision could not be saved.");
+      setError(errorMessage(requestError, "The strategy decision could not be saved."));
     } finally { setSaving(false); }
   }
 
@@ -74,9 +76,9 @@ export function StrategyPanel({ view, instanceId, onSaved }) {
 
   return <div className="controls-page">
     {locked && <section className="review-banner"><strong>This round is locked.</strong><span>Decisions reopen when the instructor advances the round.</span></section>}
-    {effectiveStrategy && <section className="controls-panel" style={{ padding: "var(--space-md) var(--space-lg)" }}><p style={{ margin: 0 }}><strong>Current strategy:</strong> <span className="dashboard-context__chip">{effectiveStrategy}</span></p></section>}
+    {effectiveStrategy && <section className="controls-panel" style={{ padding: "var(--space-md) var(--space-lg)" }}><p style={{ margin: 0 }}><strong>Current strategy:</strong> <span className="dashboard-context__chip">{strategyLabel}</span></p></section>}
     {!effectiveStrategy && <section className="controls-panel" style={{ padding: "var(--space-md) var(--space-lg)" }}><p style={{ margin: 0 }}><strong>Current strategy:</strong> Not yet declared</p></section>}
-    {currentRound > 2 && effectiveStrategy && <section className="review-banner"><strong>Strategy is locked after round 2.</strong><span>You declared &ldquo;{effectiveStrategy}&rdquo; and it cannot be changed.</span></section>}
+    {currentRound > 2 && effectiveStrategy && <section className="review-banner"><strong>Strategy is locked after round 2.</strong><span>You declared &ldquo;{strategyLabel}&rdquo; and it cannot be changed.</span></section>}
     <div className="option-card-grid">{(viewState?.strategies || []).map((item) => <OptionCard key={item.key} title={item.label} detail={item.values.map((v) => v.replaceAll("_", " ")).join(", ")} selected={selected("strategy", effectiveStrategy) === item.key} disabled={readOnly || (currentRound > 2 && !!effectiveStrategy)} onSelect={() => set("strategy", item.key)} />)}</div>
     <section className="controls-actions"><button type="button" className="components-primary" disabled={readOnly || saving || !selected("strategy") || (currentRound > 2 && !!effectiveStrategy)} title={locked ? "This round is locked" : (currentRound > 2 && !!effectiveStrategy) ? "Strategy is locked after round 2" : undefined} onClick={save}>{saving ? "Saving…" : "Save strategy"}</button>{error && <p className="components-error" role="alert">{error}</p>}</section>
   </div>;
@@ -111,7 +113,7 @@ export function PeoplePanel({ view, instanceId, onSaved }) {
       if (onSaved) onSaved(response.data);
       setSelection({});
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The people decision could not be saved.");
+      setError(errorMessage(requestError, "The people decision could not be saved."));
     } finally { setSaving(false); }
   }
 
@@ -153,7 +155,7 @@ export function SecurityPanel({ view, instanceId, onSaved }) {
       if (onSaved) onSaved(response.data);
       setSelection({});
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The data policies decision could not be saved.");
+      setError(errorMessage(requestError, "The data policies decision could not be saved."));
     } finally { setSaving(false); }
   }
 
@@ -194,7 +196,7 @@ export function GovernancePanel({ view, instanceId, onSaved }) {
       if (onSaved) onSaved(response.data);
       setSelection({});
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The ownership decision could not be saved.");
+      setError(errorMessage(requestError, "The ownership decision could not be saved."));
     } finally { setSaving(false); }
   }
 
@@ -235,7 +237,7 @@ export function BudgetPanel({ view, instanceId, onSaved, reviewData }) {
       if (onSaved) onSaved(response.data);
       setSelection({});
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "The capital request could not be saved.");
+      setError(errorMessage(requestError, "The capital request could not be saved."));
     } finally { setSaving(false); }
   }
 
@@ -293,7 +295,7 @@ export default function Controls({ data, instanceId, section }) {
       const response = await apiClient.patch(`/instances/${instanceId}/controls/${section}`, { version: 1, expected_revision: team.revision, commands: payload });
       setView(response.data); setSelection({});
     } catch (requestError) {
-      setError(typeof requestError.response?.data?.detail === "string" ? requestError.response.data.detail : "This decision could not be saved for the current round.");
+      setError(errorMessage(requestError, "This decision could not be saved for the current round."));
     } finally { setSaving(false); }
   }
 
