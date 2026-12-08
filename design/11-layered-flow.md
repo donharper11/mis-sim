@@ -121,7 +121,7 @@ inspection needs P4 and P5 at 0.6 or more.
 hidden error rates in design/10 §9 stay). Data quality is counted there once, instead of as
 a separate factor.
 
-## 3C. The platform as students build it: Laudon ch. 5's seven components (proposal, S35)
+## 3C. The platform as students build it: Laudon ch. 5's seven components (agreed, S35)
 
 **One infrastructure, built from modules.** Laudon ch. 5 describes IT infrastructure as
 seven components "that must be coordinated" into one coherent infrastructure. It also says
@@ -132,7 +132,9 @@ composable, in the sense that each component can be swapped or upgraded on its o
   component by component.
 - *+ Create new* starts the wizard. The result is a named plan, e.g. "Volt Hybrid 1.0".
   A team may keep a draft to compare, but only one plan is active. Activating it starts the
-  move over the following rounds. Later rounds can modify single components.
+  move over the following rounds. **Two active infrastructures are not allowed.**
+- **Any module can be modified in any round:** open its card, swap items in or out, save,
+  and the system updates. Networking stays a light step. (User, 2026-12-09.)
 
 **Wizard steps** (one screen each; at most about five options a screen; a running budget):
 
