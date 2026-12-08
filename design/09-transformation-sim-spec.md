@@ -432,6 +432,7 @@ vivid category palette, icon tiles and status colours. Motion respects
 | S28 | Starting revenue about $60M a year (≈$15M per round); two non-player leaders hold most of the market |
 | S29 | Internal capacity = min(access, skills, support, throughput) per unit and system; the binding part is named in the "why" |
 | S30 | Each unit has its own KPIs; each KPI has one home unit and one BSC perspective; shown on the unit page and on the BSC, computed and counted once |
+| S32 | Layer contents agreed: (a) strategy = Laudon ch. 3's four generic strategies: low-cost leadership, product differentiation, focus on a market niche, customer & supplier intimacy; (b) host platform = up to six features: integration layer/APIs, shared data and master data, security and identity, plant connectivity (sensors/IoT), analytics and AI services, mobile/portal access; (c) attractiveness = one score per stakeholder group built from strategy + platform + application features + rollout (4P frame). Worked example and open questions in design/11. User direction 2026-12-08 |
 
 ## 6. Open decisions (O#)
 
