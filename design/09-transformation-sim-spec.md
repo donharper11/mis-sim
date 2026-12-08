@@ -418,7 +418,7 @@ vivid category palette, icon tiles and status colours. Motion respects
 | O3 | ~~Seat list~~ Settled by S2: optional suggested roles only | — |
 | O4 | LiteLLM routes for agent decisions vs dialogue; mis-sim virtual key | `analyst` for decisions, `tutor` for dialogue; request `MIS_SIM_LITELLM_KEY` |
 | O5 | How much agents can move the grade | Agent actions affect KPIs like any decision; instructor can switch to rules-only |
-| O6 | Grade composition | Firm score (KPIs → BSC) + individual seat deliverables (requirements, rationale) |
+| O6 | Grade composition | Firm score (Balanced Scorecard) + team deliverables (requirements, rationale); optional peer evaluation for individual credit |
 | O7 | Fate of the Riverside pack | Keep as regression fixture; new battery-maker pack becomes the default case |
 | O8 | ~~Team size~~ Settled by S2 and S27 | — |
 | O9 | ~~Who competes for share?~~ Settled by S22 | — |
