@@ -1,27 +1,30 @@
-# 10 — P1 Case and content design: the battery maker
+# 10 — P1 Case and content design: the battery maker (v2)
 
-**Status:** DRAFT for user agreement and independent review (2026-12-08). Phase **P1** of
-`design/09-transformation-sim-spec.md`. Paper only: no engine, schema or UI change is made
-here. Authored under `SPEC_PROTOCOL.md`; `[V]` verified / `[A]` assumption tags apply to
-claims about existing code. Every number in this document is **AUTHORED** calibration
-content unless tagged otherwise; P8 (calibration) may move any of them, and none may be
-changed silently.
+**Status:** DRAFT v2 for user agreement and independent re-review (2026-12-08). Phase **P1**
+of `design/09-transformation-sim-spec.md`. Paper only: no engine, schema or UI change.
+Authored under `SPEC_PROTOCOL.md`; `[V]` verified / `[A]` assumption tags apply to claims
+about existing code. Every number is **AUTHORED** calibration content unless tagged
+otherwise; P8 may move any of them, never silently.
 
-Companion file: `design/10-battery-case/market_model.py`, a deterministic,
-dependency-free paper model of the outer market chain (§4). Run it with
-`python3 -I design/10-battery-case/market_model.py`; it prints `TARGETS MET` or exits 1.
+**v2 answers the independent review** (`design/10-battery-case/REVIEW-2026-12-08.md`,
+verdict *fail*). §15 maps every finding to its fix. The main change: the companion model
+`design/10-battery-case/market_model.py` no longer takes any team's capability curves as
+given. Each archetype is a **decision script** run through the rules in this document, and
+the model rejects any script that breaks a rule (budget, unlock gate).
+
+Run: `python3 -I design/10-battery-case/market_model.py` (exit 1 on any failed check;
+`-v` for round-by-round detail).
 
 ---
 
-## 0. What P1 must deliver (from spec 09 §7)
+## 0. What P1 must deliver (spec 09 §7)
 
 > Scenario, roles, segments × 4P ideals, catalog with build/buy/hybrid options, entities
 > with quality, KPIs and their rule chains, as authored case content.
 > Verify: independent spec review; every KPI traces to decisions on paper.
 
-Settled decisions this document implements: S2, S3, S5, S6, S8, S12, S19, S21–S30 of
-spec 09. Nothing here re-opens a settled decision. New choices this document has to make
-are listed as **P1-O#** in §14 with a proposed default.
+Implements settled decisions S2, S3, S5, S6, S8, S12, S19, S21–S30 of spec 09. Choices
+this document had to make are listed as **P1-O#** in §14.
 
 ---
 
@@ -29,56 +32,47 @@ are listed as **P1-O#** in §14 with a proposed default.
 
 Read for this draft:
 
-- `design/09-transformation-sim-spec.md` in full (this session's author) [V]
+- `design/09-transformation-sim-spec.md` in full [V]
 - `backend/packs/riverside_grocery/` file list; heads of `catalog.yaml`, `stakeholders.yaml`,
-  `entities.yaml` (shape of authored rows: `key`, `provenance: {source, note}`, lead-time
-  band comments) [V]
-- `GOVERNANCE.md` §4.6 (casepack-agnostic engine), §6.3 (gate tiering) [V]
-- `SPEC_PROTOCOL.md` §1, §2, §9–§11 [V]
+  `entities.yaml` (row shape `key` + `provenance: {source, note}`; lead-time band 0/1/2
+  described in the `catalog.yaml` header comment) [V]
+- `GOVERNANCE.md` §4.6, §6.3; `SPEC_PROTOCOL.md` §1, §2, §9–§11 [V]
 - `design/02-traceability-matrix.md` header and section A [V]
 - `backend/app/models/platform.py:64`, `backend/app/api/platform.py:49` (`max_teams`
-  default 8, no upper cap) [V]
+  default 8, `gt=0` only) [V]
+- The independent review, including its reading of `backend/app/engine/rollup.py`
+  (`balanced_scorecard()` returns four perspectives per capability; `firm_score()` is a
+  separate strategy-weighted sum) — **not re-read by the author**, so used as [A] in §3.2
+  and pre-flight row 4.
 
-Extraction sufficiency: **sufficient for content design.** How this content maps onto the
-casepack schema and engine is deferred to pre-flight rows 1–6 (§13): the new sections
-(units, KPIs, market, supply) do not exist in the schema today.
+Extraction sufficiency: **sufficient for content design**; mapping onto the casepack schema
+and engine is deferred to pre-flight rows 1–7 (§13).
 
-**Gate tier (`GOVERNANCE.md` §6.3):** this content parameterises scoring, so it is treated
-as **Heavy**: independent review before any P2 builder uses it.
+**Gate tier (`GOVERNANCE.md` §6.3): Heavy** — this content parameterises scoring.
 
 ---
 
 ## 2. The firm
 
-**Working name: Quellis Energy Systems** (fictional; name to confirm, P1-O1).
+**Working name: Quellis Energy Systems** (fictional; P1-O1).
 
 | Fact | Value |
 |---|---|
-| Business | Lithium-ion **cells and battery packs** for energy-storage systems (ESS) and light electric vehicles (buses, forklifts, delivery vans) |
-| Market position | #3–#4. Two larger non-player leaders hold most of the market (spec 09 S28) |
-| Revenue | about **$15M per round** (quarter), $60M a year (S28) |
-| Sites | 2 cell plants, 1 pack-assembly plant, 1 head office |
-| People | about 620 |
-| Operating margin | about 5% at start: competitive but thin |
-| The problem | growth has outrun its systems |
+| Business | lithium-ion **cells and packs** for energy storage and light electric vehicles |
+| Position | #3–#4; two larger non-player leaders hold most of the market (S28) |
+| Revenue | about **$15M per round**, $60M a year (S28) |
+| Sites | 2 cell plants, 1 pack-assembly plant, head office |
+| People | 614 |
+| Operating margin | 5.2% at start |
 
-**The legacy estate at round 1** (what students inherit):
+**Legacy estate at round 1:** a 12-year-old customised on-premises accounting/ERP package
+(support ending; 12-day close); paper travellers and spreadsheets in production; batch stock
+updates; orders to suppliers by email and PDF; sales in reps' spreadsheets and a shared
+service inbox; HR in spreadsheets; one server room with no monitoring or disaster recovery;
+no warehouse; nobody owns master data.
 
-| Area | Today |
-|---|---|
-| Finance & procurement | a 12-year-old on-premises accounting/ERP package, heavily customised, vendor support ending; month-end close takes 12 days |
-| Production | paper travellers and spreadsheets; quality data typed in at shift end |
-| Inventory | ERP stock records, updated in batches; cycle counts disagree with the system |
-| Suppliers | orders by email and PDF; suppliers see nothing of Quellis's demand |
-| Customers | sales reps' own spreadsheets and email; no shared customer record; service cases in a shared inbox |
-| HR | payroll outsourced; everything else in spreadsheets |
-| IT | one server room, 16 IT staff, no monitoring, no disaster recovery |
-| Data | no warehouse; every report built by hand from exports; nobody owns the master data |
-
-**Doing nothing is not neutral (legacy drift).** Each round the status quo gets a little
-worse: the old ERP goes further out of support, manual workarounds pile up, and the two
-leaders keep improving. Base values drift down by authored amounts (§8.3). This is what
-makes the negligent path lose ground instead of standing still.
+**Doing nothing is not neutral.** Legacy systems decay each round (§8.3) and the two leaders
+improve 1.5% per round (§4.1).
 
 ---
 
@@ -86,443 +80,510 @@ makes the negligent path lose ground instead of standing still.
 
 ### 3.1 Units, people and running cost (T3, part 1)
 
-"System users" is each unit's **adoption pool** for the systems that serve it (S19): the
-people who could use them. Running cost is the unit's own cost per round, excluding
-materials and plant conversion (§5).
+"System users" is each unit's **adoption pool** (S19).
 
-| Unit | Headcount | System users (pool) | Running cost $M/round | What the unit does |
+| Unit | Headcount | System users (pool) | Running cost $M/round | Work |
 |---|---|---|---|---|
-| Inbound logistics | 36 | 30 | 0.35 | receive, store and issue cathode, anode, separator and cell materials |
-| Operations | 410 | 90 (supervisors, technicians, quality staff; operators use shared terminals) | — (conversion, §5) | cell production, pack assembly, quality |
-| Outbound logistics | 28 | 22 | 0.40 (incl. freight) | pick, pack, ship, track deliveries |
-| Sales & marketing | 32 | 30 | 0.80 | accounts, quotes, campaigns, pricing desk |
-| Service | 26 | 24 | 0.45 (incl. warranty) | warranty claims, field service, customer support |
-| Firm infrastructure | 40 | 35 | 0.60 | finance, accounting, AP, management, legal |
-| Human resources | 12 | 12 | 0.15 | hiring, records, training, payroll liaison |
-| Technology | 16 | 16 | 0.40 | IT operations, support, projects |
-| Procurement | 14 | 14 | 0.15 | supplier selection, purchase orders, supplier performance |
-| **Total** | **614** | | **3.30** | |
-
-Customers and Suppliers are external segments with **pools** (§4) instead of headcount.
+| Inbound logistics | 36 | 30 | 0.32 | receive, store and issue materials |
+| Operations | 410 | 90 | — (conversion, §5) | cells, packs, quality |
+| Outbound logistics | 28 | 22 | 0.36 (incl. freight) | pick, ship, track |
+| Sales & marketing | 32 | 30 | 0.72 | accounts, quotes, campaigns |
+| Service | 26 | 24 | 0.41 (incl. warranty) | claims, field service, support |
+| Firm infrastructure | 40 | 35 | 0.54 | finance, AP, management |
+| Human resources | 12 | 12 | 0.15 | hiring, records, training |
+| Technology | 16 | 16 | 0.37 | IT operations and projects |
+| Procurement | 14 | 14 | 0.15 | suppliers, purchase orders |
+| **Total** | **614** | **273** | **3.02** | |
 
 ### 3.2 Unit KPIs and the Balanced Scorecard map (T6; S30)
 
-Each KPI has **one home unit** and **one BSC perspective** with a weight. Weights sum to
-1.0 within each perspective. Type says whether an improvement counts as an **OEU**
-(cost, time or errors removed) or a **DMU** (better decisions); `—` = an outcome KPI that
-is neither.
+One home unit and one BSC perspective per KPI; weights sum to 1.0 per perspective. Type:
+**OEU** (cost, time or errors removed), **DMU** (better decisions), `—` outcome.
+"Rule" points to the formula.
 
-| # | KPI | Home unit | Start | Best | BSC perspective (weight) | Type |
-|---|---|---|---|---|---|---|
-| K1 | Revenue ($M/round) | Sales & marketing | 15.0 | — | Financial (0.35) | — |
-| K2 | Operating margin | Firm infrastructure | 5.2% | — | Financial (0.25) | — |
-| K3 | Material cost per good kWh | Operations | $56.8 | $52.1 | Financial (0.20) | OEU |
-| K4 | Return on transformation spend | Firm infrastructure | — | — | Financial (0.20) | — |
-| K5 | Customer adoption share | Sales & marketing | 1/3N | — | Customer (0.20) | — |
-| K6 | Customer churn (% accounts lost/round) | Sales & marketing | 6% | 2% | Customer (0.15) | DMU |
-| K7 | Net Promoter Score | Service | +12 | +50 | Customer (0.25) | — |
-| K8 | On-time delivery | Outbound logistics | 82% | 98% | Customer (0.20) | OEU |
-| K9 | Order fill rate (sold ÷ demanded) | Outbound logistics | 100% | 100% | Customer (0.20) | DMU |
-| K10 | Warranty claim cycle time (days) | Service | 21 | 5 | Internal process (0.10) | OEU |
-| K11 | Production yield | Operations | 88% | 96% | Internal process (0.15) | OEU |
-| K12 | Inventory record accuracy | Inbound logistics | 85% | 99% | Internal process (0.10) | OEU |
-| K13 | Receiving error rate | Inbound logistics | 6% | 1% | Internal process (0.05) | OEU |
-| K14 | Supply fill rate (material received ÷ ordered) | Procurement | 100% | 100% | Internal process (0.10) | — |
-| K15 | AP three-way match rate | Procurement | 70% | 97% | Internal process (0.10) | OEU |
-| K16 | Days to close the books | Firm infrastructure | 12 | 4 | Internal process (0.10) | OEU |
-| K17 | Forecast accuracy | Firm infrastructure | 80% (last year's history) | 97% | Internal process (0.15) | DMU |
-| K18 | Critical system uptime | Technology | 93% | 99.5% | Internal process (0.15) | OEU |
-| K19 | Training completion (of target users) | Human resources | 0% | 100% | Learning & growth (0.30) | — |
-| K20 | Staff turnover (%/round) | Human resources | 4.5% | 2.0% | Learning & growth (0.25) | — |
-| K21 | Time to hire (days) | Human resources | 60 | 30 | Learning & growth (0.10) | OEU |
-| K22 | Projects delivered on time | Technology | — | 100% | Learning & growth (0.15) | — |
-| K23 | Data quality index (information capital) | Technology | revealed by audit | 1.0 | Learning & growth (0.20) | DMU |
+| # | KPI | Home unit | Start | Best | Perspective (weight) | Type | Rule |
+|---|---|---|---|---|---|---|---|
+| K1 | Revenue ($M/round) | Sales & marketing | 15.0 | — | Financial (.35) | — | §4.6 |
+| K2 | Operating margin | Firm infrastructure | 5.2% | — | Financial (.25) | — | §5 |
+| K3 | Cost per good kWh (materials + conversion) | Operations | $74.7 | — | Financial (.20) | OEU | §5 |
+| K4 | Net transformation value ($M, cumulative) | Firm infrastructure | 0 | — | Financial (.20) | — | §5 |
+| K5 | Customer adoption share | Sales & marketing | 1/(3N) | — | Customer (.20) | — | §4.1 |
+| K6 | Customer churn (accounts lost/round) | Sales & marketing | 6% | 2% | Customer (.15) | DMU | §8.2 |
+| K7 | Net Promoter Score | Service | +12 | +48 | Customer (.25) | — | §8.2 |
+| K8 | On-time delivery | Outbound logistics | 82% | 98% | Customer (.20) | OEU | §8.2 |
+| K9 | Order fill rate (sold ÷ demand) | Outbound logistics | 100% | 100% | Customer (.20) | DMU | §4.6 |
+| K10 | Warranty claim cycle (days) | Service | 21 | 5 | Internal (.10) | OEU | §8.2 |
+| K11 | Production yield | Operations | 88% | 96% | Internal (.15) | OEU | §8.2 |
+| K12 | Inventory record accuracy | Inbound logistics | 85% | 99% | Internal (.10) | OEU | §8.2 |
+| K13 | Receiving error rate | Inbound logistics | 6% | 1% | Internal (.05) | OEU | §8.2 |
+| K14 | Supply fill rate (received ÷ ordered) | Procurement | 100% | 100% | Internal (.10) | — | §4.5 |
+| K15 | AP three-way match rate | Procurement | 70% | 97% | Internal (.10) | OEU | §8.2 |
+| K16 | Days to close | Firm infrastructure | 12 | 4 | Internal (.10) | OEU | §8.2 |
+| K17 | Forecast accuracy | Firm infrastructure | ≈99% in R1–R3, then falls with the seasons | 100% | Internal (.15) | DMU | §4.3 |
+| K18 | Critical system uptime | Technology | 93% | 99.5% | Internal (.15) | OEU | §8.2 |
+| K19 | Training coverage (trained users ÷ all 273) | Human resources | 0% | 100% | L&G (.30) | — | §8.6 |
+| K20 | Staff turnover (/round) | Human resources | 4.5% | 2.0% | L&G (.25) | — | §8.2 |
+| K21 | Time to hire (days) | Human resources | 60 | 30 | L&G (.10) | OEU | §8.2 |
+| K22 | Projects on time (on-time go-lives ÷ 8 needs) | Technology | 0 | 1.0 | L&G (.15) | — | §8.4 |
+| K23 | Data quality index (information capital) | Technology | 0.72 (hidden) | 1.0 | L&G (.20) | DMU | §9.2 |
 
-Notes:
-- K9 and K14 start at 100% because round 1 is in balance; they fall when demand outruns
-  planning (K9) or suppliers favour rivals (K14). The paper model shows both happening (§4.4).
-- K17 has no round-1 value of its own (round 1 starts in balance); the 80% start is the
-  firm's history shown at round 1. It is defined as `1 − |planned − actual demand| ÷ actual demand`. It is the measurable
-  form of the model's forecast quality `q` (§4.2).
-- K23 is in Learning & growth because Kaplan and Norton place information capital there.
-- Inventory accuracy (K12) matters to Sales too; Sales shows it as a reference, never as
-  its own KPI.
-
-**How the perspectives combine** into one Balanced Scorecard score uses the existing
-strategy weighting (`realised value = Technology × Organisation × Management`,
-strategy-weighted, spec 09 §3.3 [V]). Exact rollup is P2's contract (§13 row 4).
+- **Denominators use the full scope** (review S7): K19 divides by all 273 system users, K22
+  by all 8 needs in §7, and K4 is an absolute amount, so buying one cheap system cannot max
+  a ratio.
+- K3 includes conversion and downtime, so it carries information yield alone does not
+  (review N3): start = (8.52 + 2.40 + 4.0 × 0.07) ÷ 150 MWh = $74.7 per kWh.
+- **How the four perspectives combine** into one headline score is **new work**: the
+  existing `balanced_scorecard()` computes perspectives per capability from
+  technology/organisation/management sub-scores, and `firm_score()` is a separate sum [A,
+  from the review; confirm in pre-flight row 4]. The T6 map above replaces those
+  per-capability perspective formulas for this case.
 
 ---
 
-## 4. Market and supply (S19, S25, S27, S28)
+## 4. The round: evaluation order and the market chain
+
+### 4.0 Evaluation order (review S14)
+
+Every round is evaluated in this order. A link to an earlier step is **same-round**; a link
+to a value from the previous round is **lagged** and named so.
+
+1. **Decisions**: budget added, capex instalments paid, new purchases placed (rejected if
+   over budget or an unlock gate is not met), hires, audits, cleansing and governance.
+2. **Data quality** updated (§9).
+3. **Effective use** `E` per capability (§8.2), from go-lives, adoption, capacity and DQ.
+4. **KPIs** in this order: K12, K13, K11, K8 (uses K12, same round), forecast quality *q*,
+   K15, supplier visibility, service, order ease, K18, K16, K10, K6 (uses service, same
+   round), K20, K21. Then the AI-risk adjustment to K15 (§9.3), NPS and K23.
+5. **Customer attractiveness** per team (uses **last round's** fill rate K9: lagged).
+6. **Demand** per team: needs every team's attractiveness (section-wide), times the
+   retention factor from **last round's** churn (lagged).
+7. **Forecast, plan, order** per team.
+8. **Supplier allocation**, supplier by supplier (section-wide), using **last round's**
+   order for committed capacity (lagged).
+9. **Production, sales, stock, P&L**, then this round's K9, K14, K17, K3, K2 are recorded.
+
+No same-round link points backwards, so nothing is circular.
 
 ### 4.1 Customers: the shared market
 
-| Parameter | Value | Why |
-|---|---|---|
-| Unit of sale | MWh of cells/packs | one product family keeps the IS lesson in front |
-| Price, round 1 | $100 per kWh ($0.1M per MWh) | ESS/light-EV pack price band |
-| Price trend | −1.5% per round | battery prices fall; nobody controls it |
-| Market volume, round 1 | `N × 150 × 3` MWh | each team's equal share is 150 MWh = $15M |
-| Market growth | +2.5% per round | |
-| Incumbents | 2 non-player leaders, weighted as **2 slots per team** | teams together hold 1/3 at the start; scales with N (S27) |
-| Incumbent improvement | +1.5% attractiveness per round | standing still loses share |
-| Share sensitivity *k* | 2 | Markstrat-style: share ∝ attractiveness^k |
-
-Price is **not** a student decision. The 4P "Price" for Customers is the cost of doing
-business with Quellis (ordering effort, order accuracy), not the sticker price.
-
-**Customer attractiveness** (the Customers segment's 4P fit):
-
-| P | Measured by | Weight |
-|---|---|---|
-| Product | field quality, from yield K11 | 0.30 |
-| Place | on-time delivery K8 × last round's fill rate K9 | 0.30 |
-| Price | order ease: customer portal, EDI with customers | 0.15 |
-| Promotion | service and relationship: case handling, customer 360, portal | 0.25 |
-
-**Adoption share** of team *i* = `A_i^k ÷ (Σ_j A_j^k + 2N × A_incumbent^k)`.
-**Demand** = adoption share × market volume.
-
-### 4.2 Planning: where DMU shows up in money
-
-Students do not type a production number. The firm's planning process sets it, and how
-good that process is depends on the systems:
-
-`plan = q × actual demand + (1 − q) × last round's demand − finished stock on hand`
-
-`q` is forecast quality (0.20 with spreadsheets, up to 0.90 with forecasting tools on clean
-data). It is a rule, not randomness: a team with poor forecasting plans from last quarter,
-so in a growing market it **runs short** (lost sales, K9 falls, Place score falls next
-round), and in a shrinking one it **overbuilds** (stock carried at 3% per round).
-
-### 4.3 Suppliers: limited capacity (S25)
-
-| Parameter | Value |
+| Constant | Value |
 |---|---|
-| Supplier pool, round 1 | `N × 182` MWh of material (about 7% above round-1 need) |
-| Pool growth | +2.5% per round |
-| Supplier attractiveness | 0.50 demand visibility (SCM, EDI, extranet) + 0.25 payment reliability (AP match K15) + 0.25 order stability (forecast quality) |
-| Allocation | each team's share of the pool ∝ attractiveness^2; unclaimed material is passed to teams still short, in proportion to their shortfall |
-| Received | `min(ordered, allocated)` |
+| Unit of sale | MWh |
+| Price | $0.100M per MWh in R1, −1.5% per round; not a student decision |
+| Seasonality | R1 = Q2; factors 1.00, 1.03, 1.07, 0.90, repeating |
+| Market volume | `N × 150 × 3 × 1.025^(t−1) × season(t)` MWh |
+| Incumbents | weighted as **2 slots per team** (teams hold 1/3 at the start, for any N) |
+| Incumbent attractiveness | `A0 × 1.015^(t−1)`, where **A0 = a team's round-1 attractiveness** (identical for all teams) |
+| Share sensitivity *k* | 1.6 |
 
-Order = plan ÷ yield. Production = `min(received × yield, plant capacity × uptime)`, with
-plant capacity 260 MWh per round at round 1 growing 2.5% per round. Sales =
-`min(demand, production + stock)`.
+**Customer attractiveness** `A = .30 × quality + .30 × place + .15 × order ease + .25 × service`:
 
-### 4.4 Calibration result (paper model, run 2026-12-08)
+| P | Term | Normalisation |
+|---|---|---|
+| Product | quality | `(K11 − 0.80) ÷ 0.18` |
+| Place | place | `K8 × K9(previous round)` |
+| Price | order ease | gap-closure index 0.40 → 0.90 (§8.2) |
+| Promotion | service | gap-closure index 0.45 → 0.90 (§8.2) |
+
+**Adoption share** (K5) `= A_i^k ÷ (Σ_j A_j^k + 2N × A_inc^k)`.
+**Demand** `= share × market × (1 + 6% − K6(previous round))`: a team that loses fewer
+accounts than the 6% baseline keeps that much more demand.
+
+### 4.2 Why demand can outrun a strong team
+
+As a team's attractiveness rises its demand jumps, and a forecast that leans on last round
+under-plans. That is the "positive disappointment" of S19 at the customer level (§4.7).
+
+### 4.3 Forecast and plan (where DMU turns into money)
+
+- `forecast = q × demand + (1 − q) × demand(previous round)`
+- **K17** `= 1 − |forecast − demand| ÷ demand` (on the forecast, before stock is netted;
+  review S1)
+- `plan = max(0, forecast − stock on hand)`; `order = plan ÷ K11`
+
+*q* is forecast quality, a KPI index from 0.20 (spreadsheets) to 0.90 (§8.2). With
+seasonality, the naive method misses every quarter turn, so K17 separates teams that have
+forecasting tools from those that do not. **K17 does not separate the median from the
+negligent team** (both forecast naively); the checks assert only that competent beats both.
+
+### 4.4 Production
+
+`production = min(received × K11, 230 × 1.025^(t−1) × K18)` MWh. The plant limit binds for
+the competent team in R10 (283 MWh), so uptime caps a growing firm (review S3).
+
+### 4.5 Suppliers: three named suppliers, each with its own capacity (S25; review S13)
+
+Cathode material is the binding input. **Base capacity** = `N × 172` MWh per round, flat
+(suppliers do not expand on spec). Each supplier also **commits dedicated capacity** to a team
+it can see: `0.35 × visibility(this round) × that team's order(previous round) × supplier's share`.
+
+| Supplier (fictional) | Share of base | Weights: visibility / payment reliability / order stability |
+|---|---|---|
+| Northfield Cathode | 40% | .60 / .20 / .20 |
+| Baylin Materials | 35% | .20 / .60 / .20 |
+| Corrow Chemicals | 25% | .20 / .20 / .60 |
+
+Supplier attractiveness `B = w_v × visibility + w_p × (K15 − 0.6) ÷ 0.4 + w_s × q`. Each
+supplier allocates its base capacity ∝ `B^2`, adds commitments, caps each team at what it
+ordered from that supplier (order × share), and passes unclaimed material to teams still
+short in proportion to their shortfall. **K14** = received ÷ ordered.
+
+### 4.6 Sales
+
+`sold = min(demand, production + stock)`; K9 = sold ÷ demand; revenue K1 = sold × price;
+leftover stock is carried (§5).
+
+### 4.7 Calibration result (model v2, verbatim, run 2026-12-08)
 
 ```
-=== N=6  mix: competent 2, median 2, negligent 2 ===
-competent  cumulative revenue $ 202.7M  round1 $15.00M  round10 $26.46M  gross margin 33.6%
-median     cumulative revenue $ 156.2M  round1 $15.00M  round10 $18.34M  gross margin 28.7%
-negligent  cumulative revenue $ 120.7M  round1 $15.00M  round10 $ 9.97M  gross margin 23.0%
-=== N=10 mix: competent 3, median 4, negligent 3 ===
-competent  cumulative revenue $ 202.9M  round1 $15.00M  round10 $26.47M  gross margin 33.6%
-median     cumulative revenue $ 156.4M  round1 $15.00M  round10 $18.35M  gross margin 28.7%
-negligent  cumulative revenue $ 120.7M  round1 $15.00M  round10 $ 9.86M  gross margin 23.0%
-=== N=10 all median ===  everyone $157.0M
-S27 scaling check (competent at N=6 vs N=10 within 2%): pass
-TARGETS MET
+=== N=6 mixed ===
+competent  cumulative revenue $ 185.3M  R1 $15.00M  R10 $24.70M  gross margin 30.8%  operating profit $ 29.7M  transformation spend $13.54M
+median     cumulative revenue $ 130.3M  R1 $15.00M  R10 $13.13M  gross margin 22.8%  operating profit $  0.1M  transformation spend $ 6.55M
+negligent  cumulative revenue $ 118.8M  R1 $15.00M  R10 $ 8.83M  gross margin 19.2%  operating profit $ -8.1M  transformation spend $ 3.24M
+
+=== N=10 mixed ===
+competent  cumulative revenue $ 185.7M  R1 $15.00M  R10 $24.70M  gross margin 30.8%  operating profit $ 29.9M  transformation spend $13.54M
+median     cumulative revenue $ 131.1M  R1 $15.00M  R10 $13.26M  gross margin 22.9%  operating profit $  0.5M  transformation spend $ 6.55M
+negligent  cumulative revenue $ 119.8M  R1 $15.00M  R10 $ 8.93M  gross margin 19.4%  operating profit $ -7.7M  transformation spend $ 3.24M
+
+=== N=10 all competent === each $160.9M
+=== N=10 all median    === each $135.5M
 ```
 
-- **Targets** (user, 2026-12-08: $100–200M cumulative, about $15M per round): met. The
-  checks are a band per archetype (competent 175–225, median 130–170, negligent 85–125)
-  and the N=6 vs N=10 scaling check.
-- **Both checks fail on planted defects:** with supply not scaling with N, the scaling check
-  fails; with legacy drift removed, the negligent team stays above the band and the run
-  prints `TARGETS MISSED`.
-- **Behaviour that emerged, not scripted:**
-  - competent teams **stock out in rounds 3–7** (demand 185 vs sold 164 MWh in round 4)
-    because demand grows faster than their forecasts. This is the "positive
-    disappointment" of S19 at the customer level, and it fades as forecasting improves;
-  - negligent teams are **squeezed by suppliers in rounds 8–10** (ordered 146, received
-    127 MWh in round 8) because rivals share demand data and pay on time. This is the SCM
-    lesson of S25, appearing without a scripted event.
-- **What the model does not cover:** it takes each archetype's effective capability use
-  `E(t)` as given. Turning decisions into `E` (option bought → fit × adoption × data
-  quality, §6–§9) is the inner chain that P2 builds and tests.
+**Checks (all 20 pass; each shown to fail on a planted defect where one is named):**
+
+| Check | Planted defect that makes it fail |
+|---|---|
+| Revenue bands N=6: competent 175–225, median 130–170, negligent 85–125 | legacy drift removed |
+| S27 scaling: competent at N=6 vs N=10 within 2% | supplier base fixed at 6 slots; incumbents fixed at 12 slots |
+| All-competent section: each team ≥ $130M | supplier base fixed at 6 slots |
+| Competent > median > negligent, rounds 6–10 mean, on K11, K8, K15, NPS, K23, K18, K16, K6, K13, operating margin; competent > both on K17 | perfect forecasting for all (K17 ties) |
+| Negligent revenue falls ≥ 15% R1 → R10 | — (direct assertion; replaces the thin-margin band check, review N2) |
+| Supplier squeeze: negligent receives less than it orders in some round R6–R10 | — |
+| Positive disappointment: competent loses ≥ 5% of demand R4–R7 to under-planning (8.0%) | perfect forecasting for all (1.5%) |
+| Planning matters: perfect forecasting lifts competent revenue ≥ 3% (5.5%) | perfect forecasting for all (0.0%) |
+| AI-risk event: negligent K15 in R10 (0.621) below R8 (0.700) | AI-risk term removed (0.706) |
+| Budget enforced: an overspending script is rejected | budget check removed |
+
+**Honest notes on the result:**
+- **The median team sits at the bottom edge of its band** ($130.3M at N=6, band 130–170). A
+  median script one notch weaker falls out. Whether the median band should be lower is
+  P1-O6.
+- **All-competent sections earn less** ($160.9M each) than a competent team among weaker
+  rivals ($185M), because they split the share taken from incumbents. Absolute revenue bands
+  therefore hold for a **mixed** section only (review S2; P1-O6).
+- **Over ten rounds** the competent firm makes $29.7M operating profit, the median firm
+  breaks even ($0.1M) and the negligent firm loses $8.1M. Intended: a #3–#4 maker that does
+  not modernise falls behind.
 
 ---
 
-## 5. Baseline P&L per round (T3, part 2)
+## 5. P&L per round (T3, part 2)
 
-| Line | Round 1 | Driver |
+| Line | Round 1 | Rule |
 |---|---|---|
-| Revenue | 15.00 | 150 MWh × $0.1M |
-| Materials | (8.52) | 150 ÷ 0.88 yield × $0.05M per MWh input; falls with yield (K11, K3) |
-| Plant conversion | (2.40) | labour, energy, depreciation; fixed per round; uptime (K18) cuts lost hours |
-| **Gross margin** | **4.08 (27%)** | |
-| Unit running costs | (3.30) | §3.1; each unit's KPIs move its own cost lines (§8.2) |
+| Revenue K1 | 15.00 | sold × price |
+| Materials | (8.52) | sold × material cost ÷ K11; material cost $0.050M per MWh in R1, **−1.5% per round** (review S5) |
+| Conversion | (2.68) | $2.40M fixed + $4.0M × (1 − K18) downtime cost (review S3) |
+| **Gross margin** | **3.80 (25.3%)** | revenue − materials − conversion (one definition; review N8) |
+| Unit running costs | (3.02) | §3.1, less the KPI savings below |
+| Carrying cost | 0.00 | stock × material cost × 3% |
 | **Operating profit** | **0.78 (5.2%)** | K2 |
-| Inventory carrying | 0.00 | 3% per round of stock at cost |
-| Transformation spend | (budget, §10) | below the line in the operations report; in ROI K4 |
 
-The financial report shows each line with its "why" chain. Savings are never a flat rate:
-they come from a unit's own cost line changing because one of its KPIs moved (§8.2).
+(v2 adds downtime cost to conversion, so unit running costs were re-based from 3.30 to 3.02
+to keep the 5.2% starting margin.)
+
+**Savings come from a unit's own cost line moving with its KPI** (never a flat rate):
+
+| KPI | Cost line | Rule |
+|---|---|---|
+| K15 AP match | Firm infrastructure | −$0.005M per point above 70% |
+| K16 Days to close | Firm infrastructure | −$0.015M per day below 12 |
+| K12 Inventory accuracy | Inbound logistics | −$0.02M per point above 85% |
+| K10 Warranty cycle | Service | −$0.01M per day below 21 |
+| K20 Turnover | Human resources | −$0.008M per leaver avoided (614 staff × turnover drop) |
+| K11 Yield, K18 Uptime | Materials, conversion | through the formulas above |
+
+**K4 net transformation value** = Σ rounds (operating profit(t) − operating profit(R1)) −
+Σ transformation spend. Absolute, so small scope cannot inflate it.
 
 ---
 
 ## 6. Capabilities (T1, part 1)
 
-Capability keys are **NEW** identifiers. Each option in the catalog (§7) provides some
-capabilities at a level from 0 to 1.
+Keys are **NEW**. Each catalog option provides capabilities at a level from 0 to 1.
 
-| Key | What it does | Main units served |
-|---|---|---|
-| `gl_consolidation` | general ledger, close, consolidation | Firm infrastructure |
-| `budgeting_planning` | budgets, variance reporting | Firm infrastructure |
-| `ap_three_way_match` | match PO, receipt and invoice | Procurement, Firm infrastructure |
-| `mrp_planning` | material requirements planning from the plan | Operations, Procurement |
-| `inventory_tracking` | real-time stock by location (scanners) | Inbound, Outbound |
-| `production_execution` | MES: work orders, genealogy, traceability | Operations |
-| `quality_spc` | statistical process control on the line | Operations |
-| `demand_forecasting` | statistical and ML forecasting | Firm infrastructure, Sales |
-| `supplier_collaboration` | share forecasts and orders with suppliers (portal, extranet) | Procurement, Inbound, Suppliers |
-| `edi_customer` | EDI order and invoice exchange with large customers | Sales, Outbound, Customers |
-| `transport_management` | carrier booking, shipment tracking | Outbound |
-| `customer_360` | one shared customer record | Sales, Service |
-| `sales_pipeline` | opportunities, quotes, pipeline reporting | Sales |
-| `service_case_mgmt` | warranty and service cases, field service | Service |
-| `customer_portal` | self-service ordering, order status, claims | Customers, Sales, Service |
-| `hr_core` | employee records, org structure | Human resources |
-| `recruiting` | applicant tracking | Human resources |
-| `learning_mgmt` | course assignment and tracking (LMS) | Human resources, all units |
-| `data_integration` | ETL and integration pipelines | Technology |
-| `data_store` | warehouse / lake / marts | Technology |
-| `master_data_mgmt` | data-quality rules, matching, stewardship | Technology, all owners of master data |
-| `reporting_olap` | BI dashboards, OLAP cubes | Firm infrastructure, all units |
-| `it_monitoring` | monitoring, alerting, service desk | Technology |
-| `platform_redundancy` | failover, backup, disaster recovery | Technology |
-| `ai_vision_quality` | camera-based defect detection | Operations |
-| `ai_invoice_matching` | ML invoice matching and exception routing | Procurement |
-| `ai_churn_prediction` | flags accounts likely to leave | Sales |
+`gl_consolidation`, `budgeting_planning`, `ap_three_way_match`, `mrp_planning`,
+`inventory_tracking`, `production_execution`, `quality_spc`, `demand_forecasting`,
+`supplier_collaboration`, `edi_customer`, `transport_management`, `customer_360`,
+`sales_pipeline`, `service_case_mgmt`, `customer_portal`, `hr_core`, `recruiting`,
+`learning_mgmt`, `data_integration`, `data_store`, `master_data_mgmt`, `reporting_olap`,
+`it_monitoring`, `platform_redundancy`, `ai_vision_quality`, `ai_invoice_matching`,
+`ai_churn_prediction`. (Units served are listed per option in §7.)
 
 ---
 
 ## 7. Catalog: build, buy or hybrid (T1, part 2; S9, S10)
 
-Vendor names appear as text with a category and a generic tile (S10). Costs are $M;
-capex once, opex per round from go-live. Lead = rounds from decision to go-live (the
-existing band: 1 = one department, 2 = touches the ledger or every site [V, catalog.yaml
-header]). Fit = functional fit to Quellis's processes before configuration. Risk = delivery
-risk (chance-free: it sets how much a lead time slips when skills are short, §8.4).
+Costs in $M. **Capex is paid in equal instalments over the lead rounds**, starting in the
+decision round; a phased cut-over adds 10% (review B2). **Opex** is per round from go-live,
+at full licences; licensing a share of the pool pays that share. **Lead** extends the
+existing 0–2 band (`catalog.yaml` header [V]) to 4 for this case: an ERP built from scratch
+is a multi-quarter project (review N5). **Fit** is the Product score in unit fit (§8.1).
+**Risk** drives slips (§8.4). Units served = the pools whose adoption counts.
 
-| Need | Option | Type | Capex | Opex | Lead | Fit | Lock-in | Risk | Capabilities (level) |
+| Need | Option (key) | Type | Capex | Opex | Lead | Fit | Risk | Units | Capabilities (level) |
 |---|---|---|---|---|---|---|---|---|---|
-| **Platform** | Public cloud IaaS (AWS / Microsoft Azure / Alibaba Cloud / Tencent Cloud) | Buy | 0.30 | 0.10 | 1 | — | M | L | `it_monitoring` .7, `platform_redundancy` .8 |
-| | On-prem refresh (own server room) | Build | 0.90 | 0.04 | 2 | — | L | M | `it_monitoring` .5, `platform_redundancy` .4 |
-| | Hybrid: plant systems on-prem, enterprise apps in cloud | Hybrid | 0.60 | 0.07 | 2 | — | M | M | `it_monitoring` .8, `platform_redundancy` .9 |
-| **ERP** | SAP S/4HANA Cloud | Buy | 1.80 | 0.12 | 2 | 75% | H | M | `gl_consolidation` .9, `ap_three_way_match` .8, `mrp_planning` .8, `inventory_tracking` .6, `budgeting_planning` .7 |
-| | Oracle NetSuite | Buy | 1.20 | 0.10 | 2 | 70% | H | L | `gl_consolidation` .8, `ap_three_way_match` .7, `mrp_planning` .6, `inventory_tracking` .6, `budgeting_planning` .7 |
-| | Kingdee Cloud | Buy | 0.90 | 0.08 | 2 | 68% | M | L | `gl_consolidation` .8, `ap_three_way_match` .7, `mrp_planning` .6, `inventory_tracking` .5, `budgeting_planning` .6 |
-| | Custom-built ERP | Build | 2.60 | 0.06 | 4 | 95% | L | H | same capabilities at .7–.8; needs 4+ developers |
-| | Buy core + build extensions (MRP for cell chemistry, AP rules) | Hybrid | 2.10 | 0.13 | 3 | 88% | H | M | buy-core levels +.1 on `mrp_planning`, `ap_three_way_match` |
-| **MES & quality** | Siemens Opcenter | Buy | 0.90 | 0.06 | 2 | 72% | H | M | `production_execution` .8, `quality_spc` .8 |
-| | Custom MES | Build | 1.20 | 0.03 | 3 | 92% | L | H | `production_execution` .8, `quality_spc` .6 |
-| | Buy MES + build line integrations | Hybrid | 1.10 | 0.06 | 2 | 85% | M | M | `production_execution` .9, `quality_spc` .8 |
-| **Supply chain** | Kinaxis / SAP IBP / Oracle SCM Cloud | Buy | 0.70 | 0.07 | 2 | 72% | H | M | `supplier_collaboration` .7, `transport_management` .7, `demand_forecasting` .4 |
-| | Supplier extranet portal | Build | 0.40 | 0.02 | 2 | 90% | L | M | `supplier_collaboration` .6 |
-| | EDI service (VAN) | Buy | 0.15 | 0.02 | 1 | — | M | L | `edi_customer` .8, `supplier_collaboration` +.2 |
-| **CRM** | Salesforce | Buy | 0.40 | 0.06 | 1 | 78% | H | L | `customer_360` .9, `sales_pipeline` .9, `service_case_mgmt` .8, `customer_portal` .7 |
-| | Microsoft Dynamics 365 | Buy | 0.35 | 0.05 | 1 | 75% | H | L | `customer_360` .8, `sales_pipeline` .8, `service_case_mgmt` .8, `customer_portal` .6 |
-| | HubSpot | Buy | 0.15 | 0.03 | 1 | 65% | M | L | `customer_360` .7, `sales_pipeline` .8, `service_case_mgmt` .4, `customer_portal` .4 |
-| | Custom CRM | Build | 0.70 | 0.02 | 3 | 90% | L | H | all four at .7 |
-| **HR** | Workday | Buy | 0.35 | 0.04 | 2 | 80% | H | L | `hr_core` .9, `recruiting` .8, `learning_mgmt` .8 |
-| | SAP SuccessFactors | Buy | 0.30 | 0.04 | 2 | 78% | H | L | `hr_core` .9, `recruiting` .7, `learning_mgmt` .8 |
-| | Spreadsheets + LMS subscription | Hybrid | 0.05 | 0.01 | 1 | 60% | L | L | `learning_mgmt` .6 |
-| **Data foundation** | Cloud warehouse (Snowflake / Google BigQuery / Azure Synapse) | Buy | 0.25 | 0.05 | 1 | — | M | L | `data_store` .8 |
-| | Data lake on cloud storage | Build | 0.20 | 0.03 | 2 | — | L | M | `data_store` .6 (raw data; ML-friendly, weaker for reporting) |
-| | Integration platform (Informatica / Fivetran) | Buy | 0.20 | 0.04 | 1 | — | M | L | `data_integration` .8 |
-| | Master data management + stewardship | Buy | 0.25 | 0.03 | 2 | — | M | M | `master_data_mgmt` .8 |
-| | BI and OLAP (Power BI / Tableau) | Buy | 0.10 | 0.03 | 1 | — | M | L | `reporting_olap` .8 (unlock, §9) |
-| **AI** | Forecasting ML (Azure ML / AWS SageMaker / Alibaba Cloud PAI) | Buy | 0.30 | 0.04 | 1 | — | M | M | `demand_forecasting` .9 (unlock, §9) |
-| | Vision quality inspection | Buy | 0.50 | 0.04 | 2 | — | M | M | `ai_vision_quality` .9 (unlock, §9) |
-| | Invoice-matching ML | Buy | 0.15 | 0.02 | 1 | — | M | M | `ai_invoice_matching` .9 (unlock, §9) |
-| | Churn prediction | Build | 0.20 | 0.01 | 1 | — | L | M | `ai_churn_prediction` .8 (unlock, §9) |
+| 1 Platform | Public cloud IaaS: AWS / Azure / Alibaba Cloud / Tencent Cloud (`cloud`) | Buy | .30 | .10 | 1 | — | L | Technology | `it_monitoring` .7, `platform_redundancy` .8 |
+| | On-prem refresh (`onprem`) | Build | .90 | .04 | 2 | — | M | Technology | `it_monitoring` .5, `platform_redundancy` .4 |
+| | Hybrid: plant systems on-prem, enterprise apps in cloud (`hybrid_plat`) | Hybrid | .60 | .07 | 2 | — | M | Technology | `it_monitoring` .8, `platform_redundancy` .9 |
+| 2 ERP | SAP S/4HANA Cloud (`sap`) | Buy | 1.80 | .12 | 2 | .75 | M | Firm infra, Procurement, Inbound, Operations | GL .9, AP .8, MRP .8, inventory .6, budgeting .7 |
+| | Oracle NetSuite (`netsuite`) | Buy | 1.20 | .10 | 2 | .70 | L | same | GL .8, AP .7, MRP .6, inventory .6, budgeting .7 |
+| | Kingdee Cloud (`kingdee`) | Buy | .90 | .08 | 2 | .68 | L | same | GL .8, AP .7, MRP .6, inventory .5, budgeting .6 |
+| | Custom ERP (`custom_erp`) | Build | 2.60 | .06 | 4 | .95 | H | same | GL .75, AP .75, MRP .8, inventory .7, budgeting .7 |
+| | Buy core + build cell-chemistry MRP and AP rules (`hybrid_erp`) | Hybrid | 2.10 | .13 | 2 | .88 | M | same | GL .9, AP .9, MRP .9, inventory .6, budgeting .7 |
+| 3 MES | Siemens Opcenter (`siemens_mes`) | Buy | .90 | .06 | 2 | .72 | M | Operations | `production_execution` .8, `quality_spc` .8 |
+| | Buy MES + build line integrations (`hybrid_mes`) | Hybrid | 1.10 | .06 | 2 | .85 | M | Operations | `production_execution` .9, `quality_spc` .8 |
+| | Custom MES | Build | 1.20 | .03 | 3 | .92 | H | Operations | `production_execution` .8, `quality_spc` .6 |
+| 4 Supply chain | Kinaxis / SAP IBP / Oracle SCM Cloud (`scm_suite`) | Buy | .70 | .07 | 2 | .72 | M | Procurement, Inbound, Outbound | `supplier_collaboration` .7, `transport_management` .7, `demand_forecasting` .4 |
+| | Supplier extranet (`extranet`) | Build | .40 | .02 | 2 | .90 | M | Procurement, Inbound | `supplier_collaboration` .6 |
+| | EDI service (`edi`) | Buy | .15 | .02 | 1 | — | L | Sales, Outbound, Procurement | `edi_customer` .8, `supplier_collaboration` .2 |
+| 5 CRM | Salesforce (`salesforce`) | Buy | .40 | .06 | 1 | .78 | L | Sales, Service | 360 .9, pipeline .9, cases .8, portal .7 |
+| | Microsoft Dynamics 365 | Buy | .35 | .05 | 1 | .75 | L | Sales, Service | 360 .8, pipeline .8, cases .8, portal .6 |
+| | HubSpot (`hubspot`) | Buy | .15 | .03 | 1 | .65 | L | Sales, Service | 360 .7, pipeline .8, cases .4, portal .4 |
+| | Custom CRM | Build | .70 | .02 | 3 | .90 | H | Sales, Service | all four .7 |
+| 6 HR | Workday (`workday`) | Buy | .35 | .04 | 2 | .80 | L | HR | `hr_core` .9, `recruiting` .8, `learning_mgmt` .8 |
+| | SAP SuccessFactors | Buy | .30 | .04 | 2 | .78 | L | HR | `hr_core` .9, `recruiting` .7, `learning_mgmt` .8 |
+| | LMS subscription only | Hybrid | .05 | .01 | 1 | .60 | L | HR | `learning_mgmt` .6 |
+| 7 Data | Cloud warehouse: Snowflake / BigQuery / Azure Synapse (`warehouse`) | Buy | .25 | .05 | 1 | — | L | Technology | `data_store` .8; **enables BI/OLAP** |
+| | Data lake on cloud storage (`lake`) | Build | .20 | .03 | 2 | — | M | Technology | `data_store` .6; **enables ML but not BI/OLAP** |
+| | Integration platform: Informatica / Fivetran (`integration`) | Buy | .20 | .04 | 1 | — | L | Technology | `data_integration` .8 |
+| | Master data management (`mdm`) | Buy | .25 | .03 | 2 | — | M | Technology | `master_data_mgmt` .8 |
+| | BI and OLAP: Power BI / Tableau (`bi_olap`) | Buy | .10 | .03 | 1 | — | L | Firm infra, Sales | `reporting_olap` .8 (gated, §9.3) |
+| 8 AI | Forecasting ML: Azure ML / SageMaker / Alibaba PAI (`ml_forecast`) | Buy | .30 | .04 | 1 | — | M | Firm infra, Sales | `demand_forecasting` .9 (gated) |
+| | Vision inspection (`ai_vision`) | Buy | .50 | .04 | 2 | — | M | Operations | `ai_vision_quality` .9 (gated) |
+| | Invoice-matching ML (`ai_invoice`) | Buy | .15 | .02 | 1 | — | M | Procurement | `ai_invoice_matching` .9 (gated) |
+| | Churn prediction (`ai_churn`) | Build | .20 | .01 | 1 | — | M | Sales | `ai_churn_prediction` .8 (gated) |
 
-**Design intent (D3 of spec 09: each of build, buy and hybrid wins somewhere):**
-- **Buy wins** where the process is standard and speed matters: CRM, HR, data platform.
-- **Build wins** where fit matters and the team has developers and time: the supplier
-  extranet (cheap, high fit, no lock-in).
-- **Hybrid wins** where the core is standard but Quellis is different: ERP (cell-chemistry
-  MRP) and MES (line integration).
-- A full custom ERP is the trap: highest fit, four rounds, high delivery risk.
+Rows with a key are in the model. The five without one (Dynamics, custom MES, custom CRM,
+SuccessFactors, LMS only) are catalog choices the archetype scripts do not use.
+
+**Where each type wins (D3; review N6):** Buy wins on standard processes and speed (CRM,
+HR, data platform). Hybrid wins where the core is standard but Quellis is not (ERP with
+cell-chemistry MRP, MES with line integration); the competent script uses both. Build wins
+on the cheap, high-fit supplier extranet, and the **data lake wins an AI-first path**: it
+is cheaper and satisfies the ML gates but cannot feed BI/OLAP. The custom ERP is the trap:
+four rounds, high risk, slips without skills (the negligent script).
 
 ---
 
-## 8. Unit needs and effect rules (T2, T4)
+## 8. Unit fit, effect rules, adoption and capacity (T2, T4)
 
-### 8.1 Unit needs: each unit's 4P ideal (T2)
+### 8.1 Unit fit: each unit's 4P ideal (T2)
 
-Fit for a unit and a system is the weighted closeness of the system's attributes to the
-unit's ideal on four Ps (S7, S18). Weights sum to 1 per unit.
+**Fit is used once** (in adoption, §8.5), never again in `E` (review S9). For a unit and an
+option: `fit = w_Product × catalog fit + w_Price × cut-over score + w_Place × placement score
++ w_Promotion × rollout score`. For an option serving several units, fit is the pool-weighted
+mean. Infrastructure, data and AI rows have no catalog fit; their Product score is 0.80.
 
-| Unit | Product (what it must do) | Price (effort it will tolerate) | Place (how it must run) | Promotion (how it wants to be brought in) | Weights P / Pr / Pl / Pm |
-|---|---|---|---|---|---|
-| Inbound logistics | `inventory_tracking` ≥ .7, `supplier_collaboration` ≥ .6 | low: shift work, no time for long screens | handheld scanners on the dock; works through Wi-Fi drops | hands-on training at the dock; a super-user per shift | .35 / .20 / .30 / .15 |
-| Operations | `production_execution` ≥ .8, `quality_spc` ≥ .7 | very low: line cannot stop for a cut-over | on-prem or hybrid: line systems must run if the internet fails | supervisors trained first; champions on each line | .35 / .25 / .25 / .15 |
-| Outbound logistics | `transport_management` ≥ .6, `inventory_tracking` ≥ .6 | low | mobile and carrier links | short task-based training | .35 / .20 / .30 / .15 |
-| Sales & marketing | `customer_360` ≥ .8, `sales_pipeline` ≥ .7 | medium: will log calls only if it saves time | mobile and laptop, anywhere | peer champions; leaders using it visibly | .40 / .20 / .15 / .25 |
-| Service | `service_case_mgmt` ≥ .7, `customer_360` ≥ .6 | medium | mobile for field engineers | role-based training | .40 / .20 / .20 / .20 |
-| Firm infrastructure | `gl_consolidation` ≥ .8, `budgeting_planning` ≥ .6, `demand_forecasting` ≥ .6, `reporting_olap` ≥ .6 | high tolerance if it closes faster | cloud fine; audit trail required | formal training; parallel run before cut-over | .45 / .15 / .15 / .25 |
-| Human resources | `hr_core` ≥ .7, `learning_mgmt` ≥ .7 | medium | cloud fine; personal data protected | vendor training | .40 / .25 / .15 / .20 |
-| Technology | `it_monitoring` ≥ .7, `platform_redundancy` ≥ .7, `data_integration` ≥ .6 | high | any; dislikes lock-in | technical certification | .40 / .15 / .30 / .15 |
-| Procurement | `ap_three_way_match` ≥ .7, `supplier_collaboration` ≥ .6 | medium | cloud fine | formal training | .40 / .20 / .15 / .25 |
-| Customers | quality, delivery, ease, service (§4.1) | — | — | — | .30 / .15 / .30 / .25 |
-| Suppliers | demand visibility, payment reliability, order stability (§4.3) | — | — | — | (supplier attractiveness weights, §4.3) |
-
-### 8.2 Effect rules: capability used → KPI → money (T4)
-
-**Effective use** of a capability by a unit (the `E` the paper model takes as given):
-
-`E = level (catalog) × fit (unit, §8.1) × adoption (Bass, §8.5) × usable-capacity ratio (§8.6) × data-quality factor (§9.2)`
-
-**Gap closure.** Each KPI starts at its drifting base and closes part of the gap to its best
-value: `KPI = base(t) + (best − base(t)) × min(1, Σ weight_c × E_c)`. Every term shows in
-the "why" ("yield 91.2% = base 87.1% + 24% of the gap: `production_execution` E .45 ×
-weight .40 …").
-
-| KPI | Capability weights (sum ≤ 1) | Money effect (§5 lines) |
+| Unit | Product needs (what the option must do) | Weights P / Price / Place / Promotion |
 |---|---|---|
-| K11 Yield | `production_execution` .40, `quality_spc` .35, `ai_vision_quality` .25 | materials cost (÷ yield) → K3 |
-| K8 On-time delivery | `mrp_planning` .40, `inventory_tracking` .30, `transport_management` .30 | customer attractiveness (Place) |
-| K17 Forecast accuracy (via q) | `demand_forecasting` .60, `sales_pipeline` .25, `reporting_olap` .15 | plan → stock-outs or overstock |
-| K15 AP match | `ap_three_way_match` .60, `supplier_collaboration` .20, `ai_invoice_matching` .20 | Firm infrastructure cost −$0.05M per 10 points; supplier attractiveness |
-| Supplier visibility | `supplier_collaboration` .70, `demand_forecasting` .30 | supplier allocation (K14) |
-| K7 NPS / service | `service_case_mgmt` .40, `customer_360` .35, `customer_portal` .25 | customer attractiveness (Promotion); K6 churn |
-| Order ease | `customer_portal` .60, `edi_customer` .40 | customer attractiveness (Price) |
-| K18 Uptime | `it_monitoring` .50, `platform_redundancy` .50 | plant capacity × uptime |
-| K12 Inventory accuracy | `inventory_tracking` .60, `master_data_mgmt` .25, `mrp_planning` .15 | Inbound cost −$0.02M per point; K8 |
-| K16 Days to close | `gl_consolidation` .55, `data_integration` .20, `reporting_olap` .25 | Firm infrastructure cost −$0.015M per day saved |
-| K10 Warranty cycle | `service_case_mgmt` .60, `customer_portal` .20, `customer_360` .20 | Service cost −$0.01M per day saved |
-| K6 Churn | `ai_churn_prediction` .40, `customer_360` .30, NPS gap closed .30 | lost accounts reduce next round's attractiveness |
-| K20 Turnover | `learning_mgmt` .40, `hr_core` .30, unit fit average .30 | HR cost: replacing a leaver $0.008M |
-| K21 Time to hire | `recruiting` .70, `hr_core` .30 | vacancies slow capacity (§8.6) |
+| Inbound logistics | `inventory_tracking`, `supplier_collaboration` | .35 / .20 / .30 / .15 |
+| Operations | `production_execution`, `quality_spc` | .35 / .25 / .25 / .15 |
+| Outbound logistics | `transport_management`, `inventory_tracking` | .35 / .20 / .30 / .15 |
+| Sales & marketing | `customer_360`, `sales_pipeline` | .40 / .20 / .15 / .25 |
+| Service | `service_case_mgmt`, `customer_360` | .40 / .20 / .20 / .20 |
+| Firm infrastructure | `gl_consolidation`, `budgeting_planning`, `demand_forecasting`, `reporting_olap` | .45 / .15 / .15 / .25 |
+| Human resources | `hr_core`, `learning_mgmt` | .40 / .25 / .15 / .20 |
+| Technology | `it_monitoring`, `platform_redundancy`, `data_integration` | .40 / .15 / .30 / .15 |
+| Procurement | `ap_three_way_match`, `supplier_collaboration` | .40 / .20 / .15 / .25 |
 
-The weights for yield, on-time, forecast, AP match, visibility, service, order ease and uptime
-are the ones in `market_model.py`; the rest are new here and are first exercised in P2.
+| P | Score | Values |
+|---|---|---|
+| Price (effort and disruption) | cut-over | big bang .45; phased .90 (+10% capex) |
+| Place (where it runs) | platform in place | Operations: legacy .5, cloud .5, on-prem 1.0, hybrid .95 (the line must run if the internet fails). Others: legacy .5, cloud 1.0, on-prem .75, hybrid .95 |
+| Promotion (how it is introduced) | rollout | none .20; basic training .60; role-based training + champions .95 |
 
-### 8.3 Legacy drift (status-quo decay)
+### 8.2 Effect rules (T4)
 
-Per round, while a KPI's gap stays open, its base worsens by: on-time −1.2 points,
-uptime −0.4, service −1.2, yield −0.3 (as in the paper model); days to close +0.3 days;
-inventory accuracy −0.5 points. Replacing the legacy system for that area stops its drift.
+**Effective use** of a capability: `E = level × adoption × usable-capacity ratio × DQ factor`.
+When two live options provide the same capability, E is the larger of the two, except
+`supplier_collaboration`, where options add up (capped at 1): an extranet plus EDI together
+give suppliers more visibility.
 
-### 8.4 Delivery risk (no randomness)
+**Gap closure:** `KPI = base(t) + (best − base(t)) × min(1, Σ weight × E)`. A weight on
+another KPI (`@K12`) uses the fraction of that KPI's gap already closed this round.
 
-Risk is not a dice roll (S6). An option's lead time slips by one round when **both** its
-risk is H (or M with a Build) **and** the team lacks the required skills at go-live (too
-few developers or no hired integration specialist). The "why" names the missing skill.
+| KPI | Base → best | Weights |
+|---|---|---|
+| K12 Inventory accuracy | 85% → 99% | `inventory_tracking` .60, `master_data_mgmt` .25, `mrp_planning` .15 |
+| K13 Receiving errors | 6% → 1% | `inventory_tracking` .50, `supplier_collaboration` .30, `master_data_mgmt` .20 |
+| K11 Yield | 88% → 96% | `production_execution` .40, `quality_spc` .35, `ai_vision_quality` .25 |
+| K8 On-time delivery | 82% → 98% | `mrp_planning` .35, `transport_management` .25, `inventory_tracking` .20, **@K12** .20 |
+| Forecast quality *q* | 0.20 → 0.90 | `demand_forecasting` .60, `sales_pipeline` .25, `reporting_olap` .15 |
+| K15 AP match | 70% → 97% | `ap_three_way_match` .60, `supplier_collaboration` .20, `ai_invoice_matching` .20 |
+| Supplier visibility | 0.10 → 0.95 | `supplier_collaboration` .60, `edi_customer` .10, `demand_forecasting` .30 |
+| Service index | 0.45 → 0.90 | `service_case_mgmt` .40, `customer_360` .35, `customer_portal` .25 |
+| Order ease | 0.40 → 0.90 | `customer_portal` .60, `edi_customer` .40 |
+| K18 Uptime | 93% → 99.5% | `it_monitoring` .50, `platform_redundancy` .50 |
+| K16 Days to close | 12 → 4 | `gl_consolidation` .55, `data_integration` .20, `reporting_olap` .25 |
+| K10 Warranty cycle | 21 → 5 days | `service_case_mgmt` .60, `customer_portal` .20, `customer_360` .20 |
+| K6 Churn | 6% → 2% | `ai_churn_prediction` .40, `customer_360` .30, **@service** .30 |
+| K20 Turnover | 4.5% → 2.0% | `learning_mgmt` .40, `hr_core` .30, average fit of live options .30 (scaled (fit − .45) ÷ .5) |
+| K21 Time to hire | 60 → 30 days | `recruiting` .70, `hr_core` .30 |
+
+**K7 NPS** `= round(80 × service index − 24)`: +12 at start, +48 at best (review S6).
+
+### 8.3 Legacy drift
+
+While a KPI's replacing capability has `E < 0.3`, its base drifts each round: K8 −1.2
+points, K18 −0.4, service −1.2, K11 −0.3, K12 −0.5, K16 +0.3 days. Replacing capabilities:
+`mrp_planning`, `platform_redundancy`, `service_case_mgmt`, `production_execution`,
+`inventory_tracking`, `gl_consolidation`.
+
+### 8.4 Delivery risk and K22 (no randomness)
+
+A **risky** option (risk H, or risk M with Build) slips **one round** when a required skill
+is missing when it is decided: Build or Hybrid needs at least one developer; Hybrid or risk H
+needs an integration specialist. The "why" names the missing skill. **K22** counts go-lives
+on the date promised at decision, divided by the 8 needs.
 
 ### 8.5 Adoption (Bass, S19)
 
-For each unit and system: `A(t+1) = A(t) + fit × (p + q × A(t)) × (1 − A(t))`, starting
-from 0 at go-live. Promotion decisions set `p` and `q`:
+At go-live, **trained users start using the system**: `A = 0.5 × share trained × fit`. Each
+later round: `A ← A + fit × (p + q × A) × (1 − A)`.
 
-| Rollout approach | p | q | Adoption after 2 / 4 / 6 rounds (fit shown) |
-|---|---|---|---|
-| No training, announcement only | .03 | .30 | 3% / 7% / 12% (fit .5) |
-| Basic training | .08 | .35 | 13% / 30% / 50% (fit .75) |
-| Role-based training + champions | .15 | .55 | 31% / 70% / 93% (fit .9) |
+| Rollout | Promotion score | p | q | Training $ per user | Adoption at go-live / +2 / +4 rounds, at fit .75 |
+|---|---|---|---|---|---|
+| None, announcement only | .20 | .03 | .30 | 0 | 0% / 5% / 12% (0% trained) |
+| Basic training | .60 | .08 | .35 | $200 | 30% / 50% / 68% (80% trained) |
+| Role-based training + champions | .95 | .15 | .55 | $600 | 38% / 70% / 90% (100% trained) |
 
-(Computed 2026-12-08 with the formula above.) Adoption is the share of the unit's pool
-(§3.1) that uses the system. It is the **demand** side of S19 for internal units.
+(Same fit in every row, review S9; computed 2026-12-08 with the formulas above.)
 
-### 8.6 Capacity: the supply side for internal units (S29)
+### 8.6 Capacity (S29)
 
-Usable capacity = `min(access, skills, support, throughput)` per unit and system.
-**Usable-capacity ratio** in §8.2 = `min(1, usable capacity ÷ adopting users)`.
+**Usable-capacity ratio** = `min(1, licences ÷ adoption, skills ÷ adoption, support ratio,
+throughput)`, per option:
+- **Access:** share of the pool licensed.
+- **Skills:** share trained, plus on-the-job learning `0.5 × (1 − trained) × Promotion score`.
+- **Support:** available hours ÷ needed hours, across all live options. Available = 2,000
+  + 400 per support or integration hire. Needed = adopting users × 1.0 hour in the first two
+  rounds after go-live, 0.3 after.
+- **Throughput:** 0.6 while the legacy server room is the platform, 1.0 after a new
+  platform goes live.
 
-| Part | How it is provisioned | Authored volume |
-|---|---|---|
-| Access | licences bought, per unit | each option's opex is per 100 users; licences are bought in blocks of 10 |
-| Skills | users trained (HR's K19) | role-based training $0.6k per user; basic $0.2k |
-| Support | help-desk and key-user hours | 1.0 hour per adopting user per round for two rounds after go-live, then 0.3; 1 IT staff ≈ 400 hours |
-| Throughput | platform sizing | transactions per round: AP invoices 4,200; purchase orders 1,500; goods receipts 1,800; work orders 2,600; sales orders 900; service cases 650; journal entries 9,000 (all grow with volume) |
+**Mismatch (S19):** ratio < 1 is the **positive disappointment** (users want more than was
+provisioned; the "why" names the binding part). Licences or training beyond adoption is
+**waste**, shown as idle spend in the operations report and in K4.
 
-**The mismatch (S19), unit by unit:**
-- **Adopting users > usable capacity** (positive disappointment): the ratio < 1 cuts `E`;
-  the "why" names the bottleneck (for example "skills: 40 of 90 trained").
-- **Usable capacity > adopting users** (wasted investment): idle licences and unused
-  training appear as a waste line in the operations report, and in K4.
+**K19 training coverage** = users trained across all units (each person once) ÷ 273.
 
 ---
 
-## 9. Data entities and unlocks (T5; S11, S12)
+## 9. Data quality and unlocks (T5; S11, S12)
 
 ### 9.1 Master data with hidden quality
 
-Quality is **hidden until audited** (the Data hub shows only symptoms). An audit costs
-$0.03M per entity and takes one round.
-
-| Entity | Owner unit | Hidden starting error | Symptom students see before an audit |
+| Entity | Owner | Hidden error at start | Symptom before an audit |
 |---|---|---|---|
-| Vendor master | Procurement | 14% duplicate or stale vendors | AP mismatches; double payments |
-| Material / item master | Inbound logistics | 9% inconsistent units of measure | stock counts disagree with the system |
-| Bill of materials | Operations | 8% inaccurate | material shortages mid-run |
-| Customer master | Sales & marketing | 11% duplicate accounts | two reps calling the same buyer |
-| Production records | Operations | 15% gaps (shift-end typing) | quality reports that cannot trace a defect |
-| Employee records | Human resources | 7% errors | training records wrong |
+| Vendor master | Procurement | 14% | AP mismatches, double payments |
+| Item master | Inbound logistics | 9% | counts disagree with the system |
+| Bill of materials | Operations | 8% | mid-run material shortages |
+| Customer master | Sales & marketing | 11% | two reps calling one buyer |
+| Production records | Operations | 15% | defects that cannot be traced |
+| Employee records | Human resources | 7% | wrong training records |
 
-Cleansing removes 40% of the remaining errors per round while funded ($0.04M per entity).
-Without a governance rule (owner + quality rule + `master_data_mgmt`), errors regrow by
-0.5 points per round.
+- **Audit:** $0.03M per entity; reveals the true error rate.
+- **Cleansing:** $0.04M per entity per round while the error is above 2%; removes 40% of the
+  remaining error each round (floor 2%).
+- **Without governance** (an owner + a quality rule), error regrows 0.5 points per round
+  (cap 30%).
+- **MES writes production records at source:** once an MES is live with adoption > 50%,
+  production-record error drops to 3%.
 
-### 9.2 Data-quality factor
+### 9.2 DQ factor and K23
 
-`DQ factor = 1 − 2 × error rate` of the entity a capability depends on (floor 0.3). Vendor
-master at 14% gives 0.72; cleaned to 3% gives 0.94. K23 is the mean DQ factor across the
-six entities.
+`DQ factor = max(0.3, 1 − 2 × error)` of the entity a capability depends on (forecasting
+uses the mean of item and customer; BI/OLAP uses the mean of all six). **K23** = mean DQ
+factor over the six entities: 0.72 at the start.
 
-### 9.3 Unlocks (T5)
+| Capability | Depends on |
+|---|---|
+| `ap_three_way_match`, `ai_invoice_matching`, `supplier_collaboration` | vendor |
+| `mrp_planning` | bill of materials |
+| `inventory_tracking` | item |
+| `production_execution`, `quality_spc`, `ai_vision_quality` | production records |
+| `customer_360`, `sales_pipeline`, `customer_portal`, `ai_churn_prediction` | customer |
+| `demand_forecasting` | item + customer |
+| `reporting_olap` | all six |
+| `hr_core`, `learning_mgmt`, `recruiting` | employee |
 
-| Unlock | Condition | Adds | Risk if forced early |
-|---|---|---|---|
-| BI and OLAP | `data_store` live and `data_integration` ≥ .5 | `reporting_olap` | — (not purchasable before) |
-| Forecasting ML | `reporting_olap` live, item and customer master error ≤ 5%, K17 ≥ 85% | `demand_forecasting` .9 | — |
-| Invoice-matching ML | ERP AP live; **vendor master error ≤ 5% is advised, not required** | `ai_invoice_matching` | with vendor error > 5%, ML **amplifies** bad matches: K15 falls by twice the error rate (AI-risk event, S12) |
-| Vision quality | MES live, production records error ≤ 5% | `ai_vision_quality` | — |
-| Churn prediction | CRM live, customer master error ≤ 5% | `ai_churn_prediction` | — |
-| Vendor-managed inventory | SCM live, EDI live, supplier visibility ≥ .8 | supplier attractiveness +.1 | — |
+### 9.3 Unlock gates (T5)
 
-The invoice-matching row is the one deliberate trap: it is available early so that a team
-that skipped the vendor audit can learn the chapter 11 lesson by experience.
+A purchase before its gate is met is **refused** (the model raises an error).
+
+| Option | Gate |
+|---|---|
+| BI and OLAP | warehouse live and integration live |
+| Forecasting ML | a data store (warehouse **or** lake) live, integration live, item and customer error ≤ 5% (no K17 threshold; review S1) |
+| Vision inspection | an MES live and production-record error ≤ 5% |
+| Churn prediction | a CRM live and customer error ≤ 5% |
+| Invoice-matching ML | an ERP live. **Vendor error ≤ 5% is advised, not required** |
+
+**The deliberate trap (S12):** invoice-matching ML on dirty vendor data. While vendor error
+is above 5%, K15 loses `2 × vendor error × invoice-ML adoption` (rate units: in R10 the
+negligent team has 18.5% vendor error and 23% adoption, so −8.6 points). In the model the negligent team's K15 goes 0.700 (R8) →
+0.647 (R9) → 0.621 (R10).
 
 ---
 
 ## 10. Budget and staff
 
-| Item | Value | Note |
+| Item | Value |
+|---|---|
+| Transformation budget | $1.5M per round; **unspent budget carries over** (review B2) |
+| Capex | paid in equal instalments over the lead rounds (§7) |
+| Staff | developer $0.03M/round, data engineer $0.035M, integration specialist $0.035M, support $0.02M |
+| Performance link | none in v1 (P1-O3) |
+
+**Competent estate, line by line (model `-v`, review S12): $13.54M** of the $15.0M
+available, about $1.5M to spare.
+
+| Group | $M | Lines |
 |---|---|---|
-| Transformation budget | $1.5M per round | capex, opex, training, audits, hires |
-| Reinvestment | P1-O3 | how improved profit raises later budgets is open |
-| Full competent estate | about $12.4M over 10 rounds (the §11 competent path: options' capex + opex from go-live, audits, cleansing, training, two developers and an integration specialist) | fits a $15M budget with about $2.5M for mistakes; buying everything at once does not fit any single round |
-| Hireable staff (agents, spec 09 §3.7) | developer $0.03M/round, data engineer $0.035M, integration specialist $0.035M, trainer $0.02M | profiles and pseudo-rules are P5 content |
+| Capex | 8.085 | hybrid ERP 2.31, hybrid MES 1.21, SCM .77, hybrid platform .66, vision .55, Salesforce .44, Workday .385, ML forecasting .33, warehouse .275, MDM .275, integration .22, churn .22, EDI .165, invoice ML .165, BI .11 (all phased, +10%) |
+| Opex | 3.60 | hybrid ERP .91, hybrid platform .56, Salesforce .42, hybrid MES .30, SCM .28, warehouse .25, integration .20, BI .12, EDI .12, ML forecasting .12, Workday .12, MDM .09, invoice ML .06, vision .04, churn .01 |
+| Cleansing | 0.76 | vendor, item, BOM, customer, production |
+| Staff | 0.56 | integration specialist R1–R10 .35, developer R4–R10 .21 |
+| Training | 0.445 | role-based on every purchase |
+| Audits | 0.09 | vendor, item, customer |
+| **Total** | **13.54** | |
 
 ---
 
-## 11. Playthrough (paper)
+## 11. Playthroughs (= the model's decision scripts)
 
-**Competent path** (matches the paper model's `competent` archetype):
-1. R1 Discover: audit vendor and item masters (finds 14% and 9%); interview Procurement and
-   Operations.
-2. R2 Architect: hybrid platform; hires an integration specialist.
-3. R3 Platforms → R4 ERP: hybrid ERP; vendor cleansing funded; role-based training planned.
-4. R4–R5: stock-outs appear (demand 185 vs sold 164 MWh): the "why" points at
-   forecast accuracy 80% and no forecasting capability.
-5. R5 SCM + EDI: suppliers now see demand; supplier attractiveness rises.
-6. R6 Data foundation: warehouse, integration, MDM with owners.
-7. R7 Roll out: training completion 85%; ERP adoption 70% in Procurement.
-8. R8 OLAP; R9 forecasting ML and invoice ML on clean data.
-9. R10: revenue $26.5M per round, cumulative $203M; supplier fill 100%.
+**Competent** (go-lives in brackets): R1 audit vendor, item and customer; hire an
+integration specialist; hybrid platform [R3]. R2 hybrid ERP, phased, role-based [R4];
+cleanse vendor, item, BOM. R3 Salesforce [R4]; govern vendor and item; cleanse customer. R4
+hybrid MES [R6]; EDI [R5]; hire a developer; cleanse production. R5 SCM suite [R7];
+warehouse and integration [R6]; govern customer, BOM, production. R6 BI/OLAP [R7]; MDM [R8];
+Workday [R8]. R7 forecasting ML and invoice ML [R8]. R8 vision inspection [R10]. R9 churn
+prediction [R10].
+*What happens:* demand outruns the plan in R5–R7 (R6: demand 226.9, sold 203.2 MWh); the
+"why" points at forecast quality 0.32. From R8 forecasting closes the gap. In R10 the plant
+limit binds (283 MWh sold of 296 demanded). Revenue $24.7M in R10, $185.3M in total.
 
-**Negligent path:**
-1. Buys a custom ERP in R5 with no developers: lead time slips (skills missing, §8.4).
-2. No audits; turns on invoice-matching ML in R9: AP match **falls** (AI-risk event).
-3. No supplier collaboration: in R8 it ordered 146 MWh and received 127.
-4. R10: revenue $10.0M per round, cumulative $121M; the "why" for every fall names a
-   decision not taken.
+**Median:** cloud R2 [R3]; vendor audit R3, cleansing R4; NetSuite R3 [R5]; HubSpot R4 [R5];
+Siemens MES R5 [R7]; SCM R6 [R8]; warehouse and integration R7 [R8]; BI R8 [R9]. Basic
+training (80%), mostly big-bang cut-overs. MES on cloud fits Operations poorly (Place .5).
+$130.3M in total.
+
+**Negligent:** custom ERP in R3 with no developer: slips one round, live in R8. HubSpot R6
+[R7], no training. Invoice ML R8 [R9] on vendor data at 18.5% error: K15 falls 0.700 →
+0.621. No audits, no supplier collaboration: suppliers short it in R6, R7 and R10 (R7:
+ordered 149.6, received 141.0). $118.8M in total; $11.8M of budget never spent.
 
 ---
 
@@ -530,12 +591,12 @@ that skipped the vendor audit can learn the chapter 11 lesson by experience.
 
 | # | Criterion | Evidence |
 |---|---|---|
-| P1-D1 | Every KPI K1–K23 has a home unit, one BSC perspective and a weight; weights sum to 1 per perspective | §3.2 |
-| P1-D2 | Every KPI traces to at least one decision (option, rollout, audit, hire) through §8.2 or §4 | §8.2, §9 |
-| P1-D3 | Calibration targets met at N = 6 and N = 10; checks fail on planted defects | §4.4; `market_model.py` |
-| P1-D4 | Build, buy and hybrid each have a situation where they win | §7 design intent |
-| P1-D5 | Every number is deterministic and authored; nothing random | §8.4; model has no random calls |
-| P1-D6 | Independent review recorded | review file in `design/10-battery-case/` |
+| P1-D1 | Each KPI K1–K23 has one home unit, one perspective, a weight; weights sum to 1 per perspective | §3.2 |
+| P1-D2 | Each KPI traces to a decision through a written rule | §3.2 "Rule" column → §4, §5, §8, §9 |
+| P1-D3 | Calibration targets met at N = 6 and 10 by decision scripts run through this document's rules; every check fails on a planted defect | §4.7; `market_model.py` |
+| P1-D4 | Build, buy and hybrid each win somewhere | §7 |
+| P1-D5 | Deterministic: no random numbers anywhere | model has no random calls; §8.4 |
+| P1-D6 | Independent re-review passes | `design/10-battery-case/REVIEW-*.md` |
 
 ---
 
@@ -543,18 +604,18 @@ that skipped the vendor audit can learn the chapter 11 lesson by experience.
 
 | # | Assumption [A] | Confirmation step |
 |---|---|---|
-| 1 | The casepack schema can gain sections for units, KPIs (T6), market and supply parameters without breaking the Riverside pack or the validator | P2 contract against `backend/app/casepack/models.py` and the validator |
-| 2 | The existing `capabilities.yaml` / `catalog.yaml` shapes can carry capability levels per option, or need a new field | P3 contract review |
-| 3 | `_preference_alignments` generalises to the §8.1 unit needs | spec 09 pre-flight row 1 |
-| 4 | Unit KPIs roll into the BSC through `rollup.py` with the T6 weights | spec 09 pre-flight row 4 |
-| 5 | Market and supplier shares need all teams' state at round lock | spec 09 pre-flight row 7 |
-| 6 | Nothing in this content requires engine branching on case identity (`GOVERNANCE.md` §4.6) | P2 review: every constant here must be pack content, not code |
+| 1 | The casepack schema can gain sections for units, KPIs (T6), market, suppliers, decision gates without breaking Riverside or the validator | P2 contract vs `backend/app/casepack/models.py` and the validator |
+| 2 | Catalog rows can carry capability levels, units served, fit, risk | P3 contract review |
+| 3 | `_preference_alignments` generalises to §8.1 | spec 09 pre-flight row 1 |
+| 4 | The four BSC perspectives can be combined into one headline from the T6 map, replacing the per-capability perspective formulas in `rollup.py` | read `rollup.py` and `score.py` in full; P2 contract |
+| 5 | Market and supplier steps need every team's state at round lock (§4.0 steps 6 and 8) | spec 09 pre-flight row 7 |
+| 6 | Every constant here is pack content, not engine code (`GOVERNANCE.md` §4.6) | P2 review |
+| 7 | The model's v2 numbers will be reproduced by the engine within tolerance from the same content | P2 golden test: port the three scripts as fixtures |
 
-**Scoring factors touched (`SPEC_PROTOCOL.md` §9):** Technology (capabilities, uptime),
-Organisation (adoption, training, fit), Management (governance, data ownership), plus the
-new unit KPIs and market chain, which are additions to `design/02-traceability-matrix.md`
-that P2 must record. **Instance scoping:** no tables here; P2 states it. **Business
-language:** KPI and unit names above are student-facing and are plain business terms.
+**Scoring factors touched:** Technology, Organisation, Management, plus the new unit KPIs and
+market chain; P2 records them in `design/02-traceability-matrix.md`. **Instance scoping:**
+no tables here; P2 states it. **Business language:** KPI and unit names are plain business
+terms; capability keys are internal and must not reach student screens.
 
 ---
 
@@ -562,8 +623,40 @@ language:** KPI and unit names above are student-facing and are plain business t
 
 | # | Question | Proposed default |
 |---|---|---|
-| P1-O1 | Firm name | "Quellis Energy Systems" (fictional; to be checked against real companies before use) |
-| P1-O2 | One customer market, or two (energy storage vs light EVs)? | One market. Two would add marketing decisions the course is not about |
-| P1-O3 | How later budgets respond to performance | Budget(t) = $1.5M + 25% of operating-profit improvement over round 1 (computed from §5, so never a flat savings rate) |
-| P1-O4 | Should students control price? | No. Price follows the market (−1.5% per round); IS decisions move cost and attractiveness |
-| P1-O5 | Strategy choice in round 1 (cost leader vs service leader) | Keep the existing strategy weighting: it shifts BSC perspective weights, not the market |
+| P1-O1 | Firm name | "Quellis Energy Systems" (fictional; check against real companies first) |
+| P1-O2 | One customer market, or two? | One |
+| P1-O3 | Should later budgets respond to performance? | **No link in v1**: $1.5M per round plus carry-over. Any link would be authored as a table, not a flat rate (review S10) |
+| P1-O4 | Should students set price? | No; price follows the market |
+| P1-O5 | Round-1 strategy choice | shifts BSC perspective weights only |
+| P1-O6 | Revenue targets are absolute for a mixed section only; in an all-competent section everyone earns about $161M. Should grading be relative (rank or BSC) rather than against absolute bands? And is $130M the right floor for a median team? | Grade on the BSC and rank; keep the bands as calibration checks |
+
+---
+
+## 15. Review findings and their fixes
+
+| Finding | Fix in v2 |
+|---|---|
+| B1 competent curves not producible | Model rebuilt: archetypes are decision scripts run through §7–§9; no `E` is given (§11, §4.7) |
+| B2 capex above per-round budget | Capex in instalments over the lead; unspent budget carries over; model rejects overspending scripts (§7, §10) |
+| S1 K17 inverted; ML gate trivial | K17 on the forecast before netting; seasonality; ML gate on data store + DQ only; K17 ordering asserted only as competent > both (§4.3, §9.3) |
+| S2 absolute targets vs strong sections | All-competent run added (each $160.9M, ≥ $130M check); put to the user as P1-O6 |
+| S3 uptime has no money effect | Downtime cost in conversion; plant limit lowered to 230 and binds in R10 (§4.4, §5) |
+| S4 checks blind to planning | Positive-disappointment and perfect-forecast checks; both fail on the reviewer's own defect (§4.7) |
+| S5 unstated formulas | Every normalisation, the incumbent baseline and the material-cost decline written out (§4.1, §4.5, §5) |
+| S6 K13, K4, K22, NPS, churn, K12→K8 | All have rules (§5, §8.2, §8.4) |
+| S7 ratio KPIs gameable | Full-scope denominators; K4 absolute (§3.2) |
+| S8 negligent playthrough contradictions | Playthrough = the model's script; AI-risk term in the model (§11, §9.3) |
+| S9 fit used twice | Fit only in adoption; one definition; Bass table at one fit (§8.1, §8.5) |
+| S10 flat 25% budget rule | Withdrawn; no performance link in v1 (P1-O3) |
+| S11 wrong [V] on BSC combination | Retagged [A]; pre-flight row 4 extended (§3.2, §13) |
+| S12 estate cost not reproducible | Line-by-line from the model: $13.54M (§10) |
+| S13 one pooled supplier | Three named suppliers with own capacity and preferences (§4.5) |
+| S14 no evaluation order | §4.0, with same-round and lagged links named |
+| N1 stock-out window | Stated from the model: competent short in R2–R7, R9 and R10 (R10 by the plant limit) |
+| N2 thin planted-defect margin | Direct assertion that negligent revenue falls ≥ 15%; drift removal still fails the bands |
+| N3 K3 duplicates yield | K3 includes conversion and downtime; start $74.7 per kWh (§3.2) |
+| N4 notation | 1/(3N) |
+| N5 lead band | Extension to 4 stated (§7) |
+| N6 lake never wins | Lake satisfies ML gates at lower cost; warehouse needed for BI (§7, §9.3) |
+| N7 output not verbatim | §4.7 pasted verbatim |
+| N8 two gross-margin definitions | One definition (§5) |
