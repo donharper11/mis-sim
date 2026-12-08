@@ -247,6 +247,7 @@ data in the case pack, so it can be reviewed, tested and tuned in the calibratio
 | T3 | **Baseline cost and value** | each unit's starting cost base, cycle times, error rates and revenue drivers for the chosen firm | Inbound logistics: $1.2M/round handling cost; 6% receiving errors |
 | T4 | **Effect rules** | capability *actually used* (fit × adoption × data quality) → change in a T3 driver | demand-signal sharing used at 0.7 → receiving errors −40% of gap to floor; expediting cost −$X |
 | T5 | **Unlocks** | thresholds on points or capabilities → the option unlocked → the capabilities it adds (back to T1) | data warehouse in place + DMU ≥ threshold → OLAP option appears |
+| T6 | **Unit KPIs → BSC map** | each KPI → its one home unit, its one BSC perspective and weight | churn → Sales & marketing → Customer, weight 0.3 |
 
 Savings and revenue changes are therefore **computed from the firm's own cost and revenue
 base (T3)**, which is why the industry choice (O1) must come first. They are recorded in an
@@ -258,22 +259,43 @@ internal-process and learning-and-growth perspectives are fed by the operating K
 the financial report. OEU and DMU are the explanatory currency underneath it, not a second
 score.
 
-### 3.3 Operating KPIs — the win condition (S8)
-The firm's health is a small set of operating KPIs, each with an authored rule chain:
+### 3.3 Unit KPIs and the Balanced Scorecard — the win condition (S8, S30)
+Each value-chain unit has **its own goals and KPIs**, the way real departments do. A
+system is aimed at the units it serves (a CRM targets Sales & marketing and Service), so
+students see its impact first on those units' KPIs, and then on the Balanced Scorecard.
 
-| KPI | Driven by (examples) |
-|---|---|
-| AP three-way match rate | vendor master quality, ERP/AP module adoption, matching automation or ML |
-| Inventory accuracy | item master quality, SCM integration, scanner/process adoption |
-| Days to close the books | GL consolidation, integration, report automation |
-| Report latency / trust | data store choice, ETL, data quality, OLAP availability |
-| Exception backlog | alert/exception rules, staffing, automation |
-| Uptime / incidents | placement, capacity, redundancy, IT staff skill |
-| Staff adoption & satisfaction | segment fit (§3.2) |
-| Customer service level | CRM, inventory accuracy, order flow |
+**Counted once, shown twice.** Every KPI has exactly **one home unit** and maps to exactly
+**one BSC perspective** (with a weight). It is computed once and stored once under one id.
+The unit page and the BSC both display that same number; neither adds it again. A KPI that
+matters to several units (inventory accuracy matters to Sales as well as Operations) still
+has one home; other units show it as a reference, not as their own.
 
-The KPIs feed the existing Balanced Scorecard and firm score (realised value =
-Technology × Organisation × Management, strategy-weighted [V]); exact mapping is P2's
+Draft unit KPIs (contents are P1 work):
+
+| Unit | Example KPIs | BSC perspective | Systems that move them |
+|---|---|---|---|
+| Sales & marketing | sales revenue; customer churn; NPS | Financial; Customer; Customer | CRM, analytics |
+| Service | first-time fix rate; warranty claim cycle time | Customer; Internal process | CRM service module, knowledge base |
+| Operations | yield/scrap rate; cost per kWh produced | Internal process; Financial | ERP/MES, quality analytics |
+| Inbound logistics | inventory accuracy; receiving error rate | Internal process | SCM, scanners, ERP |
+| Outbound logistics | on-time delivery | Customer | SCM, ERP, carrier integration |
+| Procurement | supplier on-time %; purchase price variance; AP match rate | Internal process; Financial; Internal process | SCM, EDI/extranet, ERP AP |
+| Firm infrastructure (admin, finance, management) | budget variance; ROI on IT spend; days to close; forecast accuracy | Financial; Financial; Internal process; Internal process | ERP GL, BI/OLAP, forecasting (predictive) tools |
+| Human resources | time to hire; training completion; staff turnover | Learning & growth | HRMS, LMS |
+| Technology | uptime; incidents; projects delivered on time | Internal process; Internal process; Learning & growth | platforms, monitoring, staffing |
+
+Finance's needs show how T2 works: forecast accuracy improves only with predictive
+capabilities, which need a data store and clean data, so the KPI ties chapters 6, 9 and 11
+together.
+
+**How a unit's page reads:** its capacity for each system (§3.2, S29: access, skills,
+support, throughput, with the bottleneck named) → its KPIs and their "why" → which BSC
+perspective each KPI feeds. OEU and DMU are the explanation of KPI movement (an OEU is a
+cost/time/error KPI improvement; a DMU is a decision-quality KPI improvement), not extra
+points on top of it.
+
+The BSC rolls up the unit KPIs by perspective into the firm score (realised value =
+Technology × Organisation × Management, strategy-weighted [V]); the exact mapping is P2's
 contract (pre-flight row 4).
 
 ### 3.4 Build, buy or hybrid — the marketplace (S9)
@@ -386,7 +408,7 @@ vivid category palette, icon tiles and status colours. Motion respects
 | S5 | Ten rounds (quarters) framed as project phases |
 | S6 | A rules / inference engine produces every number with a traceable cause; no random or hand-set figures |
 | S7 | Stakeholders modelled as segments with ideal points on Product / Price / Place / Promotion |
-| S8 | Operating KPIs (AP match, inventory accuracy, close days, etc.) are the win condition |
+| S8 | Operating KPIs are the win condition, organised per value-chain unit and rolled up into the Balanced Scorecard |
 | S9 | Build / Buy / Hybrid is a real decision via a marketplace |
 | S10 | Vendor names as text + category + generic colourful image; logos not required |
 | S11 | Data layer covers sources, quality audits, warehouse/lake/mart, pipelines, OLAP/mining, governance |
@@ -408,6 +430,7 @@ vivid category palette, icon tiles and status colours. Motion respects
 | S27 | A session runs up to 10 teams in one shared market (sections of 30–60 students, 5–6 per team); customer and supplier pools scale with the number of teams so each team has room to reach the revenue target whether there are 6 teams or 10 |
 | S28 | Starting revenue about $60M a year (≈$15M per round); two non-player leaders hold most of the market |
 | S29 | Internal capacity = min(access, skills, support, throughput) per unit and system; the binding part is named in the "why" |
+| S30 | Each unit has its own KPIs; each KPI has one home unit and one BSC perspective; shown on the unit page and on the BSC, computed and counted once |
 
 ## 6. Open decisions (O#)
 
@@ -424,7 +447,7 @@ vivid category palette, icon tiles and status colours. Motion respects
 | O9 | ~~Who competes for share?~~ Settled by S22 | — |
 | O10 | ~~Internal capacity~~ Settled by S29 | — |
 | O11 | ~~Name for share~~ Settled by S26 | — |
-| O12 | Table contents for T1–T5 and the calibration targets | P1 work once O1 is settled; targets from O1 (≈$15M revenue per round, room to grow) |
+| O12 | Table contents for T1–T6 and the calibration targets | P1 work once O1 is settled; targets from O1 (≈$15M revenue per round, room to grow) |
 | O13 | ~~Number of rounds~~ Settled by S5: ten | — |
 
 ---
