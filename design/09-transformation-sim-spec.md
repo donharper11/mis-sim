@@ -47,23 +47,28 @@ find where data lives and how good it is, understand what users need, choose and
 systems (build, buy or hybrid), govern data, design reports/alerts/exception handling, and
 get people to adopt the result. Success is measured by whether the firm **runs better**.
 
-### 2.2 The student role (S2, seat list O3)
-Each student holds a **functional seat** (a role) on the team. Seats are **not matched to
-majors**: the course runs in single-major cohorts (one semester all marketing, another all
-accounting/applied economics), so every seat must be playable by any business major. The
-seat owns its value-chain units' requirements, systems and KPIs. The answer to "what skills
-do I need for my job?" is the seat's job description.
+### 2.2 The student role (S2)
+**Decisions belong to the whole team.** Any team member can view and make any decision;
+the system never locks a decision to one student. The user's experience: in role mode,
+students leave decisions to whoever holds the role, and when that person misses something,
+blame goes around. Team ownership forces discussion and collaboration.
 
-Teams are 5–6 students. Proposed seats (O3), covering all 11 segments:
+**Roles are an optional team tool.** A team may choose to divide the work using suggested
+roles. A role is a label and a reading guide (which units, KPIs and screens to watch); it
+grants no permissions and never blocks another member. Teams can ignore roles, change them,
+or share them. Suggested roles, covering all 11 segments:
 
-| Seat | Value-chain units owned |
+| Suggested role | Watches |
 |---|---|
-| CEO / transformation lead | Firm infrastructure (administration & management); owns the Balanced Scorecard and budget |
+| CEO / transformation lead | Firm infrastructure (administration & management); Balanced Scorecard and budget |
 | CIO / technology lead | Technology; platforms, data layer, AI |
 | Supply chain lead | Inbound logistics, Procurement, **Suppliers** |
 | Operations lead | Operations (cell and pack production), Outbound logistics |
 | Sales & marketing lead | Sales & marketing, Service, **Customers** |
-| Finance & HR lead (6th seat) | Finance reporting and Human resources; in a 5-person team the CEO seat absorbs it |
+| Finance & HR lead | Finance reporting and Human resources |
+
+Roles are not matched to majors: the course runs in single-major cohorts, so everything
+must be playable by any business major. Teams are 5–6 students.
 
 ### 2.3 Scenario (S3, details O1)
 A fictional mid-size **new-energy battery manufacturer**, #3 or #4 in a competitive market
@@ -161,9 +166,21 @@ Stakeholder response follows the Markstrat-style demand chain, with Bass-style d
 4. **Share.** Attractiveness is compared across competing teams to give each team a
    **share** of the segment (working name "adoption share"; final name O11). Expected
    demand for a team = share × adoption pool.
-5. **Capacity — the "units available".** Without production or inventory, the team's
-   supply is what it has provisioned for that segment: licences/seats, users trained,
-   support/help-desk capacity, and platform throughput. (Working reading; O10.)
+5. **Capacity — the "units available" (S29).** Without production or inventory, a team's
+   supply is what it has provisioned for each internal unit, for each system it uses. The
+   same four parts apply to every unit; only the authored volumes differ:
+   - **Access:** licences or accounts provisioned (how many people *can* use it);
+   - **Skills:** people trained to use it, and to what level;
+   - **Support:** help-desk and key-user hours per round;
+   - **Throughput:** transactions, reports or queries the platform can process per round
+     (set by infrastructure placement and sizing).
+
+   **Usable capacity is the smallest of the four (the bottleneck).** 200 licences with 40
+   trained people is capacity for about 40. Each unit's "why" names the binding part, so
+   the fix is obvious: buy licences, train, add support, or scale the platform. For
+   decision-oriented units (management, analytics) throughput is counted in reports and
+   queries; how fresh and accurate the data is stays a data-quality effect (T4), not
+   capacity. Customers and Suppliers use their pools instead (S19, S25).
 6. **Mismatch tells the story.**
    - **Demand > capacity — the positive disappointment.** Users want the system more than
      the team prepared for: queues, licence shortages, help-desk backlog, workarounds and
@@ -363,7 +380,7 @@ vivid category palette, icon tiles and status colours. Motion respects
 | # | Decision |
 |---|---|
 | S1 | Objective: lead the business side of an IS transformation; win = the firm runs better |
-| S2 | Students hold functional seats (roles); seats are not matched to majors because cohorts are single-major; teams of 5–6 |
+| S2 | Decisions belong to the whole team; any member can make any decision. Suggested roles are optional, team-chosen, grant no permissions, and are not matched to majors; teams of 5–6 |
 | S3 | Scenario: a straightforward digital transformation of one firm for now; the merger story is deferred as a later case variant |
 | S4 | Core coverage: chapters 5, 6, 9, 11 |
 | S5 | Ten rounds (quarters) framed as project phases |
@@ -389,21 +406,23 @@ vivid category palette, icon tiles and status colours. Motion respects
 | S25 | Suppliers mirror Customers: a supplier pool with total capacity (the supply-side "market size"), split between teams by attractiveness to suppliers (data sharing, EDI/extranet, terms), each supplier capped by its own capacity |
 | S26 | "Adoption share" is the name for share among stakeholders |
 | S27 | A session runs up to 10 teams in one shared market (sections of 30–60 students, 5–6 per team); customer and supplier pools scale with the number of teams so each team has room to reach the revenue target whether there are 6 teams or 10 |
+| S28 | Starting revenue about $60M a year (≈$15M per round); two non-player leaders hold most of the market |
+| S29 | Internal capacity = min(access, skills, support, throughput) per unit and system; the binding part is named in the "why" |
 
 ## 6. Open decisions (O#)
 
 | # | Question | Proposed default |
 |---|---|---|
-| O1 | Industry and size of the firm. User leaning (2026-12-08): a new-energy battery manufacturer, #3 or #4 in its market, in a competitive space; teams reach $100–200M cumulative sales over the game (≈$15M per round); the market must be large enough to leave room to grow | Fictional mid-size battery maker (cells + packs for EV and energy storage), ~$60M/yr at start; non-player incumbents #1/#2 hold most of the market; no merger (S3) |
+| O1 | ~~Industry and size~~ Settled by S3 and S28: fictional new-energy battery maker (cells and packs for EV and energy storage), #3 or #4, about $60M a year at start, no merger | — |
 | O2 | Are phases gates or guidance? | Guidance; a few prerequisites (e.g. OLAP needs a warehouse/mart) |
-| O3 | Seat list | The six seats in §2.2; the 6th merges into CEO for 5-person teams |
+| O3 | ~~Seat list~~ Settled by S2: optional suggested roles only | — |
 | O4 | LiteLLM routes for agent decisions vs dialogue; mis-sim virtual key | `analyst` for decisions, `tutor` for dialogue; request `MIS_SIM_LITELLM_KEY` |
 | O5 | How much agents can move the grade | Agent actions affect KPIs like any decision; instructor can switch to rules-only |
 | O6 | Grade composition | Firm score (KPIs → BSC) + individual seat deliverables (requirements, rationale) |
 | O7 | Fate of the Riverside pack | Keep as regression fixture; new battery-maker pack becomes the default case |
 | O8 | ~~Team size~~ Settled by S2 and S27 | — |
 | O9 | ~~Who competes for share?~~ Settled by S22 | — |
-| O10 | Internal capacity, i.e. the "units available" to each internal unit (suppliers are settled by S25) | Licences/seats + users trained + support capacity + platform throughput, per unit |
+| O10 | ~~Internal capacity~~ Settled by S29 | — |
 | O11 | ~~Name for share~~ Settled by S26 | — |
 | O12 | Table contents for T1–T5 and the calibration targets | P1 work once O1 is settled; targets from O1 (≈$15M revenue per round, room to grow) |
 | O13 | ~~Number of rounds~~ Settled by S5: ten | — |
