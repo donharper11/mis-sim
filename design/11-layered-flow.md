@@ -144,7 +144,8 @@ composable, in the sense that each component can be swapped or upgraded on its o
 | 1 | Computer hardware platforms | servers (keep, virtualise, rent in the cloud); staff devices (desktops, laptops, tablets and phones); plant devices (sensors, edge computers) |
 | 2 | Operating system platforms | server and device operating systems (Windows Server, Linux/open source); mostly pre-filled |
 | 3 | Enterprise software applications | middleware and web services for firm-wide integration; legacy front ends. (The applications themselves are chosen on the Applications screen.) |
-| 4 | Data management and storage (ch. 6) | core: relational database, NoSQL, data warehouse, data mart, data lake. Add-ons: Hadoop, in-memory computing, OLAP, data mining, data governance, data quality audit and cleansing |
+| 4 | Data management and storage (ch. 6): where data lives | relational database (required), NoSQL, data warehouse, data mart, data lake |
+| 4b | Data management and storage (ch. 6): tools and quality | Hadoop, in-memory computing, OLAP, data mining; data governance, data quality audit, cleansing (none required) |
 | 5 | Networking / telecommunications | office network, plant Wi-Fi or private 5G, VPN; mostly defaults (ch. 7) |
 | 6 | Internet platforms | website and web hosting, intranet and extranet portals |
 | 7 | Consulting and system integration services | who does the work: own IT team, a system integrator, or outsourcing; integrating legacy systems |
