@@ -61,7 +61,10 @@ system scores differently under different strategies.
   tilted.
 - **One change allowed, no later than round 5, and it must hurt** (first guess at the pain,
   to calibrate):
-  - a one-off repositioning charge of **$1.5M**, about two rounds of starting operating profit;
+  - a one-off repositioning charge of **$5M** (user, 2026-12-09). It is a single parameter,
+    not tied to profit, so a team running a loss cannot change for little or nothing. Once
+    calibration shows what profits look like, it can become dynamic, e.g. a share of
+    last round's revenue (one third of revenue is $5M at the start);
   - lead needs switch at once, so apps bought for the old strategy now fit worse;
   - every internal unit's attractiveness × 0.85 for two rounds (confusion), which stalls adoption;
   - customer attractiveness × 0.85 for two rounds (mixed messages in the market);
@@ -278,8 +281,6 @@ growth. Revenue is the sum of the three.
 
 ## 8. Next questions for the user
 
-1. **The three customer groups** (§7.3): are these the right ones, and are the sizes and
-   growth rates plausible?
-2. **The pain of changing strategy** (§2.1): is a $1.5M charge plus two rounds of reduced
-   attractiveness painful enough, or too much?
-3. **The unit table** (§7.1): is there any need or add-on you would swap?
+Answered 2026-12-09: the three customer groups are right; the change charge is $5M for now.
+
+1. **The unit table** (§7.1): is there any need or add-on you would swap?
