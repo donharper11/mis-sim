@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Training</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F7F8F9}
+a{color:#0C66E4}a:hover{color:#0055CC}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:#44546F;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0C66E4;box-shadow:inset 3px 0 0 #0C66E4}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 16px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:28px;background:#fff;color:#172B4D}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;color:#44546F;background:#F7F8F9;padding:10px 12px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 12px;height:40px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr:hover{background:#E9F2FF!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#626F86}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#626F86;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:Inter,-apple-system,'Segoe UI',Roboto,sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" style="flex:1 1 200px;background:#fff;border-right:1px solid #DCDFE4;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px 18px">
+<div style="width:36px;height:36px;border-radius:8px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">QE</div>
+<div><div style="font-weight:600;font-size:14px">Quellis Energy Systems</div><div style="font-size:12px;color:#626F86">Team Volt · Low-cost leadership</div></div>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Operations floor</a>
+<a class="nav" href="Platform.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>IT infrastructure</a>
+<a class="nav" href="Applications.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Applications</a>
+<a class="nav on" href="Training.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>Training</a>
+<a class="nav" href="Rollout.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>Rollout</a>
+<a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+<a class="nav" href="QuarterReport.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>Quarter report</a>
+<div style="margin-top:18px;padding:12px;border-radius:6px;background:#F7F8F9;font-size:12px;color:#44546F;line-height:1.5"><div style="font-weight:600;color:#172B4D;margin-bottom:4px">Round 2 of 10</div>IT budget this round $1.80M<br>Decisions lock Fri 17:00</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<header>
+<h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-0.01em">Training</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#44546F;max-width:760px">Training programs are a managerial complementary asset (Laudon ch. 1, Table 1.3). Set them up here; each rollout then picks one.</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
+<button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:10px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg></span>
+<span style="font-size:20px;font-weight:600">View training programs</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Every program your firm has set up, what it covers, its cost per person, and which rollouts use it.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:10px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+<span style="font-size:20px;font-weight:600">Create a training program</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Name it, choose what it covers and who it is for, then set the format, length, practice and coaching.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">5 short steps · Laudon ch. 1, Table 1.3</span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isExisting}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Training programs</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">Click a row to open a program. Changes apply to rollouts from the next round.</p></div>
+</header>
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Covers</th><th scope="col">Audience</th><th scope="col">Format</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Cost / person</th><th scope="col">Tier</th><th scope="col" title="Rollouts that use this program">Used in</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<tr style="background:{{r.bg}}">
+<td class="mono">{{r.id}}</td>
+<td><button type="button" onClick="{{r.open}}" class="lnk">{{r.name}}</button><sc-if value="{{r.pending}}" hint-placeholder-val="{{ false }}"> <span class="pill" style="background:#FFF7D6;color:#7F5F01">Change pending</span></sc-if></td>
+<td class="clip" style="max-width:200px" title="{{r.covers}}">{{r.covers}}</td>
+<td class="clip" style="max-width:180px;color:#44546F" title="{{r.audience}}">{{r.audience}}</td>
+<td>{{r.format}}</td>
+<td class="num">{{r.hours}}</td>
+<td class="num" style="font-weight:600">{{r.cost}}</td>
+<td>{{r.tier}}</td>
+<td class="mono">{{r.usedIn}}</td>
+<td><span class="pill" style="background:{{r.stBg}};color:{{r.stFg}}">{{r.status}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Cost / person: what one person's place on the program costs. A rollout pays this for every member of staff in its unit. Tier follows the cost: Basic under $300, Standard under $500, Advanced under $700, Premium $700 and over.</p>
+</section>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Training program" class="card" style="width:min(940px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div style="background:linear-gradient(90deg,#0C66E4,#1D7AFC);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
+<div style="flex:1 1 300px"><div style="font-size:12px;opacity:.85">{{md.id}} · {{md.covers}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{md.name}}</h2></div>
+<span class="pill" style="background:rgba(255,255,255,.2);color:#fff">{{md.cost}} a person · {{md.tier}}</span>
+</div>
+<div style="flex:1 1 auto;overflow:auto;padding:18px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px">
+<div style="display:flex;flex-direction:column;gap:14px"><div class="sect">Format</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">How it is delivered
+<select value="{{md.format}}" onChange="{{md.setFormat}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D">
+<sc-for list="{{md.formats}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for>
+</select><span style="font-size:12px;font-weight:400;color:{{md.fmtFg}}">{{md.fmtNote}}</span></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Provider
+<select value="{{md.provider}}" onChange="{{md.setProvider}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D">
+<sc-for list="{{provOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.label}}</option></sc-for>
+</select></label>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px"><div class="sect">Depth</div>
+<sc-for list="{{md.sliders}}" as="s" hint-placeholder-count="3">
+<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span style="font-weight:600">{{s.label}}</span><strong>{{s.show}}</strong></div>
+<input type="range" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.val}}" onInput="{{s.set}}" onChange="{{s.set}}" aria-label="{{s.label}}" style="width:100%;accent-color:#0C66E4;margin:6px 0 0">
+<div style="margin-top:6px;border-radius:6px;background:#F5F9FF;border-left:3px solid #0C66E4;padding:6px 10px;font-size:13px"><strong>{{s.level}}</strong> · {{s.what}}</div></div>
+</sc-for>
+</div>
+</div>
+<div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
+<span style="flex:1 1 200px;font-size:13px;color:{{md.msgFg}}">{{md.msg}}</span>
+<button type="button" class="btn" onClick="{{md.cancel}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn" onClick="{{md.save}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">Save</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isWizard}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Exit</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Create a training program</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">{{wizLine}}</p></div>
+<div style="padding:10px 14px;border-radius:6px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#626F86">Cost per person</span> <strong>{{wcost}}</strong></span><span><span style="color:#626F86">Tier</span> <strong>{{wtier}}</strong></span></div>
+</header>
+<ol aria-label="Steps" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<li><button type="button" onClick="{{s.go}}" aria-current="{{s.current}}" aria-disabled="{{s.locked}}" style="font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;border-radius:999px;cursor:{{s.cursor}};border:1px solid {{s.border}};background:{{s.bg}};color:{{s.fg}}">{{s.label}}</button></li>
+</sc-for>
+</ol>
+<sc-if value="{{gateMsg}}" hint-placeholder-val="{{ false }}"><div role="status" style="max-width:980px;box-sizing:border-box;border-radius:6px;background:#FFF7D6;color:#533F04;padding:10px 14px;font-size:14px">{{gateMsg}}</div></sc-if>
+
+<section class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;max-width:980px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0;font-size:20px;font-weight:600">{{stepCur.title}}</h2><span style="font-size:11px;font-weight:700;color:#5E4DB2;background:#F3F0FF;padding:2px 6px;border-radius:3px">{{stepCur.ch}}</span></div>
+<p style="margin:0;font-size:14px;color:#44546F;line-height:1.5">{{stepCur.intro}}</p>
+
+<sc-if value="{{isName}}" hint-placeholder-val="{{ false }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;max-width:460px">Program name
+<input type="text" value="{{w.name}}" onInput="{{setName}}" onChange="{{setName}}" placeholder="For example: Sales Cloud for reps" style="font:inherit;font-size:15px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px"></label>
+</sc-if>
+
+<sc-if value="{{isCovers}}" hint-placeholder-val="{{ false }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;max-width:560px">What it covers
+<select value="{{w.covers}}" onChange="{{setCovers}}" style="font:inherit;font-size:15px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px;background:#fff;color:#172B4D">
+<sc-for list="{{coverOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.label}}</option></sc-for>
+</select></label>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><legend style="font-size:14px;font-weight:600;padding:0;margin-bottom:6px">Who it is for</legend>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+<sc-for list="{{audience}}" as="a" hint-placeholder-count="4">
+<button type="button" role="checkbox" aria-checked="{{a.checked}}" onClick="{{a.toggle}}" style="font:inherit;font-size:14px;cursor:pointer;border:1px solid {{a.border}};border-radius:8px;background:{{a.bg}};color:#172B4D;min-height:44px;padding:8px 12px;display:flex;align-items:center;gap:10px;text-align:left"><span style="flex:0 0 18px;height:18px;border-radius:3px;border:2px solid {{a.box}};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:2px;background:{{a.dot}}"></span></span><span><span style="display:block;font-weight:600">{{a.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{a.sub}}</span></span></button>
+</sc-for>
+</div></fieldset>
+</sc-if>
+
+<sc-if value="{{isFormat}}" hint-placeholder-val="{{ false }}">
+<div role="radiogroup" aria-label="Format" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+<sc-for list="{{fmtCards}}" as="f" hint-placeholder-count="4">
+<button type="button" role="radio" aria-checked="{{f.checked}}" aria-disabled="{{f.lockedAria}}" onClick="{{f.pick}}" style="font:inherit;text-align:left;cursor:{{f.cursor}};border-radius:10px;padding:14px;background:{{f.bg}};border:{{f.border}};color:{{f.fg}};display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:700;font-size:15px">{{f.label}}</span><span style="font-size:13px;color:#44546F;line-height:1.4">{{f.what}}</span><span style="font-size:12px;font-weight:600;color:{{f.noteFg}}">{{f.note}}</span>
+</button>
+</sc-for>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;max-width:420px">Provider
+<select value="{{w.provider}}" onChange="{{setProvider}}" style="font:inherit;font-size:15px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px;background:#fff;color:#172B4D">
+<sc-for list="{{provOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.label}}</option></sc-for>
+</select></label>
+</sc-if>
+
+<sc-if value="{{isDepth}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{wSliders}}" as="s" hint-placeholder-count="3">
+<div style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><span style="font-weight:600;font-size:15px">{{s.label}}</span><strong style="font-size:14px">{{s.show}}</strong></div>
+<div style="font-size:13px;color:#44546F;margin-top:2px">{{s.help}}</div>
+<input type="range" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.val}}" onInput="{{s.set}}" onChange="{{s.set}}" aria-label="{{s.label}}" style="width:100%;accent-color:#0C66E4;margin:10px 0 0">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#626F86"><span>{{s.lo}}</span><span>{{s.hi}}</span></div>
+<div style="margin-top:6px;border-radius:6px;background:#F5F9FF;border-left:3px solid #0C66E4;padding:6px 10px;font-size:13px"><strong>{{s.level}}</strong> · {{s.what}}</div>
+</div>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+<table class="grid" style="min-width:0;max-width:720px">
+<thead><tr><th scope="col">Item</th><th scope="col">Setting</th></tr></thead>
+<tbody><sc-for list="{{review}}" as="x" hint-placeholder-count="8"><tr style="background:{{x.bg}}"><td>{{x.k}}</td><td>{{x.v}}</td></tr></sc-for></tbody>
+</table>
+<p style="margin:0;font-size:13px;color:#44546F">Once saved, the program appears in the training drop-down on the Rollout page. A rollout pays the cost per person for every member of staff in its unit.</p>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid #F1F2F4;padding-top:14px">
+<button type="button" class="btn" onClick="{{back}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Back</button>
+<button type="button" class="btn" onClick="{{saveDraft}}" style="border:1px solid #0C66E4;background:#fff;color:#0C66E4">Save as draft</button>
+<button type="button" class="btn" onClick="{{next}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">{{nextLabel}}</button>
+<span style="font-size:13px;color:#216E4E">{{wizMsg}}</span>
+</div>
+</section>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample programs and prices (first guesses) · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var T = function (id, name, covers, aud, format, provider, hours, practice, coach, status) { return { id: id, name: name, covers: covers, aud: aud, format: format, provider: provider, hours: hours, practice: practice, coach: coach, status: status, pending: false }; };
+    this.state = {
+      view: 'landing', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', edit: -1, ed: null,
+      w: { name: '', covers: '', aud: ['front'], format: 'class', provider: 'hr', hours: 8, practice: 0, coach: 0 },
+      progs: [
+        T('TR-01', 'New system basics', 'any', ['front', 'lead', 'mgr'], 'class', 'hr', 12, 10, 0, 'Active'),
+        T('TR-02', 'Role-based training', 'any', ['front', 'lead'], 'class', 'hr', 20, 30, 10, 'Active'),
+        T('TR-03', 'Hands-on with practice data', 'any', ['front', 'power'], 'vendor', 'vendor', 20, 70, 10, 'Active'),
+        T('TR-04', 'Role-based with coaching', 'any', ['front', 'lead', 'power'], 'class', 'acn', 28, 50, 80, 'Draft')
+      ]
+    };
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var USED = { 'TR-01': 'RO-02', 'TR-02': 'RO-01' };  // from the Rollout page sample
+    var APPS = [['any', 'Any new system (general)'], ['SW-111|FI', 'SW-111 · Oracle Fusion Cloud ERP · Finance (FI)'], ['SW-111|PR', 'SW-111 · Oracle Fusion Cloud ERP · Procurement (PR)'], ['SW-126|SM', 'SW-126 · Salesforce Sales Cloud · Sales (SM)'], ['SW-122|OP', 'SW-122 · Siemens Opcenter · Manufacturing (OP)']];
+    var appLabel = function (v) { var a = APPS.filter(function (x) { return x[0] === v; })[0]; return a ? (v === 'any' ? 'Any new system' : a[1].split(' · ').slice(1).join(' · ')) : '—'; };
+    var AUD = [['front', 'Frontline staff', 'Use the system every day'], ['lead', 'Team leads', 'Run teams and approve work'], ['mgr', 'Managers', 'Read reports and decide'], ['power', 'Power users', 'Help colleagues on their team']];
+    var LMS = false; // the learning system add-on (HR1) is not installed in this sample
+    var FMT = { class: ['Classroom', 'An instructor teaches a group in a room.', 15], online: ['Online, self-paced', 'Staff learn in the learning system, at their own pace.', 6], vendor: ['Vendor-led', 'The software vendor’s trainers run the sessions.', 20], job: ['On the job', 'Staff learn while doing their real work, with a trainer beside them.', 25] };
+    var FMTK = ['class', 'online', 'vendor', 'job'];
+    var PROV = [['hr', 'In-house trainers (HR)'], ['vendor', 'The application vendor'], ['acn', 'Accenture (SV-002)']];
+    var provName = function (k) { return PROV.filter(function (p) { return p[0] === k; })[0][1]; };
+    var cost = function (p) { return Math.round((p.hours * FMT[p.format][2] * (1 + 0.5 * p.practice / 100) + 300 * p.coach / 100) / 10) * 10; };
+    var tierOf = function (c) { return c < 300 ? 'Basic' : c < 500 ? 'Standard' : c < 700 ? 'Advanced' : 'Premium'; };
+    var band = function (v) { return v <= 0 ? 0 : v <= 30 ? 1 : v <= 60 ? 2 : v <= 85 ? 3 : 4; };
+    var hband = function (h) { return h <= 4 ? 0 : h <= 8 ? 1 : h <= 16 ? 2 : h <= 30 ? 3 : 4; };
+    var LV = {
+      hours: [['Short briefing', 'An hour or two: what is changing and where to find help.'], ['One day', 'The main screens and the everyday tasks.'], ['Two days', 'Everyday tasks plus the less common ones and exceptions.'], ['About a week', 'Every task in the role, including reports and fixes.'], ['Extended course', 'Spread over several weeks, with time to practise in between.']],
+      practice: [['Lecture only', 'Slides and demonstrations; no hands-on time.'], ['Demonstrations', 'Trainer shows each task; learners follow along now and then.'], ['Guided exercises', 'Learners work through set exercises in a training copy.'], ['Practice on real data', 'Exercises use the firm’s own products, suppliers and customers.'], ['Full simulation', 'Learners run a realistic day of their own job in the training copy.']],
+      coach: [['None', 'Training ends when the course ends.'], ['Drop-in help', 'A help desk hour learners can visit after go-live.'], ['Scheduled check-ins', 'A trainer checks in with each team in the first weeks.'], ['Weekly coaching', 'Weekly sessions for each team for the first month.'], ['One-to-one coaching', 'Each person gets individual coaching after go-live.']]
+    };
+    var sliderSet = function (p, set) { return [
+      { key: 'hours', label: 'Length', help: 'Hours of training per person.', min: '2', max: '40', step: '2', lo: '2 hours', hi: '40 hours', show: p.hours + ' hours', lv: LV.hours[hband(p.hours)] },
+      { key: 'practice', label: 'Hands-on practice', help: 'How much of the time learners spend doing tasks, not watching.', min: '0', max: '100', step: '5', lo: 'None', hi: 'All hands-on', show: p.practice + '%', lv: LV.practice[band(p.practice)] },
+      { key: 'coach', label: 'Follow-up coaching', help: 'Support for learners after go-live.', min: '0', max: '100', step: '5', lo: 'None', hi: 'One-to-one', show: p.coach + '%', lv: LV.coach[band(p.coach)] }
+    ].map(function (s) { return { label: s.label, help: s.help, min: s.min, max: s.max, step: s.step, lo: s.lo, hi: s.hi, show: s.show, val: String(p[s.key]), level: s.lv[0], what: s.lv[1],
+        set: function (ev) { var n = {}; n[s.key] = +ev.target.value; set(n); } }; }); };
+    var audTxt = function (a) { return AUD.filter(function (x) { return a.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; }).join(', ') || '—'; };
+    var progs = st.progs;
+    var rows = progs.map(function (p, i) { var c = cost(p), S2 = p.status === 'Active' ? ['#DCFFF1', '#216E4E'] : ['#FFF7D6', '#7F5F01'];
+      return { id: p.id, name: p.name, covers: appLabel(p.covers), audience: audTxt(p.aud), format: FMT[p.format][0], hours: String(p.hours), cost: '$' + c, tier: tierOf(c), usedIn: USED[p.id] || '—', status: p.status, stBg: S2[0], stFg: S2[1], pending: p.pending, bg: i % 2 ? '#F5F9FF' : '#fff',
+        open: function () { self.setState({ edit: i, ed: JSON.parse(JSON.stringify(p)) }); } }; });
+    var md = null;
+    if (st.edit >= 0 && st.ed) {
+      var e = st.ed, ce = cost(e), lkOnline = e.format === 'online' && !LMS;
+      var upd = function (q) { self.setState({ ed: Object.assign({}, e, q) }); };
+      md = { id: e.id, name: e.name, covers: appLabel(e.covers), cost: '$' + ce, tier: tierOf(ce), format: e.format, provider: e.provider,
+        formats: FMTK.map(function (k) { return { v: k, label: FMT[k][0] + (k === 'online' && !LMS ? ' (needs the learning system)' : '') }; }),
+        fmtNote: lkOnline ? 'Online, self-paced needs the learning system add-on (HR1) in Human resources. It is not installed.' : FMT[e.format][1], fmtFg: lkOnline ? '#AE2E24' : '#626F86',
+        setFormat: function (ev) { upd({ format: ev.target.value }); }, setProvider: function (ev) { upd({ provider: ev.target.value }); },
+        sliders: sliderSet(e, upd),
+        msg: lkOnline ? 'Choose another format, or add the learning system first.' : 'Rollouts using this program pick up the change from the next round.', msgFg: lkOnline ? '#AE2E24' : '#626F86',
+        cancel: function () { self.setState({ edit: -1, ed: null }); },
+        save: function () { if (lkOnline) return; var n = progs.slice(); n[st.edit] = Object.assign({}, e, { pending: true }); self.setState({ progs: n, edit: -1, ed: null }); } };
+    }
+    var w = st.w, wc = cost(w), setW = function (q) { self.setState({ w: Object.assign({}, w, q) }); };
+    var STEPS = [
+      { label: '1 Name', ask: 'name the program', title: 'Name the program', ch: 'Ch. 1 · training programs', intro: 'A short name rollouts will pick from.' },
+      { label: '2 Content', ask: 'choose what it covers and who it is for', title: 'Select the content and audience', ch: 'Ch. 1 · training programs', intro: 'One application, or any new system. Then the groups of staff it is for.' },
+      { label: '3 Format', ask: 'choose a format', title: 'Select the format', ch: 'Ch. 1 · training programs · Ch. 2 · collaboration and learning', intro: 'How the training is delivered, and who delivers it.' },
+      { label: '4 Depth', ask: 'set the depth', title: 'Set the depth', ch: 'Ch. 1 · training programs', intro: 'Move each slider to show how far you intend to go. The cost per person moves with it.' },
+      { label: '5 Review', ask: 'review', title: 'Review', ch: '', intro: 'Check the program, then save it so rollouts can use it.' }
+    ];
+    return {
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard',
+      goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); },
+      goWizard: function () { self.setState({ view: 'wizard', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', w: { name: '', covers: '', aud: ['front'], format: 'class', provider: 'hr', hours: 8, practice: 0, coach: 0 } }); },
+      existingLine: progs.length + ' programs · ' + progs.filter(function (p) { return p.status === 'Active'; }).length + ' active · ' + Object.keys(USED).length + ' in use by rollouts',
+      rows: rows, modalOpen: !!md, md: md || { formats: [], sliders: [] },
+      provOpts: PROV.map(function (p) { return { v: p[0], label: p[1] }; }),
+      wizLine: (w.name || 'New program') + (w.covers ? ' · ' + appLabel(w.covers) : ''), wcost: '$' + wc, wtier: tierOf(wc),
+      steps: STEPS.map(function (s, i) { var cur = i === st.step, done = i < st.step, lk = i > st.maxStep;
+        return { label: s.label, current: cur ? 'step' : 'false', locked: lk ? 'true' : 'false', cursor: lk ? 'not-allowed' : 'pointer',
+          border: cur ? '#0C66E4' : '#DCDFE4', bg: cur ? '#0C66E4' : (lk ? '#F1F2F4' : (done ? '#E9F2FF' : '#fff')), fg: cur ? '#fff' : (lk ? '#8590A2' : (done ? '#0055CC' : '#44546F')),
+          go: function () { if (lk) self.setState({ gateMsg: 'Please ' + STEPS[st.maxStep].ask + ' first (step ' + (st.maxStep + 1) + ').' }); else self.setState({ step: i, gateMsg: '', wizMsg: '' }); } }; }),
+      gateMsg: st.gateMsg, stepCur: STEPS[st.step],
+      isName: st.step === 0, isCovers: st.step === 1, isFormat: st.step === 2, isDepth: st.step === 3, isReview: st.step === 4,
+      w: { name: w.name, covers: w.covers, provider: w.provider },
+      setName: function (ev) { setW({ name: ev.target.value }); },
+      coverOpts: [{ v: '', label: 'Choose…' }].concat(APPS.map(function (a) { return { v: a[0], label: a[1] }; })), setCovers: function (ev) { setW({ covers: ev.target.value }); },
+      audience: AUD.map(function (a) { var on = w.aud.indexOf(a[0]) >= 0; return { label: a[1], sub: a[2], checked: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#F5F9FF' : '#fff', box: on ? '#0C66E4' : '#8590A2', dot: on ? '#0C66E4' : 'transparent',
+        toggle: function () { var arr = w.aud.filter(function (x) { return x !== a[0]; }); if (!on) arr.push(a[0]); setW({ aud: arr }); } }; }),
+      fmtCards: FMTK.map(function (k) { var on = w.format === k, lk = k === 'online' && !LMS;
+        return { label: FMT[k][0], what: FMT[k][1], note: lk ? 'Needs the learning system (HR1). Not installed.' : '', noteFg: '#AE2E24', checked: on ? 'true' : 'false', lockedAria: lk ? 'true' : 'false', cursor: lk ? 'not-allowed' : 'pointer',
+          bg: on ? '#F5F9FF' : (lk ? '#F7F8F9' : '#fff'), border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', fg: lk ? '#8590A2' : '#172B4D', pick: function () { if (!lk) setW({ format: k }); } }; }),
+      setProvider: function (ev) { setW({ provider: ev.target.value }); },
+      wSliders: sliderSet(w, setW),
+      review: [['Name', w.name || '—'], ['Covers', appLabel(w.covers)], ['Audience', audTxt(w.aud)], ['Format', FMT[w.format][0]], ['Provider', provName(w.provider)], ['Length', w.hours + ' hours · ' + LV.hours[hband(w.hours)][0]], ['Hands-on practice', w.practice + '% · ' + LV.practice[band(w.practice)][0]], ['Follow-up coaching', w.coach + '% · ' + LV.coach[band(w.coach)][0]], ['Cost per person', '$' + wc + ' · ' + tierOf(wc)]]
+        .map(function (x, i) { return { k: x[0], v: x[1], bg: i % 2 ? '#F5F9FF' : '#fff' }; }),
+      wizMsg: st.wizMsg, nextLabel: st.step === 4 ? 'Save program' : 'Save and continue',
+      back: function () { self.setState({ step: Math.max(0, st.step - 1), gateMsg: '', wizMsg: '' }); },
+      saveDraft: function () { self.setState({ wizMsg: 'Draft saved.' }); },
+      next: function () {
+        if (st.step === 0 && !w.name.trim()) { self.setState({ gateMsg: 'Please give the program a name first.' }); return; }
+        if (st.step === 1 && !w.covers) { self.setState({ gateMsg: 'Please choose what the program covers.' }); return; }
+        if (st.step === 1 && !w.aud.length) { self.setState({ gateMsg: 'Please choose at least one group of staff.' }); return; }
+        if (st.step === 4) { var id = 'TR-' + ('0' + (progs.length + 1)).slice(-2); self.setState({ progs: progs.concat([Object.assign({}, w, { id: id, name: w.name.trim(), status: 'Active', pending: true })]), view: 'existing', step: 0, maxStep: 0 }); return; }
+        var nx = st.step + 1; self.setState({ step: nx, maxStep: Math.max(st.maxStep, nx), gateMsg: '', wizMsg: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
