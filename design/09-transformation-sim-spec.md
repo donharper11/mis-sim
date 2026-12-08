@@ -47,16 +47,33 @@ find where data lives and how good it is, understand what users need, choose and
 systems (build, buy or hybrid), govern data, design reports/alerts/exception handling, and
 get people to adopt the result. Success is measured by whether the firm **runs better**.
 
-### 2.2 The student role (S2)
-Each student holds a **functional seat** on the transformation team, matched where possible
-to their major: Finance & AP, HR, Operations & Supply Chain, Sales & Customer, Data & IT.
-The seat owns that function's requirements, its systems and its operating KPIs. The answer
-to "what skills do I need for my job?" is the seat's job description.
+### 2.2 The student role (S2, seat list O3)
+Each student holds a **functional seat** (a role) on the team. Seats are **not matched to
+majors**: the course runs in single-major cohorts (one semester all marketing, another all
+accounting/applied economics), so every seat must be playable by any business major. The
+seat owns its value-chain units' requirements, systems and KPIs. The answer to "what skills
+do I need for my job?" is the seat's job description.
+
+Teams are 5–6 students. Proposed seats (O3), covering all 11 segments:
+
+| Seat | Value-chain units owned |
+|---|---|
+| CEO / transformation lead | Firm infrastructure (administration & management); owns the Balanced Scorecard and budget |
+| CIO / technology lead | Technology; platforms, data layer, AI |
+| Supply chain lead | Inbound logistics, Procurement, **Suppliers** |
+| Operations lead | Operations (cell and pack production), Outbound logistics |
+| Sales & marketing lead | Sales & marketing, Service, **Customers** |
+| Finance & HR lead (6th seat) | Finance reporting and Human resources; in a 5-person team the CEO seat absorbs it |
 
 ### 2.3 Scenario (S3, details O1)
-A mid-size firm has merged three divisions. Each runs its own systems; master data is
-duplicated and inconsistent; reports do not reconcile; AP matching and inventory accuracy
-suffer. The team runs the integration over six rounds (quarters).
+A fictional mid-size **new-energy battery manufacturer**, #3 or #4 in a competitive market
+(cells and packs for EVs and energy storage), runs on legacy, siloed systems: spreadsheets,
+an aging on-premises ERP, no data link to suppliers, inconsistent master data from years of
+adding plants. It launches a **digital transformation** to compete with the two
+non-player market leaders. The team runs it over **ten rounds** (quarters).
+
+The post-merger version (three divisions to integrate) is the user's preferred story but is
+deferred to keep the first build straightforward; it can return as a case variant.
 
 ### 2.4 Textbook coverage (S4)
 | Chapter | Where students meet it |
@@ -70,11 +87,15 @@ suffer. The team runs the integration over six rounds (quarters).
 | Round | Phase | Dominant decisions |
 |---|---|---|
 | 1 | Discover | interview stakeholders, inventory data sources, audit data quality, pick strategy |
-| 2 | Architect | infrastructure placement, platform build/buy, hire staff |
-| 3 | Consolidate | enterprise applications build/buy/hybrid, integration, data store design |
-| 4 | Govern & roll out | data ownership and quality rules, training, process, communication |
-| 5 | Exploit | reports, alerts, exception rules, OLAP/mining, AI tools |
-| 6 | Operate & review | tune, respond to events, final review |
+| 2 | Architect | target architecture, infrastructure placement, hire staff |
+| 3 | Platforms | infrastructure build/buy/hybrid, capacity, reliability |
+| 4 | Core enterprise systems | ERP build/buy/hybrid, process redesign, integration |
+| 5 | Supply chain & customers | SCM, EDI/extranet with suppliers, CRM |
+| 6 | Data foundation | data store design (warehouse/lake/marts), ETL, data ownership and quality rules |
+| 7 | Roll out & adopt | training, process change, communication, champions; capacity vs demand |
+| 8 | Decide better | reports, alerts, exception rules, OLAP, data mining |
+| 9 | AI | AI tools and AI risks, depending on data quality and governance |
+| 10 | Operate & review | tune, respond to events, final review |
 Phases guide, not gate: any decision type is available in any round unless the case content
 says otherwise (O2).
 
@@ -129,7 +150,7 @@ The new model generalises this into explicit segments × 4P attributes.
 Stakeholder response follows the Markstrat-style demand chain, with Bass-style diffusion:
 
 1. **Population.** Each segment has a population that may drift slightly up or down each
-   round by authored rule (hiring, merger integration, customer growth) — never randomly.
+   round by authored rule (hiring, plant expansion, customer growth) — never randomly.
 2. **Adoption pool.** Each round the engine computes each segment's potential demand for an
    IS product (e.g. "AP clerks who could be using an AP-matching system"). Growth follows a
    Bass curve: innovators adopt on their own (coefficient *p*), imitators adopt in
@@ -171,7 +192,7 @@ see move. If the impact can't be shown, it is left out, because otherwise the si
 falls back to an abstract textbook exercise.
 
 #### What each segment competes for (S22; mechanics O12)
-Every team runs its own copy of the merged firm. What a segment "buys" with its adoption
+Every team runs its own copy of the firm. What a segment "buys" with its adoption
 differs by type of segment:
 
 | Segment type | Earns / decides | Competes across teams? |
@@ -306,7 +327,7 @@ registry, Technology × Organisation × Management scoring with causal decomposi
 Scorecard, financial model, events/signals, information policies, instructor setup/start/
 round control/grading, auth and isolation. Extended: stakeholder preferences (§3.2),
 catalog (§3.4), entities/data (§3.5). New: KPI rule chains (§3.3), agents (§3.7), case
-content for the merger scenario (O1).
+content for the battery-maker scenario (O1).
 
 ---
 
@@ -342,10 +363,10 @@ vivid category palette, icon tiles and status colours. Motion respects
 | # | Decision |
 |---|---|
 | S1 | Objective: lead the business side of an IS transformation; win = the firm runs better |
-| S2 | Students hold functional seats matched to majors |
-| S3 | Scenario: post-merger consolidation of divisions |
+| S2 | Students hold functional seats (roles); seats are not matched to majors because cohorts are single-major; teams of 5–6 |
+| S3 | Scenario: a straightforward digital transformation of one firm for now; the merger story is deferred as a later case variant |
 | S4 | Core coverage: chapters 5, 6, 9, 11 |
-| S5 | Six rounds framed as project phases |
+| S5 | Ten rounds (quarters) framed as project phases |
 | S6 | A rules / inference engine produces every number with a traceable cause; no random or hand-set figures |
 | S7 | Stakeholders modelled as segments with ideal points on Product / Price / Place / Promotion |
 | S8 | Operating KPIs (AP match, inventory accuracy, close days, etc.) are the win condition |
@@ -367,24 +388,25 @@ vivid category palette, icon tiles and status colours. Motion respects
 | S24 | Effects come from a linked table chain (capability catalog → unit needs → baseline cost/value → effect rules → unlocks), calibrated in the harness; no flat conversion rates |
 | S25 | Suppliers mirror Customers: a supplier pool with total capacity (the supply-side "market size"), split between teams by attractiveness to suppliers (data sharing, EDI/extranet, terms), each supplier capped by its own capacity |
 | S26 | "Adoption share" is the name for share among stakeholders |
+| S27 | A session runs up to 10 teams in one shared market (sections of 30–60 students, 5–6 per team); customer and supplier pools scale with the number of teams so each team has room to reach the revenue target whether there are 6 teams or 10 |
 
 ## 6. Open decisions (O#)
 
 | # | Question | Proposed default |
 |---|---|---|
-| O1 | Industry and size of the firm. User leaning (2026-12-08): a new-energy battery manufacturer, #3 or #4 in its market, in a competitive space; teams reach $100–200M cumulative sales over the game (≈$15M per round); the market must be large enough to leave room to grow | Fictional mid-size battery maker (cells + packs for EV and energy storage), ~$60M/yr at start; non-player incumbents #1/#2 hold most of the market; the merger of S3 kept as how the firm got here (to confirm) |
+| O1 | Industry and size of the firm. User leaning (2026-12-08): a new-energy battery manufacturer, #3 or #4 in its market, in a competitive space; teams reach $100–200M cumulative sales over the game (≈$15M per round); the market must be large enough to leave room to grow | Fictional mid-size battery maker (cells + packs for EV and energy storage), ~$60M/yr at start; non-player incumbents #1/#2 hold most of the market; no merger (S3) |
 | O2 | Are phases gates or guidance? | Guidance; a few prerequisites (e.g. OLAP needs a warehouse/mart) |
-| O3 | Seat list (segments settled by S21) | 5 seats, each owning 2–3 value-chain units |
+| O3 | Seat list | The six seats in §2.2; the 6th merges into CEO for 5-person teams |
 | O4 | LiteLLM routes for agent decisions vs dialogue; mis-sim virtual key | `analyst` for decisions, `tutor` for dialogue; request `MIS_SIM_LITELLM_KEY` |
 | O5 | How much agents can move the grade | Agent actions affect KPIs like any decision; instructor can switch to rules-only |
 | O6 | Grade composition | Firm score (KPIs → BSC) + individual seat deliverables (requirements, rationale) |
-| O7 | Fate of the Riverside pack | Keep as regression fixture; new merger pack becomes the default case |
-| O8 | Team size and seat doubling | 3–6 students; seats can be shared |
+| O7 | Fate of the Riverside pack | Keep as regression fixture; new battery-maker pack becomes the default case |
+| O8 | ~~Team size~~ Settled by S2 and S27 | — |
 | O9 | ~~Who competes for share?~~ Settled by S22 | — |
 | O10 | Internal capacity, i.e. the "units available" to each internal unit (suppliers are settled by S25) | Licences/seats + users trained + support capacity + platform throughput, per unit |
 | O11 | ~~Name for share~~ Settled by S26 | — |
 | O12 | Table contents for T1–T5 and the calibration targets | P1 work once O1 is settled; targets from O1 (≈$15M revenue per round, room to grow) |
-| O13 | Number of rounds: S5 says six rounds framed as project phases; the user's revenue target mentions 10 rounds | To confirm |
+| O13 | ~~Number of rounds~~ Settled by S5: ten | — |
 
 ---
 
@@ -417,6 +439,9 @@ vivid category palette, icon tiles and status colours. Motion respects
 
 ## 9. Playthrough script (target experience)
 
+> Written for the earlier six-round merger draft; P1 rewrites it for the ten-round battery
+> maker. The mechanics it shows still apply.
+
 1. Round 1, AP seat: interviews the AP clerk persona → learns invoices fail matching →
    orders a vendor-master data-quality audit → sees 14% duplicate vendors.
 2. Round 2, Data seat: chooses cloud warehouse (buy) + hires a data engineer whose profile
@@ -443,3 +468,4 @@ vivid category palette, icon tiles and status colours. Motion respects
 | 5 | Agent post-round step fits inside the round-advance transaction or a separate pre-advance stage without breaking atomic progression | P5 contract against `SimulationService.advance` and scheduling |
 | 6 | Local-model latency allows all agents for a section to act within an acceptable advance window | Measure in P5 with the chosen route |
 | 7 | Cross-team share needs every team's decisions at round lock; the round runner can compute shares section-wide without breaking per-team atomic advance | P2 contract against `SimulationService.advance` and the round runner |
+| 8 | Sections hold up to 10 teams: `max_teams` has no upper cap but defaults to 8 (`models/platform.py`, `api/platform.py`) [V]; the share and round-advance computation must stay fast at 10 teams | Raise the default to 10; time a 10-team advance in P2 |
