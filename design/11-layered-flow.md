@@ -283,8 +283,8 @@ the usual eight (1, 2, 4, 5, 6, 9, 11, 12). Sources with chunk ids are in
 [11-layered-flow/laudon-inventory.md](11-layered-flow/laudon-inventory.md) §1.
 
 **Each need is met by a feature.** The feature comes from the suite, a composable module,
-a custom build or an add-on (§3A). Which add-on serves which need, with its platform
-dependencies, follows once this table is agreed.
+a custom build or an add-on (§3A). Needs agreed by the user 2026-12-09. Which add-on serves
+which need, with platform dependencies, cost and gates: [11-layered-flow/add-ons.md](11-layered-flow/add-ons.md).
 
 | Unit | Core needs | Lighter needs | Lead LC / PD / NF / CI | Ch. |
 |---|---|---|---|---|
