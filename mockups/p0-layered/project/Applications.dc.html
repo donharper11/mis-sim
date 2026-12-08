@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Applications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F7F8F9}
+a{color:#0C66E4}a:hover{color:#0055CC}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:#44546F;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0C66E4;box-shadow:inset 3px 0 0 #0C66E4}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 16px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:28px;background:#fff;color:#172B4D}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;color:#44546F;background:#F7F8F9;padding:10px 12px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 12px;height:40px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr:hover{background:#E9F2FF!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#626F86}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#626F86;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:Inter,-apple-system,'Segoe UI',Roboto,sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" style="flex:1 1 200px;background:#fff;border-right:1px solid #DCDFE4;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px 18px">
+<div style="width:36px;height:36px;border-radius:8px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">QE</div>
+<div><div style="font-weight:600;font-size:14px">Quellis Energy Systems</div><div style="font-size:12px;color:#626F86">Team Volt · Low-cost leadership</div></div>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Operations floor</a>
+<a class="nav" href="Platform.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>IT infrastructure</a>
+<a class="nav on" href="Applications.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Applications</a>
+<a class="nav" href="Rollout.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>Rollout</a>
+<a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+<a class="nav" href="QuarterReport.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>Quarter report</a>
+<div style="margin-top:18px;padding:12px;border-radius:6px;background:#F7F8F9;font-size:12px;color:#44546F;line-height:1.5"><div style="font-weight:600;color:#172B4D;margin-bottom:4px">Round 2 of 10</div>IT budget this round $1.80M<br>Decisions lock Fri 17:00</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;color:#44546F;background:#fff;border:1px solid #DCDFE4;border-radius:6px;padding:8px 12px">
+<span>Running on <strong style="color:#172B4D">Volt Hybrid 1.0</strong></span>
+<sc-for list="{{platform}}" as="p" hint-placeholder-count="5"><span>{{p.k}}: <strong style="color:{{p.fg}}">{{p.v}}</strong></span></sc-for>
+</div>
+
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<header>
+<h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-0.01em">Applications</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#44546F;max-width:720px">The systems each business unit works in every day. Select how to source each unit's application, the product and tier, then the features.</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
+<button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:10px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></span>
+<span style="font-size:20px;font-weight:600">View existing applications</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">See what each unit uses today and how well it meets the unit's needs. Open any row to change it.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:10px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+<span style="font-size:20px;font-weight:600">Add a new application</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Pick the application, browse the marketplace (suite modules, best-of-breed products, or build your own), then choose the tier and features.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">5 short steps · Laudon ch. 9, 11, 12</span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isExisting}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Applications by unit</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">Pick a unit, then click a row to change it. Changes take effect when the round closes.</p></div>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
+<sc-for list="{{unitCards}}" as="u" hint-placeholder-count="9">
+<button type="button" class="mod" onClick="{{u.pick}}" aria-pressed="{{u.pressed}}" style="border:{{u.border}};display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:600;font-size:15px">{{u.name}}</span>
+<span style="font-size:13px;color:#44546F">{{u.count}}</span>
+<span><span style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:{{u.rBg}};color:{{u.rFg}}">{{u.met}}</span></span>
+</button>
+</sc-for>
+</div>
+<section class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:600">{{unitCur.name}}</h2>
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">ID</th><th scope="col">Application</th><th scope="col">Module</th><th scope="col">Used for</th><th scope="col">Approach</th><th scope="col">Tier</th><th scope="col">Add-ons</th><th scope="col" title="How well it meets the manager's needs, out of 100">Score</th><th scope="col" class="num">Base cost</th><th scope="col" title="Round it went live (0 = there when you took over)">Implemented</th></tr></thead>
+<tbody>
+<sc-for list="{{unitCur.rows}}" as="r" hint-placeholder-count="2">
+<tr style="background:{{r.bg}}">
+<td class="mono">{{r.pid}}</td>
+<td><button type="button" onClick="{{r.open}}" class="lnk">{{r.app}}</button><sc-if value="{{r.pending}}" hint-placeholder-val="{{ false }}"> <span class="pill" style="background:#FFF7D6;color:#7F5F01">Change pending</span></sc-if></td>
+<td style="color:#44546F">{{r.module}}</td>
+<td class="clip" style="color:#44546F" title="{{r.used}}">{{r.used}}</td>
+<td style="color:#44546F">{{r.arch}}</td>
+<td>{{r.tier}}</td>
+<td class="clip" style="max-width:180px;color:#44546F" title="{{r.addons}}">{{r.addons}}</td>
+<td><span class="bar"><span style="width:{{r.score}}%;background:{{r.scFg}}"></span></span><strong>{{r.score}}</strong><span style="color:#626F86"> / 100</span></td>
+<td class="num" style="font-weight:600">{{r.cost}}</td>
+<td style="color:#44546F">{{r.created}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;font-size:12px;color:#626F86">Score: how well the application meets the unit manager's needs, out of 100, weighted by your strategy and after your infrastructure's boost. Implemented: the round it went live; 0 means it was there when you took over. Vendor and full details: open the application.</p>
+</section>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Change application" class="card" style="width:min(580px,100%);max-height:90vh;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+<div><div style="font-size:12px;color:#626F86">{{ed.unit}} · {{ed.arch}}</div><h2 style="margin:2px 0 0;font-size:20px;font-weight:600">Change the {{ed.app}} application</h2></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Product (swap in or out)
+<select value="{{ed.vendor}}" onChange="{{ed.setVendor}}" style="font:inherit;font-size:14px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D">
+<sc-for list="{{ed.vendors}}" as="o" hint-placeholder-count="3"><option value="{{o.id}}">{{o.label}}</option></sc-for>
+</select></label>
+<div style="font-size:13px;color:#44546F">Vendor: <strong style="color:#172B4D">{{ed.vendorName}}</strong></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600">Tier</span>
+<span role="group" aria-label="Tier" style="display:flex"><sc-for list="{{ed.tiers}}" as="t" hint-placeholder-count="4"><button type="button" class="tier" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="background:{{t.bg}};color:{{t.fg}};border-color:{{t.bd}}">{{t.label}}</button></sc-for></span></div>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><legend style="font-size:13px;font-weight:600;padding:0;margin-bottom:6px">Add-ons</legend>
+<sc-for list="{{ed.addons}}" as="a" hint-placeholder-count="4">
+<button type="button" role="checkbox" aria-checked="{{a.checked}}" aria-disabled="{{a.lockedAria}}" onClick="{{a.toggle}}" style="font:inherit;font-size:14px;cursor:pointer;border:1px solid #DCDFE4;border-radius:6px;background:{{a.bg}};color:#172B4D;min-height:40px;padding:6px 12px;display:flex;align-items:center;gap:10px;text-align:left"><span style="flex:0 0 18px;height:18px;border-radius:3px;border:2px solid {{a.box}};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:2px;background:{{a.dot}}"></span></span><span><span style="display:block">{{a.name}}</span><span style="display:block;font-size:12px;color:#626F86">{{a.sub}}</span></span></button>
+</sc-for>
+</fieldset>
+<div style="border-radius:6px;background:#F7F8F9;padding:10px 12px;font-size:13px">After the change: score <strong>{{ed.met}}</strong> · base cost <strong>{{ed.cost}}</strong> a round · takes effect when the round closes</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
+<button type="button" class="btn" onClick="{{ed.cancel}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn" onClick="{{ed.save}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">Save</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isWizard}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Exit</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Add a new application</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">{{unitLine}}</p></div>
+<div style="padding:10px 14px;border-radius:6px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#626F86">Upfront</span> <strong>{{upfront}}</strong></span><span><span style="color:#626F86">Per round</span> <strong>{{perRound}}</strong></span><span><span style="color:#626F86">Ready</span> <strong>{{ready}}</strong></span></div>
+</header>
+<ol aria-label="Steps" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<li><button type="button" onClick="{{s.go}}" aria-current="{{s.current}}" aria-disabled="{{s.locked}}" style="font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;border-radius:999px;cursor:{{s.cursor}};border:1px solid {{s.border}};background:{{s.bg}};color:{{s.fg}}">{{s.label}}</button></li>
+</sc-for>
+</ol>
+<sc-if value="{{gateMsg}}" hint-placeholder-val="{{ false }}"><div role="status" style="max-width:980px;box-sizing:border-box;border-radius:6px;background:#FFF7D6;color:#533F04;padding:10px 14px;font-size:14px">{{gateMsg}}</div></sc-if>
+
+<section class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px;max-width:980px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0;font-size:20px;font-weight:600">{{stepCur.title}}</h2><span style="font-size:11px;font-weight:700;color:#5E4DB2;background:#F3F0FF;padding:2px 6px;border-radius:3px">{{stepCur.ch}}</span></div>
+<p style="margin:0;font-size:14px;color:#44546F;line-height:1.5">{{stepCur.intro}}</p>
+
+<sc-if value="{{isUnit}}" hint-placeholder-val="{{ false }}">
+<div role="radiogroup" aria-label="Application" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">
+<sc-for list="{{unitPick}}" as="u" hint-placeholder-count="9">
+<button type="button" role="radio" aria-checked="{{u.checked}}" onClick="{{u.pick}}" style="font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:12px 14px;background:{{u.bg}};border:{{u.border}};color:#172B4D;display:flex;flex-direction:column;gap:4px">
+<span style="display:flex;align-items:center;gap:8px"><span class="code">{{u.code}}</span><span style="font-weight:600;font-size:15px">{{u.app}}</span></span><span style="font-size:12px;color:#626F86">{{u.name}} · today: {{u.today}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isArch}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{mfilters}}" as="f" hint-placeholder-count="4"><button type="button" class="chipq" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="border:1px solid {{f.border}};background:{{f.bg}};color:{{f.fg}}">{{f.label}} <span style="opacity:.7">{{f.count}}</span></button></sc-for>
+</div>
+<div role="radiogroup" aria-label="Products" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">
+<sc-for list="{{market}}" as="p" hint-placeholder-count="8">
+<button type="button" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" class="card" style="font:inherit;text-align:left;cursor:pointer;padding:0;border:{{p.border}};overflow:hidden;display:flex;flex-direction:column;color:#172B4D;background:#fff">
+<span style="position:relative;display:block;width:100%;height:84px;background:{{p.color}};overflow:hidden">
+<span style="position:absolute;right:-18px;top:-22px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.18)"></span>
+<span style="position:absolute;right:38px;bottom:-30px;width:64px;height:64px;border-radius:12px;transform:rotate(18deg);background:rgba(255,255,255,.14)"></span>
+<span style="position:absolute;left:14px;bottom:12px;width:44px;height:44px;border-radius:10px;background:#fff;color:{{p.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">{{p.mono}}</span>
+<span style="position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#172B4D">{{p.tag}}</span>
+<sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#172B4D;color:#fff">✓ Selected</span></sc-if>
+</span>
+<span style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;width:100%;box-sizing:border-box">
+<span><span style="display:block;font-weight:600;font-size:15px">{{p.name}}</span><span style="display:block;font-size:13px;color:#44546F">{{p.vendor}}</span></span>
+<span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px">
+<span><span style="display:block;color:#626F86">Upfront</span><span style="display:block;font-weight:600">{{p.up}}</span></span>
+<span><span style="display:block;color:#626F86">Per round</span><span style="display:block;font-weight:600">{{p.per}}</span></span>
+<span><span style="display:block;color:#626F86">Ready in</span><span style="display:block;font-weight:600">{{p.ready}}</span></span>
+<span><span style="display:block;color:#626F86">Product ID</span><span style="display:block;font-weight:600">{{p.id}}</span></span>
+</span>
+<span style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{p.tags}}" as="tg" hint-placeholder-count="2"><span style="font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;background:{{tg.bg}};color:{{tg.fg}}">{{tg.t}}</span></sc-for></span>
+</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isProduct}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px"><span class="pill" style="background:{{prod.tagBg}};color:{{prod.tagFg}}">{{prod.tag}}</span><strong>{{prod.name}}</strong><span class="mono">{{prod.id}}</span><span style="color:#626F86">{{prod.vendorName}}</span></div>
+<sc-if value="{{prod.showTier}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600">Tier</span>
+<div role="radiogroup" aria-label="Tier" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+<sc-for list="{{prod.tierCards}}" as="t" hint-placeholder-count="4">
+<button type="button" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="font:inherit;text-align:left;cursor:pointer;border-radius:10px;padding:14px;background:{{t.bg}};border:{{t.border}};color:#172B4D;display:flex;flex-direction:column;gap:8px">
+<span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-weight:700;font-size:16px">{{t.name}}</span><sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}"><span class="pill" style="background:#0C66E4;color:#fff">Selected</span></sc-if></span>
+<span style="font-size:13px"><strong style="font-size:18px">{{t.up}}</strong> upfront<br><span style="color:#44546F">{{t.per}} a round</span></span>
+<span style="font-size:12px;font-weight:600;color:#626F86">{{t.plus}}</span>
+<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:#172B4D"><sc-for list="{{t.feats}}" as="f" hint-placeholder-count="4"><li>{{f}}</li></sc-for></ul>
+</button>
+</sc-for>
+</div></div>
+</sc-if>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><legend style="font-size:14px;font-weight:600;padding:0;margin-bottom:4px">{{prod.pickLabel}}</legend>
+<span style="font-size:13px;color:#44546F;margin-bottom:4px">{{prod.pickHint}}</span>
+<sc-for list="{{prod.needPicks}}" as="n" hint-placeholder-count="5">
+<button type="button" role="checkbox" aria-checked="{{n.checked}}" onClick="{{n.toggle}}" style="font:inherit;font-size:14px;cursor:pointer;border:1px solid {{n.border}};border-radius:6px;background:#fff;color:#172B4D;min-height:40px;padding:6px 12px;display:flex;align-items:center;gap:10px;text-align:left"><span style="flex:0 0 18px;height:18px;border-radius:3px;border:2px solid {{n.box}};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:2px;background:{{n.dot}}"></span></span><span style="flex:1">{{n.text}}</span><span style="font-size:12px;color:#626F86">{{n.sub}}</span></button>
+</sc-for>
+</fieldset>
+<sc-if value="{{prod.warn}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#A54800">{{prod.warn}}</p></sc-if>
+</sc-if>
+
+<sc-if value="{{isAddons}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{addons}}" as="a" hint-placeholder-count="5">
+<div style="border:1px solid {{a.border}};border-radius:8px;background:{{a.bg}};padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px">
+<button type="button" role="checkbox" aria-checked="{{a.checked}}" aria-disabled="{{a.lockedAria}}" onClick="{{a.toggle}}" style="font:inherit;cursor:pointer;border:0;background:transparent;padding:0;display:flex;gap:12px;align-items:flex-start;text-align:left;flex:1 1 320px;color:#172B4D">
+<span style="flex:0 0 20px;height:20px;margin-top:1px;border-radius:3px;border:2px solid {{a.box}};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:2px;background:{{a.dot}}"></span></span>
+<span><span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-weight:600;font-size:14px">{{a.name}}</span><span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#F3F0FF;color:#5E4DB2">{{a.ch}}</span><sc-if value="{{a.tag}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:{{a.tagBg}};color:{{a.tagFg}}">{{a.tag}}</span></sc-if></span>
+<span style="display:block;font-size:13px;color:#44546F;margin-top:2px">{{a.helps}}</span>
+<span style="display:block;font-size:12px;color:{{a.relyFg}};margin-top:2px">{{a.rely}}</span></span>
+</button>
+<span style="font-size:12px;color:#44546F;min-width:170px">{{a.costTxt}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:3 1 420px;min-width:0;display:flex;flex-direction:column;gap:8px">
+<div style="font-weight:600;font-size:14px">Expected fit with the unit's needs (after your infrastructure's boost)</div>
+<sc-for list="{{coverage}}" as="c" hint-placeholder-count="5">
+<div style="font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px"><span>{{c.text}} <span style="font-size:11px;color:#626F86">· {{c.label}}</span></span><strong>{{c.pctTxt}}</strong></div>
+<div style="height:8px;background:#F1F2F4;border-radius:4px;margin-top:3px"><div style="height:8px;border-radius:4px;width:{{c.pct}}%;background:{{c.bar}}"></div></div></div>
+</sc-for>
+</div>
+<div style="flex:2 1 260px;min-width:0;display:flex;flex-direction:column;gap:10px">
+<div style="border:1px solid #DCDFE4;border-radius:8px;padding:14px;text-align:center"><div style="font-size:12px;color:#626F86">Meets the unit's needs</div><div style="font-size:40px;font-weight:700;color:{{fitFg}}">{{fitPct}}</div><div style="font-size:12px;color:#626F86">weighted by your strategy</div></div>
+
+</div>
+</div>
+<p style="margin:0;font-size:13px;color:#44546F">How quickly staff adopt it depends on the rollout you plan next: training, process change and communication.</p>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid #F1F2F4;padding-top:14px">
+<button type="button" class="btn" onClick="{{back}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Back</button>
+<button type="button" class="btn" onClick="{{saveDraft}}" style="border:1px solid #0C66E4;background:#fff;color:#0C66E4">Save as draft</button>
+<button type="button" class="btn" onClick="{{next}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">{{nextLabel}}</button>
+<span style="font-size:13px;color:#216E4E">{{wizMsg}}</span>
+</div>
+</section>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample prices and levels (design/11 add-ons, first guesses) · vendor names as text only · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'landing', step: 0, maxStep: 0, gateMsg: '', unit: 8, arch: 'suite', vendor: '', tier: 1, custom: [], build: [0, 1, 2], adds: [], q: -1, wizMsg: '', added: [{ unit: 5, pid: 'SW-111', prodId: 'SW-111', app: 'Oracle Fusion Cloud ERP', module: 'Finance', used: 'Ledger, close, budgets and reporting', arch: 'Suite module', vendor: 'Oracle', tier: 'Standard', tierI: 1, adds: [], addons: [], custom: [], build: [], fit: 0.29, baseOp: 0.045, cost: 0.045, created: '2', pending: false }], uSel: 8, edit: -1, ed: null };
+  }
+  renderVals() {
+    var APROD = {"SW-040": ["Spreadsheet", "Microsoft Excel", "Microsoft"], "SW-035": ["Email client", "Microsoft Outlook", "Microsoft"], "SW-100": ["Accounting system", "Sage 300", "Sage"], "SW-101": ["Design (CAD)", "Autodesk AutoCAD", "Autodesk"], "SW-110": ["ERP suite", "SAP S/4HANA", "SAP"], "SW-111": ["ERP suite", "Oracle Fusion Cloud ERP", "Oracle"], "SW-112": ["ERP suite", "Microsoft Dynamics 365", "Microsoft"], "SW-113": ["ERP suite", "Kingdee Cloud", "Kingdee"], "SW-120": ["Warehouse management", "Manhattan WMS", "Manhattan Associates"], "SW-121": ["Warehouse management", "Blue Yonder WMS", "Blue Yonder"], "SW-122": ["Manufacturing execution (MES)", "Siemens Opcenter", "Siemens"], "SW-123": ["Manufacturing execution (MES)", "Rockwell Plex", "Rockwell Automation"], "SW-124": ["Transport management", "Oracle Transportation Management", "Oracle"], "SW-125": ["Transport management", "Blue Yonder TMS", "Blue Yonder"], "SW-126": ["CRM", "Salesforce Sales Cloud", "Salesforce"], "SW-127": ["CRM", "HubSpot Sales Hub", "HubSpot"], "SW-128": ["CRM", "Salesforce Service Cloud", "Salesforce"], "SW-129": ["CRM", "ServiceNow Customer Service", "ServiceNow"], "SW-130": ["Financials", "Oracle NetSuite", "Oracle"], "SW-131": ["Financials", "Workday Financials", "Workday"], "SW-132": ["Human capital management", "Workday HCM", "Workday"], "SW-133": ["Human capital management", "SAP SuccessFactors", "SAP"], "SW-134": ["IT service management", "ServiceNow ITSM", "ServiceNow"], "SW-135": ["IT service management", "Jira Service Management", "Atlassian"], "SW-136": ["Procurement", "SAP Ariba", "SAP"], "SW-137": ["Procurement", "Coupa", "Coupa"], "SV-001": ["IT services", "In-house IT team", "Quellis (in-house)"], "SV-002": ["IT services", "Accenture", "Accenture"]};
+    var self = this, st = this.state;
+    var m = function (n) { return '$' + n.toFixed(2) + 'M'; };
+    var TIERS = ['Basic', 'Standard', 'Advanced', 'Premium'], MULT = [1, 1.5, 2.2, 3];
+    var PR = { P1: 0.6, P2: 0.5, P3: 0.5, P4: 0.3, P5: 0.4, P6: 0.4 };
+    var PN = { P1: 'Systems sharing data', P2: 'One trusted set of data', P3: 'Security', P4: 'Plant data', P5: 'Reports and AI', P6: 'Access from anywhere' };
+    var RATE = { Weak: ['#FFECEB', '#AE2E24'], Fair: ['#FFF7D6', '#7F5F01'], Good: ['#DCFFF1', '#216E4E'], Strong: ['#E9F2FF', '#0055CC'] };
+    var rateOf = function (f) { return f >= 0.75 ? 'Strong' : f >= 0.55 ? 'Good' : f >= 0.35 ? 'Fair' : 'Weak'; };
+    var KM = 0;
+    var word = function (v) { return v >= 0.75 ? 'Strong' : v >= 0.5 ? 'Good' : v >= 0.3 ? 'Fair' : 'Weak'; };
+    var wfg = function (v) { return v >= 0.5 ? '#216E4E' : v >= 0.3 ? '#A54800' : '#AE2E24'; };
+    var boost = function (rel) { if (!rel.length) return 1; var s = 0; rel.forEach(function (p) { s += PR[p]; }); return 0.5 + 0.5 * s / rel.length; };
+    var A = function (key, name, serves, rel, cost, ch, o) { o = o || {}; return { key: key, name: name, serves: serves, rel: rel, cost: cost, ch: ch, gate: o.gate || null, gateTxt: o.gateTxt || '', tag: o.tag || '', trap: o.trap || '' }; };
+    var U = [
+      { name: 'Inbound logistics', group: 'Primary', mgr: ['Marco Reyes', 'Inbound logistics manager'], today: 'Microsoft Excel', legacy: [['SW-040', 'Stock records and reorder lists', 0.12]],
+        needs: ['Know exact stock on hand', 'Know when supplier shipments will arrive', 'Materials planned to the production schedule', 'Track each lot from dock to line', 'Real-time counts by camera'], lead: 2, prof: ['S', 'P', 'S', '-', '-'],
+        core: 'Inventory', use: 'Stock, receiving and materials planning', comp: ['SW-120', 'SW-121'],
+        quote: 'We count stock by hand and still get it wrong. Half my day goes on chasing suppliers to find out what is arriving. Under the cost drive, what I need most is materials planned to the schedule, so we stop holding buffer stock just in case.',
+        qa: ['Stock counts that disagree with the system. Every mismatch is a line stop waiting to happen.', 'They will use anything that saves them a walk to the warehouse. Scanners, yes. Another spreadsheet, no.'],
+        adds: [A('SC1', 'Supplier portal with shipping notices', [[1, 0.80]], ['P1', 'P3', 'P6'], 0.30, 'Ch. 9', { tag: 'Shared' }), A('SC2', 'Supply-chain planning and control tower', [[2, 0.90]], ['P1', 'P2', 'P5'], 0.60, 'Ch. 9', { tag: 'Shared' }), A('IN1', 'Barcode / RFID lot tracking', [[3, 0.85]], ['P4', 'P6'], 0.15, 'Ch. 7', { tag: 'Default' }), A('IN2', 'Camera-based stock counts', [[4, 0.80]], ['P4', 'P5'], 0.25, 'Ch. 11', { gate: function () { return PR.P4 >= 0.6 && PR.P5 >= 0.6; }, gateTxt: 'Locked: needs Plant data and Reports and AI at 60 or better' })] },
+      { name: 'Operations', group: 'Primary', mgr: ['Priya Nair', 'Operations director'], today: 'Microsoft Excel', legacy: [['SW-040', 'Production schedules; work tracked on paper job cards', 0.10]],
+        needs: ['Plan and schedule production to orders', 'Catch defects on the line', 'Keep equipment running', 'Live plant dashboard with alerts', 'True cost per cell and pack'], lead: 2, prof: ['S', '-', 'P', '-', 'S'],
+        core: 'Manufacturing', use: 'Production schedules and product costing', comp: ['SW-122', 'SW-123'],
+        quote: 'Unplanned stoppages are killing our cost per kilowatt-hour. A line down for a shift costs more than most of the software you are looking at. Keep the equipment running, and give me a schedule I can trust.',
+        qa: ['Finding out a machine was failing after it failed. The data is on the machine; nobody looks at it.', 'The floor will try anything that makes the shift easier. They will ignore anything that adds clicks.'],
+        adds: [A('OP1', 'Manufacturing execution system (MES)', [[0, 0.85], [3, 0.60]], ['P2', 'P4'], 0.90, 'Industry', { tag: 'Shared' }), A('OP2', 'Machine data capture and live dashboard', [[3, 0.90], [2, 0.50]], ['P4', 'P5'], 0.30, 'Ch. 12'), A('OP3', 'Predictive maintenance AI', [[2, 0.90]], ['P4', 'P5'], 0.35, 'Ch. 9 · 11', { gate: function (s) { return s.indexOf('OP2') >= 0; }, gateTxt: 'Locked: add machine data capture first' }), A('OP4', 'Vision inspection', [[1, 0.90]], ['P4', 'P5'], 0.50, 'Ch. 11', { gate: function () { return PR.P4 >= 0.6 && PR.P5 >= 0.6; }, gateTxt: 'Locked: needs Plant data and Reports and AI at 60 or better' })] },
+      { name: 'Outbound logistics', group: 'Primary', mgr: ['Tom Becker', 'Outbound logistics manager'], today: 'Microsoft Excel', legacy: [['SW-040', 'Shipping log and delivery dates', 0.12]],
+        needs: ['Pick, pack and ship on time', 'Tell customers where their order is', 'Optimise routes and loads', 'Handle returns', 'Prove where shipped packs came from'], lead: 2, prof: ['S', 'P', '-', 'S', '-'],
+        core: 'Shipping and transport', use: 'Picking, shipping and delivery', comp: ['SW-124', 'SW-125'],
+        quote: 'Freight is our biggest cost after materials. We send half-empty trucks because nobody can see the whole week. Route and load planning would pay for itself.',
+        qa: ['Customers phoning to ask where their order is. Each call is twenty minutes of digging.', 'My drivers have phones. Give them an app and they will use it.'],
+        adds: [A('OB1', 'Customer track and trace', [[1, 0.90]], ['P1', 'P6'], 0.15, 'Ch. 9'), A('OB2', 'Route and load optimisation AI', [[2, 0.90]], ['P5'], 0.20, 'Ch. 9 · 11'), A('OB3', 'Batch traceability', [[4, 0.90]], ['P2', 'P4'], 0.30, 'Ch. 6', { tag: 'Shared', gate: function () { return false; }, gateTxt: 'Locked: needs an MES in Operations first' })] },
+      { name: 'Sales & marketing', group: 'Primary', mgr: ['Leila Haddad', 'Sales and marketing director'], today: 'Microsoft Excel', legacy: [['SW-040', 'Customer lists, quotes and sales forecasts (one file per rep)', 0.10]],
+        needs: ['One view of each customer', 'Forecast demand and the pipeline', 'Know customer value and segments', 'Quotes, configuration and pricing', 'Customers order online'], lead: 1, prof: ['S', 'P', 'P', 'S', '-'],
+        core: 'Sales', use: 'Customer records, pipeline and forecasts', comp: ['SW-126', 'SW-127'],
+        quote: 'Two reps called the same buyer last week with different prices. And production builds to a forecast I make in a spreadsheet on Sunday night. A forecast we can trust matters most to a low-cost plant.',
+        qa: ['Not knowing which accounts actually make us money.', 'The reps will fight anything that feels like being watched. Show them it wins deals.'],
+        adds: [A('SM1', 'Demand-forecasting AI', [[1, 0.90]], ['P2', 'P5'], 0.30, 'Ch. 9 · 12', { tag: 'Shared', trap: 'Needs clean item and customer data' }), A('SM2', 'Analytical CRM: segments, lifetime value, churn', [[2, 0.90]], ['P2', 'P5'], 0.20, 'Ch. 9 · 11'), A('SM3', 'Quote, configuration and pricing optimisation', [[3, 0.90]], ['P5'], 0.15, 'Ch. 9'), A('SM4', 'B2B ordering portal with EDI', [[4, 0.90]], ['P1', 'P3', 'P6'], 0.30, 'Ch. 10', { tag: 'Shared' })] },
+      { name: 'Service', group: 'Primary', mgr: ['Sam Osei', 'Service manager'], today: 'Microsoft Outlook', legacy: [['SW-035', 'Warranty claims and customer requests (shared mailbox)', 0.08]],
+        needs: ['Resolve claims and requests fast', 'Trace a failed cell to its batch', 'Customers serve themselves', 'Schedule and route field service', 'Monitor packs in use'], lead: 2, prof: ['S', '-', 'P', 'P', '-'],
+        core: 'Customer service', use: 'Claims, cases and customer self-service', comp: ['SW-128', 'SW-129'],
+        quote: 'Warranty claims sit in a shared inbox for days. Most questions are the same five questions. Let customers help themselves and my team can deal with the hard cases.',
+        qa: ['We cannot tell which batch a failed cell came from, so we cannot tell whether it is a one-off.', 'My team is small and stretched. They will welcome anything that takes repeat questions off them.'],
+        adds: [A('SV1', 'Self-service portal and chatbot', [[2, 0.90]], ['P3', 'P5', 'P6'], 0.20, 'Ch. 9 · 11'), A('SV2', 'Field-service scheduling and mobile app', [[3, 0.90]], ['P5', 'P6'], 0.15, 'Ch. 9'), A('SV3', 'Connected packs: monitor batteries in use', [[4, 0.85]], ['P4', 'P5'], 0.40, 'Ch. 12', { tag: 'Shared' }), A('OB3', 'Batch traceability', [[1, 0.85]], ['P2', 'P4'], 0.30, 'Ch. 6', { tag: 'Shared', gate: function () { return false; }, gateTxt: 'Locked: needs an MES in Operations first' })] },
+      { name: 'Firm infrastructure', group: 'Support', mgr: ['Grace Liu', 'Finance director'], today: 'Sage 300', legacy: [['SW-100', 'General ledger, payables, receivables; 12-day month-end close', 0.38]],
+        needs: ['Close the books fast on one ledger', 'Budget and forecast with what-if', 'Performance dashboards and the scorecard', 'Spot unusual transactions', 'Legal, compliance and ESG reporting'], lead: 0, prof: ['S', 'P', 'P', '-', '-'],
+        core: 'Finance', use: 'Ledger, close, budgets and reporting', comp: ['SW-130', 'SW-131'],
+        quote: 'Closing the books takes twelve days. By the time I can tell the board how a quarter went, the next one is half over. For a cost leader, a fast, single ledger comes first.',
+        qa: ['Re-keying numbers between systems and then reconciling the differences.', 'Finance will adapt. We would rather change a process than maintain a customised system.'],
+        adds: [A('FI1', 'BI dashboards and balanced scorecard', [[2, 0.90]], ['P2', 'P5'], 0.10, 'Ch. 12', { gate: function () { return PR.P5 >= 0.5; }, gateTxt: 'Locked: needs Reports and AI at 50 or better (a data warehouse or lake)' }), A('FI2', 'Planning and what-if forecasting', [[1, 0.90]], ['P2', 'P5'], 0.15, 'Ch. 9 · 12'), A('FI3', 'Anomaly detection AI', [[3, 0.85]], ['P2', 'P5'], 0.15, 'Ch. 9 · 11'), A('FI4', 'Compliance, ESG and carbon reporting', [[4, 0.85]], ['P1', 'P2'], 0.15, 'Ch. 1', { tag: 'Shared' })] },
+      { name: 'Human resources', group: 'Support', mgr: ['Ana Petrova', 'HR manager'], today: 'Microsoft Excel', legacy: [['SW-040', 'Payroll inputs and employee records', 0.12]],
+        needs: ['Payroll and one employee record', 'Train and reskill staff for new systems', 'Recruit faster', 'Workforce planning', 'Find experts and keep their know-how'], lead: 0, prof: ['S', 'P', 'S', 'P', 'K'],
+        core: 'Human resources', use: 'Payroll, employee records and training', comp: ['SW-132', 'SW-133'],
+        quote: 'Payroll runs on three spreadsheets and a lot of hope. One employee record that finance and HR both trust would save us hours every week.',
+        qa: ['Every new system means training, and we have no way to track who has been trained.', 'HR will be first in line. We have been asking for this for years.'],
+        adds: [A('HR1', 'Learning management system', [[1, 0.90]], ['P3', 'P6'], 0.10, 'Ch. 2 · 12', { trap: 'Also cuts training cost in every rollout' }), A('HR2', 'Recruiting with applicant tracking', [[2, 0.90]], ['P6'], 0.10, 'Ch. 9'), A('HR3', 'People analytics and workforce planning', [[3, 0.90]], ['P2', 'P5'], 0.10, 'Ch. 9')] },
+      { name: 'Technology development', group: 'Support', mgr: ['Dana Okafor', 'Technology development manager'], today: 'Microsoft Outlook; Autodesk AutoCAD', legacy: [['SW-035', 'IT support requests by email', 0.08], ['SW-101', 'Cell and pack design drawings, on CAD workstations', 0.10, 'Product design']],
+        needs: ['Systems stay up and supported', 'Design and test cells faster', 'Trusted data and analytics for every unit', 'Share engineering knowledge', 'Share data securely with partners'], lead: 0, prof: ['S', '-', 'X', 'K', '-'],
+        core: 'IT service management', use: 'IT support requests and system monitoring', comp: ['SW-134', 'SW-135'],
+        quote: 'Every system you buy lands on my desk. If we cannot keep them running and supported, nothing else on this list matters.',
+        qa: ['Support requests by email with no tracking. The same problem gets solved three times.', 'Engineers love good tools and hate bad ones. They will tell you which this is within a week.'],
+        adds: [A('TD1', 'Monitoring, alerting and self-service IT desk', [[0, 0.90]], ['P1', 'P6'], 0.15, 'Ch. 5', { trap: 'Also adds support capacity for every unit' }), A('TD2', 'Product lifecycle management with CAD and digital twin', [[1, 0.85]], ['P2', 'P5'], 0.50, 'Ch. 1 · 12'), A('TD3', 'AI design optimisation', [[1, 0.95]], ['P5'], 0.20, 'Ch. 11', { gate: function (s) { return s.indexOf('TD2') >= 0; }, gateTxt: 'Locked: add product lifecycle management first' }), A('TD4', 'Secure partner data sharing', [[4, 0.85]], ['P1', 'P3'], 0.10, 'Ch. 8', { tag: 'Default' })] },
+      { name: 'Procurement', group: 'Support', mgr: ['Mei Lin', 'Procurement manager'], today: 'Sage 300; Microsoft Outlook', legacy: [['SW-100', 'Purchase orders and supplier invoices', 0.20], ['SW-035', 'Sending purchase orders to suppliers as PDFs', 0.05]],
+        needs: ['Purchase orders and invoices match automatically', 'Share forecasts and schedules with suppliers', 'Select and rate suppliers', 'See tier-2 and tier-3 supply risk', 'Evidence of ethical sourcing'], lead: 0, prof: ['S', '-', 'P', '-', '-'],
+        core: 'Procurement', use: 'Purchase orders, invoices and suppliers', comp: ['SW-136', 'SW-137'],
+        quote: 'We spend days chasing invoices that do not match the order or the delivery. Under a low-cost strategy, automatic matching is the first thing I need; supplier forecasts come right after.',
+        qa: ['Vendor records are a mess. I would not trust an AI on them yet.', 'My team is small. If it saves them the chasing, they will use it.'],
+        adds: [A('PR1', 'Automatic three-way matching rules', [[0, 0.90]], ['P1', 'P2'], 0.10, 'Ch. 9'), A('PR2', 'Invoice-matching AI', [[0, 0.95]], ['P2', 'P5'], 0.15, 'Ch. 9 · 11', { trap: 'Risk: on dirty vendor data it lowers the match rate' }), A('PR3', 'Supplier scorecards and AI supplier selection', [[2, 0.85]], ['P2', 'P5'], 0.15, 'Ch. 3'), A('SC1', 'Supplier portal with shipping notices', [[1, 0.85]], ['P1', 'P3', 'P6'], 0.30, 'Ch. 9', { tag: 'Shared' }), A('SC2', 'Supply-chain planning and control tower', [[3, 0.80]], ['P1', 'P2', 'P5'], 0.60, 'Ch. 9', { tag: 'Shared' })] }
+    ];
+    var LV = { suite: { S: 0.65, P: 0.30, '-': 0 }, comp: { S: 0.75, P: 0.40, '-': 0 } };
+    var archRel = { suite: ['P2'], comp: ['P1', 'P2'], custom: ['P1', 'P2'] };
+    var W = function (lead) { return [0, 1, 2, 3, 4].map(function (i) { return i === lead ? 0.40 : i < 3 ? 0.20 : 0.10; }); };
+    var coverOf = function (u, arch, tier, custom, build, adds) {
+      var lv = u.prof.map(function (p, i) {
+        if (p === 'X') return { v: (PR.P2 + PR.P5) / 2, plat: true };
+        if (p === 'K') return { v: KM, plat: true };
+        var base = arch === 'custom' ? (build.indexOf(i) >= 0 ? 0.85 : 0) : LV[arch][p];
+        if (arch !== 'custom' && custom.indexOf(i) >= 0 && base > 0) base += 0.10;
+        return { v: base * boost(archRel[arch]) };
+      });
+      u.adds.forEach(function (a) { if (adds.indexOf(a.key) < 0) return; a.serves.forEach(function (sv) { var d = sv[1] * boost(a.rel); if (d > lv[sv[0]].v) lv[sv[0]] = { v: d }; }); });
+      var tb = [0.95, 1, 1.03, 1.05][tier];
+      return lv.map(function (x) { return Math.min(1, x.plat ? x.v : x.v * tb); });
+    };
+    var ARCH = [
+      { key: 'suite', name: 'Module of an enterprise suite', what: 'Part of one ERP that covers the whole firm. Modules share one database, so they work together from day one.', watch: 'Watch: switching costs. Once in, it is costly to change vendor, and you adapt your processes to the software.', vendors: ['SW-110', 'SW-111', 'SW-112', 'SW-113'], cap: 0.35, op: 0.03, lead: 1 },
+      { key: 'comp', name: 'Best-of-breed module (composable)', what: 'The best specialist product for this unit, plugged into the rest. Installed one at a time.', watch: 'Watch: it only works as well as your integration and shared data. Every module adds support load.', vendors: [], cap: 0.45, op: 0.04, lead: 1 },
+      { key: 'custom', name: 'Custom build', what: 'Built for exactly what this unit asks, by your team or an integrator. Only the needs you pay for are covered.', watch: 'Watch: 3 rounds or more, and it slips without the right skills. No vendor upgrades.', vendors: ['SV-001', 'SV-002'], cap: 0.25, op: 0.01, lead: 3 }
+    ];
+    var defaultsOf = function (x) { return x.adds.filter(function (a) { return a.tag === 'Default'; }).map(function (a) { return a.key; }); };
+    var u = U[st.unit], arch = ARCH.filter(function (a) { return a.key === st.arch; })[0];
+    var vendors = st.arch === 'comp' ? u.comp : arch.vendors, vendor = vendors.indexOf(st.vendor) >= 0 ? st.vendor : vendors[0];
+    var CODES = ['IL', 'OP', 'OL', 'SM', 'SV', 'FI', 'HR', 'TC', 'PR'];
+    var VC = { 'SW-110': ['#1D7AFC', 'SAP'], 'SW-111': ['#C9372C', 'ORA'], 'SW-112': ['#6E5DC6', 'MS'], 'SW-113': ['#0055CC', 'KD'], 'SW-120': ['#22A06B', 'MA'], 'SW-121': ['#1D7F8C', 'BY'], 'SW-122': ['#1D7F8C', 'SI'], 'SW-123': ['#AE2E24', 'RA'], 'SW-124': ['#C9372C', 'ORA'], 'SW-125': ['#1D7F8C', 'BY'], 'SW-126': ['#1D7AFC', 'SF'], 'SW-127': ['#E56910', 'HS'], 'SW-128': ['#1D7AFC', 'SF'], 'SW-129': ['#22A06B', 'SN'], 'SW-130': ['#C9372C', 'NS'], 'SW-131': ['#E56910', 'WD'], 'SW-132': ['#E56910', 'WD'], 'SW-133': ['#1D7AFC', 'SAP'], 'SW-134': ['#22A06B', 'SN'], 'SW-135': ['#0C66E4', 'JSM'], 'SW-136': ['#1D7AFC', 'SAP'], 'SW-137': ['#1868DB', 'CP'], 'SV-001': ['#626F86', 'IT'], 'SV-002': ['#5E4DB2', 'ACN'] };
+    var TAGS = { suite: ['Suite module', '#E9F2FF', '#0055CC'], comp: ['Best-of-breed', '#F3F0FF', '#5E4DB2'], custom: ['Custom build', '#F1F2F4', '#44546F'] };
+    var plabel = function (k) { return APROD[k][1] + (k.indexOf('SV') === 0 ? '' : ' (' + APROD[k][2] + ')') + ' · ' + k; };
+    var cov = coverOf(u, st.arch, st.tier, st.custom, st.build, st.adds), w = W(u.lead);
+    var fit = cov.reduce(function (s, v, i) { return s + v * w[i]; }, 0);
+    var k = st.arch === 'custom' ? 1 : MULT[st.tier];
+    var coreCap = st.arch === 'custom' ? arch.cap * st.build.length : arch.cap * k + (st.custom.length * 0.08);
+    var coreOp = st.arch === 'custom' ? arch.op * Math.max(1, st.build.length) + 0.02 : arch.op * k + st.custom.length * 0.02;
+    var addCap = 0, addOp = 0; u.adds.forEach(function (a) { if (st.adds.indexOf(a.key) >= 0) { addCap += a.cost; addOp += a.cost * 0.12; } });
+    var lead = arch.lead + (st.arch === 'custom' && st.build.length > 3 ? 1 : 0);
+    var label = function (i) { return i === u.lead ? ['Most important', '#0C66E4', '#fff'] : i < 3 ? ['Important', '#E9F2FF', '#0055CC'] : ['Nice to have', '#F1F2F4', '#44546F']; };
+    var STEPS = [
+      { label: '1 Application', ask: 'select an application', title: 'Select the application', ch: 'Ch. 2 · business functions', intro: 'Each business unit has one main application. Pick the one you want to put in place.' },
+      { label: '2 Product', ask: 'select a product', title: 'Select the product', ch: 'Ch. 9 · ERP, composable ERP · Ch. 5 · software sourcing', intro: 'Suite modules share one database with the rest of their suite. Best-of-breed products are specialists that connect to your other systems through integration. Or build your own.' },
+      { label: '3 Tier', ask: 'select a tier', title: '', ch: 'Ch. 9 · customisation, switching costs', intro: '' },
+      { label: '4 Features', ask: 'review the features (none is allowed)', title: 'Select features', ch: 'Ch. 9 enterprise apps · Ch. 11 AI · Ch. 12 analytics', intro: 'Each add-on lifts one or more needs. Its value depends on the parts of your infrastructure it relies on.' },
+      { label: '5 Review', ask: 'review and save', title: 'Review', ch: 'Ch. 9 · requirements', intro: 'How well this application is expected to meet the unit’s needs, given your infrastructure. Then add it to this round’s plan.' }
+    ];
+    var S = STEPS[st.step];
+    var title3 = st.arch === 'custom' ? 'Select the needs to build' : 'Select the tier';
+    var intro3 = st.arch === 'custom' ? 'A custom build covers only the needs you pay to build. Each need costs about $0.25M.' : 'Pick a tier. You may customise the package on up to two needs: each lifts that need, adds running cost, and makes vendor upgrades riskier.';
+    var gate = function (i) { return i > st.maxStep; };
+    var prodNeedPicks = u.needs.map(function (n, i) {
+      var sel = st.arch === 'custom' ? st.build.indexOf(i) >= 0 : st.custom.indexOf(i) >= 0, plat = u.prof[i] === 'X' || u.prof[i] === 'K';
+      return { text: n, checked: sel ? 'true' : 'false', border: sel ? '#0C66E4' : '#DCDFE4', box: sel ? '#0C66E4' : '#8590A2', dot: sel ? '#0C66E4' : 'transparent',
+        sub: plat ? (u.prof[i] === 'K' ? 'met by knowledge management in your infrastructure' : 'met by your infrastructure') : (st.arch === 'custom' ? 'build: +$0.25M' : 'customise: +$0.08M'),
+        toggle: function () { if (plat) return; var key = st.arch === 'custom' ? 'build' : 'custom', arr = st[key].filter(function (x) { return x !== i; }); if (!sel && (key === 'build' || arr.length < 2)) arr.push(i); var o = {}; o[key] = arr; self.setState(o); } };
+    });
+    var reaction = fit >= 0.65 ? 'This is what we need. If the rollout is done properly, my team will be on it within a couple of rounds.'
+      : fit >= 0.45 ? 'It helps, but it leaves gaps. ' + (cov[u.lead] < 0.5 ? 'It barely touches “' + u.needs[u.lead].toLowerCase() + '”, which matters most to us under the low-cost strategy.' : 'Some of what we asked for is still missing.')
+      : 'Honestly, this will not change much for us. ' + (cov[u.lead] < 0.5 ? 'The thing that matters most, “' + u.needs[u.lead].toLowerCase() + '”, is barely covered.' : 'Most of what we asked for is still missing.') + ' Look at the add-ons.';
+    var legacyRows = []; U.forEach(function (x, i) { x.legacy.forEach(function (lg) { var q = APROD[lg[0]]; legacyRows.push({ unit: i, pid: lg[0], app: q[1], module: lg[3] || x.core, used: lg[1], arch: 'Legacy', vendor: q[2], tier: '—', addons: [], fit: lg[2], cost: q[2] === 'Sage' ? 0.02 : 0.005, created: '0', pending: false }); }); });
+    var inv = legacyRows.concat(st.added);
+    var us = st.uSel;
+    var rowsU = inv.map(function (r, ix) { return { r: r, ix: ix }; }).filter(function (o) { return o.r.unit === us; });
+    var ed = null;
+    if (st.edit >= 0 && st.ed) {
+      var r0 = inv[st.edit], e = st.ed, uu = U[r0.unit];
+      var vlist = r0.arch === 'Legacy' ? [r0.pid] : (r0.arch === 'Composable' ? uu.comp : (r0.arch === 'Custom' ? ARCH[2].vendors : ARCH[0].vendors));
+      var archKey = r0.arch === 'Composable' ? 'comp' : r0.arch === 'Custom' ? 'custom' : 'suite';
+      var cv = r0.arch === 'Legacy' ? [0, 0, 0, 0, 0] : coverOf(uu, archKey, e.tier, r0.custom || [], r0.build || [], e.adds);
+      var wU = W(uu.lead), fitE = r0.arch === 'Legacy' ? r0.fit : cv.reduce(function (s2, v2, i2) { return s2 + v2 * wU[i2]; }, 0), met = Math.round(fitE * 100) + ' / 100';
+      var upd = function (p) { self.setState({ ed: Object.assign({}, e, p) }); };
+      var newCost = r0.arch === 'Legacy' ? r0.cost : r0.baseOp * MULT[e.tier] / MULT[r0.tierI] + uu.adds.reduce(function (s, a) { return s + (e.adds.indexOf(a.key) >= 0 ? a.cost * 0.12 : 0); }, 0);
+      ed = { unit: uu.name, arch: r0.arch, app: r0.module, vendor: e.vendor, vendorName: APROD[e.vendor][2], vendors: vlist.map(function (k) { return { id: k, label: plabel(k) }; }), cost: m(newCost), met: met,
+        setVendor: function (ev) { upd({ vendor: ev.target.value }); },
+        tiers: TIERS.map(function (tn, ti) { var p = ti === e.tier; return { label: tn, pressed: p ? 'true' : 'false', bg: p ? '#0C66E4' : '#fff', fg: p ? '#fff' : '#172B4D', bd: p ? '#0C66E4' : '#DCDFE4', pick: function () { upd({ tier: ti }); } }; }),
+        addons: uu.adds.map(function (a) { var on = e.adds.indexOf(a.key) >= 0, lk = r0.arch === 'Legacy' || (a.gate && !a.gate(e.adds) && !on);
+          return { name: a.name, sub: lk ? (r0.arch === 'Legacy' ? 'Not available on ' + r0.app + '. Add a new application for this unit first.' : a.gateTxt) : 'Lifts: ' + a.serves.map(function (sv) { return uu.needs[sv[0]].toLowerCase(); }).join('; '),
+            checked: on ? 'true' : 'false', lockedAria: lk ? 'true' : 'false', bg: lk ? '#F7F8F9' : '#fff', box: on ? '#0C66E4' : '#8590A2', dot: on ? '#0C66E4' : 'transparent',
+            toggle: function () { if (lk) return; var arr = e.adds.filter(function (x) { return x !== a.key; }); if (!on) arr.push(a.key); upd({ adds: arr }); } }; }),
+        cancel: function () { self.setState({ edit: -1, ed: null }); },
+        save: function () { var ix = st.edit - legacyRows.length; if (ix < 0) { self.setState({ edit: -1, ed: null }); return; } var n = st.added.slice(); var q2 = APROD[e.vendor]; n[ix] = Object.assign({}, r0, r0.arch === 'Custom' ? { vendor: q2[2], prodId: e.vendor } : { pid: e.vendor, app: q2[1], vendor: q2[2], prodId: e.vendor }, { tierI: e.tier, tier: TIERS[e.tier], adds: e.adds, addons: e.adds.map(function (kk) { return uu.adds.filter(function (a) { return a.key === kk; })[0].name; }), fit: fitE, cost: newCost, pending: true }); self.setState({ added: n, edit: -1, ed: null }); } };
+    }
+    var pfeat = ['P1', 'P2', 'P4', 'P5', 'P6'];
+    return {
+      platform: pfeat.map(function (p) { return { k: PN[p], v: Math.round(PR[p] * 100) + ' / 100', fg: wfg(PR[p]) }; }),
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard',
+      goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); },
+      goWizard: function () { self.setState({ view: 'wizard', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', vendor: '', mf: 'all', adds: defaultsOf(U[st.unit]), custom: [], q: -1 }); },
+      existingLine: inv.length + ' applications across 9 units · ' + st.added.length + ' added by your team',
+      unitCards: U.map(function (x, i) { var rs = inv.filter(function (r) { return r.unit === i; }), best = rs.reduce(function (s, r) { return Math.max(s, r.fit); }, 0), bw = rateOf(best);
+        return { name: x.name, count: rs.length + (rs.length === 1 ? ' application' : ' applications'), met: 'Best score ' + Math.round(best * 100), rBg: best >= 0.6 ? '#DCFFF1' : best >= 0.35 ? '#FFF7D6' : '#FFECEB', rFg: best >= 0.6 ? '#216E4E' : best >= 0.35 ? '#7F5F01' : '#AE2E24',
+          border: i === us ? '2px solid #0C66E4' : '1px solid #DCDFE4', pressed: i === us ? 'true' : 'false', pick: function () { self.setState({ uSel: i }); } }; }),
+      unitCur: { name: U[us].name, rows: rowsU.map(function (o, ok) { o.k = ok; var r = o.r; return { pid: r.pid, module: r.module, app: r.app, arch: r.arch === 'Composable' ? 'Best-of-breed' : r.arch, vendor: r.vendor, tier: r.tier, used: r.used, addons: r.addons.length ? r.addons.join(', ') : '—', score: String(Math.round(r.fit * 100)), scFg: r.fit >= 0.6 ? '#1F845A' : r.fit >= 0.35 ? '#E2B203' : '#E34935', bg: o.k % 2 ? '#F5F9FF' : '#fff', cost: m(r.cost), created: r.created, pending: r.pending,
+        open: function () { self.setState({ edit: o.ix, ed: { vendor: r.prodId || r.pid, tier: r.tierI || 0, adds: (r.adds || []).slice() } }); } }; }) },
+      modalOpen: !!ed, ed: ed || { tiers: [], addons: [], vendors: [] },
+      unitLine: st.step > 0 ? u.core + ' · ' + CODES[st.unit] + ' · ' + u.name + (st.vendor ? ' · ' + (st.arch === 'custom' ? 'Custom build' : APROD[st.vendor][1]) : '') : 'Select an application to begin',
+      upfront: m(coreCap + addCap), perRound: m(coreOp + addOp), ready: 'R' + (2 + lead),
+      steps: STEPS.map(function (s, i) { var c = i === st.step, done = i < st.step, lk = gate(i);
+        return { label: s.label, current: c ? 'step' : 'false', locked: lk ? 'true' : 'false', cursor: lk ? 'not-allowed' : 'pointer',
+          border: c ? '#0C66E4' : '#DCDFE4', bg: c ? '#0C66E4' : (lk ? '#F1F2F4' : (done ? '#E9F2FF' : '#fff')), fg: c ? '#fff' : (lk ? '#8590A2' : (done ? '#0055CC' : '#44546F')),
+          go: function () { if (lk) self.setState({ gateMsg: 'Please ' + STEPS[st.maxStep].ask + ' first (step ' + (st.maxStep + 1) + ').' }); else self.setState({ step: i, gateMsg: '', wizMsg: '' }); } }; }),
+      gateMsg: st.gateMsg,
+      stepCur: { title: st.step === 2 ? title3 : S.title, ch: S.ch, intro: st.step === 2 ? intro3 : S.intro },
+      isUnit: st.step === 0, isArch: st.step === 1, isProduct: st.step === 2, isAddons: st.step === 3, isReview: st.step === 4,
+      unitPick: U.map(function (x, i) { var c = i === st.unit; return { code: CODES[i], app: x.core, name: x.name, group: x.group, today: x.today, checked: c ? 'true' : 'false', bg: c ? '#F5F9FF' : '#fff', border: c ? '2px solid #0C66E4' : '1px solid #DCDFE4',
+        pick: function () { self.setState({ unit: i, adds: defaultsOf(x), custom: [], q: -1, vendor: '', mf: 'all' }); } }; }),
+      mgr: { name: u.mgr[0], first: u.mgr[0].split(' ')[0], role: u.mgr[1], initials: u.mgr[0].split(' ').map(function (p) { return p[0]; }).join(''), quote: u.quote },
+      questions: ['What slows your team down most?', 'How will your team react to a new system?'].map(function (q, i) { var c = st.q === i; return { q: q, pressed: c ? 'true' : 'false', border: c ? '#0C66E4' : '#DCDFE4', bg: c ? '#E9F2FF' : '#fff', fg: c ? '#0055CC' : '#172B4D', ask: function () { self.setState({ q: i }); } }; }),
+      answer: st.q >= 0 ? u.qa[st.q] : '',
+      needList: u.needs.map(function (n, i) { var l = label(i); return { text: n, label: l[0], bg: l[1], fg: l[2] }; }),
+      mfilters: [['all', 'All'], ['suite', 'Suite modules'], ['comp', 'Best-of-breed'], ['custom', 'Custom build']].map(function (f) { var on = (st.mf || 'all') === f[0]; var n = f[0] === 'all' ? 4 + u.comp.length + 2 : f[0] === 'suite' ? 4 : f[0] === 'comp' ? u.comp.length : 2;
+        return { label: f[1], count: '(' + n + ')', pressed: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D', pick: function () { self.setState({ mf: f[0] }); } }; }),
+      market: [].concat(ARCH[0].vendors.map(function (k) { return ['suite', k]; }), u.comp.map(function (k) { return ['comp', k]; }), ARCH[2].vendors.map(function (k) { return ['custom', k]; }))
+        .filter(function (x) { return !st.mf || st.mf === 'all' || st.mf === x[0]; })
+        .map(function (x) { var k = x[1], q = APROD[k], ak = x[0], on = st.vendor === k, T = TAGS[ak];
+          var inUse = ak === 'suite' ? st.added.filter(function (r) { return r.prodId === k && r.unit !== st.unit; }).map(function (r) { return r.module + ' (' + CODES[r.unit] + ')'; }) : [];
+          var T2 = T, A0 = ARCH.filter(function (z) { return z.key === ak; })[0];
+          var nm = ak === 'suite' ? q[1] + ' · ' + u.core : ak === 'custom' ? 'Build it: Quellis ' + u.core : q[1];
+          var desc = ak === 'suite' ? 'The ' + u.core.toLowerCase() + ' module of the ' + q[1] + ' suite. Shares one database with its other modules.' : ak === 'comp' ? 'Specialist ' + q[0].toLowerCase() + ' product. Connects to your other systems through integration.' : 'Built to your specification by ' + (k === 'SV-001' ? 'your in-house IT team' : 'Accenture') + '. Covers only the needs you pay for.';
+          var tg = []; if (inUse.length) tg.push({ t: '✓ In use in ' + inUse.join(', '), bg: '#DCFFF1', fg: '#216E4E' });
+          tg = tg.concat((ak === 'suite' ? ['One database with its suite', 'Switching cost: high'] : ak === 'comp' ? ['Specialist', 'Needs integration'] : ['Built to your spec', 'No vendor upgrades']).map(function (t) { return { t: t, bg: '#F1F2F4', fg: '#44546F' }; }));
+          return { id: k, name: nm, vendor: ak === 'custom' ? 'Builder: ' + q[1] : q[2], tag: T[0], color: VC[k] ? VC[k][0] : '#626F86', mono: VC[k] ? VC[k][1] : q[1].slice(0, 2).toUpperCase(), tags: tg, on: on,
+            up: ak === 'custom' ? '$0.25M a need' : 'From ' + m(A0.cap), per: ak === 'custom' ? 'From $0.03M' : 'From ' + m(A0.op), ready: ak === 'custom' ? '3+ rounds' : A0.lead + ' round',
+            checked: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '0',
+            pick: function () { self.setState({ arch: ak, vendor: k, custom: [], tier: ak === 'custom' ? st.tier : 0 }); } }; }),
+      archs: ARCH.map(function (a) { var c = a.key === st.arch, cv = coverOf(u, a.key, 1, [], a.key === 'custom' ? [0, 1, 2] : [], []);
+        return { name: a.name, what: a.what, watch: a.watch, checked: c ? 'true' : 'false', bg: c ? '#F5F9FF' : '#fff', border: c ? '2px solid #0C66E4' : '1px solid #DCDFE4',
+          cost: a.key === 'custom' ? 'About $0.25M a need · 3+ rounds' : m(a.cap) + ' upfront (Standard) · ' + a.lead + ' round',
+          cover: u.needs.map(function (n, i) { return { short: n, pct: Math.round(cv[i] * 100) }; }),
+          pick: function () { self.setState({ arch: a.key, vendor: '', custom: [] }); } }; }),
+      prod: { tag: TAGS[st.arch][0], tagBg: TAGS[st.arch][1], tagFg: TAGS[st.arch][2], name: st.arch === 'custom' ? 'Quellis ' + u.core + ' (built by ' + APROD[vendor][1] + ')' : APROD[vendor][1], id: vendor, vendorName: APROD[vendor][2], vendorLabel: st.arch === 'custom' ? 'Who builds it' : 'Product', vendor: vendor, vendors: vendors.map(function (k) { return { id: k, label: plabel(k) }; }), setVendor: function (ev) { self.setState({ vendor: ev.target.value }); },
+        showTier: st.arch !== 'custom', tiers: TIERS.map(function (tn, ti) { var p = ti === st.tier; return { label: tn, pressed: p ? 'true' : 'false', bg: p ? '#0C66E4' : '#fff', fg: p ? '#fff' : '#172B4D', bd: p ? '#0C66E4' : '#DCDFE4', pick: function () { self.setState({ tier: ti }); } }; }),
+        pickLabel: st.arch === 'custom' ? 'Needs to build' : 'Customise (optional, up to 2)', pickHint: st.arch === 'custom' ? 'Tick each need you will pay to build.' : 'Laudon ch. 9: one firm spent $10M over 13 years maintaining 6,400 customisations. Use sparingly.',
+        needPicks: prodNeedPicks,
+        tierCards: TIERS.map(function (tn, ti) { var on = ti === st.tier, kk = MULT[ti]; var F = [['Core ' + u.core.toLowerCase() + ': ' + u.use.toLowerCase(), 'Standard reports', 'Email support, business hours', 'Up to 25 named users'], ['Everything in Basic, plus:', 'Role-based dashboards', 'Mobile access', 'Workflow approvals', 'Users for the whole unit'], ['Everything in Standard, plus:', 'Embedded analytics', 'Test environment (sandbox)', 'API access for integration', '24/7 support'], ['Everything in Advanced, plus:', 'AI assistant (copilot)', 'Guided in-app learning', 'Dedicated success manager', '99.9% uptime guarantee']];
+          return { name: tn, on: on, checked: on ? 'true' : 'false', bg: on ? '#F5F9FF' : '#fff', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', up: m(arch.cap * kk), per: m(arch.op * kk), plus: ti ? F[ti][0] : 'Includes:', feats: ti ? F[ti].slice(1) : F[ti], pick: function () { self.setState({ tier: ti }); } }; }),
+        warn: st.arch === 'custom' && vendor === 'SV-001' ? 'Your in-house IT team is two people. A build this size is likely to slip by a round or more.' : (st.arch === 'comp' && PR.P1 < 0.5 ? 'Your integration scores below 50. A best-of-breed module depends on it.' : '') },
+      addons: u.adds.map(function (a) { var on = st.adds.indexOf(a.key) >= 0, lk = a.gate && !a.gate(st.adds) && !on, b = boost(a.rel);
+        var tag = a.tag, tagBg = '#F1F2F4', tagFg = '#44546F'; if (tag === 'Default') { tagBg = '#E9F2FF'; tagFg = '#0055CC'; } if (tag === 'Shared') { tagBg = '#DCFFF1'; tagFg = '#216E4E'; }
+        return { name: a.name, ch: a.ch, tag: tag, tagBg: tagBg, tagFg: tagFg,
+          helps: 'Lifts: ' + a.serves.map(function (sv) { return u.needs[sv[0]].toLowerCase(); }).join('; ') + (a.trap ? ' · ' + a.trap : '') + (a.tag === 'Default' ? ' · Included by default; removing it raises your security exposure' : ''),
+          rely: lk ? a.gateTxt : 'Relies on: ' + a.rel.map(function (p) { return PN[p] + ' (' + Math.round(PR[p] * 100) + ')'; }).join(', '),
+          relyFg: lk ? '#AE2E24' : (b >= 0.75 ? '#216E4E' : '#A54800'),
+          costTxt: m(a.cost) + ' upfront · ' + m(a.cost * 0.12) + ' a round',
+          checked: on ? 'true' : 'false', lockedAria: lk ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: lk ? '#F7F8F9' : (on ? '#F5F9FF' : '#fff'), box: on ? '#0C66E4' : (lk ? '#DCDFE4' : '#8590A2'), dot: on ? '#0C66E4' : 'transparent',
+          toggle: function () { if (lk) return; var arr = st.adds.filter(function (x) { return x !== a.key; }); if (!on) arr.push(a.key); self.setState({ adds: arr }); } }; }),
+      coverage: u.needs.map(function (n, i) { var l = label(i), v = cov[i]; return { text: n, label: l[0], pct: Math.round(v * 100), pctTxt: Math.round(v * 100) + '%', bar: v >= 0.6 ? '#1F845A' : v >= 0.35 ? '#E2B203' : '#E34935' }; }),
+      fitPct: Math.round(fit * 100) + '%', fitFg: fit >= 0.65 ? '#216E4E' : fit >= 0.45 ? '#A54800' : '#AE2E24', reaction: reaction,
+      wizMsg: st.wizMsg, nextLabel: st.step === 4 ? 'Add to plan' : 'Save and continue',
+      back: function () { self.setState({ step: Math.max(0, st.step - 1), gateMsg: '', wizMsg: '' }); },
+      saveDraft: function () { self.setState({ wizMsg: 'Draft saved for ' + u.name + '.' }); },
+      next: function () {
+        if (st.step === 1 && !st.vendor) { self.setState({ gateMsg: 'Please select a product first.' }); return; }
+        if (st.step === 2 && st.arch === 'custom' && st.build.length === 0) { self.setState({ gateMsg: 'Please choose at least one need to build first.' }); return; }
+        if (st.step === 4) {
+          var nm = st.arch === 'custom' ? 'Quellis ' + u.core : APROD[vendor][1], npid = st.arch === 'custom' ? 'SW-9' + ('0' + (st.unit + 1)).slice(-2) : vendor;
+          var row = { unit: st.unit, pid: npid, app: nm, module: u.core, used: u.use, arch: st.arch === 'suite' ? 'Suite module' : st.arch === 'comp' ? 'Composable' : 'Custom', vendor: APROD[vendor][2], prodId: vendor, tier: st.arch === 'custom' ? '—' : TIERS[st.tier], tierI: st.tier,
+            adds: st.adds.slice(), addons: st.adds.map(function (kk) { return u.adds.filter(function (a) { return a.key === kk; })[0].name; }), custom: st.custom.slice(), build: st.build.slice(),
+            fit: fit, baseOp: coreOp, cost: coreOp + addOp, created: (2 + lead) + ' (planned)', pending: true };
+          if (row.arch.indexOf('Suite') === 0) row.arch = 'Suite module';
+          self.setState({ added: st.added.concat([row]), view: 'existing', uSel: st.unit, step: 0, maxStep: 0 }); return; }
+        var n = st.step + 1; self.setState({ step: n, maxStep: Math.max(st.maxStep, n), gateMsg: '', wizMsg: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

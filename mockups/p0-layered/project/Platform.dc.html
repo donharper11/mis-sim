@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT infrastructure</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F7F8F9}
+a{color:#0C66E4}a:hover{color:#0055CC}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:#44546F;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0C66E4;box-shadow:inset 3px 0 0 #0C66E4}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 16px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:28px;background:#fff;color:#172B4D}
+.opt{font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:12px 14px;background:#fff;color:#172B4D;width:100%}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:14px;background:#fff;color:#172B4D}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;color:#44546F;background:#F7F8F9;padding:10px 12px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 12px;height:40px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr:hover{background:#E9F2FF!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#626F86}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#626F86;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:Inter,-apple-system,'Segoe UI',Roboto,sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" style="flex:1 1 200px;background:#fff;border-right:1px solid #DCDFE4;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px 18px">
+<div style="width:36px;height:36px;border-radius:8px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">QE</div>
+<div><div style="font-weight:600;font-size:14px">Quellis Energy Systems</div><div style="font-size:12px;color:#626F86">Team Volt · Low-cost leadership</div></div>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Operations floor</a>
+<a class="nav on" href="Platform.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>IT infrastructure</a>
+<a class="nav" href="Applications.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Applications</a>
+<a class="nav" href="Rollout.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>Rollout</a>
+<a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+<a class="nav" href="QuarterReport.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>Quarter report</a>
+<div style="margin-top:18px;padding:12px;border-radius:6px;background:#F7F8F9;font-size:12px;color:#44546F;line-height:1.5"><div style="font-weight:600;color:#172B4D;margin-bottom:4px">Round 1 of 10</div>IT budget this round $1.80M<br>Decisions lock Fri 17:00</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<header>
+<h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-0.01em">IT infrastructure</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#44546F;max-width:720px">The shared hardware, software and services the whole firm runs on. Every application you add later sits on top of it.</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
+<button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:10px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
+<span style="font-size:20px;font-weight:600">View existing infrastructure</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">See what the firm runs on today, module by module. Open any module to swap items in or out.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">Active: <strong style="color:#172B4D">{{activeName}}</strong>{{draftLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:10px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+<span style="font-size:20px;font-weight:600">Create a new infrastructure</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">A step-by-step guide through the seven parts of an IT infrastructure. Save it as a draft or make it active.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">About 8 short steps · Laudon ch. 5</span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isExisting}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">{{activeName}}</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">Active infrastructure. Pick a module, then click a row to change it. Changes take effect when the round closes.</p></div>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">
+<sc-for list="{{modules}}" as="md" hint-placeholder-count="8">
+<button type="button" class="mod" onClick="{{md.pick}}" aria-pressed="{{md.pressed}}" style="border:{{md.border}};display:flex;flex-direction:column;gap:6px">
+<span style="font-size:12px;color:#626F86">{{md.num}}</span>
+<span style="font-weight:600;font-size:15px">{{md.name}}</span>
+<span style="font-size:13px;color:#44546F">{{md.count}}</span>
+<span style="font-size:12px;font-weight:700;color:{{md.stFg}}">{{md.status}}</span>
+</button>
+</sc-for>
+</div>
+<section class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0;font-size:18px;font-weight:600">{{modCur.name}}</h2><span style="font-size:11px;font-weight:700;color:#5E4DB2;background:#F3F0FF;padding:2px 6px;border-radius:3px">{{modCur.ch}}</span></div>
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">ID</th><th scope="col">Type</th><th scope="col">Item</th><th scope="col">Used for</th><th scope="col">Tier</th><th scope="col">Add-ons</th><th scope="col" title="How well the item performs today, out of 100">Score</th><th scope="col" class="num">Base cost</th><th scope="col" title="Round it went live (0 = there when you took over)">Implemented</th></tr></thead>
+<tbody>
+<sc-for list="{{modCur.rows}}" as="r" hint-placeholder-count="3">
+<tr style="background:{{r.bg}}">
+<td class="mono">{{r.pid}}</td>
+<td style="color:#44546F">{{r.type}}</td>
+<td><button type="button" onClick="{{r.open}}" class="lnk">{{r.option}}</button><sc-if value="{{r.pending}}" hint-placeholder-val="{{ false }}"> <span class="pill" style="background:#FFF7D6;color:#7F5F01">Change pending</span></sc-if></td>
+<td class="clip" style="color:#44546F" title="{{r.used}}">{{r.used}}</td>
+<td>{{r.tier}}</td>
+<td class="clip" style="max-width:180px;color:#44546F" title="{{r.addons}}">{{r.addons}}</td>
+<td><span class="bar"><span style="width:{{r.score}}%;background:{{r.scFg}}"></span></span><strong>{{r.score}}</strong><span style="color:#626F86"> / 100</span></td>
+<td class="num" style="font-weight:600">{{r.cost}}</td>
+<td style="color:#44546F">{{r.created}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{modCur.empty}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#626F86">Nothing in this module yet. Add it through Create a new infrastructure.</p></sc-if>
+<p style="margin:0;font-size:12px;color:#626F86">Score: how well the item performs today, out of 100. Base cost: running cost per round at the chosen tier. Implemented: the round it went live; 0 means it was there when you took over. Vendor and full details: open the item.</p>
+</section>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Change item" class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+<div><div style="font-size:12px;color:#626F86">{{ed.module}} · {{ed.type}}</div><h2 style="margin:2px 0 0;font-size:20px;font-weight:600">Change {{ed.type}}</h2></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Item (swap in or out)
+<select value="{{ed.pid}}" onChange="{{ed.setOption}}" style="font:inherit;font-size:14px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D">
+<sc-for list="{{ed.options}}" as="o" hint-placeholder-count="3"><option value="{{o.id}}">{{o.label}}</option></sc-for>
+</select></label>
+<div style="font-size:13px;color:#44546F">Vendor: <strong style="color:#172B4D">{{ed.vendor}}</strong> · Product ID: <strong style="color:#172B4D">{{ed.pid}}</strong></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600">Tier</span>
+<span role="group" aria-label="Tier" style="display:flex"><sc-for list="{{ed.tiers}}" as="t" hint-placeholder-count="4"><button type="button" class="tier" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="background:{{t.bg}};color:{{t.fg}};border-color:{{t.bd}}">{{t.label}}</button></sc-for></span></div>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><legend style="font-size:13px;font-weight:600;padding:0;margin-bottom:6px">Add-ons (up to 4)</legend>
+<sc-for list="{{ed.addons}}" as="a" hint-placeholder-count="4">
+<button type="button" role="checkbox" aria-checked="{{a.checked}}" onClick="{{a.toggle}}" style="font:inherit;font-size:14px;cursor:pointer;border:1px solid #DCDFE4;border-radius:6px;background:#fff;color:#172B4D;min-height:40px;padding:0 12px;display:flex;align-items:center;gap:10px;text-align:left"><span style="flex:0 0 18px;height:18px;border-radius:3px;border:2px solid {{a.box}};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:2px;background:{{a.dot}}"></span></span>{{a.name}}</button>
+</sc-for>
+<sc-if value="{{ed.noAddons}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#626F86">No add-ons for this item.</span></sc-if>
+</fieldset>
+<div style="border-radius:6px;background:#F7F8F9;padding:10px 12px;font-size:13px">After the change: score <strong>{{ed.rating}} / 100</strong> · base cost <strong>{{ed.cost}}</strong> a round · takes effect when the round closes</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
+<button type="button" class="btn" onClick="{{ed.remove}}" style="border:1px solid #DCDFE4;background:#fff;color:#AE2E24;margin-right:auto">Retire item</button>
+<button type="button" class="btn" onClick="{{ed.cancel}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn" onClick="{{ed.save}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">Save</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isWizard}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Exit</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Create a new infrastructure</h1></div>
+<div style="padding:10px 14px;border-radius:6px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#626F86">Upfront</span> <strong>{{upfront}}</strong></span><span><span style="color:#626F86">Per round</span> <strong>{{perRound}}</strong></span><span><span style="color:#626F86">This round</span> <strong style="color:{{thisFg}}">{{thisRound}}</strong> <span style="color:#626F86">of $1.80M</span></span></div>
+</header>
+<ol aria-label="Steps" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="10">
+<li><button type="button" onClick="{{s.go}}" aria-current="{{s.current}}" aria-disabled="{{s.locked}}" style="font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;border-radius:999px;cursor:{{s.cursor}};border:1px solid {{s.border}};background:{{s.bg}};color:{{s.fg}}">{{s.label}}</button></li>
+</sc-for>
+</ol>
+<sc-if value="{{gateMsg}}" hint-placeholder-val="{{ false }}"><div role="status" style="max-width:980px;box-sizing:border-box;border-radius:6px;background:#FFF7D6;color:#533F04;padding:10px 14px;font-size:14px">{{gateMsg}}</div></sc-if>
+
+<section class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px;max-width:980px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0;font-size:20px;font-weight:600">{{stepCur.title}}</h2><span style="font-size:11px;font-weight:700;color:#5E4DB2;background:#F3F0FF;padding:2px 6px;border-radius:3px">{{stepCur.ch}}</span></div>
+<p style="margin:0;font-size:14px;color:#44546F;line-height:1.5">{{stepCur.intro}}</p>
+
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ false }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;max-width:420px">Name your infrastructure
+<input type="text" value="{{name}}" onChange="{{setName}}" style="font:inherit;font-size:15px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px;color:#172B4D"></label>
+</sc-if>
+
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<legend style="font-size:14px;font-weight:600;margin-bottom:8px;padding:0">{{g.label}} <span style="font-weight:400;color:#626F86">· {{g.hint}}</span></legend>
+<sc-for list="{{g.items}}" as="it" hint-placeholder-count="4">
+<div style="border:1px solid {{it.border}};border-radius:8px;background:{{it.bg}};padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px">
+<button type="button" role="{{g.role}}" aria-checked="{{it.checked}}" aria-disabled="{{it.disabledAria}}" onClick="{{it.toggle}}" style="font:inherit;cursor:pointer;border:0;background:transparent;padding:0;display:flex;gap:12px;align-items:flex-start;text-align:left;flex:1 1 300px;color:#172B4D">
+<span style="flex:0 0 20px;height:20px;margin-top:1px;border-radius:{{g.radius}};border:2px solid {{it.boxBorder}};background:{{it.boxBg}};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:{{g.radius}};background:{{it.dot}}"></span></span>
+<span><span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-weight:600;font-size:14px">{{it.name}}</span><sc-if value="{{it.tag}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:{{it.tagBg}};color:{{it.tagFg}}">{{it.tag}}</span></sc-if></span><span style="display:block;font-size:13px;color:#44546F;margin-top:2px">{{it.note}}</span></span>
+</button>
+<span style="font-size:12px;color:#44546F;min-width:150px">{{it.costTxt}}</span>
+<sc-if value="{{it.showTier}}" hint-placeholder-val="{{ false }}">
+<span role="group" aria-label="Tier" style="display:flex">
+<sc-for list="{{it.tiers}}" as="t" hint-placeholder-count="4"><button type="button" class="tier" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="background:{{t.bg}};color:{{t.fg}};border-color:{{t.bd}}">{{t.label}}</button></sc-for>
+</span>
+</sc-if>
+<sc-if value="{{it.showBuild}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{it.toggleBuild}}" aria-pressed="{{it.buildPressed}}" style="font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;border-radius:3px;cursor:pointer;border:1px solid #DCDFE4;background:{{it.buildBg}};color:{{it.buildFg}}">{{it.buildLabel}}</button>
+</sc-if>
+</div>
+</sc-for>
+</fieldset>
+</sc-for>
+
+<sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{review}}" as="rv" hint-placeholder-count="7">
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;border-bottom:1px solid #F1F2F4;padding:8px 0;font-size:14px"><span style="flex:0 0 220px;color:#626F86">{{rv.k}}</span><span style="flex:1 1 300px">{{rv.v}}</span></div>
+</sc-for>
+</div>
+<div style="border-radius:8px;background:#F7F8F9;padding:14px 16px">
+<div style="font-weight:600;font-size:14px;margin-bottom:8px">What your units will notice</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px;font-size:13px">
+<sc-for list="{{notice}}" as="n" hint-placeholder-count="6"><div><span style="color:#44546F">{{n.k}}:</span> <strong style="color:{{n.fg}}">{{n.v}}</strong></div></sc-for>
+</div>
+</div>
+<p style="margin:0;font-size:13px;color:#44546F">Included at no choice: security baseline (multi-factor sign-in, encryption, firewall) and backup with disaster recovery (ch. 8).</p>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid #F1F2F4;padding-top:14px">
+<button type="button" class="btn" onClick="{{back}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Back</button>
+<button type="button" class="btn" onClick="{{saveDraft}}" style="border:1px solid #0C66E4;background:#fff;color:#0C66E4">Save as draft</button>
+<button type="button" class="btn" onClick="{{next}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">{{nextLabel}}</button>
+<span style="font-size:13px;color:#216E4E">{{wizMsg}}</span>
+</div>
+</section>
+
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample prices (design/11 first guesses) · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var PROD = {"HW-001": ["Server", "Dell PowerEdge", "Dell"], "HW-002": ["Server", "HPE ProLiant", "HPE"], "HW-003": ["Virtualisation", "VMware vSphere", "Broadcom"], "HW-010": ["Desktop", "HP EliteDesk", "HP"], "HW-011": ["Desktop", "Dell OptiPlex", "Dell"], "HW-012": ["Laptop", "Lenovo ThinkPad", "Lenovo"], "HW-013": ["Laptop", "Dell Latitude", "Dell"], "HW-014": ["Laptop", "Apple MacBook Air", "Apple"], "HW-020": ["Mobile phone", "Samsung Galaxy", "Samsung"], "HW-021": ["Mobile phone", "Apple iPhone", "Apple"], "HW-022": ["Tablet", "Samsung Galaxy Tab Active", "Samsung"], "HW-023": ["Tablet", "Zebra ET40", "Zebra"], "HW-030": ["Assembly line automation", "Siemens SIMATIC", "Siemens"], "HW-031": ["Assembly line automation", "Rockwell ControlLogix", "Rockwell Automation"], "HW-032": ["Industrial robot", "ABB IRB", "ABB"], "HW-033": ["Industrial robot", "KUKA KR", "KUKA"], "HW-034": ["Plant sensor", "Siemens SITRANS", "Siemens"], "HW-035": ["Edge computer", "Siemens Industrial Edge", "Siemens"], "HW-040": ["Office network", "Cisco Catalyst", "Cisco"], "HW-041": ["Office network", "Huawei CloudEngine", "Huawei"], "HW-042": ["Plant wireless", "Cisco Meraki", "Cisco"], "HW-043": ["Plant wireless", "Nokia Private Wireless", "Nokia"], "CL-001": ["Cloud server", "Amazon EC2", "Amazon Web Services"], "CL-002": ["Cloud server", "Microsoft Azure Virtual Machines", "Microsoft"], "CL-003": ["Cloud server", "Alibaba Cloud ECS", "Alibaba Cloud"], "CL-010": ["Data lake", "Amazon S3", "Amazon Web Services"], "CL-011": ["Data lake", "Microsoft Azure Data Lake Storage", "Microsoft"], "CL-012": ["Data lake", "Alibaba Cloud OSS", "Alibaba Cloud"], "CL-020": ["Data warehouse", "Amazon Redshift", "Amazon Web Services"], "CL-021": ["Data warehouse", "Snowflake", "Snowflake"], "CL-022": ["Data warehouse", "Oracle Autonomous Data Warehouse", "Oracle"], "CL-030": ["Data mart", "Microsoft Azure SQL Database", "Microsoft"], "SW-001": ["Server operating system", "Windows Server 2019", "Microsoft"], "SW-002": ["Server operating system", "Windows Server 2025", "Microsoft"], "SW-003": ["Server operating system", "Red Hat Enterprise Linux", "Red Hat"], "SW-004": ["Server operating system", "Ubuntu Server", "Canonical"], "SW-010": ["Desktop operating system", "Windows 10", "Microsoft"], "SW-011": ["Desktop operating system", "Windows 11", "Microsoft"], "SW-012": ["Mobile operating system", "Android", "Google"], "SW-013": ["Mobile operating system", "iOS", "Apple"], "SW-020": ["Integration", "None", "—"], "SW-021": ["Integration", "Microsoft Power Apps", "Microsoft"], "SW-022": ["Integration", "IBM App Connect", "IBM"], "SW-023": ["Integration", "MuleSoft Anypoint", "Salesforce"], "SW-024": ["EDI", "IBM Sterling B2B", "IBM"], "SW-025": ["EDI", "OpenText Trading Grid", "OpenText"], "SW-030": ["Email and collaboration", "Microsoft Exchange Server", "Microsoft"], "SW-031": ["Email and collaboration", "Microsoft 365", "Microsoft"], "SW-032": ["Email and collaboration", "Google Workspace", "Google"], "SW-033": ["Knowledge management", "OpenText Content Management", "OpenText"], "SW-034": ["Knowledge management", "Atlassian Confluence", "Atlassian"], "SW-040": ["Spreadsheet", "Microsoft Excel", "Microsoft"], "SW-041": ["Desktop database", "Microsoft Access", "Microsoft"], "SW-042": ["Relational database", "Microsoft SQL Server 2016", "Microsoft"], "SW-043": ["Relational database", "Microsoft SQL Server 2022", "Microsoft"], "SW-044": ["Relational database", "Oracle Database", "Oracle"], "SW-045": ["Relational database", "MySQL", "Oracle"], "SW-046": ["NoSQL database", "MongoDB", "MongoDB"], "SW-050": ["Big data", "Apache Hadoop", "Apache (open source)"], "SW-051": ["In-memory computing", "SAP HANA", "SAP"], "SW-052": ["OLAP", "Microsoft Analysis Services", "Microsoft"], "SW-053": ["Data mining", "IBM SPSS Modeler", "IBM"], "SW-054": ["Data governance", "Microsoft Purview", "Microsoft"], "SW-055": ["Data cleansing", "Informatica Data Quality", "Informatica"], "SW-060": ["Remote access", "Cisco Secure Client", "Cisco"], "SW-061": ["Remote access", "Fortinet FortiClient", "Fortinet"], "SW-070": ["Website", "Wix", "Wix"], "SW-071": ["Website", "Shopify", "Shopify"], "SW-072": ["Intranet", "Microsoft SharePoint", "Microsoft"], "SW-073": ["Extranet", "Salesforce Experience Cloud", "Salesforce"], "SV-001": ["IT services", "In-house IT team", "Quellis (in-house)"], "SV-002": ["IT services", "Accenture", "Accenture"], "SV-003": ["IT services", "IBM Consulting", "IBM"], "SV-004": ["Data quality audit", "Deloitte", "Deloitte"]};
+    var WN = { Weak: 28, Fair: 48, Good: 70, Strong: 88 };
+    var R = function (mod, pid, used, rating, addons, cost) { var q = PROD[pid]; rating = WN[rating]; return { mod: mod, pid: pid, type: q[0], option: q[1], used: used, vendor: q[2], tier: 'Basic', rating: rating, addons: addons, cost: cost, created: '0', pending: false }; };
+    this.state = {
+      view: 'landing', step: 0, maxStep: 0, gateMsg: '', name: 'Volt Hybrid 1.0',
+      picks: { 'hw-srv-keep': 0, 'hw-dev-keep': 0, 'hw-mob-keep': 0, 'os-srv-win': 0, 'os-dev-keep': 0, 'ent-files': 0, 'ent-edi': 0, 'col-exch': 0, 'dat-rdb': 0, 'net-wifi': 0, 'net-vpn': 0, 'web-site': 0, 'svc-own': 0, 'st-hybrid': 0 },
+      build: {}, draft: false, active: false, wizMsg: '', mod: 0, edit: -1, ed: null,
+      inv: [
+        R(0, 'HW-001', 'Running all business systems, in one server room', 'Fair', [], 0.02),
+        R(0, 'HW-010', 'Office work at head office and the plants', 'Fair', [], 0.01),
+        R(0, 'HW-020', 'Calls and email for managers and sales staff', 'Fair', [], 0.01),
+        R(0, 'HW-030', 'Controlling the cell and pack assembly lines', 'Fair', [], 0.02),
+        R(0, 'HW-032', 'Moving and stacking cells (2 robot cells)', 'Good', [], 0.01),
+        R(1, 'SW-001', 'Running the company servers', 'Good', [], 0.01),
+        R(1, 'SW-010', 'Running office desktops', 'Fair', [], 0),
+        R(1, 'SW-012', 'Running company phones', 'Good', [], 0),
+        R(2, 'SW-020', 'Staff export a file from one system and email it to the next', 'Weak', [], 0),
+        R(2, 'SW-030', 'Company email and calendars', 'Fair', [], 0.01),
+        R(3, 'SW-040', 'Department records and reports', 'Fair', [], 0),
+        R(3, 'SW-041', 'Small department databases', 'Weak', [], 0),
+        R(3, 'SW-042', 'Stores the accounting system’s data', 'Fair', ["Nightly backup"], 0.01),
+        R(5, 'HW-040', 'Wired network at head office', 'Good', ["Firewall"], 0.01),
+        R(5, 'HW-042', 'Wireless in the three plants (partial coverage)', 'Weak', [], 0.01),
+        R(6, 'SW-070', 'Company and product information; no ordering', 'Fair', [], 0.01),
+        R(7, 'SV-001', 'Fixing problems and running the servers (2 staff)', 'Weak', [], 0)
+      ]
+    };
+  }
+  renderVals() {
+    var PROD = {"HW-001": ["Server", "Dell PowerEdge", "Dell"], "HW-002": ["Server", "HPE ProLiant", "HPE"], "HW-003": ["Virtualisation", "VMware vSphere", "Broadcom"], "HW-010": ["Desktop", "HP EliteDesk", "HP"], "HW-011": ["Desktop", "Dell OptiPlex", "Dell"], "HW-012": ["Laptop", "Lenovo ThinkPad", "Lenovo"], "HW-013": ["Laptop", "Dell Latitude", "Dell"], "HW-014": ["Laptop", "Apple MacBook Air", "Apple"], "HW-020": ["Mobile phone", "Samsung Galaxy", "Samsung"], "HW-021": ["Mobile phone", "Apple iPhone", "Apple"], "HW-022": ["Tablet", "Samsung Galaxy Tab Active", "Samsung"], "HW-023": ["Tablet", "Zebra ET40", "Zebra"], "HW-030": ["Assembly line automation", "Siemens SIMATIC", "Siemens"], "HW-031": ["Assembly line automation", "Rockwell ControlLogix", "Rockwell Automation"], "HW-032": ["Industrial robot", "ABB IRB", "ABB"], "HW-033": ["Industrial robot", "KUKA KR", "KUKA"], "HW-034": ["Plant sensor", "Siemens SITRANS", "Siemens"], "HW-035": ["Edge computer", "Siemens Industrial Edge", "Siemens"], "HW-040": ["Office network", "Cisco Catalyst", "Cisco"], "HW-041": ["Office network", "Huawei CloudEngine", "Huawei"], "HW-042": ["Plant wireless", "Cisco Meraki", "Cisco"], "HW-043": ["Plant wireless", "Nokia Private Wireless", "Nokia"], "CL-001": ["Cloud server", "Amazon EC2", "Amazon Web Services"], "CL-002": ["Cloud server", "Microsoft Azure Virtual Machines", "Microsoft"], "CL-003": ["Cloud server", "Alibaba Cloud ECS", "Alibaba Cloud"], "CL-010": ["Data lake", "Amazon S3", "Amazon Web Services"], "CL-011": ["Data lake", "Microsoft Azure Data Lake Storage", "Microsoft"], "CL-012": ["Data lake", "Alibaba Cloud OSS", "Alibaba Cloud"], "CL-020": ["Data warehouse", "Amazon Redshift", "Amazon Web Services"], "CL-021": ["Data warehouse", "Snowflake", "Snowflake"], "CL-022": ["Data warehouse", "Oracle Autonomous Data Warehouse", "Oracle"], "CL-030": ["Data mart", "Microsoft Azure SQL Database", "Microsoft"], "SW-001": ["Server operating system", "Windows Server 2019", "Microsoft"], "SW-002": ["Server operating system", "Windows Server 2025", "Microsoft"], "SW-003": ["Server operating system", "Red Hat Enterprise Linux", "Red Hat"], "SW-004": ["Server operating system", "Ubuntu Server", "Canonical"], "SW-010": ["Desktop operating system", "Windows 10", "Microsoft"], "SW-011": ["Desktop operating system", "Windows 11", "Microsoft"], "SW-012": ["Mobile operating system", "Android", "Google"], "SW-013": ["Mobile operating system", "iOS", "Apple"], "SW-020": ["Integration", "None", "—"], "SW-021": ["Integration", "Microsoft Power Apps", "Microsoft"], "SW-022": ["Integration", "IBM App Connect", "IBM"], "SW-023": ["Integration", "MuleSoft Anypoint", "Salesforce"], "SW-024": ["EDI", "IBM Sterling B2B", "IBM"], "SW-025": ["EDI", "OpenText Trading Grid", "OpenText"], "SW-030": ["Email and collaboration", "Microsoft Exchange Server", "Microsoft"], "SW-031": ["Email and collaboration", "Microsoft 365", "Microsoft"], "SW-032": ["Email and collaboration", "Google Workspace", "Google"], "SW-033": ["Knowledge management", "OpenText Content Management", "OpenText"], "SW-034": ["Knowledge management", "Atlassian Confluence", "Atlassian"], "SW-040": ["Spreadsheet", "Microsoft Excel", "Microsoft"], "SW-041": ["Desktop database", "Microsoft Access", "Microsoft"], "SW-042": ["Relational database", "Microsoft SQL Server 2016", "Microsoft"], "SW-043": ["Relational database", "Microsoft SQL Server 2022", "Microsoft"], "SW-044": ["Relational database", "Oracle Database", "Oracle"], "SW-045": ["Relational database", "MySQL", "Oracle"], "SW-046": ["NoSQL database", "MongoDB", "MongoDB"], "SW-050": ["Big data", "Apache Hadoop", "Apache (open source)"], "SW-051": ["In-memory computing", "SAP HANA", "SAP"], "SW-052": ["OLAP", "Microsoft Analysis Services", "Microsoft"], "SW-053": ["Data mining", "IBM SPSS Modeler", "IBM"], "SW-054": ["Data governance", "Microsoft Purview", "Microsoft"], "SW-055": ["Data cleansing", "Informatica Data Quality", "Informatica"], "SW-060": ["Remote access", "Cisco Secure Client", "Cisco"], "SW-061": ["Remote access", "Fortinet FortiClient", "Fortinet"], "SW-070": ["Website", "Wix", "Wix"], "SW-071": ["Website", "Shopify", "Shopify"], "SW-072": ["Intranet", "Microsoft SharePoint", "Microsoft"], "SW-073": ["Extranet", "Salesforce Experience Cloud", "Salesforce"], "SV-001": ["IT services", "In-house IT team", "Quellis (in-house)"], "SV-002": ["IT services", "Accenture", "Accenture"], "SV-003": ["IT services", "IBM Consulting", "IBM"], "SV-004": ["Data quality audit", "Deloitte", "Deloitte"]};
+    var self = this, st = this.state, BUDGET = 1.8;
+    var m = function (n) { return '$' + n.toFixed(2) + 'M'; };
+    var TIERS = ['Basic', 'Standard', 'Advanced', 'Premium'], MULT = [1, 1.5, 2.2, 3];
+    var I = function (id, name, note, capex, opex, lead, o) { o = o || {}; return { id: id, name: name, note: note, capex: capex, opex: opex, lead: lead, tier: !!o.tier, build: !!o.build, tag: o.tag || '', needs: o.needs || null, needsTxt: o.needsTxt || '', req: !!o.req, type: o.pid ? PROD[o.pid][0] : (o.type || ''), vendor: o.pid ? PROD[o.pid][2] : (o.vendor || '—'), pid: o.pid || '' }; };
+    var STEPS = [
+      { key: 'start', label: '0 Start', ask: 'name your infrastructure and choose where it runs', title: 'Name and approach', ch: 'Ch. 5 · cloud computing', intro: 'Give your infrastructure a name, and choose where it will mainly run. This sets sensible defaults for the next steps.',
+        groups: [{ label: 'Where will it mainly run?', hint: 'choose one', one: true, items: [
+          I('st-onprem', 'On-premises', 'Your own servers in your own building. Full control; you run and secure everything.', 0, 0, 0),
+          I('st-cloud', 'Cloud', 'Rent computing from a provider and pay for what you use. Fast to start; plants depend on the internet link.', 0, 0, 0),
+          I('st-hybrid', 'Hybrid', 'Plant systems stay on site; business systems go to the cloud. Where most mid-size firms end up.', 0, 0, 0)] }] },
+      { key: 'hw', label: '1 Hardware', ask: 'select your hardware components', title: 'Computer hardware platforms', ch: 'Ch. 5 · hardware, virtualisation, edge', intro: 'The machines everything runs on: servers, the devices your staff use, and devices on the plant floor.',
+        groups: [
+          { label: 'Servers', hint: 'choose one', one: true, items: [
+            I('hw-srv-keep', 'Dell PowerEdge', 'Your servers today: one room, no monitoring, about 15–20% used.', 0, 0.02, 0, { pid: 'HW-001', tag: 'Existing', type: 'Servers', vendor: 'Dell' }),
+            I('hw-srv-virt', 'VMware vSphere', 'Virtualise your own servers. Many virtual servers on fewer machines; 70%+ used.', 0.35, 0.04, 1, { pid: 'HW-003', tier: true, type: 'Servers', vendor: 'Dell' }),
+            I('hw-srv-cloud', 'Amazon EC2', 'Rent cloud servers (IaaS). No hardware to buy; pay per use.', 0.10, 0.10, 1, { pid: 'CL-001', tier: true, type: 'Servers', vendor: 'Amazon Web Services' })] },
+          { label: 'Staff computers', hint: 'choose one', one: true, items: [
+            I('hw-dev-keep', 'HP EliteDesk', 'Desktops at head office and the plants.', 0, 0.01, 0, { pid: 'HW-010', tag: 'Existing', type: 'Desktops', vendor: 'HP' }),
+            I('hw-dev-new', 'Lenovo ThinkPad', 'Laptops for office staff. Work from any desk, meeting room or home.', 0.20, 0.02, 1, { pid: 'HW-012', tier: true, type: 'Laptops', vendor: 'Lenovo' })] },
+          { label: 'Mobile devices', hint: 'choose any', one: false, items: [
+            I('hw-mob-keep', 'Samsung Galaxy', 'Samsung phones for managers and sales.', 0, 0.01, 0, { pid: 'HW-020', tag: 'Existing', type: 'Mobile phones', vendor: 'Samsung' }),
+            I('hw-tab', 'Samsung Galaxy Tab Active', 'Rugged tablets for the plant floor. Operators see schedules and record work at the line.', 0.12, 0.02, 1, { pid: 'HW-022', tier: true, type: 'Tablets', vendor: 'Samsung' })] },
+          { label: 'Plant devices', hint: 'choose any', one: false, items: [
+            I('hw-sensors', 'Siemens SITRANS', 'Sensors on production lines. Temperature, voltage and machine state, as the lines run.', 0.30, 0.02, 2, { pid: 'HW-034', tier: true, type: 'Plant devices', vendor: 'Siemens' }),
+            I('hw-edge', 'Siemens Industrial Edge', 'Edge computers at the plants. Process data next to the line; send only summaries.', 0.15, 0.02, 1, { pid: 'HW-035', tier: true, type: 'Plant devices', vendor: 'Siemens' })] }] },
+      { key: 'os', label: '2 Systems', ask: 'confirm your operating systems', title: 'Operating system platforms', ch: 'Ch. 5 · operating systems, open source', intro: 'The system software that runs your servers and devices. Pre-filled for you; change it only if you have a reason.',
+        groups: [
+          { label: 'Servers', hint: 'choose one', one: true, items: [
+            I('os-srv-win', 'Windows Server 2019', 'Familiar to your two IT staff; licence fees.', 0, 0.02, 0, { pid: 'SW-001', tag: 'Existing', type: 'Server operating system', vendor: 'Microsoft' }),
+            I('os-srv-linux', 'Red Hat Enterprise Linux', 'Linux (open source). Free or low cost; runs most of the world’s cloud. Your staff would need Linux skills.', 0, 0.01, 1, { pid: 'SW-003', type: 'Server operating system', vendor: 'Red Hat' })] },
+          { label: 'Desktops', hint: 'choose one', one: true, items: [
+            I('os-dev-keep', 'Windows 10', 'Support for Windows 10 has ended; security fixes have stopped.', 0, 0, 0, { pid: 'SW-010', tag: 'Existing', type: 'Desktop operating system', vendor: 'Microsoft' }),
+            I('os-dev-std', 'Windows 11', 'Centrally managed. Every desktop on a supported version, updated automatically.', 0.03, 0.01, 1, { pid: 'SW-011', tag: 'Pre-filled', type: 'Desktop operating system', vendor: 'Microsoft' })] }] },
+      { key: 'ent', label: '3 Integration & collaboration', ask: 'choose how your systems will connect', title: 'Enterprise software: integration and collaboration', ch: 'Ch. 5 · middleware, web services · Ch. 2 · collaboration, knowledge management', intro: 'How your systems share data, and the firm-wide tools everyone uses to work together. (Each unit’s own applications are chosen on the Applications screen.)',
+        groups: [
+          { label: 'How systems connect', hint: 'choose one', one: true, items: [
+            I('ent-files', 'None', 'Manual file transfer. Staff export a file from one system and email it to the next. Every new system becomes another island.', 0, 0, 0, { pid: 'SW-020', tag: 'Existing', type: 'Integration' }),
+            I('ent-front', 'Microsoft Power Apps', 'Web front end on legacy systems. Reach old data through a browser, without rebuilding. Cheapest step.', 0.08, 0.01, 1, { pid: 'SW-021', tier: true, type: 'Integration', vendor: 'Microsoft' }),
+            I('ent-mw', 'IBM App Connect', 'Middleware hub. Software that links your existing applications across the firm.', 0.20, 0.03, 1, { pid: 'SW-022', tier: true, build: true, type: 'Integration', vendor: 'IBM' }),
+            I('ent-ws', 'MuleSoft Anypoint', 'Web services (API) layer. Standard connections any new system or partner can plug into.', 0.12, 0.02, 2, { pid: 'SW-023', tier: true, build: true, type: 'Integration', vendor: 'Oracle' })] },
+          { label: 'With partners', hint: 'pre-selected', one: false, items: [
+            I('ent-edi', 'IBM Sterling B2B', 'EDI gateway. Orders, invoices and shipping notices exchanged automatically.', 0.03, 0.01, 1, { pid: 'SW-024', tag: 'Default · ch. 7', type: 'Partner link', vendor: 'IBM' })] },
+          { label: 'Email and collaboration', hint: 'choose one · ch. 2', one: true, items: [
+            I('col-exch', 'Microsoft Exchange Server', 'Company email and calendars on your own server.', 0, 0.01, 0, { pid: 'SW-030', tag: 'Existing', type: 'Email and collaboration', vendor: 'Microsoft' }),
+            I('col-m365', 'Microsoft 365', 'Email, Teams chat and meetings, and SharePoint files in one cloud suite.', 0.10, 0.04, 1, { pid: 'SW-031', tier: true, type: 'Email and collaboration', vendor: 'Microsoft' }),
+            I('col-gws', 'Google Workspace', 'Gmail, Meet and Drive: the same kinds of tools from Google.', 0.08, 0.04, 1, { pid: 'SW-032', tier: true, type: 'Email and collaboration', vendor: 'Google' })] },
+          { label: 'Knowledge management', hint: 'choose any · ch. 2', one: false, items: [
+            I('km-docs', 'OpenText Content Management', 'Document management and enterprise search. One place for procedures, specs and reports, and a search that finds them.', 0.10, 0.02, 1, { pid: 'SW-033', tier: true, type: 'Knowledge management', vendor: 'Microsoft' }),
+            I('km-wiki', 'Atlassian Confluence', 'Expert directory and wiki. Find who knows what, and keep their know-how when they leave.', 0.06, 0.01, 1, { pid: 'SW-034', type: 'Knowledge management', vendor: 'Atlassian' })] }] },
+      { key: 'store', label: '4 Data storage', ask: 'choose where your data will be stored', title: 'Data management and storage: where data lives', ch: 'Ch. 6 · databases, warehouses, marts, lakes', intro: 'Today each department keeps its own Excel and Access copies, and they disagree. Choose where the firm’s data will live.',
+        groups: [{ label: 'Where data is stored', hint: 'choose any; a relational database is required', one: false, items: [
+          I('dat-rdb', 'Microsoft SQL Server 2022', 'Shared company relational database. One relational database for day-to-day work across units, instead of department copies. Replaces SQL Server 2016.', 0.25, 0.03, 2, { pid: 'SW-043', tier: true, req: true, tag: 'Required', type: 'Relational database', vendor: 'Microsoft' }),
+          I('dat-nosql', 'MongoDB', 'NoSQL database. For large, varied data that does not fit tables, such as machine logs.', 0.12, 0.02, 1, { pid: 'SW-046', tier: true, type: 'Database', vendor: 'MongoDB' }),
+          I('dat-dw', 'Amazon Redshift', 'Data warehouse. Cleaned history from all systems, for reports and analysis.', 0.25, 0.05, 1, { pid: 'CL-020', tier: true, build: true, type: 'Data warehouse', vendor: 'Oracle' }),
+          I('dat-mart', 'Microsoft Azure SQL Database', 'Data mart. A small warehouse for one group, such as Sales.', 0.08, 0.01, 1, { pid: 'CL-030', tier: true, needs: ['dat-dw'], needsTxt: 'Needs a data warehouse', type: 'Data mart', vendor: 'Oracle' }),
+          I('dat-lake', 'Amazon S3', 'Data lake. Raw data of every kind, including sensor and image data, kept for later analysis.', 0.20, 0.03, 2, { pid: 'CL-010', tier: true, build: true, type: 'Data lake', vendor: 'Amazon Web Services' })] }] },
+      { key: 'tools', label: '5 Data tools', ask: 'review your data tools (choosing none is allowed)', title: 'Data management and storage: tools and quality', ch: 'Ch. 6 · Hadoop, OLAP, data mining, data governance', intro: 'Tools that get value out of your data, and the work that keeps it trustworthy. None is required, but most reporting and AI add-ons need some of them.',
+        groups: [
+          { label: 'Analysis tools', hint: 'choose any', one: false, items: [
+            I('dat-hadoop', 'Apache Hadoop', 'Big data processing. Processes very large data sets across many machines.', 0.10, 0.02, 1, { pid: 'SW-050', needs: ['dat-lake'], needsTxt: 'Needs a data lake', type: 'Data tool', vendor: 'Apache (open source)' }),
+            I('dat-inmem', 'SAP HANA', 'In-memory computing. Analysis in seconds instead of hours.', 0.10, 0.03, 1, { pid: 'SW-051', tier: true, type: 'Data tool', vendor: 'SAP HANA' }),
+            I('dat-olap', 'Microsoft Analysis Services', 'OLAP. Slice results by product, region and time.', 0.06, 0.01, 1, { pid: 'SW-052', needs: ['dat-dw', 'dat-mart'], needsTxt: 'Needs a warehouse or mart', type: 'Data tool', vendor: 'Microsoft' }),
+            I('dat-mining', 'IBM SPSS Modeler', 'Data mining. Find patterns and predict what comes next.', 0.08, 0.01, 1, { pid: 'SW-053', type: 'Data tool', vendor: 'IBM' })] },
+          { label: 'Keeping data trustworthy', hint: 'choose any', one: false, items: [
+            I('dat-gov', 'Microsoft Purview', 'Data governance and information policy. Who may change and see each item; stops errors creeping back.', 0.05, 0.01, 1, { pid: 'SW-054', type: 'Data quality', vendor: 'In-house' }),
+            I('dat-audit', 'Deloitte', 'Data quality audit. Measures how much of your data is wrong.', 0.18, 0, 1, { pid: 'SV-004', type: 'Data quality', vendor: 'Consultant' }),
+            I('dat-clean', 'Informatica Data Quality', 'Data cleansing. Fixes errors, every round.', 0, 0.24, 1, { pid: 'SW-055', type: 'Data quality', vendor: 'In-house' })] }] },
+      { key: 'net', label: '6 Network', ask: 'confirm your network', title: 'Networking', ch: 'Ch. 5 · networking platforms (ch. 7)', intro: 'Already set up for you. Change it only if your plans need more from the plant network.',
+        groups: [
+          { label: 'Plant wireless', hint: 'choose one', one: true, items: [
+            I('net-wifi', 'Cisco Meraki', 'Upgrade plant Wi-Fi to full coverage. Full coverage in all three plants; enough for most plans.', 0.06, 0.01, 1, { pid: 'HW-042', tag: 'Pre-filled', type: 'Plant wireless', vendor: 'Cisco' }),
+            I('net-5g', 'Nokia Private Wireless', 'Private 5G. Thousands of devices with little delay; needed for vision and robotics at scale.', 0.25, 0.03, 2, { pid: 'HW-043', type: 'Plant wireless', vendor: 'Nokia' })] },
+          { label: 'Remote access', hint: 'pre-selected', one: false, items: [
+            I('net-vpn', 'Cisco Secure Client', 'VPN. A secure link for staff working off site.', 0.02, 0.01, 1, { pid: 'SW-060', tag: 'Default · ch. 7', type: 'Remote access', vendor: 'Cisco' })] }] },
+      { key: 'web', label: '7 Internet', ask: 'choose your Internet platforms', title: 'Internet platforms', ch: 'Ch. 5 · Internet platforms, web hosting', intro: 'Your website, and the portals staff and partners use to reach your systems.',
+        groups: [{ label: 'Choose any', hint: 'the website is already live', one: false, items: [
+          I('web-site', 'Wix', 'Company website. Today: information only, no ordering.', 0.03, 0.01, 1, { pid: 'SW-070', tier: true, tag: 'Existing', type: 'Website', vendor: 'Web hosting service' }),
+          I('web-intra', 'Microsoft SharePoint', 'Intranet portal for staff. One front door to every system staff use.', 0.10, 0.02, 1, { pid: 'SW-072', tier: true, type: 'Portal', vendor: 'Microsoft' }),
+          I('web-extra', 'Salesforce Experience Cloud', 'Extranet portal for suppliers and customers. The base for supplier and customer portals.', 0.15, 0.02, 1, { pid: 'SW-073', tier: true, type: 'Portal', vendor: 'Oracle' })] }] },
+      { key: 'svc', label: '8 Services', ask: 'choose who will do the work', title: 'Consulting and system integration services', ch: 'Ch. 5 · consulting, system integration, outsourcing', intro: 'Who does the work. Even large firms rarely have the staff and skills to do it all themselves.',
+        groups: [{ label: 'Who builds and runs it?', hint: 'choose one', one: true, items: [
+          I('svc-own', 'In-house IT team', 'Cheapest. With two IT staff, expect delays on anything large.', 0, 0, 0, { pid: 'SV-001', tag: 'Existing', type: 'IT services', vendor: 'In-house' }),
+          I('svc-si', 'Accenture', 'A system integrator. Experts who make new and old systems work together. Faster, fewer slips.', 0.40, 0, 1, { pid: 'SV-002', type: 'IT services', vendor: 'Accenture' }),
+          I('svc-out', 'IBM Consulting', 'Outsource build and running. A provider builds and runs it for a fee each round. Less control over your systems.', 0.10, 0.12, 1, { pid: 'SV-003', type: 'IT services', vendor: 'IBM' })] }] },
+      { key: 'review', label: '9 Review', ask: 'review and save', title: 'Review and save', ch: '', intro: 'Check your choices, then save as a draft or make this your active infrastructure. Only one can be active.', groups: [] }
+    ];
+    var MODS = [['Hardware platforms', 'Ch. 5'], ['Operating systems', 'Ch. 5'], ['Integration and collaboration', 'Ch. 5 · ch. 2'], ['Data storage', 'Ch. 6'], ['Data tools', 'Ch. 6'], ['Networking', 'Ch. 5 · ch. 7'], ['Internet platforms', 'Ch. 5'], ['Consulting and integration services', 'Ch. 5']];
+    var ADDS = {"Server": ["Monitoring", "Load balancing", "Extra backup site", "GPU capacity for AI"], "Cloud server": ["Monitoring", "Load balancing", "GPU capacity for AI", "Reserved capacity"], "Virtualisation": ["Monitoring", "Backup"], "Desktop": ["Device management (MDM)", "Extended warranty"], "Laptop": ["Device management (MDM)", "Docking stations", "Extended warranty"], "Mobile phone": ["Device management (MDM)", "Remote wipe"], "Tablet": ["Device management (MDM)", "Barcode scanner sleeve"], "Assembly line automation": ["Machine data capture", "Predictive maintenance sensors"], "Industrial robot": ["Additional robot cell", "Cameras for vision"], "Plant sensor": ["IoT device security"], "Edge computer": ["IoT device security"], "Server operating system": ["Automatic patching", "Security hardening", "Support contract"], "Desktop operating system": ["Automatic updates", "Device encryption", "Remote wipe"], "Mobile operating system": ["Automatic updates", "Remote wipe"], "Integration": ["Monitoring", "Partner connectors", "Message queue"], "EDI": ["Supplier onboarding", "Customer onboarding"], "Email and collaboration": ["Video meetings", "Shared team sites", "Spam and phishing filter", "Email archiving"], "Knowledge management": ["Enterprise search", "Document version control", "Expert profiles"], "Spreadsheet": ["Shared workbooks", "Version history"], "Desktop database": ["Nightly backup"], "Relational database": ["Nightly backup", "Replication", "Encryption", "Performance tuning"], "NoSQL database": ["Backup", "Replication"], "Data warehouse": ["Scheduled loads", "Data marts"], "Data mart": ["Scheduled loads"], "Data lake": ["Image storage", "Sensor streams"], "Office network": ["Firewall", "Network monitoring", "Guest Wi-Fi"], "Plant wireless": ["IoT device security", "Coverage survey"], "Remote access": ["Multi-factor sign-in"], "Website": ["Search", "Analytics", "Online ordering"], "Intranet": ["Single sign-on", "Mobile access"], "Extranet": ["Single sign-on", "Mobile access"], "IT services": ["Help desk", "24/7 support", "Project management"]};
+    var SWAP = { 'Server': ['Server', 'Cloud server'], 'Cloud server': ['Cloud server', 'Server'], 'Desktop': ['Desktop', 'Laptop'], 'Laptop': ['Laptop', 'Desktop'] };
+    var RATE = { Weak: ['#FFECEB', '#AE2E24'], Fair: ['#FFF7D6', '#7F5F01'], Good: ['#DCFFF1', '#216E4E'], Strong: ['#E9F2FF', '#0055CC'] };
+    var tierRating = [48, 64, 74, 88];
+    var scFg = function (v) { return v >= 60 ? '#1F845A' : v >= 35 ? '#E2B203' : '#E34935'; };
+    var USE = {"Server": "Running business systems", "Virtualisation": "Running many virtual servers on fewer machines", "Cloud server": "Running business systems in the cloud", "Laptop": "Office work anywhere", "Tablet": "Schedules and records at the line", "Plant sensor": "Collecting data from the lines", "Edge computer": "Processing plant data next to the lines", "Integration": "Connecting systems so data flows automatically", "EDI": "Exchanging orders and invoices with suppliers and customers", "Email and collaboration": "Email, chat, meetings and shared files", "Knowledge management": "Finding documents and experts", "Relational database": "Day-to-day business data for every unit", "NoSQL database": "Sensor and document data", "Data warehouse": "History for reports and analysis", "Data mart": "Reports for one unit", "Data lake": "Raw data for machine learning", "Big data": "Processing very large data sets", "In-memory computing": "Fast analysis of large data", "OLAP": "Slicing reports by product, region and time", "Data mining": "Finding patterns in data", "Data governance": "Rules for who owns and may change data", "Data quality audit": "Measuring how accurate the data is", "Data cleansing": "Fixing inaccurate data", "Plant wireless": "Wireless in the three plants", "Remote access": "Secure access for staff off site", "Website": "Company information online", "Intranet": "Information and tools for staff", "Extranet": "Access for suppliers and customers", "IT services": "Building and running systems", "Server operating system": "Running the servers", "Desktop operating system": "Running desktops", "Desktop": "Office work", "Mobile phone": "Calls and email on the move"};
+    var picks = st.picks, has = function (id) { return picks[id] !== undefined; };
+    var all = {}; STEPS.forEach(function (s, si) { s.groups.forEach(function (g) { g.items.forEach(function (it) { all[it.id] = { it: it, g: g, si: si }; }); }); });
+    var upfront = 0, per = 0, thisRound = 0;
+    Object.keys(picks).forEach(function (id) { var a = all[id]; if (!a) return; var it = a.it, k = it.tier ? MULT[picks[id]] : 1, b = st.build[id];
+      var cap = it.capex * k * (b ? 0.8 : 1), op = it.opex * k * (b ? 0.6 : 1), ld = it.lead + (b ? 1 : 0);
+      upfront += cap; per += op; if (ld) thisRound += cap / ld; });
+    var setPick = function (it, g, on) { var p = Object.assign({}, picks);
+      if (g.one) { g.items.forEach(function (x) { delete p[x.id]; }); p[it.id] = 0; }
+      else if (on) { if (it.req) return; delete p[it.id]; } else p[it.id] = 0;
+      self.setState({ picks: p, wizMsg: '', gateMsg: '' }); };
+    var S = STEPS[st.step];
+    var groups = S.groups.map(function (g) {
+      return { label: g.label, hint: g.hint, role: g.one ? 'radio' : 'checkbox', radius: g.one ? '50%' : '3px',
+        items: g.items.map(function (it) {
+          var on = has(it.id), blocked = it.needs && !it.needs.some(has) && !on, tierI = on ? picks[it.id] : 0, k = it.tier ? MULT[tierI] : 1;
+          var costTxt = blocked ? it.needsTxt : (it.capex || it.opex ? m(it.capex * k) + ' upfront · ' + m(it.opex * k) + ' a round' + (it.lead ? ' · ' + it.lead + (it.lead === 1 ? ' round' : ' rounds') : '') : 'No cost');
+          var tag = it.tag, tagBg = '#F1F2F4', tagFg = '#44546F';
+          if (/Default|Pre-filled/.test(tag)) { tagBg = '#E9F2FF'; tagFg = '#0055CC'; } if (tag === 'Required') { tagBg = '#FFF7D6'; tagFg = '#7F5F01'; }
+          return { name: it.name, note: it.note, tag: tag, tagBg: tagBg, tagFg: tagFg, costTxt: costTxt,
+            checked: on ? 'true' : 'false', disabledAria: blocked ? 'true' : 'false',
+            border: on ? '#0C66E4' : '#DCDFE4', bg: blocked ? '#F7F8F9' : (on ? '#F5F9FF' : '#fff'),
+            boxBorder: on ? '#0C66E4' : (blocked ? '#DCDFE4' : '#8590A2'), boxBg: '#fff', dot: on ? '#0C66E4' : 'transparent',
+            toggle: function () { if (!blocked) setPick(it, g, on); },
+            showTier: on && it.tier, tiers: TIERS.map(function (t, ti) { var p = ti === tierI; return { label: t, pressed: p ? 'true' : 'false', bg: p ? '#0C66E4' : '#fff', fg: p ? '#fff' : '#172B4D', bd: p ? '#0C66E4' : '#DCDFE4',
+              pick: function () { var q = Object.assign({}, picks); q[it.id] = ti; self.setState({ picks: q }); } }; }),
+            showBuild: on && it.build, buildPressed: st.build[it.id] ? 'true' : 'false', buildLabel: st.build[it.id] ? 'Build in-house ✓' : 'Buy (switch to build)',
+            buildBg: st.build[it.id] ? '#F3F0FF' : '#fff', buildFg: st.build[it.id] ? '#5E4DB2' : '#172B4D',
+            toggleBuild: function () { var b = Object.assign({}, st.build); b[it.id] = !b[it.id]; self.setState({ build: b }); } };
+        }) };
+    });
+    var lvl = function (n) { return [Math.round(n * 100) + ' / 100', n >= 0.5 ? '#216E4E' : n >= 0.3 ? '#A54800' : '#AE2E24']; };
+    var t = function (id) { return has(id) ? [0.55, 0.75, 0.9, 1][picks[id]] : 0; };
+    var r = {
+      P1: 0.1 + Math.max(t('ent-front') * 0.3, t('ent-mw') * 0.55, t('ent-ws') * 0.5) + (has('ent-mw') && has('ent-ws') ? 0.15 : 0) + (has('svc-si') ? 0.1 : 0) + (has('ent-edi') ? 0.05 : 0),
+      P2: 0.15 + t('dat-rdb') * 0.35 + (has('dat-gov') ? 0.15 : 0) + (has('dat-clean') ? 0.15 : 0) + (has('dat-audit') ? 0.05 : 0),
+      P4: 0.15 + t('hw-sensors') * 0.35 + t('hw-edge') * 0.2 + (has('net-5g') ? 0.15 : 0.05),
+      P5: 0.1 + Math.max(t('dat-dw'), t('dat-lake')) * 0.4 + (has('dat-dw') && has('dat-lake') ? 0.1 : 0) + t('dat-inmem') * 0.1 + (has('dat-olap') ? 0.05 : 0) + (has('dat-mining') ? 0.05 : 0),
+      P6: 0.1 + t('hw-dev-new') * 0.3 + t('web-intra') * 0.25 + t('web-extra') * 0.25
+    };
+    var notice = [['Systems sharing data', r.P1], ['One trusted set of data', r.P2], ['Plant data', r.P4], ['Reports and AI', r.P5], ['Access from anywhere', r.P6]].map(function (x) { var l = lvl(Math.min(1, x[1])); return { k: x[0], v: l[0], fg: l[1] }; });
+    var review = STEPS.slice(0, 9).map(function (s) { var ch = []; s.groups.forEach(function (g) { g.items.forEach(function (it) { if (has(it.id)) ch.push(it.name + (it.tier ? ' (' + TIERS[picks[it.id]] + ')' : '') + (st.build[it.id] ? ', built' : '')); }); });
+      return { k: s.title, v: s.key === 'start' ? st.name + ' · ' + ch.join(', ') : (ch.join(' · ') || 'Nothing selected') }; });
+    var advice = st.step === 0 ? 'Hybrid is the safe choice for a plant: the lines keep running if the internet goes down.'
+      : S.key === 'ent' ? (has('ent-files') ? 'If we keep exporting files, every application we buy will be another island. A middleware hub is where I would start.' : 'Good. Almost every add-on the unit managers want needs systems that talk to each other.')
+      : S.key === 'store' ? (has('dat-dw') || has('dat-lake') ? 'A warehouse feeds our reports; a lake feeds machine learning. For low-cost leadership, predictive maintenance needs the lake.' : 'We still have nowhere to keep history for analysis. Most of the reporting and AI add-ons will not work without a warehouse or a lake.')
+      : S.key === 'tools' ? (!has('dat-audit') ? 'Before anyone buys AI, let us find out how bad our data is. An audit is cheap compared with an AI tool trained on wrong data.' : 'An audit tells us how bad it is; cleansing and governance are what fix it and keep it fixed.')
+      : S.key === 'svc' ? 'With two IT staff, anything large will slip. An integrator costs more now and saves rounds later.'
+      : S.key === 'review' ? (thisRound > BUDGET ? 'This round’s payments are over budget. Move something to a later round or choose a lower tier.' : 'Remember the running cost: it lasts every round, long after the purchase.')
+      : 'Pick only what your strategy needs now. You can change any module in any round.';
+    // inventory table and edit window
+    var inv = st.inv;
+    var mi = st.mod;
+    var rowsOf = function (i) { return inv.map(function (x, ix) { return { x: x, ix: ix }; }).filter(function (o) { return o.x.mod === i; }); };
+    var openRow = function (ix) { var x = inv[ix]; self.setState({ edit: ix, ed: { pid: x.pid, tier: TIERS.indexOf(x.tier), addons: x.addons.slice() } }); };
+    var modRows = rowsOf(mi).map(function (o, ok) { o.k = ok; var x = o.x; return { pid: x.pid, type: x.type, option: x.option, used: x.used, score: String(x.rating), scFg: scFg(x.rating), bg: o.k % 2 ? '#F5F9FF' : '#fff', vendor: x.vendor, tier: x.tier, addons: x.addons.length ? x.addons.join(', ') : '—', cost: m(x.cost), created: x.created, pending: x.pending, open: function () { openRow(o.ix); } }; });
+    var ed = null;
+    if (st.edit >= 0 && st.ed) {
+      var x0 = inv[st.edit], e = st.ed, fam = SWAP[x0.type] || [x0.type];
+      var opts = Object.keys(PROD).filter(function (k) { return fam.indexOf(PROD[k][0]) >= 0; }).map(function (k) { return { id: k, label: PROD[k][1] + ' · ' + k }; });
+      var cAdds = ADDS[PROD[e.pid][0]] || [];
+      var base = x0.cost / MULT[Math.max(0, TIERS.indexOf(x0.tier))];
+      var newCost = Math.max(base, 0.01) * MULT[e.tier] + e.addons.length * 0.01;
+      var upd = function (patch) { self.setState({ ed: Object.assign({}, e, patch) }); };
+      var newRating = e.pid !== x0.pid || TIERS.indexOf(x0.tier) !== e.tier || e.addons.length > x0.addons.length ? tierRating[e.tier] : x0.rating;
+      ed = { module: MODS[x0.mod][0], type: x0.type, pid: e.pid, vendor: PROD[e.pid][2], options: opts, cost: m(newCost), rating: newRating,
+        setOption: function (ev) { upd({ pid: ev.target.value, addons: [] }); },
+        tiers: TIERS.map(function (tn, ti) { var p = ti === e.tier; return { label: tn, pressed: p ? 'true' : 'false', bg: p ? '#0C66E4' : '#fff', fg: p ? '#fff' : '#172B4D', bd: p ? '#0C66E4' : '#DCDFE4', pick: function () { upd({ tier: ti }); } }; }),
+        addons: cAdds.map(function (an) { var on = e.addons.indexOf(an) >= 0; return { name: an, checked: on ? 'true' : 'false', box: on ? '#0C66E4' : '#8590A2', dot: on ? '#0C66E4' : 'transparent',
+          toggle: function () { var a = e.addons.filter(function (y) { return y !== an; }); if (!on && a.length < 4) a.push(an); upd({ addons: a }); } }; }),
+        noAddons: cAdds.length === 0,
+        cancel: function () { self.setState({ edit: -1, ed: null }); },
+        save: function () { var n = inv.slice(); var q = PROD[e.pid]; n[st.edit] = Object.assign({}, x0, { pid: e.pid, type: q[0], option: q[1], vendor: q[2], tier: TIERS[e.tier], addons: e.addons, cost: newCost, rating: newRating, pending: true }); self.setState({ inv: n, edit: -1, ed: null }); },
+        remove: function () { var n = inv.filter(function (y, yi) { return yi !== st.edit; }); self.setState({ inv: n, edit: -1, ed: null }); } };
+    }
+    var buildInv = function () { var out = [];
+      STEPS.slice(1, 9).forEach(function (s, si) { s.groups.forEach(function (g) { g.items.forEach(function (it) { if (!has(it.id)) return; var k = it.tier ? MULT[picks[it.id]] : 1;
+        var keep = it.tag === 'Existing', prev = keep ? st.inv.filter(function (z) { return z.pid === it.pid; })[0] : null;
+        out.push(prev ? Object.assign({}, prev, { mod: si }) : { mod: si, pid: it.pid, type: it.type, option: it.name, used: USE[it.type] || '', vendor: it.vendor, tier: TIERS[it.tier ? picks[it.id] : 0], rating: tierRating[it.tier ? picks[it.id] : 1], addons: [], cost: it.opex * k, created: (1 + Math.max(1, it.lead)) + ' (planned)', pending: false }); }); }); });
+      var wizTypes = {}; STEPS.slice(1, 9).forEach(function (s2) { s2.groups.forEach(function (g) { g.items.forEach(function (it) { wizTypes[it.type] = 1; }); }); });
+      st.inv.forEach(function (z) { if (!wizTypes[z.type]) out.push(z); });
+      out.sort(function (x, y) { return x.mod - y.mod; });
+      return out; };
+    var gate = function (i) { return i > st.maxStep; };
+    return {
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard',
+      goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); }, goWizard: function () { self.setState({ view: 'wizard', wizMsg: '', gateMsg: '' }); },
+      activeName: st.active ? st.name : 'Legacy estate (round 1)', draftLine: st.draft && !st.active ? ' · Draft: ' + st.name : '',
+      modules: MODS.map(function (md, i) { var rs = rowsOf(i), pend = rs.some(function (o) { return o.x.pending; });
+        return { num: 'Module ' + (i + 1), name: md[0], count: rs.length + (rs.length === 1 ? ' item' : ' items'), status: pend ? 'Change pending' : (rs.length ? 'In use' : 'Empty'),
+          stFg: pend ? '#A54800' : (rs.length ? '#216E4E' : '#626F86'), border: i === mi ? '2px solid #0C66E4' : '1px solid #DCDFE4', pressed: i === mi ? 'true' : 'false', pick: function () { self.setState({ mod: i }); } }; }),
+      modCur: { name: MODS[mi][0], ch: MODS[mi][1], rows: modRows, empty: modRows.length === 0 },
+      modalOpen: !!ed, ed: ed || { tiers: [], addons: [], options: [], vendors: [] },
+      upfront: m(upfront), perRound: m(per), thisRound: m(thisRound), thisFg: thisRound > BUDGET ? '#AE2E24' : '#172B4D',
+      steps: STEPS.map(function (s, i) { var c2 = i === st.step, done = i < st.step, lk = gate(i);
+        return { label: s.label, current: c2 ? 'step' : 'false', locked: lk ? 'true' : 'false', cursor: lk ? 'not-allowed' : 'pointer',
+          border: c2 ? '#0C66E4' : '#DCDFE4', bg: c2 ? '#0C66E4' : (lk ? '#F1F2F4' : (done ? '#E9F2FF' : '#fff')), fg: c2 ? '#fff' : (lk ? '#8590A2' : (done ? '#0055CC' : '#44546F')),
+          go: function () { if (lk) { var nx = STEPS[st.maxStep]; self.setState({ gateMsg: 'Please ' + nx.ask + ' first (step ' + st.maxStep + ').' }); } else self.setState({ step: i, wizMsg: '', gateMsg: '' }); } }; }),
+      gateMsg: st.gateMsg,
+      stepCur: { title: S.title, ch: S.ch, intro: S.intro }, isStart: st.step === 0, isReview: S.key === 'review',
+      name: st.name, setName: function (ev) { self.setState({ name: ev.target.value }); },
+      groups: groups, review: review, notice: notice, advice: advice, wizMsg: st.wizMsg,
+      nextLabel: S.key === 'review' ? 'Make active' : 'Save and continue',
+      back: function () { self.setState({ step: Math.max(0, st.step - 1), wizMsg: '', gateMsg: '' }); },
+      next: function () {
+        if (S.key === 'start' && !st.name.trim()) { self.setState({ gateMsg: 'Please name your infrastructure first.' }); return; }
+        if (S.key === 'review') { self.setState({ active: true, draft: false, view: 'existing', mod: 0, inv: buildInv() }); return; }
+        var n = st.step + 1; self.setState({ step: n, maxStep: Math.max(st.maxStep, n), wizMsg: '', gateMsg: '' }); },
+      saveDraft: function () { self.setState({ draft: true, wizMsg: 'Draft saved: ' + st.name + '.' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
