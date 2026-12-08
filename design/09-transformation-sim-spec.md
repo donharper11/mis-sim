@@ -103,9 +103,15 @@ four dimensions:
 | **Place** | where/how it runs and is reached | cloud / on-prem / virtualised, uptime, speed, device, location |
 | **Promotion** | how it is introduced | training depth, communication channel, champions, feedback loops |
 
-Segments (initial set, O3): AP clerks, Finance controllers, Store/branch staff, Warehouse
-staff, HR administrators, Sales reps, Executives, IT operations, Auditors, Customers,
-Suppliers.
+Segments follow **Porter's value chain** (S21), 11 in all:
+- **Primary activities:** Inbound logistics, Operations, Sales & marketing, Outbound
+  logistics, Service.
+- **Support activities:** Firm infrastructure (administration and management, which
+  includes finance/AP), Human resources, Technology, Procurement.
+- **External:** Customers, Suppliers.
+
+Roles such as AP clerks or warehouse staff are people *inside* a value-chain segment (they
+may become sub-groups or personas), not segments of their own.
 
 **Fit → adoption → performance.** For each segment and each system it touches, the rules
 engine computes a fit score (weighted distance from ideal on the four Ps). Fit drives
@@ -163,6 +169,32 @@ never to fill out the textbook. Examples:
 Test for adding anything: it must drive at least one decision **and** one KPI students can
 see move. If the impact can't be shown, it is left out, because otherwise the simulation
 falls back to an abstract textbook exercise.
+
+#### What each segment competes for (S22; mechanics O12)
+Every team runs its own copy of the merged firm. What a segment "buys" with its adoption
+differs by type of segment:
+
+| Segment type | Earns / decides | Competes across teams? |
+|---|---|---|
+| **Internal units** (9 value-chain units) | **Operational Efficiency Units (OEU)** from systems that cut cost, time or errors; **Decision-Making Units (DMU)** from systems that improve information for decisions | No direct competition: each unit earns points from its own firm's systems. Other teams are only a benchmark shown in the debrief |
+| **Customers** | Purchases, and the insight the firm gains about them (CRM) | **Yes, a real shared market.** One customer pool is split between teams by attractiveness share |
+| **Suppliers** | How much product, how fast and how accurately they ship to each team | **Yes, for limited supplier capacity.** Suppliers favour the firms that share sales and demand data with them (SCM features, EDI, extranet), up to the supplier's own capacity |
+
+The supplier mechanic teaches the SCM lesson directly: suppliers can only plan what to
+make, how much, and when to ship if they see the firm's sales. Better visibility gets a team
+more of a limited supply, delivered faster.
+
+**Points work like game points (S22).** OEU and DMU are not just a score. They trigger
+things, the way points in a game unlock the next stage:
+- each point is backed by a traceable real-world quantity (OEU: hours, cost or errors
+  removed; DMU: better forecast accuracy, stock-outs avoided, faster decisions), so S6
+  holds;
+- points convert into effects: savings that come back as next round's budget, thresholds
+  that unlock options (enough DMU unlocks OLAP, forecasting or AI tools), and phase
+  milestones;
+- the capacity mismatch (§ above) shows up as points lost: an under-provisioned unit earns
+  fewer points than its demand would have produced, and an over-provisioned one has paid
+  for points it never earned.
 
 ### 3.3 Operating KPIs — the win condition (S8)
 The firm's health is a small set of operating KPIs, each with an authored rule chain:
@@ -305,6 +337,8 @@ vivid category palette, icon tiles and status colours. Motion respects
 | S18 | The 4 Ps are a frame or template for stakeholder response, not a literal transfer from marketing |
 | S19 | Stakeholder demand follows a Bass-style adoption pool per segment; attractiveness compared across teams gives a share; share × pool = demand; demand compared with provisioned capacity shows under-provisioning (positive disappointment) or wasted investment |
 | S20 | Modules and stakeholders (e.g. CRM + Customers, SCM + Suppliers with EDI/extranet) are added only where they show measurable IS value through decisions and KPIs |
+| S21 | Segments follow Porter's value chain: 5 primary + 4 support activities as internal units, plus Customers and Suppliers |
+| S22 | Internal units earn Operational Efficiency Units (OEU) and Decision-Making Units (DMU), each unit from its own firm's systems; Customers are a shared market split between teams; Suppliers allocate limited capacity, favouring firms that share sales data (SCM/EDI/extranet); points trigger effects the way game points do |
 
 ## 6. Open decisions (O#)
 
@@ -312,15 +346,16 @@ vivid category palette, icon tiles and status colours. Motion respects
 |---|---|---|
 | O1 | Industry and size of the merged firm (retail/grocery continuing Riverside, distribution, healthcare…) | Regional retail + distribution group, 3 divisions, ~1,200 staff |
 | O2 | Are phases gates or guidance? | Guidance; a few prerequisites (e.g. OLAP needs a warehouse/mart) |
-| O3 | Final segment list and seat list | §3.2 list; 5 seats |
+| O3 | Seat list (segments settled by S21) | 5 seats, each owning 2–3 value-chain units |
 | O4 | LiteLLM routes for agent decisions vs dialogue; mis-sim virtual key | `analyst` for decisions, `tutor` for dialogue; request `MIS_SIM_LITELLM_KEY` |
 | O5 | How much agents can move the grade | Agent actions affect KPIs like any decision; instructor can switch to rules-only |
 | O6 | Grade composition | Firm score (KPIs → BSC) + individual seat deliverables (requirements, rationale) |
 | O7 | Fate of the Riverside pack | Keep as regression fixture; new merger pack becomes the default case |
 | O8 | Team size and seat doubling | 3–6 students; seats can be shared |
-| O9 | Who competes for share? Each team runs its own copy of the merged firm, so shares are relative across teams (like a graded curve). Do internal segments (AP clerks) compete across teams, or only external ones (Customers, Suppliers)? | Internal segments: attractiveness is compared with the other teams' offerings as a benchmark; external segments (Customers, Suppliers): a real shared market split between teams |
+| O9 | ~~Who competes for share?~~ Settled by S22 | — |
 | O10 | What counts as "units available" (capacity)? | Licences/seats + users trained + support capacity + platform throughput, per segment |
 | O11 | Name for "share of market" | "Adoption share" |
+| O12 | How OEU and DMU convert into effects: what share of savings returns as budget; which DMU thresholds unlock which options; whether points also feed the BSC/firm score directly | Savings return 50% as next-round budget; DMU unlocks OLAP → forecasting → AI in sequence; points feed the BSC through the KPIs, not as a separate score |
 
 ---
 
