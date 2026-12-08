@@ -50,10 +50,13 @@ Each layer feeds the attractiveness score through one part of the 4P frame:
 | Focus on a market niche | win one customer group deeply | customer analytics, targeted sales, tailored service |
 | Customer & supplier intimacy | closest ties with buyers and suppliers | portals, shared forecasts, EDI, service response |
 
-Each unit has three needs (from its manager). **The weighting rule is one line:** the
-strategy names one *lead need* per unit (table in §7.1). The lead need weighs 0.50 and the
-other two 0.25 each. Before a strategy is chosen, each need weighs one third. So the same
-system scores differently under different strategies.
+Each unit has **five needs** (from its manager, grounded in Laudon; §7.1): three core and
+two lighter. **The weighting rule is one line:** the strategy names one core need per unit
+as its *lead need*, which counts double. So the weights are **lead 0.40, other core 0.20
+each, lighter 0.10 each**. Before a strategy is chosen, the core needs weigh 0.80 ÷ 3 each
+and the lighter 0.10 each. So the same system scores differently under different
+strategies. (The Procurement example in §4 uses an earlier three-need version; the
+arithmetic is the same.)
 
 ### 2.1 Timing and changing course (S33)
 
@@ -117,6 +120,55 @@ inspection needs P4 and P5 at 0.6 or more.
 **Data quality lives in P2.** Its readiness includes how clean the master data is (the
 hidden error rates in design/10 §9 stay). Data quality is counted there once, instead of as
 a separate factor.
+
+## 3A. Layer 3a: application architecture (how the applications are sourced)
+
+Laudon ch. 9 (§9.5, "Composable ERP") and ch. 13 (§13.4, packages, SaaS, outsourcing,
+custom development) frame the choice. **Needs are always met by features.** The
+architecture only decides where each feature comes from, how good it is, what it costs,
+how long it takes, and what it depends on.
+
+| Architecture | What it is | Feature level | Integration | Cost and time | Built-in challenge |
+|---|---|---|---|---|---|
+| **Enterprise suite** (one ERP for the whole firm) | one vendor's modules for finance, procurement, inventory, production, HR, sales and service | standard: ~0.6–0.7 per core feature | **native between its own modules**: they count as if P1 were at least 0.8 | cheapest per unit; one large project of 2–3 rounds, big bang or phased by module | **switching costs and lock-in**; the firm adapts its processes to the software; weaker fit on battery-specific needs (cell chemistry, traceability) |
+| **Composable ERP** (best of breed) | a core plus the best module for each unit from different vendors, installed one by one | higher: ~0.8–0.9 | **every link between modules relies on P1 and P2**: weak integration means weak features | modules priced and installed one at a time, so it can start small | more vendors, so more support load on Technology; data definitions must be aligned through P2 |
+| **Custom build** (own team or outsourced) | built for exactly what the unit asks | up to ~0.95, and **unique features** no package offers (supports differentiation) | relies on P1 and P2 like composable | long lead (3–4 rounds), high delivery risk without skills; low licence cost, high maintenance | slips; key-person risk; no vendor upgrades |
+| **Mixes** | e.g. suite core + composable CRM + custom MES | per feature | per feature | per feature | integration between the pieces |
+
+**Customising a package** (suite or composable): each customisation raises one feature by
++0.1 (at most two per module), but adds running cost and a chance that the next vendor
+upgrade slips. Laudon's Kennametal case (thousands of customisations, $10M over 13 years
+to maintain) is the warning; it can appear as an in-game news item.
+
+**Switching later** (e.g. suite → composable) costs a migration charge plus a round of
+lower adoption. This is the textbook's "switching costs", felt directly.
+
+## 3B. Default add-ons (Laudon ch. 7 and 8, pre-selected)
+
+Networking (ch. 7) and security (ch. 8) are in the syllabus but often not taught. They come
+**pre-selected** with the items they protect or connect. A student who leaves them in pays
+a little more and is protected. A student who removes them to save money meets the reason
+they exist. The game explains each in one line, so no chapter knowledge is assumed.
+
+| Default add-on | Comes with | What it does (one line in game) | If removed |
+|---|---|---|---|
+| Security baseline: multi-factor sign-in, encryption, anti-malware, firewall | every platform feature and application (≈5% of its cost) | stops most common attacks | saves money; raises the team's **exposure score** |
+| Backup and disaster recovery | the hosting choice | restores systems within hours after a failure | an outage costs a full round of uptime instead of hours |
+| Plant network: Wi-Fi (upgrade: private 5G) | P4 plant connectivity | connects machines and sensors | cannot be removed; 5G raises P4's ceiling for vision and robotics |
+| Barcode / RFID tags and readers | inventory and warehouse modules | tracks each lot from dock to line | lot-level tracking need (Inbound L4) stays unmet |
+| EDI / extranet document link | supplier portal and B2B ordering | exchanges orders, invoices and shipping notices automatically | suppliers and C1 customers fall back to email and PDF |
+| Device management (MDM) | P6 mobile and portal access | lets IT secure or wipe lost phones and tablets | raises exposure |
+| IoT device security | P4 plant connectivity | patches and watches sensors | raises exposure |
+
+**Threat events are scheduled, not random** (S6: deterministic rules). For example, a
+phishing wave in round 4 and ransomware in round 7. Each event hits only teams whose
+exposure is above a threshold. Its cost uses the textbook's expected-loss logic (ch. 8:
+probability × average loss), so students can see what removing a default add-on cost them.
+
+**The platform gaps the inventory found are folded into the six features**, keeping six:
+data warehouse / data lake → P5; edge computing and the plant network → P4; data governance
+and IT standards → P2; security monitoring (a SOC, or one bought as a managed service) → a
+P3 option; backup and disaster recovery → hosting (default add-on above).
 
 ---
 
@@ -222,25 +274,32 @@ value, and data work counts through P2.
 
 ## 7. All stakeholder groups (draft to check)
 
-### 7.1 Internal units: needs, lead need per strategy, application and add-ons
+### 7.1 Internal units: five needs each, grounded in Laudon
 
-LC = low-cost leadership, PD = product differentiation, NF = niche focus, CI = customer &
-supplier intimacy. Platform features each add-on relies on are in brackets.
+C1–C3 are core needs, L4–L5 lighter ones. The **lead need** for each strategy (LC low-cost
+leadership, PD product differentiation, NF niche focus, CI customer & supplier intimacy)
+is always a core need. "Ch." gives the textbook chapters; ★ marks material from outside
+the usual eight (1, 2, 4, 5, 6, 9, 11, 12). Sources with chunk ids are in
+[11-layered-flow/laudon-inventory.md](11-layered-flow/laudon-inventory.md) §1.
 
-| Unit | Needs (from the manager) | Lead need LC / PD / NF / CI | Core application | Add-ons [platform] |
+**Each need is met by a feature.** The feature comes from the suite, a composable module,
+a custom build or an add-on (§3A). Which add-on serves which need, with its platform
+dependencies, follows once this table is agreed.
+
+| Unit | Core needs | Lighter needs | Lead LC / PD / NF / CI | Ch. |
 |---|---|---|---|---|
-| Inbound logistics | N1 know exact stock · N2 receive fast without errors · N3 see what is arriving | N1 / N2 / N1 / N3 | warehouse / inventory module | barcode-RFID scanning [P4, P6] · advance shipping notices [P1, P3] · slotting optimisation [P5] |
-| Operations | N1 fewer line stoppages · N2 catch defects early · N3 materials planned to the line | N1 / N2 / N3 / N3 | MES (production execution) | machine data capture [P4] · vision inspection [P4, P5; both ≥ 0.6] · predictive maintenance [P4, P5] |
-| Outbound logistics | N1 ship on time · N2 track every shipment · N3 lower freight cost | N3 / N1 / N1 / N2 | transport management | customer track and trace [P1, P6] · route and load optimisation [P5] · EDI shipping notices [P1] |
-| Sales & marketing | N1 one view of each customer · N2 reliable pipeline and forecast · N3 target the right customer group | N2 / N1 / N3 / N1 | CRM | ordering portal [P3, P6] · sales forecasting AI [P2, P5] · segment analytics and campaigns [P2, P5] |
-| Service | N1 resolve claims fast · N2 trace a failed cell to its batch · N3 customers serve themselves | N3 / N2 / N1 / N1 | service case management | batch traceability [P2, P4] · self-service portal [P3, P6] · field-service mobile app [P6] |
-| Firm infrastructure | N1 close the books fast · N2 reliable budget and forecast · N3 dashboards for decisions and ROI | N1 / N3 / N3 / N2 | ERP finance | consolidation automation [P1, P2] · planning and forecasting [P2, P5] · BI dashboards [P2, P5] |
-| Human resources | N1 hire faster · N2 train people and record it · N3 keep good people | N1 / N2 / N2 / N3 | HR suite | recruiting [P6] · learning management [P3, P6] · people analytics [P2, P5] |
-| Technology | N1 systems stay up · N2 fewer support tickets · N3 secure data shared with partners | N2 / N1 / N1 / N3 | IT service management and monitoring | monitoring and alerting [P1] · self-service help desk [P6] · backup and disaster recovery [hosting] |
-| Procurement | N1 invoices match automatically · N2 see supplier shipments · N3 know where the money goes | N1 / N2 / N3 / N2 | ERP purchase-to-pay | automatic matching [P1, P2] · supplier portal [P1, P3, P6] · spend analytics [P2, P5] |
+| **Inbound logistics** | C1 know exact stock on hand · C2 know when supplier shipments will arrive · C3 materials planned to the production schedule (MRP) | L4 track each lot from dock to line (barcode/RFID) · L5 real-time counts by camera (computer vision) | C3 / C1 / C3 / C2 | 2, 9, 11; RFID 7★ |
+| **Operations** | C1 plan and schedule production to orders · C2 catch defects on the line (vision inspection) · C3 keep equipment running (predictive maintenance) | L4 live plant dashboard with alerts (operational intelligence) · L5 true cost per cell and pack (bills of materials, costing) | C3 / C2 / C1 / C1 | 9, 11, 12 |
+| **Outbound logistics** | C1 pick, pack and ship on time · C2 tell customers where their order is · C3 optimise routes and loads | L4 handle returns · L5 prove where shipped packs came from (traceability) | C3 / C1 / C2 / C2 | 2, 6, 9, 11 |
+| **Sales & marketing** | C1 one view of each customer · C2 forecast demand and the pipeline · C3 know customer value and segments (lifetime value, churn) | L4 quotes, configuration and pricing · L5 customers order online (B2B storefront/portal) | C2 / C1 / C3 / C1 | 9, 11, 12; B2B 10★ |
+| **Service** | C1 resolve claims and requests fast · C2 trace a failed cell to its batch · C3 customers serve themselves (portal, chatbot) | L4 schedule and route field service · L5 monitor packs in use and service them before they fail | C3 / C2 / C1 / C1 | 6, 9, 12 |
+| **Firm infrastructure** | C1 close the books fast on one ledger · C2 budget and financial forecasts with what-if · C3 performance dashboards and the scorecard | L4 spot unusual transactions (fraud, errors) · L5 ESG and carbon reporting | C1 / C3 / C3 / C2 | 1, 2, 9, 12 |
+| **Human resources** | C1 payroll and one employee record · C2 train and reskill staff for new systems · C3 recruit faster | L4 workforce planning · L5 find experts and keep their know-how | C1 / C2 / C2 / C3 | 2, 9, 12 |
+| **Technology** (see question 1) | C1 systems stay up and supported · C2 design and test cells faster (CAD, simulation, digital twin) · C3 share engineering knowledge | L4 optimise designs with AI · L5 share data securely with partners | C1 / C2 / C2 / C1 | 1, 2, 5, 11, 12; security 8★ |
+| **Procurement** | C1 purchase orders and invoices match automatically · C2 share forecasts and schedules with suppliers · C3 select and rate suppliers | L4 see tier-2 and tier-3 supply risk · L5 evidence of ethical sourcing of raw materials | C1 / C3 / C3 / C2 | 6, 9; supplier AI 3 |
 
-Technology is special: its support capacity feeds every other unit's capacity (design/10
-§8.6), so neglecting it is felt everywhere.
+Technology's support capacity limits every other unit (design/10 §8.6), so neglecting it is
+felt everywhere.
 
 ### 7.2 Suppliers (one group, three named suppliers as in design/10)
 
@@ -281,6 +340,13 @@ growth. Revenue is the sum of the three.
 
 ## 8. Next questions for the user
 
-Answered 2026-12-09: the three customer groups are right; the change charge is $5M for now.
+Answered 2026-12-09: the three customer groups are right; the change charge is $5M for now;
+ch. 3 is fine to use; ch. 7 and 8 items come in as default add-ons (§3B).
 
-1. **The unit table** (§7.1): is there any need or add-on you would swap?
+1. **What is "Technology"?** In Porter's value chain (Laudon ch. 3), *technology
+   development* means R&D and product/process engineering, not IT. Our case has used it for
+   IT. Proposal: one unit, "Technology (R&D, engineering and IT)", as in §7.1. The
+   alternative is to keep Technology as R&D only and fold IT into Firm infrastructure.
+2. **The five needs** (§7.1): is there any need or lead-need choice you would swap?
+3. **The architecture layer** (§3A) and **default add-ons** (§3B): does this match how you
+   want suite, composable and custom to compete?
