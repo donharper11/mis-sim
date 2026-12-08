@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT Powerhouse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F7F8F9}
+a{color:#0C66E4}a:hover{color:#0055CC}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:#44546F;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0C66E4;box-shadow:inset 3px 0 0 #0C66E4}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 16px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:28px;background:#fff;color:#172B4D}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;color:#44546F;background:#F7F8F9;padding:10px 12px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 12px;height:40px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr:hover{background:#E9F2FF!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#626F86}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#626F86;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:Inter,-apple-system,'Segoe UI',Roboto,sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" style="flex:1 1 200px;background:#fff;border-right:1px solid #DCDFE4;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px 18px">
+<div style="width:36px;height:36px;border-radius:8px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">QE</div>
+<div><div style="font-weight:600;font-size:14px">Quellis Energy Systems</div><div style="font-size:12px;color:#626F86">Team Volt · Low-cost leadership</div></div>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Operations floor</a>
+<a class="nav" href="Platform.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>IT infrastructure</a>
+<a class="nav" href="Applications.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Applications</a>
+<a class="nav" href="Training.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>Training</a>
+<a class="nav" href="Rollout.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>Rollout</a>
+<a class="nav on" href="Powerhouse.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>IT Powerhouse</a>
+<a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+<a class="nav" href="QuarterReport.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>Quarter report</a>
+<div style="margin-top:18px;padding:12px;border-radius:6px;background:#F7F8F9;font-size:12px;color:#44546F;line-height:1.5"><div style="font-weight:600;color:#172B4D;margin-bottom:4px">Round 2 of 10</div>IT budget this round $1.80M<br>Decisions lock Fri 17:00</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<header>
+<h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-0.01em">IT Powerhouse</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#44546F;max-width:760px">One-off boosters that work across the firm for one or two rounds. Each is a complementary asset from Laudon ch. 1, Table 1.3: organizational, managerial or social. Up to two a round.</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
+<button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:10px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+<span style="font-size:20px;font-weight:600">View boosters</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Boosters you have bought, what they target, and how many rounds they have left.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goShop}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:10px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+<span style="font-size:20px;font-weight:600">Buy a booster</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the eight boosters, pick a target where one is needed, and buy.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{limitLine}}</span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isExisting}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Boosters</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">A booster bought this round can be cancelled until the round closes.</p></div>
+<div style="padding:10px 14px;border-radius:6px;background:#fff;border:1px solid #DCDFE4;font-size:13px">{{limitLine}}</div>
+</header>
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">ID</th><th scope="col">Booster</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col" title="Round it was bought">Bought</th><th scope="col" title="Rounds it works in">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<tr style="background:{{r.bg}}">
+<td class="mono">{{r.id}}</td>
+<td style="font-weight:600">{{r.name}}</td>
+<td><span class="pill" style="background:{{r.kBg}};color:{{r.kFg}}">{{r.kind}}</span></td>
+<td class="clip" style="max-width:240px" title="{{r.target}}">{{r.target}}</td>
+<td>{{r.bought}}</td>
+<td>{{r.works}}</td>
+<td class="num" style="font-weight:600">{{r.cost}}</td>
+<td><span class="pill" style="background:{{r.stBg}};color:{{r.stFg}}">{{r.status}}</span></td>
+<td><sc-if value="{{r.canCancel}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{r.cancel}}" style="color:#AE2E24">Cancel</button></sc-if></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Asset: the kind of complementary asset in Laudon's Table 1.3. Works in: the rounds the booster is in effect. Buying the same booster again counts for less each time.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{isShop}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Buy a booster</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">Click a booster to see what it involves and buy it.</p></div>
+<div style="padding:10px 14px;border-radius:6px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span>{{limitLine}}</span><span><span style="color:#626F86">IT budget left</span> <strong>{{budgetLeft}}</strong></span></div>
+</header>
+<div role="group" aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button type="button" class="chipq" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="border:1px solid {{f.border}};background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">
+<sc-for list="{{cards}}" as="b" hint-placeholder-count="8">
+<button type="button" onClick="{{b.open}}" class="card" style="font:inherit;text-align:left;cursor:pointer;padding:0;border:0;overflow:hidden;display:flex;flex-direction:column;color:#172B4D;background:#fff">
+<span style="position:relative;display:block;width:100%;height:84px;background:{{b.color}};overflow:hidden">
+<span style="position:absolute;right:-18px;top:-22px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.18)"></span>
+<span style="position:absolute;right:38px;bottom:-30px;width:64px;height:64px;border-radius:12px;transform:rotate(18deg);background:rgba(255,255,255,.14)"></span>
+<span style="position:absolute;left:14px;bottom:12px;width:44px;height:44px;border-radius:10px;background:#fff;color:{{b.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">{{b.mono}}</span>
+<span style="position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#172B4D">{{b.kind}}</span>
+<sc-if value="{{b.owned}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#172B4D;color:#fff">{{b.owned}}</span></sc-if>
+</span>
+<span style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;width:100%;box-sizing:border-box">
+<span><span style="display:block;font-weight:600;font-size:15px">{{b.name}}</span><span style="display:block;font-size:12px;color:#626F86">{{b.book}}</span></span>
+<span style="font-size:13px;color:#44546F;line-height:1.4">{{b.what}}</span>
+<span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px;margin-top:auto">
+<span><span style="display:block;color:#626F86">Cost</span><span style="display:block;font-weight:600">{{b.cost}}</span></span>
+<span><span style="display:block;color:#626F86">Lasts</span><span style="display:block;font-weight:600">{{b.lasts}}</span></span>
+<span><span style="display:block;color:#626F86">Target</span><span style="display:block;font-weight:600">{{b.targetKind}}</span></span>
+<span><span style="display:block;color:#626F86">Booster ID</span><span style="display:block;font-weight:600">{{b.id}}</span></span>
+</span>
+</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Buy booster" class="card" style="width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div style="background:{{md.color}};color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
+<div style="flex:1 1 300px"><div style="font-size:12px;opacity:.9">{{md.id}} · {{md.kind}} · {{md.book}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{md.name}}</h2></div>
+<span class="pill" style="background:rgba(255,255,255,.22);color:#fff">{{md.cost}} · {{md.lasts}}</span>
+</div>
+<div style="flex:1 1 auto;overflow:auto;padding:18px 24px;display:flex;flex-direction:column;gap:14px">
+<p style="margin:0;font-size:15px;line-height:1.55">{{md.what}}</p>
+<div style="font-size:14px;line-height:1.55"><div class="sect" style="margin-bottom:6px">What it involves</div><ul style="margin:0;padding-left:20px"><sc-for list="{{md.involves}}" as="x" hint-placeholder-count="3"><li>{{x}}</li></sc-for></ul></div>
+<sc-if value="{{md.needsTarget}}" hint-placeholder-val="{{ false }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;max-width:520px">{{md.targetLabel}}
+<select value="{{md.target}}" onChange="{{md.setTarget}}" style="font:inherit;font-size:15px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px;background:#fff;color:#172B4D">
+<sc-for list="{{md.targets}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for>
+</select></label>
+</sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;background:#F5F9FF;border-radius:8px;padding:10px 14px"><span><span style="color:#626F86">Works in</span> <strong>{{md.works}}</strong></span><span><span style="color:#626F86">Cost</span> <strong>{{md.cost}}</strong></span><span><span style="color:#626F86">IT budget left after</span> <strong style="color:{{md.leftFg}}">{{md.left}}</strong></span></div>
+<sc-if value="{{md.repeat}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#7F5F01;background:#FFF7D6;border-radius:6px;padding:8px 12px">{{md.repeat}}</div></sc-if>
+</div>
+<div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
+<span style="flex:1 1 200px;font-size:13px;color:{{md.msgFg}}">{{md.msg}}</span>
+<button type="button" class="btn" onClick="{{md.close}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn" onClick="{{md.buy}}" aria-disabled="{{md.blocked}}" style="border:1px solid {{md.btnBd}};background:{{md.btnBg}};color:#fff;cursor:{{md.btnCur}}">Buy booster</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample boosters and prices (first guesses) · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'landing', filter: 'all', open: '', target: '',
+      owned: [ { id: 'BO-01', key: 'roadshow', target: 'Firm-wide', round: 1, status: 'Active' }, { id: 'BO-02', key: 'partner', target: 'SW-111 · Oracle Fusion Cloud ERP · Finance (FI)', round: 2, status: 'Planned' } ] };
+  }
+  renderVals() {
+    var self = this, st = this.state, ROUND = 2, LIMIT = 2;
+    var m = function (n) { return '$' + n.toFixed(2) + 'M'; };
+    var KIND = { org: ['Organizational', '#0C66E4', '#E9F2FF', '#0055CC'], man: ['Managerial', '#6E5DC6', '#F3F0FF', '#5E4DB2'], soc: ['Social', '#1F845A', '#DCFFF1', '#216E4E'] };
+    var UNITS = [['IL', 'Inbound logistics'], ['OP', 'Operations'], ['OL', 'Outbound logistics'], ['SM', 'Sales & marketing'], ['SV', 'Service'], ['FI', 'Firm infrastructure'], ['HR', 'Human resources'], ['TC', 'Technology development'], ['PR', 'Procurement']];
+    var GOLIVES = ['SW-111 · Oracle Fusion Cloud ERP · Finance (FI)', 'SW-111 · Oracle Fusion Cloud ERP · Procurement (PR)', 'SW-126 · Salesforce Sales Cloud · Sales (SM)', 'SW-122 · Siemens Opcenter · Manufacturing (OP)'];
+    // Boosters: each tied to one Table 1.3 item. Text says what it is, not what it will achieve.
+    var B = [
+      { key: 'redesign', id: 'PB-01', mono: 'PR', kind: 'org', name: 'Process redesign sprint', book: 'Efficient business processes', cost: 0.12, lasts: 1, target: 'golive', targetLabel: 'Which go-live?',
+        what: 'Consultants work with one unit for a round to redraw its process around a new application.', involves: ['Workshops with the people who do the work', 'A new process map, roles and hand-offs', 'Changes put in place before the round closes'] },
+      { key: 'rights', id: 'PB-02', mono: 'DR', kind: 'org', name: 'Decision-rights workshop', book: 'Decentralized authority, distributed decision rights', cost: 0.03, lasts: 1, target: 'unit', targetLabel: 'Which unit?',
+        what: 'Managers and staff in one unit agree which decisions move from head office to the unit.', involves: ['A facilitated day with the unit and head office', 'A written list of decisions and limits', 'Sign-off by the unit manager and a director'] },
+      { key: 'roadshow', id: 'PB-03', mono: 'ER', kind: 'man', name: 'Executive roadshow', book: 'Senior management support for change', cost: 0.06, lasts: 2, target: 'none',
+        what: 'Senior leaders visit every unit to explain why the changes matter and to hear concerns.', involves: ['A visit to each of the nine units', 'Open question sessions with staff', 'A follow-up message from the CEO'] },
+      { key: 'bootcamp', id: 'PB-04', mono: 'PU', kind: 'man', name: 'Power-user bootcamp', book: 'Teamwork and collaborative work environments', cost: 0.08, lasts: 2, target: 'unit', targetLabel: 'Which unit?',
+        what: 'An intensive course that turns selected staff in one unit into power users who help their colleagues.', involves: ['Five days of deep training for selected staff', 'Time set aside each week to help others', 'A network of power users across the firm'] },
+      { key: 'challenge', id: 'PB-05', mono: 'IC', kind: 'man', name: 'Innovation challenge', book: 'Incentives for management innovation', cost: 0.04, lasts: 1, target: 'none',
+        what: 'Teams compete to propose the best improvement using the new systems. Winners are rewarded and their ideas tried.', involves: ['A call for ideas across the firm', 'A judging panel of managers', 'Prizes and a budget to try the winning idea'] },
+      { key: 'college', id: 'PB-06', mono: 'TC', kind: 'soc', name: 'Technical college partnership', book: 'IT-enriched education (labor force computer literacy)', cost: 0.10, lasts: 2, target: 'none',
+        what: 'Fund courses at a local technical college for your staff and for people you may hire.', involves: ['Evening courses in digital skills for staff', 'Places for local students', 'Internships at Quellis'] },
+      { key: 'partner', id: 'PB-07', mono: 'VP', kind: 'soc', name: 'Vendor implementation partner', book: 'Technology and service firms in adjacent markets', cost: 0.15, lasts: 1, target: 'golive', targetLabel: 'Which go-live?',
+        what: 'The software vendor sends its own experts to support one go-live.', involves: ['Vendor experts on site for the go-live', 'Help with setup, testing and the first weeks', 'A direct line to the vendor’s support team'] },
+      { key: 'standards', id: 'PB-08', mono: 'SG', kind: 'soc', name: 'Industry standards group', book: 'Standards (government and private sector)', cost: 0.05, lasts: 2, target: 'none',
+        what: 'Join the industry group writing the battery passport standard.', involves: ['A seat at the working-group meetings', 'Early drafts of the standard', 'Contacts at other battery makers and customers'] }
+    ];
+    var byKey = function (k) { return B.filter(function (b) { return b.key === k; })[0]; };
+    var owned = st.owned, thisRound = owned.filter(function (o) { return o.round === ROUND && o.status !== 'Cancelled'; });
+    var spentNow = thisRound.reduce(function (s, o) { return s + byKey(o.key).cost; }, 0);
+    var COMMIT = 1.40; // sample: infrastructure, applications and rollouts already committed this round
+    var left = 1.80 - COMMIT - spentNow;
+    var limitLine = 'Boosters this round: ' + thisRound.length + ' of ' + LIMIT;
+    var ST = { Active: ['#DCFFF1', '#216E4E'], Planned: ['#FFF7D6', '#7F5F01'], Expired: ['#F1F2F4', '#44546F'] };
+    var rows = owned.filter(function (o) { return o.status !== 'Cancelled'; }).map(function (o, i) { var b = byKey(o.key), K = KIND[b.kind];
+      return { id: o.id, name: b.name, kind: K[0], kBg: K[2], kFg: K[3], target: o.target, bought: String(o.round), works: b.lasts === 1 ? String(o.round + (o.status === 'Planned' ? 1 : 0)) : (o.round + (o.status === 'Planned' ? 1 : 0)) + '–' + (o.round + b.lasts - (o.status === 'Planned' ? 0 : 1)),
+        cost: m(b.cost), status: o.status, stBg: ST[o.status][0], stFg: ST[o.status][1], bg: i % 2 ? '#F5F9FF' : '#fff', canCancel: o.round === ROUND,
+        cancel: function () { self.setState({ owned: owned.map(function (x) { return x.id === o.id ? Object.assign({}, x, { status: 'Cancelled' }) : x; }) }); } }; });
+    var md = null;
+    if (st.open) {
+      var b = byKey(st.open), K = KIND[b.kind], times = owned.filter(function (o) { return o.key === b.key && o.status !== 'Cancelled'; });
+      var targets = b.target === 'unit' ? UNITS.map(function (u) { return { v: u[0] + ' · ' + u[1], label: u[0] + ' · ' + u[1] }; }) : b.target === 'golive' ? GOLIVES.map(function (g) { return { v: g, label: g }; }) : [];
+      var tgt = st.target || '', full = thisRound.length >= LIMIT, poor = left - b.cost < -0.0001, noT = b.target !== 'none' && !tgt;
+      var blocked = full || poor || noT;
+      md = { id: b.id, name: b.name, kind: K[0], book: b.book, color: K[1], what: b.what, involves: b.involves, cost: m(b.cost), lasts: b.lasts === 1 ? '1 round' : '2 rounds', works: b.lasts === 1 ? 'Round ' + (ROUND + 1) : 'Rounds ' + (ROUND + 1) + '–' + (ROUND + 2),
+        needsTarget: b.target !== 'none', targetLabel: b.targetLabel || '', target: tgt, targets: [{ v: '', label: 'Choose…' }].concat(targets), setTarget: function (ev) { self.setState({ target: ev.target.value }); },
+        left: m(left - b.cost), leftFg: poor ? '#C9372C' : '#1F845A',
+        repeat: times.length ? 'Bought before (round ' + times.map(function (o) { return o.round; }).join(', ') + '). Buying the same booster again counts for less each time.' : '',
+        blocked: blocked ? 'true' : 'false', btnBg: blocked ? '#8590A2' : '#0C66E4', btnBd: blocked ? '#8590A2' : '#0C66E4', btnCur: blocked ? 'not-allowed' : 'pointer',
+        msg: full ? 'You have bought 2 boosters this round. Cancel one on View boosters to buy another.' : poor ? 'Not enough IT budget left this round.' : noT ? 'Choose a target first.' : 'Starts when the round closes. You can cancel it until then.',
+        msgFg: blocked ? '#AE2E24' : '#626F86',
+        close: function () { self.setState({ open: '', target: '' }); },
+        buy: function () { if (blocked) return; var id = 'BO-' + ('0' + (owned.length + 1)).slice(-2); self.setState({ owned: owned.concat([{ id: id, key: b.key, target: b.target === 'none' ? 'Firm-wide' : tgt, round: ROUND, status: 'Planned' }]), open: '', target: '', view: 'existing' }); } };
+    }
+    var TK = { none: 'Firm-wide', unit: 'One unit', golive: 'One go-live' };
+    return {
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isShop: st.view === 'shop',
+      goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); }, goShop: function () { self.setState({ view: 'shop' }); },
+      existingLine: rows.length + ' boosters · ' + rows.filter(function (r) { return r.status === 'Active'; }).length + ' active · ' + rows.filter(function (r) { return r.status === 'Planned'; }).length + ' starting next round',
+      limitLine: limitLine, budgetLeft: m(left), rows: rows,
+      filters: [['all', 'All'], ['org', 'Organizational'], ['man', 'Managerial'], ['soc', 'Social']].map(function (f) { var on = st.filter === f[0]; return { label: f[1], pressed: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D', pick: function () { self.setState({ filter: f[0] }); } }; }),
+      cards: B.filter(function (b) { return st.filter === 'all' || b.kind === st.filter; }).map(function (b) { var K = KIND[b.kind], n = owned.filter(function (o) { return o.key === b.key && o.status !== 'Cancelled'; }).length;
+        return { id: b.id, mono: b.mono, name: b.name, book: b.book, what: b.what, kind: K[0], color: K[1], cost: m(b.cost), lasts: b.lasts === 1 ? '1 round' : '2 rounds', targetKind: TK[b.target], owned: n ? 'Bought ×' + n : '',
+          open: function () { self.setState({ open: b.key, target: '' }); } }; }),
+      modalOpen: !!md, md: md || { involves: [], targets: [] }
+    };
+  }
+}
+</script>
+</body>
+</html>
