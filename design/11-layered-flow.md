@@ -162,6 +162,12 @@ components chosen, so the boost rules in §3 still hold:
 
 Students see Laudon's components. The engine sees the readiness of the six features.
 
+### 3D. Later UI polish (user, 2026-12-09; not now)
+
+- Reskin and add icons to lift the look and feel.
+- Show a model number or serial number on items in the tables, for a more enterprise feel.
+- A performance rating column in the module tables (nice-to-have).
+
 ## 3A. Layer 3a: application architecture (how the applications are sourced)
 
 Laudon ch. 9 (§9.5, "Composable ERP") and ch. 13 (§13.4, packages, SaaS, outsourcing,
