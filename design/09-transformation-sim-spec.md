@@ -1,0 +1,381 @@
+# 09 — The Transformation Simulation: product and implementation spec
+
+**Status:** DRAFT for user agreement (2026-12-08). Nothing here is built except the P0
+clickable prototype. Authored under `SPEC_PROTOCOL.md`; evidence tags `[V]` verified /
+`[A]` assumption apply to every claim about existing code. Decisions marked **S#** are
+settled by the user in conversation on 2026-12-08; **O#** are open.
+
+---
+
+## 0. Why this spec exists
+
+The current build is a working, audited simulation engine with a static, form-based UI.
+The user's verdict (2026-12-08): the pedagogical objective and the student role were never
+pinned down, and the screens are "literally dead". This spec re-frames the product around
+one concrete job students will actually do, keeps the parts of the engine that serve it,
+and defines the new parts: stakeholder-segment preferences, build-or-buy, a data layer, AI,
+hireable staff agents, and pages that feel alive. It is the agreement of record; the P0
+prototype illustrates it and is not the agreement.
+
+---
+
+## 1. Spec basis
+
+Read in full or directly inspected for this draft:
+
+- `backend/app/engine/score.py`, `rollup.py`; docstrings and weight tables of
+  `technology.py`, `organisation.py`, `management.py` [V]
+- `backend/app/simulation/organisation.py` `_preference_alignments` (lines ~123–200) [V]
+- `backend/packs/riverside_grocery/preferences/*.yaml` (archetype ideal points) [V]
+- `backend/app/casepack/models.py` `Stakeholder`, `PersonaContentV1` [V]
+- `backend/packs/riverside_grocery/catalog.yaml` item keys, `serves`, `deployment_modes` [V]
+- `backend/app/simulation/types.py` `COMMAND_FIELDS` op names [V]
+- `docs/student-guide.md`, `design/08-implementation-north-star.md` (scoring sections) [V]
+- `~/litellm/README.md` and `config.yaml` route list (fleet model proxy) [V]
+
+Extraction sufficiency: **covered the load-bearing surfaces for a product-level spec.**
+Engine-level contracts for each build phase are deferred to pre-flight rows in §10 and to
+the per-phase contracts required by `GOVERNANCE.md`.
+
+---
+
+## 2. Pedagogical frame
+
+### 2.1 Core objective (S1)
+Students learn to **lead the business side of an information-systems transformation**:
+find where data lives and how good it is, understand what users need, choose and integrate
+systems (build, buy or hybrid), govern data, design reports/alerts/exception handling, and
+get people to adopt the result. Success is measured by whether the firm **runs better**.
+
+### 2.2 The student role (S2)
+Each student holds a **functional seat** on the transformation team, matched where possible
+to their major: Finance & AP, HR, Operations & Supply Chain, Sales & Customer, Data & IT.
+The seat owns that function's requirements, its systems and its operating KPIs. The answer
+to "what skills do I need for my job?" is the seat's job description.
+
+### 2.3 Scenario (S3, details O1)
+A mid-size firm has merged three divisions. Each runs its own systems; master data is
+duplicated and inconsistent; reports do not reconcile; AP matching and inventory accuracy
+suffer. The team runs the integration over six rounds (quarters).
+
+### 2.4 Textbook coverage (S4)
+| Chapter | Where students meet it |
+|---|---|
+| 5 IT infrastructure | Cloud / on-prem / virtualised / hybrid placement, capacity, reliability, platform marketplace |
+| 6 Data & databases | Source inventory, data quality audits, warehouse vs lake vs marts, ETL pipelines, OLAP, data mining, governance |
+| 9 Enterprise applications | ERP, CRM, SCM, HRMS, KMS; build vs buy; integration; process redesign; adoption |
+| 11 AI | AI tools (forecasting, invoice-matching ML, anomaly detection, assistants) whose value depends on data quality; AI risks as events |
+
+### 2.5 Round / phase arc (S5)
+| Round | Phase | Dominant decisions |
+|---|---|---|
+| 1 | Discover | interview stakeholders, inventory data sources, audit data quality, pick strategy |
+| 2 | Architect | infrastructure placement, platform build/buy, hire staff |
+| 3 | Consolidate | enterprise applications build/buy/hybrid, integration, data store design |
+| 4 | Govern & roll out | data ownership and quality rules, training, process, communication |
+| 5 | Exploit | reports, alerts, exception rules, OLAP/mining, AI tools |
+| 6 | Operate & review | tune, respond to events, final review |
+Phases guide, not gate: any decision type is available in any round unless the case content
+says otherwise (O2).
+
+---
+
+## 3. Simulation model
+
+### 3.1 Principle: every number has a rule (S6)
+No metric may be set by hand or randomly. Every displayed figure is produced by an authored
+rule from decisions and state, and every rule can explain itself ("why is AP match rate 81%?
+→ vendor master duplicates 14% → no data-quality audit on vendor entity; ERP AP module
+adopted by 62% of AP clerks → basic training only"). This is the existing engine's causal
+trace principle (`score.py` "a number without its decomposition is not a deliverable") [V],
+extended to operations KPIs.
+
+### 3.2 Stakeholders as segments — the "4 Ps" of information systems (S7)
+The 4 Ps are a **frame, not a literal transfer** (S18): they are the template for how
+stakeholders respond to IS decisions, the way consumers respond to a marketing mix. Each
+group behaves like a consumer segment with **ideal points** and **importance weights** on
+four dimensions:
+
+| P | Meaning in mis-sim | Example attributes |
+|---|---|---|
+| **Product** | features of the platforms/apps they use | functional fit %, ease of use, mobile access, reporting, automation |
+| **Price** | what it costs them | budget charge, effort to learn, process disruption |
+| **Place** | where/how it runs and is reached | cloud / on-prem / virtualised, uptime, speed, device, location |
+| **Promotion** | how it is introduced | training depth, communication channel, champions, feedback loops |
+
+Segments (initial set, O3): AP clerks, Finance controllers, Store/branch staff, Warehouse
+staff, HR administrators, Sales reps, Executives, IT operations, Auditors, Customers,
+Suppliers.
+
+**Fit → adoption → performance.** For each segment and each system it touches, the rules
+engine computes a fit score (weighted distance from ideal on the four Ps). Fit drives
+adoption rate and workaround behaviour; adoption plus data quality plus system capability
+drive the operating KPIs. Raising a price, cutting training or putting a system on a slow
+platform moves specific segments in traceable ways — the marketing analogy the user gave.
+
+Reuse: archetype ideal points and weights already exist (`preferences/*.yaml`, 14
+archetypes, e.g. `operations: {ideal_reliability: 0.99, weight: 0.8}`) and an alignment
+function already measures distance on training, reliability, cost posture, placement,
+support, integration and communication (`organisation.py` `_preference_alignments`) [V].
+The new model generalises this into explicit segments × 4P attributes.
+
+#### Adoption demand, share and capacity (S19)
+Stakeholder response follows the Markstrat-style demand chain, with Bass-style diffusion:
+
+1. **Population.** Each segment has a population that may drift slightly up or down each
+   round by authored rule (hiring, merger integration, customer growth) — never randomly.
+2. **Adoption pool.** Each round the engine computes each segment's potential demand for an
+   IS product (e.g. "AP clerks who could be using an AP-matching system"). Growth follows a
+   Bass curve: innovators adopt on their own (coefficient *p*), imitators adopt in
+   proportion to those already using it (coefficient *q*). Promotion decisions (training,
+   champions, communication) raise *p* and *q* for that segment.
+3. **Attractiveness.** For every team's offering in that segment (the application or
+   platform serving that need), the engine scores attractiveness from 4P fit (§3.2).
+4. **Share.** Attractiveness is compared across competing teams to give each team a
+   **share** of the segment (working name "adoption share"; final name O11). Expected
+   demand for a team = share × adoption pool.
+5. **Capacity — the "units available".** Without production or inventory, the team's
+   supply is what it has provisioned for that segment: licences/seats, users trained,
+   support/help-desk capacity, and platform throughput. (Working reading; O10.)
+6. **Mismatch tells the story.**
+   - **Demand > capacity — the positive disappointment.** Users want the system more than
+     the team prepared for: queues, licence shortages, help-desk backlog, workarounds and
+     shadow IT. Signal: expand capacity.
+   - **Demand < capacity — wasted investment.** Paid-for licences sit idle; training and
+     capacity were spent on users who do not adopt. Signal: invest in more training,
+     testing or better features, depending on which P is furthest from the segment's ideal.
+7. **Actual use feeds the operating KPIs** (§3.3): used = min(demand, capacity). The "why"
+   chain names each step (population → pool → attractiveness → share → capacity → KPI).
+
+Existing code has per-deployment adoption, training and resistance
+(`engine/organisation.py`) [V], but no adoption pool, Bass diffusion or comparison across
+teams [V, grep 2026-12-08]. Those are new P2 work.
+
+#### External segments make value visible (S20)
+Modules and stakeholders are added **only where they show how IS adds value** in this case,
+never to fill out the textbook. Examples:
+- **CRM → Customers segment.** Customers buy products; the firm gains insight about them
+  (purchase history, churn risk), which feeds sales and service KPIs.
+- **SCM → Suppliers segment.** Goods tracking, inventory monitoring, on-time supplier
+  shipments; EDI or an extranet links suppliers and changes their fit and the firm's
+  inventory accuracy.
+
+Test for adding anything: it must drive at least one decision **and** one KPI students can
+see move. If the impact can't be shown, it is left out, because otherwise the simulation
+falls back to an abstract textbook exercise.
+
+### 3.3 Operating KPIs — the win condition (S8)
+The firm's health is a small set of operating KPIs, each with an authored rule chain:
+
+| KPI | Driven by (examples) |
+|---|---|
+| AP three-way match rate | vendor master quality, ERP/AP module adoption, matching automation or ML |
+| Inventory accuracy | item master quality, SCM integration, scanner/process adoption |
+| Days to close the books | GL consolidation, integration, report automation |
+| Report latency / trust | data store choice, ETL, data quality, OLAP availability |
+| Exception backlog | alert/exception rules, staffing, automation |
+| Uptime / incidents | placement, capacity, redundancy, IT staff skill |
+| Staff adoption & satisfaction | segment fit (§3.2) |
+| Customer service level | CRM, inventory accuracy, order flow |
+
+The KPIs feed the existing Balanced Scorecard and firm score (realised value =
+Technology × Organisation × Management, strategy-weighted [V]); exact mapping is P2's
+contract (pre-flight row 4).
+
+### 3.4 Build, buy or hybrid — the marketplace (S9)
+Each platform or application need can be met by:
+- **Buy** (SaaS / licensed): fast, proven, lower fit to local process, vendor lock-in, subscription cost.
+- **Build** (in-house): high fit, slow, needs hired developer capacity, delivery risk.
+- **Hybrid** (buy core + build extensions/integrations): middle on each axis.
+
+Options carry authored attributes: capex, opex, time to deliver (rounds), functional fit %,
+customisability, lock-in, delivery risk, skills required, placement options, and the
+4P attributes segments care about. Vendors appear with **generic names or real vendor
+names as text, a category and a colourful generic image** — no trademarked logos needed
+(S10). Categories include cloud/infrastructure (e.g. AWS, Azure, Alibaba Cloud, Tencent
+Cloud), ERP (SAP, Oracle, Kingdee), CRM (Salesforce), HRMS, SCM, data/analytics, AI.
+
+### 3.5 Data layer — chapter 6 (S11)
+- **Sources:** each division's systems hold entities (vendor, item, customer, employee, GL)
+  with authored quality attributes: completeness, accuracy, duplication, timeliness.
+- **Audits:** a data-quality audit decision reveals true quality (before it, students see
+  only symptoms such as mismatches).
+- **Stores:** operational DBs, data warehouse, data lake, data marts — each with cost,
+  latency, and what it enables (OLAP needs a warehouse/mart; mining needs history volume).
+- **Pipelines:** ETL/ELT jobs move data; schedule and quality rules set report freshness.
+- **Governance:** entity owners, quality rules, retention/privacy policies. Reuse the
+  existing information-policy mechanism (`set_policy`, policy alignment) [V].
+
+### 3.6 AI — chapter 11 (S12)
+AI tools are marketplace items (demand forecasting, invoice-matching ML, anomaly
+detection, chatbot/assistant, document extraction). Their benefit is a rule over data
+quality, data volume, governance and adoption — bad data makes AI worse, not better. AI
+risks (bias, wrong answers, privacy breach, over-reliance) are authored events whose
+likelihood depends on governance decisions.
+
+### 3.7 Staff agents — the firm's people (S13, the middle ground)
+The user accepts agents influencing outcomes, under tight reins. The design:
+
+1. **Students hire staff** (e.g. AP lead, data engineer, developer, change manager,
+   IT ops lead). Each candidate has a **profile**: role, skill levels, diligence, risk
+   appetite, communication style, salary, and a set of **pseudo-rules** — the policy the
+   person follows ("escalates exceptions over $5k", "prefers automation", "skips
+   documentation under pressure"). Hiring a profile is hiring its risk.
+2. **Agents act only after the round locks**, never during it.
+3. **Agents choose; the engine computes.** Each agent picks actions from a **bounded menu**
+   for its role (e.g. exception-handling priority, reorder threshold within ±20%, which
+   reports to run, whether to delay a go-live). The engine validates every action against
+   the menu, numeric bounds and budget, then computes consequences with the same rules as
+   student decisions. An agent can never write a score, a KPI or a cost directly.
+4. **Every action carries an explanation** in the agent's voice, shown to students.
+5. **Students tune agents** within bounds: instructions, priorities, approval thresholds,
+   autonomy level (manual approval / auto within limits).
+6. **Determinism for grading:** each round's agent decisions are stored as a decision log
+   (action, parameters, explanation, model route, prompt version, timestamp). The log is
+   the record of truth: scores are recomputed from the log, never by re-asking a model.
+   If the model fails, times out or returns an invalid action, the agent follows its
+   profile's pseudo-rules deterministically (the **fallback policy**), and that is logged.
+7. **Instructor control:** agents on, or profile-rules-only (no model), per section.
+8. **Models:** calls go through the Camdani LiteLLM fleet proxy
+   (`http://192.168.50.220:4100/v1`, OpenAI-compatible) with a mis-sim virtual key [V];
+   purpose routes such as `analyst`/`reasoner` for decisions and `tutor`/`fast` for
+   conversational text (O4). No cloud providers.
+
+This keeps the existing rule that AI never produces scored values [V: BATTLECARD "AI ... must
+not produce scored values"], because agents produce *decisions*; the engine produces values.
+
+### 3.8 What the engine keeps
+Kept as-is [V]: typed decision sheets, atomic round progression, scoped persistence, casepack
+registry, Technology × Organisation × Management scoring with causal decomposition, Balanced
+Scorecard, financial model, events/signals, information policies, instructor setup/start/
+round control/grading, auth and isolation. Extended: stakeholder preferences (§3.2),
+catalog (§3.4), entities/data (§3.5). New: KPI rule chains (§3.3), agents (§3.7), case
+content for the merger scenario (O1).
+
+---
+
+## 4. Experience: pages that feel alive (S14)
+
+### 4.1 Principle
+Not every page needs motion (S15). A few pages are **"buzzing"** during the round, derived
+from the current state; the rest are made vivid with colour, icons, imagery and status.
+There is no live simulation running continuously: buzzing pages animate a plausible stream
+consistent with current state (e.g. order rate, failure rate and exception rate taken from
+the last computed KPIs), and the **Quarter Report** replays the last round's computed
+results as a timeline after advancement.
+
+### 4.2 Screens
+| Screen | Alive how |
+|---|---|
+| **Operations floor** (buzzing) | ticking transaction feeds (orders, invoices, receipts), AP match pass/fail stream, data-pipeline runs, exception queue, KPI tiles with trend sparklines |
+| **System map** (buzzing) | cards per platform/app with icon, placement badge, status light (green online / amber degraded / red down), integration lines with flowing dots; click for detail and "why" |
+| **Marketplace** | colourful category cards, vendor tiles, Build / Buy / Hybrid comparison, add to plan |
+| **Data hub** | sources with quality gauges, pipelines with last-run status, warehouse/lake/mart builder, audit results |
+| **People** | stakeholder segments with 4P fit bars and mood; staff agent cards (hire, tune, decision log with explanations) |
+| **Quarter report** | post-round timeline replay: events, agent actions, KPI movement, causal "why" links |
+| Strategy, Review & lock, Debrief | existing pages restyled to the same visual language |
+
+Visual language: the Atlassian base already shipped (Inter, navy text, blue accent) plus a
+vivid category palette, icon tiles and status colours. Motion respects
+`prefers-reduced-motion`.
+
+---
+
+## 5. Settled decisions (S#) — from the user, 2026-12-08
+
+| # | Decision |
+|---|---|
+| S1 | Objective: lead the business side of an IS transformation; win = the firm runs better |
+| S2 | Students hold functional seats matched to majors |
+| S3 | Scenario: post-merger consolidation of divisions |
+| S4 | Core coverage: chapters 5, 6, 9, 11 |
+| S5 | Six rounds framed as project phases |
+| S6 | A rules / inference engine produces every number with a traceable cause; no random or hand-set figures |
+| S7 | Stakeholders modelled as segments with ideal points on Product / Price / Place / Promotion |
+| S8 | Operating KPIs (AP match, inventory accuracy, close days, etc.) are the win condition |
+| S9 | Build / Buy / Hybrid is a real decision via a marketplace |
+| S10 | Vendor names as text + category + generic colourful image; logos not required |
+| S11 | Data layer covers sources, quality audits, warehouse/lake/mart, pipelines, OLAP/mining, governance |
+| S12 | AI tools and AI risks depend on data quality and governance |
+| S13 | Staff agents with profiles and pseudo-rules may influence outcomes, post-round only, bounded, explained, logged; local models via LiteLLM |
+| S14 | Pages must feel alive: icons/images/colour, status lights, activity |
+| S15 | Only a few pages buzz during the round; others are vivid but static; round results replay as a timeline rather than a live simulation |
+| S16 | A clickable prototype (P0) precedes implementation |
+| S17 | Every user-visible error is a defect to fix at the source |
+| S18 | The 4 Ps are a frame or template for stakeholder response, not a literal transfer from marketing |
+| S19 | Stakeholder demand follows a Bass-style adoption pool per segment; attractiveness compared across teams gives a share; share × pool = demand; demand compared with provisioned capacity shows under-provisioning (positive disappointment) or wasted investment |
+| S20 | Modules and stakeholders (e.g. CRM + Customers, SCM + Suppliers with EDI/extranet) are added only where they show measurable IS value through decisions and KPIs |
+
+## 6. Open decisions (O#)
+
+| # | Question | Proposed default |
+|---|---|---|
+| O1 | Industry and size of the merged firm (retail/grocery continuing Riverside, distribution, healthcare…) | Regional retail + distribution group, 3 divisions, ~1,200 staff |
+| O2 | Are phases gates or guidance? | Guidance; a few prerequisites (e.g. OLAP needs a warehouse/mart) |
+| O3 | Final segment list and seat list | §3.2 list; 5 seats |
+| O4 | LiteLLM routes for agent decisions vs dialogue; mis-sim virtual key | `analyst` for decisions, `tutor` for dialogue; request `MIS_SIM_LITELLM_KEY` |
+| O5 | How much agents can move the grade | Agent actions affect KPIs like any decision; instructor can switch to rules-only |
+| O6 | Grade composition | Firm score (KPIs → BSC) + individual seat deliverables (requirements, rationale) |
+| O7 | Fate of the Riverside pack | Keep as regression fixture; new merger pack becomes the default case |
+| O8 | Team size and seat doubling | 3–6 students; seats can be shared |
+| O9 | Who competes for share? Each team runs its own copy of the merged firm, so shares are relative across teams (like a graded curve). Do internal segments (AP clerks) compete across teams, or only external ones (Customers, Suppliers)? | Internal segments: attractiveness is compared with the other teams' offerings as a benchmark; external segments (Customers, Suppliers): a real shared market split between teams |
+| O10 | What counts as "units available" (capacity)? | Licences/seats + users trained + support capacity + platform throughput, per segment |
+| O11 | Name for "share of market" | "Adoption share" |
+
+---
+
+## 7. Build phases (each with verify steps)
+
+| Phase | Scope | Verify |
+|---|---|---|
+| **P0** Prototype | Clickable HTML prototype of Operations floor, System map, Marketplace, Data hub, People/agents, Quarter report with sample data. No backend. Built 2026-12-08: https://claude.ai/artifact/5kwQ1y6DjwkgRphtPp2kMG (private to the owner) | User reviews; decides go / adjust / stop |
+| **P1** Case & content design | Merger scenario, seats, segments × 4P ideals, catalog with build/buy/hybrid options, entities with quality, KPIs and their rule chains — as authored case content | Independent spec review; every KPI traces to decisions on paper |
+| **P2** Rules engine: segments & KPIs | Generalise preferences to segments × 4P; segment populations, Bass adoption pools, cross-team attractiveness → adoption share, capacity vs demand (S19); fit → adoption → KPI rule chains; connect KPIs to BSC/firm score; causal "why" for every KPI | Unit tests per rule; golden playthroughs (competent vs negligent) show expected KPI direction; existing 886 tests stay green |
+| **P3** Marketplace & build/buy/hybrid | New decision types and costs/lead times/risks; marketplace API | Decisions persist, cost and timing correct; delivery risk reproducible |
+| **P4** Data layer | Entities, audits, stores, pipelines, governance, OLAP/mining enablement | Quality drives KPIs as specified; audits reveal hidden quality |
+| **P5** Staff agents | Profiles, hiring, bounded action menus, LiteLLM calls, validation, fallback policy, decision log, explanations, instructor switch | Invalid/unsafe actions refused; log replays to identical scores; model outage → fallback logged; cost/latency measured |
+| **P6** Living UI | The §4.2 screens on real data, buzzing pages driven by current KPIs, quarter replay | Browser walkthrough at four widths; zero console errors; reduced-motion respected |
+| **P7** AI chapter content | AI tools and AI-risk events | AI value tracks data quality in playthroughs |
+| **P8** Calibration & rehearsal | Tune magnitudes; full seeded instructor + student rehearsal | Competent > negligent on every KPI; no dominant strategy found; zero errors |
+
+## 8. Definition of done (product level)
+
+| # | Criterion |
+|---|---|
+| D1 | Every KPI and score on screen has a "why" that names the decisions and rules behind it |
+| D2 | A student can explain their seat's KPI movement from the Quarter report alone |
+| D3 | Build, buy and hybrid each win in some plausible situation |
+| D4 | Agents' decisions are bounded, explained, logged and replay to identical scores |
+| D5 | Each of chapters 5, 6, 9, 11 drives at least one decision and one KPI |
+| D6 | The buzzing pages visibly reflect the team's actual state (bad data → visible mismatches) |
+| D7 | Zero user-visible errors in the final rehearsal |
+| D8 | Under-provisioning and wasted investment each appear in calibration playthroughs, with a "why" pointing to the fix |
+
+## 9. Playthrough script (target experience)
+
+1. Round 1, AP seat: interviews the AP clerk persona → learns invoices fail matching →
+   orders a vendor-master data-quality audit → sees 14% duplicate vendors.
+2. Round 2, Data seat: chooses cloud warehouse (buy) + hires a data engineer whose profile
+   "prefers automation, cuts corners on documentation".
+3. Round 3, Finance seat: buys a SaaS ERP core, builds a custom AP-matching extension
+   (hybrid); Ops seat buys SCM.
+4. Post-round 3: the data engineer agent schedules nightly ETL and explains why; System map
+   shows the ERP amber during cut-over; Operations floor shows match failures falling.
+5. Round 4: HR seat runs role-based training and champions; AP clerk segment fit rises;
+   adoption 62% → 85%.
+6. Round 5: adds invoice-matching ML; because vendor data was cleaned, match rate climbs;
+   a rival team that skipped the audit sees the ML amplify bad matches (AI-risk event).
+7. Debrief: KPI "why" chains, agent decision log, segment fit — each seat presents its
+   function's result.
+
+## 10. Pre-flight register
+
+| # | Assumption [A] | Confirmation step |
+|---|---|---|
+| 1 | `_preference_alignments` can be generalised to segments × 4P without breaking existing alignment tests | Read full function + tests before P2 contract |
+| 2 | Catalog/command model can express build and hybrid (new ops or option attributes) without breaking digest/registry contracts | P3 contract review of `COMMAND_FIELDS`, casepack schema, registry |
+| 3 | LiteLLM proxy will issue a mis-sim virtual key with access to the chosen routes | Ask the fleet owner (user); test a call |
+| 4 | KPIs can feed BSC/firm score through `rollup.py` with authored weights | P2 contract; calibration harness |
+| 5 | Agent post-round step fits inside the round-advance transaction or a separate pre-advance stage without breaking atomic progression | P5 contract against `SimulationService.advance` and scheduling |
+| 6 | Local-model latency allows all agents for a section to act within an acceptable advance window | Measure in P5 with the chosen route |
+| 7 | Cross-team share needs every team's decisions at round lock; the round runner can compute shares section-wide without breaking per-team atomic advance | P2 contract against `SimulationService.advance` and the round runner |

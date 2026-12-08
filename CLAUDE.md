@@ -11,7 +11,8 @@
 > this host (port 8211, frp tunnel `~/.config/frpc-mis-sim.toml`); frontend =
 > `frontend/dist` copied to `/var/www/mis-sim` on the relay `47.86.57.36`
 > (`ssh -i ~/.ssh/alibaba2.pem root@…`). Rebuild the API image after backend changes.
-> Market-share charts are not an implemented or approved scoring model.
+> Adoption share (segment share × Bass adoption pool) is approved in
+> `design/09-transformation-sim-spec.md` S19 but not implemented yet; do not show it as real.
 
 ## Project Overview
 Markstrat-style MIS simulation app. React frontend (Vite + Ant Design) with a Python backend.
