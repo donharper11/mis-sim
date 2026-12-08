@@ -196,6 +196,30 @@ things, the way points in a game unlock the next stage:
   fewer points than its demand would have produced, and an over-provisioned one has paid
   for points it never earned.
 
+#### The calibration chain: linked tables (S24; contents are P1 work)
+How much a point is worth, and what it triggers, is not set by a flat rule such as "50% of
+savings returns as budget". It comes from a chain of authored, linked tables. Each link is
+data in the case pack, so it can be reviewed, tested and tuned in the calibration harness
+(`backend/app/calibrate/`) [V]:
+
+| # | Table | Maps | Example row |
+|---|---|---|---|
+| T1 | **Capability catalog** | each platform/app option (build, buy, hybrid) → the capabilities it provides, with a level | SCM suite "B" → demand-signal sharing: 0.8; EDI: yes; supplier portal: 0.6 |
+| T2 | **Unit needs** | each value-chain unit → the capabilities it cares about, ideal level and weight, grouped by the 4 Ps | Inbound logistics → demand-signal sharing ideal 0.9, weight 0.7 (Product) |
+| T3 | **Baseline cost and value** | each unit's starting cost base, cycle times, error rates and revenue drivers for the chosen firm | Inbound logistics: $1.2M/round handling cost; 6% receiving errors |
+| T4 | **Effect rules** | capability *actually used* (fit × adoption × data quality) → change in a T3 driver | demand-signal sharing used at 0.7 → receiving errors −40% of gap to floor; expediting cost −$X |
+| T5 | **Unlocks** | thresholds on points or capabilities → the option unlocked → the capabilities it adds (back to T1) | data warehouse in place + DMU ≥ threshold → OLAP option appears |
+
+Savings and revenue changes are therefore **computed from the firm's own cost and revenue
+base (T3)**, which is why the industry choice (O1) must come first. They are recorded in an
+operations report and a financial report (P&L lines by value-chain unit), each line with its
+"why" chain.
+
+**The Balanced Scorecard stays the headline composite KPI (S23).** Financial, customer,
+internal-process and learning-and-growth perspectives are fed by the operating KPIs and
+the financial report. OEU and DMU are the explanatory currency underneath it, not a second
+score.
+
 ### 3.3 Operating KPIs — the win condition (S8)
 The firm's health is a small set of operating KPIs, each with an authored rule chain:
 
@@ -339,12 +363,16 @@ vivid category palette, icon tiles and status colours. Motion respects
 | S20 | Modules and stakeholders (e.g. CRM + Customers, SCM + Suppliers with EDI/extranet) are added only where they show measurable IS value through decisions and KPIs |
 | S21 | Segments follow Porter's value chain: 5 primary + 4 support activities as internal units, plus Customers and Suppliers |
 | S22 | Internal units earn Operational Efficiency Units (OEU) and Decision-Making Units (DMU), each unit from its own firm's systems; Customers are a shared market split between teams; Suppliers allocate limited capacity, favouring firms that share sales data (SCM/EDI/extranet); points trigger effects the way game points do |
+| S23 | The Balanced Scorecard is the main composite KPI, front and centre; savings and revenue are recorded in operations and financial reports |
+| S24 | Effects come from a linked table chain (capability catalog → unit needs → baseline cost/value → effect rules → unlocks), calibrated in the harness; no flat conversion rates |
+| S25 | Suppliers mirror Customers: a supplier pool with total capacity (the supply-side "market size"), split between teams by attractiveness to suppliers (data sharing, EDI/extranet, terms), each supplier capped by its own capacity |
+| S26 | "Adoption share" is the name for share among stakeholders |
 
 ## 6. Open decisions (O#)
 
 | # | Question | Proposed default |
 |---|---|---|
-| O1 | Industry and size of the merged firm (retail/grocery continuing Riverside, distribution, healthcare…) | Regional retail + distribution group, 3 divisions, ~1,200 staff |
+| O1 | Industry and size of the firm. User leaning (2026-12-08): a new-energy battery manufacturer, #3 or #4 in its market, in a competitive space; teams reach $100–200M cumulative sales over the game (≈$15M per round); the market must be large enough to leave room to grow | Fictional mid-size battery maker (cells + packs for EV and energy storage), ~$60M/yr at start; non-player incumbents #1/#2 hold most of the market; the merger of S3 kept as how the firm got here (to confirm) |
 | O2 | Are phases gates or guidance? | Guidance; a few prerequisites (e.g. OLAP needs a warehouse/mart) |
 | O3 | Seat list (segments settled by S21) | 5 seats, each owning 2–3 value-chain units |
 | O4 | LiteLLM routes for agent decisions vs dialogue; mis-sim virtual key | `analyst` for decisions, `tutor` for dialogue; request `MIS_SIM_LITELLM_KEY` |
@@ -353,9 +381,10 @@ vivid category palette, icon tiles and status colours. Motion respects
 | O7 | Fate of the Riverside pack | Keep as regression fixture; new merger pack becomes the default case |
 | O8 | Team size and seat doubling | 3–6 students; seats can be shared |
 | O9 | ~~Who competes for share?~~ Settled by S22 | — |
-| O10 | What counts as "units available" (capacity)? | Licences/seats + users trained + support capacity + platform throughput, per segment |
-| O11 | Name for "share of market" | "Adoption share" |
-| O12 | How OEU and DMU convert into effects: what share of savings returns as budget; which DMU thresholds unlock which options; whether points also feed the BSC/firm score directly | Savings return 50% as next-round budget; DMU unlocks OLAP → forecasting → AI in sequence; points feed the BSC through the KPIs, not as a separate score |
+| O10 | Internal capacity, i.e. the "units available" to each internal unit (suppliers are settled by S25) | Licences/seats + users trained + support capacity + platform throughput, per unit |
+| O11 | ~~Name for share~~ Settled by S26 | — |
+| O12 | Table contents for T1–T5 and the calibration targets | P1 work once O1 is settled; targets from O1 (≈$15M revenue per round, room to grow) |
+| O13 | Number of rounds: S5 says six rounds framed as project phases; the user's revenue target mentions 10 rounds | To confirm |
 
 ---
 
