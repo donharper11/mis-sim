@@ -7,8 +7,9 @@ events, never a forecast. Reference pages that already do this: IT Lab
 
 Status on 2026-12-09: the AIDE frame is applied to all pages. Built: Applications
 (vendor demos and fit-gap, S58) and IT infrastructure (live map and month-end
-replay, S59) Rollout (go-live room, S60) and Training
-(calendar and sample lesson, S61); the rest is proposed.
+replay, S59) Rollout (go-live room, S60) Training
+(calendar and sample lesson, S61) and IT Powerhouse (programs as events,
+S62); Research is proposed.
 
 | Page | Today (passive) | What a project team touches | Built from | Laudon |
 |---|---|---|---|---|
