@@ -329,8 +329,11 @@ def _preference_content(pack: Casepack) -> dict[str, Any]:
     return {"rules": view_rows, "dispositions": dispositions}
 
 
-def _registries(raw: dict[str, Any]) -> None:
-    """Require complete numeric provenance and dimension registries."""
+def _registries(raw: dict[str, Any], extra_units: set[str] = frozenset()) -> None:
+    """Require complete numeric provenance and dimension registries.
+
+    ``extra_units`` are the case's own demand units (capability ``demand_unit``).
+    """
     numeric = set(_numeric_paths(raw)) - {"/version"}
     provenance = raw.get("provenance", {})
     units = raw.get("units", {})
@@ -347,7 +350,9 @@ def _registries(raw: dict[str, Any]) -> None:
     for pointer in (*provenance.keys(), *units.keys()):
         if pointer not in paths:
             raise SimulationError("invalid_input", pointer, {"reason": "unknown registry pointer"})
-    allowed_units = {"fraction", "FTE", "GB", "compute_units", "dollars", "rounds", "count", "orders", "store_day", "reports", "customer_records", "campaigns", "tickets", "sites"}
+    # Generic dimensions plus any per-round rate.  Case-specific demand units
+    # (orders, packs, work orders) are allowed when the casepack declares them.
+    allowed_units = {"fraction", "FTE", "GB", "compute_units", "dollars", "rounds", "count"} | set(extra_units)
     if any(not isinstance(unit, str) or not unit.strip() or (unit not in allowed_units and not re.fullmatch(r"[a-z][a-z0-9_]*/round", unit)) for unit in units.values()):
         raise SimulationError("invalid_input", "units", {"reason": "invalid numeric dimension"})
     for path in numeric:
@@ -387,7 +392,8 @@ def _validate_against_casepack(pack: Casepack, runtime: RuntimeContentV1) -> Non
         collect(raw_pref.get("defaults_by_archetype", {}), f"/preferences/{name}/defaults_by_archetype")
         collect(raw_pref.get("overrides", []), f"/preferences/{name}/overrides")
     actual_paths = [row.source_path for row in runtime.preferences.dispositions]
-    if len(actual_paths) != 131 or len(actual_paths) != len(set(actual_paths)) or set(actual_paths) != set(expected_paths):
+    # One disposition per authored leaf, exactly; the count follows the pack (Riverside has 131).
+    if len(actual_paths) != len(set(actual_paths)) or set(actual_paths) != set(expected_paths):
         raise SimulationError("invalid_input", "preferences/dispositions", {"reason": "source path universe mismatch"})
     metrics = {"training_coverage", "asset_reliability", "staff_load_ratio", "platform_placement", "support_tier", "integration_tier", "cost_posture", "process_fit", "communication"}
     stakeholders = {x.key for x in pack.stakeholders}
@@ -541,7 +547,7 @@ def load_runtime_pack(path: str | Path) -> RuntimePackV1:
     try:
         runtime = RuntimeContentV1.model_validate(raw)
         _validate_against_casepack(pack, runtime)
-        _registries(raw)
+        _registries(raw, {x.demand_unit for x in pack.capabilities})
     except SimulationError:
         raise
     except Exception as exc:

@@ -55,12 +55,14 @@ drawn from its own decisions.
 ## 4. Order of work
 
 **Decided 2026-12-09 (user):** D1, Quellis **replaces** Riverside ("we have been working with
-Quellis … it can replace it"). D2, recommended and awaiting the user's yes: score judgments that
-can be checked (walk spots minus false alarms, interview choices, data-lab answers; training and
-rollout count through results), keep reading and watching view-only with completion recorded;
-hands-on judgment about 15–20% of the team grade. Until confirmed, walks save progress with no
-score effect. The user also asked to wire things up and make them live now (no students active):
-the Research process walks went live first (S65), ahead of the pack swap.
+Quellis … it can replace it"). D2 (user, 2026-12-09): **individual work is excluded from scoring
+for now.** The playthrough is team-based; scoring individual hands-on work needs careful
+planning (how individual work rolls up to a team, free-riding, absent members) before anything
+counts. Walks keep saving per-student progress with no score effect. A scoring design is a
+separate, later piece of work; the recommendation on file (score checkable judgments, reading
+view-only, about 15–20% of the grade) is input to it, not a decision. The user also asked to wire things up and make them live now (no students active):
+the Research process walks went live first (S65), ahead of the pack swap. Next (user,
+2026-12-09): the Quellis swap.
 
 **Step 0 — two decisions from the user (blocking):**
 - D1: Quellis **replaces** Riverside as the live case, or is **added** as a second pack
