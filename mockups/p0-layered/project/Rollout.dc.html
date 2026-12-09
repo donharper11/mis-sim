@@ -103,12 +103,18 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg></span><h1 class="pg-title">Rollout</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div>
 <p class="pg-desc">Plan how each new application goes live and gets used.</p>
 </header>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><polyline points="7 14 11 10 14 13 20 7"></polyline></svg></span>
 <span style="font-size:20px;font-weight:600">View rollout plans</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">Every application going live, its rollout plan, and how the rollout is doing. Open any row to change it.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goGolive}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg></span>
+<span style="font-size:20px;font-weight:600">Open the go-live room</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Order and staff the weekend cutover, work through the support tickets from Finance's go-live, and write the go-live email to the units.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">Next: RO-02 Procurement on Oracle Fusion, round 3</span>
 </button>
 <button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
@@ -290,7 +296,78 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </section>
 </sc-if>
 
-<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample applications, staff numbers and prices (first guesses) · Quellis Energy Systems is fictional.</p>
+<sc-if value="{{isGolive}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg></span><h1 class="pg-title">Go-live room</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div><p class="pg-desc">{{gl.plan}}. Plan the weekend cutover, learn from the last go-live's support tickets, and tell the units.</p></div>
+</header>
+<div role="tablist" aria-label="Go-live room" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{gl.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{gl.isRun}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+<p style="margin:0;font-size:14px;color:#44546F;flex:1 1 480px">The old purchasing system freezes on <strong>Friday at 18:00</strong> and Fusion must be open for Procurement on <strong>Monday at 07:00</strong>. Put the steps in order and give each one an owner, then check the runbook.</p>
+<div style="display:flex;gap:16px;padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px"><span><span style="color:#5E6B81">Owners</span> <strong>{{gl.assigned}} of 9</strong></span><span><span style="color:#5E6B81">Finishes</span> <strong style="color:{{gl.endFg}}">{{gl.endAt}}</strong></span></div>
+</div>
+<section class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="grid" style="min-width:900px">
+<thead><tr><th scope="col" style="width:40px">#</th><th scope="col" style="width:80px">Move</th><th scope="col">Step</th><th scope="col" class="num">Takes</th><th scope="col">Starts</th><th scope="col">Owner</th></tr></thead>
+<tbody><sc-for list="{{gl.rows}}" as="r" hint-placeholder-count="9"><tr style="cursor:default;background:{{r.flag}}">
+<td style="font-weight:700">{{r.n}}</td>
+<td><span style="display:inline-flex;gap:4px"><button type="button" class="lnk" onClick="{{r.up}}" aria-label="Move {{r.label}} up" style="width:28px;height:28px;border:1px solid #C7CCD4;border-radius:3px;background:#fff">↑</button><button type="button" class="lnk" onClick="{{r.down}}" aria-label="Move {{r.label}} down" style="width:28px;height:28px;border:1px solid #C7CCD4;border-radius:3px;background:#fff">↓</button></span></td>
+<td style="font-weight:600">{{r.label}}</td><td class="num">{{r.dur}}</td><td class="mono" style="color:#172B4D">{{r.start}}</td>
+<td><select value="{{r.owner}}" onChange="{{r.setOwner}}" aria-label="Owner of {{r.label}}" style="font:inherit;font-size:13px;min-height:32px;border:1px solid #C7CCD4;padding:0 6px;background:#fff;color:#172B4D;max-width:260px"><sc-for list="{{gl.owners}}" as="o" hint-placeholder-count="7"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></td>
+</tr></sc-for></tbody></table></div></section>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" onClick="{{gl.check}}">Check the runbook</button><sc-if value="{{gl.ok}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;font-weight:600;color:#216E4E">No problems found: every step follows what it depends on, and each has a sensible owner.</span></sc-if><sc-if value="{{gl.hasIssues}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;font-weight:600;color:#AE2E24">{{gl.issueLine}}</span></sc-if></div>
+<sc-if value="{{gl.hasIssues}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding:8px 16px">
+<sc-for list="{{gl.issues}}" as="x" hint-placeholder-count="3"><div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #EBECF0;font-size:13px;line-height:1.5"><span style="flex:none;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:{{x.bg}}">{{x.kind}}</span><span>{{x.text}}</span></div></sc-for>
+</section></sc-if>
+</sc-if>
+
+<sc-if value="{{gl.isCare}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;max-width:900px">The real tickets from the first ten days after Finance went live on Oracle Fusion (RO-01, round 2). Read each one and decide what caused it, then compare with the support team's notes.</p>
+<section class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="grid" style="min-width:1000px">
+<thead><tr><th scope="col">Ticket</th><th scope="col">Opened</th><th scope="col">Who called</th><th scope="col">What broke</th><th scope="col">Priority</th><th scope="col" class="num">Open for</th><th scope="col">Your cause</th><sc-if value="{{gl.triShown}}" hint-placeholder-val="{{ false }}"><th scope="col">Support's notes</th></sc-if></tr></thead>
+<tbody><sc-for list="{{gl.tickets}}" as="k" hint-placeholder-count="6"><tr style="cursor:default">
+<td class="mono" style="color:#172B4D">{{k.id}}</td><td>{{k.day}}</td><td>{{k.who}} <span class="code">{{k.unit}}</span></td><td class="clip" title="{{k.what}}" style="max-width:340px">{{k.what}}</td><td style="font-weight:700;color:{{k.pFg}}">{{k.pri}}</td><td class="num" style="color:{{k.oFg}}">{{k.open}}</td>
+<td><select value="{{k.mine}}" onChange="{{k.setCause}}" aria-label="Cause of {{k.id}}" style="font:inherit;font-size:13px;min-height:32px;border:1px solid #C7CCD4;padding:0 6px;background:#fff;color:#172B4D"><sc-for list="{{gl.causes}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></td>
+<sc-if value="{{k.shown}}" hint-placeholder-val="{{ false }}"><td style="font-weight:700;color:{{k.aFg}}">{{k.mark}} {{k.actual}}</td></sc-if>
+</tr></sc-for></tbody></table></div></section>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" onClick="{{gl.reveal}}" aria-disabled="{{gl.triOff}}" style="opacity:{{gl.triOp}}">Compare with support's notes</button><span style="font-size:13px;color:#44546F">{{gl.nTri}} of 12 marked · {{gl.triLine}}</span></div>
+<sc-if value="{{gl.triShown}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<section class="card" style="flex:1 1 380px;padding:16px;display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:16px;font-weight:600">Tickets per day</h2>
+<div style="display:flex;align-items:flex-end;gap:8px;height:90px;border-bottom:1px solid #DCDFE4"><sc-for list="{{gl.byDay}}" as="d" hint-placeholder-count="10"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%"><span style="font-size:11px;font-weight:700">{{d.n}}</span><span style="width:100%;height:{{d.h}}px;background:#1D7AFC;border-radius:2px 2px 0 0"></span></div></sc-for></div>
+<div style="display:flex;gap:8px"><sc-for list="{{gl.byDay}}" as="d" hint-placeholder-count="10"><span style="flex:1;text-align:center;font-size:11px;color:#5E6B81">{{d.lbl}}</span></sc-for></div>
+<div style="font-size:13px;color:#44546F">{{gl.total}} tickets · average {{gl.avg}} to close · {{gl.stillOpen}} still open</div></section>
+<section class="card" style="flex:1 1 380px;padding:16px;display:flex;flex-direction:column;gap:8px"><h2 style="margin:0;font-size:16px;font-weight:600">What caused them</h2>
+<sc-for list="{{gl.byCause}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="width:80px">{{c.label}}</span><span style="flex:1;height:10px;background:#EBECF0;border-radius:3px"><span style="display:block;height:10px;width:{{c.w}}%;background:#6E5DC6;border-radius:3px"></span></span><strong style="width:20px;text-align:right">{{c.n}}</strong></div></sc-for>
+<div style="font-size:13px;color:#44546F;line-height:1.5">Only {{gl.sysShare}} were faults in the software itself. The rest came from training, data, process and access: the organizational and managerial side of the change.</div></section>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{gl.isMail}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;max-width:900px">Write the email that tells people about the Procurement go-live. Choose who gets it. The checklist on the right shows what it covers as you write.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" style="flex:3 1 520px;min-width:0;padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:13px;color:#5E6B81;width:56px">To</span><sc-for list="{{gl.units}}" as="u" hint-placeholder-count="6"><button type="button" role="checkbox" aria-checked="{{u.checked}}" class="chipq" onClick="{{u.go}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D;display:inline-flex;gap:6px;align-items:center"><span aria-hidden="true" style="width:14px;height:14px;border-radius:3px;border:2px solid #0C66E4;background:{{u.box}};color:#fff;font-size:10px;line-height:12px;text-align:center">{{u.mk}}</span>{{u.label}}</button></sc-for></div>
+<label style="padding:10px 16px;border-bottom:1px solid #DCDFE4;display:flex;gap:8px;align-items:center"><span style="font-size:13px;color:#5E6B81;width:56px">Subject</span><input type="text" value="{{gl.subj}}" onInput="{{gl.setSubj}}" onChange="{{gl.setSubj}}" placeholder="e.g. Procurement moves to Oracle Fusion this weekend" style="flex:1;font:inherit;font-size:14px;min-height:34px;border:1px solid #C7CCD4;padding:0 10px;color:#172B4D"></label>
+<textarea value="{{gl.mailBody}}" onInput="{{gl.setBody}}" onChange="{{gl.setBody}}" aria-label="Email text" rows="12" placeholder="Hello all, …" style="display:block;width:100%;box-sizing:border-box;border:0!important;border-radius:0!important;padding:14px 16px;font:inherit;font-size:14px;line-height:1.6;color:#172B4D;resize:vertical"></textarea>
+<div style="padding:12px 16px;border-top:1px solid #DCDFE4;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><sc-if value="{{gl.notSent}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary" onClick="{{gl.send}}" style="opacity:{{gl.sendOp}}">Send</button></sc-if><sc-if value="{{gl.sent}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;color:#216E4E">Sent to {{gl.recipLine}}</span><button type="button" class="btn" onClick="{{gl.edit}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Edit and send again</button></sc-if></div>
+</section>
+<div style="flex:2 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between"><strong style="font-size:14px">Does it say…</strong><span style="font-size:12px;color:#5E6B81">{{gl.covered}} of 5</span></div>
+<sc-for list="{{gl.chk}}" as="c" hint-placeholder-count="5"><div style="font-size:13px;color:{{c.fg}};display:flex;gap:8px"><span style="font-weight:700;width:14px">{{c.mk}}</span>{{c.label}}</div></sc-for></section>
+<sc-if value="{{gl.sent}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px"><strong style="font-size:14px">Replies</strong>
+<sc-for list="{{gl.replies}}" as="r" hint-placeholder-count="2"><div style="display:flex;gap:10px;align-items:flex-start;border-top:1px solid #EBECF0;padding-top:10px"><span style="flex:none;width:32px;height:32px;border-radius:50%;background:#E9F2FF;color:#0055CC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px">{{r.ini}}</span><div style="font-size:13px;line-height:1.5"><div><strong>{{r.who}}</strong> <span style="color:#5E6B81">· {{r.role}}</span></div><div>{{r.text}}</div></div></div></sc-for>
+</section></sc-if>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · runbook rules, tickets and replies are sample case material (first guesses) · sample applications, staff numbers and prices (first guesses) · Quellis Energy Systems is fictional.</p>
 </main>
 </div>
 </x-dc>
@@ -301,6 +378,7 @@ class Component extends DCLogic {
     var S = function (redesign, rights, integ, sponsor, power, incent) { return { redesign: redesign, rights: rights, integ: integ, sponsor: sponsor, power: power, incent: incent }; };
     this.state = {
       view: 'landing', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', edit: -1, ed: null,
+      gl: { tab: 'run', order: ['c', 'a', 'd', 'b', 'f', 'h', 'e', 'g', 'i'], owners: {}, checked: false, tri: {}, triShown: false, to: { PR: true }, subj: '', body: '', sent: false },
       wiz: { name: '', app: '', budget: 0.30, training: 'TR-02', sl: S(0, 0, 0, 0, 0, 0) },
       apps: [
         { pid: 'SW-111', app: 'Oracle Fusion Cloud ERP', module: 'Finance', unit: 5, live: 2, ro: { id: 'RO-01', name: 'Finance go-live', status: 'Active', budget: 0.20, training: 'TR-02', sl: S(40, 20, 0, 50, 30, 0) } },
@@ -387,7 +465,8 @@ class Component extends DCLogic {
       : 'It is a start. Some of my people will still need convincing.';
     var spentAll = COMMIT + used(-1) + (wa && !wa.ro ? w.budget : 0);
     return {
-      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard',
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isGolive: st.view === 'golive', gl: self.glVals(),
+      goGolive: function () { self.setState({ view: 'golive' }); },
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); },
       goWizard: function () { self.setState({ view: 'wizard', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', wiz: { name: '', app: '', budget: 0.30, training: 'TR-02', sl: { redesign: 0, rights: 0, integ: 0, sponsor: 0, power: 0, incent: 0 } } }); },
       existingLine: apps.length + ' applications going live · ' + apps.filter(function (x) { return x.ro && x.ro.status === 'Active'; }).length + ' active rollout · ' + apps.filter(function (x) { return x.ro && x.ro.status === 'Draft'; }).length + ' draft',
@@ -426,6 +505,108 @@ class Component extends DCLogic {
         if (st.step >= 3 && wover) { self.setState({ gateMsg: 'The plan costs more than its budget. Raise the budget (step 3) or lower a setting.' }); return; }
         if (st.step === 5) { var n = apps.slice(); n[wi] = Object.assign({}, wa, { ro: { id: wa.ro ? wa.ro.id : 'RO-0' + (wi + 1), name: w.name.trim(), status: 'Draft', budget: w.budget, training: w.training, sl: Object.assign({}, w.sl) } }); self.setState({ apps: n, view: 'existing', step: 0, maxStep: 0 }); return; }
         var nx = st.step + 1; self.setState({ step: nx, maxStep: Math.max(st.maxStep, nx), gateMsg: '', wizMsg: '' }); }
+    };
+  }
+  glVals() {
+    var self = this, st = this.state, G = st.gl;
+    var set = function (o) { self.setState({ gl: Object.assign({}, self.state.gl, o) }); };
+    var ro2 = (st.apps[1] && st.apps[1].ro) || { sl: {} }, sl = ro2.sl || {};
+    // ---- runbook
+    var STEPS = {
+      a: ['Tell suppliers and staff about the freeze', 1, [], ['mei'], 'The people affected hear first, before anything stops.'],
+      b: ['Freeze the old system: no new purchase orders', 0.5, ['a'], ['it', 'mei'], 'Nothing new may enter the old system once copying starts.'],
+      c: ['Back up the old purchasing database', 3, ['b'], ['it', 'acc'], 'A backup of the frozen data is the way back if the cutover fails.'],
+      d: ['Move suppliers and open purchase orders to Fusion', 8, ['c'], ['it', 'acc'], 'Copy only after the freeze and the backup.'],
+      e: ['Reconcile: count and value of open orders match', 3, ['d'], ['mei', 'grace'], 'The business checks the copy; whoever moved the data should not sign it off.'],
+      f: ['Smoke test: raise, approve and receive one order end to end', 2, ['d'], ['mei', 'pow'], 'Real users test a real transaction on the new system.'],
+      g: ['Go / no-go call', 0.5, ['e', 'f'], ['grace', 'mei'], 'Decided by the sponsor or the unit head, after reconciling and testing.'],
+      h: ['Switch users to Fusion; old system read-only', 1, ['g'], ['it', 'acc'], 'Only after a "go".'],
+      i: ['Hypercare desk opens, Monday 07:00', 0, ['h'], ['it', 'acc'], 'Someone must be there when the first users log in.']
+    };
+    var OWN = [['', 'Assign…'], ['mei', 'Mei Lin · Procurement manager'], ['grace', 'Grace Liu · Finance director (sponsor)'], ['it', 'In-house IT team (SV-001)'], ['acc', 'Accenture (SV-002)'], ['pow', 'Procurement power users'], ['ora', 'Oracle support']];
+    var ownName = {}; OWN.forEach(function (o) { ownName[o[0]] = o[1].split(' · ')[0].split(' (')[0]; });
+    var order = G.order, owners = G.owners, t = 0, DAYS = ['Fri', 'Sat', 'Sun', 'Mon'];
+    var clock = function (h) { var tot = 18 + h, d = Math.floor(tot / 24), hh = Math.floor(tot % 24), mm = Math.round((tot % 1) * 60); return DAYS[Math.min(d, 3)] + ' ' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; };
+    var pos = {}; order.forEach(function (k, i) { pos[k] = i; });
+    var issues = [];
+    var rows = order.map(function (k, i) {
+      var s = STEPS[k], start = t; t += s[1];
+      var bad = s[2].filter(function (p) { return pos[p] > i; });
+      if (bad.length) issues.push(['order', s[0] + ' comes before ' + bad.map(function (p) { return '“' + STEPS[p][0].toLowerCase() + '”'; }).join(' and ') + '. ' + s[4]]);
+      var o = owners[k] || '';
+      if (!o) issues.push(['owner', s[0] + ': no owner.']);
+      else if (s[3].indexOf(o) < 0) issues.push(['owner', s[0] + ': ' + ownName[o] + ' is an odd choice. ' + s[4]]);
+      if (o === 'acc' && !(sl.integ > 0)) issues.push(['plan', s[0] + ': Accenture is not in RO-02. Its Project team slider is all in-house (0%).']);
+      if (o === 'pow' && !(sl.power > 0)) issues.push(['plan', s[0] + ': RO-02 has no power users (slider at 0%).']);
+      if (o === 'ora') issues.push(['plan', s[0] + ': Oracle support answers tickets; it does not run a customer’s cutover.']);
+      if (k === 'e' && o && o === owners.d) issues.push(['owner', 'The same people move the data and sign off the reconciliation. Use someone else.']);
+      return { n: String(i + 1), id: k, label: s[0], dur: s[1] ? s[1] + ' h' : '—', start: clock(start), owner: o, flag: G.checked && bad.length ? '#FFECEB' : 'transparent',
+        up: function () { if (i === 0) return; var a = order.slice(); a[i] = a[i - 1]; a[i - 1] = k; set({ order: a, checked: false }); },
+        down: function () { if (i === order.length - 1) return; var a = order.slice(); a[i] = a[i + 1]; a[i + 1] = k; set({ order: a, checked: false }); },
+        setOwner: function (ev) { var v = ev && ev.target ? ev.target.value : ev, o2 = Object.assign({}, self.state.gl.owners); o2[k] = v; set({ owners: o2, checked: false }); } };
+    });
+    var end = clock(t);
+    // ---- hypercare
+    var CAUSE = [['', 'Cause?'], ['train', 'Training'], ['data', 'Data'], ['proc', 'Process'], ['access', 'Access'], ['sys', 'System']], CN = {}; CAUSE.forEach(function (c) { CN[c[0]] = c[1]; });
+    var TK = [
+      ['HC-101', 1, 'Grace Liu', 'FI', 'Three accountants cannot log in: no accounts set up', 'access', 'P2', 5],
+      ['HC-102', 1, 'Wen Zhao', 'FI', 'Where do I enter an invoice that has no purchase order?', 'train', 'P3', 26],
+      ['HC-103', 1, 'Grace Liu', 'FI', 'Opening balances for two bank accounts don’t match the old ledger', 'data', 'P1', 30],
+      ['HC-104', 2, 'Wen Zhao', 'FI', 'Invoice approvals go to a manager who left in March', 'data', 'P2', 9],
+      ['HC-105', 2, 'Leila Haddad', 'SM', 'Customer credit notes: who raises them now, Sales or Finance?', 'proc', 'P3', 72],
+      ['HC-106', 2, 'Wen Zhao', 'FI', 'Payment run printed every remittance twice', 'sys', 'P1', 6],
+      ['HC-107', 3, 'Accountant', 'FI', 'Reports show cost centres in the old codes', 'data', 'P2', 40],
+      ['HC-108', 3, 'Planner, Operations', 'OP', 'I need my department’s spend report and can’t find it', 'train', 'P3', 20],
+      ['HC-109', 4, 'Grace Liu', 'FI', 'The old month-end accrual spreadsheet won’t upload', 'proc', 'P2', 48],
+      ['HC-110', 5, 'Wen Zhao', 'FI', 'Screens slow every morning at 09:00', 'sys', 'P3', 4],
+      ['HC-111', 6, 'Ana Petrova', 'HR', 'Expense claims: are we still on paper?', 'proc', 'P3', null],
+      ['HC-112', 8, 'Wen Zhao', 'FI', 'Approved invoice missing from the payment run (hold not released)', 'train', 'P2', 3]
+    ];
+    var tri = G.tri, shown = G.triShown, nTri = Object.keys(tri).length, right = TK.filter(function (x) { return tri[x[0]] === x[5]; }).length;
+    var byDay = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (d) { var n = TK.filter(function (x) { return x[1] === d; }).length; return { d: 'Day ' + d, n: String(n), h: String(n * 22), lbl: String(d) }; });
+    var causes = ['train', 'data', 'proc', 'access', 'sys'].map(function (c) { var n = TK.filter(function (x) { return x[5] === c; }).length; return { label: CN[c], n: String(n), w: String(Math.round(n / 3 * 100)) }; });
+    var closed = TK.filter(function (x) { return x[7] != null; }), avg = Math.round(closed.reduce(function (s, x) { return s + x[7]; }, 0) / closed.length);
+    // ---- email
+    var UNITSEL = [['PR', 'Procurement'], ['FI', 'Finance'], ['IL', 'Inbound logistics'], ['OP', 'Operations'], ['TC', 'Technology (IT)'], ['SUP', 'Suppliers (14)']];
+    var body = (G.subj + ' ' + G.body).toLowerCase();
+    var CHK = [['When the freeze starts and when Fusion opens', /friday|18:00|6 ?pm/.test(body) && /monday/.test(body)], ['What happens to purchase orders already open', /open (purchase )?orders|purchase orders|\bpos?\b|in-flight/.test(body)], ['Where to get help on Monday', /hypercare|help ?desk|support|call|contact/.test(body)], ['The training before go-live', /training|tr-0|course|session/.test(body)], ['That it is Oracle Fusion', /fusion|oracle/.test(body)]];
+    var replies = [];
+    if (G.sent) {
+      if (!G.to.IL) replies.push(['Marco Reyes', 'Inbound logistics manager', 'My team books goods in against these purchase orders. Do we stop receiving over the weekend? Nobody told us.']);
+      if (!G.to.FI) replies.push(['Grace Liu', 'Finance director', 'Invoices are matched against these orders in Fusion. Finance should be on this email.']);
+      if (G.to.SUP && !CHK[1][1]) replies.push(['Lithium Andes SA', 'Supplier', 'We have two deliveries on order for Saturday. Should we still deliver, and which order number goes on the invoice?']);
+      if (!CHK[2][1]) replies.push(['Mei Lin', 'Procurement manager', 'My team will ask who to call on Monday morning. Can you add that?']);
+      if (!CHK[0][1]) replies.push(['Mei Lin', 'Procurement manager', 'When exactly do we stop raising orders in the old system?']);
+      if (!replies.length) replies.push(['Mei Lin', 'Procurement manager', 'Clear, thank you. I’ll walk the team through it on Friday morning.']);
+    }
+    var recips = UNITSEL.filter(function (u) { return G.to[u[0]]; }).map(function (u) { return u[1]; });
+    return {
+      tabs: [['run', 'Cutover runbook'], ['care', 'Hypercare queue'], ['mail', 'Go-live email']].map(function (x) { var on = G.tab === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { set({ tab: x[0] }); } }; }),
+      isRun: G.tab === 'run', isCare: G.tab === 'care', isMail: G.tab === 'mail',
+      plan: 'RO-02 Procurement go-live · Oracle Fusion Cloud ERP (SW-111) · round 3',
+      owners: OWN.map(function (o) { return { v: o[0], label: o[1] }; }), rows: rows, endAt: end, endFg: t > 61 ? '#AE2E24' : '#216E4E',
+      assigned: String(order.filter(function (k) { return owners[k]; }).length),
+      check: function () { set({ checked: true }); }, checked: G.checked, ok: G.checked && !issues.length, hasIssues: G.checked && issues.length > 0,
+      issues: issues.map(function (x) { return { kind: { order: 'Order', owner: 'Owner', plan: 'Plan' }[x[0]], text: x[1], bg: x[0] === 'plan' ? '#FFF7D6' : '#FFECEB' }; }),
+      issueLine: issues.length + (issues.length === 1 ? ' problem' : ' problems'),
+      tickets: TK.map(function (x) { var mine = tri[x[0]] || '', ok = mine === x[5];
+        return { id: x[0], day: 'Day ' + x[1], who: x[2], unit: x[3], what: x[4], pri: x[6], pFg: x[6] === 'P1' ? '#AE2E24' : x[6] === 'P2' ? '#A54800' : '#44546F', open: x[7] == null ? 'Still open' : x[7] + ' h', oFg: x[7] == null || x[7] >= 40 ? '#AE2E24' : '#172B4D', mine: mine,
+          shown: shown, actual: CN[x[5]], aFg: ok ? '#216E4E' : '#AE2E24', mark: ok ? '✓' : '✗',
+          setCause: function (ev) { var v = ev && ev.target ? ev.target.value : ev, o = Object.assign({}, self.state.gl.tri); o[x[0]] = v; set({ tri: o }); } }; }),
+      causes: CAUSE.map(function (c) { return { v: c[0], label: c[1] }; }),
+      nTri: String(nTri), triOff: nTri === TK.length && !shown ? 'false' : 'true', triOp: nTri === TK.length && !shown ? '1' : '.5',
+      reveal: function () { if (Object.keys(self.state.gl.tri).length === TK.length) set({ triShown: true }); },
+      triLine: shown ? 'You matched the support team’s cause on ' + right + ' of ' + TK.length + '.' : 'Pick a cause for every ticket, then compare with the support team’s notes.',
+      triShown: shown, byDay: byDay, byCause: causes, avg: avg + ' h', stillOpen: String(TK.length - closed.length), total: String(TK.length),
+      sysShare: Math.round(TK.filter(function (x) { return x[5] === 'sys'; }).length / TK.length * 100) + '%',
+      units: UNITSEL.map(function (u) { var on = !!G.to[u[0]]; return { label: u[1], checked: on ? 'true' : 'false', box: on ? '#0C66E4' : '#fff', mk: on ? '✓' : '', go: function () { if (self.state.gl.sent) return; var o = Object.assign({}, self.state.gl.to); o[u[0]] = !o[u[0]]; set({ to: o }); } }; }),
+      subj: G.subj, mailBody: G.body,
+      setSubj: function (ev) { set({ subj: ev && ev.target ? ev.target.value : ev }); }, setBody: function (ev) { set({ body: ev && ev.target ? ev.target.value : ev }); },
+      chk: CHK.map(function (c) { return { label: c[0], fg: c[1] ? '#216E4E' : '#5E6B81', mk: c[1] ? '✓' : '○' }; }), covered: String(CHK.filter(function (c) { return c[1]; }).length),
+      canSend: !G.sent && recips.length > 0 && G.body.trim().length > 20, sendOp: !G.sent && recips.length > 0 && G.body.trim().length > 20 ? '1' : '.5',
+      send: function () { var g = self.state.gl; if (g.sent || !g.body.trim() || g.body.trim().length <= 20 || !UNITSEL.some(function (u) { return g.to[u[0]]; })) return; set({ sent: true }); },
+      sent: G.sent, notSent: !G.sent, recipLine: recips.join(', ') || 'nobody yet', replies: replies.map(function (r) { return { who: r[0], role: r[1], text: r[2], ini: r[0].split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2) }; }),
+      edit: function () { set({ sent: false }); }
     };
   }
 }
