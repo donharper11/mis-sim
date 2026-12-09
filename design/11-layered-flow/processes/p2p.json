@@ -6,7 +6,7 @@
  "summary": "From a planner noticing that material is running low to paying the supplier. One order traced: 4,000 kg of lithium carbonate from Lithium Andes for cell batches B-2050 to B-2056.",
  "trigger": "Operations needs cathode material for next week's batches.",
  "outcome": "Material in stock, the supplier paid the right amount once.",
- "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Coordinates are a 0-100 grid on the floor plan, not metres. Spots marked real:false are deliberate red herrings. 'via' lists the waypoints (same grid) the route takes from the previous step: out of a door and along the corridor. 'ipos' is the data processing cycle at each step (input, processing, storage, output); 'systems' lists the Quellis systems touched, 'stores' the one where the data lands.",
+ "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Coordinates are a 0-100 grid on the floor plan, not metres. Spots marked real:false are deliberate red herrings. 'via' lists the waypoints (same grid) the route takes from the previous step: out of a door and along the corridor. 'ipos' is the data processing cycle at each step (input, processing, storage, output); 'systems' lists the Quellis systems touched, 'stores' the one where the data lands. 'records' are the lines each system writes at that step (shown typing in the systems strip); 'warn' marks the lines where the mistake enters the data.",
  "units": [
   {
    "code": "OP",
@@ -246,7 +246,29 @@
     "excel",
     "outlook"
    ],
-   "stores": "excel"
+   "stores": "excel",
+   "records": [
+    {
+     "sys": "excel",
+     "lines": [
+      "Planning_v12.xlsx",
+      "need 6,000 kg",
+      "stock 2,400 (old)"
+     ],
+     "warn": [
+      2
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Sent → Purchasing",
+      "\"about 4,000 kg\""
+     ],
+     "warn": []
+    }
+   ],
+   "inDoc": "Batch plan"
   },
   {
    "n": 2,
@@ -332,7 +354,38 @@
     "excel",
     "sage"
    ],
-   "stores": "sage"
+   "stores": "sage",
+   "records": [
+    {
+     "sys": "sage",
+     "lines": [
+      "PO-3312 → S-105",
+      "4,000 kg @ $13.80",
+      "S-104 = same firm"
+     ],
+     "warn": [
+      2
+     ]
+    },
+    {
+     "sys": "excel",
+     "lines": [
+      "Supplier list read"
+     ],
+     "warn": []
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Approval: 2 days",
+      "PDF → Lithium Andes"
+     ],
+     "warn": [
+      0
+     ]
+    }
+   ],
+   "inDoc": "Email from Kofi"
   },
   {
    "n": 3,
@@ -412,7 +465,21 @@
    "systems": [
     "outlook"
    ],
-   "stores": "outlook"
+   "stores": "outlook",
+   "records": [
+    {
+     "sys": "outlook",
+     "lines": [
+      "LA-OC-7781.pdf saved",
+      "split 3,000 + 1,000",
+      "Sage 300 not told"
+     ],
+     "warn": [
+      2
+     ]
+    }
+   ],
+   "inDoc": "PO-3312.pdf"
   },
   {
    "n": 4,
@@ -496,7 +563,21 @@
    "systems": [
     "paper"
    ],
-   "stores": "paper"
+   "stores": "paper",
+   "records": [
+    {
+     "sys": "paper",
+     "lines": [
+      "Note LA-77812",
+      "booked 4,000 kg",
+      "on the truck: 3,000"
+     ],
+     "warn": [
+      1
+     ]
+    }
+   ],
+   "inDoc": "Delivery note"
   },
   {
    "n": 5,
@@ -570,7 +651,21 @@
    "systems": [
     "paper"
    ],
-   "stores": "paper"
+   "stores": "paper",
+   "records": [
+    {
+     "sys": "paper",
+     "lines": [
+      "QC form · lot L-88",
+      "moisture 0.02% pass",
+      "released by phone"
+     ],
+     "warn": [
+      2
+     ]
+    }
+   ],
+   "inDoc": "QC form"
   },
   {
    "n": 6,
@@ -645,7 +740,32 @@
     "sql",
     "excel"
    ],
-   "stores": "sql"
+   "stores": "sql",
+   "records": [
+    {
+     "sys": "sql",
+     "lines": [
+      "UPDATE stock",
+      "Li2CO3 2,400 → 6,400",
+      "true figure 5,400"
+     ],
+     "warn": [
+      1,
+      2
+     ]
+    },
+    {
+     "sys": "excel",
+     "lines": [
+      "Planning_stock_v7",
+      "6,400 kg, 1 day late"
+     ],
+     "warn": [
+      1
+     ]
+    }
+   ],
+   "inDoc": "Signed note"
   },
   {
    "n": 7,
@@ -734,7 +854,46 @@
     "excel",
     "fusion"
    ],
-   "stores": "fusion"
+   "stores": "fusion",
+   "records": [
+    {
+     "sys": "excel",
+     "lines": [
+      "AP_matching wk 11",
+      "LA-5521 PO ✓ GR ✓",
+      "$55,200 approved"
+     ],
+     "warn": [
+      2
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Invoice LA-5521.pdf",
+      "queue: 212"
+     ],
+     "warn": [
+      1
+     ]
+    },
+    {
+     "sys": "sage",
+     "lines": [
+      "PO-3312 looked up"
+     ],
+     "warn": []
+    },
+    {
+     "sys": "fusion",
+     "lines": [
+      "AP invoice posted",
+      "$55,200"
+     ],
+     "warn": []
+    }
+   ],
+   "inDoc": "Invoice LA-5521"
   },
   {
    "n": 8,
@@ -797,7 +956,28 @@
     "fusion",
     "outlook"
    ],
-   "stores": "fusion"
+   "stores": "fusion",
+   "records": [
+    {
+     "sys": "fusion",
+     "lines": [
+      "Payment run PR-0311",
+      "S-105 paid $55,200",
+      "$13,800 not received"
+     ],
+     "warn": [
+      2
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Remittance sent"
+     ],
+     "warn": []
+    }
+   ],
+   "inDoc": "Approved invoice"
   }
  ],
  "chain": [
@@ -828,42 +1008,48 @@
    "name": "Microsoft Outlook / Exchange",
    "pid": "SW-035",
    "kind": "email",
-   "holds": "Requests, POs, confirmations and invoices as attachments in personal inboxes"
+   "holds": "Requests, POs, confirmations and invoices as attachments in personal inboxes",
+   "short": "Outlook"
   },
   {
    "id": "excel",
    "name": "Microsoft Excel files",
    "pid": "SW-040",
    "kind": "sheet",
-   "holds": "Planning file, supplier list, planners' stock sheet, AP matching sheet: separate copies on laptops and shares"
+   "holds": "Planning file, supplier list, planners' stock sheet, AP matching sheet: separate copies on laptops and shares",
+   "short": "Excel files"
   },
   {
    "id": "sage",
    "name": "Sage 300 (old ERP)",
    "pid": "SW-100",
    "kind": "app",
-   "holds": "Supplier records and purchase orders"
+   "holds": "Supplier records and purchase orders",
+   "short": "Sage 300"
   },
   {
    "id": "sql",
    "name": "SQL Server 2016 stock database",
    "pid": "",
    "kind": "db",
-   "holds": "Stock on hand by material and lot"
+   "holds": "Stock on hand by material and lot",
+   "short": "SQL Server 2016"
   },
   {
    "id": "fusion",
    "name": "Oracle Fusion Cloud ERP",
    "pid": "SW-111",
    "kind": "cloud",
-   "holds": "General ledger and payments (Finance, since round 2)"
+   "holds": "General ledger and payments (Finance, since round 2)",
+   "short": "Oracle Fusion"
   },
   {
    "id": "paper",
    "name": "Paper and phone",
    "pid": "",
    "kind": "paper",
-   "holds": "Delivery notes, QC forms and binder; phone calls leave no record"
+   "holds": "Delivery notes, QC forms and binder; phone calls leave no record",
+   "short": "Paper & phone"
   }
  ]
 }
