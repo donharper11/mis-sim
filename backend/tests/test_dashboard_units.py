@@ -52,3 +52,14 @@ def test_history_rows_read_each_round_result(tmp_path):
         assert row.capital_spend == report["financials"]["capital_spend"]
     empty = _history_row(1, None)
     assert empty.firm_score is None and empty.profit_margin is None
+
+
+def test_signals_carry_the_pack_names():
+    from app.api.dashboard import DashboardSignal, _label_signals
+    pack = load_runtime_pack(PACK)
+    [named, unknown] = _label_signals([DashboardSignal(key="sec_identity_01", capability="firm_infrastructure"),
+                                       DashboardSignal(key="not_in_pack")], pack)
+    assert named.label == "Nobody manages who can sign in"
+    assert named.capability_label == pack.casepack.labels.capabilities["firm_infrastructure"]
+    assert unknown.label is None and unknown.capability_label is None
+    assert _label_signals([named], None) == [named]

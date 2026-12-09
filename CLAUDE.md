@@ -11,6 +11,10 @@
 > this host (port 8211, frp tunnel `~/.config/frpc-mis-sim.toml`); frontend =
 > `frontend/dist` copied to `/var/www/mis-sim` on the relay `47.86.57.36`
 > (`ssh -i ~/.ssh/alibaba2.pem root@…`). Rebuild the API image after backend changes.
+> **Dashboard charts (2026-12-10):** done — firm score and operating margin by round,
+> scorecard sparklines, adoption by unit (`frontend/src/components/DashboardCharts.jsx`,
+> plain SVG, data from the dashboard API's per-round `history`). The "deferred" notes
+> below are history.
 > Adoption share (segment share × Bass adoption pool) is approved in
 > `design/09-transformation-sim-spec.md` S19 but not implemented yet; do not show it as real.
 

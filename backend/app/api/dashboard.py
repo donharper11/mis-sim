@@ -52,6 +52,8 @@ class DashboardSignal(BaseModel):
     first_shown_round: int | None = None
     cleared_round: int | None = None
     fire_round: int | None = None
+    label: str | None = None
+    capability_label: str | None = None
 
 
 class DashboardUnit(BaseModel):
@@ -125,6 +127,17 @@ def _history_row(round_number: int, payload: Any) -> DashboardRound:
         profit_margin=_number(model.get("profit_margin")), margin_target=_number(model.get("margin_target")),
         capital_spend=_number(financials.get("capital_spend")), run_rate=_number(financials.get("opex_runrate")),
     )
+
+
+def _label_signals(signals: list[DashboardSignal], pack: Any) -> list[DashboardSignal]:
+    """Readable names from the pack: the watch rule's title and the process name."""
+    if pack is None:
+        return signals
+    labels = pack.casepack.labels
+    return [signal.model_copy(update={
+        "label": labels.watch_rules.get(signal.key),
+        "capability_label": labels.capabilities.get(signal.capability) if signal.capability else None,
+    }) for signal in signals]
 
 
 def _signal(raw: Any, *, default_round: int | None = None) -> DashboardSignal | None:
@@ -247,6 +260,7 @@ async def _team_dashboard(session: AsyncSession, instance: SimulationInstance, t
     run_rate = None
     units: list[DashboardUnit] = []
     fallback_signals: list[Any] = []
+    pack: Any = None
 
     if team_state is not None:
         current_round = max(int(team_state.current_round), 1)
@@ -309,8 +323,11 @@ async def _team_dashboard(session: AsyncSession, instance: SimulationInstance, t
         .where(RoundResult.instance_id == instance.instance_id, RoundResult.team_id == team.id)
         .order_by(RoundResult.round)
     )).all()]
-    open_signals = _signals(payload, fallback_signals)
-    attention = [signal.key for signal in open_signals]
+    if pack is None:
+        from app.api.runtime_platform import _runtime_pack
+        pack = await _runtime_pack(session, instance)
+    open_signals = _label_signals(_signals(payload, fallback_signals), pack)
+    attention = [signal.label or signal.key for signal in open_signals]
     for unit in units:
         if unit.adoption is not None and unit.adoption <= 0:
             attention.append(unit.name)

@@ -116,7 +116,7 @@ export default function Dashboard({ data }) {
             </div>
             {team.open_signals.length === 0 ? <p className="dashboard-muted">No open signal records.</p> : (
               <ul>
-                {team.open_signals.map((signal) => <li key={`${signal.key}-${signal.first_shown_round || "now"}`}><strong>{signal.key}</strong>{signal.capability ? ` · ${signal.capability}` : ""}</li>)}
+                {team.open_signals.map((signal) => <li key={`${signal.key}-${signal.first_shown_round || "now"}`}><strong>{signal.label || humanize(signal.key)}</strong>{signal.capability ? ` · ${signal.capability_label || humanize(signal.capability)}` : ""}</li>)}
               </ul>
             )}
           </section>
