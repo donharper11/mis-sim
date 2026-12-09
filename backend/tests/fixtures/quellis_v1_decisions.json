@@ -64,6 +64,41 @@
         "op": "assign",
         "owner": "operations",
         "sponsor": "senior_management"
+       },
+       {
+        "capability": "plan_to_produce",
+        "key": "owner_produce",
+        "op": "assign",
+        "owner": "operations",
+        "sponsor": "senior_management"
+       },
+       {
+        "capability": "record_to_report",
+        "key": "owner_report",
+        "op": "assign",
+        "owner": "finance",
+        "sponsor": "finance"
+       },
+       {
+        "capability": "procure_to_pay",
+        "key": "owner_procure",
+        "op": "assign",
+        "owner": "operations",
+        "sponsor": "finance"
+       },
+       {
+        "capability": "service",
+        "key": "owner_service",
+        "op": "assign",
+        "owner": "marketing",
+        "sponsor": "senior_management"
+       },
+       {
+        "capability": "firm_infrastructure",
+        "key": "owner_firm",
+        "op": "assign",
+        "owner": "it_department",
+        "sponsor": "senior_management"
        }
       ],
       "platform_service": [

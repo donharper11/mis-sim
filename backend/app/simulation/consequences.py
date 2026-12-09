@@ -420,6 +420,23 @@ def _data_freshness(pack: RuntimePackV1, prepared: PreparedEffects, team_state: 
     return {"round": prepared.round, "coverage": round(fresh_count / len(rows), 6) if rows else 1.0, "entities": rows}
 
 
+def _business_financial_model(pack: RuntimePackV1, base: FinancialModelState, realised: dict[str, float]) -> FinancialModelState:
+    """Round P&L from pack economics: revenue per round at the case's starting margin, less IT
+    run-cost growth and event losses, plus each capability's benefit x its realised value."""
+    meta = pack.casepack.metadata
+    economics = meta.economics
+    revenue = float(meta.company.revenue_musd) * 1_000_000 / economics.rounds_per_year
+    benefit = int(round(sum(realised.get(key, 0.0) * amount for key, amount in economics.capability_benefits.items())))
+    baseline = economics.baseline_it_runrate if economics.baseline_it_runrate is not None else meta.budget.opening_opex
+    it_growth = base.operating_cost - baseline
+    profit = revenue * economics.operating_margin_pct / 100 - it_growth - base.event_loss + (benefit - economics.baseline_benefit)
+    margin = profit / revenue
+    target = economics.target_margin_pct / 100
+    score = clamp(margin / target)
+    return replace(base, revenue=round(revenue, 2), operating_margin=round(clamp(margin), 6), score=round(score, 6),
+                   profit_margin=round(margin, 6), benefit=benefit, margin_target=round(target, 6))
+
+
 def _financial_model(pack: RuntimePackV1, prior: CheckpointStateV1, state: CheckpointStateV1, prepared: PreparedEffects, charges: list[CostEntryV1], event_costs: list[CostEntryV1], technical_debt: int) -> FinancialModelState:
     """Produce the complete round cash/profit evidence from authored inputs and ledger rows."""
     revenue = float(pack.casepack.metadata.company.revenue_musd) * 1_000_000 / pack.casepack.metadata.rounds
@@ -538,6 +555,13 @@ def resolve_transition(pack: RuntimePackV1, prior: CheckpointStateV1, commands: 
     financial_model = _financial_model(pack, prior, state, prepared, all_charges, event_costs, priced_total)
     team_state = replace(team_state, data_freshness=freshness_state, financial_model=financial_model)
     final_score = score_team(pack.casepack, team_state)
+    if pack.casepack.metadata.economics is not None:
+        # Realised value does not depend on the financial model, so the business P&L is
+        # computed from this round's realised value and the scorecard is read again.
+        realised = {c.capability: c.realised for c in final_score.capabilities}
+        financial_model = _business_financial_model(pack, financial_model, realised)
+        team_state = replace(team_state, financial_model=financial_model)
+        final_score = score_team(pack.casepack, team_state)
     scorecard, scorecard_meta = rolled_scorecard(pack, final_score, fired_records)
     capital_attributed = sum(-x.capital_delta for x in state.cost_ledger if x.capital_delta < 0 and x.capability is not None)
     debt_ratio = priced_total / (priced_total + capital_attributed) if priced_total + capital_attributed else 0.0

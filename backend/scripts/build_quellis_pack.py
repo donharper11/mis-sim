@@ -276,7 +276,7 @@ UNIT_LABELS = {
     "sales_marketing": "Sales and marketing", "service": "Service", "finance": "Firm infrastructure (finance)",
     "procurement": "Procurement", "technology": "Technology", "all_staff": "All staff",
 }
-PACK_VERSION = "0.1.1"  # 0.1.0: Q1-Q4; 0.1.1: Q5 units
+PACK_VERSION = "0.2.0"  # 0.1.0: Q1-Q4; 0.1.1: Q5 units; 0.2.0: Q5 calibration (economics, scoring, money)
 
 PEOPLE_COUNTS = {  # catalog people_affected counts: Quellis system users per unit (design/10 §3.1)
     "line_terminals_2014": 90, "sage_300_orders": 90, "blue_yonder_wms": 30, "sage_300_ledger": 35, "plant_spreadsheets": 90,
@@ -299,11 +299,78 @@ QUELLIS_RESPONSES = {
 }
 RESPONDING_ARCHETYPES = ("balanced", "all_tech_no_org")  # the two that already fund events in Riverside's plans
 
+# Q5: a competent team names an owner and a sponsor for every process in round 1 (Riverside's
+# plan governed only order fulfilment, then customer insight in round 4). Owners and sponsors
+# are stakeholder keys; sponsors must be c_suite or finance archetypes.
+COMPETENT_GOVERNANCE = [
+    {"capability": "plan_to_produce", "key": "owner_produce", "op": "assign", "owner": "operations", "sponsor": "senior_management"},
+    {"capability": "record_to_report", "key": "owner_report", "op": "assign", "owner": "finance", "sponsor": "finance"},
+    {"capability": "procure_to_pay", "key": "owner_procure", "op": "assign", "owner": "operations", "sponsor": "finance"},
+    {"capability": "service", "key": "owner_service", "op": "assign", "owner": "marketing", "sponsor": "senior_management"},
+    {"capability": "firm_infrastructure", "key": "owner_firm", "op": "assign", "owner": "it_department", "sponsor": "senior_management"},
+]
+
+# Q5 economics (design/10 §2 and §5). A round is a quarter: $60M a year is $15M a round at a
+# 5.2% starting margin. Benefit per round at full realisation, from design/10's savings rules:
+# close 12 -> 5 days (-$0.015M/day), AP match 70 -> 95% (-$0.005M/point), inventory accuracy
+# 85 -> 99% (-$0.02M/point) plus uptime +4 points on $4M downtime cost, warranty cycle 21 -> 10
+# days (-$0.01M/day); order to cash and customer insight are authored (fewer billing gaps and
+# held trucks; better retention). The financial perspective reaches 1 at a 10% margin.
+ECONOMICS = {
+    "rounds_per_year": 4, "operating_margin_pct": 5.2, "target_margin_pct": 10.0,
+    "capability_benefits": {"order_to_cash": 250000, "plan_to_produce": 440000, "record_to_report": 105000,
+                            "procure_to_pay": 125000, "service": 110000, "customer_insight": 200000,
+                            "firm_infrastructure": 50000},
+    # Measured on 0.2.0: a do-nothing team's round-1 IT run-rate and benefit, i.e. what the
+    # starting estate costs and delivers inside the 5.2% starting margin. Guarded by
+    # test_quellis_starting_margin_is_the_case_margin.
+    "baseline_it_runrate": 159200, "baseline_benefit": 161321,
+}
+# Q5 scoring: an unowned process still runs at 30% of its management quality, and the three
+# terms combine as a geometric mean (any zero still zeroes the process).
+SCORING = {"ungoverned_management_factor": 0.3, "realised_exponent": 0.5}
+# Q5 money: Riverside's prices are a sixth of the case's budget ($1.5M a round, design/10 §10).
+# Every amount is x6 except wages, which already match design/10 ($30k a round per developer),
+# and the $12,767 suspense gap, which is the o2c walk's own number.
+MONEY_FACTOR = 6
+MONEY_KEYS = {"capex", "opex", "cost", "revenue_loss", "capex_per_round", "opening_opex", "capital", "capital_available",
+              "capital_committed", "capital_remaining", "run_rate", "run_rate_after", "run_rate_before", "run_rate_effect",
+              "reopen_cost"}
+WAGE_POINTERS = {"/people/starting_wage_per_fte", "/people/hiring_options/it_generalist/wage_per_round"}
+
+
+def _scale_money(data: dict) -> None:
+    def scaled(o, key=None):
+        if isinstance(o, dict):
+            if o.get("key") == "cash_in_suspense":
+                return {k: (v if k == "outcomes" else scaled(v, k)) for k, v in o.items()}
+            return {k: scaled(v, k) for k, v in o.items()}
+        if isinstance(o, list):
+            return [scaled(v, key) for v in o]
+        if key in MONEY_KEYS and isinstance(o, (int, float)) and not isinstance(o, bool):
+            return type(o)(o * MONEY_FACTOR)
+        return o
+    for name in list(data):
+        if name != "runtime.yaml":
+            data[name] = scaled(data[name])
+    runtime = data["runtime.yaml"]
+    for pointer, unit in runtime["units"].items():
+        if unit != "dollars" or pointer in WAGE_POINTERS:
+            continue
+        parts = pointer.strip("/").split("/")
+        node = runtime
+        for part in parts[:-1]:
+            node = node[int(part)] if isinstance(node, list) else node[part]
+        last = int(parts[-1]) if isinstance(node, list) else parts[-1]
+        node[last] = type(node[last])(node[last] * MONEY_FACTOR)
+
 
 def quellis_decisions(riverside_decisions: list) -> list:
     """Riverside's six-round plans under Quellis names, plus responses to the Quellis events."""
     rows = walk(riverside_decisions)
     for row in rows:
+        if row["archetype"] == "balanced":
+            row["rounds"][0]["accepted"]["replace_categories"].setdefault("governance", []).extend(COMPETENT_GOVERNANCE)
         if row["archetype"] in RESPONDING_ARCHETYPES:
             for number, responses in QUELLIS_RESPONSES.items():
                 row["rounds"][number - 1]["accepted"]["replace_categories"].setdefault("event_response", []).extend(responses)
@@ -413,6 +480,11 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
                 entries[f"/people/units/{key}/initial_resistance"] = sample
     for key, unit in runtime_units.items():
         unit["label"] = UNIT_LABELS.get(key, key.replace("_", " ").capitalize())
+
+    if facts:
+        pack["economics"] = ECONOMICS
+        pack["scoring"] = SCORING
+        _scale_money(data)
 
     for f, d in data.items():
         target = out / f

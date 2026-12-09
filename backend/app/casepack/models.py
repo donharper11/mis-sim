@@ -49,6 +49,32 @@ class Company(StrictModel):
     narrative: str
 
 
+class Scoring(StrictModel):
+    """Optional case calibration of how a capability's value is combined (design/13 §3f).
+
+    Defaults reproduce the original engine: an ungoverned capability realises nothing
+    (management gate) and realised value is the plain product of the three terms."""
+
+    ungoverned_management_factor: float = Field(default=0.0, ge=0, le=1)
+    realised_exponent: float = Field(default=1.0, gt=0, le=1)  # 1 = plain product; 1/3 = geometric mean
+
+
+class Economics(StrictModel):
+    """Optional business P&L for the financial perspective (design/13 §3f).
+
+    Revenue per round is annual revenue / rounds_per_year. The round's operating margin
+    starts at operating_margin_pct, falls with IT run-cost growth above the opening run-rate
+    and with event losses, and rises with each capability's benefit x its realised value.
+    The financial perspective is the margin against target_margin_pct (0 at a 0% margin)."""
+
+    rounds_per_year: int = Field(gt=0)
+    operating_margin_pct: float
+    target_margin_pct: float = Field(gt=0)
+    capability_benefits: dict[SnakeKey, int]
+    baseline_it_runrate: int | None = Field(default=None, ge=0)  # IT run-rate in the starting margin; default budget.opening_opex
+    baseline_benefit: int = Field(default=0, ge=0)  # benefit the starting estate already delivers (inside the starting margin)
+
+
 class Budget(StrictModel):
     capex_per_round: list[int] = Field(min_length=1)
     opening_opex: int = Field(ge=0)
@@ -137,6 +163,8 @@ class PackMetadata(StrictModel):
     company: Company
     budget: Budget
     initial_state: InitialState
+    scoring: Scoring | None = None
+    economics: Economics | None = None
 
     @field_validator("pack_key", "vertical")
     @classmethod
@@ -623,6 +651,15 @@ class Casepack(StrictModel):
     policies: list[PolicyOption]
     questions: list[Question]
     labels: Labels
+
+    @model_validator(mode="after")
+    def economics_name_capabilities(self) -> Casepack:
+        economics = self.metadata.economics
+        if economics is not None:
+            unknown = set(economics.capability_benefits) - {c.key for c in self.capabilities}
+            if unknown:
+                raise ValueError(f"economics.capability_benefits names unknown capabilities: {sorted(unknown)}")
+        return self
 
     @model_validator(mode="after")
     def demand_curves_match_rounds(self) -> Casepack:

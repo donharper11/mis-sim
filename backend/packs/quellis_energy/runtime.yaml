@@ -704,13 +704,13 @@ people:
       lead_time_rounds: 1
   communication_options:
     change_champions:
-      cost: 4000
+      cost: 24000
       resistance_reduction: 0.1
     knowledge_portal:
-      cost: 3500
+      cost: 21000
       resistance_reduction: 0.05
     feedback_loops:
-      cost: 2500
+      cost: 15000
       resistance_reduction: 0.08
   units:
     all_staff:
@@ -917,12 +917,12 @@ accounting:
   opening_capital: 0
   opening_operating: 0
   operating_allowances:
-  - 100000
-  - 100000
-  - 100000
-  - 100000
-  - 100000
-  - 100000
+  - 600000
+  - 600000
+  - 600000
+  - 600000
+  - 600000
+  - 600000
   connection_terms:
     network:
       capex_source: none
@@ -934,22 +934,22 @@ accounting:
       staff_load: 0.0
     basic:
       capex_source: integration_tier
-      opex: 1000
+      opex: 6000
       staff_load: 0.2
     advanced:
       capex_source: integration_tier
-      opex: 2000
+      opex: 12000
       staff_load: 0.1
     vendor_managed:
       capex_source: integration_tier
-      opex: 3000
+      opex: 18000
       staff_load: 0.05
   cancellation: sunk
   platform_capability: firm_infrastructure
   decision_attribution_version: 1
   action_attribution_version: 1
   capital_request:
-    max_amount: 100000
+    max_amount: 600000
     minimum_reason_length: 20
     approval_rounds:
     - 1

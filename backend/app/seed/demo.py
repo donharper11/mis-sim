@@ -40,8 +40,8 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 #: two-section checks compare two different registered packs. Riverside stays in packs/
 #: as a frozen test fixture only.
 DEMO_PACKS: tuple[tuple[str, str, str], ...] = (
-    ("quellis_energy", "quellis_energy", "0.1.1"),
-    ("quellis_isolation_fixture", "quellis_isolation_fixture", "0.1.1"),
+    ("quellis_energy", "quellis_energy", "0.2.0"),
+    ("quellis_isolation_fixture", "quellis_isolation_fixture", "0.2.0"),
 )
 
 

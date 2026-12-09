@@ -8,15 +8,15 @@
   deployment_modes:
     on_prem:
       capex: 0
-      opex: 3100
+      opex: 18600
       lead_time_rounds: 0
     cloud:
-      capex: 8000
-      opex: 4200
+      capex: 48000
+      opex: 25200
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 6100
+      opex: 36600
       lead_time_rounds: 2
       bypasses_platform: true
   sizing:
@@ -48,13 +48,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 8000
+      cost: 48000
       coverage: 0.6
     full:
-      cost: 24000
+      cost: 144000
       coverage: 1.0
   process_option:
-    cost: 12000
+    cost: 72000
     label_key: redesign_checkout
   rgt_tag: run
   true_cost_categories:
@@ -83,16 +83,16 @@
   - plan_to_produce
   deployment_modes:
     on_prem:
-      capex: 98000
-      opex: 2400
+      capex: 588000
+      opex: 14400
       lead_time_rounds: 1
     cloud:
-      capex: 24000
-      opex: 8800
+      capex: 144000
+      opex: 52800
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 11800
+      opex: 70800
       lead_time_rounds: 1
       bypasses_platform: true
   sizing:
@@ -128,13 +128,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 12000
+      cost: 72000
       coverage: 0.6
     full:
-      cost: 34000
+      cost: 204000
       coverage: 1.0
   process_option:
-    cost: 22000
+    cost: 132000
     label_key: redesign_picking
   rgt_tag: grow
   true_cost_categories:
@@ -166,16 +166,16 @@
   - order_to_cash
   deployment_modes:
     on_prem:
-      capex: 86000
-      opex: 1900
+      capex: 516000
+      opex: 11400
       lead_time_rounds: 2
     cloud:
-      capex: 12000
-      opex: 7400
+      capex: 72000
+      opex: 44400
       lead_time_rounds: 2
     saas:
       capex: 0
-      opex: 9100
+      opex: 54600
       lead_time_rounds: 1
       bypasses_platform: true
   sizing:
@@ -207,13 +207,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 12000
+      cost: 72000
       coverage: 0.6
     full:
-      cost: 34000
+      cost: 204000
       coverage: 1.0
   process_option:
-    cost: 22000
+    cost: 132000
     label_key: redesign_picking
   rgt_tag: grow
   true_cost_categories:
@@ -245,15 +245,15 @@
   deployment_modes:
     on_prem:
       capex: 0
-      opex: 900
+      opex: 5400
       lead_time_rounds: 0
     cloud:
-      capex: 6000
-      opex: 3000
+      capex: 36000
+      opex: 18000
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 4500
+      opex: 27000
       lead_time_rounds: 1
       bypasses_platform: true
   sizing:
@@ -283,13 +283,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 4000
+      cost: 24000
       coverage: 0.6
     full:
-      cost: 10000
+      cost: 60000
       coverage: 1.0
   process_option:
-    cost: 8000
+    cost: 48000
     label_key: redesign_close
   rgt_tag: run
   true_cost_categories:
@@ -322,11 +322,11 @@
       lead_time_rounds: 0
     cloud:
       capex: 0
-      opex: 600
+      opex: 3600
       lead_time_rounds: 0
     saas:
       capex: 0
-      opex: 900
+      opex: 5400
       lead_time_rounds: 0
       bypasses_platform: true
   sizing:
@@ -354,10 +354,10 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 1000
+      cost: 6000
       coverage: 0.5
     full:
-      cost: 3000
+      cost: 18000
       coverage: 1.0
   process_option: null
   rgt_tag: run
@@ -379,16 +379,16 @@
   - firm_infrastructure
   deployment_modes:
     on_prem:
-      capex: 40000
-      opex: 2500
+      capex: 240000
+      opex: 15000
       lead_time_rounds: 1
     cloud:
-      capex: 10000
-      opex: 6000
+      capex: 60000
+      opex: 36000
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 8000
+      opex: 48000
       lead_time_rounds: 0
       bypasses_platform: true
   sizing:
@@ -415,10 +415,10 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 3000
+      cost: 18000
       coverage: 0.7
     full:
-      cost: 7000
+      cost: 42000
       coverage: 1.0
   process_option: null
   rgt_tag: run
@@ -444,16 +444,16 @@
   - service
   deployment_modes:
     on_prem:
-      capex: 32000
-      opex: 2100
+      capex: 192000
+      opex: 12600
       lead_time_rounds: 1
     cloud:
-      capex: 6000
-      opex: 5600
+      capex: 36000
+      opex: 33600
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 7300
+      opex: 43800
       lead_time_rounds: 1
       bypasses_platform: true
   sizing:
@@ -485,13 +485,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 9000
+      cost: 54000
       coverage: 0.6
     full:
-      cost: 18000
+      cost: 108000
       coverage: 1.0
   process_option:
-    cost: 14000
+    cost: 84000
     label_key: redesign_customer_followup
   rgt_tag: grow
   true_cost_categories:
@@ -518,16 +518,16 @@
   - record_to_report
   deployment_modes:
     on_prem:
-      capex: 45000
-      opex: 3000
+      capex: 270000
+      opex: 18000
       lead_time_rounds: 1
     cloud:
-      capex: 9000
-      opex: 6800
+      capex: 54000
+      opex: 40800
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 8500
+      opex: 51000
       lead_time_rounds: 1
       bypasses_platform: true
   sizing:
@@ -557,13 +557,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 10000
+      cost: 60000
       coverage: 0.6
     full:
-      cost: 21000
+      cost: 126000
       coverage: 1.0
   process_option:
-    cost: 12000
+    cost: 72000
     label_key: redesign_reporting
   rgt_tag: transform
   true_cost_categories:
@@ -590,16 +590,16 @@
   - procure_to_pay
   deployment_modes:
     on_prem:
-      capex: 52000
-      opex: 3200
+      capex: 312000
+      opex: 19200
       lead_time_rounds: 2
     cloud:
-      capex: 12000
-      opex: 7200
+      capex: 72000
+      opex: 43200
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 9600
+      opex: 57600
       lead_time_rounds: 1
       bypasses_platform: true
   sizing:
@@ -631,13 +631,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 9000
+      cost: 54000
       coverage: 0.6
     full:
-      cost: 19000
+      cost: 114000
       coverage: 1.0
   process_option:
-    cost: 16000
+    cost: 96000
     label_key: redesign_online_fulfilment
   rgt_tag: transform
   true_cost_categories:
@@ -663,16 +663,16 @@
   - service
   deployment_modes:
     on_prem:
-      capex: 18000
-      opex: 1400
+      capex: 108000
+      opex: 8400
       lead_time_rounds: 1
     cloud:
-      capex: 5000
-      opex: 3600
+      capex: 30000
+      opex: 21600
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 4800
+      opex: 28800
       lead_time_rounds: 0
       bypasses_platform: true
   sizing:
@@ -702,13 +702,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 5000
+      cost: 30000
       coverage: 0.6
     full:
-      cost: 11000
+      cost: 66000
       coverage: 1.0
   process_option:
-    cost: 8000
+    cost: 48000
     label_key: redesign_service_queue
   rgt_tag: grow
   true_cost_categories:
@@ -731,16 +731,16 @@
   - plan_to_produce
   deployment_modes:
     on_prem:
-      capex: 10000
-      opex: 600
+      capex: 60000
+      opex: 3600
       lead_time_rounds: 1
     cloud:
-      capex: 3000
-      opex: 2400
+      capex: 18000
+      opex: 14400
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 3200
+      opex: 19200
       lead_time_rounds: 1
       bypasses_platform: true
   sizing:
@@ -771,10 +771,10 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 3000
+      cost: 18000
       coverage: 0.6
     full:
-      cost: 7000
+      cost: 42000
       coverage: 1.0
   process_option: null
   rgt_tag: run
@@ -805,16 +805,16 @@
   - plan_to_produce
   deployment_modes:
     on_prem:
-      capex: 6000
-      opex: 200
+      capex: 36000
+      opex: 1200
       lead_time_rounds: 0
     cloud:
-      capex: 1000
-      opex: 900
+      capex: 6000
+      opex: 5400
       lead_time_rounds: 0
     saas:
       capex: 0
-      opex: 1200
+      opex: 7200
       lead_time_rounds: 0
       bypasses_platform: true
   sizing:
@@ -840,10 +840,10 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 2000
+      cost: 12000
       coverage: 0.7
     full:
-      cost: 5000
+      cost: 30000
       coverage: 1.0
   process_option: null
   rgt_tag: run
@@ -872,16 +872,16 @@
   - customer_insight
   deployment_modes:
     on_prem:
-      capex: 12000
-      opex: 900
+      capex: 72000
+      opex: 5400
       lead_time_rounds: 1
     cloud:
-      capex: 4000
-      opex: 3100
+      capex: 24000
+      opex: 18600
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 4200
+      opex: 25200
       lead_time_rounds: 1
       bypasses_platform: true
   sizing:
@@ -913,10 +913,10 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 4000
+      cost: 24000
       coverage: 0.5
     full:
-      cost: 9000
+      cost: 54000
       coverage: 1.0
   process_option: null
   rgt_tag: grow
@@ -956,16 +956,16 @@
   - order_to_cash
   deployment_modes:
     on_prem:
-      capex: 75000
-      opex: 5200
+      capex: 450000
+      opex: 31200
       lead_time_rounds: 2
     cloud:
-      capex: 20000
-      opex: 11500
+      capex: 120000
+      opex: 69000
       lead_time_rounds: 1
     saas:
       capex: 0
-      opex: 14000
+      opex: 84000
       lead_time_rounds: 2
       bypasses_platform: true
   sizing:
@@ -1001,13 +1001,13 @@
       cost: 0
       coverage: 0.0
     basic:
-      cost: 15000
+      cost: 90000
       coverage: 0.5
     full:
-      cost: 42000
+      cost: 252000
       coverage: 1.0
   process_option:
-    cost: 26000
+    cost: 156000
     label_key: redesign_order_to_cash
   rgt_tag: transform
   true_cost_categories:

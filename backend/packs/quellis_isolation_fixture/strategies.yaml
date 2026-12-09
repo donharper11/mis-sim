@@ -15,7 +15,7 @@
     transform: 0.15
   maintenance_floor_pct: 0.3
   punishes: overprovisioning
-  reopen_cost: 80000
+  reopen_cost: 480000
   harvested_raw_fit:
     order_to_cash: 1.33
     plan_to_produce: 1.32
@@ -48,7 +48,7 @@
     transform: 0.3
   maintenance_floor_pct: 0.12
   punishes: underinvestment_in_customer_data
-  reopen_cost: 80000
+  reopen_cost: 480000
   harvested_raw_fit:
     order_to_cash: 1.073
     plan_to_produce: 1.113
@@ -80,7 +80,7 @@
     transform: 0.25
   maintenance_floor_pct: 0.14
   punishes: disconnected_supplier_and_customer_records
-  reopen_cost: 80000
+  reopen_cost: 480000
   harvested_raw_fit:
     order_to_cash: 1.117
     plan_to_produce: 1.073
@@ -110,7 +110,7 @@
     transform: 0.4
   maintenance_floor_pct: 0.12
   punishes: broad_spend_without_segment_fit
-  reopen_cost: 80000
+  reopen_cost: 480000
   harvested_raw_fit:
     order_to_cash: 1.18
     plan_to_produce: 1.283

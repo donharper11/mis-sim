@@ -143,8 +143,14 @@ def test_quellis_fixture_is_riverside_renamed():
     assert shipped == build.quellis_decisions(json.loads(Path(riverside["decisions"]).read_text()))
     # Apart from the responses to Quellis-only events, the plans are Riverside's renamed.
     quellis_only = {r["event"] for rows in build.QUELLIS_RESPONSES.values() for r in rows}
+    added_owners = {g["key"] for g in build.COMPETENT_GOVERNANCE}
     for row in shipped:
         for rnd in row["rounds"]:
+            owners = rnd["accepted"]["replace_categories"].get("governance")
+            if owners is not None:
+                owners[:] = [g for g in owners if g["key"] not in added_owners]
+                if not owners:
+                    del rnd["accepted"]["replace_categories"]["governance"]
             rows = rnd["accepted"]["replace_categories"].get("event_response")
             if rows is not None:
                 kept = [r for r in rows if r["event"] not in quellis_only]
@@ -199,4 +205,28 @@ def test_quellis_rehearsal_orders_competent_median_negligent(tmp_path):
         final[name] = run_game(db, pack, archetype, "cost_leadership", 1, 1, plans=plans)[-1]["score"]["firm_score"]
         db.dispose()
     assert final["competent"] > final["median"] > final["negligent"], final
-    assert 0.4 < final["median"] / final["competent"] < 0.8, final
+    assert 0.5 < final["median"] / final["competent"] < 0.95, final
+    assert final["competent"] > 0.3 and final["negligent"] > 0, final  # graded, no flat zero bottom
+
+
+def test_quellis_starting_margin_is_the_case_margin(tmp_path):
+    """Q5 economics: before events, a team that changes nothing earns the case's 5.2% margin on $15M a round."""
+    pack = load_runtime_pack(QUELLIS)
+    economics = pack.casepack.metadata.economics
+    db = _engine(tmp_path / "idle.db")
+    first = run_game(db, pack, "do_nothing", "cost_leadership", 1, 1)[0]["financial_model"]
+    db.dispose()
+    assert first["revenue"] == 15_000_000
+    assert (first["operating_cost"], first["benefit"]) == (economics.baseline_it_runrate, economics.baseline_benefit)
+    assert first["profit_margin"] == pytest.approx(0.052 - first["event_loss"] / 15_000_000, abs=1e-6)
+
+
+def test_quellis_money_is_on_the_case_scale():
+    """Q5 money: a $1.5M-a-round budget; wages and the walk's $12,767 keep their real values."""
+    meta = load_runtime_pack(QUELLIS).casepack.metadata
+    riverside = load_runtime_pack(RIVERSIDE)
+    assert meta.budget.capex_per_round == [6 * x for x in riverside.casepack.metadata.budget.capex_per_round]
+    assert sum(meta.budget.capex_per_round) / meta.rounds == pytest.approx(1_500_000, rel=0.2)
+    people, before = load_runtime_pack(QUELLIS).runtime.people, riverside.runtime.people
+    assert people.starting_wage_per_fte == before.starting_wage_per_fte == 31000
+    assert riverside.casepack.metadata.economics is None and riverside.casepack.metadata.scoring is None

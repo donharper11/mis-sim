@@ -164,6 +164,11 @@ class FinancialModelState:
     capex_efficiency: float
     debt_burden: float
     score: float
+    # Business P&L (pack economics). profit_margin may be negative; operating_margin
+    # keeps its 0..1 meaning for packs without economics.
+    profit_margin: float | None = None
+    benefit: int = 0
+    margin_target: float | None = None
 
     def __post_init__(self) -> None:
         if self.revenue <= 0 or any(value < 0 for value in (self.capex_spend, self.operating_cost, self.event_loss, self.technical_debt)):

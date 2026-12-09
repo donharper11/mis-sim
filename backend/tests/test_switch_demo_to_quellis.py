@@ -43,7 +43,7 @@ def test_switch_moves_an_unplayed_cohort_and_refuses_a_played_one():
         applied = _run(["scripts/switch_demo_to_quellis.py", "--apply"], url)
         assert applied.returncode == 0, applied.stdout + applied.stderr
         instances, runs = _bindings(db)
-        assert instances == [(1, "quellis_energy", "0.1.1", "active", 1), (2, "quellis_isolation_fixture", "0.1.1", "active", 1)]
+        assert instances == [(1, "quellis_energy", "0.2.0", "active", 1), (2, "quellis_isolation_fixture", "0.2.0", "active", 1)]
         assert runs == [(1, "quellis_energy", 1)] * 2 + [(2, "quellis_isolation_fixture", 1)] * 2
 
         again = _run(["scripts/switch_demo_to_quellis.py", "--apply"], url)

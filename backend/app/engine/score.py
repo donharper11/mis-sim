@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.casepack.models import Casepack
+from app.engine.mathx import weighted_mean
 from app.engine import technology as tech_mod
 from app.engine import organisation as org_mod
 from app.engine import management as mgmt_mod
@@ -50,7 +51,14 @@ def score_capability(
     m = mgmt_mod.management(state, cap_key, firm)
 
     tech, org, mgmt = t.value, o.value, m.value
-    realised = tech * org * mgmt  # invariant I6: plain product across the three terms
+    scoring = pack.metadata.scoring
+    if scoring is not None and scoring.ungoverned_management_factor > 0 and m.sub_factors["governance"] == 0.0:
+        # Without an owner the capability still runs, at a fraction of its management quality.
+        mgmt = scoring.ungoverned_management_factor * weighted_mean(m.sub_factors, mgmt_mod.MANAGEMENT_WEIGHTS)
+    if scoring is not None and scoring.realised_exponent != 1.0:
+        realised = (tech * org * mgmt) ** scoring.realised_exponent  # any zero term still zeroes the capability
+    else:
+        realised = tech * org * mgmt  # invariant I6: plain product across the three terms
 
     terms = {"tech": round(tech, 6), "org": round(org, 6), "mgmt": round(mgmt, 6)}
     throttle = min(terms, key=terms.get)  # type: ignore[arg-type]

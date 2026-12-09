@@ -108,7 +108,11 @@ def _report_text(report: DebriefOut) -> str:
         lines.append(f"Capital spend: {item.financials.get('capital_spend', '—')}")
         lines.append(f"Run-rate: {item.financials.get('opex_runrate', '—')}")
         lines.append(f"Revenue basis: {item.financial_model.get('revenue', '—')}")
-        lines.append(f"Revenue kept after IT costs and losses: {item.financial_model.get('operating_margin', '—')}")
+        if item.financial_model.get("profit_margin") is not None:
+            lines.append(f"Operating margin: {item.financial_model['profit_margin'] * 100:.1f}% (target {item.financial_model['margin_target'] * 100:.1f}%)")
+            lines.append(f"Value from processes this round: {item.financial_model.get('benefit', 0)}")
+        else:
+            lines.append(f"Revenue kept after IT costs and losses: {item.financial_model.get('operating_margin', '—')}")
         lines.append(f"Financial model score: {item.financial_model.get('score', '—')}")
         lines.append(f"Technical debt: {item.technical_debt.get('closing', '—')}")
         lines.append("")

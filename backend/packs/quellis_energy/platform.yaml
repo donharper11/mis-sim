@@ -11,20 +11,20 @@ services:
   - compute_capacity
   placement_options:
     on_prem:
-      capex: 20000
-      opex: 1800
+      capex: 120000
+      opex: 10800
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 25000
-      opex: 6200
+      capex: 150000
+      opex: 37200
       lead_time_rounds: 0
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 8000
+      opex: 48000
       lead_time_rounds: 0
       bypasses_platform: true
       availability_modifier: 1.05
@@ -48,20 +48,20 @@ services:
   - network_path
   placement_options:
     on_prem:
-      capex: 30000
-      opex: 2000
+      capex: 180000
+      opex: 12000
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 10000
-      opex: 4500
+      capex: 60000
+      opex: 27000
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 6500
+      opex: 39000
       lead_time_rounds: 1
       bypasses_platform: true
       availability_modifier: 1.05
@@ -82,20 +82,20 @@ services:
   - storage_capacity
   placement_options:
     on_prem:
-      capex: 15000
-      opex: 1200
+      capex: 90000
+      opex: 7200
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 5000
-      opex: 4000
+      capex: 30000
+      opex: 24000
       lead_time_rounds: 0
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 5200
+      opex: 31200
       lead_time_rounds: 0
       bypasses_platform: true
       availability_modifier: 1.05
@@ -117,20 +117,20 @@ services:
   - identity_access
   placement_options:
     on_prem:
-      capex: 25000
-      opex: 1500
+      capex: 150000
+      opex: 9000
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 5000
-      opex: 5500
+      capex: 30000
+      opex: 33000
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 7500
+      opex: 45000
       lead_time_rounds: 1
       bypasses_platform: true
       availability_modifier: 1.05
@@ -157,20 +157,20 @@ services:
   - security_monitoring
   placement_options:
     on_prem:
-      capex: 4000
-      opex: 1200
+      capex: 24000
+      opex: 7200
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 2000
-      opex: 4000
+      capex: 12000
+      opex: 24000
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 5600
+      opex: 33600
       lead_time_rounds: 0
       bypasses_platform: true
       availability_modifier: 1.05
@@ -191,20 +191,20 @@ services:
   - security_monitoring
   placement_options:
     on_prem:
-      capex: 40000
-      opex: 3200
+      capex: 240000
+      opex: 19200
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 12000
-      opex: 8400
+      capex: 72000
+      opex: 50400
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 10500
+      opex: 63000
       lead_time_rounds: 1
       bypasses_platform: true
       availability_modifier: 1.05
@@ -227,20 +227,20 @@ services:
   - compliance_audit
   placement_options:
     on_prem:
-      capex: 20000
-      opex: 2000
+      capex: 120000
+      opex: 12000
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 5000
-      opex: 5000
+      capex: 30000
+      opex: 30000
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 7000
+      opex: 42000
       lead_time_rounds: 0
       bypasses_platform: true
       availability_modifier: 1.05
@@ -263,20 +263,20 @@ services:
   - analytics
   placement_options:
     on_prem:
-      capex: 45000
-      opex: 3400
+      capex: 270000
+      opex: 20400
       lead_time_rounds: 2
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 12000
-      opex: 7600
+      capex: 72000
+      opex: 45600
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 9200
+      opex: 55200
       lead_time_rounds: 1
       bypasses_platform: true
       availability_modifier: 1.05
@@ -299,20 +299,20 @@ services:
   - integration_bus
   placement_options:
     on_prem:
-      capex: 3000
-      opex: 900
+      capex: 18000
+      opex: 5400
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 3000
-      opex: 2600
+      capex: 18000
+      opex: 15600
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 3400
+      opex: 20400
       lead_time_rounds: 1
       bypasses_platform: true
       availability_modifier: 1.05
@@ -334,20 +334,20 @@ services:
   - backup_recovery
   placement_options:
     on_prem:
-      capex: 5000
-      opex: 2000
+      capex: 30000
+      opex: 12000
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 2000
-      opex: 5000
+      capex: 12000
+      opex: 30000
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 7000
+      opex: 42000
       lead_time_rounds: 1
       bypasses_platform: true
       availability_modifier: 1.05
@@ -369,20 +369,20 @@ services:
   - failover
   placement_options:
     on_prem:
-      capex: 30000
-      opex: 2400
+      capex: 180000
+      opex: 14400
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 8000
-      opex: 6000
+      capex: 48000
+      opex: 36000
       lead_time_rounds: 1
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 7800
+      opex: 46800
       lead_time_rounds: 1
       bypasses_platform: true
       availability_modifier: 1.05
@@ -406,20 +406,20 @@ services:
   - end_user_messaging
   placement_options:
     on_prem:
-      capex: 18000
-      opex: 1600
+      capex: 108000
+      opex: 9600
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
       capex: 0
-      opex: 2200
+      opex: 13200
       lead_time_rounds: 0
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 2600
+      opex: 15600
       lead_time_rounds: 0
       bypasses_platform: true
       availability_modifier: 1.05
@@ -443,20 +443,20 @@ services:
   - ml_training
   placement_options:
     on_prem:
-      capex: 60000
-      opex: 4000
+      capex: 360000
+      opex: 24000
       lead_time_rounds: 2
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 15000
-      opex: 9000
+      capex: 90000
+      opex: 54000
       lead_time_rounds: 0
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 12000
+      opex: 72000
       lead_time_rounds: 0
       bypasses_platform: true
       availability_modifier: 1.05
@@ -478,20 +478,20 @@ services:
   - it_monitoring
   placement_options:
     on_prem:
-      capex: 12000
-      opex: 1500
+      capex: 72000
+      opex: 9000
       lead_time_rounds: 1
       availability_modifier: 0.95
       staff_load_modifier: 1.0
     cloud:
-      capex: 3000
-      opex: 4000
+      capex: 18000
+      opex: 24000
       lead_time_rounds: 0
       availability_modifier: 1.0
       staff_load_modifier: 0.7
     saas:
       capex: 0
-      opex: 5500
+      opex: 33000
       lead_time_rounds: 0
       bypasses_platform: true
       availability_modifier: 1.05
@@ -504,7 +504,7 @@ services:
       role for proactive infrastructure health visibility.
 support_tiers:
 - key: basic
-  cost: 20000
+  cost: 120000
   fte_equivalent: 0.6
   provenance:
     source: HARVESTED
@@ -513,7 +513,7 @@ support_tiers:
       is business-hours cover that absorbs a little over half of one full-time person''s support load. TODO: calibrate --
       mis_lite has no FTE column; owner 1.7.'
 - key: standard
-  cost: 50000
+  cost: 300000
   fte_equivalent: 1.4
   provenance:
     source: HARVESTED
@@ -522,7 +522,7 @@ support_tiers:
       equivalents once out-of-hours cover is included, and sits above basic by the same order the cost does. TODO: calibrate
       -- mis_lite has no FTE column; owner 1.7.'
 - key: premium
-  cost: 100000
+  cost: 600000
   fte_equivalent: 2.4
   provenance:
     source: HARVESTED
@@ -532,17 +532,17 @@ support_tiers:
       preferences/services.yaml''s `it` view turns on. TODO: calibrate -- mis_lite has no FTE column; owner 1.7.'
 integration_tiers:
 - key: basic
-  cost: 50000
+  cost: 300000
   provenance:
     source: HARVESTED
     note: mis_lite integration_services row 1, Basic Integration, cost_value 50000 carried exactly
 - key: advanced
-  cost: 120000
+  cost: 720000
   provenance:
     source: HARVESTED
     note: mis_lite integration_services row 2, Advanced Integration, cost_value 120000 carried exactly
 - key: vendor_managed
-  cost: 200000
+  cost: 1200000
   provenance:
     source: HARVESTED
     note: mis_lite integration_services row 3, Vendor-Managed Integration, cost_value 200000 carried exactly

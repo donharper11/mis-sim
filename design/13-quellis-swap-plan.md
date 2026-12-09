@@ -235,6 +235,44 @@ costs and losses" (it was never an operating margin; Quellis's is 5.2%).
 3. *Firm score scale.* The best rehearsal reaches 0.127 of 1; the controls all show 0%.
 4. Revenue per round is $60M ÷ 6 rounds = $10M; design/10 has $15M per quarter.
 
+## 3f. Q5 calibration (2026-12-09): pack 0.2.0
+
+The four open calibration items from §3e are fixed, by trial and error on the rehearsal
+(user, 2026-12-09: "whatever it takes to fix the calibration issues").
+
+**Why scores were tiny and controls were exactly 0.** Management is gated on governance:
+a process with no owner and no sponsor realised 0. The competent script named owners for
+only two of seven processes, and the controls named none, so their firm score was 0.
+
+**What changed** (all opt-in pack blocks in `pack.yaml`; Riverside has neither block and
+replays unchanged):
+
+| Item | Fix |
+|---|---|
+| Flat zero bottom | `scoring.ungoverned_management_factor: 0.3`: an unowned process runs at 30% of its management quality instead of 0. `scoring.realised_exponent: 0.5`: realised = (tech x org x mgmt)^0.5, so one weak term no longer crushes the product; any zero still zeroes the process. |
+| Competent plan | Names an owner and a sponsor for the other five processes in round 1 (`COMPETENT_GOVERNANCE`). |
+| Revenue per round | `economics.rounds_per_year: 4`: $60M a year is $15M a round. |
+| Financial perspective | Business P&L: margin = 5.2% (design/10) − IT run-rate growth − event losses + Σ capability benefit x realised (design/10 §5 savings, $1.28M a round at full). The perspective is margin / 10% target, clamped 0..1. Debrief shows "Operating margin x% (target 10%)" and "Value from processes". |
+| Money ratios | Every amount x6 (budget $1.5M a round on average, design/10 §10) except wages ($31k) and the walk's $12,767 suspense gap. |
+
+Four processes (customer insight, procure to pay, service, firm infrastructure) still have
+no serving path at the start: Quellis really has no CRM, supplier portal, claims system or
+identity platform, so they stay at 0 until a team buys one.
+
+**Rehearsal, round 6** (firm score / operating margin):
+
+| Strategy | Competent | Median | Negligent | Do nothing |
+|---|---|---|---|---|
+| Cost leadership | 0.40 / 6.5% | 0.35 / 6.1% | 0.08 / 4.0% | 0.09 / 4.8% |
+| Differentiation | 0.25 / 6.4% | 0.20 / 6.1% | 0.04 / 4.0% | 0.03 / 4.8% |
+| Customer and supplier intimacy | 0.37 / 6.5% | 0.32 / 6.2% | 0.07 / 4.0% | 0.06 / 4.8% |
+| Focus | 0.23 / 6.4% | 0.18 / 6.1% | 0.04 / 4.0% | 0.03 / 4.8% |
+
+All plans are affordable. Negligent (technology without organisational work) earns less
+margin than doing nothing: it pays the run-rate and gets little of the value. Tests:
+`test_quellis_rehearsal_orders_competent_median_negligent`, `test_quellis_starting_margin_is_the_case_margin`,
+`test_quellis_money_is_on_the_case_scale`.
+
 ## 4. Risks
 
 - **Calibration debt.** Riverside's numbers were tuned over many rounds of review; Quellis

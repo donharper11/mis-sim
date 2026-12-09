@@ -19,7 +19,7 @@
     tags:
     - capacity_risk
     - compliance
-    cost: 6000
+    cost: 36000
   - key: defer
     tags:
     - cost_containment
@@ -43,7 +43,7 @@
   from_persona: grace_liu
   body_key: event_scanners_arrived
   outcomes:
-    revenue_loss: 12000
+    revenue_loss: 72000
     scorecard:
       learning_growth: -6
       internal_process: -5
@@ -51,7 +51,7 @@
   - key: fund
     tags:
     - strategic_priority
-    cost: 6000
+    cost: 36000
   - key: defer
     tags:
     - insufficient_information
@@ -83,7 +83,7 @@
   - key: fund
     tags:
     - capacity_risk
-    cost: 6000
+    cost: 36000
   - key: defer
     tags:
     - cost_containment
@@ -108,7 +108,7 @@
   from_persona: dana_okafor
   body_key: event_ransomware_demand
   outcomes:
-    revenue_loss: 100000
+    revenue_loss: 600000
     scorecard:
       financial: -12
       internal_process: -8
@@ -117,7 +117,7 @@
     tags:
     - capacity_risk
     - compliance
-    cost: 40000
+    cost: 240000
   - key: defer
     tags:
     - cost_containment
@@ -145,7 +145,7 @@
   from_persona: ana_petrova
   body_key: event_customer_records_exposed
   outcomes:
-    revenue_loss: 50000
+    revenue_loss: 300000
     scorecard:
       customer: -9
       financial: -4
@@ -154,7 +154,7 @@
     tags:
     - compliance
     - strategic_priority
-    cost: 20000
+    cost: 120000
   - key: defer
     tags:
     - cost_containment
@@ -181,7 +181,7 @@
   from_persona: victor_hale
   body_key: event_staff_accounts_phished
   outcomes:
-    revenue_loss: 30000
+    revenue_loss: 180000
     scorecard:
       learning_growth: -7
       internal_process: -4
@@ -189,7 +189,7 @@
   - key: fund
     tags:
     - strategic_priority
-    cost: 12000
+    cost: 72000
   - key: defer
     tags:
     - cost_containment
@@ -216,7 +216,7 @@
   from_persona: ana_petrova
   body_key: event_privacy_regulator_letter
   outcomes:
-    revenue_loss: 50000
+    revenue_loss: 300000
     scorecard:
       customer: -10
       financial: -5
@@ -224,7 +224,7 @@
   - key: fund
     tags:
     - compliance
-    cost: 15000
+    cost: 90000
   - key: defer
     tags:
     - insufficient_information
@@ -250,7 +250,7 @@
   from_persona: dana_okafor
   body_key: event_audit_deadline_missed
   outcomes:
-    revenue_loss: 80000
+    revenue_loss: 480000
     scorecard:
       financial: -15
       internal_process: -6
@@ -259,7 +259,7 @@
     tags:
     - compliance
     - capacity_risk
-    cost: 18000
+    cost: 108000
   - key: defer
     tags:
     - cost_containment
@@ -285,14 +285,14 @@
   from_persona: victor_hale
   body_key: event_unlogged_change
   outcomes:
-    revenue_loss: 30000
+    revenue_loss: 180000
     scorecard:
       internal_process: -5
   options:
   - key: fund
     tags:
     - compliance
-    cost: 9000
+    cost: 54000
   - key: defer
     tags:
     - cost_containment
@@ -317,7 +317,7 @@
   from_persona: helen_brandt
   body_key: event_line_stoppages
   outcomes:
-    revenue_loss: 18000
+    revenue_loss: 108000
     scorecard:
       customer: -6
       financial: -3
@@ -326,7 +326,7 @@
     tags:
     - capacity_risk
     - strategic_priority
-    cost: 14000
+    cost: 84000
   - key: defer
     tags:
     - cost_containment
@@ -352,7 +352,7 @@
   from_persona: ines_moreau
   body_key: event_claims_backlog
   outcomes:
-    revenue_loss: 9000
+    revenue_loss: 54000
     scorecard:
       customer: -8
       learning_growth: -3
@@ -360,7 +360,7 @@
   - key: fund
     tags:
     - strategic_priority
-    cost: 11000
+    cost: 66000
   - key: defer
     tags:
     - cost_containment
@@ -394,7 +394,7 @@
   - key: fund
     tags:
     - strategic_priority
-    cost: 15000
+    cost: 90000
   - key: defer
     tags:
     - insufficient_information
@@ -428,7 +428,7 @@
   - key: fund
     tags:
     - strategic_priority
-    cost: 10000
+    cost: 60000
   - key: defer
     tags:
     - insufficient_information
@@ -454,7 +454,7 @@
   from_persona: tom_becker
   body_key: event_dangerous_goods_hold
   outcomes:
-    revenue_loss: 15000
+    revenue_loss: 90000
     scorecard:
       customer: -5
       internal_process: -3
@@ -463,7 +463,7 @@
     tags:
     - compliance
     - capacity_risk
-    cost: 8000
+    cost: 48000
   - key: defer
     tags:
     - cost_containment
@@ -496,7 +496,7 @@
   - key: fund
     tags:
     - strategic_priority
-    cost: 7000
+    cost: 42000
   - key: defer
     tags:
     - cost_containment
@@ -521,7 +521,7 @@
   from_persona: ines_moreau
   body_key: event_two_quotes
   outcomes:
-    revenue_loss: 8000
+    revenue_loss: 48000
     scorecard:
       customer: -5
       financial: -2
@@ -530,7 +530,7 @@
     tags:
     - strategic_priority
     - compliance
-    cost: 9000
+    cost: 54000
   - key: defer
     tags:
     - cost_containment
