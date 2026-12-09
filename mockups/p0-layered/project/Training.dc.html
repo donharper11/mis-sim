@@ -103,12 +103,18 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg></span><h1 class="pg-title">Training</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div>
 <p class="pg-desc">Set up the training programs your rollouts use.</p>
 </header>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg></span>
 <span style="font-size:20px;font-weight:600">View training programs</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">Every program your firm has set up, what it covers, its cost per person, and which rollouts use it.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goCal}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+<span style="font-size:20px;font-weight:600">Open the training calendar</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Book this round's classes into the training room, see who is away from work and the cover it costs, and try a two-minute lesson.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">Round 3 · Procurement go-live end of week 2</span>
 </button>
 <button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
@@ -264,7 +270,76 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </section>
 </sc-if>
 
-<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample programs and prices (first guesses) · Quellis Energy Systems is fictional.</p>
+<sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span><h1 class="pg-title">Training calendar</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div><p class="pg-desc">Round 3: book classes into the training room, see who is away from work and for how long, and try a lesson the way a trainee gets it.</p></div>
+</header>
+<div role="tablist" aria-label="Training calendar" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{tc.tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{tc.isCal}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="grid" style="min-width:860px">
+<thead><tr><th scope="col">Unit</th><th scope="col">Why now</th><th scope="col">Suggested</th><th scope="col" class="num">People</th><th scope="col" class="num">Seats booked</th><th scope="col" class="num">Hours away</th><th scope="col" class="num">Cover cost</th></tr></thead>
+<tbody><sc-for list="{{tc.units}}" as="u" hint-placeholder-count="4"><tr style="cursor:default"><td><span class="code">{{u.code}}</span> {{u.name}}</td><td style="color:#44546F">{{u.why}}</td><td class="mono" style="color:#172B4D">{{u.rec}}</td><td class="num">{{u.need}}</td><td class="num" style="font-weight:700;color:{{u.bFg}}">{{u.booked}}</td><td class="num">{{u.hours}}</td><td class="num">{{u.cover}}</td></tr></sc-for></tbody>
+</table></div><div style="padding:8px 16px;font-size:12px;color:#5E6B81;border-top:1px solid #EBECF0">Cover cost: overtime to keep the work going while people are in class, $38 an hour (sample). Total {{tc.cover}}.</div></section>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" aria-label="Calendar" style="flex:3 1 640px;min-width:0;padding:12px;overflow-x:auto">
+<div style="min-width:640px;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{tc.grid}}" as="w" hint-placeholder-count="4">
+<div><div style="font-size:12px;font-weight:700;color:#5E6B81;margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em">{{w.label}}</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"><sc-for list="{{w.days}}" as="d" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;color:#5E6B81">{{d.name}}</span>
+<sc-for list="{{d.halves}}" as="h" hint-placeholder-count="2"><button type="button" aria-pressed="{{h.sel}}" onClick="{{h.pick}}" style="font:inherit;text-align:left;cursor:pointer;min-height:42px;padding:3px 5px;border-radius:3px;border:{{h.bd}};background:{{h.bg}};display:flex;flex-direction:column;gap:2px;color:#172B4D"><span style="font-size:10px;color:#8590A2">{{h.label}}</span><sc-for list="{{h.chips}}" as="c" hint-placeholder-count="1"><span style="font-size:11px;font-weight:700;color:#fff;background:{{c.c}};border-radius:2px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.t}}</span></sc-for></button></sc-for>
+</div></sc-for></div></div>
+</sc-for>
+</div>
+</section>
+<section class="card" aria-label="Book a class" style="flex:1 1 300px;min-width:0;padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Book a class</h2>
+<div style="font-size:13px"><span style="color:#5E6B81">Starts</span> <strong>{{tc.form.slot}}</strong> <span style="color:#5E6B81">(click a slot to change)</span></div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Unit<select value="{{tc.form.unit}}" onChange="{{tc.form.setUnit}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{tc.form.unitOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Program<select value="{{tc.form.prog}}" onChange="{{tc.form.setProg}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{tc.form.progOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Seats (room holds 16)<input type="number" min="1" max="16" value="{{tc.form.seats}}" onInput="{{tc.form.setSeats}}" onChange="{{tc.form.setSeats}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;border-radius:3px;padding:0 10px;color:#172B4D;width:100px"></label>
+<div style="font-size:13px;color:#44546F">{{tc.form.left}} of {{tc.form.need}} people still need a seat · runs {{tc.form.len}}</div>
+<button type="button" class="btn primary" onClick="{{tc.form.add}}">Book the class</button>
+</section>
+</div>
+
+<sc-if value="{{tc.hasSessions}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:0;overflow:hidden"><div style="padding:10px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between"><strong style="font-size:15px">Booked classes</strong><span style="font-size:13px;color:#5E6B81">{{tc.nWarn}} with a clash or a timing problem</span></div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:880px"><thead><tr><th scope="col">Class</th><th scope="col">Unit</th><th scope="col">Program</th><th scope="col">When</th><th scope="col" class="num">Seats</th><th scope="col" class="num">Hours away</th><th scope="col">Check</th><th scope="col"></th></tr></thead>
+<tbody><sc-for list="{{tc.sessions}}" as="x" hint-placeholder-count="2"><tr style="cursor:default"><td class="mono" style="color:#172B4D">{{x.id}}</td><td><span class="code">{{x.unit}}</span></td><td>{{x.prog}}</td><td>{{x.when}}</td><td class="num">{{x.seats}}</td><td class="num">{{x.hours}}</td><td style="font-weight:600;color:{{x.wFg}}">{{x.wTxt}}</td><td><button type="button" class="lnk" onClick="{{x.del}}">Remove</button></td></tr></sc-for></tbody></table></div></section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{tc.isLesson}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;max-width:900px">Two minutes of TR-01 <strong>New system basics</strong>, as a receiving clerk in Inbound logistics gets it before Procurement goes live. Three short screens, then three questions. The score is yours, not the unit's.</p>
+<section class="card" style="padding:0;overflow:hidden;max-width:900px">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;background:#C74634;color:#fff"><strong style="font-size:14px">TR-01 · Receiving goods in Oracle Fusion</strong><span style="margin-left:auto;font-size:12px">{{tc.lesson.step}}</span></div>
+<div style="padding:18px;display:flex;flex-direction:column;gap:14px;min-height:260px">
+<sc-if value="{{tc.lesson.inPage}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin:0;font-size:17px;font-weight:700">{{tc.lesson.crumb}}</h2>
+<div style="border:1px solid #DCDFE4;border-radius:4px;overflow:hidden"><table class="grid"><tbody><sc-for list="{{tc.lesson.rows}}" as="r" hint-placeholder-count="3"><tr style="cursor:default"><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2"><td>{{c}}</td></sc-for></tr></sc-for></tbody></table></div>
+<div style="padding:10px 14px;border-radius:4px;background:#E9F2FF;font-size:14px;line-height:1.55">{{tc.lesson.say}}</div>
+<div style="display:flex;justify-content:flex-end"><button type="button" class="btn primary" onClick="{{tc.lesson.next}}">{{tc.lesson.nextLabel}}</button></div>
+</sc-if>
+<sc-if value="{{tc.lesson.inQuiz}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin:0;font-size:17px;font-weight:700;line-height:1.45">{{tc.lesson.q}}</h2>
+<div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{tc.lesson.opts}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" style="font:inherit;font-size:14px;text-align:left;cursor:pointer;padding:12px 14px;border-radius:4px;border:1px solid #C7CCD4;background:#fff;color:#172B4D">{{o.label}}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{tc.lesson.done}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:34px;font-weight:800">{{tc.lesson.score}} of 3</span><span style="font-size:14px;color:#5E6B81">your score</span></div>
+<sc-for list="{{tc.lesson.review}}" as="r" hint-placeholder-count="3"><div style="border-top:1px solid #EBECF0;padding-top:10px;font-size:14px;line-height:1.5"><div style="font-weight:600"><span style="color:{{r.fg}}">{{r.mk}}</span> {{r.q}}</div><div style="color:#44546F">You chose: {{r.mine}} · Answer: <strong>{{r.right}}</strong></div><div style="color:#44546F">{{r.why}}</div></div></sc-for>
+<div><button type="button" class="btn" onClick="{{tc.lesson.again}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Try again</button></div>
+</sc-if>
+</div>
+</section>
+</sc-if>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · calendar rules, cover cost and the lesson are sample case material (first guesses) · sample programs and prices (first guesses) · Quellis Energy Systems is fictional.</p>
 </main>
 </div>
 </x-dc>
@@ -275,6 +350,7 @@ class Component extends DCLogic {
     var T = function (id, name, covers, aud, format, provider, hours, practice, coach, status) { return { id: id, name: name, covers: covers, aud: aud, format: format, provider: provider, hours: hours, practice: practice, coach: coach, status: status, pending: false }; };
     this.state = {
       view: 'landing', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', edit: -1, ed: null,
+      cal: { tab: 'cal', sessions: [{ unit: 'PR', prog: 'TR-01', w: 1, d: 0, h: 0, seats: 12 }], form: { w: 1, d: 2, h: 0, unit: 'PR', prog: 'TR-01', seats: 8 }, lesson: { page: 0, ans: {} } },
       w: { name: '', covers: '', aud: ['front'], format: 'class', provider: 'hr', hours: 8, practice: 0, coach: 0 },
       progs: [
         T('TR-01', 'New system basics', 'any', ['front', 'lead', 'mgr'], 'class', 'hr', 12, 10, 0, 'Active'),
@@ -337,7 +413,8 @@ class Component extends DCLogic {
       { label: '5 Review', ask: 'review', title: 'Review', ch: '', intro: 'Check the program, then save it so rollouts can use it.' }
     ];
     return {
-      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard',
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isCal: st.view === 'cal', tc: self.calVals(),
+      goCal: function () { self.setState({ view: 'cal' }); },
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); },
       goWizard: function () { self.setState({ view: 'wizard', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', w: { name: '', covers: '', aud: ['front'], format: 'class', provider: 'hr', hours: 8, practice: 0, coach: 0 } }); },
       existingLine: progs.length + ' programs · ' + progs.filter(function (p) { return p.status === 'Active'; }).length + ' active · ' + Object.keys(USED).length + ' in use by rollouts',
@@ -371,6 +448,74 @@ class Component extends DCLogic {
         if (st.step === 1 && !w.aud.length) { self.setState({ gateMsg: 'Please choose at least one group of staff.' }); return; }
         if (st.step === 4) { var id = 'TR-' + ('0' + (progs.length + 1)).slice(-2); self.setState({ progs: progs.concat([Object.assign({}, w, { id: id, name: w.name.trim(), status: 'Active', pending: true })]), view: 'existing', step: 0, maxStep: 0 }); return; }
         var nx = st.step + 1; self.setState({ step: nx, maxStep: Math.max(st.maxStep, nx), gateMsg: '', wizMsg: '' }); }
+    };
+  }
+  calVals() {
+    var self = this, st = this.state, C = st.cal;
+    var set = function (o) { self.setState({ cal: Object.assign({}, self.state.cal, o) }); };
+    var progs = st.progs.filter(function (p) { return p.status === 'Active'; });
+    var pById = {}; st.progs.forEach(function (p) { pById[p.id] = p; });
+    var UN = { PR: ['Procurement', 20, 'RO-02 go-live, end of week 2', 'TR-01'], IL: ['Inbound logistics', 12, 'receiving clerks use Fusion from week 3', 'TR-01'], FI: ['Finance', 8, 'refresher after RO-01 tickets', 'TR-02'], OP: ['Operations', 0, 'planners only from round 4', ''] };
+    var ROOM = 16, DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    var slotName = function (i) { var w = Math.floor(i / 10), d = Math.floor((i % 10) / 2), h = i % 2; return 'Week ' + (w + 1) + ' ' + DAYS[d] + (h ? ' pm' : ' am'); };
+    var occ = {}, warn = [];
+    var sess = C.sessions.map(function (s, k) {
+      var p = pById[s.prog] || { hours: 8, name: '?' }, n = Math.ceil(p.hours / 4), start = s.w * 10 + s.d * 2 + s.h, slots = [];
+      for (var i = 0; i < n; i++) slots.push(start + i);
+      var w = [], weekEnd = s.w * 10 + 9;
+      if (slots[slots.length - 1] > weekEnd) w.push('runs past Friday');
+      slots.forEach(function (x) { (occ[x] = occ[x] || []).push(k); });
+      if (s.unit === 'FI' && slots.some(function (x) { return Math.floor(x / 10) === 3; })) w.push('week 4 is Finance’s month-end close');
+      if (s.unit === 'PR' && s.w >= 2) w.push('after the Procurement go-live');
+      if (s.unit === 'IL' && s.w >= 2 && start > 2 * 10 + 1) w.push('receiving clerks start on Fusion in week 3');
+      if (s.unit === 'PR' && s.w === 0) w.push('3+ weeks before go-live; people forget');
+      return { k: k, s: s, p: p, n: n, slots: slots, w: w };
+    });
+    sess.forEach(function (x) { x.slots.forEach(function (sl) { if (occ[sl].length > 1 && x.w.indexOf('room double-booked') < 0) x.w.push('room double-booked'); }); });
+    var seatsBy = {}; sess.forEach(function (x) { seatsBy[x.s.unit] = (seatsBy[x.s.unit] || 0) + x.s.seats; });
+    var COLOR = { PR: '#0C66E4', IL: '#1F845A', FI: '#6E5DC6', OP: '#E56910' };
+    var grid = [0, 1, 2, 3].map(function (w) { return { label: 'Week ' + (w + 1) + (w === 1 ? ' · go-live Sat' : w === 3 ? ' · month-end' : ''), days: DAYS.map(function (dn, d) { return { halves: [0, 1].map(function (h) { var i = w * 10 + d * 2 + h, ks = occ[i] || [], sel = C.form.w === w && C.form.d === d && C.form.h === h;
+      return { label: (h ? 'pm' : 'am'), sel: sel ? 'true' : 'false', bd: sel ? '2px solid #0C66E4' : '1px solid #EBECF0', bg: ks.length > 1 ? '#FFECEB' : '#fff',
+        chips: ks.map(function (k) { var x = sess[k]; return { t: x.s.unit + ' · ' + x.s.prog + (x.slots[0] === i ? ' · ' + x.s.seats : ' ⋯'), c: COLOR[x.s.unit] || '#44546F' }; }),
+        pick: function () { set({ form: Object.assign({}, self.state.cal.form, { w: w, d: d, h: h }) }); } }; }) , name: dn }; }) }; });
+    var F = C.form, need = UN[F.unit] ? UN[F.unit][1] : 0, left = Math.max(0, need - (seatsBy[F.unit] || 0));
+    var units = Object.keys(UN).map(function (u) { var U = UN[u], booked = seatsBy[u] || 0, hrs = sess.filter(function (x) { return x.s.unit === u; }).reduce(function (a, x) { return a + x.s.seats * x.p.hours; }, 0);
+      return { code: u, name: U[0], need: String(U[1]), why: U[2], booked: String(booked), bFg: U[1] && booked < U[1] ? '#A54800' : '#216E4E', hours: String(hrs), cover: '$' + (hrs * 38).toLocaleString('en-US'), rec: U[3] || '—' }; });
+    var totalCover = sess.reduce(function (a, x) { return a + x.s.seats * x.p.hours * 38; }, 0), seatCost = sess.reduce(function (a, x) { return a + x.s.seats * (x.p.costPer || 0); }, 0);
+    // ---- lesson
+    var L = C.lesson, Q = [
+      ['Lithium Andes delivered 950 kg against a purchase order for 1,000 kg. What do you enter on the receipt?', ['1,000 kg, the ordered amount', '950 kg, what arrived', 'Nothing until the rest arrives'], 1, 'Receive what physically arrived. The order stays open for the last 50 kg, and the invoice is matched to 950.'],
+      ['The invoice says $9.63 a kg; the purchase order says $9.20. The tolerance is 2%. What does Fusion do?', ['Pays it: the quantity matches', 'Puts the invoice on hold for a price variance', 'Changes the order to $9.63'], 1, 'A 4.7% difference is above the 2% tolerance, so the invoice is held until the buyer decides.'],
+      ['You search for PO-3318 in Receiving and it isn’t there. What is the most likely reason?', ['The order is still waiting for approval', 'Fusion is down', 'The supplier cancelled it'], 0, 'Only approved orders can be received. Check the order’s status before calling the help desk.']
+    ];
+    var PAGES = [
+      ['Receiving › Expected today', 'Each morning Receiving lists the purchase orders due today. Pick the one that matches the delivery note.', [['PO-3310', 'Kobalt Refining', 'Cobalt sulphate', '10,000 kg'], ['PO-3312', 'Lithium Andes SA', 'Lithium carbonate', '1,000 kg'], ['PO-3315', 'PolySep Films', 'Separator film', '400 rolls']]],
+      ['Receiving › PO-3312', 'Count what is on the dock, and enter what actually arrived, even if it is short. Add the delivery note number.', [['Ordered', '1,000 kg', '', ''], ['Arrived', '(you enter)', '', ''], ['Delivery note', 'LA-77812', '', '']]],
+      ['Receiving › Confirm', 'Confirm. Fusion records the receipt, updates stock, and Payables can now match the supplier’s invoice against it.', [['Receipt', 'GR-8820', '', ''], ['Stock', '+ quantity received', '', ''], ['Payables', 'ready to match', '', '']]]
+    ];
+    var inQuiz = L.page >= PAGES.length, qi = L.page - PAGES.length, score = Object.keys(L.ans).filter(function (k) { return L.ans[k] === Q[k][2]; }).length, done = Object.keys(L.ans).length === Q.length;
+    var pg = PAGES[Math.min(L.page, PAGES.length - 1)];
+    var lset = function (o) { set({ lesson: Object.assign({}, self.state.cal.lesson, o) }); };
+    return {
+      tabs: [['cal', 'Training calendar'], ['lesson', 'Try a lesson']].map(function (x) { var on = C.tab === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { set({ tab: x[0] }); } }; }),
+      isCal: C.tab === 'cal', isLesson: C.tab === 'lesson',
+      grid: grid, units: units, cover: '$' + totalCover.toLocaleString('en-US'),
+      sessions: sess.map(function (x) { return { id: 'S-' + (101 + x.k), unit: x.s.unit, prog: x.s.prog + ' ' + x.p.name, when: slotName(x.slots[0]) + ' → ' + slotName(Math.min(x.slots[x.slots.length - 1], 39)).replace(/^Week \d /, ''), seats: x.s.seats + ' of ' + ROOM, hours: String(x.s.seats * x.p.hours), warn: x.w.join(' · '), wFg: x.w.length ? '#AE2E24' : '#216E4E', wTxt: x.w.length ? x.w.join(' · ') : 'OK',
+        del: function () { var a = self.state.cal.sessions.slice(); a.splice(x.k, 1); set({ sessions: a }); } }; }),
+      hasSessions: sess.length > 0, nWarn: String(sess.filter(function (x) { return x.w.length; }).length),
+      form: { slot: slotName(F.w * 10 + F.d * 2 + F.h), unit: F.unit, prog: F.prog, seats: String(F.seats), left: String(left), need: String(need),
+        unitOpts: Object.keys(UN).map(function (u) { return { v: u, label: UN[u][0] }; }), progOpts: progs.map(function (p) { return { v: p.id, label: p.id + ' ' + p.name + ' · ' + p.hours + ' h' }; }),
+        len: (pById[F.prog] ? Math.ceil(pById[F.prog].hours / 4) : 0) + ' half-days',
+        setUnit: function (ev) { var v = ev && ev.target ? ev.target.value : ev; set({ form: Object.assign({}, self.state.cal.form, { unit: v, prog: (UN[v] && UN[v][3]) || self.state.cal.form.prog }) }); },
+        setProg: function (ev) { set({ form: Object.assign({}, self.state.cal.form, { prog: ev && ev.target ? ev.target.value : ev }) }); },
+        setSeats: function (ev) { var v = Math.max(1, Math.min(ROOM, Number(ev && ev.target ? ev.target.value : ev) || 1)); set({ form: Object.assign({}, self.state.cal.form, { seats: v }) }); },
+        add: function () { var f = self.state.cal.form; set({ sessions: self.state.cal.sessions.concat([{ unit: f.unit, prog: f.prog, w: f.w, d: f.d, h: f.h, seats: f.seats }]) }); } },
+      lesson: { inPage: !inQuiz, inQuiz: inQuiz && !done, done: done, step: inQuiz ? 'Question ' + Math.min(qi + 1, 3) + ' of 3' : 'Screen ' + (L.page + 1) + ' of 3',
+        crumb: pg[0], say: pg[1], rows: pg[2].map(function (r) { return { cells: r.filter(function (c) { return c !== ''; }) }; }),
+        next: function () { lset({ page: L.page + 1 }); }, nextLabel: L.page === PAGES.length - 1 ? 'Start the questions' : 'Next',
+        q: inQuiz && !done ? Q[qi][0] : '', opts: inQuiz && !done ? Q[qi][1].map(function (o, i) { return { label: o, go: function () { var a = Object.assign({}, L.ans); a[qi] = i; lset({ ans: a, page: L.page + 1 }); } }; }) : [],
+        score: String(score), review: Q.map(function (q, i) { var ok = L.ans[i] === q[2]; return { q: q[0], mine: q[1][L.ans[i]] || '', right: q[1][q[2]], why: q[3], mk: ok ? '✓' : '✗', fg: ok ? '#216E4E' : '#AE2E24' }; }),
+        again: function () { lset({ page: 0, ans: {} }); } }
     };
   }
 }
