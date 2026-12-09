@@ -15,23 +15,39 @@ body{margin:0;background:#fff;font-family:'Inter',system-ui,-apple-system,'Segoe
 a{color:#0C66E4}a:hover{color:#0055CC}
 :focus-visible{outline:2px solid #0C66E4;outline-offset:2px}
 input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3px!important}
-.side{flex:1 1 200px;background:#F7F8F9;border-right:1px solid #DCDFE4;padding:14px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 16px 14px}
+.side{flex:1 1 220px;max-width:260px;background:#F7F8F9;border-right:1px solid #DCDFE4;padding:0 0 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
+.side details{display:flex;flex-direction:column}
+.side summary{list-style:none;cursor:pointer}
+.side summary::-webkit-details-marker{display:none}
+.side summary .chev{margin-left:auto;transition:transform .15s}
+.side details[open] summary .chev{transform:rotate(90deg)}
+.nav.sub{padding-left:44px;font-size:13px}
+.nav .badge{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;padding:1px 6px;border-radius:9px;background:#0C66E4;color:#fff;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid #DCDFE4;margin-bottom:10px;box-sizing:border-box}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#172B4D;line-height:1.1}
+.brand-sub{font-size:11px;color:#5E6B81}
 .brand-tile{width:32px;height:32px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 .nav-sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;padding:14px 16px 4px}
 .nav{display:flex;align-items:center;gap:10px;padding:8px 16px;color:#2C3E5D;text-decoration:none;font-size:14px;font-weight:500}
 .nav:hover{background:#F1F2F4;color:#172B4D}
 .nav.on{background:#E9F2FF;color:#0055CC;box-shadow:inset 3px 0 0 #0C66E4}
 .nav.old{color:#6B778C;font-weight:400}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:-24px -32px 0;padding:10px 32px;background:#fff;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:-24px -32px 0;min-height:56px;padding:8px 32px;box-sizing:border-box;background:#fff;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81}
 .topbar strong{color:#172B4D;font-weight:600}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#F1F2F4;color:#172B4D}
 .chip.blue{background:#E9F2FF;color:#0055CC}
-.pg-head{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2);padding:20px 24px}
-.pg-icon{flex:0 0 36px;height:36px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center}
+.case{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#172B4D}
+.case svg{color:#0C66E4}
+.pg-head{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2);padding:22px 24px}
+.pg-head.pg-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.pg-row{display:flex;align-items:center;gap:10px}
+.pg-tag{margin-left:auto;font-size:12px;font-weight:600;color:#5E6B81}
+.pg-icon{flex:0 0 32px;height:32px;border-radius:3px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center}
 .pg-icon svg{width:20px;height:20px}
-.pg-title{margin:0;font-size:24px;font-weight:600;letter-spacing:-0.01em;line-height:1.25;color:#172B4D}
-.pg-desc{margin:4px 0 0;font-size:15px;line-height:1.5;color:#5E6B81;max-width:860px}
+.pg-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;color:#172B4D}
+.pg-desc{margin:0;font-size:14px;line-height:1.5;color:#5E6B81;max-width:768px}
+.btn.primary{border:1px solid #0C66E4;background:#0C66E4;color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.primary:hover{background:#0055CC}
 .pg-sub{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#172B4D}
 .card{background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
 .card .card{box-shadow:none}
@@ -43,9 +59,11 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 .mod{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:14px;background:#fff;color:#172B4D}
 .chipq{font:inherit;font-size:13px;font-weight:500;min-height:32px;padding:0 12px;border-radius:3px;cursor:pointer}
 .grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
-.grid th{text-align:left;font-size:12px;font-weight:600;color:#5E6B81;background:#fff;padding:10px 12px;border-bottom:2px solid #DCDFE4;white-space:nowrap}
-.grid td{padding:0 12px;height:40px;white-space:nowrap;border-bottom:1px solid #EBECF0}
-.grid tbody tr:hover{background:#E9F2FF!important}
+.grid th{text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;background:#F7F8F9;padding:10px 16px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 16px;height:46px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr{cursor:pointer;transition:background .1s}
+.grid tbody tr:last-child td{border-bottom:0}
+.grid tbody tr:hover{background:#F1F2F4!important}
 .grid .num{text-align:right}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#5E6B81}
 .clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
@@ -60,36 +78,32 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </helmet>
 <div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
 <nav aria-label="Simulation screens" class="side">
-<div class="brand">
-<div class="brand-tile">QE</div>
-<div><div style="font-weight:600;font-size:14px">Quellis Energy Systems</div><div style="font-size:12px;color:#626F86">Team Volt · Low-cost leadership</div></div>
-</div>
-<div class="nav-sect">Understand</div>
-<a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Operations floor</a>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#0C66E4"></rect><rect x="7" y="17" width="4" height="8" rx="1" fill="#fff"></rect><rect x="14" y="12" width="4" height="13" rx="1" fill="#fff"></rect><rect x="21" y="7" width="4" height="18" rx="1" fill="#fff"></rect><path d="M7 12l7-5 4 3 7-5" fill="none" stroke="#85B8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div class="brand-name">MIS-BNBU</div><div class="brand-sub">MIS simulation</div></div></div>
+<a class="nav" href="Dashboard.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Dashboard</a>
+<a class="nav" href="Inbox.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
 <a class="nav on" href="Research.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
-<div class="nav-sect">Build</div>
-<a class="nav" href="Platform.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>IT infrastructure</a>
-<a class="nav" href="Lab.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg>IT Lab</a>
-<a class="nav" href="Applications.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Applications</a>
-<div class="nav-sect">Change</div>
-<a class="nav" href="Training.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>Training</a>
-<a class="nav" href="Rollout.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>Rollout</a>
-<a class="nav" href="Powerhouse.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>IT Powerhouse</a>
-<div class="nav-sect">Track</div>
+<details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
+<a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
+<a class="nav sub" href="Lab.dc.html">IT Lab</a>
+<a class="nav sub" href="Applications.dc.html">Applications</a>
+<a class="nav sub" href="Training.dc.html">Training</a>
+<a class="nav sub" href="Rollout.dc.html">Rollout</a>
+<a class="nav sub" href="Powerhouse.dc.html">IT Powerhouse</a>
+</details>
+<a class="nav" href="Marketplace.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
 <a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
 <a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
-<a class="nav" href="Report.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>Quarter report</a>
 </nav>
 
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
-<div class="topbar"><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
+<div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
 
 <sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
-<header class="pg-head"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><div><h1 class="pg-title">Research</h1>
-<p class="pg-desc">Find out what each unit needs before you build. Read your inbox, study the unit profiles, and interview managers. Interviews take managers' time: {{ivLimit}} a round.</p></div>
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Research</h1><span class="pg-tag">Laudon ch. 2</span></div>
+<p class="pg-desc">Find out what each unit needs before you build. Interviews take managers’ time: {{ivLimit}} a round.</p>
 </header>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;max-width:1100px">
-<sc-for list="{{landCards}}" as="c" hint-placeholder-count="3">
+<sc-for list="{{landCards}}" as="c" hint-placeholder-count="2">
 <button type="button" class="big" onClick="{{c.go}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:210px">
 <span style="width:48px;height:48px;border-radius:4px;background:{{c.iconBg}};color:{{c.iconFg}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">{{c.icon}}</span>
 <span style="font-size:20px;font-weight:600">{{c.title}}</span>
@@ -101,9 +115,9 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <sc-if value="{{isInbox}}" hint-placeholder-val="{{ false }}">
-<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px"><h1 class="pg-sub">Inbox</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">{{inboxLine}}</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Inbox</h1></div><p class="pg-desc">{{inboxLine}}</p></div>
 <button type="button" class="btn" onClick="{{goInterview}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">Request an interview</button>
 </header>
 <div role="group" aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:8px">
@@ -144,9 +158,9 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <sc-if value="{{isUnits}}" hint-placeholder-val="{{ false }}">
-<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px"><h1 class="pg-sub">Unit profiles</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">Click a unit to see what it does, what it uses, its needs, and what your interviews found.</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Unit profiles</h1></div><p class="pg-desc">Click a unit to see what it does, what it uses, its needs, and what your interviews found.</p></div>
 </header>
 <section class="card" style="padding:0;overflow:hidden">
 <div style="overflow-x:auto">
@@ -198,9 +212,9 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <sc-if value="{{isInterview}}" hint-placeholder-val="{{ false }}">
-<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px"><h1 class="pg-sub">Request an interview</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">Choose a manager and up to two questions. The answer arrives in your inbox and is saved to the unit profile.</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Request an interview</h1></div><p class="pg-desc">Choose a manager and up to two questions. The answer arrives in your inbox and is saved to the unit profile.</p></div>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px">{{ivLeftLine}}</div>
 </header>
 <section class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;max-width:980px;box-sizing:border-box">
@@ -324,10 +338,10 @@ class Component extends DCLogic {
         body: P(['A heads-up before you plan anything big. Our servers run Windows Server 2019, the room they sit in gets hot in summer, and backups go to a single disk.', 'None of this is broken today. But every application you add will sit on top of it.']) },
       { id: 'M3', from: 'Leila Haddad', role: 'Sales and marketing director', tag: 'Manager', round: 2, unit: 'SM', subject: 'Voltway got two quotes from us',
         body: P(['Voltway’s buyer phoned me this morning. Two of our reps sent her quotes for the same order, at different prices, on the same day.', 'She was polite about it. She will not be the second time.']) },
-      { id: 'M4', from: 'Oracle sales team', role: 'Oracle (vendor)', tag: 'Vendor', round: 2, subject: 'Extend Fusion Cloud to every unit, 20% off this quarter',
+      { id: 'M4', from: 'Oracle sales team', role: 'Oracle (vendor)', tag: 'Vendor', round: 2, subject: 'Extend Fusion Cloud to every unit, 20% off this round',
         body: P(['Congratulations on choosing Oracle Fusion Cloud ERP for Finance. Customers who extend Fusion to procurement, supply chain and manufacturing see results across the business.', 'Sign by the end of the quarter for 20% off every additional module.']) },
       { id: 'M5', from: 'Priya Nair', role: 'Operations director', tag: 'Manager', round: 2, unit: 'OP', subject: 'Line 2 down for six hours',
-        body: P(['Line 2 stopped for six hours on Tuesday: a coating machine overheated. Nobody saw the warning signs because the machine data stays on the controller.', 'This is the third time this quarter.']) },
+        body: P(['Line 2 stopped for six hours on Tuesday: a coating machine overheated. Nobody saw the warning signs because the machine data stays on the controller.', 'This is the third time this round.']) },
       { id: 'M6', from: 'Ana Petrova', role: 'HR manager', tag: 'Manager', round: 2, unit: 'HR', subject: 'Who runs the training?',
         body: P(['I hear new systems are coming. My team runs all staff training, and we have no learning system: it is classrooms and paper sign-in sheets.', 'Please talk to me before you plan any rollout.']) }
     ];
@@ -347,7 +361,7 @@ class Component extends DCLogic {
     if (st.prof) { var u = byCode(st.prof), known = knownOf(u.code) === 5, PR = [['Most important', '#DCFFF1', '#216E4E'], ['Important', '#E9F2FF', '#0055CC'], ['Can wait', '#F1F2F4', '#44546F']];
       var notes = []; st.replies.filter(function (r) { return r.unit === u.code; }).forEach(function (r) { r.qs.forEach(function (id) { var q = qBy(id); notes.push({ round: String(r.round), q: q.label, a: q.ans(u) }); }); });
       pf = { code: u.code, name: u.name, mgr: u.mgr, role: u.role, first: u.mgr.split(' ')[0], staff: String(u.staff), does: u.does, today: u.today,
-        needs: u.needs.map(function (n, i) { var p = known ? PR[prioOf(u, i)] : ['Not asked yet', '#fff', '#626F86']; return { i: String(i + 1), need: n, prio: p[0], pBg: p[1], pFg: p[2], bg: i % 2 ? '#F5F9FF' : '#fff' }; }),
+        needs: u.needs.map(function (n, i) { var p = known ? PR[prioOf(u, i)] : ['Not asked yet', '#fff', '#626F86']; return { i: String(i + 1), need: n, prio: p[0], pBg: p[1], pFg: p[2], bg: '#fff' }; }),
         notes: notes, noNotes: !notes.length, close: function () { self.setState({ prof: '' }); }, interview: function () { startIv(u.code); } }; }
     var iv = st.iv, ivU = iv.unit ? byCode(iv.unit) : null;
     var blockedWhy = ivLeft <= 0 ? 'You have used all ' + LIMIT + ' interviews this round.' : !iv.unit ? 'Choose a manager.' : !iv.qs.length ? 'Choose at least one question.' : '';
@@ -356,7 +370,6 @@ class Component extends DCLogic {
       goLanding: function () { self.setState({ view: 'landing', prof: '' }); }, goInterview: function () { startIv(''); },
       ivLimit: String(LIMIT), ivLeftLine: ivLeftLine,
       landCards: [
-        { icon: '✉', iconBg: '#E9F2FF', iconFg: '#0C66E4', title: 'Inbox', text: 'Messages from the board, your managers and vendors, and the answers to your interviews.', line: all.length + ' messages · ' + unread + ' unread', go: function () { self.setState({ view: 'inbox' }); } },
         { icon: 'BU', iconBg: '#F3F0FF', iconFg: '#5E4DB2', title: 'Unit profiles', text: 'What each of the nine units does, what it uses today, its five needs, and what your interviews found.', line: '9 units · ' + U.filter(function (u) { return knownOf(u.code); }).length + ' with priorities known', go: function () { self.setState({ view: 'units' }); } },
         { icon: '?', iconBg: '#0C66E4', iconFg: '#fff', title: 'Request an interview', text: 'Ask a unit manager up to two questions. Their answer arrives in your inbox.', line: ivLeftLine, go: function () { startIv(''); } }
       ],
@@ -368,7 +381,7 @@ class Component extends DCLogic {
       cur: curM ? { from: curM.from, role: curM.role, round: String(curM.round), tag: curM.tag, tBg: TAG[curM.tag][0], tFg: TAG[curM.tag][1], avBg: TAG[curM.tag][2], initials: initials(curM.from), subject: curM.subject, body: curM.body,
         unit: curM.unit ? byCode(curM.unit).name : '', openUnit: function () { openUnit(curM.unit); }, askMore: function () { startIv(curM.unit); } } : false,
       unitRows: U.map(function (u, i) { var k = knownOf(u.code), rs = st.replies.filter(function (r) { return r.unit === u.code; }).map(function (r) { return r.round; });
-        return { code: u.code, name: u.name, mgr: u.mgr, staff: String(u.staff), today: u.today, known: String(k), knownPct: String(k * 20), ivd: rs.length ? 'Round ' + rs.filter(function (x, j) { return rs.indexOf(x) === j; }).join(', ') : '—', bg: i % 2 ? '#F5F9FF' : '#fff', open: function () { self.setState({ prof: u.code }); } }; }),
+        return { code: u.code, name: u.name, mgr: u.mgr, staff: String(u.staff), today: u.today, known: String(k), knownPct: String(k * 20), ivd: rs.length ? 'Round ' + rs.filter(function (x, j) { return rs.indexOf(x) === j; }).join(', ') : '—', bg: '#fff', open: function () { self.setState({ prof: u.code }); } }; }),
       profOpen: !!pf, pf: pf || { needs: [], notes: [] },
       iv: { unit: iv.unit },
       mgrOpts: [{ v: '', label: 'Choose…' }].concat(U.map(function (u) { return { v: u.code, label: u.mgr + ' · ' + u.role + ' (' + u.code + ')' }; })),

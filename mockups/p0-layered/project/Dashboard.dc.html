@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/b6cf6665c1cd05433f0b4bfa44c83f0f') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/53beeec44a32937527bd46ec651c78ef') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+body{margin:0;background:#fff;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-feature-settings:'cv11';letter-spacing:-0.005em;color:#172B4D;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:#0C66E4}a:hover{color:#0055CC}
+:focus-visible{outline:2px solid #0C66E4;outline-offset:2px}
+input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3px!important}
+.side{flex:1 1 220px;max-width:260px;background:#F7F8F9;border-right:1px solid #DCDFE4;padding:0 0 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
+.side details{display:flex;flex-direction:column}
+.side summary{list-style:none;cursor:pointer}
+.side summary::-webkit-details-marker{display:none}
+.side summary .chev{margin-left:auto;transition:transform .15s}
+.side details[open] summary .chev{transform:rotate(90deg)}
+.nav.sub{padding-left:44px;font-size:13px}
+.nav .badge{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;padding:1px 6px;border-radius:9px;background:#0C66E4;color:#fff;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid #DCDFE4;margin-bottom:10px;box-sizing:border-box}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#172B4D;line-height:1.1}
+.brand-sub{font-size:11px;color:#5E6B81}
+.brand-tile{width:32px;height:32px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.nav-sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;padding:14px 16px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 16px;color:#2C3E5D;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0055CC;box-shadow:inset 3px 0 0 #0C66E4}
+.nav.old{color:#6B778C;font-weight:400}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:-24px -32px 0;min-height:56px;padding:8px 32px;box-sizing:border-box;background:#fff;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81}
+.topbar strong{color:#172B4D;font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#F1F2F4;color:#172B4D}
+.chip.blue{background:#E9F2FF;color:#0055CC}
+.case{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#172B4D}
+.case svg{color:#0C66E4}
+.pg-head{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2);padding:22px 24px}
+.pg-head.pg-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.pg-row{display:flex;align-items:center;gap:10px}
+.pg-tag{margin-left:auto;font-size:12px;font-weight:600;color:#5E6B81}
+.pg-icon{flex:0 0 32px;height:32px;border-radius:3px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center}
+.pg-icon svg{width:20px;height:20px}
+.pg-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;color:#172B4D}
+.pg-desc{margin:0;font-size:14px;line-height:1.5;color:#5E6B81;max-width:768px}
+.btn.primary{border:1px solid #0C66E4;background:#0C66E4;color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.primary:hover{background:#0055CC}
+.pg-sub{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#172B4D}
+.card{background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.card .card{box-shadow:none}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 14px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:24px;background:#fff;color:#172B4D;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.big:hover{background:#F7F8F9}
+.opt{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:12px 14px;background:#fff;color:#172B4D;width:100%}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:32px;padding:0 12px;border-radius:3px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;background:#F7F8F9;padding:10px 16px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 16px;height:46px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr{cursor:pointer;transition:background .1s}
+.grid tbody tr:last-child td{border-bottom:0}
+.grid tbody tr:hover{background:#F1F2F4!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#5E6B81}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:none;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,160,107,.55)}100%{box-shadow:0 0 0 8px rgba(34,160,107,0)}}
+@keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){.live{animation:pulse 1.6s infinite}.fresh{animation:slidein .5s ease-out}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" class="side">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#0C66E4"></rect><rect x="7" y="17" width="4" height="8" rx="1" fill="#fff"></rect><rect x="14" y="12" width="4" height="13" rx="1" fill="#fff"></rect><rect x="21" y="7" width="4" height="18" rx="1" fill="#fff"></rect><path d="M7 12l7-5 4 3 7-5" fill="none" stroke="#85B8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div class="brand-name">MIS-BNBU</div><div class="brand-sub">MIS simulation</div></div></div>
+<a class="nav on" href="Dashboard.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Dashboard</a>
+<a class="nav" href="Inbox.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
+<a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
+<a class="nav sub" href="Lab.dc.html">IT Lab</a>
+<a class="nav sub" href="Applications.dc.html">Applications</a>
+<a class="nav sub" href="Training.dc.html">Training</a>
+<a class="nav sub" href="Rollout.dc.html">Rollout</a>
+<a class="nav sub" href="Powerhouse.dc.html">IT Powerhouse</a>
+</details>
+<a class="nav" href="Marketplace.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
+<a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 1 of 10</span></div>
+
+<header class="pg-head pg-bar">
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg></span><h1 class="pg-title">Dashboard</h1></div><p class="pg-desc">How Quellis is doing: the balanced scorecard, the plant and offices right now, and the reports for each round.</p></div>
+<span class="chip">Results for round 2</span>
+</header>
+
+<div role="tablist" aria-label="Dashboard sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.bd}};margin-bottom:-2px;display:flex;gap:6px;align-items:center">{{t.label}}<sc-if value="{{t.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;background:#FFECEB;color:#AE2E24">{{t.badge}}</span></sc-if></button></sc-for>
+</div>
+
+<sc-if value="{{isScore}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Balanced scorecard" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
+<div style="background:#172B4D;color:#fff;border-radius:4px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:15px;font-weight:700">Scorecard index</div><div style="font-size:12px;color:#B3B9C4">All four perspectives, weighted</div></div>
+<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="Scorecard index {{firm}} out of 100"><circle cx="42" cy="42" r="36" fill="none" stroke="#2C3E5D" stroke-width="9"></circle><circle cx="42" cy="42" r="36" fill="none" stroke="#4BCE97" stroke-width="9" stroke-linecap="round" stroke-dasharray="{{firmDash}}" transform="rotate(-90 42 42)"></circle></svg></div>
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1">{{firm}}</span><span style="font-size:14px;color:#B3B9C4">/ 100</span></div>
+<div style="font-size:13px;display:flex;gap:14px;flex-wrap:wrap"><span style="color:#7EE2B8;font-weight:700">{{firmDelta}} since round 1</span><span>Rank <strong>{{rank}}</strong></span></div>
+<div style="font-size:12px;color:#B3B9C4;border-top:1px solid #2C3E5D;padding-top:8px">Weights {{weightLine}} · to be confirmed</div>
+</div>
+<sc-for list="{{persp}}" as="p" hint-placeholder-count="4">
+<button type="button" onClick="{{p.open}}" class="card" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+<span style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%"><span><span style="display:block;font-size:15px;font-weight:700">{{p.name}}</span><span style="display:block;font-size:12px;color:#5E6B81">Weight {{p.w}}</span></span>
+<svg width="72" height="72" viewBox="0 0 84 84" role="img" aria-label="{{p.name}} {{p.score}} out of 100"><circle cx="42" cy="42" r="36" fill="none" stroke="{{p.soft}}" stroke-width="10"></circle><circle cx="42" cy="42" r="36" fill="none" stroke="{{p.color}}" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{p.dash}}" transform="rotate(-90 42 42)"></circle><text x="42" y="48" text-anchor="middle" font-size="20" font-weight="700" fill="#172B4D">{{p.score}}</text></svg></span>
+<span style="font-size:13px;font-weight:700;color:{{p.dFg}}">{{p.delta}} since round 1</span>
+<span style="display:flex;flex-direction:column;gap:4px;font-size:13px;border-top:1px solid #EBECF0;padding-top:8px;width:100%">
+<sc-for list="{{p.items}}" as="i" hint-placeholder-count="3"><span style="display:flex;gap:8px;align-items:center"><span class="code">{{i.unit}}</span><span class="clip" style="flex:1">{{i.k}}</span><strong style="font-variant-numeric:tabular-nums">{{i.v}}</strong><span style="color:{{i.fg}};font-weight:700;width:12px">{{i.arrow}}</span></span></sc-for>
+</span>
+</button>
+</sc-for>
+</section>
+
+<section class="card" aria-label="Unit status" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline"><h2 style="margin:0;font-size:16px;font-weight:600">Units at a glance</h2><span style="font-size:12px;color:#5E6B81">Each unit's lead KPI, this round against last</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
+<sc-for list="{{unitTiles}}" as="u" hint-placeholder-count="9">
+<div style="border-radius:4px;padding:10px 12px;background:{{u.bg}};color:{{u.fg}};display:flex;flex-direction:column;gap:2px">
+<span style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>{{u.code}}</span><span>{{u.state}}</span></span>
+<span style="font-size:13px;font-weight:600" class="clip">{{u.name}}</span>
+<span style="font-size:12px" class="clip">{{u.kpi}}: <strong>{{u.v}}</strong></span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Key metrics" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline"><h2 style="margin:0;font-size:16px;font-weight:600">Key metrics</h2><span style="font-size:12px;color:#5E6B81">Rounds 0 to 2. Select one to see why it moved.</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+<button type="button" class="card" onClick="{{k.why}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+<span style="display:flex;gap:6px;align-items:center"><span class="code">{{k.unit}}</span><span style="font-size:13px;color:#44546F;font-weight:500">{{k.label}}</span></span>
+<span style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;width:100%"><span><span style="display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">{{k.now}}</span><span style="display:block;font-size:12px;font-weight:700;color:{{k.fg}}">{{k.verdict}}</span></span>
+<svg width="96" height="36" viewBox="0 0 100 36" aria-hidden="true"><polyline points="{{k.spark}}" fill="none" stroke="{{k.line}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline><circle cx="96" cy="{{k.lastY}}" r="3.5" fill="{{k.line}}"></circle></svg></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:16px;font-weight:600">All teams · same market</h2><span style="font-size:12px;color:#5E6B81">Ranked by scorecard index</span></div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:640px"><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">Strategy</th><th scope="col">Scorecard index</th><th scope="col" class="num">Change</th></tr></thead>
+<tbody><sc-for list="{{teams}}" as="t" hint-placeholder-count="6"><tr style="background:{{t.bg}};font-weight:{{t.fw}}"><td>{{t.r}}</td><td>{{t.name}}</td><td>{{t.strat}}</td><td><span class="bar"><span style="width:{{t.s}}%;background:#0C66E4"></span></span><span style="font-variant-numeric:tabular-nums">{{t.s}}</span></td><td class="num" style="color:{{t.dFg}};font-weight:700">{{t.d}}</td></tr></sc-for></tbody></table></div>
+</section>
+</sc-if>
+
+<sc-if value="{{isOps}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<span style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:3px;background:#DCFFF1;color:#216E4E;font-size:13px;font-weight:600"><span class="live" style="width:8px;height:8px;border-radius:50%;background:#22A06B"></span>{{liveLabel}}</span>
+<button type="button" class="btn" onClick="{{togglePause}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">{{pauseLabel}}</button>
+<span style="font-size:13px;color:#5E6B81">The firm running on the systems you have today. Nothing here is a forecast.</span>
+</div>
+
+<section aria-label="Activity counters" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">
+<sc-for list="{{counters}}" as="c" hint-placeholder-count="4">
+<div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px">
+<div style="width:40px;height:40px;border-radius:4px;background:{{c.bg}};color:{{c.fg}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">{{c.glyph}}</div>
+<div><div style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{c.value}}</div><div style="font-size:12px;color:#5E6B81">{{c.label}}</div></div>
+</div>
+</sc-for>
+</section>
+
+<section class="card" aria-label="Plant and IT status" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Plant and IT status</h2>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{monitors}}" as="m" hint-placeholder-count="10"><span style="font-size:12px;font-weight:700;padding:6px 10px;border-radius:3px;background:{{m.bg}};color:{{m.fg}}" title="{{m.note}}">{{m.name}} · {{m.v}}</span></sc-for>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" aria-label="Activity stream" style="flex:2 1 460px;min-width:0;padding:16px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-size:16px;font-weight:600">Activity stream</h2><span style="font-size:12px;color:#5E6B81">Orders, quotes, batches and tickets across the firm</span></div>
+<sc-for list="{{feed}}" as="f" hint-placeholder-count="7">
+<div class="{{f.cls}}" style="display:flex;align-items:center;gap:12px;padding:9px 4px;border-top:1px solid #EBECF0;font-size:13px">
+<span class="mono" style="width:62px;flex:none">{{f.time}}</span>
+<span class="code" style="width:28px;text-align:center;flex:none">{{f.unit}}</span>
+<span style="font-weight:600;width:86px;flex:none">{{f.id}}</span>
+<span style="flex:1;min-width:0">{{f.text}}</span>
+<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:{{f.bg}};color:{{f.fg}};width:50px;text-align:center;flex:none">{{f.label}}</span>
+</div>
+</sc-for>
+</section>
+<section class="card" aria-label="Data flows" style="flex:1 1 320px;min-width:0;padding:16px">
+<h2 style="margin:0 0 10px;font-size:16px;font-weight:600">Data flows</h2>
+<sc-for list="{{pipes}}" as="p" hint-placeholder-count="4">
+<div style="padding:8px 0;border-top:1px solid #EBECF0">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:500">{{p.name}}</span><span style="font-weight:700;color:{{p.fg}}">{{p.status}}</span></div>
+<div style="height:6px;border-radius:3px;background:#EBECF0;margin:6px 0 4px;overflow:hidden"><div style="height:6px;border-radius:3px;width:{{p.pct}}%;background:{{p.bar}}"></div></div>
+<div style="font-size:12px;color:#5E6B81">{{p.note}}</div>
+</div>
+</sc-for>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isReports}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<nav aria-label="Reports" class="card" style="flex:0 1 240px;padding:8px 0;display:flex;flex-direction:column">
+<sc-for list="{{reports}}" as="r" hint-placeholder-count="7">
+<button type="button" onClick="{{r.go}}" aria-pressed="{{r.pressed}}" aria-disabled="{{r.off}}" style="font:inherit;text-align:left;border:0;background:{{r.bg}};box-shadow:inset 3px 0 0 {{r.bd}};padding:10px 16px;cursor:{{r.cur}};color:{{r.fg}};display:flex;flex-direction:column;gap:2px">
+<span style="font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center">{{r.name}}<sc-if value="{{r.hasTag}}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;background:{{r.tagBg}};color:{{r.tagFg}}">{{r.tag}}</span></sc-if></span>
+<span style="font-size:12px;color:#5E6B81">{{r.sub}}</span>
+</button>
+</sc-for>
+</nav>
+<div style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{repRound}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">Round 2 report</h2><span style="font-size:12px;color:#5E6B81">13 weeks · what happened, what moved and why</span></div>
+<section aria-label="KPI movement" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+<button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" style="border:{{k.border}};font:inherit;text-align:left;cursor:pointer;background:#fff;border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;color:#172B4D">
+<span style="display:flex;gap:6px;align-items:center"><span class="code">{{k.unit}}</span><span style="font-size:12px;color:#44546F;font-weight:500" class="clip">{{k.label}}</span></span>
+<span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{k.now}}</span>
+<span style="font-size:12px;color:#5E6B81">from {{k.from}} · <span style="font-weight:700;color:{{k.fg}}">{{k.verdict}}</span></span>
+</button>
+</sc-for>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
+<section class="card" aria-label="Timeline" style="flex:3 1 420px;min-width:0;padding:16px">
+<h3 style="margin:0 0 10px;font-size:15px;font-weight:600">What happened</h3>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="5">
+<li style="display:flex;gap:12px;padding:10px 0;border-top:1px solid #EBECF0">
+<span style="font-size:12px;font-weight:600;color:#5E6B81;width:52px;flex:none;padding-top:2px">Week {{e.w}}</span>
+<span style="font-size:11px;font-weight:700;padding:2px 8px;height:18px;line-height:18px;border-radius:3px;flex:none;width:84px;text-align:center;background:{{e.bg}};color:{{e.fg}}">{{e.kind}}</span>
+<div style="font-size:13px;line-height:1.5;min-width:0"><div style="font-weight:600">{{e.title}}</div><div style="color:#44546F">{{e.detail}}</div><div style="font-size:12px;font-weight:600;color:{{e.effFg}}">{{e.effect}}</div></div>
+</li>
+</sc-for>
+</ol>
+</section>
+<section class="card" aria-live="polite" aria-label="Why this number moved" style="flex:2 1 300px;min-width:0;padding:16px">
+<h3 style="margin:0 0 4px;font-size:15px;font-weight:600">Why: {{sel.label}}</h3>
+<p style="margin:0 0 12px;font-size:13px;color:#44546F">{{sel.from}} → {{sel.to}} · feeds {{sel.persp}} on the scorecard. Select any number to trace it.</p>
+<sc-for list="{{sel.chain}}" as="c" hint-placeholder-count="4">
+<div style="display:flex;gap:10px;margin-bottom:8px">
+<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;height:18px;line-height:18px;flex:none;width:70px;text-align:center;background:{{c.bg}};color:{{c.fg}}">{{c.t}}</span>
+<span style="font-size:13px;line-height:1.45">{{c.x}}</span>
+</div>
+</sc-for>
+<div style="margin-top:12px;padding:10px 12px;border-radius:4px;background:#F3F0FF;color:#352C63;font-size:13px;line-height:1.45"><strong>Questions for your team: </strong>{{sel.ask}}</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{repUnits}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">Unit KPIs</h2><span style="font-size:12px;color:#5E6B81">Each KPI belongs to one unit and feeds one perspective. It is counted once.</span></div>
+<section class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto">
+<table class="grid" style="min-width:760px">
+<thead><tr><th scope="col">Unit</th><th scope="col">KPI</th><th scope="col" class="num">Round 1</th><th scope="col" class="num">Round 2</th><th scope="col">Change</th><th scope="col">Scorecard</th><th scope="col"><span style="position:absolute;left:-9999px">Why</span></th></tr></thead>
+<tbody><sc-for list="{{unitRows}}" as="u" hint-placeholder-count="12"><tr><td><span class="code">{{u.unit}}</span></td><td>{{u.k}}</td><td class="num">{{u.a}}</td><td class="num" style="font-weight:600">{{u.b}}</td><td style="color:{{u.fg}};font-weight:700">{{u.d}}</td><td>{{u.persp}}</td><td><sc-if value="{{u.hasWhy}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{u.why}}">Why</button></sc-if></td></tr></sc-for></tbody>
+</table></div></section>
+</sc-if>
+
+<sc-if value="{{repFin}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">Financial statements</h2><span style="font-size:12px;color:#5E6B81">Round 2 · US dollars</span></div>
+<section class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto">
+<table class="grid" style="min-width:560px"><thead><tr><th scope="col">Income statement</th><th scope="col" class="num">Round 2</th><th scope="col" class="num">Change from round 1</th></tr></thead>
+<tbody><sc-for list="{{fin}}" as="f" hint-placeholder-count="6"><tr><td style="font-weight:{{f.fw}}">{{f.k}}</td><td class="num" style="font-weight:{{f.fw}};font-variant-numeric:tabular-nums">{{f.v}}</td><td class="num" style="color:{{f.dFg}};font-weight:600">{{f.d}}</td></tr></sc-for></tbody></table>
+</div></section>
+<p style="margin:0;font-size:13px;color:#5E6B81">Balance sheet and cash-flow statement: to be decided with the calculation model.</p>
+</sc-if>
+
+<sc-if value="{{repWorld}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">Outside world</h2><span style="font-size:12px;color:#5E6B81">Same news for every team, announced ahead</span></div>
+<sc-for list="{{news}}" as="n" hint-placeholder-count="3">
+<section class="card" style="padding:0;overflow:hidden;display:flex;flex-wrap:wrap">
+<div style="flex:0 0 140px;background:{{n.color}};color:#fff;padding:16px;display:flex;flex-direction:column;gap:4px;justify-content:center"><span style="font-size:12px">{{n.when}}</span><span style="font-size:20px;font-weight:700">{{n.round}}</span><span style="font-size:12px">{{n.status}}</span></div>
+<div style="flex:1 1 360px;padding:14px 18px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;color:#5E6B81">{{n.source}}</div>
+<h3 style="margin:0;font-size:17px;font-weight:600">{{n.title}}</h3>
+<p style="margin:0;font-size:14px;line-height:1.55">{{n.body}}</p>
+<div style="font-size:13px;color:#44546F"><strong>Who it touches:</strong> {{n.touches}}</div>
+</div>
+</section>
+</sc-for>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#5E6B81">Prototype · sample data only · scorecard weights are provisional · Quellis Energy Systems and all teams are fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'score', rep: 'round', picked: 'down', tick: 0, paused: false }; }
+  componentDidMount() {
+    var self = this, reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) this.setState({ paused: true });
+    this.timer = setInterval(function () { if (!self.state.paused && self.state.tab === 'ops') self.setState({ tick: self.state.tick + 1 }); }, 1600);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    var self = this, st = this.state, t = st.tick;
+    var GOOD = '#216E4E', BAD = '#AE2E24', FLAT = '#5E6B81';
+    var KIND = { Decision: ['#E9F2FF', '#0055CC'], Rollout: ['#DCFFF1', '#216E4E'], 'IT Lab': ['#F3F0FF', '#5E4DB2'], Booster: ['#FFF7D6', '#7F5F01'], Event: ['#FFECEB', '#AE2E24'], 'Outside world': ['#E7F9FF', '#206A83'] };
+    var EV = [
+      [1, 'Decision', 'Round 2 decisions took effect', 'Oracle Fusion Cloud ERP for Finance (SW-111, Standard) and two rollouts went into the round.', '', 'neutral'],
+      [2, 'Booster', 'Executive roadshow, second round (BO-01)', 'The CEO visited the last four units and answered staff questions.', 'Culture score +3', 'good'],
+      [3, 'Outside world', 'Battery passport rule announced', 'From round 6, energy-storage integrators must be able to trace every cell to its materials.', 'Applies to every team', 'neutral'],
+      [4, 'Rollout', 'Finance went live on Oracle Fusion (RO-01)', 'Role-based training (TR-02) for 25 staff; light process redesign; Grace Liu as sponsor.', 'Adoption 0% → 41% by week 8', 'good'],
+      [5, 'Event', 'Two quotes sent to Voltway', 'Two reps quoted the same order at different prices. Customer records are still in personal spreadsheets.', 'Quote errors 3 → 4 this round', 'bad'],
+      [6, 'Event', 'Line 2 down for six hours', 'A coating machine overheated. Nobody saw the warning signs: the machine data stays on the controller.', 'Line 2 downtime +6 h', 'bad'],
+      [7, 'IT Lab', 'Edge box on Line 2 still Pending (LB-02)', 'Bought on IT infrastructure in round 2 but not set up, tested or deployed in the IT Lab. It had no effect.', 'No effect this round', 'bad'],
+      [9, 'Rollout', 'First month-end close on one ledger', 'Finance closed the month on Oracle Fusion. Two accountants still kept a parallel spreadsheet.', 'Days to close 12 → 10', 'good'],
+      [10, 'Event', 'Server room hit 31 °C', 'Old servers throttled for an afternoon; the accounting database was slow.', 'Uptime −0.3 pts', 'bad'],
+      [12, 'IT Lab', 'Server virtualization deployed (LB-01)', 'Four workloads move to virtual machines on two hosts when the round closes.', 'Takes effect in round 3', 'neutral'],
+      [13, 'Decision', 'Round closed', 'Results computed for all six teams.', '', 'neutral']
+    ];
+    var effC = { good: GOOD, bad: BAD, neutral: '#44546F' };
+    var events = EV.slice().reverse().map(function (e) { var c = KIND[e[1]]; return { w: e[0], kind: e[1], bg: c[0], fg: c[1], title: e[2], detail: e[3], effect: e[4], effFg: effC[e[5]] }; });
+    var D = function (t, x) { var c = { Decision: KIND.Decision, Rollout: KIND.Rollout, 'IT Lab': KIND['IT Lab'], Rule: ['#F1F2F4', '#44546F'], Data: ['#E7F9FF', '#206A83'], Event: KIND.Event, Result: ['#DCFFF1', '#216E4E'] }[t]; return { t: t, x: x, bg: c[0], fg: c[1] }; };
+    // key, unit, label, series (rounds 0..2), decimals, suffix, better (+1 up, -1 down), perspective, why chain, questions
+    var K = function (key, unit, label, s, dec, suf, better, persp, chain, ask) { return { key: key, unit: unit, label: label, s: s, a: s[1], b: s[2], dec: dec, suf: suf, better: better, persp: persp, chain: chain, ask: ask }; };
+    var KP = [
+      K('down', 'OP', 'Line 2 downtime', [12, 14, 20], 0, ' h', -1, 'Internal process', [D('Event', 'Week 6: a coating machine overheated; the line stopped for six hours.'), D('Data', 'Temperature, vibration and current readings never leave the machine controller.'), D('IT Lab', 'The edge box (LB-02) was bought but is still Pending: not set up, tested or deployed.'), D('Result', '+6 hours of downtime against round 1.')], 'What would the edge box have needed to catch week 6? Who on your team owns the IT Lab work?'),
+      K('close', 'FI', 'Days to close', [13, 12, 10], 0, ' days', -1, 'Internal process', [D('Rollout', 'RO-01 put Finance on Oracle Fusion in week 4, with role-based training and a sponsor.'), D('Rule', 'Close time falls with one ledger × staff adoption × the share of the process redesigned.'), D('Data', 'Two accountants still kept a parallel spreadsheet.'), D('Result', '2 days faster than round 1.')], 'Why do two accountants still keep a spreadsheet? What would it take for them to stop?'),
+      K('adopt', 'FI', 'Oracle Fusion adoption', [0, 0, 58], 0, '%', 1, 'Learning & growth', [D('Rollout', 'Training TR-02 (role-based, 20 hours) for 25 staff; no power users.'), D('Rule', 'Adoption grows along an S-curve; training, power users, a sponsor and incentives move it.'), D('Result', '58% of Finance staff use it for their daily work.')], 'Who are the other 42%? What do they do instead?'),
+      K('quote', 'SM', 'Quote errors', [3, 3, 4], 0, '', -1, 'Customer', [D('Event', 'Week 5: two reps sent Voltway different prices for the same order.'), D('Data', 'Each rep keeps customer records in a personal spreadsheet.'), D('Decision', 'Sales has no CRM yet.'), D('Result', 'One more quote error than round 1.')], 'Where does the true price for a customer live today? Who can see it?'),
+      K('up', 'TC', 'System uptime', [99.3, 99.1, 98.8], 1, '%', 1, 'Internal process', [D('Event', 'Week 10: the server room reached 31 °C and the old servers slowed down.'), D('IT Lab', 'Server virtualization (LB-01) was deployed in week 12; it takes effect next round.'), D('Result', '−0.3 points against round 1.')], 'Which systems ran on the servers that slowed down? Which units felt it?'),
+      K('cost', 'OP', 'Cost per kWh', [111, 112, 114], 0, ' $', -1, 'Financial', [D('Event', 'Line 2 downtime cut output by 3% while fixed costs stayed the same.'), D('Rule', 'Cost per kWh = plant cost ÷ kWh produced.'), D('Result', '+$2 per kWh.')], 'Which unit’s numbers drive this one? What links them?')
+    ];
+    var fmt = function (k, v) { var s = v.toFixed(k.dec); return k.suf === ' $' ? '$' + s : s + k.suf; };
+    var verdict = function (k) { var d = k.b - k.a; if (Math.abs(d) < 1e-9) return ['no change', FLAT]; var good = d * k.better > 0; return [(d > 0 ? '+' : '−') + (k.suf === ' $' ? '$' : '') + Math.abs(d).toFixed(k.dec) + (k.suf === ' $' ? '' : k.suf.trim() === '%' ? ' pts' : k.suf), good ? GOOD : BAD]; };
+    var spark = function (k) { var lo = Math.min.apply(null, k.s), hi = Math.max.apply(null, k.s), r = hi - lo || 1; var ys = k.s.map(function (v) { return 30 - (v - lo) / r * 24; }); return { pts: ys.map(function (y, i) { return (4 + i * 46) + ',' + y.toFixed(1); }).join(' '), last: ys[ys.length - 1].toFixed(1) }; };
+    var sel = KP.filter(function (k) { return k.key === st.picked; })[0] || KP[0];
+    var openWhy = function (key) { self.setState({ tab: 'reports', rep: 'round', picked: key }); };
+    var kpis = KP.map(function (k) { var v = verdict(k), on = st.picked === k.key, sp = spark(k);
+      return { unit: k.unit, label: k.label, now: fmt(k, k.b), from: fmt(k, k.a), verdict: v[0], fg: v[1], line: v[1] === FLAT ? '#8590A2' : v[1], spark: sp.pts, lastY: sp.last,
+        pressed: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', pick: function () { self.setState({ picked: k.key }); }, why: function () { openWhy(k.key); } }; });
+    // Scorecard: low-cost leadership weights (provisional)
+    var P = [['Financial', 0.35, 54, 55, '#0C66E4', '#E9F2FF'], ['Customer', 0.20, 61, 59, '#1F845A', '#DCFFF1'], ['Internal process', 0.30, 47, 46, '#E56910', '#FFF3EB'], ['Learning & growth', 0.15, 44, 51, '#6E5DC6', '#F3F0FF']];
+    var PI = { Financial: [['FI', 'Revenue', '$15.2M', 1], ['OP', 'Cost per kWh', '$114', -1], ['FI', 'ROI on IT spend', '4%', 1]], Customer: [['OL', 'On-time delivery', '91%', 0], ['SM', 'Quote errors', '4', -1], ['SV', 'Warranty claim cycle', '9 days', 0]], 'Internal process': [['FI', 'Days to close', '10', 1], ['OP', 'Line 2 downtime', '20 h', -1], ['TC', 'System uptime', '98.8%', -1]], 'Learning & growth': [['FI', 'Oracle Fusion adoption', '58%', 1], ['HR', 'Training completion', '72%', 1], ['HR', 'Culture score', '52', 1]] };
+    var C = 2 * Math.PI * 36, dash = function (v) { return (v / 100 * C).toFixed(1) + ' ' + C.toFixed(1); };
+    var firmA = P.reduce(function (s, p) { return s + p[1] * p[2]; }, 0), firmB = P.reduce(function (s, p) { return s + p[1] * p[3]; }, 0), fd = firmB - firmA;
+    var TEAMS = [['Team Amp', 'Differentiation', 57.2, 1.4], ['Team Volt (you)', 'Low-cost leadership', firmB, fd], ['Team Ohm', 'Low-cost leadership', 52.1, -0.6], ['Team Flux', 'Focus: home storage', 51.4, 2.2], ['Team Joule', 'Differentiation', 49.8, -1.1], ['Team Watt', 'Focus: light EVs', 47.5, 0.3]].sort(function (a, b) { return b[2] - a[2]; });
+    var rk = TEAMS.findIndex(function (x) { return x[0].indexOf('(you)') > 0; }) + 1;
+    var UNITS = [['OP', 'Line 2 downtime', '14 h', '20 h', '+6 h', -1, 'Internal process', 'down'], ['OP', 'Cost per kWh', '$112', '$114', '+$2', -1, 'Financial', 'cost'], ['OP', 'Scrap rate', '4.1%', '4.2%', '+0.1 pts', -1, 'Internal process', ''], ['IL', 'Inventory accuracy', '86%', '86%', 'no change', 0, 'Internal process', ''], ['OL', 'On-time delivery', '91%', '91%', 'no change', 0, 'Customer', ''], ['SM', 'Quote errors', '3', '4', '+1', -1, 'Customer', 'quote'], ['SM', 'Forecast accuracy', '68%', '67%', '−1 pt', -1, 'Customer', ''], ['SV', 'Warranty claim cycle', '9 days', '9 days', 'no change', 0, 'Customer', ''], ['FI', 'Days to close', '12', '10', '−2 days', 1, 'Internal process', 'close'], ['FI', 'Oracle Fusion adoption', '0%', '58%', '+58 pts', 1, 'Learning & growth', 'adopt'], ['HR', 'Training completion', '64%', '72%', '+8 pts', 1, 'Learning & growth', ''], ['HR', 'Culture score', '49', '52', '+3', 1, 'Learning & growth', ''], ['TC', 'System uptime', '99.1%', '98.8%', '−0.3 pts', -1, 'Internal process', 'up'], ['PR', 'Supplier lead time', '21 days', '21 days', 'no change', 0, 'Financial', '']];
+    var LEAD = [['IL', 'Inbound logistics', 'Inventory accuracy', '86%', 0], ['OP', 'Operations', 'Line 2 downtime', '20 h', -1], ['OL', 'Outbound logistics', 'On-time delivery', '91%', 0], ['SM', 'Sales & marketing', 'Quote errors', '4', -1], ['SV', 'Service', 'Warranty claim cycle', '9 days', 0], ['FI', 'Finance', 'Days to close', '10', 1], ['HR', 'Human resources', 'Training completion', '72%', 1], ['TC', 'Technology dev.', 'System uptime', '98.8%', -1], ['PR', 'Procurement', 'Supplier lead time', '21 days', 0]];
+    var TONE = { 1: ['#DCFFF1', '#164B35', 'Better'], 0: ['#F1F2F4', '#44546F', 'Steady'], '-1': ['#FFECEB', '#5D1F1A', 'Worse'] };
+    var NEWS = [
+      ['This round', 'Round 2', 'Announced', '#206A83', 'National energy regulator', 'Battery passport rule: from round 6', 'From round 6, energy-storage integrators may only buy packs that carry a battery passport: a digital record of where each cell’s materials came from and how it was made.', 'Energy-storage integrators (one of your three customer groups), Operations, Procurement, Outbound logistics'],
+      ['Coming up', 'Round 4', 'Announced ahead', '#1F845A', 'Riverside Technical College', 'Battery-skills program opens', 'The local technical college opens evening courses in battery manufacturing and industrial IT. Places are limited; firms can sponsor students.', 'Human resources, Operations, Technology development'],
+      ['Coming up', 'Round 7', 'Announced ahead', '#AE2E24', 'Commodity markets', 'Lithium supply squeeze expected', 'Two large mines plan maintenance shutdowns. Analysts expect lithium carbonate to be scarce for two rounds; suppliers will favour customers who share forecasts.', 'Procurement, Inbound logistics, Operations']
+    ];
+    var REP = [['round', 'Round 2 report', 'What happened and why', ''], ['units', 'Unit KPIs', '14 KPIs across 9 units', ''], ['fin', 'Financial statements', 'Income statement', ''], ['world', 'Outside world', 'News for every team', '1 new'],
+      ['mkt', 'Market research', 'Customer groups and demand', 'To be decided'], ['comp', 'Competitor report', 'What other teams did', 'To be decided'], ['ind', 'Industry report', 'Battery market and prices', 'To be decided']];
+    // Operations: the firm running today
+    var tones = { ok: ['#DCFFF1', '#216E4E', 'OK'], warn: ['#FFF7D6', '#7F5F01', 'Check'], bad: ['#FFECEB', '#AE2E24', 'Failed'] };
+    var pool = [
+      ['OP', 'BT-', 'Batch of 480 cells passed formation on Line 1', 'ok'], ['SM', 'QT-', 'Quote to Voltway sent from a personal spreadsheet', 'warn'], ['OL', 'SO-', 'Order for 120 home-storage packs shipped', 'ok'],
+      ['OP', 'BT-', 'Line 2 coating temperature above 85 °C for 4 minutes', 'warn'], ['FI', 'INV-', 'Supplier invoice matched in Oracle Fusion', 'ok'], ['TC', 'TK-', 'Ticket: accounting database slow', 'warn'],
+      ['IL', 'GR-', 'Cathode powder received, count off by 2 drums', 'warn'], ['SV', 'WC-', 'Warranty claim logged by email, no case number', 'bad'], ['FI', 'INV-', 'Invoice keyed by hand into the old ledger', 'warn'], ['PR', 'PO-', 'Purchase order for separator film approved', 'ok']];
+    var feed = [];
+    for (var i = 0; i < 7; i++) { var k = t + 20 - i, row = pool[k % pool.length], tn = tones[row[3]], secs = 9 * 3600 + 12 * 60 + k * 11;
+      var hh = Math.floor(secs / 3600), mm = Math.floor(secs / 60) % 60, ss = secs % 60;
+      feed.push({ time: hh + ':' + (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss, unit: row[0], id: row[1] + (40210 + k), text: row[2], bg: tn[0], fg: tn[1], label: tn[2], cls: i === 0 ? 'fresh' : '' }); }
+    var fmtN = function (n) { return Math.round(n).toLocaleString('en-US'); };
+    var temp = 27 + (t % 5);
+    var M = function (name, v, s, note) { var c = tones[s]; return { name: name, v: v, bg: s === 'ok' ? '#4BCE97' : s === 'warn' ? '#F5CD47' : '#F87168', fg: '#172B4D', note: note }; };
+    return {
+      tabs: [['score', 'Scorecard', ''], ['ops', 'Operations', ''], ['reports', 'Reports', '1 new']].map(function (x) { var on = st.tab === x[0]; return { label: x[1], badge: x[2], hasBadge: !!x[2], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ tab: x[0] }); } }; }),
+      isScore: st.tab === 'score', isOps: st.tab === 'ops', isReports: st.tab === 'reports',
+      firm: firmB.toFixed(1), firmDash: dash(firmB), firmDelta: (fd >= 0 ? '+' : '−') + Math.abs(fd).toFixed(1), rank: rk + ' of ' + TEAMS.length,
+      weightLine: P.map(function (p) { return p[0] + ' ' + p[1].toFixed(2); }).join(' · '),
+      persp: P.map(function (p) { var d = p[3] - p[2]; return { name: p[0], w: p[1].toFixed(2), score: String(p[3]), dash: dash(p[3]), delta: (d >= 0 ? '+' : '−') + Math.abs(d), dFg: d >= 0 ? GOOD : BAD, color: p[4], soft: p[5],
+        open: function () { self.setState({ tab: 'reports', rep: 'units' }); },
+        items: PI[p[0]].map(function (x) { return { unit: x[0], k: x[1], v: x[2], arrow: x[3] > 0 ? '↑' : x[3] < 0 ? '↓' : '–', fg: x[3] > 0 ? GOOD : x[3] < 0 ? BAD : '#8590A2' }; }) }; }),
+      unitTiles: LEAD.map(function (u) { var c = TONE[u[4]]; return { code: u[0], name: u[1], kpi: u[2], v: u[3], bg: c[0], fg: c[1], state: c[2] }; }),
+      kpis: kpis,
+      teams: TEAMS.map(function (x, i) { var me = x[0].indexOf('(you)') > 0; return { r: String(i + 1), name: x[0], strat: x[1], s: x[2].toFixed(1), d: (x[3] >= 0 ? '+' : '−') + Math.abs(x[3]).toFixed(1), dFg: x[3] >= 0 ? GOOD : BAD, fw: me ? '700' : '400', bg: me ? '#E9F2FF' : '#fff' }; }),
+      liveLabel: st.paused ? 'Paused' : 'Live · round 3, week 2',
+      pauseLabel: st.paused ? 'Resume' : 'Pause',
+      togglePause: function () { self.setState({ paused: !st.paused }); },
+      counters: [
+        { glyph: 'OP', label: 'Cells made today', value: fmtN(18240 + t * 37), bg: '#E9F2FF', fg: '#0055CC' },
+        { glyph: 'OL', label: 'Packs shipped this week', value: fmtN(412 + Math.floor(t / 3)), bg: '#DCFFF1', fg: '#216E4E' },
+        { glyph: 'SM', label: 'Quotes open', value: fmtN(37 + (t % 4)), bg: '#FFF3EB', fg: '#A54800' },
+        { glyph: 'TC', label: 'IT tickets open', value: fmtN(23 + (t % 3)), bg: '#F3F0FF', fg: '#5E4DB2' }
+      ],
+      monitors: [M('Line 1', 'running', 'ok', 'Output on plan'), M('Line 2', temp > 29 ? 'hot' : 'running', temp > 29 ? 'warn' : 'ok', 'Coating machine C-2 temperature'), M('Formation', 'running', 'ok', ''), M('Server room', temp + ' °C', temp > 30 ? 'bad' : temp > 28 ? 'warn' : 'ok', 'Cooling is old; virtualization takes effect this round'),
+        M('Oracle Fusion', 'up', 'ok', 'Finance ledger'), M('Old ERP', 'up', 'warn', 'Still used by Procurement and Inbound'), M('Email', 'up', 'ok', ''), M('VPN', 'up', 'ok', ''), M('Edge box LB-02', 'Pending', 'warn', 'Bought, not deployed in the IT Lab'), M('Backups', 'last night', 'ok', '')],
+      feed: feed,
+      pipes: [
+        { name: 'Line 2 machine data → nowhere', status: 'Not captured', fg: BAD, bar: '#F87168', pct: 4, note: 'Readings stay on the controller until the edge box is deployed' },
+        { name: 'Oracle Fusion ledger → reports', status: 'Running', fg: '#0055CC', bar: '#1D7AFC', pct: (t * 9) % 100, note: 'Nightly · 2 accountants still keep a spreadsheet' },
+        { name: 'Sales spreadsheets → anywhere', status: 'Manual', fg: '#7F5F01', bar: '#F5CD47', pct: 30, note: 'Each rep emails a copy on Fridays' },
+        { name: 'Old ERP → Oracle Fusion', status: 'Running', fg: '#0055CC', bar: '#1D7AFC', pct: (t * 14 + 40) % 100, note: 'Supplier invoices, every 4 hours' }
+      ],
+      reports: REP.map(function (r) { var off = r[3] === 'To be decided', on = st.rep === r[0]; return { name: r[1], sub: r[2], tag: r[3], hasTag: !!r[3], tagBg: off ? '#F1F2F4' : '#FFECEB', tagFg: off ? '#5E6B81' : '#AE2E24', off: off ? 'true' : 'false', pressed: on ? 'true' : 'false',
+        bg: on ? '#E9F2FF' : '#fff', bd: on ? '#0C66E4' : 'transparent', fg: off ? '#8590A2' : '#172B4D', cur: off ? 'default' : 'pointer', go: function () { if (!off) self.setState({ rep: r[0] }); } }; }),
+      repRound: st.rep === 'round', repUnits: st.rep === 'units', repFin: st.rep === 'fin', repWorld: st.rep === 'world',
+      events: events,
+      sel: { label: sel.label, from: fmt(sel, sel.a), to: fmt(sel, sel.b), persp: sel.persp, chain: sel.chain, ask: sel.ask },
+      unitRows: UNITS.map(function (u) { return { unit: u[0], k: u[1], a: u[2], b: u[3], d: u[4], fg: u[5] > 0 ? GOOD : u[5] < 0 ? BAD : FLAT, persp: u[6], hasWhy: !!u[7], why: function () { self.setState({ rep: 'round', picked: u[7] }); } }; }),
+      fin: [['Revenue', '$15.2M', '+$0.2M', 1, '700'], ['Cost of goods sold', '$11.6M', '+$0.3M', -1, '400'], ['IT spend (budget $1.80M)', '$1.89M', 'over by $0.09M', -1, '400'], ['Other operating costs', '$1.12M', '−$0.02M', 1, '400'], ['Operating profit', '$0.59M', '−$0.10M', -1, '700'], ['Cash at end of round', '$8.4M', '−$0.6M', -1, '400']].map(function (f) { return { k: f[0], v: f[1], d: f[2], dFg: f[3] > 0 ? GOOD : BAD, fw: f[4] }; }),
+      news: NEWS.map(function (n) { return { when: n[0], round: n[1], status: n[2], color: n[3], source: n[4], title: n[5], body: n[6], touches: n[7] }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,1 +1,228 @@
-{"v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-08T06:21:47Z"}, "title": "MIS Sim \u2014 Transformation prototype (P0)", "launch": {"view": "focused", "file": "Platform.dc.html"}, "pages": [], "boards": {"Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1180, "title": "Operations floor", "expand": "fill", "is_interactive": true}, "SystemMap.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1180, "title": "System map", "expand": "fill", "is_interactive": true}, "Marketplace.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 1760, "title": "Marketplace \u2014 build, buy or hybrid", "expand": "fill", "is_interactive": true}, "DataHub.dc.html": {"x": 0, "y": 1880, "w": 1440, "h": 1400, "title": "Data hub", "expand": "fill", "is_interactive": true}, "People.dc.html": {"x": 1520, "y": 1880, "w": 1440, "h": 1180, "title": "People & staff agents", "expand": "fill", "is_interactive": true}, "QuarterReport.dc.html": {"x": 3040, "y": 1880, "w": 1440, "h": 1180, "title": "Quarter report", "expand": "fill", "is_interactive": true}, "Platform.dc.html": {"x": 0, "y": 3640, "w": 1440, "h": 1500, "title": "IT infrastructure (battery case)", "expand": "fill", "is_interactive": true}, "Applications.dc.html": {"x": 1520, "y": 3640, "w": 1440, "h": 1500, "title": "Applications (battery case)", "expand": "fill", "is_interactive": true}, "Rollout.dc.html": {"x": 4560, "y": 3640, "w": 1440, "h": 1500, "title": "Rollout (battery case)", "expand": "fill", "is_interactive": true}, "Training.dc.html": {"x": 3040, "y": 3640, "w": 1440, "h": 1500, "title": "Training (battery case)", "expand": "fill", "is_interactive": true}, "Powerhouse.dc.html": {"x": 6080, "y": 3640, "w": 1440, "h": 1500, "title": "IT Powerhouse (battery case)", "expand": "fill", "is_interactive": true}, "Research.dc.html": {"x": 7600, "y": 3640, "w": 1440, "h": 1500, "title": "Research (battery case)", "expand": "fill", "is_interactive": true}, "Lab.dc.html": {"x": 9120, "y": 3640, "w": 1440, "h": 1500, "title": "IT Lab (battery case)", "expand": "fill", "is_interactive": true}, "Report.dc.html": {"x": 10640, "y": 3640, "w": 1440, "h": 1500, "title": "Quarter report (battery case)", "expand": "fill", "is_interactive": true}}, "order": ["Main.dc.html", "SystemMap.dc.html", "Marketplace.dc.html", "DataHub.dc.html", "People.dc.html", "QuarterReport.dc.html", "Platform.dc.html", "Applications.dc.html", "Training.dc.html", "Rollout.dc.html", "Powerhouse.dc.html", "Research.dc.html", "Lab.dc.html", "Report.dc.html"], "notes": {"title": {"x": 0, "y": -300, "text": "Transformation sim \u2014 P0 clickable prototype (sample data)", "kind": "title1", "maxW": 4480}, "about": {"x": -560, "y": 0, "w": 460, "size": "m", "fill": "orange", "text": "Prototype for design/09-transformation-sim-spec.md (P0).\n\nAll figures are SAMPLE data, not engine output. Press Play on any screen and use the left menu to move between screens.\n\nBuzzing screens: Operations floor, System map, Data hub. Others are vivid but still.\n\nScenario: Tri-Valley Group, three merged divisions, round 3 of 6 (Consolidate)."}, "layered": {"x": 0, "y": 3340, "text": "Layered flow \u2014 battery case screens (design/11)", "kind": "title1", "maxW": 12100}, "layeredAbout": {"x": -560, "y": 3640, "w": 460, "size": "m", "fill": "blue", "text": "New scenario: Quellis Energy Systems (fictional battery maker), round 1 of 10.\n\nIT infrastructure: two landing cards (View existing / Create a new infrastructure).\n\nView existing: 8 module cards; each opens a table (type, item, vendor, tier, add-ons, base cost, created). Click a row to change it in a pop-up window; changes take effect when the round closes.\n\nCreate: guided steps through Laudon ch. 5's components (data split into storage and tools, ch. 6). Steps unlock in order; no skipping.\n\nSample prices: design/11 first guesses.\n\nApplications: landing cards; existing apps by unit (table: application, approach, vendor, tier, add-ons, needs met, base cost, created; click a row to change it). Add: 6 locked-in-order steps: unit, talk to the manager (AI persona, five needs), approach (suite / composable / custom, ch. 9), product and tier (customisation warning), add-ons (ch. 9, 11, 12, with what they rely on), review (needs met after the infrastructure boost, manager's reaction).\n\nRollout (Laudon ch. 1, Table 1.3 complementary assets): plans per application. Organizational choices (process redesign, decision rights, project team) set value captured; managerial choices (sponsor, training, super-users, incentives) set adoption. Review shows delivered \u00d7 adoption \u00d7 captured, against the same software with no plan.\n\nTraining (before Rollout): programs set up once (content, audience, format, provider, length, hands-on practice, follow-up coaching); cost per person moves with the sliders and sets the tier. Rollouts pick a program from a drop-down.\n\nIT Powerhouse (after Rollout): eight one-off boosters, one per Table 1.3 item (organizational, managerial, social); at most 2 a round; firm-wide, one unit or one go-live; 1\u20132 rounds; buying one again counts for less.\n\nResearch (menu item before IT infrastructure): Inbox (board, managers, IT, vendors, interview answers), Unit profiles (what each unit does, uses, its five needs, priorities found by interview), Request an interview (a manager, up to two questions, 4 interviews a round).\n\nIT Lab (after IT infrastructure): lab items bought on IT infrastructure arrive Pending and have no effect until set up, tested (replay of last quarter's events) and deployed. Virtualization lab works: create Windows/Linux VMs with vCPU, memory, disk, host and network; boot console with commands; HA switch; month-end and host-failure replay; deploy checklist.\n\nQuarter report (battery case): Replay (week-by-week timeline with KPI tiles and a Why chain ending in questions, not advice), Balanced Scorecard (four perspectives weighted by strategy, culture in learning & growth, financial summary, all teams), Unit KPIs (one home unit, one perspective), Outside world (news announced ahead, same for every team)."}}, "designSystems": []}
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Applications.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Applications (battery case)",
+      "w": 1440,
+      "x": 1520,
+      "y": 3640
+    },
+    "Artboard-vyum.dc.html": {
+      "h": 600,
+      "handmade": true,
+      "page": "page-1qpbrn",
+      "title": "Artboard 1",
+      "w": 800,
+      "x": 0,
+      "y": 0
+    },
+    "DataHub.dc.html": {
+      "expand": "fill",
+      "h": 1400,
+      "is_interactive": true,
+      "title": "Data hub",
+      "w": 1440,
+      "x": 0,
+      "y": 1880
+    },
+    "Lab.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "IT Lab (battery case)",
+      "w": 1440,
+      "x": 9120,
+      "y": 3640
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "Operations floor",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Marketplace.dc.html": {
+      "expand": "fill",
+      "h": 1760,
+      "is_interactive": true,
+      "title": "Marketplace — build, buy or hybrid",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "People.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "People & staff agents",
+      "w": 1440,
+      "x": 1520,
+      "y": 1880
+    },
+    "Platform.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "IT infrastructure (battery case)",
+      "w": 1440,
+      "x": 0,
+      "y": 3640
+    },
+    "Powerhouse.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "IT Powerhouse (battery case)",
+      "w": 1440,
+      "x": 6080,
+      "y": 3640
+    },
+    "QuarterReport.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "Quarter report",
+      "w": 1440,
+      "x": 3040,
+      "y": 1880
+    },
+    "Research.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Research (battery case)",
+      "w": 1440,
+      "x": 7600,
+      "y": 3640
+    },
+    "Rollout.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Rollout (battery case)",
+      "w": 1440,
+      "x": 4560,
+      "y": 3640
+    },
+    "SystemMap.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "System map",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Training.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Training (battery case)",
+      "w": 1440,
+      "x": 3040,
+      "y": 3640
+    },
+    "Dashboard.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Dashboard (battery case)",
+      "w": 1440,
+      "x": 10640,
+      "y": 3640
+    },
+    "Inbox.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Inbox (battery case)",
+      "w": 1440,
+      "x": 12160,
+      "y": 3640
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-08T06:21:47Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "file": "Platform.dc.html",
+    "view": "focused"
+  },
+  "noteOrder": [
+    "title",
+    "about",
+    "layered",
+    "layeredAbout"
+  ],
+  "notes": {
+    "about": {
+      "fill": "orange",
+      "size": 24,
+      "text": "Prototype for design/09-transformation-sim-spec.md (P0).\n\nAll figures are SAMPLE data, not engine output. Press Play on any screen and use the left menu to move between screens.\n\nBuzzing screens: Operations floor, System map, Data hub. Others are vivid but still.\n\nScenario: Tri-Valley Group, three merged divisions, round 3 of 6 (Consolidate).",
+      "w": 460,
+      "x": -560,
+      "y": 0
+    },
+    "layered": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Layered flow — battery case screens (design/11)",
+      "w": 240,
+      "x": 0,
+      "y": 3340
+    },
+    "layeredAbout": {
+      "fill": "blue",
+      "size": 24,
+      "text": "New scenario: Quellis Energy Systems (fictional battery maker), round 1 of 10.\n\nIT infrastructure: two landing cards (View existing / Create a new infrastructure).\n\nView existing: 8 module cards; each opens a table (type, item, vendor, tier, add-ons, base cost, created). Click a row to change it in a pop-up window; changes take effect when the round closes.\n\nCreate: guided steps through Laudon ch. 5's components (data split into storage and tools, ch. 6). Steps unlock in order; no skipping.\n\nSample prices: design/11 first guesses.\n\nApplications: landing cards; existing apps by unit (table: application, approach, vendor, tier, add-ons, needs met, base cost, created; click a row to change it). Add: 6 locked-in-order steps: unit, talk to the manager (AI persona, five needs), approach (suite / composable / custom, ch. 9), product and tier (customisation warning), add-ons (ch. 9, 11, 12, with what they rely on), review (needs met after the infrastructure boost, manager's reaction).\n\nRollout (Laudon ch. 1, Table 1.3 complementary assets): plans per application. Organizational choices (process redesign, decision rights, project team) set value captured; managerial choices (sponsor, training, super-users, incentives) set adoption. Review shows delivered × adoption × captured, against the same software with no plan.\n\nTraining (before Rollout): programs set up once (content, audience, format, provider, length, hands-on practice, follow-up coaching); cost per person moves with the sliders and sets the tier. Rollouts pick a program from a drop-down.\n\nIT Powerhouse (after Rollout): eight one-off boosters, one per Table 1.3 item (organizational, managerial, social); at most 2 a round; firm-wide, one unit or one go-live; 1–2 rounds; buying one again counts for less.\n\nResearch (menu item before IT infrastructure): Inbox (board, managers, IT, vendors, interview answers), Unit profiles (what each unit does, uses, its five needs, priorities found by interview), Request an interview (a manager, up to two questions, 4 interviews a round).\n\nIT Lab (after IT infrastructure): lab items bought on IT infrastructure arrive Pending and have no effect until set up, tested (replay of last round's events) and deployed. Virtualization lab works: create Windows/Linux VMs with vCPU, memory, disk, host and network; boot console with commands; HA switch; month-end and host-failure replay; deploy checklist.\n\nFrame (S54, S55): MIS-BNBU logo; top bar carries the case name (Quellis Energy Systems), team, budget, lock time and round on every page. Sidebar: Dashboard, Inbox, Research, Decisions (collapsible: IT infrastructure, IT Lab, Applications, Training, Rollout, IT Powerhouse), Marketplace, Data hub, People & agents. Page header: icon + bold title + one-line purpose; list views put the + New button top right of the table; tables have no zebra.\n\nDashboard: Scorecard tab (scorecard index ring with provisional weights, four perspective meters, units at a glance, key metrics with sparklines, all teams), Operations tab (the firm running live: counters, plant and IT status, activity stream, data flows), Reports tab (round report with what happened and why, unit KPIs, financial statements, outside world; market research, competitor and industry reports to be decided).\n\nInbox: its own page (messages from the board, managers, IT, vendors and interview answers).",
+      "w": 460,
+      "x": -560,
+      "y": 3640
+    },
+    "title": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Transformation sim — P0 clickable prototype (sample data)",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "SystemMap.dc.html",
+    "Marketplace.dc.html",
+    "DataHub.dc.html",
+    "People.dc.html",
+    "QuarterReport.dc.html",
+    "Platform.dc.html",
+    "Applications.dc.html",
+    "Training.dc.html",
+    "Rollout.dc.html",
+    "Powerhouse.dc.html",
+    "Research.dc.html",
+    "Lab.dc.html",
+    "Dashboard.dc.html",
+    "Inbox.dc.html",
+    "Artboard-vyum.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Page 1"
+    },
+    {
+      "id": "page-1qpbrn",
+      "name": "Page 2"
+    }
+  ],
+  "title": "MIS Sim — Transformation prototype (P0)"
+}

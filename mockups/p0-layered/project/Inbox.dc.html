@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/b6cf6665c1cd05433f0b4bfa44c83f0f') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/53beeec44a32937527bd46ec651c78ef') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+body{margin:0;background:#fff;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-feature-settings:'cv11';letter-spacing:-0.005em;color:#172B4D;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:#0C66E4}a:hover{color:#0055CC}
+:focus-visible{outline:2px solid #0C66E4;outline-offset:2px}
+input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3px!important}
+.side{flex:1 1 220px;max-width:260px;background:#F7F8F9;border-right:1px solid #DCDFE4;padding:0 0 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
+.side details{display:flex;flex-direction:column}
+.side summary{list-style:none;cursor:pointer}
+.side summary::-webkit-details-marker{display:none}
+.side summary .chev{margin-left:auto;transition:transform .15s}
+.side details[open] summary .chev{transform:rotate(90deg)}
+.nav.sub{padding-left:44px;font-size:13px}
+.nav .badge{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;padding:1px 6px;border-radius:9px;background:#0C66E4;color:#fff;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid #DCDFE4;margin-bottom:10px;box-sizing:border-box}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#172B4D;line-height:1.1}
+.brand-sub{font-size:11px;color:#5E6B81}
+.brand-tile{width:32px;height:32px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.nav-sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;padding:14px 16px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 16px;color:#2C3E5D;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0055CC;box-shadow:inset 3px 0 0 #0C66E4}
+.nav.old{color:#6B778C;font-weight:400}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:-24px -32px 0;min-height:56px;padding:8px 32px;box-sizing:border-box;background:#fff;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81}
+.topbar strong{color:#172B4D;font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#F1F2F4;color:#172B4D}
+.chip.blue{background:#E9F2FF;color:#0055CC}
+.case{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#172B4D}
+.case svg{color:#0C66E4}
+.pg-head{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2);padding:22px 24px}
+.pg-head.pg-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.pg-row{display:flex;align-items:center;gap:10px}
+.pg-tag{margin-left:auto;font-size:12px;font-weight:600;color:#5E6B81}
+.pg-icon{flex:0 0 32px;height:32px;border-radius:3px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center}
+.pg-icon svg{width:20px;height:20px}
+.pg-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;color:#172B4D}
+.pg-desc{margin:0;font-size:14px;line-height:1.5;color:#5E6B81;max-width:768px}
+.btn.primary{border:1px solid #0C66E4;background:#0C66E4;color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.primary:hover{background:#0055CC}
+.pg-sub{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#172B4D}
+.card{background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.card .card{box-shadow:none}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 14px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:24px;background:#fff;color:#172B4D;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.big:hover{background:#F7F8F9}
+.opt{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:12px 14px;background:#fff;color:#172B4D;width:100%}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:32px;padding:0 12px;border-radius:3px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;background:#F7F8F9;padding:10px 16px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 16px;height:46px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr{cursor:pointer;transition:background .1s}
+.grid tbody tr:last-child td{border-bottom:0}
+.grid tbody tr:hover{background:#F1F2F4!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#5E6B81}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:none;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" class="side">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#0C66E4"></rect><rect x="7" y="17" width="4" height="8" rx="1" fill="#fff"></rect><rect x="14" y="12" width="4" height="13" rx="1" fill="#fff"></rect><rect x="21" y="7" width="4" height="18" rx="1" fill="#fff"></rect><path d="M7 12l7-5 4 3 7-5" fill="none" stroke="#85B8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div class="brand-name">MIS-BNBU</div><div class="brand-sub">MIS simulation</div></div></div>
+<a class="nav" href="Dashboard.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Dashboard</a>
+<a class="nav on" href="Inbox.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
+<a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
+<a class="nav sub" href="Lab.dc.html">IT Lab</a>
+<a class="nav sub" href="Applications.dc.html">Applications</a>
+<a class="nav sub" href="Training.dc.html">Training</a>
+<a class="nav sub" href="Rollout.dc.html">Rollout</a>
+<a class="nav sub" href="Powerhouse.dc.html">IT Powerhouse</a>
+</details>
+<a class="nav" href="Marketplace.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
+<a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
+
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Research</h1><span class="pg-tag">Laudon ch. 2</span></div>
+<p class="pg-desc">Find out what each unit needs before you build. Interviews take managers’ time: {{ivLimit}} a round.</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;max-width:1100px">
+<sc-for list="{{landCards}}" as="c" hint-placeholder-count="3">
+<button type="button" class="big" onClick="{{c.go}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:210px">
+<span style="width:48px;height:48px;border-radius:4px;background:{{c.iconBg}};color:{{c.iconFg}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">{{c.icon}}</span>
+<span style="font-size:20px;font-weight:600">{{c.title}}</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">{{c.text}}</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{c.line}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isInbox}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg></span><h1 class="pg-title">Inbox</h1></div><p class="pg-desc">Messages from the board, your managers, IT and vendors, and the answers to your interviews. {{inboxLine}}</p></div>
+<a class="btn primary" href="Research.dc.html" style="min-height:36px">Request an interview</a>
+</header>
+<div role="group" aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{mfilters}}" as="f" hint-placeholder-count="5"><button type="button" class="chipq" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="border:1px solid {{f.border}};background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></sc-for>
+</div>
+<section class="card" style="padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);min-height:560px">
+<div style="border-right:1px solid #DCDFE4;overflow:auto;max-height:640px">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="6">
+<button type="button" onClick="{{m.open}}" aria-current="{{m.current}}" style="font:inherit;width:100%;text-align:left;cursor:pointer;border:0;border-bottom:1px solid #F1F2F4;border-left:3px solid {{m.edge}};background:{{m.bg}};padding:10px 14px;display:flex;flex-direction:column;gap:3px;color:#172B4D">
+<span style="display:flex;gap:8px;align-items:center;min-width:0"><span style="width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:{{m.dot}}"></span><span style="font-weight:{{m.weight}};font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">{{m.from}}</span><span style="font-size:12px;color:#626F86;white-space:nowrap">Rd {{m.round}}</span></span>
+<span style="font-size:13px;font-weight:{{m.weight}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:16px">{{m.subject}}</span>
+<span style="padding-left:16px"><span class="pill" style="background:{{m.tBg}};color:{{m.tFg}}">{{m.tag}}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;overflow:auto;max-height:640px">
+<sc-if value="{{cur}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<span style="width:40px;height:40px;border-radius:50%;background:{{cur.avBg}};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">{{cur.initials}}</span>
+<div style="flex:1 1 220px"><div style="font-weight:600;font-size:15px">{{cur.from}}</div><div style="font-size:13px;color:#626F86">{{cur.role}} · Round {{cur.round}}</div></div>
+<span class="pill" style="background:{{cur.tBg}};color:{{cur.tFg}}">{{cur.tag}}</span>
+</div>
+<h2 style="margin:0;font-size:20px;font-weight:600">{{cur.subject}}</h2>
+<sc-for list="{{cur.body}}" as="p" hint-placeholder-count="3">
+<div style="font-size:15px;line-height:1.6">
+<sc-if value="{{p.q}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;font-weight:700;color:#5E4DB2;margin-bottom:2px">{{p.q}}</div></sc-if>
+<div>{{p.a}}</div></div>
+</sc-for>
+<sc-if value="{{cur.unit}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid #F1F2F4;padding-top:12px">
+<button type="button" class="btn" onClick="{{cur.openUnit}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Open the {{cur.unit}} profile</button>
+<button type="button" class="btn" onClick="{{cur.askMore}}" style="border:1px solid #0C66E4;background:#fff;color:#0C66E4">Ask a follow-up question</button>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isUnits}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Unit profiles</h1></div><p class="pg-desc">Click a unit to see what it does, what it uses, its needs, and what your interviews found.</p></div>
+</header>
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">Code</th><th scope="col">Unit</th><th scope="col">Manager</th><th scope="col" class="num">Staff</th><th scope="col">Uses today</th><th scope="col" title="Needs whose priority you have found out">Priorities known</th><th scope="col" title="Rounds you interviewed this manager">Interviewed</th></tr></thead>
+<tbody>
+<sc-for list="{{unitRows}}" as="u" hint-placeholder-count="9">
+<tr style="background:{{u.bg}}">
+<td><span class="code">{{u.code}}</span></td>
+<td><button type="button" class="lnk" onClick="{{u.open}}">{{u.name}}</button></td>
+<td>{{u.mgr}}</td>
+<td class="num">{{u.staff}}</td>
+<td class="clip" style="max-width:220px" title="{{u.today}}">{{u.today}}</td>
+<td><span class="bar"><span style="width:{{u.knownPct}}%;background:#0C66E4"></span></span><strong>{{u.known}}</strong><span style="color:#626F86"> of 5</span></td>
+<td>{{u.ivd}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<sc-if value="{{profOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Unit profile" class="card" style="width:min(940px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div style="background:#fff;color:#172B4D;border-bottom:1px solid #DCDFE4;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
+<div style="flex:1 1 300px"><div style="font-size:12px;color:#5E6B81">{{pf.code}} · {{pf.mgr}}, {{pf.role}} · {{pf.staff}} staff</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{pf.name}}</h2></div>
+</div>
+<div style="flex:1 1 auto;overflow:auto;padding:18px 24px;display:flex;flex-direction:column;gap:16px">
+<p style="margin:0;font-size:15px;line-height:1.55">{{pf.does}}</p>
+<div style="font-size:14px"><span style="color:#626F86">Uses today:</span> <strong>{{pf.today}}</strong></div>
+<div><div class="sect" style="margin-bottom:8px">Needs</div>
+<table class="grid" style="min-width:0"><thead><tr><th scope="col">#</th><th scope="col">Need</th><th scope="col">Priority (from your interviews)</th></tr></thead>
+<tbody><sc-for list="{{pf.needs}}" as="n" hint-placeholder-count="5"><tr style="background:{{n.bg}}"><td class="mono">{{n.i}}</td><td>{{n.need}}</td><td><span class="pill" style="background:{{n.pBg}};color:{{n.pFg}}">{{n.prio}}</span></td></tr></sc-for></tbody></table>
+<p style="margin:6px 0 0;font-size:12px;color:#626F86">Priorities show once you ask the manager "Which needs matter most to you?". Your strategy shapes the answer.</p></div>
+<div><div class="sect" style="margin-bottom:8px">Interview notes</div>
+<sc-if value="{{pf.noNotes}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:14px;color:#626F86">No interviews yet.</p></sc-if>
+<sc-for list="{{pf.notes}}" as="x" hint-placeholder-count="2"><div style="font-size:14px;line-height:1.55;margin-bottom:8px"><div style="font-size:12px;font-weight:700;color:#5E4DB2">Round {{x.round}} · {{x.q}}</div>{{x.a}}</div></sc-for>
+</div>
+</div>
+<div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
+<span style="flex:1 1 200px;font-size:13px;color:#626F86">{{ivLeftLine}}</span>
+<button type="button" class="btn" onClick="{{pf.close}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Close</button>
+<button type="button" class="btn" onClick="{{pf.interview}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">Interview {{pf.first}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isInterview}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Request an interview</h1></div><p class="pg-desc">Choose a manager and up to two questions. The answer arrives in your inbox and is saved to the unit profile.</p></div>
+<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px">{{ivLeftLine}}</div>
+</header>
+<section class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px;max-width:980px;box-sizing:border-box">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;max-width:520px">Manager
+<select value="{{iv.unit}}" onChange="{{setIvUnit}}" style="font:inherit;font-size:15px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px;background:#fff;color:#172B4D">
+<sc-for list="{{mgrOpts}}" as="o" hint-placeholder-count="9"><option value="{{o.v}}">{{o.label}}</option></sc-for>
+</select></label>
+<fieldset style="border:0;margin:0;padding:0"><legend style="font-size:14px;font-weight:600;padding:0;margin-bottom:8px">Questions (up to two)</legend>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{qs}}" as="q" hint-placeholder-count="5">
+<button type="button" role="checkbox" aria-checked="{{q.checked}}" aria-disabled="{{q.lockedAria}}" onClick="{{q.toggle}}" style="font:inherit;font-size:14px;cursor:{{q.cursor}};border:1px solid {{q.border}};border-radius:4px;background:{{q.bg}};color:{{q.fg}};min-height:48px;padding:8px 12px;display:flex;align-items:center;gap:10px;text-align:left"><span style="flex:0 0 18px;height:18px;border-radius:3px;border:2px solid {{q.box}};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:2px;background:{{q.dot}}"></span></span><span style="flex:1"><span style="display:block;font-weight:600">{{q.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{q.sub}}</span></span><sc-if value="{{q.asked}}" hint-placeholder-val="{{ false }}"><span class="pill" style="background:#F1F2F4;color:#44546F">{{q.asked}}</span></sc-if></button>
+</sc-for>
+</div></fieldset>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid #F1F2F4;padding-top:14px">
+<button type="button" class="btn" onClick="{{send}}" aria-disabled="{{sendBlocked}}" style="border:1px solid {{sendBg}};background:{{sendBg}};color:#fff;cursor:{{sendCur}}">Send request</button>
+<span style="font-size:13px;color:{{ivMsgFg}}">{{ivMsg}}</span>
+</div>
+</section>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample messages and answers · Quellis Energy Systems and everyone in it are fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'inbox', filter: 'all', sel: 'M1', prof: '', iv: { unit: '', qs: [] }, ivMsg: '',
+      read: { M1: true },
+      asked: [ { unit: 'FI', q: 'Q2', round: 1 }, { unit: 'FI', q: 'Q1', round: 1 } ],
+      replies: [ { id: 'M7', unit: 'FI', qs: ['Q1', 'Q2'], round: 1 } ] };
+  }
+  renderVals() {
+    var self = this, st = this.state, ROUND = 2, LIMIT = 4;
+    // Units: needs and lead need are the same lists the Applications page scores against.
+    var U = [
+      { code: 'IL', name: 'Inbound logistics', mgr: 'Marco Reyes', role: 'Inbound logistics manager', staff: 60, today: 'Microsoft Excel (SW-040)', lead: 2,
+        does: 'Receives cells, cathode and anode materials, casings and electronics from suppliers, checks them in and stores them until the line needs them.',
+        needs: ['Know exact stock on hand', 'Know when supplier shipments will arrive', 'Materials planned to the production schedule', 'Track each lot from dock to line', 'Real-time counts by camera'],
+        q1: 'We count stock by hand and still get it wrong. Half my day goes on chasing suppliers to find out what is arriving.',
+        q3: 'One big Excel workbook, shared by email. Two people update it, and by Wednesday nobody trusts the numbers.',
+        q4: 'My team is practical. Give them handheld scanners and a week of help, and they will be fine. Classroom slides will not stick.',
+        q5: 'If the counts in the new system are wrong on day one, people go straight back to the spreadsheet.' },
+      { code: 'OP', name: 'Operations', mgr: 'Priya Nair', role: 'Operations director', staff: 400, today: 'Microsoft Excel (SW-040)', lead: 2,
+        does: 'Runs the cell and pack lines in two plants: schedules production, keeps the equipment running and checks quality.',
+        needs: ['Plan and schedule production to orders', 'Catch defects on the line', 'Keep equipment running', 'Live plant dashboard with alerts', 'True cost per cell and pack'],
+        q1: 'Unplanned stoppages. A line down for a shift costs more than most of the software you are looking at.',
+        q3: 'Schedules in Excel, machine data on the controllers and nowhere else. Supervisors write problems on a whiteboard.',
+        q4: 'Four hundred people on three shifts. Night shift never gets trained properly. Some supervisors will help, some will resist.',
+        q5: 'Taking supervisors off the floor for training in a busy month. And a system that makes them type more than they do now.' },
+      { code: 'OL', name: 'Outbound logistics', mgr: 'Tom Becker', role: 'Outbound logistics manager', staff: 50, today: 'Microsoft Excel (SW-040)', lead: 2,
+        does: 'Picks, packs and ships battery packs to vehicle makers and storage customers, and handles returns.',
+        needs: ['Pick, pack and ship on time', 'Tell customers where their order is', 'Optimise routes and loads', 'Handle returns', 'Prove where shipped packs came from'],
+        q1: 'Freight is our biggest cost after materials. We send half-empty trucks because nobody can see the whole week.',
+        q3: 'A shipping log in Excel and the carriers’ own websites. Customers phone us to ask where their order is.',
+        q4: 'Small team, keen on anything that stops the phone ringing.',
+        q5: 'If carriers will not send us their data, route planning has nothing to work with.' },
+      { code: 'SM', name: 'Sales & marketing', mgr: 'Leila Haddad', role: 'Sales and marketing director', staff: 40, today: 'Microsoft Excel (SW-040)', lead: 1,
+        does: 'Sells packs to vehicle makers and energy-storage firms: accounts, quotes, pricing and the demand forecast production builds to.',
+        needs: ['One view of each customer', 'Forecast demand and the pipeline', 'Know customer value and segments', 'Quotes, configuration and pricing', 'Customers order online'],
+        q1: 'Two reps called the same buyer last week with different prices. And production builds to a forecast I make in a spreadsheet on Sunday night.',
+        q3: 'Every rep has their own spreadsheet. Customer emails sit in personal inboxes.',
+        q4: 'Reps will use anything that helps them sell. They will ignore anything that only helps head office.',
+        q5: 'If entering a call takes longer than making it, the reps will not do it, and the data will be empty.' },
+      { code: 'SV', name: 'Service', mgr: 'Sam Osei', role: 'Service manager', staff: 30, today: 'Microsoft Exchange (SW-030)', lead: 2,
+        does: 'Handles warranty claims, customer questions and field repairs on packs in use.',
+        needs: ['Resolve claims and requests fast', 'Trace a failed cell to its batch', 'Customers serve themselves', 'Schedule and route field service', 'Monitor packs in use'],
+        q1: 'Warranty claims sit in a shared inbox for days. Most questions are the same five questions.',
+        q3: 'A shared mailbox in Exchange. We track claims by colour-coding emails.',
+        q4: 'The team is stretched. Any training has to fit between calls.',
+        q5: 'A portal customers find hard to use. They will just phone us instead.' },
+      { code: 'FI', name: 'Firm infrastructure', mgr: 'Grace Liu', role: 'Finance director', staff: 25, today: 'Oracle Fusion Cloud ERP (SW-111), from round 2', lead: 0,
+        does: 'Finance, accounting, legal and planning for the whole firm, and the reports the board reads.',
+        needs: ['Close the books fast on one ledger', 'Budget and forecast with what-if', 'Performance dashboards and the scorecard', 'Spot unusual transactions', 'Legal, compliance and ESG reporting'],
+        q1: 'Closing the books takes twelve days. By the time I can tell the board how a quarter went, the next one is half over.',
+        q3: 'A twelve-year-old accounting package and a lot of Excel around it. Everything gets re-keyed.',
+        q4: 'My accountants know the numbers. They need time with the new system before the first close, not after.',
+        q5: 'Going live at quarter end. Never go live at quarter end.' },
+      { code: 'HR', name: 'Human resources', mgr: 'Ana Petrova', role: 'HR manager', staff: 15, today: 'Microsoft Excel (SW-040)', lead: 0,
+        does: 'Payroll, hiring, training and staff records for about 700 people.',
+        needs: ['Payroll and one employee record', 'Train and reskill staff for new systems', 'Recruit faster', 'Workforce planning', 'Find experts and keep their know-how'],
+        q1: 'Payroll runs on three spreadsheets and a lot of hope.',
+        q3: 'Excel for payroll and records, email for everything else. Training records are on paper.',
+        q4: 'We run the training for every other system, so we need to learn ours first.',
+        q5: 'Mistakes in payroll. One wrong pay run and nobody will trust the new system.' },
+      { code: 'TC', name: 'Technology development', mgr: 'Dana Okafor', role: 'Technology development manager', staff: 35, today: 'In-house IT team (SV-001) and CAD workstations', lead: 0,
+        does: 'Cell and pack design, testing, and the small IT team that keeps the firm’s systems running.',
+        needs: ['Systems stay up and supported', 'Design and test cells faster', 'Trusted data and analytics for every unit', 'Share engineering knowledge', 'Share data securely with partners'],
+        q1: 'Every system you buy lands on my desk. If we cannot keep them running and supported, nothing else on this list matters.',
+        q3: 'Servers in one room, Windows Server 2019, and two people who know how it all fits together.',
+        q4: 'Engineers learn fast. IT support is two people; they need help before go-live, not after.',
+        q5: 'Buying more systems than we can support. Every new one needs someone who understands it.' },
+      { code: 'PR', name: 'Procurement', mgr: 'Mei Lin', role: 'Procurement manager', staff: 20, today: 'Microsoft Exchange (SW-030)', lead: 0,
+        does: 'Buys materials and services: chooses suppliers, places orders and checks invoices.',
+        needs: ['Purchase orders and invoices match automatically', 'Share forecasts and schedules with suppliers', 'Select and rate suppliers', 'See tier-2 and tier-3 supply risk', 'Evidence of ethical sourcing'],
+        q1: 'We spend days chasing invoices that do not match the order or the delivery.',
+        q3: 'Purchase orders by email, invoices on paper and in PDFs, and a supplier list in Excel.',
+        q4: 'Buyers will like anything that stops the chasing.',
+        q5: 'Suppliers who will not use a portal. We cannot force the big ones.' }
+    ];
+    var byCode = function (c) { return U.filter(function (u) { return u.code === c; })[0]; };
+    // Priorities follow the engine's strategy weighting: the lead need, two other core needs, two that can wait.
+    var prioOf = function (u, i) { if (i === u.lead) return 0; var rest = [0, 1, 2, 3, 4].filter(function (k) { return k !== u.lead; }); return rest.indexOf(i) < 2 ? 1 : 2; };
+    var q2 = function (u) { var rest = [0, 1, 2, 3, 4].filter(function (k) { return k !== u.lead; });
+      return 'Given our low-cost strategy, what matters most is: ' + u.needs[u.lead].toLowerCase() + '. After that: ' + u.needs[rest[0]].toLowerCase() + ', and ' + u.needs[rest[1]].toLowerCase() + '. ' + u.needs[rest[2]] + ' and ' + u.needs[rest[3]].toLowerCase() + ' can wait.'; };
+    var Q = [
+      { id: 'Q1', label: 'What slows your team down most?', sub: 'Their biggest day-to-day problem, in their own words.', ans: function (u) { return u.q1; } },
+      { id: 'Q2', label: 'Which needs matter most to you?', sub: 'Ranks the unit’s five needs. Shows on the profile as priorities.', ans: q2 },
+      { id: 'Q3', label: 'What do you use today, and what goes wrong?', sub: 'The systems and workarounds the unit relies on now.', ans: function (u) { return u.q3; } },
+      { id: 'Q4', label: 'How ready is your team for a new system?', sub: 'Skills, attitudes and time: useful when you plan training and rollout.', ans: function (u) { return u.q4; } },
+      { id: 'Q5', label: 'What would make a new system fail here?', sub: 'The risks the manager sees.', ans: function (u) { return u.q5; } }
+    ];
+    var qBy = function (id) { return Q.filter(function (q) { return q.id === id; })[0]; };
+    var TAG = { Board: ['#F3F0FF', '#5E4DB2', '#6E5DC6'], Manager: ['#E9F2FF', '#0055CC', '#0C66E4'], Interview: ['#DCFFF1', '#216E4E', '#1F845A'], Vendor: ['#FFF7D6', '#7F5F01', '#B38600'], IT: ['#FFECEB', '#AE2E24', '#C9372C'] };
+    var P = function (a) { return a.map(function (x) { return typeof x === 'string' ? { q: '', a: x } : x; }); };
+    var base = [
+      { id: 'M1', from: 'Helena Varga', role: 'Chief executive', tag: 'Board', round: 1, subject: 'Welcome, and what the board expects',
+        body: P(['Welcome to Quellis. The board has chosen low-cost leadership: we win by making packs for less than anyone else, at a quality our customers accept.', 'Your job is the firm’s information systems. Before you buy anything, talk to the people who run each unit. They know where the time and money go.', 'I will judge you on the scorecard each quarter, not on how much you spend.']) },
+      { id: 'M2', from: 'Dana Okafor', role: 'Technology development manager', tag: 'IT', round: 1, unit: 'TC', subject: 'Our servers need attention',
+        body: P(['A heads-up before you plan anything big. Our servers run Windows Server 2019, the room they sit in gets hot in summer, and backups go to a single disk.', 'None of this is broken today. But every application you add will sit on top of it.']) },
+      { id: 'M3', from: 'Leila Haddad', role: 'Sales and marketing director', tag: 'Manager', round: 2, unit: 'SM', subject: 'Voltway got two quotes from us',
+        body: P(['Voltway’s buyer phoned me this morning. Two of our reps sent her quotes for the same order, at different prices, on the same day.', 'She was polite about it. She will not be the second time.']) },
+      { id: 'M4', from: 'Oracle sales team', role: 'Oracle (vendor)', tag: 'Vendor', round: 2, subject: 'Extend Fusion Cloud to every unit, 20% off this round',
+        body: P(['Congratulations on choosing Oracle Fusion Cloud ERP for Finance. Customers who extend Fusion to procurement, supply chain and manufacturing see results across the business.', 'Sign by the end of the quarter for 20% off every additional module.']) },
+      { id: 'M5', from: 'Priya Nair', role: 'Operations director', tag: 'Manager', round: 2, unit: 'OP', subject: 'Line 2 down for six hours',
+        body: P(['Line 2 stopped for six hours on Tuesday: a coating machine overheated. Nobody saw the warning signs because the machine data stays on the controller.', 'This is the third time this round.']) },
+      { id: 'M6', from: 'Ana Petrova', role: 'HR manager', tag: 'Manager', round: 2, unit: 'HR', subject: 'Who runs the training?',
+        body: P(['I hear new systems are coming. My team runs all staff training, and we have no learning system: it is classrooms and paper sign-in sheets.', 'Please talk to me before you plan any rollout.']) }
+    ];
+    var replyMsg = function (r) { var u = byCode(r.unit); return { id: r.id, from: u.mgr, role: u.role, tag: 'Interview', round: r.round, unit: r.unit, subject: 'Re: interview request (' + r.qs.length + (r.qs.length > 1 ? ' questions)' : ' question)'),
+      body: r.qs.map(function (id) { var q = qBy(id); return { q: q.label, a: q.ans(u) }; }) }; };
+    var all = base.concat(st.replies.map(replyMsg)).sort(function (a, b) { return b.round - a.round || (b.id > a.id ? 1 : -1); });
+    var unread = all.filter(function (m) { return !st.read[m.id]; }).length;
+    var shown = all.filter(function (m) { return st.filter === 'all' || (st.filter === 'unread' ? !st.read[m.id] : m.tag === st.filter); });
+    var curM = all.filter(function (m) { return m.id === st.sel; })[0];
+    var ivNow = st.replies.filter(function (r) { return r.round === ROUND; }).length, ivLeft = LIMIT - ivNow;
+    var ivLeftLine = 'Interviews this round: ' + ivNow + ' of ' + LIMIT;
+    var initials = function (n) { return n.split(' ').map(function (s) { return s[0]; }).join('').slice(0, 2); };
+    var openUnit = function (c) { self.setState({ view: 'units', prof: c }); };
+    var startIv = function (c) { self.setState({ view: 'interview', prof: '', iv: { unit: c || '', qs: [] }, ivMsg: '' }); };
+    var knownOf = function (c) { return st.asked.some(function (a) { return a.unit === c && a.q === 'Q2'; }) ? 5 : 0; };
+    var pf = null;
+    if (st.prof) { var u = byCode(st.prof), known = knownOf(u.code) === 5, PR = [['Most important', '#DCFFF1', '#216E4E'], ['Important', '#E9F2FF', '#0055CC'], ['Can wait', '#F1F2F4', '#44546F']];
+      var notes = []; st.replies.filter(function (r) { return r.unit === u.code; }).forEach(function (r) { r.qs.forEach(function (id) { var q = qBy(id); notes.push({ round: String(r.round), q: q.label, a: q.ans(u) }); }); });
+      pf = { code: u.code, name: u.name, mgr: u.mgr, role: u.role, first: u.mgr.split(' ')[0], staff: String(u.staff), does: u.does, today: u.today,
+        needs: u.needs.map(function (n, i) { var p = known ? PR[prioOf(u, i)] : ['Not asked yet', '#fff', '#626F86']; return { i: String(i + 1), need: n, prio: p[0], pBg: p[1], pFg: p[2], bg: '#fff' }; }),
+        notes: notes, noNotes: !notes.length, close: function () { self.setState({ prof: '' }); }, interview: function () { startIv(u.code); } }; }
+    var iv = st.iv, ivU = iv.unit ? byCode(iv.unit) : null;
+    var blockedWhy = ivLeft <= 0 ? 'You have used all ' + LIMIT + ' interviews this round.' : !iv.unit ? 'Choose a manager.' : !iv.qs.length ? 'Choose at least one question.' : '';
+    return {
+      isLanding: st.view === 'landing', isInbox: st.view === 'inbox', isUnits: st.view === 'units', isInterview: st.view === 'interview',
+      goLanding: function () { self.setState({ view: 'landing', prof: '' }); }, goInterview: function () { startIv(''); },
+      ivLimit: String(LIMIT), ivLeftLine: ivLeftLine,
+      landCards: [
+        { icon: '✉', iconBg: '#E9F2FF', iconFg: '#0C66E4', title: 'Inbox', text: 'Messages from the board, your managers and vendors, and the answers to your interviews.', line: all.length + ' messages · ' + unread + ' unread', go: function () { self.setState({ view: 'inbox' }); } },
+        { icon: 'BU', iconBg: '#F3F0FF', iconFg: '#5E4DB2', title: 'Unit profiles', text: 'What each of the nine units does, what it uses today, its five needs, and what your interviews found.', line: '9 units · ' + U.filter(function (u) { return knownOf(u.code); }).length + ' with priorities known', go: function () { self.setState({ view: 'units' }); } },
+        { icon: '?', iconBg: '#0C66E4', iconFg: '#fff', title: 'Request an interview', text: 'Ask a unit manager up to two questions. Their answer arrives in your inbox.', line: ivLeftLine, go: function () { startIv(''); } }
+      ],
+      inboxLine: all.length + ' messages · ' + unread + ' unread',
+      mfilters: [['all', 'All'], ['unread', 'Unread'], ['Interview', 'Interviews'], ['Manager', 'Managers'], ['Board', 'Board'], ['IT', 'IT'], ['Vendor', 'Vendors']].map(function (f) { var on = st.filter === f[0]; return { label: f[1], pressed: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D', pick: function () { self.setState({ filter: f[0] }); } }; }),
+      msgs: shown.map(function (m) { var on = m.id === st.sel, rd = !!st.read[m.id], T = TAG[m.tag];
+        return { from: m.from, subject: m.subject, round: String(m.round), tag: m.tag, tBg: T[0], tFg: T[1], current: on ? 'true' : 'false', bg: on ? '#E9F2FF' : '#fff', edge: on ? '#0C66E4' : 'transparent', dot: rd ? 'transparent' : '#0C66E4', weight: rd ? '400' : '700',
+          open: function () { var r = Object.assign({}, st.read); r[m.id] = true; self.setState({ sel: m.id, read: r }); } }; }),
+      cur: curM ? { from: curM.from, role: curM.role, round: String(curM.round), tag: curM.tag, tBg: TAG[curM.tag][0], tFg: TAG[curM.tag][1], avBg: TAG[curM.tag][2], initials: initials(curM.from), subject: curM.subject, body: curM.body,
+        unit: curM.unit ? byCode(curM.unit).name : '', openUnit: function () { openUnit(curM.unit); }, askMore: function () { startIv(curM.unit); } } : false,
+      unitRows: U.map(function (u, i) { var k = knownOf(u.code), rs = st.replies.filter(function (r) { return r.unit === u.code; }).map(function (r) { return r.round; });
+        return { code: u.code, name: u.name, mgr: u.mgr, staff: String(u.staff), today: u.today, known: String(k), knownPct: String(k * 20), ivd: rs.length ? 'Round ' + rs.filter(function (x, j) { return rs.indexOf(x) === j; }).join(', ') : '—', bg: '#fff', open: function () { self.setState({ prof: u.code }); } }; }),
+      profOpen: !!pf, pf: pf || { needs: [], notes: [] },
+      iv: { unit: iv.unit },
+      mgrOpts: [{ v: '', label: 'Choose…' }].concat(U.map(function (u) { return { v: u.code, label: u.mgr + ' · ' + u.role + ' (' + u.code + ')' }; })),
+      setIvUnit: function (ev) { self.setState({ iv: { unit: ev.target.value, qs: [] }, ivMsg: '' }); },
+      qs: Q.map(function (q) { var on = iv.qs.indexOf(q.id) >= 0, full = !on && iv.qs.length >= 2, prev = iv.unit ? st.asked.filter(function (a) { return a.unit === iv.unit && a.q === q.id; }) : [];
+        return { label: q.label, sub: q.sub, checked: on ? 'true' : 'false', lockedAria: full ? 'true' : 'false', cursor: full ? 'not-allowed' : 'pointer', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#F5F9FF' : (full ? '#F7F8F9' : '#fff'), fg: full ? '#8590A2' : '#172B4D', box: on ? '#0C66E4' : '#8590A2', dot: on ? '#0C66E4' : 'transparent',
+          asked: prev.length ? 'Asked in round ' + prev[0].round : '',
+          toggle: function () { if (full) return; var a = iv.qs.filter(function (x) { return x !== q.id; }); if (!on) a.push(q.id); self.setState({ iv: { unit: iv.unit, qs: a }, ivMsg: '' }); } }; }),
+      sendBlocked: blockedWhy ? 'true' : 'false', sendBg: blockedWhy ? '#8590A2' : '#0C66E4', sendCur: blockedWhy ? 'not-allowed' : 'pointer',
+      ivMsg: st.ivMsg || blockedWhy || (ivU ? ivU.mgr.split(' ')[0] + ' will answer in your inbox.' : ''), ivMsgFg: blockedWhy && !st.ivMsg ? '#AE2E24' : '#626F86',
+      send: function () { if (blockedWhy) return; var id = 'M' + (base.length + st.replies.length + 1);
+        self.setState({ replies: st.replies.concat([{ id: id, unit: iv.unit, qs: iv.qs.slice(), round: ROUND }]), asked: st.asked.concat(iv.qs.map(function (q) { return { unit: iv.unit, q: q, round: ROUND }; })), view: 'inbox', sel: id, read: Object.assign({}, st.read, { [id]: true }), filter: 'all', iv: { unit: '', qs: [] } }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
