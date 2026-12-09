@@ -48,6 +48,13 @@
         "op": "respond",
         "option": "fund",
         "rationale_tag": "compliance"
+       },
+       {
+        "event": "cash_in_suspense",
+        "key": "prevent_suspense",
+        "op": "respond",
+        "option": "fund",
+        "rationale_tag": "strategic_priority"
        }
       ],
       "governance": [
@@ -191,6 +198,15 @@
         "op": "train",
         "option": "full"
        }
+      ],
+      "event_response": [
+       {
+        "event": "dangerous_goods_hold",
+        "key": "prevent_dg_hold",
+        "op": "respond",
+        "option": "fund",
+        "rationale_tag": "compliance"
+       }
       ]
      },
      "version": 1
@@ -252,6 +268,15 @@
         "op": "set_policy",
         "policy": "staff_monitoring",
         "selected": "untracked"
+       }
+      ],
+      "event_response": [
+       {
+        "event": "dangerous_goods_hold",
+        "key": "prevent_dg_hold",
+        "op": "respond",
+        "option": "fund",
+        "rationale_tag": "compliance"
        }
       ]
      },
@@ -449,6 +474,13 @@
         "op": "respond",
         "option": "fund",
         "rationale_tag": "compliance"
+       },
+       {
+        "event": "cash_in_suspense",
+        "key": "prevent_suspense",
+        "op": "respond",
+        "option": "fund",
+        "rationale_tag": "strategic_priority"
        }
       ],
       "platform_service": [
@@ -505,6 +537,15 @@
         "src": "initial_client_network",
         "tier": null
        }
+      ],
+      "event_response": [
+       {
+        "event": "dangerous_goods_hold",
+        "key": "prevent_dg_hold",
+        "op": "respond",
+        "option": "fund",
+        "rationale_tag": "compliance"
+       }
       ]
      },
      "version": 1
@@ -528,6 +569,15 @@
          "policy",
          "training"
         ]
+       }
+      ],
+      "event_response": [
+       {
+        "event": "dangerous_goods_hold",
+        "key": "prevent_dg_hold",
+        "op": "respond",
+        "option": "fund",
+        "rationale_tag": "compliance"
        }
       ]
      },

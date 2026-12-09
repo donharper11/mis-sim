@@ -441,3 +441,105 @@
     source: AUTHORED
     note: 'CG-2. Cost basis harvested from mis_lite mis_initiatives_master row 2, BI Dashboard Setup (cost_value 100000) scaled
       to the response option rather than the build. TODO: calibrate -- option cost and scorecard deltas authored.'
+- key: dangerous_goods_hold
+  preconditions:
+  - type: signal_open
+    signal: otc_cap_01
+    severity: warning
+  strategy_affinity:
+  - cost_leadership
+  - differentiation
+  - customer_supplier_intimacy
+  - focus_strategy
+  from_persona: tom_becker
+  body_key: event_dangerous_goods_hold
+  outcomes:
+    revenue_loss: 15000
+    scorecard:
+      customer: -5
+      internal_process: -3
+  options:
+  - key: fund
+    tags:
+    - compliance
+    - capacity_risk
+    cost: 8000
+  - key: defer
+    tags:
+    - cost_containment
+    cost: 0
+  - key: reject
+    tags:
+    - not_aligned_with_strategy
+    cost: 0
+  provenance:
+    source: AUTHORED
+    note: 'Quellis Q3: from the order-to-cash walk, step 7. TODO: calibrate -- cost, revenue_loss and scorecard deltas are
+      authored.'
+- key: cash_in_suspense
+  preconditions:
+  - type: signal_open
+    signal: fin_close_01
+    severity: warning
+  strategy_affinity:
+  - cost_leadership
+  - customer_supplier_intimacy
+  - focus_strategy
+  from_persona: grace_liu
+  body_key: event_cash_in_suspense
+  outcomes:
+    revenue_loss: 12767
+    scorecard:
+      financial: -4
+      internal_process: -2
+  options:
+  - key: fund
+    tags:
+    - strategic_priority
+    cost: 7000
+  - key: defer
+    tags:
+    - cost_containment
+    cost: 0
+  - key: reject
+    tags:
+    - not_aligned_with_strategy
+    cost: 0
+  provenance:
+    source: AUTHORED
+    note: 'Quellis Q3: from the order-to-cash walk, step 9. TODO: calibrate -- cost, revenue_loss and scorecard deltas are
+      authored.'
+- key: two_quotes_one_order
+  preconditions:
+  - type: signal_open
+    signal: cust_data_01
+    severity: warning
+  strategy_affinity:
+  - differentiation
+  - customer_supplier_intimacy
+  - focus_strategy
+  from_persona: ines_moreau
+  body_key: event_two_quotes
+  outcomes:
+    revenue_loss: 8000
+    scorecard:
+      customer: -5
+      financial: -2
+  options:
+  - key: fund
+    tags:
+    - strategic_priority
+    - compliance
+    cost: 9000
+  - key: defer
+    tags:
+    - cost_containment
+    cost: 0
+  - key: reject
+    tags:
+    - not_aligned_with_strategy
+    cost: 0
+  provenance:
+    source: AUTHORED
+    note: 'Quellis Q3: from the order-to-cash walk, step 1. TODO: calibrate -- cost, revenue_loss and scorecard deltas are
+      authored.'

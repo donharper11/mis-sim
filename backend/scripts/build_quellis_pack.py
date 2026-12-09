@@ -86,8 +86,10 @@ PERSONAS = {"tom_beckett": "tom_becker", "dana_ruiz": "grace_liu", "centraline_v
             "maya_oduya": "dana_okafor", "lena_hart": "ana_petrova", "rob_alderman": "victor_hale",
             "priya_shah": "helen_brandt", "sam_okoro": "ines_moreau"}
 
+OBLIGATIONS = {"sale_detail_open_to_all_staff": "production_detail_open_to_all_staff"}  # same sort position
+
 TOKENS: dict[str, str] = {}
-for m in (CAPABILITIES, CATALOG, ROLES, ENTITIES, LEVELS, DRIVERS_AND_UNITS, EVENTS, LABEL_KEYS, WATCH, PERSONAS):
+for m in (CAPABILITIES, CATALOG, ROLES, ENTITIES, LEVELS, DRIVERS_AND_UNITS, EVENTS, LABEL_KEYS, WATCH, PERSONAS, OBLIGATIONS):
     for a, b in m.items():
         assert TOKENS.get(a, b) == b, a
         TOKENS[a] = b
@@ -174,21 +176,25 @@ LABELS = {
         "unlogged_system_change": "Unlogged System Change", "line_stoppages_grow": "Line Stoppages Grow",
         "claims_backlog_builds": "Warranty Claims Pile Up", "supplier_portal_request": "Supplier Portal Request",
         "analytics_request_from_board": "Board Wants Numbers",
+        "dangerous_goods_hold": "Truck Held at the Carrier", "cash_in_suspense": "Cash in Suspense", "two_quotes_one_order": "Two Quotes, One Order",
     },
-    "events": {
-        "event_stock_figures": "The auditors asked how we know our lithium carbonate stock is right. The count said 6,400 kg; the stock sheet said 7,100.",
-        "event_scanners_arrived": "My receivers found out about the new warehouse system when the handheld scanners arrived.",
-        "event_line_terminal_support_ending": "Support for the 2014 line data terminals ends in one round. The vendor will not patch them after that.",
-        "event_ransomware_demand": "Someone has locked the Sage 300 server and is asking to be paid. We are running the close on paper.",
-        "event_customer_records_exposed": "A buyer at Voltway asked why a broker she has never heard of has our quote history for her account.",
-        "event_staff_accounts_phished": "Fourteen staff clicked the same fake supplier invoice this week. Two of them typed their password in.",
+    "events": {  # each message fits its sender and, where it can, a problem from the process walks
+        "event_stock_figures": "Luis picked the Voltway order from a list that said 400 packs. He found 388 and wrote it in pencil. Sage 300 still says 400 left the building.",
+        "event_scanners_arrived": "We paid for the new warehouse system in January. I still cannot value our stock: receivers were never trained, so receipts are keyed the next morning, by hand.",
+        "event_line_terminal_support_ending": "Support for the 2014 line data terminals ends in one round. We will not patch them after that.",
+        "event_ransomware_demand": "Someone has locked the Sage 300 server and is asking to be paid. Finance is running the close on paper.",
+        "event_customer_records_exposed": "Two sales reps left last month and could still open the customer quote files. One of them now works for a competitor.",
+        "event_staff_accounts_phished": "Fourteen of our people clicked the same fake supplier invoice this week. Two of them typed their password in.",
         "event_privacy_regulator_letter": "The regulator has written asking how long we keep customer and employee contact records and who can read them. We have fourteen days.",
-        "event_audit_deadline_missed": "We will not have the numbers by the deadline. The close still takes twelve days, and last year a late filing cost us a fine.",
+        "event_audit_deadline_missed": "Every invoice is keyed twice, into Sage 300 and into Oracle Fusion, and the two ledgers no longer agree. The audit deadline is in ten days and the close takes twelve.",
         "event_unlogged_change": "Something changed in the Line 2 recipe settings on Tuesday night and nobody can tell me who did it.",
-        "event_line_stoppages": "Line 2 stopped four times this week waiting for cells the stock sheet said we had.",
-        "event_claims_backlog": "We are closing fewer warranty claims than we open. The oldest one is nineteen days old, and it is Voltway's.",
-        "event_supplier_portal_request": "Lithium Andes and two other suppliers want to see our stock of their materials themselves instead of phoning every morning.",
-        "event_board_wants_numbers": "The board wants to know which customers we are losing and why. I cannot answer that from what we hold.",
+        "event_line_stoppages": "In testing I found Line 2 dates promised from a shared sheet anyone can edit, with no record of who changed what. Four customer dates were missed last month.",
+        "event_claims_backlog": "Our warranty claim on twelve packs is nineteen days old. Nobody at Quellis can tell me where it is.",
+        "event_supplier_portal_request": "Payables has 212 supplier invoices waiting to be matched by hand. Lithium Andes and two others want to see their orders and payments themselves instead of emailing us every day.",
+        "event_board_wants_numbers": "The board asked me which customers we ship late to, and why. I can tell them about yesterday's truck, not the last six months.",
+        "event_dangerous_goods_hold": "The carrier held the Voltway truck for two days. The UN3480 dangerous-goods form was incomplete, and nobody on the dock knew which fields it needs.",
+        "event_cash_in_suspense": "Voltway paid $105,633 against our invoice of $118,400. The $12,767 gap has sat in suspense for three weeks while sales, shipping and finance email each other about it.",
+        "event_two_quotes": "I received two quotes from Quellis for the same 400 packs on the same morning, at different prices. Which one is real?",
     },
     "watch_rules": {
         "otc_cap_01": "Order-to-cash capacity", "wms_rollout_01": "Warehouse system without support", "sec_identity_01": "Nobody manages who can sign in",
@@ -259,6 +265,27 @@ ERP_TEXT = ("Oracle Fusion Cloud ERP: one ledger for finance, purchasing, order 
             "Oracle Fusion Cloud ERP (SW-111) / SAP S/4HANA (SW-110) / Microsoft Dynamics 365 (SW-112) / Kingdee Cloud (SW-113)")
 
 
+# Responses the scripted teams add for the Quellis-only events (Q3). The plans do not change
+# with strategy, but the events land in different rounds: cash in suspense in round 1, the held
+# truck in round 2 (cost leadership) or round 3 (the others), so the truck is funded in both.
+QUELLIS_RESPONSES = {
+    1: [{"event": "cash_in_suspense", "key": "prevent_suspense", "op": "respond", "option": "fund", "rationale_tag": "strategic_priority"}],
+    2: [{"event": "dangerous_goods_hold", "key": "prevent_dg_hold", "op": "respond", "option": "fund", "rationale_tag": "compliance"}],
+    3: [{"event": "dangerous_goods_hold", "key": "prevent_dg_hold", "op": "respond", "option": "fund", "rationale_tag": "compliance"}],
+}
+RESPONDING_ARCHETYPES = ("balanced", "all_tech_no_org")  # the two that already fund events in Riverside's plans
+
+
+def quellis_decisions(riverside_decisions: list) -> list:
+    """Riverside's six-round plans under Quellis names, plus responses to the Quellis events."""
+    rows = walk(riverside_decisions)
+    for row in rows:
+        if row["archetype"] in RESPONDING_ARCHETYPES:
+            for number, responses in QUELLIS_RESPONSES.items():
+                row["rounds"][number - 1]["accepted"]["replace_categories"].setdefault("event_response", []).extend(responses)
+    return rows
+
+
 def build(out: Path = OUT, facts: bool = True) -> Path:
     """Write the pack to `out`. facts=False writes the renamed Riverside skeleton only
     (names and wording, no Quellis numbers); tests replay it against Riverside exactly."""
@@ -310,6 +337,32 @@ def build(out: Path = OUT, facts: bool = True) -> Path:
         labels.setdefault(section, {}).update(rows)
     labels["catalog"] = {k: v for k, v in labels["catalog"].items() if k in LABELS["catalog"]}
 
+    # Quellis events from the order-to-cash walk (design/11-layered-flow/processes/o2c.json).
+    # Costs and losses are authored in Riverside's ranges; Q5 calibrates them.
+    if facts:
+        note = "Quellis Q3: from the order-to-cash walk, step {}. TODO: calibrate -- cost, revenue_loss and scorecard deltas are authored."
+        new_events = [
+            ("dangerous_goods_hold", "otc_cap_01", "warning", ["cost_leadership", "differentiation", "customer_supplier_intimacy", "focus_strategy"],
+             "tom_becker", 15000, {"customer": -5, "internal_process": -3}, 8000, ["compliance", "capacity_risk"], 7,
+             "Temporary dangerous-goods paperwork cover prevents this round's shipping hold. TODO: calibrate M1/M4"),
+            ("cash_in_suspense", "fin_close_01", "warning", ["cost_leadership", "customer_supplier_intimacy", "focus_strategy"],
+             "grace_liu", 12767, {"financial": -4, "internal_process": -2}, 7000, ["strategic_priority"], 9,
+             "A temporary reconciliation team prevents this round's suspense consequence. TODO: calibrate M1/M4"),
+            ("two_quotes_one_order", "cust_data_01", "warning", ["differentiation", "customer_supplier_intimacy", "focus_strategy"],
+             "ines_moreau", 8000, {"customer": -5, "financial": -2}, 9000, ["strategic_priority", "compliance"], 1,
+             "A one-off quote clean-up prevents this round's pricing consequence. TODO: calibrate M1/M4"),
+        ]
+        body = {"dangerous_goods_hold": "event_dangerous_goods_hold", "cash_in_suspense": "event_cash_in_suspense", "two_quotes_one_order": "event_two_quotes"}
+        for key, signal, severity, affinity, persona, loss, scorecard, cost, tags, step, explanation in new_events:
+            data["events.yaml"].append({
+                "key": key, "preconditions": [{"type": "signal_open", "signal": signal, "severity": severity}],
+                "strategy_affinity": affinity, "from_persona": persona, "body_key": body[key],
+                "outcomes": {"revenue_loss": loss, "scorecard": scorecard},
+                "options": [{"key": "fund", "tags": tags, "cost": cost}, {"key": "defer", "tags": ["cost_containment"], "cost": 0},
+                            {"key": "reject", "tags": ["not_aligned_with_strategy"], "cost": 0}],
+                "provenance": {"source": "AUTHORED", "note": note.format(step)}})
+            data["runtime.yaml"]["response_disposition"][key] = {"fund_effect": "prevent_current_round", "explanation": explanation}
+
     # runtime: event response wording
     rd = data["runtime.yaml"]["response_disposition"]
     rd[EVENTS["checkout_queues_lengthen"]]["explanation"] = "Temporary expediting of cells prevents this round's line-stoppage consequence. TODO: calibrate M1/M4"
@@ -328,7 +381,7 @@ def build(out: Path = OUT, facts: bool = True) -> Path:
         return out
     fixtures = ROOT / "tests" / "fixtures"
     decisions = json.loads((fixtures / "simulation_v1_decisions.json").read_text(encoding="utf-8"))
-    (fixtures / "quellis_v1_decisions.json").write_text(json.dumps(walk(decisions), indent=1) + "\n", encoding="utf-8")
+    (fixtures / "quellis_v1_decisions.json").write_text(json.dumps(quellis_decisions(decisions), indent=1) + "\n", encoding="utf-8")
     (out / "PROVENANCE.md").write_text(
         "# Quellis Energy Systems pack provenance\n\nGenerated by `backend/scripts/build_quellis_pack.py` (design/13, Q1–Q2).\n"
         "Numbers are the Riverside pack's validated skeleton under Quellis names; `provenance.note` entries are Riverside's.\n"

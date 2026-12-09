@@ -31,7 +31,7 @@
     source: AUTHORED
     note: The half of privacy that is not about protecting what you hold but about not holding it. A firm that collects everything
       by default has more to lose in exactly the incident `crm_data_exposed` describes.
-- key: sale_detail_open_to_all_staff
+- key: production_detail_open_to_all_staff
   entity: production_record
   condition: policy_permits
   policy: data_access

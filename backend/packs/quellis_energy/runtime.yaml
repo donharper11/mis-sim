@@ -1848,6 +1848,15 @@ response_disposition:
   analytics_request_from_board:
     fund_effect: prevent_current_round
     explanation: 'A commissioned report prevents this round''s board-request consequence. TODO: calibrate M1/M4'
+  dangerous_goods_hold:
+    fund_effect: prevent_current_round
+    explanation: 'Temporary dangerous-goods paperwork cover prevents this round''s shipping hold. TODO: calibrate M1/M4'
+  cash_in_suspense:
+    fund_effect: prevent_current_round
+    explanation: 'A temporary reconciliation team prevents this round''s suspense consequence. TODO: calibrate M1/M4'
+  two_quotes_one_order:
+    fund_effect: prevent_current_round
+    explanation: 'A one-off quote clean-up prevents this round''s pricing consequence. TODO: calibrate M1/M4'
 provenance:
   /capture_storage/data_platform/storage_rounds:
     source: AUTHORED

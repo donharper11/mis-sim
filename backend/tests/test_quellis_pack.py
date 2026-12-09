@@ -102,7 +102,7 @@ def _order_preserving_build():
         for k in m:
             m[k] = k + "_q"
     b.TOKENS.clear()
-    for m in maps[:-1]:
+    for m in (*maps[:-1], b.OBLIGATIONS):
         b.TOKENS.update(m)
     b.SUBSTRING.clear()
     b.SUBSTRING.update({**b.CATALOG, **b.PERSONAS})
@@ -138,13 +138,37 @@ def test_quellis_fixture_is_riverside_renamed():
     for key in riverside:
         if key != "decisions":
             assert build.walk(riverside[key]) == quellis[key], key
-    assert json.loads(Path(quellis["decisions"]).read_text()) == build.walk(json.loads(Path(riverside["decisions"]).read_text()))
+    shipped = json.loads(Path(quellis["decisions"]).read_text())
+    assert shipped == build.quellis_decisions(json.loads(Path(riverside["decisions"]).read_text()))
+    # Apart from the responses to Quellis-only events, the plans are Riverside's renamed.
+    quellis_only = {r["event"] for rows in build.QUELLIS_RESPONSES.values() for r in rows}
+    for row in shipped:
+        for rnd in row["rounds"]:
+            rows = rnd["accepted"]["replace_categories"].get("event_response")
+            if rows is not None:
+                kept = [r for r in rows if r["event"] not in quellis_only]
+                if kept:
+                    rnd["accepted"]["replace_categories"]["event_response"] = kept
+                else:
+                    del rnd["accepted"]["replace_categories"]["event_response"]
+    assert shipped == build.walk(json.loads(Path(riverside["decisions"]).read_text()))
 
 
 @pytest.mark.parametrize("strategy", ("cost_leadership", "differentiation", "customer_supplier_intimacy", "focus_strategy"))
-def test_quellis_plays_six_rounds(tmp_path, strategy):
-    db = _engine(tmp_path / "q.db")
-    reports = run_game(db, load_runtime_pack(QUELLIS), "balanced", strategy, 1, 1)
-    db.dispose()
-    assert len(reports) == 6
-    assert all(0 <= r["score"]["firm_score"] <= 1 for r in reports)
+def test_quellis_plays_six_rounds_and_controls_trail(tmp_path, strategy):
+    pack = load_runtime_pack(QUELLIS)
+    final = {}
+    for archetype in ARCHETYPES:
+        db = _engine(tmp_path / f"{archetype}.db")
+        reports = run_game(db, pack, archetype, strategy, 1, 1)
+        db.dispose()
+        assert len(reports) == 6
+        assert all(0 <= r["score"]["firm_score"] <= 1 for r in reports)
+        final[archetype] = reports[-1]["score"]["firm_score"]
+    assert all(final["balanced"] > final[a] for a in ARCHETYPES if a != "balanced"), final
+
+
+def test_quellis_events_come_from_the_walks():
+    events = {e.key: e for e in load_runtime_pack(QUELLIS).casepack.events}
+    assert {"dangerous_goods_hold", "cash_in_suspense", "two_quotes_one_order"} <= events.keys()
+    assert events["cash_in_suspense"].outcomes.revenue_loss == 12767  # the o2c walk's suspense gap

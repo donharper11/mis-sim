@@ -120,6 +120,37 @@ How the port is proven (`backend/tests/test_quellis_pack.py`, 12 tests):
 Still Riverside-shaped until Q3–Q5: event and watch-rule thresholds, all costs, capacities and
 demand curves (Riverside numbers under Quellis names), and the decision fixture plans.
 
+## 3c. Q3 result (2026-12-09)
+
+Events, watch rules, obligations and policies: validator 0 errors, 0 warnings (W08 included).
+- **Messages fit their sender.** Riverside bound each event to a persona, and the Quellis
+  personas now hold different jobs. So each message was rewritten for whoever sends it, tied to
+  a walk where possible. Examples: Tom Becker on the pick list that said 400 when Luis found
+  388; Grace Liu on stock she cannot value; auditor Helen Brandt on Line 2 dates promised from
+  an editable sheet. The senders are unchanged, so no numbers move.
+- **Three Quellis events from the order-to-cash walk** (facts build only). Costs and losses
+  are authored in Riverside's ranges; Q5 calibrates them.
+
+  | Event | Sender | Opened by | Loss | Fund |
+  |---|---|---|---|---|
+  | `dangerous_goods_hold`, truck held 2 days over the UN3480 form (step 7) | Tom Becker | order-to-cash capacity warning | $15,000 | $8,000 |
+  | `cash_in_suspense`, $12,767 gap from Voltway's payment (step 9) | Grace Liu | close availability warning | $12,767 | $7,000 |
+  | `two_quotes_one_order`, two quotes for the same 400 packs (steps 1–3) | Ines Moreau (Voltway) | customer data warning | $8,000 | $9,000 |
+
+  In the 16 scripted games the truck hold fires 16 times and suspense 12 times. Two quotes
+  never fires because no scripted plan opens the customer-data warning; the regulator letter on
+  the same signal does not fire either.
+- **Scripted plans respond.** Unanswered, the two new losses ($27,767) took the competent
+  plan's operating reserve to -$15,567 in round 3 under cost leadership, so the engine
+  refused it. The Quellis fixture now funds suspense in round 1 and the truck hold in rounds 2
+  and 3, for the two teams that already fund events (`QUELLIS_RESPONSES` in the generator).
+  Competent final scores: 0.118 / 0.109 / 0.129 / 0.095 (cost leadership, differentiation,
+  intimacy, focus) against Riverside's 0.120 / 0.111 / 0.132 / 0.097. The three control teams
+  score 0 under every strategy, as in Riverside.
+- Watch-rule thresholds, obligations and policies are unchanged. Thresholds are calibration
+  (Q5). The obligation `sale_detail_open_to_all_staff` is renamed
+  `production_detail_open_to_all_staff`.
+
 ## 4. Risks
 
 - **Calibration debt.** Riverside's numbers were tuned over many rounds of review; Quellis
