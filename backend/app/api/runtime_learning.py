@@ -1,6 +1,6 @@
-"""Learning views: process walks from the case pack, and per-student progress.
+"""Learning views: process walks and vendor demos from the case pack, and per-student progress.
 
-Walk content is read from the pack bound to the instance. Progress is stored
+Content is read from the pack bound to the instance. Progress is stored
 per student. Neither changes the score (design/12 D2, design/13 Q6).
 """
 
@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_instance, get_current_user, get_session
 from app.casepack.registry import pack_root
+from app.learning.demos import load_demos
 from app.learning.walks import LearningContentError, load_walks
 from app.models.learning import LearningProgress
 from app.models.platform import Casepack, SimulationInstance, User
@@ -49,16 +50,16 @@ class WalksOut(BaseModel):
     movers: dict[str, str] = Field(default_factory=dict)
 
 
-def _pack_directory(row: Casepack) -> Path:
+def _pack_directory(row: Casepack, unavailable: str = "Process walks for this case could not be loaded.") -> Path:
     """The registered pack directory, and only if it still sits under the pack root."""
     candidate = Path(row.path).expanduser().resolve()
     base = pack_root().resolve()
     try:
         candidate.relative_to(base)
     except ValueError:
-        raise HTTPException(status_code=500, detail="Process walks for this case could not be loaded.") from None
+        raise HTTPException(status_code=500, detail=unavailable) from None
     if not candidate.is_dir():
-        raise HTTPException(status_code=500, detail="Process walks for this case could not be loaded.")
+        raise HTTPException(status_code=500, detail=unavailable)
     return candidate
 
 
@@ -79,6 +80,31 @@ async def read_walks(
     except LearningContentError:
         raise HTTPException(status_code=500, detail="Process walks for this case could not be loaded.") from None
     return WalksOut.model_validate(payload)
+
+
+class DemosOut(BaseModel):
+    options: list[dict[str, Any]] = Field(default_factory=list)
+    demos: list[dict[str, Any]] = Field(default_factory=list)
+
+
+@router.get("/instances/{instance_id}/learning/demos", response_model=DemosOut)
+async def read_demos(
+    instance: SimulationInstance = Depends(get_current_instance),
+    _: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> DemosOut:
+    unavailable = "Vendor demos for this case could not be loaded."
+    row = await session.scalar(select(Casepack).where(
+        Casepack.pack_key == instance.pack_key,
+        Casepack.pack_version == instance.pack_version,
+    ))
+    if row is None:
+        raise HTTPException(status_code=404, detail="This section's case content is not registered.")
+    try:
+        payload = load_demos(_pack_directory(row, unavailable))
+    except LearningContentError:
+        raise HTTPException(status_code=500, detail=unavailable) from None
+    return DemosOut.model_validate(payload)
 
 
 @router.get("/instances/{instance_id}/learning", response_model=ProgressOut)

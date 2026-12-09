@@ -81,6 +81,12 @@ PACK-02 removes Riverside assumptions from the loader so a second pack can load.
 briefs, vendor demos, the sample lesson. Migration: `learning_progress` (user, instance,
 item, state JSON). Students get real value before the engine work lands.
 
+Status 2026-12-10: those three demos and their fit-gap checklists now ship in the Quellis
+pack at `learning/vendor-demos.json`, served by `GET /api/instances/{id}/learning/demos`,
+and drawn on the Applications page above the existing decision form. Progress items are
+`demo.d1`, `demo.d2`, and `demo.d3`. They do not score. A pack with no demo file leaves
+Applications as the decision form only.
+
 **Step 3 — Wave 2, decisions (kind B)** following P2 → P3 → P4 → P5. Each decision page
 moves when its rules exist: Strategy and Infrastructure first (P2), Applications and
 marketplace (P3), Data hub (P4), Training calendar, Powerhouse, Rollout and interviews

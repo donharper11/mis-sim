@@ -32,6 +32,8 @@ TWIN_IDENTITY = {"pack_key": "quellis_isolation_fixture", "display_name": "Quell
 # and are not part of the scored YAML, so they do not change the pack digest.
 LEARNING_SRC = ROOT.parent / "design" / "11-layered-flow" / "processes"
 LEARNING_FILES = ("p2p.json", "o2c.json", "p2p-scene.svg", "o2c-scene.svg", "movers.json")
+# PORT-01: the three vendor demos. Same rule as the walks: teaching files, not scored YAML.
+DEMO_SRC = ROOT.parent / "design" / "11-layered-flow" / "demos" / "vendor-demos.json"
 
 # ---------------------------------------------------------------- rename maps
 CAPABILITIES = {  # Riverside capability -> Quellis end-to-end process
@@ -382,7 +384,7 @@ def quellis_decisions(riverside_decisions: list) -> list:
 
 
 def _install_learning(out: Path) -> None:
-    """Copy the authored process walks into the pack. Missing source is a build error."""
+    """Copy the authored walks and vendor demos into the pack. Missing source is a build error."""
     dest = out / "learning"
     dest.mkdir(parents=True, exist_ok=True)
     for name in LEARNING_FILES:
@@ -390,6 +392,9 @@ def _install_learning(out: Path) -> None:
         if not source.is_file():
             raise FileNotFoundError(f"process walk source is missing: {source}")
         shutil.copyfile(source, dest / name)
+    if not DEMO_SRC.is_file():
+        raise FileNotFoundError(f"vendor demo source is missing: {DEMO_SRC}")
+    shutil.copyfile(DEMO_SRC, dest / "vendor-demos.json")
 
 
 def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> Path:
@@ -520,7 +525,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
         "Numbers are the Riverside pack's validated skeleton under Quellis names; `provenance.note` entries are Riverside's.\n"
         "Quellis facts overridden: company, people affected per application (design/10 §3.1 system users), products with\n"
         "catalogue IDs (design/11-layered-flow/catalogue.md), managers and wording. Calibration to Quellis is Q5.\n"
-        "Process walks in learning/ are copied from design/11-layered-flow/processes (Q6) and are outside the pack digest.\n", encoding="utf-8")
+        "Process walks in learning/ are copied from design/11-layered-flow/processes (Q6), and vendor demos from design/11-layered-flow/demos (PORT-01). Both are outside the pack digest.\n", encoding="utf-8")
     return out
 
 

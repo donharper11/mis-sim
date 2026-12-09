@@ -47,11 +47,12 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
   (design/13 §3e). Calibration DONE 2026-12-09: pack 0.2.0 (money x6, $15M a round, business
   margin as the financial perspective, graded firm score; design/13 §3f). Q6 DONE 2026-12-10: the two process walks live in the pack under learning/ and the Research page reads them from the API (design/13 §3g). The pack digest is unchanged.
   Individual hands-on work is not scored for now (user D2).
-- [ ] **PORT-01 — PLANNED (2026-12-09):** move the prototype pages (Quellis, design canvas) into
-  the live app per `design/12-prototype-port-plan.md`. Blocked on two user decisions: D1 Quellis
-  replaces Riverside or is added as a second pack (ties to PACK-01); D2 which hands-on
-  activities count toward the score. Wave 1 (learning views: process walks, unit briefs,
-  vendor demos, lesson) can start once a Quellis pack skeleton exists.
+- [ ] **PORT-01 — IN PROGRESS (2026-12-10):** move the prototype pages into the live app per
+  `design/12-prototype-port-plan.md`. D1 and D2 are decided (see SWAP-01): Quellis is the live
+  case, and individual hands-on work is not scored. Wave 1 so far: process walks are done
+  (Q6); vendor demos D1–D3 play on Applications from the pack (`learning/vendor-demos.json`,
+  2026-12-10). Still to port in this wave: the sample lesson and the data-hub explanations.
+  Marketplace, wizard, and scored fit-gap stay kind B until the engine phases.
 
 ## Readiness target — clarified by the user, 2026-10-07
 
