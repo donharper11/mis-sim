@@ -1,11 +1,7 @@
 // Process walk model: turns the walk state into everything the page draws.
 // Ported from the design prototype (mockups/p0-layered/project/Research.dc.html, S63–S64).
-// Process content lives in ./processes/*.json (copied from design/11-layered-flow/processes).
-import p2p from "./processes/p2p.json";
-import o2c from "./processes/o2c.json";
-
-export const PROCESSES = { P2P: p2p, O2C: o2c };
-export const PROCESS_LIST = [["P2P", "Procure-to-pay"], ["O2C", "Order-to-cash"]];
+// Process content is served from the case pack (GET .../learning/walks). The caller
+// passes that catalog in; this module no longer bundles a case.
 
 export const UC = { OP: "#E56910", PR: "#0C66E4", IL: "#1F845A", FI: "#6E5DC6", SM: "#CA3521", OL: "#1F845A", "": "#626F86" };
 const UCN = { OP: "orange", PR: "blue", IL: "green", FI: "purple", SM: "red", OL: "green" };
@@ -95,8 +91,8 @@ export function frameTiming(fr, speed) {
   return { patch: { ...fr.st, dur, sdur: fr.st.sdur < 0 ? dur : fr.st.sdur * fct }, wait: fr.len ? dur * 1000 : fr.ms * fct };
 }
 
-export function walkView(W) {
-  const D = PROCESSES[W.proc] || p2p, OUT = D.outside || "Supplier", SG = stageOf(D);
+export function walkView(W, processes) {
+  const D = processes[W.proc], OUT = D.outside || "Supplier", SG = stageOf(D);
   const steps = D.steps, clampI = (i) => Math.max(0, Math.min(steps.length - 1, i)), cur = clampI(W.at);
   let cum = 0; const cumDays = steps.map((s) => (cum += s.days));
   const spotBy = {}; steps.forEach((s) => s.spots.forEach((p) => { spotBy[p.id] = { step: s.n, ...p }; }));

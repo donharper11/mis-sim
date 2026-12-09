@@ -1,9 +1,14 @@
-"""Learning views: per-student progress (process walks). Read and save only; no score effect."""
+"""Learning views: process walks from the case pack, and per-student progress.
+
+Walk content is read from the pack bound to the instance. Progress is stored
+per student. Neither changes the score (design/12 D2, design/13 Q6).
+"""
 
 from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -12,8 +17,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_instance, get_current_user, get_session
+from app.casepack.registry import pack_root
+from app.learning.walks import LearningContentError, load_walks
 from app.models.learning import LearningProgress
-from app.models.platform import SimulationInstance, User
+from app.models.platform import Casepack, SimulationInstance, User
 
 router = APIRouter(tags=["learning-runtime"])
 
@@ -28,6 +35,50 @@ class ProgressIn(BaseModel):
 class ProgressOut(BaseModel):
     instance_id: int
     items: dict[str, dict[str, Any]] = Field(default_factory=dict)
+
+
+class WalkProcessOut(BaseModel):
+    id: str
+    name: str
+    scene: str
+    walk: dict[str, Any]
+
+
+class WalksOut(BaseModel):
+    processes: list[WalkProcessOut] = Field(default_factory=list)
+    movers: dict[str, str] = Field(default_factory=dict)
+
+
+def _pack_directory(row: Casepack) -> Path:
+    """The registered pack directory, and only if it still sits under the pack root."""
+    candidate = Path(row.path).expanduser().resolve()
+    base = pack_root().resolve()
+    try:
+        candidate.relative_to(base)
+    except ValueError:
+        raise HTTPException(status_code=500, detail="Process walks for this case could not be loaded.") from None
+    if not candidate.is_dir():
+        raise HTTPException(status_code=500, detail="Process walks for this case could not be loaded.")
+    return candidate
+
+
+@router.get("/instances/{instance_id}/learning/walks", response_model=WalksOut)
+async def read_walks(
+    instance: SimulationInstance = Depends(get_current_instance),
+    _: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> WalksOut:
+    row = await session.scalar(select(Casepack).where(
+        Casepack.pack_key == instance.pack_key,
+        Casepack.pack_version == instance.pack_version,
+    ))
+    if row is None:
+        raise HTTPException(status_code=404, detail="This section's case content is not registered.")
+    try:
+        payload = load_walks(_pack_directory(row))
+    except LearningContentError:
+        raise HTTPException(status_code=500, detail="Process walks for this case could not be loaded.") from None
+    return WalksOut.model_validate(payload)
 
 
 @router.get("/instances/{instance_id}/learning", response_model=ProgressOut)

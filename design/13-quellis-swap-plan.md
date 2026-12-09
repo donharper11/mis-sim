@@ -273,6 +273,13 @@ margin than doing nothing: it pays the run-rate and gets little of the value. Te
 `test_quellis_rehearsal_orders_competent_median_negligent`, `test_quellis_starting_margin_is_the_case_margin`,
 `test_quellis_money_is_on_the_case_scale`.
 
+## 3g. Q6 result (2026-12-10): process walks come from the pack
+
+- The authoring source stays `design/11-layered-flow/processes/` (procure-to-pay, order-to-cash, the two floor plans, and the shared moving parts). `scene.py` stays the build step for the drawings.
+- `build_quellis_pack.py` copies those files into `learning/` on both Quellis packs when it writes a facts pack. The casepack loader does not read that directory, so the pack digest does not change and the live instances do not need a new version or a rebind.
+- `GET /api/instances/{id}/learning/walks` returns the walks for the pack the instance is bound to. A pack with no `learning` directory, including Riverside, returns an empty list. A registered path outside the pack root is refused.
+- The Research page reads that response. Progress is still saved per student as `walk.p2p` and `walk.o2c`, with no score effect (D2).
+
 ## 4. Risks
 
 - **Calibration debt.** Riverside's numbers were tuned over many rounds of review; Quellis

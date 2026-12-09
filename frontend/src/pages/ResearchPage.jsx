@@ -1,15 +1,13 @@
 /* eslint-disable react/prop-types */
 // Research: process walks. A learning view: students follow one order end to end,
 // watch the data move through Quellis systems, then walk the floor and flag problems.
+// The walk content comes from the case pack (GET .../learning/walks).
 // Progress (flags, checked stops, current stop) is saved per student and process.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiClient } from "../api/client.js";
-import { INITIAL_WALK, PROCESS_LIST, PROCESSES, buildFrames, frameTiming, progressItem, progressOf, walkView } from "../learning/walkModel.js";
-import movers from "../learning/processes/movers.json";
-import p2pScene from "../learning/processes/p2p-scene.svg?raw";
-import o2cScene from "../learning/processes/o2c-scene.svg?raw";
+import { errorMessage } from "../api/errors.js";
+import { INITIAL_WALK, buildFrames, frameTiming, progressItem, progressOf, walkView } from "../learning/walkModel.js";
 
-const SCENES = { P2P: p2pScene, O2C: o2cScene };
 const TABS = [["units", "1 · Know the units"], ["map", "2 · The process"], ["walk", "3 · Walk the floor"]];
 const SPEEDS = [["slow", "Slow"], ["medium", "Medium"], ["fast", "Fast"]];
 
@@ -50,11 +48,11 @@ function DataCycle({ ip, heading }) {
   );
 }
 
-function Scene({ v, proc, onPin }) {
+function Scene({ v, scene, movers, onPin }) {
   return (
     <div className="pw-scene">
       <svg viewBox="0 0 1000 560" role="img" aria-label={v.sceneLabel} className="pw-scene__svg">
-        <Raw svg={SCENES[proc]} />
+        <Raw svg={scene} />
         {v.goods.map((g) => (
           <g key={g.key} transform={`translate(${g.x} ${g.y})`} style={{ opacity: g.on ? 1 : 0, transition: "opacity .4s" }} dangerouslySetInnerHTML={{ __html: movers[g.kind] }} />
         ))}
@@ -105,25 +103,55 @@ function Scene({ v, proc, onPin }) {
   );
 }
 
-export default function ResearchPage({ learning, instanceId }) {
-  const [W, setW] = useState(() => {
-    const items = learning?.items || {};
-    const saved = {};
-    PROCESS_LIST.forEach(([id]) => { if (items[progressItem(id)]) saved[id] = { at: 0, ...items[progressItem(id)] }; });
-    return { ...INITIAL_WALK, saved, ...(saved.P2P || {}) };
+function catalogFrom(data) {
+  const processes = {};
+  const scenes = {};
+  const list = [];
+  (data.processes || []).forEach((item) => {
+    processes[item.id] = item.walk;
+    scenes[item.id] = item.scene;
+    list.push([item.id, item.name]);
   });
+  return { processes, scenes, list, movers: data.movers || {} };
+}
+
+export default function ResearchPage({ learning, instanceId }) {
+  const [catalog, setCatalog] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [armed, setArmed] = useState(false);
+  const [W, setW] = useState(INITIAL_WALK);
   const [saveProblem, setSaveProblem] = useState(false);
   const wRef = useRef(W); wRef.current = W;
+  const catalogRef = useRef(catalog); catalogRef.current = catalog;
   const timer = useRef(null);
   const set = useCallback((patch) => setW((cur) => ({ ...cur, ...patch })), []);
   const stopTimer = () => { clearTimeout(timer.current); timer.current = null; };
   useEffect(() => stopTimer, []);
 
+  useEffect(() => {
+    if (!instanceId) return undefined;
+    let active = true;
+    apiClient.get(`/instances/${instanceId}/learning/walks`)
+      .then((response) => { if (active) setCatalog(catalogFrom(response.data)); })
+      .catch((error) => { if (active) setLoadError(errorMessage(error, "Process walks could not be loaded.")); });
+    return () => { active = false; };
+  }, [instanceId]);
+
+  useEffect(() => {
+    if (!catalog || !catalog.list.length || armed) return;
+    const items = learning?.items || {};
+    const saved = {};
+    catalog.list.forEach(([id]) => { if (items[progressItem(id)]) saved[id] = { at: 0, ...items[progressItem(id)] }; });
+    const first = catalog.list[0][0];
+    setW({ ...INITIAL_WALK, proc: first, saved, ...(saved[first] || {}) });
+    setArmed(true);
+  }, [catalog, learning, armed]);
+
   // Save flags, checks and stop for the current process, a moment after they change.
   const progressKey = JSON.stringify(progressOf(W));
   const lastSaved = useRef({});
   useEffect(() => {
-    if (!instanceId) return undefined;
+    if (!instanceId || !armed) return undefined;
     const item = progressItem(W.proc);
     if (lastSaved.current[item] === undefined) { lastSaved.current[item] = JSON.stringify(progressOf({ ...INITIAL_WALK, ...(W.saved[W.proc] || {}) })); }
     if (lastSaved.current[item] === progressKey) return undefined;
@@ -133,15 +161,16 @@ export default function ResearchPage({ learning, instanceId }) {
         .catch(() => setSaveProblem(true));
     }, 600);
     return () => clearTimeout(handle);
-  }, [instanceId, W.proc, W.saved, progressKey]);
+  }, [instanceId, armed, W.proc, W.saved, progressKey]);
 
-  const v = useMemo(() => walkView(W), [W]);
-  const n = v.steps.length;
+  const v = useMemo(() => (armed && catalog ? walkView(W, catalog.processes) : null), [armed, catalog, W]);
+  const n = v ? v.steps.length : 0;
 
   const play = () => {
     stopTimer();
     if (wRef.current.playing) { set({ playing: false, wp: null, ph: null }); return; }
-    const F = buildFrames(PROCESSES[wRef.current.proc]);
+    const current = catalogRef.current;
+    const F = buildFrames(current.processes[wRef.current.proc]);
     const tick = (i) => {
       if (i >= F.length) { set({ playing: false, wp: null, ph: null }); return; }
       const { patch, wait } = frameTiming(F[i], wRef.current.speed);
@@ -167,6 +196,18 @@ export default function ResearchPage({ learning, instanceId }) {
     if (f[spot]) delete f[spot]; else f[spot] = true;
     return { ...cur, flags: f };
   });
+  if (loadError) {
+    return <section className="controls-empty"><h2>Process walks could not be loaded</h2><p>{loadError}</p></section>;
+  }
+  if (!catalog) {
+    return <div className="loading-state" aria-live="polite"><div className="loading-spinner" /><span>Loading…</span></div>;
+  }
+  if (!catalog.list.length) {
+    return <section className="controls-empty"><h2>This case has no process walks</h2><p>Process walks are part of the case. This case does not include any yet.</p></section>;
+  }
+  if (!armed || !v) {
+    return <div className="loading-state" aria-live="polite"><div className="loading-spinner" /><span>Loading…</span></div>;
+  }
   const s = v.stop;
 
   return (
@@ -178,7 +219,7 @@ export default function ResearchPage({ learning, instanceId }) {
 
       <div role="group" aria-label="Process" className="pw-row">
         <span className="pw-label">Process</span>
-        {PROCESS_LIST.map(([id, label]) => <Chip key={id} on={W.proc === id} onClick={() => pickProc(id)}>{label}</Chip>)}
+        {catalog.list.map(([id, label]) => <Chip key={id} on={W.proc === id} onClick={() => pickProc(id)}>{label}</Chip>)}
         {saveProblem && <span className="pw-warn" role="status">Your progress is not saved yet. It will be saved when the connection is back.</span>}
       </div>
 
@@ -237,7 +278,7 @@ export default function ResearchPage({ learning, instanceId }) {
 
         <div className="pw-split">
           <section className="pw-card pw-plan" aria-label="Floor plan">
-            <div className="pw-plan__scroll"><Scene v={v} proc={W.proc} onPin={onPin} /></div>
+            <div className="pw-plan__scroll"><Scene v={v} scene={catalog.scenes[W.proc]} movers={catalog.movers} onPin={onPin} /></div>
             <div className="pw-legend">
               <span><span className="pw-legend__diamond" />hand-off between units (hover for how)</span>
               <span>Ring and shirt colour = unit: {v.legend}</span>
