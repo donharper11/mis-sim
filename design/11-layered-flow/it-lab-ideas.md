@@ -65,6 +65,24 @@ Bought on IT infrastructure → **Pending** (no effect, not tracked) → **In la
   answers from the VM's settings: Linux commands (`uname`, `nproc`, `free`,
   `df`, `ip a`, `uptime`, `top`, `systemctl status`) and Windows commands
   (`systeminfo`, `ipconfig`, `Get-Service`, `Get-Volume`).
+- **Desktop view (S49):** each VM's connection window has Desktop and
+  Terminal tabs.
+  - **Windows Server:** a lock screen (click to sign in), then a desktop with
+    a taskbar, a Start menu and desktop icons. The windows are Server Manager
+    (name, domain, IP, OS, processors, memory, disk, host, role running), File
+    Explorer (C: drive used and free), Task Manager (a live CPU graph, one bar
+    for each vCPU, memory in use) and PowerShell (opens the terminal).
+  - **Ubuntu Desktop 24.04** (a new image, for staff PCs and testing): a top
+    bar and a dock. The windows are Files, System Monitor (live CPU history,
+    one bar for each vCPU, memory) and Settings › About; Terminal opens the
+    terminal.
+  - **Ubuntu Server and RHEL:** "This server has no desktop". Most servers run
+    without one, and administrators manage them from the command line.
+  - **macOS:** shown but blocked, because Apple's licence allows macOS virtual
+    machines only on Apple hardware.
+  - A desktop needs at least 4 GB of memory and about 14 GB more disk.
+  - Every value comes from the VM's own settings.
+  - The look is our own (no vendor logos or wallpapers).
 - **High availability switch:** a failover cluster.
 - **Test (a replay of last quarter):**
   - **Month-end close:** peak CPU, memory and disk for each VM. A VM that's
