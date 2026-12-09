@@ -14,6 +14,7 @@ def test_units_carry_only_their_own_applications():
     cards = {card.key: card for card in _modern_units(state, pack)}
     assert set(cards) == set(state["unit_resistance"])
     assert cards["finance"].running == ["Sage 300 accounting (SW-100)"]
+    assert cards["finance"].name == "Firm infrastructure (finance)" and cards["sales_marketing"].name == "Sales and marketing"
     assert cards["finance"].implemented == ["Sage 300 accounting (SW-100): 21 of 35 trained, process partial"]
     assert "Sage 300 accounting (SW-100)" not in cards["operations"].running
     assert cards["sales_marketing"].running == ["Sage 300 order entry (SW-100)"]

@@ -199,7 +199,8 @@ def _modern_units(state: Mapping[str, Any], pack: Any = None) -> list[DashboardU
             if isinstance(adoption, (int, float)):
                 adoption_values.append(float(adoption))
         cards.append(DashboardUnit(
-            key=str(key), name=str(key), running=[name for name, _, _ in rows], implemented=implemented,
+            key=str(key), name=pack.runtime.people.units[key].label if pack is not None and key in pack.runtime.people.units else str(key),
+            running=[name for name, _, _ in rows], implemented=implemented,
             adoption=(sum(adoption_values) / len(adoption_values)) if adoption_values else None,
         ))
     return cards
