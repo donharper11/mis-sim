@@ -1,56 +1,160 @@
-# IT Lab — brainstorm (parked, 2026-12-09)
+# IT Lab — design notes (2026-12-09)
 
-Status: ideas only (spec 09 S47). Nothing is designed or agreed yet.
+Status: the virtualization lab is prototyped (`mockups/p0-layered/project/Lab.dc.html`).
+The other labs are designs only. Spec 09 S47–S48.
 
-## The user's question
+## Purpose
 
-Laudon ch. 5 covers quantum computing, virtualization, edge computing, green
-computing, Linux and open source, and AI in hardware, software and at the edge.
-Could students set up simulated versions of these inside Quellis and *see them
-work*, instead of only making decisions on a form?
+Students implement Laudon ch. 5 technologies inside Quellis, not just tick a
+box. The lab is the infrastructure layer made hands-on. The aim is the real
+feel: spinning up a server, watching it boot, typing a command and seeing the
+CPU and memory you gave it.
 
-## Principle
+## Lifecycle (user, 2026-12-09)
 
-Each lab is a small sandbox, 10–15 minutes, undergraduate level:
+Bought on IT infrastructure → **Pending** (no effect, not tracked) → **In lab**
+(being set up) → **Tested** (a replay run since the last change) →
+**Deployed** (has an effect from when the round closes).
 
-1. **Build**: set something up with direct manipulation (drag VMs onto
-   servers, place a box on a line, set a threshold).
-2. **Run**: a short scripted scenario plays out in front of the student (a
-   busy month-end, a machine overheating, a server failing).
-3. **See**: measured results, such as utilisation, response time, kWh,
-   downtime and cost. The same numbers then feed the sim (operating cost,
-   uptime, the ESG score on the scorecard).
+- The cost is paid when the item is bought. A pending item costs money and
+  does nothing: an undeployed investment, which is itself a lesson.
+- The engine uses the student's **configuration**, not only the purchase. Two
+  teams that buy the same thing can get different results.
+- The test run **replays real events from last quarter** on the student's
+  setup. It never forecasts the next round, which keeps the no-predictions
+  rule (S41).
+- Any change after a test clears "Tested".
 
-A lab's result is never told in advance (no outcome predictions). The student
-sees it happen in the run.
+## How the real feel is achieved (all in the browser, no real servers)
 
-## Candidate labs
+- **Simulated consoles.** Boot logs and a command line that answers from the
+  student's own settings (`nproc` shows the vCPUs they chose; `free -h` shows
+  their memory; `systemctl status mssql-server` shows the service they
+  installed). Cheap, safe, and identical for every student.
+- **Live traces.** Sensor and CPU charts drawn from scripted event data.
+- **Real computation where it is small.** A real state-vector simulation of a
+  few qubits (Grover search runs in milliseconds in JavaScript). A real small
+  model can run in the browser (TensorFlow.js or ONNX) for defect detection
+  on synthetic cell images.
+- **Option for later:** v86, an x86 emulator in JavaScript, can boot a real
+  tiny Linux in the browser. It's worth a spike, but simulated consoles are
+  enough for undergraduates.
+- **Not recommended:** real VMs or containers per student on a server (cost,
+  security, support).
 
-| Lab | Laudon ch. 5 | What students build | What they see run | Feeds the sim |
-|---|---|---|---|---|
-| Server room | Virtualization; TCO | Drag workloads (ERP, CRM, file server, email) onto Dell PowerEdge hosts as virtual machines. Choose how many hosts and whether to cluster them | Utilisation rises from about 15% to about 70%, fewer boxes. Then a host fails: in a cluster the VMs move, otherwise they go down | Infrastructure cost, uptime, Systems-stay-up need (TC) |
-| Cloud or own | Cloud (IaaS, PaaS, SaaS); on-demand computing | Move a VM to the cloud or keep it. Set autoscaling | Month-end close spike: an owned server slows down, the cloud scales up and the bill rises for a week | Cost per round, Finance close speed |
-| Edge box on Line 2 | Edge computing; IoT | Put an edge box on the coating line (Priya's Line 2 message). Choose: send all data to the cloud, or process on the box. Set an alert rule (temperature above X) | Live sensor trace. Cloud round trip about 300 ms against edge about 10 ms. The overheat event is caught in time or missed | Downtime in Operations, Keep-equipment-running need |
-| AI at the edge | AI hardware (GPUs, NPUs); AI and edge | Load a camera defect model onto the edge box. Set the confidence threshold with a slider | A batch of 1,000 cells: the false rejects against the missed defects move with the slider. A cost appears for each | Scrap cost, quality score |
-| Green server room | Green computing | Replace old servers with energy-efficient ones, consolidate (from the server-room lab), raise the cooling set point, or choose a cloud region on renewables | Power draw, PUE, kWh and CO2 each round | Energy cost, ESG on the scorecard |
-| Open source or licensed | Linux, open-source software | Choose the OS for new VMs: Windows Server (licence) or Linux (free, needs skills) | Five-year TCO, licence against support and skills. Linux without trained staff means slower fixes | Cost, skills (ties to Training) |
-| Quantum pilot | Quantum computing | Too far from day-to-day for a lab. Better as a booster or news item: rent time on a cloud quantum service for battery-chemistry research | An uncertain, long-horizon payoff, a talking point about hype | Technology development only |
-| AI assistant | AI software (generative AI) | Give reps a sales copilot. Choose what data it can see | Draft quotes are faster, but a wrong price appears if the data is poor (links to Leila's two-quotes problem) | Sales productivity, data quality |
+## LB-01 Server virtualization (prototyped)
 
-## How it could sit in the platform
+- **Hosts:** two Dell PowerEdge R760 hosts (32 cores, 256 GB, 4 TB each)
+  running Microsoft Hyper-V, with capacity meters.
+- **Create a VM:**
+  - name;
+  - image: Windows Server 2022 Datacenter (licence per host), Ubuntu Server
+    24.04 LTS (free), or Red Hat Enterprise Linux 9 (subscription);
+  - the workload it will run;
+  - vCPU, memory and disk sliders, showing the room left on the host;
+  - host and network (Office LAN or Plant network).
+  - Rules: Exchange needs Windows. A VM can't exceed the room left on its host.
+- **Four workloads to move off the old servers:**
+  - Accounting database (SQL Server);
+  - Email (Exchange);
+  - File server;
+  - Intranet.
+  - Each card shows today's server (cores, GB, disk used), so sizing is a
+    judgment, not a guess.
+- **Power on:** the boot log streams in a console window. The command line
+  answers from the VM's settings: Linux commands (`uname`, `nproc`, `free`,
+  `df`, `ip a`, `uptime`, `top`, `systemctl status`) and Windows commands
+  (`systeminfo`, `ipconfig`, `Get-Service`, `Get-Volume`).
+- **High availability switch:** a failover cluster.
+- **Test (a replay of last quarter):**
+  - **Month-end close:** peak CPU, memory and disk for each VM. A VM that's
+    too small queues or runs short of memory; a disk without headroom fills up.
+  - **Host power-supply failure:** with HA on and room on the other host, the
+    VMs restart in about 5 minutes. Otherwise they stay down for about 6.5
+    hours.
+- **Deploy checklist:** every workload has a VM, every one is running, and a
+  test has been run since the last change.
+- **Licences per round:** shown live. Windows is charged per host, RHEL per
+  VM, Ubuntu is free. This is the Linux and open-source TCO lesson.
+- **Effect when deployed (for the engine spec):**
+  - the old servers are switched off: fewer machines, lower energy and support
+    cost;
+  - uptime depends on HA and room left on the hosts;
+  - month-end performance depends on sizing;
+  - this feeds the Technology development need "Systems stay up and
+    supported" and the infrastructure readiness behind the platform boost.
 
-- A separate menu item, **IT Lab**. It's clearer than "IT Powerhouse+":
-  Powerhouse is buying a one-off boost, the Lab is building and testing.
-- Labs unlock when the matching item exists. For example, Edge needs
-  machine-data capture (OP2), and the AI defect lab needs the edge box.
-- An instructor switch: off for a short course, on for an advanced section.
-- Start small: the **Server room** (virtualization plus green computing) and
-  **Edge box on Line 2** (edge plus AI). Both have a story already in the
-  Inbox (Dana's servers, Priya's Line 2).
+## LB-02 Edge box on Line 2 (design)
 
-## Open questions (later)
+- **Bought on IT infrastructure:** machine-data capture (OP2) plus an
+  industrial edge PC on the coating line. Story: Priya's Line 2 message.
+- **Set up:**
+  - wire the sensors (temperature, vibration, current) to the box;
+  - choose where the processing runs, on the box or in the cloud;
+  - write alert rules (if temperature is above X for Y seconds, then alert,
+    slow the line or stop it);
+  - set the data kept: all of it, one-minute summaries, or alerts only.
+- **Real feel:** live sensor traces scrolling; a latency readout (edge about
+  10 ms, cloud about 300 ms with a jitter trace); the bandwidth and cloud
+  bill for sending everything against summaries only.
+- **Test:** replay last quarter's three overheats and a normal week. The run
+  shows when each alert fired against when the machine failed, and how many
+  false stops the rules caused on normal days.
+- **Deploy effect:** Operations downtime and the "Keep equipment running"
+  need. This lab unlocks LB-03.
 
-- Is a lab a decision for each round (it costs money and changes the sim), or
-  a practice space with no cost?
-- Are lab results individual or team-wide?
-- How much of each run is scripted and how much is calculated?
+## LB-03 Defect detection at the edge (design: AI hardware and software)
+
+- **Set up:**
+  - choose the model size (small on the edge PC's CPU, large on an added GPU
+    or NPU card): accuracy against speed;
+  - check that it keeps up with the line (cells per second);
+  - set the confidence threshold.
+- **Real feel:** a stream of cell images, each with the model's verdict and a
+  confidence score; the threshold slider moves the confusion matrix live
+  (good cells rejected against defects missed), each priced.
+  - A small real model is possible (TensorFlow.js on synthetic images), or
+    scripted results.
+- **Optional:** "retrain with 500 labelled images". Accuracy improves, which
+  shows that data quality drives AI.
+- **Deploy effect:** scrap cost and the quality score.
+
+## LB-04 Quantum chemistry pilot (design: the "quantum leap")
+
+- **Story:** Technology development wants a new cathode chemistry. There are
+  about a million candidate mixtures to screen.
+- **Set up:**
+  - pick a cloud quantum service;
+  - choose the qubits and shots;
+  - run the same search two ways.
+- **The leap, shown live:**
+  - the classical search ticks through candidates one by one (on average
+    N/2 = 500,000 checks);
+  - Grover's search finds the marked candidate in about √N ≈ 1,000 steps;
+  - a real small simulation (10–12 qubits) animates the probability bars
+    rising on the answer;
+  - then the honest catch: noise. With too many steps or too few shots the
+    answer smears. This shows why quantum is a pilot, not production.
+- **Deploy effect:** small and long-term. A chance of a breakthrough event in
+  later rounds (better cell cost or energy density), never guaranteed. A
+  talking point about hype against value.
+
+## Further labs (later)
+
+- **Cloud or own:** move a VM to the cloud, set autoscaling, and replay
+  month-end: owned capacity queues, the cloud scales and the bill spikes.
+  (IaaS, PaaS, SaaS; on-demand computing.)
+- **Green server room:** power draw, PUE, kWh and CO2. Levers: consolidate
+  (from LB-01), energy-efficient hosts, cooling set point, a cloud region on
+  renewables. Feeds ESG on the scorecard.
+- **AI sales copilot (generative AI):** reps draft quotes with it. It's
+  faster, but wrong prices appear when the customer data is poor (Leila's
+  two-quotes problem).
+
+## Open questions
+
+- Does every team get every lab, or only those who buy the item? (Current
+  design: only if bought.)
+- Does an instructor switch turn the IT Lab off for short courses?
+- How far does a deployed lab's configuration change the engine? Rule IDs go
+  in design/12.

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT Lab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F7F8F9}
+a{color:#0C66E4}a:hover{color:#0055CC}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:#44546F;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0C66E4;box-shadow:inset 3px 0 0 #0C66E4}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 16px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:28px;background:#fff;color:#172B4D}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;color:#44546F;background:#F7F8F9;padding:10px 12px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 12px;height:40px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr:hover{background:#E9F2FF!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#626F86}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#626F86;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:Inter,-apple-system,'Segoe UI',Roboto,sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" style="flex:1 1 200px;background:#fff;border-right:1px solid #DCDFE4;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px 18px">
+<div style="width:36px;height:36px;border-radius:8px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">QE</div>
+<div><div style="font-weight:600;font-size:14px">Quellis Energy Systems</div><div style="font-size:12px;color:#626F86">Team Volt · Low-cost leadership</div></div>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Operations floor</a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<a class="nav" href="Platform.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>IT infrastructure</a>
+<a class="nav on" href="Lab.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg>IT Lab</a>
+<a class="nav" href="Applications.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Applications</a>
+<a class="nav" href="Training.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>Training</a>
+<a class="nav" href="Rollout.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>Rollout</a>
+<a class="nav" href="Powerhouse.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>IT Powerhouse</a>
+<a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+<a class="nav" href="QuarterReport.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>Quarter report</a>
+<div style="margin-top:18px;padding:12px;border-radius:6px;background:#F7F8F9;font-size:12px;color:#44546F;line-height:1.5"><div style="font-weight:600;color:#172B4D;margin-bottom:4px">Round 2 of 10</div>IT budget this round $1.80M<br>Decisions lock Fri 17:00</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<header>
+<h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-0.01em">IT Lab</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#44546F;max-width:820px">Some items you buy on IT infrastructure arrive here as <strong>Pending</strong>. They do nothing until you set them up, test them and deploy them. Laudon ch. 5.</p>
+</header>
+<ol aria-label="Lifecycle" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px">
+<sc-for list="{{life}}" as="l" hint-placeholder-count="5"><li style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:{{l.bg}};color:{{l.fg}};font-size:12px">{{l.label}}</span><span style="color:#8590A2">{{l.arrow}}</span></li></sc-for>
+</ol>
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">ID</th><th scope="col">Item</th><th scope="col">Technology</th><th scope="col">Unit</th><th scope="col" title="Round bought">Bought</th><th scope="col">Stage</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<tbody>
+<sc-for list="{{items}}" as="r" hint-placeholder-count="4">
+<tr style="background:{{r.bg}}">
+<td class="mono">{{r.id}}</td>
+<td style="font-weight:600">{{r.name}}</td>
+<td>{{r.tech}}</td>
+<td><span class="code">{{r.unit}}</span></td>
+<td>{{r.bought}}</td>
+<td><span class="pill" style="background:{{r.stBg}};color:{{r.stFg}}">{{r.stage}}</span></td>
+<td><sc-if value="{{r.canOpen}}" hint-placeholder-val="{{ true }}"><button type="button" class="lnk" onClick="{{r.open}}">Open lab</button></sc-if><sc-if value="{{r.note}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#626F86">{{r.note}}</span></sc-if></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Pending: bought, not set up, no effect. In lab: being set up. Tested: test run done. Deployed: in use from the next round.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{isVirt}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goList}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Server virtualization</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">LB-01 · Microsoft Hyper-V on two Dell PowerEdge R760 hosts · Technology development (TC)</p></div>
+<span class="pill" style="background:{{stagePill.bg}};color:{{stagePill.fg}};font-size:12px">{{stagePill.label}}</span>
+</header>
+<div role="tablist" aria-label="Lab steps" style="display:flex;gap:0;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};border-bottom:3px solid {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isSetup}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
+<sc-for list="{{hosts}}" as="h" hint-placeholder-count="2">
+<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:#22A06B"></span><strong style="font-size:15px">{{h.name}}</strong><span style="font-size:12px;color:#626F86">{{h.model}}</span><span style="margin-left:auto;font-size:12px;color:#626F86">{{h.vmCount}}</span></div>
+<sc-for list="{{h.meters}}" as="m" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:70px 1fr 120px;gap:8px;align-items:center;font-size:12px"><span style="color:#626F86">{{m.label}}</span><span style="height:8px;border-radius:4px;background:#F1F2F4;overflow:hidden"><span style="display:block;height:8px;width:{{m.pct}}%;background:{{m.color}}"></span></span><span style="text-align:right;font-variant-numeric:tabular-nums">{{m.text}}</span></div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<section class="card" style="padding:0;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F1F2F4">
+<h2 style="margin:0;font-size:17px;font-weight:600;flex:1 1 200px">Virtual machines</h2>
+<span style="font-size:13px;color:#44546F">Licences: <strong>{{licence}}</strong> a round</span>
+<button type="button" class="btn" onClick="{{newVm}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">+ Create virtual machine</button>
+</div>
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">Name</th><th scope="col">Operating system</th><th scope="col">Runs</th><th scope="col" class="num">vCPU</th><th scope="col" class="num">Memory</th><th scope="col" class="num">Disk</th><th scope="col">Host</th><th scope="col">State</th><th scope="col"><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{vmRows}}" as="v" hint-placeholder-count="2">
+<tr style="background:{{v.bg}}">
+<td class="mono" style="font-weight:600">{{v.name}}</td>
+<td>{{v.os}}</td>
+<td class="clip" style="max-width:180px" title="{{v.runs}}">{{v.runs}}</td>
+<td class="num">{{v.cpu}}</td><td class="num">{{v.ram}}</td><td class="num">{{v.disk}}</td>
+<td>{{v.host}}</td>
+<td><span class="pill" style="background:{{v.sBg}};color:{{v.sFg}}">{{v.state}}</span></td>
+<td style="display:flex;gap:12px"><button type="button" class="lnk" onClick="{{v.power}}">{{v.powerLabel}}</button><button type="button" class="lnk" onClick="{{v.console}}">Console</button><button type="button" class="lnk" onClick="{{v.del}}" style="color:#AE2E24">Delete</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{noVms}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:18px 16px;font-size:14px;color:#626F86">No virtual machines yet. Four workloads still run on old physical servers: create a virtual machine for each.</p></sc-if>
+</section>
+
+<section class="card" style="padding:14px 16px">
+<div class="sect" style="margin-bottom:8px">Workloads to move off the old servers</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+<sc-for list="{{workloads}}" as="w" hint-placeholder-count="4">
+<div style="border:1px solid #DCDFE4;border-radius:8px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;gap:8px;align-items:center"><strong style="font-size:14px;flex:1">{{w.name}}</strong><span class="pill" style="background:{{w.bg}};color:{{w.fg}}">{{w.status}}</span></div>
+<span style="color:#626F86">Today: {{w.from}}</span>
+<span style="color:#172B4D">{{w.spec}}</span>
+<span style="color:#44546F">{{w.hint}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<button type="button" role="switch" aria-checked="{{haOn}}" onClick="{{toggleHa}}" style="font:inherit;cursor:pointer;border:0;background:none;display:flex;align-items:center;gap:10px;padding:0;color:#172B4D"><span style="width:40px;height:22px;border-radius:11px;background:{{haTrack}};position:relative;display:inline-block"><span style="position:absolute;top:3px;left:{{haKnob}};width:16px;height:16px;border-radius:50%;background:#fff"></span></span><strong style="font-size:14px">High availability (failover cluster)</strong></button>
+<span style="font-size:13px;color:#44546F;flex:1 1 300px">If one host fails, its virtual machines restart on the other host, if there is room.</span>
+</section>
+</sc-if>
+
+<sc-if value="{{isTest}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Test run: replay last quarter on your setup</h2>
+<p style="margin:0;font-size:14px;color:#44546F;max-width:820px">Two real events from last quarter are replayed against the virtual machines you built: the month-end close, and the day the accounting server's power supply failed. Nothing here predicts next round.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="btn" onClick="{{runTest}}" aria-disabled="{{testBlocked}}" style="border:1px solid {{testBg}};background:{{testBg}};color:#fff;cursor:{{testCur}}">{{testLabel}}</button><span style="font-size:13px;color:#AE2E24">{{testWhy}}</span></div>
+</section>
+<sc-if value="{{hasResult}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #F1F2F4;font-weight:600">Event 1 · Month-end close (3 days of peak load)</div>
+<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Virtual machine</th><th scope="col">Runs</th><th scope="col">Peak CPU</th><th scope="col">Memory</th><th scope="col">Disk</th><th scope="col">What happened</th></tr></thead>
+<tbody><sc-for list="{{res.peak}}" as="p" hint-placeholder-count="4"><tr style="background:{{p.bg}}"><td class="mono">{{p.name}}</td><td>{{p.runs}}</td><td><span class="bar"><span style="width:{{p.cpuW}}%;background:{{p.cpuC}}"></span></span><strong>{{p.cpu}}</strong></td><td>{{p.ram}}</td><td>{{p.disk}}</td><td style="color:{{p.fg}};font-weight:600">{{p.what}}</td></tr></sc-for></tbody></table></div>
+<div style="padding:12px 16px;border-top:1px solid #DCDFE4;border-bottom:1px solid #F1F2F4;font-weight:600">Event 2 · {{res.failHost}} fails at 10:14 on a Tuesday</div>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:#F7F8F9">
+<sc-for list="{{res.log}}" as="l" hint-placeholder-count="4"><div style="color:{{l.fg}}">{{l.t}}</div></sc-for>
+</div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isDeploy}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-width:820px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Deploy</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{checks}}" as="c" hint-placeholder-count="3"><li style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:20px;height:20px;border-radius:50%;background:{{c.bg}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{c.mark}}</span>{{c.text}}</li></sc-for>
+</ul>
+<p style="margin:0;font-size:14px;color:#44546F">When you deploy, the four workloads move to your virtual machines when the round closes, and the old physical servers are switched off. Results show in the quarter report.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" onClick="{{deploy}}" aria-disabled="{{depBlocked}}" style="border:1px solid {{depBg}};background:{{depBg}};color:#fff;cursor:{{depCur}}">{{depLabel}}</button><span style="font-size:13px;color:#216E4E">{{depMsg}}</span></div>
+</section>
+</sc-if>
+
+<sc-if value="{{vmOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Create virtual machine" class="card" style="width:min(940px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div style="background:linear-gradient(90deg,#0C66E4,#1D7AFC);color:#fff;padding:16px 24px"><div style="font-size:12px;opacity:.85">Hyper-V · {{nv.hostName}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">Create virtual machine</h2></div>
+<div style="flex:1 1 auto;overflow:auto;padding:18px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Name<input type="text" value="{{nv.name}}" onInput="{{nv.setName}}" onChange="{{nv.setName}}" style="font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px"></label>
+<fieldset style="border:0;margin:0;padding:0"><legend style="font-size:14px;font-weight:600;padding:0;margin-bottom:6px">Operating system image</legend>
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{nv.images}}" as="i" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{i.checked}}" onClick="{{i.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:{{i.border}};border-radius:8px;background:{{i.bg}};padding:8px 12px;display:flex;gap:10px;align-items:center;color:#172B4D"><span style="width:32px;height:32px;border-radius:6px;background:{{i.color}};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">{{i.mono}}</span><span style="flex:1"><span style="display:block;font-weight:600;font-size:14px">{{i.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{i.sub}}</span></span></button></sc-for>
+</div></fieldset>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Workload it will run
+<select value="{{nv.work}}" onChange="{{nv.setWork}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{nv.works}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.label}}</option></sc-for></select>
+<span style="font-size:12px;font-weight:400;color:{{nv.workFg}}">{{nv.workNote}}</span></label>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{nv.sliders}}" as="s" hint-placeholder-count="3">
+<div><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">{{s.label}}</span><strong style="font-variant-numeric:tabular-nums">{{s.show}}</strong></div>
+<input type="range" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.val}}" onInput="{{s.set}}" onChange="{{s.set}}" aria-label="{{s.label}}" style="width:100%;accent-color:#0C66E4;margin:6px 0 0">
+<div style="font-size:12px;color:#626F86">{{s.room}}</div></div>
+</sc-for>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Host
+<select value="{{nv.host}}" onChange="{{nv.setHost}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="0">HV-01</option><option value="1">HV-02</option></select></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Network
+<select value="{{nv.net}}" onChange="{{nv.setNet}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="office">Office LAN (10.20.0.0/16)</option><option value="plant">Plant network (10.40.0.0/16)</option></select></label>
+</div>
+</div>
+<div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
+<span style="flex:1 1 240px;font-size:13px;color:{{nv.msgFg}}">{{nv.msg}}</span>
+<button type="button" class="btn" onClick="{{nv.cancel}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn" onClick="{{nv.create}}" aria-disabled="{{nv.blocked}}" style="border:1px solid {{nv.btn}};background:{{nv.btn}};color:#fff;cursor:{{nv.cur}}">Create</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{conOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:11">
+<div role="dialog" aria-modal="true" aria-label="Console" style="width:min(940px,100%);height:min(620px,90vh);display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#161A1D;box-shadow:0 8px 24px rgba(9,30,66,.4)">
+<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22272B;color:#C7D1DB;font-size:13px"><span style="width:10px;height:10px;border-radius:50%;background:{{con.dot}}"></span><strong>{{con.title}}</strong><span style="color:#8C9BAB">{{con.sub}}</span><button type="button" onClick="{{con.close}}" style="margin-left:auto;font:inherit;font-size:13px;background:#2C333A;color:#C7D1DB;border:1px solid #454F59;border-radius:4px;padding:4px 10px;cursor:pointer">Close</button></div>
+<div style="flex:1;overflow:auto;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:#C7D1DB;white-space:pre-wrap">
+<sc-for list="{{con.lines}}" as="l" hint-placeholder-count="8"><div style="color:{{l.fg}}">{{l.t}}</div></sc-for>
+</div>
+<div style="display:flex;gap:8px;align-items:center;padding:8px 14px;background:#1D2125;border-top:1px solid #2C333A;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px">
+<span style="color:#7EE2B8">{{con.prompt}}</span>
+<input type="text" value="{{con.cmd}}" onInput="{{con.setCmd}}" onChange="{{con.setCmd}}" onKeyDown="{{con.key}}" aria-label="Command" placeholder="{{con.ph}}" style="flex:1;font:inherit;background:transparent;border:0;color:#fff;outline:none;min-height:30px">
+<button type="button" onClick="{{con.run}}" style="font:inherit;font-size:12px;background:#2C333A;color:#C7D1DB;border:1px solid #454F59;border-radius:4px;padding:4px 10px;cursor:pointer">Run</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · simulated hosts, consoles and events · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'list', tab: 'setup', stage: 'Pending', vms: [], ha: false, nv: null, con: '', cmd: '', logs: {}, result: null, tested: false, deployed: false, seq: 1 };
+    this.timers = [];
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var HOSTS = [{ name: 'HV-01', model: 'Dell PowerEdge R760 · 32 cores · 256 GB · 4 TB' }, { name: 'HV-02', model: 'Dell PowerEdge R760 · 32 cores · 256 GB · 4 TB' }];
+    var CAP = { cpu: 32, ram: 256, disk: 4000 };
+    var IMG = {
+      win: { label: 'Windows Server 2022 Datacenter', sub: 'Licence per host: unlimited Windows VMs on it', mono: 'WS', color: '#0C66E4', fam: 'win' },
+      ubu: { label: 'Ubuntu Server 24.04 LTS', sub: 'Linux · free, open source · support optional', mono: 'UB', color: '#C25100', fam: 'lin' },
+      rhel: { label: 'Red Hat Enterprise Linux 9', sub: 'Linux · open source · paid subscription with support', mono: 'RH', color: '#AE2E24', fam: 'lin' }
+    };
+    // Workloads still on old physical servers. need = what the workload uses at month-end peak.
+    var W = [
+      { key: 'acct', name: 'Accounting database', from: 'SQL Server 2016 on a 2014 tower server', need: { cpu: 6, ram: 48, disk: 600 }, os: 'any', spec: 'Old server: 4 cores, 32 GB, 1 TB disk with 560 GB used. CPU maxes out at month-end.', hint: 'SQL Server runs on Windows or Linux.', svc: 'mssql-server', winSvc: 'MSSQLSERVER' },
+      { key: 'mail', name: 'Email', from: 'Microsoft Exchange on a 2016 server', need: { cpu: 4, ram: 24, disk: 400 }, os: 'win', spec: 'Old server: 4 cores, 32 GB, 600 GB disk with 370 GB used.', hint: 'Exchange runs only on Windows Server.', svc: '', winSvc: 'MSExchangeTransport' },
+      { key: 'files', name: 'File server', from: 'Shared drives on a 2015 server', need: { cpu: 2, ram: 8, disk: 1800 }, os: 'any', spec: 'Old server: 2 cores, 8 GB, 2 TB disk with 1.7 TB used and growing.', hint: 'Mostly storage. Little CPU.', svc: 'smbd', winSvc: 'LanmanServer' },
+      { key: 'web', name: 'Intranet', from: 'Staff web pages on an old desktop under a desk', need: { cpu: 1, ram: 4, disk: 60 }, os: 'any', spec: 'Old desktop: 2 cores, 4 GB, 120 GB disk with 55 GB used.', hint: 'Small, but people notice when it is down.', svc: 'nginx', winSvc: 'W3SVC' }
+    ];
+    var wBy = function (k) { return W.filter(function (w) { return w.key === k; })[0]; };
+    var vms = st.vms;
+    var used = function (h, skip) { var u = { cpu: 0, ram: 0, disk: 0 }; vms.forEach(function (v) { if (v.host === h && v.id !== skip) { u.cpu += v.cpu; u.ram += v.ram; u.disk += v.disk; } }); return u; };
+    var GB = function (g) { return g >= 1000 ? (g / 1000).toFixed(g % 1000 ? 1 : 0) + ' TB' : g + ' GB'; };
+    var winHosts = [0, 1].filter(function (h) { return vms.some(function (v) { return v.host === h && IMG[v.img].fam === 'win'; }); }).length;
+    var rhelN = vms.filter(function (v) { return v.img === 'rhel'; }).length;
+    var lic = winHosts * 0.012 + rhelN * 0.0015;
+    var stageNow = st.deployed ? 'Deployed' : st.tested ? 'Tested' : vms.length ? 'In lab' : 'Pending';
+    var STG = { Pending: ['#F1F2F4', '#44546F'], 'In lab': ['#E9F2FF', '#0055CC'], Tested: ['#FFF7D6', '#7F5F01'], Deployed: ['#DCFFF1', '#216E4E'] };
+    var later = function (ms, fn) { self.timers.push(setTimeout(fn, ms)); };
+    var addLog = function (id, lines) { var L = Object.assign({}, self.state.logs); L[id] = (L[id] || []).concat(lines); self.setState({ logs: L }); };
+    var setVm = function (id, q) { self.setState({ vms: self.state.vms.map(function (v) { return v.id === id ? Object.assign({}, v, q) : v; }) }); };
+    var bootLines = function (v) { var w = wBy(v.work), ip = (v.net === 'plant' ? '10.40.' : '10.20.') + '8.' + (20 + v.n);
+      if (IMG[v.img].fam === 'lin') return [
+        'Hyper-V Generation 2 virtual machine · UEFI', 'Booting `' + IMG[v.img].label + '`', '[    0.000000] Linux version 6.8.0-45-generic', '[    0.412310] smpboot: Allowing ' + v.cpu + ' CPUs', '[    0.523118] Memory: ' + (v.ram * 1024 - 312) + 'M available', '[    1.204522] hv_storvsc: sda ' + v.disk + ' GiB', '[  OK  ] Reached target Network.', '[  OK  ] Started OpenSSH server.',
+        w && w.svc ? '[  OK  ] Started ' + w.svc + '.service.' : '[  OK  ] Reached target Multi-User System.', '', v.name + ' login: admin (automatic)', 'IP address: ' + ip, 'Type help for commands.' ];
+      return [ 'Hyper-V Generation 2 virtual machine · UEFI', 'Starting Windows', 'Getting devices ready', 'Applying computer settings', 'Windows Server 2022 Datacenter · ' + v.cpu + ' virtual processors · ' + v.ram + ' GB', w && w.winSvc ? 'Service ' + w.winSvc + ' started.' : 'Services started.', '', 'Signed in as QUELLIS\\admin', 'IP address: ' + ip, 'PowerShell 7 ready. Type help for commands.' ]; };
+    var power = function (v) {
+      if (v.state === 'Running' || v.state === 'Starting') { setVm(v.id, { state: 'Off' }); addLog(v.id, [{ t: 'System is powering off.', fg: '#F87168' }]); return; }
+      setVm(v.id, { state: 'Starting' }); var L = bootLines(v);
+      L.forEach(function (t, i) { later(260 * (i + 1), function () { addLog(v.id, [{ t: t, fg: /OK|ready|started|Signed/i.test(t) ? '#7EE2B8' : '#C7D1DB' }]); if (i === L.length - 1) setVm(v.id, { state: 'Running' }); }); });
+    };
+    var exec = function (v, raw) { var c = raw.trim(), w = wBy(v.work), lin = IMG[v.img].fam === 'lin', u = used(v.host), out;
+      var load = (0.3 + Math.random() * 0.4).toFixed(2), memUsed = Math.min(v.ram, Math.round((w ? w.need.ram * 0.55 : 1) * 10) / 10);
+      if (!c) return;
+      if (v.state !== 'Running') { addLog(v.id, [{ t: 'The machine is off. Start it first.', fg: '#F87168' }]); return; }
+      if (c === 'clear' || c === 'cls') { var L = Object.assign({}, self.state.logs); L[v.id] = []; self.setState({ logs: L }); return; }
+      if (lin) {
+        out = c === 'help' ? ['Commands: uname -a · hostname · nproc · free -h · df -h · ip a · uptime · top · systemctl status <service> · clear']
+          : c === 'uname -a' ? ['Linux ' + v.name + ' 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux']
+          : c === 'hostname' ? [v.name] : c === 'nproc' ? [String(v.cpu)]
+          : c === 'free -h' ? ['               total        used        free', 'Mem:           ' + v.ram + 'Gi        ' + memUsed + 'Gi       ' + (v.ram - memUsed).toFixed(1) + 'Gi']
+          : c === 'df -h' ? ['Filesystem      Size  Used Avail Use% Mounted on', '/dev/sda1       ' + v.disk + 'G   ' + Math.round(w ? w.need.disk * 0.7 : 6) + 'G  ' + (v.disk - Math.round(w ? w.need.disk * 0.7 : 6)) + 'G  ' + Math.min(100, Math.round((w ? w.need.disk * 0.7 : 6) / v.disk * 100)) + '% /']
+          : c === 'ip a' ? ['2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500', '    inet ' + (v.net === 'plant' ? '10.40.' : '10.20.') + '8.' + (20 + v.n) + '/16 scope global eth0']
+          : c === 'uptime' ? [' 10:21:07 up 3 min,  1 user,  load average: ' + load] : c === 'top' ? ['%Cpu(s): ' + Math.round(Math.random() * 20 + 5) + '.0 us   MiB Mem: ' + v.ram * 1024 + ' total', '  PID USER     %CPU %MEM COMMAND', ' 1042 ' + (w && w.svc ? w.svc.slice(0, 8) : 'root') + '  ' + (Math.random() * 15 + 2).toFixed(1) + '  ' + (w ? Math.round(w.need.ram * 55 / v.ram) : 1) + '   ' + (w && w.svc ? w.svc : 'systemd')]
+          : /^systemctl status/.test(c) ? (w && w.svc && c.indexOf(w.svc) > 0 ? ['● ' + w.svc + '.service', '     Active: active (running) since 3 min ago'] : ['Unit ' + c.replace('systemctl status', '').trim() + '.service could not be found.'])
+          : [c.split(' ')[0] + ': command not found. Type help.'];
+      } else {
+        var cl = c.toLowerCase();
+        out = cl === 'help' ? ['Commands: hostname · systeminfo · ipconfig · Get-Service · Get-Volume · cls']
+          : cl === 'hostname' ? [v.name.toUpperCase()]
+          : cl === 'systeminfo' ? ['Host Name:          ' + v.name.toUpperCase(), 'OS Name:            Microsoft Windows Server 2022 Datacenter', 'System Model:       Virtual Machine (Hyper-V)', 'Processor(s):       ' + v.cpu + ' Processor(s) Installed.', 'Total Physical Memory: ' + (v.ram * 1024).toLocaleString() + ' MB']
+          : cl === 'ipconfig' ? ['Ethernet adapter Ethernet:', '   IPv4 Address. . . : ' + (v.net === 'plant' ? '10.40.' : '10.20.') + '8.' + (20 + v.n), '   Subnet Mask . . . : 255.255.0.0']
+          : cl === 'get-service' ? ['Status   Name', 'Running  ' + (w ? w.winSvc : 'WinRM'), 'Running  WinRM', 'Running  Dnscache']
+          : cl === 'get-volume' ? ['DriveLetter FileSystem  Size      SizeRemaining', 'C           NTFS        ' + v.disk + ' GB   ' + (v.disk - Math.round(w ? w.need.disk * 0.7 : 20)) + ' GB']
+          : ["The term '" + c.split(' ')[0] + "' is not recognized. Type help."];
+      }
+      addLog(v.id, [{ t: (lin ? 'admin@' + v.name + ':~$ ' : 'PS C:\\> ') + c, fg: '#fff' }].concat(out.map(function (t) { return { t: t, fg: '#C7D1DB' }; }))); self.setState({ cmd: '' });
+    };
+    // New VM form
+    var nv = null;
+    if (st.nv) { var f = st.nv, uh = used(f.host), room = { cpu: CAP.cpu - uh.cpu, ram: CAP.ram - uh.ram, disk: CAP.disk - uh.disk }, wk = wBy(f.work);
+      var setF = function (q) { self.setState({ nv: Object.assign({}, f, q) }); };
+      var over = f.cpu > room.cpu || f.ram > room.ram || f.disk > room.disk, osBad = wk && wk.os === 'win' && IMG[f.img].fam !== 'win', dup = vms.some(function (v) { return v.name === f.name.trim(); }), noName = !f.name.trim();
+      var why = noName ? 'Give the machine a name.' : dup ? 'A machine with that name exists.' : osBad ? wk.name + ' needs Windows Server.' : over ? 'Not enough room on ' + HOSTS[f.host].name + '. Lower the settings or choose the other host.' : '';
+      nv = { name: f.name, hostName: HOSTS[f.host].name, work: f.work, host: String(f.host), net: f.net,
+        setName: function (e) { setF({ name: e.target.value.replace(/\s/g, '-').toLowerCase() }); }, setWork: function (e) { setF({ work: e.target.value }); }, setHost: function (e) { setF({ host: +e.target.value }); }, setNet: function (e) { setF({ net: e.target.value }); },
+        images: Object.keys(IMG).map(function (k) { var on = f.img === k; return { label: IMG[k].label, sub: IMG[k].sub, mono: IMG[k].mono, color: IMG[k].color, checked: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', bg: on ? '#F5F9FF' : '#fff', pick: function () { setF({ img: k }); } }; }),
+        works: [{ v: '', label: 'None (test machine)' }].concat(W.map(function (w) { var taken = vms.some(function (v) { return v.work === w.key; }); return { v: w.key, label: w.name + (taken ? ' (already has a VM)' : '') }; })),
+        workNote: wk ? wk.spec + ' ' + wk.hint : 'A machine with no workload is only for trying things out.', workFg: osBad ? '#AE2E24' : '#626F86',
+        sliders: [
+          { label: 'Virtual processors (vCPU)', min: '1', max: '16', step: '1', val: String(f.cpu), show: f.cpu + ' vCPU', room: room.cpu + ' of 32 free on ' + HOSTS[f.host].name, set: function (e) { setF({ cpu: +e.target.value }); } },
+          { label: 'Memory', min: '2', max: '128', step: '2', val: String(f.ram), show: f.ram + ' GB', room: room.ram + ' GB of 256 GB free', set: function (e) { setF({ ram: +e.target.value }); } },
+          { label: 'Disk', min: '40', max: '2400', step: '20', val: String(f.disk), show: GB(f.disk), room: GB(room.disk) + ' of 4 TB free', set: function (e) { setF({ disk: +e.target.value }); } }
+        ],
+        msg: why || 'The machine is created switched off. Start it from the list.', msgFg: why ? '#AE2E24' : '#626F86', blocked: why ? 'true' : 'false', btn: why ? '#8590A2' : '#0C66E4', cur: why ? 'not-allowed' : 'pointer',
+        cancel: function () { self.setState({ nv: null }); },
+        create: function () { if (why) return; var n = st.seq; self.setState({ vms: vms.concat([{ id: 'vm' + n, n: n, name: f.name.trim(), img: f.img, work: f.work, cpu: f.cpu, ram: f.ram, disk: f.disk, host: f.host, net: f.net, state: 'Off' }]), seq: n + 1, nv: null, tested: false, result: null }); } };
+    }
+    var conV = vms.filter(function (v) { return v.id === st.con; })[0];
+    // Test run: replay month-end and a host failure against the setup.
+    var missing = W.filter(function (w) { return !vms.some(function (v) { return v.work === w.key; }); });
+    var testWhy = !vms.length ? 'Create your virtual machines first.' : missing.length ? 'Still on old servers: ' + missing.map(function (w) { return w.name; }).join(', ') + '.' : vms.some(function (v) { return v.work && v.state !== 'Running'; }) ? 'Start every machine that runs a workload.' : '';
+    var runTest = function () { if (testWhy) return;
+      var peak = vms.filter(function (v) { return v.work; }).map(function (v, i) { var w = wBy(v.work), cpu = Math.round(w.need.cpu / v.cpu * 100), ramOk = v.ram >= w.need.ram, diskOk = v.disk >= w.need.disk * 1.1;
+        var what = !diskOk ? 'Disk full on day 2. Writes failed until IT added space.' : cpu > 100 ? 'Slow: queued at ' + cpu + '% of its CPU. Close took longer.' : !ramOk ? 'Ran short of memory and slowed down.' : cpu > 85 ? 'Coped, close to its limit.' : 'Coped.';
+        return { name: v.name, runs: w.name, cpu: Math.min(cpu, 100) + '%' + (cpu > 100 ? '+' : ''), cpuW: String(Math.min(cpu, 100)), cpuC: cpu > 100 ? '#E34935' : cpu > 85 ? '#E2B203' : '#1F845A', ram: (ramOk ? 'OK' : 'Short') + ' · peak ' + w.need.ram + ' of ' + v.ram + ' GB', disk: diskOk ? 'OK' : 'Full', what: what, fg: what === 'Coped.' ? '#216E4E' : /Coped, close/.test(what) ? '#7F5F01' : '#AE2E24', bg: i % 2 ? '#F5F9FF' : '#fff' }; });
+      var a = vms.filter(function (v) { return v.work && v.host === 0; }).length >= vms.filter(function (v) { return v.work && v.host === 1; }).length ? 0 : 1, b = 1 - a;
+      var onA = vms.filter(function (v) { return v.host === a; }), ub = used(b), need = onA.reduce(function (s, v) { return { cpu: s.cpu + v.cpu, ram: s.ram + v.ram }; }, { cpu: 0, ram: 0 });
+      var fits = ub.ram + need.ram <= CAP.ram && ub.cpu + need.cpu <= CAP.cpu * 2;
+      var log = [{ t: '10:14:02  ' + HOSTS[a].name + ' power supply failure. Host offline.', fg: '#AE2E24' }];
+      if (!onA.length) log.push({ t: '10:14:02  No virtual machines were on ' + HOSTS[a].name + '. Nothing stopped.', fg: '#216E4E' });
+      else if (st.ha && fits) { onA.forEach(function (v, i) { log.push({ t: '10:1' + (5 + i) + ':3' + i + '  ' + v.name + ' restarted on ' + HOSTS[b].name + '.', fg: '#216E4E' }); }); log.push({ t: '10:19:40  All services back after about 5 minutes. IT replaced the power supply the next day.', fg: '#216E4E' }); }
+      else { onA.forEach(function (v) { log.push({ t: '10:14:02  ' + v.name + ' (' + (v.work ? wBy(v.work).name : 'test') + ') stopped.', fg: '#AE2E24' }); });
+        log.push({ t: st.ha ? '10:14:10  Failover tried: not enough memory free on ' + HOSTS[b].name + '.' : '10:14:10  High availability is off. Nothing restarts on its own.', fg: '#7F5F01' });
+        log.push({ t: '16:40:00  IT replaced the power supply. Services back after about 6.5 hours.', fg: '#AE2E24' }); }
+      self.setState({ result: { peak: peak, log: log, failHost: HOSTS[a].name }, tested: true }); };
+    var checks = [[!missing.length, 'Every workload has a virtual machine'], [!vms.some(function (v) { return v.work && v.state !== 'Running'; }) && vms.length > 0, 'Every workload machine is running'], [st.tested, 'Test run done since your last change']];
+    var depBlocked = st.deployed || checks.some(function (c) { return !c[0]; });
+    var TABS = [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']];
+    return {
+      isList: st.view === 'list', isVirt: st.view === 'virt', goList: function () { self.setState({ view: 'list', con: '' }); },
+      life: ['Bought on IT infrastructure', 'Pending', 'In lab', 'Tested', 'Deployed: has an effect'].map(function (l, i) { var c = [['#F7F8F9', '#44546F'], STG.Pending, STG['In lab'], STG.Tested, STG.Deployed][i]; return { label: l, bg: c[0], fg: c[1], arrow: i < 4 ? '→' : '' }; }),
+      items: [
+        { id: 'LB-01', name: 'Server virtualization', tech: 'Virtualization', unit: 'TC', bought: '2', stage: stageNow, canOpen: true, note: '' },
+        { id: 'LB-02', name: 'Edge box on Line 2', tech: 'Edge computing, IoT', unit: 'OP', bought: '2', stage: 'Pending', canOpen: false, note: 'Lab designed next' },
+        { id: 'LB-03', name: 'Defect detection at the edge', tech: 'AI hardware and software', unit: 'OP', bought: '—', stage: 'Not bought', canOpen: false, note: 'Needs LB-02 deployed' },
+        { id: 'LB-04', name: 'Quantum chemistry pilot', tech: 'Quantum computing', unit: 'TC', bought: '—', stage: 'Not bought', canOpen: false, note: 'Lab designed later' }
+      ].map(function (r, i) { var c = STG[r.stage] || ['#fff', '#626F86']; return Object.assign(r, { stBg: c[0], stFg: c[1], bg: i % 2 ? '#F5F9FF' : '#fff', open: function () { self.setState({ view: 'virt', tab: 'setup' }); } }); }),
+      stagePill: { label: stageNow, bg: STG[stageNow][0], fg: STG[stageNow][1] },
+      tabs: TABS.map(function (t) { var on = st.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ tab: t[0] }); } }; }),
+      isSetup: st.tab === 'setup', isTest: st.tab === 'test', isDeploy: st.tab === 'deploy',
+      hosts: HOSTS.map(function (h, i) { var u = used(i), n = vms.filter(function (v) { return v.host === i; }).length;
+        var M = function (label, val, cap, txt) { var p = Math.round(val / cap * 100); return { label: label, pct: String(Math.min(p, 100)), color: p > 90 ? '#E34935' : p > 70 ? '#E2B203' : '#0C66E4', text: txt }; };
+        return { name: h.name, model: h.model, vmCount: n + (n === 1 ? ' VM' : ' VMs'), meters: [M('vCPU', u.cpu, CAP.cpu, u.cpu + ' of 32'), M('Memory', u.ram, CAP.ram, u.ram + ' of 256 GB'), M('Disk', u.disk, CAP.disk, GB(u.disk) + ' of 4 TB')] }; }),
+      licence: '$' + lic.toFixed(3) + 'M',
+      newVm: function () { self.setState({ nv: { name: 'vm-' + ('0' + st.seq).slice(-2), img: 'ubu', work: '', cpu: 2, ram: 8, disk: 100, host: 0, net: 'office' } }); },
+      vmRows: vms.map(function (v, i) { var S = { Off: ['#F1F2F4', '#44546F'], Starting: ['#FFF7D6', '#7F5F01'], Running: ['#DCFFF1', '#216E4E'] }[v.state];
+        return { name: v.name, os: IMG[v.img].label, runs: v.work ? wBy(v.work).name : 'Test machine', cpu: String(v.cpu), ram: v.ram + ' GB', disk: GB(v.disk), host: HOSTS[v.host].name, state: v.state, sBg: S[0], sFg: S[1], bg: i % 2 ? '#F5F9FF' : '#fff',
+          powerLabel: v.state === 'Off' ? 'Start' : 'Shut down', power: function () { power(v); if (v.state === 'Off') self.setState({ con: v.id, cmd: '' }); else self.setState({ tested: false, result: null }); },
+          console: function () { self.setState({ con: v.id, cmd: '' }); }, del: function () { self.setState({ vms: vms.filter(function (x) { return x.id !== v.id; }), tested: false, result: null, con: '' }); } }; }),
+      noVms: !vms.length,
+      workloads: W.map(function (w) { var v = vms.filter(function (x) { return x.work === w.key; })[0]; var s = !v ? ['On old server', '#F1F2F4', '#44546F'] : v.state === 'Running' ? ['Running on ' + v.name, '#DCFFF1', '#216E4E'] : ['VM ' + v.name + ' off', '#FFF7D6', '#7F5F01'];
+        return { name: w.name, from: w.from, spec: w.spec, hint: w.hint, status: s[0], bg: s[1], fg: s[2] }; }),
+      haOn: st.ha ? 'true' : 'false', haTrack: st.ha ? '#0C66E4' : '#8590A2', haKnob: st.ha ? '21px' : '3px', toggleHa: function () { self.setState({ ha: !st.ha, tested: false, result: null }); },
+      vmOpen: !!nv, nv: nv || { images: [], works: [], sliders: [] },
+      conOpen: !!conV, con: conV ? { title: conV.name, sub: IMG[conV.img].label + ' · ' + HOSTS[conV.host].name + ' · ' + conV.state, dot: conV.state === 'Running' ? '#4BCE97' : conV.state === 'Starting' ? '#F5CD47' : '#8C9BAB',
+        lines: (st.logs[conV.id] || []).length ? st.logs[conV.id] : [{ t: conV.state === 'Off' ? 'The machine is off. Click Start in the list.' : '', fg: '#8C9BAB' }],
+        prompt: IMG[conV.img].fam === 'lin' ? 'admin@' + conV.name + ':~$' : 'PS C:\\>', cmd: st.cmd, ph: conV.state === 'Running' ? 'type help' : '',
+        setCmd: function (e) { self.setState({ cmd: e.target.value }); }, key: function (e) { if (e.key === 'Enter') exec(conV, e.target.value); }, run: function () { exec(conV, st.cmd); },
+        close: function () { self.setState({ con: '' }); } } : { lines: [] },
+      runTest: runTest, testWhy: testWhy, testBlocked: testWhy ? 'true' : 'false', testBg: testWhy ? '#8590A2' : '#0C66E4', testCur: testWhy ? 'not-allowed' : 'pointer', testLabel: st.result ? 'Run the test again' : 'Run the test',
+      hasResult: !!st.result, res: st.result || { peak: [], log: [] },
+      checks: checks.map(function (c) { return { text: c[1], mark: c[0] ? '✓' : '✕', bg: c[0] ? '#1F845A' : '#C9372C' }; }),
+      depBlocked: depBlocked ? 'true' : 'false', depBg: depBlocked ? '#8590A2' : '#1F845A', depCur: depBlocked ? 'not-allowed' : 'pointer', depLabel: st.deployed ? 'Deployed' : 'Deploy',
+      depMsg: st.deployed ? 'Deployed. Takes effect when round 2 closes.' : '',
+      deploy: function () { if (depBlocked) return; self.setState({ deployed: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
