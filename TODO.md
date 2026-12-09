@@ -36,6 +36,12 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
   run-rate effect, so "was $0" in round 1 (consistent with the pack contract, but
   confusing); instructors see student navigation with no simulation behind it.
 
+- [ ] **PORT-01 — PLANNED (2026-12-09):** move the prototype pages (Quellis, design canvas) into
+  the live app per `design/12-prototype-port-plan.md`. Blocked on two user decisions: D1 Quellis
+  replaces Riverside or is added as a second pack (ties to PACK-01); D2 which hands-on
+  activities count toward the score. Wave 1 (learning views: process walks, unit briefs,
+  vendor demos, lesson) can start once a Quellis pack skeleton exists.
+
 ## Readiness target — clarified by the user, 2026-10-07
 
 Launch/production-ready means the platform is usable and technically ready to bring in live
