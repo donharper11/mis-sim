@@ -1,0 +1,113 @@
+{
+  "id": "P2P",
+  "name": "Procure-to-pay",
+  "version": 1,
+  "laudon": "ch. 2 (business processes cross functional areas), ch. 9 (ERP, supply chain)",
+  "summary": "From a planner noticing that material is running low to paying the supplier. One order traced: 4,000 kg of lithium carbonate from Lithium Andes for cell batches B-2050 to B-2056.",
+  "trigger": "Operations needs cathode material for next week's batches.",
+  "outcome": "Material in stock, the supplier paid the right amount once.",
+  "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Coordinates are a 0-100 grid on the floor plan, not metres. Spots marked real:false are deliberate red herrings.",
+  "units": [
+    { "code": "OP", "name": "Operations", "head": "Priya Nair, Operations director", "staff": 400, "role": "Plans and makes cells and packs. In this process it raises the need and checks incoming material.", "in": ["Customer orders", "Stock levels"], "out": ["Material requests", "QC results"], "systems": ["Excel planning file", "Email", "Paper QC forms"], "judged": ["Yield", "On-time production", "Cost per kWh"] },
+    { "code": "PR", "name": "Procurement", "head": "Mei Lin, Procurement manager", "staff": 20, "role": "Chooses suppliers and places purchase orders.", "in": ["Material requests", "Supplier list"], "out": ["Purchase orders"], "systems": ["Old ERP purchasing module", "Supplier list in Excel", "Email approvals"], "judged": ["Purchase price", "Supplier on-time delivery", "Order cycle time"] },
+    { "code": "IL", "name": "Inbound logistics", "head": "Marco Reyes, Inbound logistics manager", "staff": 60, "role": "Receives goods at the dock, stores them and keeps the stock count.", "in": ["Deliveries", "Purchase orders"], "out": ["Goods receipts", "Stock levels"], "systems": ["Paper delivery notes", "SQL Server 2016 stock database", "Excel stock sheet for planners"], "judged": ["Stock accuracy", "Dock-to-stock time"] },
+    { "code": "FI", "name": "Finance", "head": "Grace Liu, Finance director", "staff": 25, "role": "Matches supplier invoices to orders and receipts, and pays.", "in": ["Supplier invoices", "Purchase orders", "Goods receipts"], "out": ["Payments", "Ledger entries"], "systems": ["Oracle Fusion ledger (since round 2)", "Excel matching sheet", "Payment run"], "judged": ["Days to close", "Payment accuracy", "Invoice backlog"] }
+  ],
+  "zones": [
+    { "id": "plan", "label": "Planning office", "unit": "OP", "x": 3, "y": 8, "w": 22, "h": 30 },
+    { "id": "proc", "label": "Procurement office", "unit": "PR", "x": 28, "y": 8, "w": 22, "h": 30 },
+    { "id": "fin", "label": "Finance office", "unit": "FI", "x": 53, "y": 8, "w": 22, "h": 30 },
+    { "id": "out", "label": "Supplier (Lithium Andes, Santiago)", "unit": "", "x": 78, "y": 8, "w": 19, "h": 30, "outside": true },
+    { "id": "dock", "label": "Receiving dock D01", "unit": "IL", "x": 66, "y": 52, "w": 31, "h": 40 },
+    { "id": "qc", "label": "QC lab", "unit": "OP", "x": 36, "y": 52, "w": 26, "h": 40 },
+    { "id": "stores", "label": "Stores", "unit": "IL", "x": 3, "y": 52, "w": 29, "h": 40 }
+  ],
+  "steps": [
+    { "n": 1, "id": "need", "label": "Material need raised", "unit": "OP", "who": "Kofi Mensah, production planner", "zone": "plan", "x": 14, "y": 25, "system": "Excel planning file, then email", "days": 1,
+      "artefact": { "kind": "email", "title": "Email · To: Purchasing · Re: lithium carbonate for week 12", "lines": [
+        { "t": "Need 6,000 kg for batches B-2050 to B-2056 next week.", "spot": "s1a" },
+        { "t": "Stock per my sheet: 2,400 kg (as of yesterday 17:00).", "spot": "s1b" },
+        { "t": "Please order about 4,000 kg, same supplier as last time.", "spot": "s1c" },
+        { "t": "Sent from my phone", "spot": "s1d" } ] },
+      "spots": [
+        { "id": "s1a", "real": false, "why": "A normal, specific request tied to planned batches." },
+        { "id": "s1b", "real": true, "why": "The stock figure is a day old, copied from a spreadsheet. The planner orders against yesterday.", "need": "IL · Know exact stock on hand", "ask": "IL" },
+        { "id": "s1c", "real": true, "why": "\"Same supplier as last time\" leaves the buyer to guess which supplier record to use, and there are two.", "need": "PR · Select and rate suppliers", "ask": "PR" },
+        { "id": "s1d", "real": false, "why": "Not a problem in itself." } ] },
+    { "n": 2, "id": "po", "label": "Purchase order placed", "unit": "PR", "who": "Tomás Reyes, buyer", "zone": "proc", "x": 39, "y": 25, "system": "Old ERP purchasing, supplier list in Excel, approval by email", "days": 2, "handoff": "Email from Operations",
+      "artefact": { "kind": "screen", "title": "Old ERP · Supplier search: \"lithium andes\"", "lines": [
+        { "t": "S-104 Lithium Andes SA · last order March · bank …4471", "spot": "s2a" },
+        { "t": "S-105 Lithium Andes S.A. · last order January · bank …4471", "spot": "s2b" },
+        { "t": "PO-3312 created for S-105: 4,000 kg at $13.80, one delivery to Dock D01", "spot": "s2c" },
+        { "t": "Approval: emailed to Mei Lin; approved 2 days later", "spot": "s2d" } ] },
+      "spots": [
+        { "id": "s2a", "real": false, "why": "On its own a normal supplier record." },
+        { "id": "s2b", "real": true, "why": "The same company is in the list twice (same bank account). Orders and spend split across two records.", "need": "PR · Select and rate suppliers", "ask": "PR", "link": "Data hub · Clean supplier data, pair 1" },
+        { "id": "s2c", "real": false, "why": "A correct order, as far as the buyer knows." },
+        { "id": "s2d", "real": true, "why": "Approval by email took two of the process's days.", "need": "PR · Purchase orders and invoices match automatically", "ask": "PR" } ] },
+    { "n": 3, "id": "confirm", "label": "Supplier confirms", "unit": "", "who": "Lithium Andes sales desk", "zone": "out", "x": 87, "y": 25, "system": "Email and PDF", "days": 3, "handoff": "PO sent as PDF by email",
+      "artefact": { "kind": "pdf", "title": "Order confirmation LA-OC-7781 (PDF)", "lines": [
+        { "t": "Confirmed: 4,000 kg lithium carbonate, $13.80/kg", "spot": "s3a" },
+        { "t": "Delivery in two shipments: 3,000 kg Tuesday, 1,000 kg the week after", "spot": "s3b" },
+        { "t": "Payment terms: 30 days from invoice", "spot": "s3c" } ] },
+      "spots": [
+        { "id": "s3a", "real": false, "why": "Matches the order." },
+        { "id": "s3b", "real": true, "why": "The split delivery lives only in this PDF. The order still says one delivery, so Receiving and Finance don't know.", "need": "IL · Know when supplier shipments will arrive", "ask": "IL" },
+        { "id": "s3c", "real": false, "why": "Standard terms." } ] },
+    { "n": 4, "id": "receive", "label": "Goods arrive at the dock", "unit": "IL", "who": "Jun Park, receiving clerk", "zone": "dock", "x": 82, "y": 72, "system": "Paper delivery note; stock database keyed next morning", "days": 1, "handoff": "Truck arrives; no advance notice in any system",
+      "artefact": { "kind": "paper", "title": "Delivery note LA-77812 (paper, signed at the dock)", "lines": [
+        { "t": "Delivered: 3,000 kg (6 drums)", "spot": "s4a" },
+        { "t": "Receiver's entry: \"4,000 kg OK\" (copied from the PO)", "spot": "s4b" },
+        { "t": "Signed J. Park, 07:40", "spot": "s4c" },
+        { "t": "To be keyed into the stock database tomorrow morning", "spot": "s4d" } ] },
+      "spots": [
+        { "id": "s4a", "real": false, "why": "What actually arrived." },
+        { "id": "s4b", "real": true, "why": "The clerk booked what was ordered, not what arrived. This one entry causes the stock and payment errors later.", "need": "IL · Track each lot from dock to line", "ask": "IL", "link": "Training · Try a lesson, question 1" },
+        { "id": "s4c", "real": false, "why": "Normal." },
+        { "id": "s4d", "real": true, "why": "Stock is updated a day late, by hand.", "need": "IL · Know exact stock on hand", "ask": "IL" } ] },
+    { "n": 5, "id": "qc", "label": "Quality check", "unit": "OP", "who": "Lena Novak, quality technician", "zone": "qc", "x": 49, "y": 72, "system": "Paper QC form and binder", "days": 1, "handoff": "Drums wheeled to QC; paper note",
+      "artefact": { "kind": "form", "title": "QC form · incoming material", "lines": [
+        { "t": "Moisture 0.02%: pass", "spot": "s5a" },
+        { "t": "Lot no. L-88 written on tape on drum 3 (label torn)", "spot": "s5b" },
+        { "t": "Result filed in the QC binder; Stores told by phone", "spot": "s5c" } ] },
+      "spots": [
+        { "id": "s5a", "real": false, "why": "A normal pass." },
+        { "id": "s5b", "real": true, "why": "The lot number survives only on tape. If a cell fails later, Service can't trace it back to this material.", "need": "SV · Trace a failed cell to its batch", "ask": "OP" },
+        { "id": "s5c", "real": true, "why": "Release is by phone; no system shows whether material is approved or on hold.", "need": "OP · Catch defects on the line", "ask": "OP" } ] },
+    { "n": 6, "id": "stock", "label": "Stock updated", "unit": "IL", "who": "Jun Park, receiving clerk", "zone": "stores", "x": 17, "y": 72, "system": "SQL Server 2016 stock database, Excel sheet for planners", "days": 1, "handoff": "Phone call from QC",
+      "artefact": { "kind": "sheet", "title": "Planning_stock_v7_FINAL.xlsx", "lines": [
+        { "t": "Lithium carbonate: 6,400 kg", "spot": "s6a" },
+        { "t": "Cobalt sulphate: 10,000 kg", "spot": "s6b" },
+        { "t": "Last updated Tuesday 08:15 by Jun (copied from the stock database)", "spot": "s6c" } ] },
+      "spots": [
+        { "id": "s6a", "real": true, "why": "2,400 + 4,000 = 6,400, but only 3,000 arrived: the real figure is 5,400. Planners now think they have 1,000 kg more than they do.", "need": "IL · Know exact stock on hand", "ask": "IL" },
+        { "id": "s6b", "real": false, "why": "Correct." },
+        { "id": "s6c", "real": true, "why": "A copy of a copy, made by hand once a day.", "need": "TC · Trusted data and analytics for every unit", "ask": "IL" } ] },
+    { "n": 7, "id": "match", "label": "Invoice matched", "unit": "FI", "who": "Wen Zhao, payables clerk", "zone": "fin", "x": 64, "y": 25, "system": "Excel matching sheet (Fusion ledger for posting)", "days": 6, "handoff": "Invoice arrives by email as PDF",
+      "artefact": { "kind": "sheet", "title": "AP_matching_week11.xlsx", "lines": [
+        { "t": "Invoice LA-5521: 4,000 kg × $13.80 = $55,200", "spot": "s7a" },
+        { "t": "PO-3312: 4,000 kg ✓", "spot": "s7b" },
+        { "t": "Receipt: 4,000 kg ✓ (from Receiving's sheet)", "spot": "s7c" },
+        { "t": "Queue: 212 invoices waiting to be matched", "spot": "s7d" } ] },
+      "spots": [
+        { "id": "s7a", "real": true, "why": "The supplier invoiced the full 4,000 kg though only 3,000 has shipped.", "need": "PR · Purchase orders and invoices match automatically", "ask": "FI" },
+        { "id": "s7b", "real": false, "why": "The order really was for 4,000 kg." },
+        { "id": "s7c", "real": true, "why": "The match passes only because the receipt was booked wrong at the dock (step 4).", "need": "PR · Purchase orders and invoices match automatically", "ask": "FI", "link": "Applications · Oracle Fusion demo, three-way match" },
+        { "id": "s7d", "real": true, "why": "Hand matching is why invoices wait six days and the close takes six.", "need": "FI · Close the books fast on one ledger", "ask": "FI" } ] },
+    { "n": 8, "id": "pay", "label": "Supplier paid", "unit": "FI", "who": "Grace Liu's payables team", "zone": "fin", "x": 64, "y": 33, "system": "Payment run", "days": 2,
+      "artefact": { "kind": "screen", "title": "Payment run PR-0311", "lines": [
+        { "t": "Lithium Andes S.A. (S-105): $55,200 · paid", "spot": "s8a" },
+        { "t": "Payment date: day 30, on terms", "spot": "s8b" },
+        { "t": "Bank account …4471", "spot": "s8c" } ] },
+      "spots": [
+        { "id": "s8a", "real": true, "why": "$13,800 paid for 1,000 kg that hasn't arrived, to a duplicate supplier record. When the second shipment comes with its own invoice, it may be paid again.", "need": "PR · Purchase orders and invoices match automatically", "ask": "FI" },
+        { "id": "s8b", "real": false, "why": "Paid on time." },
+        { "id": "s8c", "real": false, "why": "The right bank for this supplier." } ] }
+  ],
+  "chain": [
+    { "from": "s3b", "to": "s4b", "text": "The split delivery was never entered, so Receiving expected 4,000 kg." },
+    { "from": "s4b", "to": "s6a", "text": "Booked 4,000 at the dock, so stock shows 6,400 kg instead of 5,400." },
+    { "from": "s4b", "to": "s7c", "text": "The wrong receipt lets the invoice match." },
+    { "from": "s7c", "to": "s8a", "text": "$13,800 paid for goods not yet delivered." }
+  ]
+}

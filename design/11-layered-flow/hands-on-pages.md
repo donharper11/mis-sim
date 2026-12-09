@@ -8,8 +8,9 @@ events, never a forecast. Reference pages that already do this: IT Lab
 Status on 2026-12-09: the AIDE frame is applied to all pages. Built: Applications
 (vendor demos and fit-gap, S58) and IT infrastructure (live map and month-end
 replay, S59) Rollout (go-live room, S60) Training
-(calendar and sample lesson, S61) and IT Powerhouse (programs as events,
-S62); Research is proposed.
+(calendar and sample lesson, S61) IT Powerhouse (programs as events,
+S62) and Research (procure-to-pay process walk, S63; the other three processes
+to follow).
 
 | Page | Today (passive) | What a project team touches | Built from | Laudon |
 |---|---|---|---|---|
@@ -22,3 +23,13 @@ S62); Research is proposed.
 
 Suggested order (most passive first, biggest teaching payoff): Applications,
 IT infrastructure, Rollout, Training, IT Powerhouse, Research.
+
+
+## Research: process walks (S63)
+
+A problem seen on its own teaches little. Research now runs know the units →
+the end-to-end process → walk the floor → interview. Four processes cover the
+nine units: procure-to-pay (PR, IL, FI, OP; built), plan-to-produce (OP, TC),
+order-to-cash (SM, OL, FI) and issue-to-resolve (SV, OP). Each process is one
+JSON file in `processes/` (units, zones, steps with artefacts and spots, the
+chain of consequences), used by the 2D page now and by a 3D rendition later.

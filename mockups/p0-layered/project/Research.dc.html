@@ -236,7 +236,114 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </section>
 </sc-if>
 
-<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample messages and answers · Quellis Energy Systems and everyone in it are fictional.</p>
+<sc-if value="{{isP2p}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"></circle><circle cx="19" cy="6" r="2.5"></circle><path d="M7.5 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6.5"></path></svg></span><h1 class="pg-title">Process walk: {{pw.name}}</h1><span class="pg-tag">Laudon ch. 2, 9</span></div><p class="pg-desc">{{pw.summary}}</p></div>
+</header>
+<div role="tablist" aria-label="Process walk" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{pw.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{pw.isUnits}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:#44546F"><span><strong style="color:#172B4D">Starts when</strong> {{pw.trigger}}</span><span><strong style="color:#172B4D">Ends when</strong> {{pw.outcome}}</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+<sc-for list="{{pw.units}}" as="u" hint-placeholder-count="4">
+<section class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+<div style="height:4px;background:{{u.color}}"></div>
+<div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><strong style="font-size:16px"><span class="code">{{u.code}}</span> {{u.name}}</strong><span style="color:#5E6B81">{{u.staff}} staff</span></div>
+<div style="color:#5E6B81">{{u.head}}</div>
+<div>{{u.role}}</div>
+<div><span style="color:#5E6B81">Takes in</span> {{u.inp}}</div>
+<div><span style="color:#5E6B81">Hands on</span> {{u.out}}</div>
+<div><span style="color:#5E6B81">Works in today</span> {{u.systems}}</div>
+<div><span style="color:#5E6B81">Judged on</span> <strong>{{u.judged}}</strong></div>
+</div></section>
+</sc-for>
+</div>
+<p style="margin:0;font-size:13px;color:#44546F">No single unit owns this process. Each does its part and hands the order on: that is why a mistake in one unit shows up as a problem in another.</p>
+</sc-if>
+
+<sc-if value="{{pw.isMapOrWalk}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{pw.isMap}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<button type="button" class="btn primary" onClick="{{pw.play}}">{{pw.playLabel}}</button>
+<span style="font-size:14px"><strong>Day {{pw.day}}</strong> of {{pw.total}}</span>
+<span style="font-size:13px;color:#5E6B81">{{pw.nSteps}} steps · 4 units and the supplier · {{pw.nHand}} hand-offs, all by email, paper or phone</span>
+</section>
+</sc-if>
+<sc-if value="{{pw.isWalk}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;max-width:960px">Visit each stop in order. Read what is there and flag anything that looks like a problem, then check the stop. Not everything is a problem. Click a numbered stop on the plan, or a step below.</p>
+<ol aria-label="Stops" style="list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{pw.stopChips}}" as="c" hint-placeholder-count="8"><li><button type="button" onClick="{{c.go}}" aria-current="{{c.cur}}" style="font:inherit;font-size:12px;font-weight:600;min-height:30px;padding:0 10px;border-radius:999px;cursor:pointer;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}}">{{c.label}}</button></li></sc-for></ol>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" aria-label="Floor plan" style="flex:3 1 600px;min-width:0;padding:0;overflow-x:auto">
+<div style="position:relative;min-width:720px;height:440px">
+<sc-for list="{{pw.zones}}" as="z" hint-placeholder-count="7"><div style="position:absolute;left:{{z.left}};top:{{z.top}};width:{{z.w}};height:{{z.h}};border:{{z.bd}};border-radius:6px;background:{{z.bg}}"><span style="position:absolute;left:8px;top:5px;font-size:11px;font-weight:700;color:{{z.fg}};text-transform:uppercase;letter-spacing:.03em">{{z.label}}</span></div></sc-for>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><sc-for list="{{pw.segs}}" as="g" hint-placeholder-count="7"><line x1="{{g.x1}}" y1="{{g.y1}}" x2="{{g.x2}}" y2="{{g.y2}}" stroke="{{g.stroke}}" stroke-width="{{g.w}}" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" stroke-linecap="round"></line></sc-for></svg>
+<sc-for list="{{pw.hand}}" as="h" hint-placeholder-count="6"><span title="{{h.title}}" aria-label="{{h.title}}" style="position:absolute;left:{{h.left}};top:{{h.top}};width:18px;height:18px;transform:rotate(45deg);background:#FFF7D6;border:1.5px solid #B38600"></span></sc-for>
+<sc-for list="{{pw.pins}}" as="p" hint-placeholder-count="8"><button type="button" onClick="{{p.go}}" aria-label="Step {{p.n}}: {{p.label}}" title="{{p.label}}" style="position:absolute;left:{{p.left}};top:{{p.top}};width:30px;height:30px;border-radius:50%;border:{{p.bd}};background:{{p.bg}};color:{{p.fg}};font:inherit;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(9,30,66,.25)">{{p.n}}</button></sc-for>
+<sc-if value="{{pw.showTok}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;left:{{pw.tokLeft}};top:{{pw.tokTop}};transition:left .9s ease,top .9s ease;padding:3px 7px;border-radius:3px;background:#172B4D;color:#fff;font-size:11px;font-weight:700;white-space:nowrap">PO-3312 · day {{pw.day}}</span></sc-if>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;padding:8px 14px;border-top:1px solid #EBECF0;font-size:12px;color:#44546F"><span><span style="display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:#FFF7D6;border:1.5px solid #B38600;margin-right:4px"></span>hand-off between units (hover for how)</span><span>Ring colour = unit: Operations orange · Procurement blue · Inbound logistics green · Finance purple</span></div>
+</section>
+
+<sc-if value="{{pw.isWalk}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="flex:2 1 420px;min-width:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div><div style="font-size:12px;color:#5E6B81">Stop {{pw.stop.n}} · {{pw.stop.zone}} · {{pw.stop.unit}}</div><h2 style="margin:2px 0 0;font-size:18px;font-weight:700">{{pw.stop.label}}</h2><div style="font-size:13px;color:#44546F">{{pw.stop.who}} · {{pw.stop.system}}</div><sc-if value="{{pw.stop.handoff}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#7F5F01;margin-top:2px">Arrived by: {{pw.stop.handoff}}</div></sc-if></div>
+<div style="border:1px solid #C7CCD4;border-radius:4px;overflow:hidden">
+<div style="display:flex;gap:8px;align-items:center;padding:7px 12px;background:#F7F8F9;border-bottom:1px solid #DCDFE4"><span style="font-size:10px;font-weight:800;color:#fff;background:{{pw.stop.kindBg}};padding:2px 6px;border-radius:2px;text-transform:uppercase">{{pw.stop.kindLabel}}</span><span style="font-size:13px;font-weight:600">{{pw.stop.title}}</span></div>
+<div style="padding:10px;display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{pw.stop.lines}}" as="l" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:4px">
+<button type="button" aria-pressed="{{l.pressed}}" onClick="{{l.toggle}}" style="font:inherit;font-size:14px;text-align:left;cursor:pointer;padding:8px 10px;border-radius:3px;border:{{l.bd}};background:#fff;color:#172B4D;display:flex;gap:8px;align-items:flex-start"><span style="flex:1">{{l.t}}</span><span style="color:#C9372C;font-weight:800">{{l.flag}}</span></button>
+<sc-if value="{{l.checked}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.5;padding:6px 10px;border-radius:3px;background:{{l.vBg}}"><strong style="color:{{l.vFg}}">{{l.verdict}}.</strong> {{l.why}}<sc-if value="{{l.hasNeed}}" hint-placeholder-val="{{ false }}"><div style="margin-top:3px;font-size:12px;color:#44546F">Points to the need: <strong>{{l.need}}</strong></div></sc-if><sc-if value="{{l.hasLink}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#44546F">See also: {{l.link}}</div></sc-if><sc-if value="{{l.canAsk}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{l.ask}}" style="font-size:12px;margin-top:3px">{{l.askLabel}} →</button></sc-if></div></sc-if>
+</div>
+</sc-for>
+</div></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><sc-if value="{{pw.stop.notChecked}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary" onClick="{{pw.stop.check}}">Check this stop</button><span style="font-size:13px;color:#5E6B81">Click a line to flag it; click again to unflag.</span></sc-if><sc-if value="{{pw.stop.checked}}" hint-placeholder-val="{{ false }}"><sc-if value="{{pw.stop.hasNext}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary" onClick="{{pw.stop.next}}">Next stop →</button></sc-if></sc-if></div>
+</section>
+</sc-if>
+</div>
+
+<sc-if value="{{pw.isMap}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="grid" style="min-width:980px">
+<thead><tr><th scope="col">#</th><th scope="col">Step</th><th scope="col">Unit</th><th scope="col">Who</th><th scope="col">Works in</th><th scope="col">Arrives by</th><th scope="col" class="num">Days</th><th scope="col">Running total</th></tr></thead>
+<tbody><sc-for list="{{pw.rows}}" as="r" hint-placeholder-count="8"><tr onClick="{{r.go}}" style="background:{{r.bg}}"><td style="font-weight:700">{{r.n}}</td><td style="font-weight:600">{{r.label}}</td><td style="font-weight:700;color:{{r.uFg}}">{{r.unit}}</td><td>{{r.who}}</td><td class="clip" title="{{r.system}}" style="max-width:240px">{{r.system}}</td><td class="clip" title="{{r.handoff}}" style="max-width:200px;color:#7F5F01">{{r.handoff}}</td><td class="num">{{r.days}}</td><td>{{r.cum}}</td></tr></sc-for></tbody>
+</table></div></section>
+</sc-if>
+
+<sc-if value="{{pw.isWalk}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" style="flex:1 1 300px;padding:16px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Your walk so far</h2>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:13px">
+<div><div style="color:#5E6B81">Stops checked</div><div style="font-size:22px;font-weight:800">{{pw.score.checked}} <span style="font-size:13px;color:#5E6B81;font-weight:400">of 8</span></div></div>
+<div><div style="color:#5E6B81">Problems spotted</div><div style="font-size:22px;font-weight:800;color:#216E4E">{{pw.score.found}} <span style="font-size:13px;color:#5E6B81;font-weight:400">of {{pw.score.possible}}</span></div></div>
+<div><div style="color:#5E6B81">Missed</div><div style="font-size:22px;font-weight:800;color:#AE2E24">{{pw.score.missed}}</div></div>
+<div><div style="color:#5E6B81">False alarms</div><div style="font-size:22px;font-weight:800;color:#A54800">{{pw.score.falseAl}}</div></div>
+</div>
+<button type="button" class="lnk" onClick="{{pw.reset}}" style="align-self:flex-start;font-size:12px">Start the walk again</button>
+</section>
+<section class="card" style="flex:2 1 460px;min-width:0;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0;font-size:16px;font-weight:600">How one mistake travels</h2><span style="font-size:12px;color:#5E6B81">{{pw.nChain}} of {{pw.chainTotal}} links connected</span></div>
+<sc-for list="{{pw.chain}}" as="c" hint-placeholder-count="4"><div style="display:flex;gap:10px;align-items:center;font-size:13px;border-left:3px solid {{c.bd}};padding:4px 10px;color:{{c.fg}}"><strong style="white-space:nowrap">{{c.from}} {{c.mk}} {{c.to}}</strong><span>{{c.text}}</span></div></sc-for>
+</section>
+</div>
+<sc-if value="{{pw.hasNote}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:16px;font-weight:600">Field note: problems you spotted, by the unit whose need they point to</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+<sc-for list="{{pw.note}}" as="g" hint-placeholder-count="3"><div style="border:1px solid #DCDFE4;border-top:3px solid {{g.color}};border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:6px"><strong class="code" style="align-self:flex-start">{{g.unit}}</strong>
+<sc-for list="{{g.items}}" as="i" hint-placeholder-count="2"><div style="font-size:13px;line-height:1.45"><strong>Step {{i.step}} · {{i.need}}</strong><br><span style="color:#44546F">{{i.why}}</span></div></sc-for></div></sc-for>
+</div></section>
+</sc-if>
+</sc-if>
+</sc-if>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · process walk data from design/11-layered-flow/processes/p2p.json (sample case material) · sample messages and answers · Quellis Energy Systems and everyone in it are fictional.</p>
 </main>
 </div>
 </x-dc>
@@ -244,7 +351,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { view: 'landing', filter: 'all', sel: 'M1', prof: '', iv: { unit: '', qs: [] }, ivMsg: '',
+    this.state = { view: 'landing', filter: 'all', sel: 'M1', prof: '', iv: { unit: '', qs: [] }, ivMsg: '', p2p: { tab: 'units', at: 0, playing: false, stop: 0, flags: {}, checked: {} },
       read: { M1: true },
       asked: [ { unit: 'FI', q: 'Q2', round: 1 }, { unit: 'FI', q: 'Q1', round: 1 } ],
       replies: [ { id: 'M7', unit: 'FI', qs: ['Q1', 'Q2'], round: 1 } ] };
@@ -367,11 +474,12 @@ class Component extends DCLogic {
     var iv = st.iv, ivU = iv.unit ? byCode(iv.unit) : null;
     var blockedWhy = ivLeft <= 0 ? 'You have used all ' + LIMIT + ' interviews this round.' : !iv.unit ? 'Choose a manager.' : !iv.qs.length ? 'Choose at least one question.' : '';
     return {
-      isLanding: st.view === 'landing', isInbox: st.view === 'inbox', isUnits: st.view === 'units', isInterview: st.view === 'interview',
+      isLanding: st.view === 'landing', isInbox: st.view === 'inbox', isUnits: st.view === 'units', isInterview: st.view === 'interview', isP2p: st.view === 'p2p', pw: self.p2pVals(startIv),
       goLanding: function () { self.setState({ view: 'landing', prof: '' }); }, goInterview: function () { startIv(''); },
       ivLimit: String(LIMIT), ivLeftLine: ivLeftLine,
       landCards: [
         { icon: 'BU', iconBg: '#F3F0FF', iconFg: '#5E4DB2', title: 'Unit profiles', text: 'What each of the nine units does, what it uses today, its five needs, and what your interviews found.', line: '9 units · ' + U.filter(function (u) { return knownOf(u.code); }).length + ' with priorities known', go: function () { self.setState({ view: 'units' }); } },
+        { icon: 'P2P', iconBg: '#DCFFF1', iconFg: '#216E4E', title: 'Walk a process', text: 'Follow one order from need to payment across four units. Learn what each unit does, watch the order move, then walk the floor and spot the problems.', line: 'Procure-to-pay · 8 stops · ' + Object.keys(st.p2p.checked).length + ' checked', go: function () { self.setState({ view: 'p2p' }); } },
         { icon: '?', iconBg: '#0C66E4', iconFg: '#fff', title: 'Request an interview', text: 'Ask a unit manager up to two questions. Their answer arrives in your inbox.', line: ivLeftLine, go: function () { startIv(''); } }
       ],
       inboxLine: all.length + ' messages · ' + unread + ' unread',
@@ -395,6 +503,62 @@ class Component extends DCLogic {
       ivMsg: st.ivMsg || blockedWhy || (ivU ? ivU.mgr.split(' ')[0] + ' will answer in your inbox.' : ''), ivMsgFg: blockedWhy && !st.ivMsg ? '#AE2E24' : '#626F86',
       send: function () { if (blockedWhy) return; var id = 'M' + (base.length + st.replies.length + 1);
         self.setState({ replies: st.replies.concat([{ id: id, unit: iv.unit, qs: iv.qs.slice(), round: ROUND }]), asked: st.asked.concat(iv.qs.map(function (q) { return { unit: iv.unit, q: q, round: ROUND }; })), view: 'inbox', sel: id, read: Object.assign({}, st.read, { [id]: true }), filter: 'all', iv: { unit: '', qs: [] } }); }
+    };
+  }
+  componentWillUnmount() { clearInterval(this.p2pTimer); }
+  p2pVals(startIv) {
+    var self = this, st = this.state, W = st.p2p, D = {"id": "P2P", "name": "Procure-to-pay", "version": 1, "laudon": "ch. 2 (business processes cross functional areas), ch. 9 (ERP, supply chain)", "summary": "From a planner noticing that material is running low to paying the supplier. One order traced: 4,000 kg of lithium carbonate from Lithium Andes for cell batches B-2050 to B-2056.", "trigger": "Operations needs cathode material for next week's batches.", "outcome": "Material in stock, the supplier paid the right amount once.", "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Coordinates are a 0-100 grid on the floor plan, not metres. Spots marked real:false are deliberate red herrings.", "units": [{"code": "OP", "name": "Operations", "head": "Priya Nair, Operations director", "staff": 400, "role": "Plans and makes cells and packs. In this process it raises the need and checks incoming material.", "in": ["Customer orders", "Stock levels"], "out": ["Material requests", "QC results"], "systems": ["Excel planning file", "Email", "Paper QC forms"], "judged": ["Yield", "On-time production", "Cost per kWh"]}, {"code": "PR", "name": "Procurement", "head": "Mei Lin, Procurement manager", "staff": 20, "role": "Chooses suppliers and places purchase orders.", "in": ["Material requests", "Supplier list"], "out": ["Purchase orders"], "systems": ["Old ERP purchasing module", "Supplier list in Excel", "Email approvals"], "judged": ["Purchase price", "Supplier on-time delivery", "Order cycle time"]}, {"code": "IL", "name": "Inbound logistics", "head": "Marco Reyes, Inbound logistics manager", "staff": 60, "role": "Receives goods at the dock, stores them and keeps the stock count.", "in": ["Deliveries", "Purchase orders"], "out": ["Goods receipts", "Stock levels"], "systems": ["Paper delivery notes", "SQL Server 2016 stock database", "Excel stock sheet for planners"], "judged": ["Stock accuracy", "Dock-to-stock time"]}, {"code": "FI", "name": "Finance", "head": "Grace Liu, Finance director", "staff": 25, "role": "Matches supplier invoices to orders and receipts, and pays.", "in": ["Supplier invoices", "Purchase orders", "Goods receipts"], "out": ["Payments", "Ledger entries"], "systems": ["Oracle Fusion ledger (since round 2)", "Excel matching sheet", "Payment run"], "judged": ["Days to close", "Payment accuracy", "Invoice backlog"]}], "zones": [{"id": "plan", "label": "Planning office", "unit": "OP", "x": 3, "y": 8, "w": 22, "h": 30}, {"id": "proc", "label": "Procurement office", "unit": "PR", "x": 28, "y": 8, "w": 22, "h": 30}, {"id": "fin", "label": "Finance office", "unit": "FI", "x": 53, "y": 8, "w": 22, "h": 30}, {"id": "out", "label": "Supplier (Lithium Andes, Santiago)", "unit": "", "x": 78, "y": 8, "w": 19, "h": 30, "outside": true}, {"id": "dock", "label": "Receiving dock D01", "unit": "IL", "x": 66, "y": 52, "w": 31, "h": 40}, {"id": "qc", "label": "QC lab", "unit": "OP", "x": 36, "y": 52, "w": 26, "h": 40}, {"id": "stores", "label": "Stores", "unit": "IL", "x": 3, "y": 52, "w": 29, "h": 40}], "steps": [{"n": 1, "id": "need", "label": "Material need raised", "unit": "OP", "who": "Kofi Mensah, production planner", "zone": "plan", "x": 14, "y": 25, "system": "Excel planning file, then email", "days": 1, "artefact": {"kind": "email", "title": "Email · To: Purchasing · Re: lithium carbonate for week 12", "lines": [{"t": "Need 6,000 kg for batches B-2050 to B-2056 next week.", "spot": "s1a"}, {"t": "Stock per my sheet: 2,400 kg (as of yesterday 17:00).", "spot": "s1b"}, {"t": "Please order about 4,000 kg, same supplier as last time.", "spot": "s1c"}, {"t": "Sent from my phone", "spot": "s1d"}]}, "spots": [{"id": "s1a", "real": false, "why": "A normal, specific request tied to planned batches."}, {"id": "s1b", "real": true, "why": "The stock figure is a day old, copied from a spreadsheet. The planner orders against yesterday.", "need": "IL · Know exact stock on hand", "ask": "IL"}, {"id": "s1c", "real": true, "why": "\"Same supplier as last time\" leaves the buyer to guess which supplier record to use, and there are two.", "need": "PR · Select and rate suppliers", "ask": "PR"}, {"id": "s1d", "real": false, "why": "Not a problem in itself."}]}, {"n": 2, "id": "po", "label": "Purchase order placed", "unit": "PR", "who": "Tomás Reyes, buyer", "zone": "proc", "x": 39, "y": 25, "system": "Old ERP purchasing, supplier list in Excel, approval by email", "days": 2, "handoff": "Email from Operations", "artefact": {"kind": "screen", "title": "Old ERP · Supplier search: \"lithium andes\"", "lines": [{"t": "S-104 Lithium Andes SA · last order March · bank …4471", "spot": "s2a"}, {"t": "S-105 Lithium Andes S.A. · last order January · bank …4471", "spot": "s2b"}, {"t": "PO-3312 created for S-105: 4,000 kg at $13.80, one delivery to Dock D01", "spot": "s2c"}, {"t": "Approval: emailed to Mei Lin; approved 2 days later", "spot": "s2d"}]}, "spots": [{"id": "s2a", "real": false, "why": "On its own a normal supplier record."}, {"id": "s2b", "real": true, "why": "The same company is in the list twice (same bank account). Orders and spend split across two records.", "need": "PR · Select and rate suppliers", "ask": "PR", "link": "Data hub · Clean supplier data, pair 1"}, {"id": "s2c", "real": false, "why": "A correct order, as far as the buyer knows."}, {"id": "s2d", "real": true, "why": "Approval by email took two of the process's days.", "need": "PR · Purchase orders and invoices match automatically", "ask": "PR"}]}, {"n": 3, "id": "confirm", "label": "Supplier confirms", "unit": "", "who": "Lithium Andes sales desk", "zone": "out", "x": 87, "y": 25, "system": "Email and PDF", "days": 3, "handoff": "PO sent as PDF by email", "artefact": {"kind": "pdf", "title": "Order confirmation LA-OC-7781 (PDF)", "lines": [{"t": "Confirmed: 4,000 kg lithium carbonate, $13.80/kg", "spot": "s3a"}, {"t": "Delivery in two shipments: 3,000 kg Tuesday, 1,000 kg the week after", "spot": "s3b"}, {"t": "Payment terms: 30 days from invoice", "spot": "s3c"}]}, "spots": [{"id": "s3a", "real": false, "why": "Matches the order."}, {"id": "s3b", "real": true, "why": "The split delivery lives only in this PDF. The order still says one delivery, so Receiving and Finance don't know.", "need": "IL · Know when supplier shipments will arrive", "ask": "IL"}, {"id": "s3c", "real": false, "why": "Standard terms."}]}, {"n": 4, "id": "receive", "label": "Goods arrive at the dock", "unit": "IL", "who": "Jun Park, receiving clerk", "zone": "dock", "x": 82, "y": 72, "system": "Paper delivery note; stock database keyed next morning", "days": 1, "handoff": "Truck arrives; no advance notice in any system", "artefact": {"kind": "paper", "title": "Delivery note LA-77812 (paper, signed at the dock)", "lines": [{"t": "Delivered: 3,000 kg (6 drums)", "spot": "s4a"}, {"t": "Receiver's entry: \"4,000 kg OK\" (copied from the PO)", "spot": "s4b"}, {"t": "Signed J. Park, 07:40", "spot": "s4c"}, {"t": "To be keyed into the stock database tomorrow morning", "spot": "s4d"}]}, "spots": [{"id": "s4a", "real": false, "why": "What actually arrived."}, {"id": "s4b", "real": true, "why": "The clerk booked what was ordered, not what arrived. This one entry causes the stock and payment errors later.", "need": "IL · Track each lot from dock to line", "ask": "IL", "link": "Training · Try a lesson, question 1"}, {"id": "s4c", "real": false, "why": "Normal."}, {"id": "s4d", "real": true, "why": "Stock is updated a day late, by hand.", "need": "IL · Know exact stock on hand", "ask": "IL"}]}, {"n": 5, "id": "qc", "label": "Quality check", "unit": "OP", "who": "Lena Novak, quality technician", "zone": "qc", "x": 49, "y": 72, "system": "Paper QC form and binder", "days": 1, "handoff": "Drums wheeled to QC; paper note", "artefact": {"kind": "form", "title": "QC form · incoming material", "lines": [{"t": "Moisture 0.02%: pass", "spot": "s5a"}, {"t": "Lot no. L-88 written on tape on drum 3 (label torn)", "spot": "s5b"}, {"t": "Result filed in the QC binder; Stores told by phone", "spot": "s5c"}]}, "spots": [{"id": "s5a", "real": false, "why": "A normal pass."}, {"id": "s5b", "real": true, "why": "The lot number survives only on tape. If a cell fails later, Service can't trace it back to this material.", "need": "SV · Trace a failed cell to its batch", "ask": "OP"}, {"id": "s5c", "real": true, "why": "Release is by phone; no system shows whether material is approved or on hold.", "need": "OP · Catch defects on the line", "ask": "OP"}]}, {"n": 6, "id": "stock", "label": "Stock updated", "unit": "IL", "who": "Jun Park, receiving clerk", "zone": "stores", "x": 17, "y": 72, "system": "SQL Server 2016 stock database, Excel sheet for planners", "days": 1, "handoff": "Phone call from QC", "artefact": {"kind": "sheet", "title": "Planning_stock_v7_FINAL.xlsx", "lines": [{"t": "Lithium carbonate: 6,400 kg", "spot": "s6a"}, {"t": "Cobalt sulphate: 10,000 kg", "spot": "s6b"}, {"t": "Last updated Tuesday 08:15 by Jun (copied from the stock database)", "spot": "s6c"}]}, "spots": [{"id": "s6a", "real": true, "why": "2,400 + 4,000 = 6,400, but only 3,000 arrived: the real figure is 5,400. Planners now think they have 1,000 kg more than they do.", "need": "IL · Know exact stock on hand", "ask": "IL"}, {"id": "s6b", "real": false, "why": "Correct."}, {"id": "s6c", "real": true, "why": "A copy of a copy, made by hand once a day.", "need": "TC · Trusted data and analytics for every unit", "ask": "IL"}]}, {"n": 7, "id": "match", "label": "Invoice matched", "unit": "FI", "who": "Wen Zhao, payables clerk", "zone": "fin", "x": 64, "y": 25, "system": "Excel matching sheet (Fusion ledger for posting)", "days": 6, "handoff": "Invoice arrives by email as PDF", "artefact": {"kind": "sheet", "title": "AP_matching_week11.xlsx", "lines": [{"t": "Invoice LA-5521: 4,000 kg × $13.80 = $55,200", "spot": "s7a"}, {"t": "PO-3312: 4,000 kg ✓", "spot": "s7b"}, {"t": "Receipt: 4,000 kg ✓ (from Receiving's sheet)", "spot": "s7c"}, {"t": "Queue: 212 invoices waiting to be matched", "spot": "s7d"}]}, "spots": [{"id": "s7a", "real": true, "why": "The supplier invoiced the full 4,000 kg though only 3,000 has shipped.", "need": "PR · Purchase orders and invoices match automatically", "ask": "FI"}, {"id": "s7b", "real": false, "why": "The order really was for 4,000 kg."}, {"id": "s7c", "real": true, "why": "The match passes only because the receipt was booked wrong at the dock (step 4).", "need": "PR · Purchase orders and invoices match automatically", "ask": "FI", "link": "Applications · Oracle Fusion demo, three-way match"}, {"id": "s7d", "real": true, "why": "Hand matching is why invoices wait six days and the close takes six.", "need": "FI · Close the books fast on one ledger", "ask": "FI"}]}, {"n": 8, "id": "pay", "label": "Supplier paid", "unit": "FI", "who": "Grace Liu's payables team", "zone": "fin", "x": 64, "y": 33, "system": "Payment run", "days": 2, "artefact": {"kind": "screen", "title": "Payment run PR-0311", "lines": [{"t": "Lithium Andes S.A. (S-105): $55,200 · paid", "spot": "s8a"}, {"t": "Payment date: day 30, on terms", "spot": "s8b"}, {"t": "Bank account …4471", "spot": "s8c"}]}, "spots": [{"id": "s8a", "real": true, "why": "$13,800 paid for 1,000 kg that hasn't arrived, to a duplicate supplier record. When the second shipment comes with its own invoice, it may be paid again.", "need": "PR · Purchase orders and invoices match automatically", "ask": "FI"}, {"id": "s8b", "real": false, "why": "Paid on time."}, {"id": "s8c", "real": false, "why": "The right bank for this supplier."}]}], "chain": [{"from": "s3b", "to": "s4b", "text": "The split delivery was never entered, so Receiving expected 4,000 kg."}, {"from": "s4b", "to": "s6a", "text": "Booked 4,000 at the dock, so stock shows 6,400 kg instead of 5,400."}, {"from": "s4b", "to": "s7c", "text": "The wrong receipt lets the invoice match."}, {"from": "s7c", "to": "s8a", "text": "$13,800 paid for goods not yet delivered."}]};
+    var set = function (o) { self.setState({ p2p: Object.assign({}, self.state.p2p, o) }); };
+    var UC = { OP: '#E56910', PR: '#0C66E4', IL: '#1F845A', FI: '#6E5DC6', '': '#626F86' };
+    var steps = D.steps, cur = Math.max(0, Math.min(steps.length - 1, W.at)), cum = 0;
+    var cumDays = steps.map(function (s) { cum += s.days; return cum; });
+    var total = cum;
+    var spotBy = {}; steps.forEach(function (s) { s.spots.forEach(function (p) { spotBy[p.id] = Object.assign({ step: s.n }, p); }); });
+    var checked = W.checked, flags = W.flags;
+    var realAll = Object.keys(spotBy).filter(function (k) { return spotBy[k].real; });
+    var inChecked = function (k) { return !!checked[spotBy[k].step]; };
+    var found = realAll.filter(function (k) { return inChecked(k) && flags[k]; });
+    var falseAl = Object.keys(spotBy).filter(function (k) { return !spotBy[k].real && inChecked(k) && flags[k]; });
+    var missed = realAll.filter(function (k) { return inChecked(k) && !flags[k]; });
+    var nChecked = Object.keys(checked).length;
+    var zones = D.zones.map(function (z) { return { label: z.label, left: z.x + '%', top: z.y + '%', w: z.w + '%', h: z.h + '%', bd: z.outside ? '1px dashed #8590A2' : '1px solid #DCDFE4', bg: z.outside ? '#fff' : '#F7F8F9', fg: UC[z.unit] || '#626F86', unit: z.unit }; });
+    var segs = [];
+    for (var i = 1; i < steps.length; i++) { var a = steps[i - 1], b = steps[i], done = W.at >= i;
+      segs.push({ x1: String(a.x), y1: String(a.y), x2: String(b.x), y2: String(b.y), stroke: done ? '#0C66E4' : '#B3B9C4', w: done ? '3' : '2' }); }
+    var hand = steps.filter(function (s, i) { return i > 0 && s.handoff; }).map(function (s) { var a = steps[s.n - 2]; return { left: 'calc(' + ((a.x + s.x) / 2) + '% - 9px)', top: 'calc(' + ((a.y + s.y) / 2) + '% - 9px)', title: 'Hand-off: ' + s.handoff }; });
+    var mode = W.tab;
+    var pins = steps.map(function (s, i) { var on = (mode === 'walk' ? W.stop : cur) === i, ck = !!checked[s.n];
+      return { n: String(s.n), left: 'calc(' + s.x + '% - 15px)', top: 'calc(' + s.y + '% - 15px)', bg: on ? '#0C66E4' : ck ? '#DCFFF1' : '#fff', fg: on ? '#fff' : '#172B4D', bd: '2px solid ' + (UC[s.unit] || '#626F86'), label: s.label, go: function () { if (mode === 'walk') set({ stop: i }); else set({ at: i, playing: false }); } }; });
+    var tok = steps[cur];
+    var play = function () { clearInterval(self.p2pTimer); if (self.state.p2p.playing) { set({ playing: false }); return; } set({ playing: true, at: 0 });
+      self.p2pTimer = setInterval(function () { var n = self.state.p2p.at + 1; if (n >= steps.length) { clearInterval(self.p2pTimer); set({ playing: false }); } else set({ at: n }); }, 1200); };
+    var s = steps[Math.max(0, Math.min(steps.length - 1, W.stop))], sk = !!checked[s.n];
+    var KIND = { email: ['#0C66E4', 'Email'], screen: ['#44546F', 'Screen'], pdf: ['#C9372C', 'PDF'], paper: ['#A54800', 'Paper'], form: ['#A54800', 'Form'], sheet: ['#1F845A', 'Spreadsheet'] };
+    var kd = KIND[s.artefact.kind] || KIND.screen;
+    var lines = s.artefact.lines.map(function (l) { var p = spotBy[l.spot], fl = !!flags[l.spot], verdict = '', vFg = '#44546F', vBg = 'transparent';
+      if (sk) { if (p.real && fl) { verdict = '✓ Problem spotted'; vFg = '#216E4E'; vBg = '#DCFFF1'; } else if (p.real) { verdict = 'Missed'; vFg = '#AE2E24'; vBg = '#FFECEB'; } else if (fl) { verdict = 'False alarm'; vFg = '#A54800'; vBg = '#FFF7D6'; } else { verdict = 'Fine'; } }
+      return { t: l.t, pressed: fl ? 'true' : 'false', bd: fl ? '2px solid #C9372C' : '1px solid #DCDFE4', flag: fl ? '⚑' : '', checked: sk, verdict: verdict, vFg: vFg, vBg: vBg, why: sk ? p.why : '', need: sk && p.real ? p.need : '', hasNeed: sk && !!p.real, link: sk && p.link ? p.link : '', hasLink: sk && !!p.link,
+        canAsk: sk && !!p.real && !!p.ask, askLabel: p.ask ? 'Ask the ' + p.ask + ' manager' : '', ask: function () { startIv(p.ask); },
+        toggle: function () { if (sk) return; var f = Object.assign({}, self.state.p2p.flags); if (f[l.spot]) delete f[l.spot]; else f[l.spot] = true; set({ flags: f }); } }; });
+    var byUnit = {}; found.forEach(function (k) { var p = spotBy[k], u = p.need.split(' · ')[0]; (byUnit[u] = byUnit[u] || []).push({ step: String(p.step), need: p.need.split(' · ')[1], why: p.why }); });
+    return {
+      tabs: [['units', '1 · Know the units'], ['map', '2 · The process'], ['walk', '3 · Walk the floor']].map(function (x) { var on = mode === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { clearInterval(self.p2pTimer); set({ tab: x[0], playing: false }); } }; }),
+      isUnits: mode === 'units', isMap: mode === 'map', isWalk: mode === 'walk', isMapOrWalk: mode !== 'units',
+      name: D.name, summary: D.summary, trigger: D.trigger, outcome: D.outcome,
+      units: D.units.map(function (u) { return { code: u.code, name: u.name, head: u.head, staff: String(u.staff), role: u.role, inp: u.in.join(', '), out: u.out.join(', '), systems: u.systems.join(' · '), judged: u.judged.join(' · '), color: UC[u.code] }; }),
+      zones: zones, segs: segs, hand: hand, pins: pins, tokLeft: 'calc(' + tok.x + '% + 10px)', tokTop: 'calc(' + tok.y + '% - 26px)', showTok: mode === 'map',
+      day: String(cumDays[cur]), total: String(total), playLabel: W.playing ? 'Pause' : 'Play the order', play: play,
+      rows: steps.map(function (x, i) { var on = i === cur; return { n: String(x.n), label: x.label, unit: x.unit || 'Supplier', uFg: UC[x.unit], who: x.who, system: x.system, days: String(x.days), cum: 'Day ' + cumDays[i], handoff: x.handoff || '—', bg: on ? '#E9F2FF' : 'transparent', go: function () { set({ at: i, playing: false }); } }; }),
+      nHand: String(steps.filter(function (x) { return x.handoff; }).length), nSteps: String(steps.length),
+      stop: { n: String(s.n), label: s.label, who: s.who, unit: s.unit || 'Supplier', zone: D.zones.filter(function (z) { return z.id === s.zone; })[0].label, system: s.system, title: s.artefact.title, kindLabel: kd[1], kindBg: kd[0], lines: lines, checked: sk, notChecked: !sk,
+        check: function () { var c = Object.assign({}, self.state.p2p.checked); c[s.n] = true; set({ checked: c }); },
+        next: function () { set({ stop: Math.min(steps.length - 1, W.stop + 1) }); }, hasNext: W.stop < steps.length - 1, handoff: s.handoff || '' },
+      stopChips: steps.map(function (x, i) { var on = i === W.stop, ck = !!checked[x.n]; return { label: x.n + '. ' + x.label, cur: on ? 'step' : 'false', bg: on ? '#0C66E4' : ck ? '#DCFFF1' : '#fff', fg: on ? '#fff' : '#172B4D', bd: on ? '#0C66E4' : '#C7CCD4', go: function () { set({ stop: i }); } }; }),
+      score: { checked: String(nChecked), found: String(found.length), possible: String(realAll.filter(inChecked).length), falseAl: String(falseAl.length), missed: String(missed.length) },
+      hasNote: found.length > 0, note: Object.keys(byUnit).sort().map(function (u) { return { unit: u, color: UC[u] || '#626F86', items: byUnit[u] }; }),
+      chain: D.chain.map(function (c) { var ok = found.indexOf(c.from) >= 0 && found.indexOf(c.to) >= 0; return { from: 'Step ' + spotBy[c.from].step, to: 'Step ' + spotBy[c.to].step, text: ok ? c.text : 'Spot both ends to connect these two steps.', fg: ok ? '#172B4D' : '#8590A2', bd: ok ? '#0C66E4' : '#DCDFE4', mk: ok ? '→' : '·' }; }),
+      nChain: String(D.chain.filter(function (c) { return found.indexOf(c.from) >= 0 && found.indexOf(c.to) >= 0; }).length), chainTotal: String(D.chain.length),
+      reset: function () { set({ flags: {}, checked: {}, stop: 0 }); }
     };
   }
 }
