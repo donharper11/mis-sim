@@ -39,7 +39,7 @@ await page.getByRole("tab", { name: /Walk the floor/ }).click();
 await page.getByRole("button", { name: /List \$296 a pack/ }).click();
 await page.getByRole("button", { name: /Account owner/ }).click();
 await page.getByRole("button", { name: "Check this stop" }).click();
-const verdicts = await page.locator(".pw-verdict strong").allInnerTexts();
+const verdicts = await page.locator(".pw-verdict > strong").allInnerTexts();
 verdicts.length === 4 ? ok("verdicts " + verdicts.join(" | ")) : fail("verdicts " + verdicts.length);
 await page.screenshot({ path: `${SHOTS}/r4-walk.png`, fullPage: true });
 await page.waitForTimeout(1500);

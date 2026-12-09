@@ -1007,7 +1007,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, select:foc
 .pw-controls__meta { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; color: var(--text-muted); }
 .pw-stops { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
 .pw-split { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-.pw-plan { flex: 3 1 600px; min-width: 0; overflow: hidden; }
+.pw-plan { flex: 3 1 900px; min-width: 0; overflow: hidden; }
 .pw-plan__scroll { overflow-x: auto; }
 .pw-scene { position: relative; width: 100%; min-width: 900px; aspect-ratio: 1000 / 560; }
 .pw-scene__svg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: inherit; }
