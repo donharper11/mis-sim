@@ -159,21 +159,70 @@ Bought on IT infrastructure → **Pending** (no effect, not tracked) → **In la
   change. Line 2 runs with these rules from the next round, and real events
   then play out against them. This is what unlocks LB-03.
 
-## LB-03 Defect detection at the edge (design: AI hardware and software)
+## LB-03 Defect detection at the edge (prototyped, S51)
 
-- **Set up:**
-  - choose the model size (small on the edge PC's CPU, large on an added GPU
-    or NPU card): accuracy against speed;
-  - check that it keeps up with the line (cells per second);
-  - set the confidence threshold.
-- **Real feel:** a stream of cell images, each with the model's verdict and a
-  confidence score; the threshold slider moves the confusion matrix live
-  (good cells rejected against defects missed), each priced.
-  - A small real model is possible (TensorFlow.js on synthetic images), or
-    scripted results.
-- **Optional:** "retrain with 500 labelled images". Accuracy improves, which
-  shows that data quality drives AI.
-- **Deploy effect:** scrap cost and the quality score.
+- **Camera stream.** Camera 1 at the end of Line 2 shows last week's images
+  in slow motion. Each cell is drawn with its defect, if it has one:
+  scratch, dent, coating void, contamination speck, or a misaligned tab.
+  - Under each cell: the model's verdict and defect score with a bar, plus
+    the inspector's true label.
+  - A box marks what the model thinks it saw: red when the reject is right,
+    amber when a good cell is rejected.
+  - "Pass · missed" shows a defect the model let through.
+  - "Not checked" marks cells the model was too slow to look at.
+- **Model:** Small (4 MB), Medium (40 MB) or Large (300 MB).
+- **Runs on:**
+  - the edge PC's CPU: no extra cost, 15 W;
+  - an NPU card (Hailo-8): +$0.006M, about 8 W;
+  - a GPU card (NVIDIA RTX A2000): +$0.02M, 70 W.
+- **Speed against the line (12 cells a second):**
+
+  | Model | CPU | NPU card | GPU card |
+  |---|---|---|---|
+  | Small | 14 | 120 | 200 |
+  | Medium | 4 | 40 | 90 |
+  | Large | 0.8 | 11 | 30 |
+
+  Too slow means some cells pass unchecked. Shown live: speed, load and
+  power.
+- **Training data:**
+  - The model was trained on 2,000 vendor images from other factories.
+  - Inspectors can label Line 2 images, 500 at a time, up to 2,000 a round.
+    A log shows each image being labelled.
+  - "Retrain the model" runs 10 epochs on the edge box, with the loss and
+    validation accuracy scrolling.
+  - Line 2 data mainly fixes contamination specks, the defect the vendor
+    model handles worst.
+- **Confidence threshold slider:** the histogram of defect scores for 10,000
+  labelled cells (good against defective, each scaled to its own peak) with
+  the threshold line. A live confusion matrix shows passed, good cells
+  scrapped, defects missed and caught. Cost: $14 for each good cell scrapped
+  and about $900 for each missed defect.
+- **Score model (first guesses):**
+  - quality q = 0.55, 0.75 or 0.85 by model size, plus 0.08 ×
+    (1 − e^(−Line 2 images / 1000));
+  - good cells score about N(0.5 − 0.4q, 0.22 − 0.12q);
+  - defects score about N(0.5 + 0.4q + offset), with offsets: speck −0.2
+    (shrinks with Line 2 data), dent and void +0.05, tab +0.1;
+  - 3% of cells are defective.
+- **Results checked by script (threshold 0.5):**
+
+  | Setup | Defects caught | Good cells scrapped | Missed |
+  |---|---|---|---|
+  | Small on CPU | 273 of 303 | 736 | 30 |
+  | Large on CPU | — | — | 93% of cells unchecked |
+  | Large on GPU | 297 of 303 | 7 | 6 |
+  | Medium on NPU | 292 of 303 | 81 | 11, mostly specks |
+  | Medium on NPU, retrained with 2,000 Line 2 images | 302 of 303 | 22 | 1 |
+
+  The threshold is the trade-off: 0.3 gives 1,106 scrapped and 0 missed;
+  0.7 gives 0 scrapped and 42 missed.
+- **Test:** last quarter's hand audit of 10,000 cells. A table shows each
+  defect type: in the audit, caught (%), missed. A gallery shows the model's
+  mistakes (missed defects and good cells scrapped).
+- **Deploy:** needs LB-02 deployed, because the model runs on the edge box.
+  It also needs a test since the last change and no labelling or training
+  running.
 
 ## LB-04 Quantum chemistry pilot (design: the "quantum leap")
 
