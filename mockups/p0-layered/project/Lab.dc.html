@@ -300,6 +300,123 @@ a{color:#0C66E4}a:hover{color:#0055CC}
 </sc-if>
 </sc-if>
 
+<sc-if value="{{isEdge}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goList}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Edge box on Line 2</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">LB-02 · Siemens SIMATIC IPC127E edge PC (HW-034) on coating machine C-2 · Operations (OP)</p></div>
+<span class="pill" style="background:{{eg.stBg}};color:{{eg.stFg}};font-size:12px">{{eg.stage}}</span>
+</header>
+<div role="tablist" aria-label="Lab steps" style="display:flex;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{eg.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};border-bottom:3px solid {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{eg.isSetup}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #F1F2F4"><span style="width:10px;height:10px;border-radius:50%;background:#22A06B"></span><strong>Line 2 · Coating machine C-2</strong><span style="font-size:13px;color:#626F86">running · {{eg.speed}} m/min · live</span><span style="margin-left:auto;font-size:12px;color:#626F86">Click a sensor to wire it to the edge box</span></div>
+<div style="position:relative;height:230px;background:linear-gradient(180deg,#F7F8F9 0%,#EEF1F4 100%);overflow:hidden">
+<div style="position:absolute;left:28px;top:70px;width:86px;height:86px;border-radius:50%;background:conic-gradient(#626F86 0 25%,#8590A2 0 50%,#626F86 0 75%,#8590A2 0);transform:rotate({{eg.rot}}deg);border:6px solid #44546F;box-sizing:border-box"></div>
+<div style="position:absolute;left:24px;top:166px;font-size:11px;color:#626F86;width:96px;text-align:center">Unwind roll</div>
+<div style="position:absolute;left:150px;top:62px;width:84px;height:54px;border-radius:6px;background:#44546F;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center">Coating head</div>
+<div style="position:absolute;left:260px;top:50px;width:390px;height:78px;border-radius:8px;background:#2C333A;display:flex;gap:6px;padding:8px;box-sizing:border-box">
+<sc-for list="{{eg.zones}}" as="z" hint-placeholder-count="3"><div style="flex:1;border-radius:4px;background:{{z.glow}};color:#fff;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center"><strong>{{z.label}}</strong><span>{{z.t}}</span></div></sc-for>
+</div>
+<div style="position:absolute;left:262px;top:132px;font-size:11px;color:#626F86">Drying oven, 3 zones</div>
+<div style="position:absolute;left:110px;top:128px;right:120px;height:10px;background:repeating-linear-gradient(90deg,#B3B9C4 0 14px,#DCDFE4 14px 28px);background-position:{{eg.belt}}px 0;border-radius:3px"></div>
+<div style="position:absolute;right:28px;top:70px;width:86px;height:86px;border-radius:50%;background:conic-gradient(#626F86 0 25%,#8590A2 0 50%,#626F86 0 75%,#8590A2 0);transform:rotate({{eg.rot}}deg);border:6px solid #44546F;box-sizing:border-box"></div>
+<div style="position:absolute;right:24px;top:166px;font-size:11px;color:#626F86;width:96px;text-align:center">Rewind roll</div>
+<div style="position:absolute;left:690px;top:150px;width:70px;height:44px;border-radius:6px;background:#626F86;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center">Drive motor</div>
+<sc-for list="{{eg.sensors}}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{s.toggle}}" aria-pressed="{{s.on}}" style="position:absolute;left:{{s.x}};top:{{s.y}};font:inherit;font-size:12px;cursor:pointer;border:2px solid {{s.bd}};border-radius:8px;background:#fff;padding:5px 9px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;box-shadow:0 2px 6px rgba(9,30,66,.18);color:#172B4D">
+<span style="font-weight:700">{{s.label}}</span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;color:{{s.fg}}">{{s.val}}</span><span style="font-size:10px;color:{{s.wFg}}">{{s.wired}}</span></button>
+</sc-for>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px">
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:12px;align-items:center">
+<div style="width:120px;height:74px;border-radius:6px;background:#22272B;position:relative;flex:0 0 120px">
+<sc-for list="{{eg.leds}}" as="l" hint-placeholder-count="3"><span style="position:absolute;left:{{l.x}};top:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:#8C9BAB"><span style="width:8px;height:8px;border-radius:50%;background:{{l.c}};box-shadow:0 0 6px {{l.c}}"></span>{{l.k}}</span></sc-for>
+<span style="position:absolute;left:10px;bottom:8px;display:flex;gap:4px"><sc-for list="{{eg.ports}}" as="p" hint-placeholder-count="4"><span style="width:14px;height:10px;border-radius:2px;background:{{p}}"></span></sc-for></span>
+</div>
+<div style="flex:1"><div style="font-weight:600">edge-c2 · SIMATIC IPC127E</div><div style="font-size:12px;color:#626F86">Intel Atom, 4 cores · 8 GB · 128 GB SSD · on the Plant network</div><div style="font-size:12px;margin-top:4px">CPU <strong>{{eg.cpu}}</strong> · Sensors wired <strong>{{eg.wiredN}}</strong> of 3</div></div>
+</div>
+<div style="background:#161A1D;border-radius:6px;padding:8px 10px;height:118px;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;color:#C7D1DB">
+<sc-for list="{{eg.log}}" as="l" hint-placeholder-count="6"><div style="color:{{l.fg}};white-space:nowrap">{{l.t}}</div></sc-for>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div class="sect">Where alerts are decided</div>
+<div role="radiogroup" aria-label="Processing" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<sc-for list="{{eg.procs}}" as="p" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:{{p.border}};border-radius:8px;background:{{p.bg}};padding:8px 10px;color:#172B4D"><span style="display:block;font-weight:600;font-size:14px">{{p.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{p.sub}}</span></button></sc-for>
+</div>
+<div><div style="display:flex;justify-content:space-between;font-size:12px;color:#44546F"><span>Sensor to decision, live</span><strong style="color:#172B4D">{{eg.latNow}}</strong></div>
+<div style="height:54px;display:flex;align-items:flex-end;gap:2px;border:1px solid #DCDFE4;background:#F7F8F9;padding:2px;margin-top:4px"><sc-for list="{{eg.lat}}" as="h" hint-placeholder-count="30"><span style="flex:1;height:{{h}}%;background:{{eg.latC}}"></span></sc-for></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>0 ms</span><span>1,000 ms</span></div></div>
+<div class="sect" style="margin-top:4px">Data sent to the cloud</div>
+<select value="{{eg.data}}" onChange="{{eg.setData}}" aria-label="Data sent to the cloud" style="font:inherit;font-size:14px;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="raw">Everything, raw</option><option value="sum">One-minute summaries</option><option value="alerts">Alerts only</option></select>
+<div style="font-size:13px;color:{{eg.dataFg}}">{{eg.dataNote}}</div>
+</section>
+</div>
+
+<section class="card" style="padding:0;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F1F2F4"><h2 style="margin:0;font-size:17px;font-weight:600;flex:1 1 200px">Alert rules</h2><span style="font-size:12px;color:#626F86">One rule per wired sensor</span></div>
+<sc-if value="{{eg.noRules}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px;font-size:14px;color:#626F86">Wire a sensor to the edge box to write a rule for it.</p></sc-if>
+<sc-for list="{{eg.rules}}" as="r" hint-placeholder-count="2">
+<div style="display:grid;grid-template-columns:150px minmax(200px,1fr) minmax(200px,1fr) 200px;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid #F1F2F4;background:{{r.bg}}">
+<div><div style="font-weight:600">{{r.label}}</div><div style="font-size:12px;color:#626F86">Now {{r.now}}</div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>If above</span><strong>{{r.thShow}}</strong></div><input type="range" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.th}}" onInput="{{r.setTh}}" onChange="{{r.setTh}}" aria-label="{{r.label}} threshold" style="width:100%;accent-color:#0C66E4"></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>For at least</span><strong>{{r.durShow}}</strong></div><input type="range" min="0" max="{{r.durMax}}" step="{{r.durStep}}" value="{{r.dur}}" onInput="{{r.setDur}}" onChange="{{r.setDur}}" aria-label="{{r.label}} duration" style="width:100%;accent-color:#0C66E4"></div>
+<label style="font-size:13px;display:flex;flex-direction:column;gap:4px">Then<select value="{{r.act}}" onChange="{{r.setAct}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="alert">Alert the supervisor</option><option value="slow">Slow the line</option><option value="stop">Stop the line</option></select></label>
+</div>
+</sc-for>
+<div style="padding:12px 16px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#44546F"><span>Oven zone 3 temperature, last 60 seconds · dashed line: your rule</span><strong style="color:#172B4D">{{eg.tNow}}</strong></div>
+<div style="position:relative;height:120px;display:flex;align-items:flex-end;gap:2px;border:1px solid #DCDFE4;background:#FFF4EC;padding:2px;margin-top:4px">
+<sc-for list="{{eg.trace}}" as="h" hint-placeholder-count="60"><span style="flex:1;height:{{h}}%;background:#E56910;opacity:.8"></span></sc-for>
+<sc-if value="{{eg.thLine}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:0;right:0;bottom:{{eg.thLine}}%;border-top:2px dashed #AE2E24"></span></sc-if>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>60 °C</span><span>100 °C</span></div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{eg.isTest}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Test run: replay last quarter on your rules</h2>
+<p style="margin:0;font-size:14px;color:#44546F;max-width:860px">Three real failures on Line 2 last quarter, and one normal week, replayed through the sensors you wired and the rules you wrote. Nothing here predicts next round.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="btn" onClick="{{eg.run}}" aria-disabled="{{eg.runBlocked}}" style="border:1px solid {{eg.runBg}};background:{{eg.runBg}};color:#fff;cursor:{{eg.runCur}}">{{eg.runLabel}}</button><span style="font-size:13px;color:#AE2E24">{{eg.runWhy}}</span></div>
+</section>
+<sc-if value="{{eg.hasRes}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">What failed</th><th scope="col">Your rules</th><th scope="col">Downtime</th><th scope="col"><span style="position:absolute;left:-9999px">Replay</span></th></tr></thead>
+<tbody><sc-for list="{{eg.res}}" as="x" hint-placeholder-count="4"><tr style="background:{{x.bg}}"><td style="font-weight:600">{{x.name}}</td><td>{{x.date}}</td><td class="clip" style="max-width:220px" title="{{x.what}}">{{x.what}}</td><td style="color:{{x.fg}};font-weight:600" class="clip" title="{{x.out}}">{{x.out}}</td><td style="font-weight:600">{{x.down}}</td><td><button type="button" class="lnk" onClick="{{x.play}}">Replay</button></td></tr></sc-for></tbody></table></div>
+</section>
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline"><strong style="font-size:15px">Replay · {{eg.rp.name}}</strong><span style="font-size:13px;color:#626F86">{{eg.rp.sensor}} · {{eg.rp.span}}</span><span style="margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums">{{eg.rp.clock}}</span></div>
+<div style="position:relative;height:160px;display:flex;align-items:flex-end;gap:2px;border:1px solid #DCDFE4;background:#F7F8F9;padding:2px">
+<sc-for list="{{eg.rp.bars}}" as="b" hint-placeholder-count="60"><span style="flex:1;height:{{b.h}}%;background:{{b.c}}"></span></sc-for>
+<sc-if value="{{eg.rp.th}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:0;right:0;bottom:{{eg.rp.th}}%;border-top:2px dashed #AE2E24"></span></sc-if>
+<span style="position:absolute;left:0;right:0;bottom:{{eg.rp.fail}}%;border-top:1px solid #172B4D;opacity:.5"></span>
+<sc-for list="{{eg.rp.marks}}" as="m" hint-placeholder-count="2"><span style="position:absolute;top:0;bottom:0;left:{{m.x}}%;border-left:2px solid {{m.c}}"><span style="position:absolute;top:4px;left:4px;white-space:nowrap;font-size:11px;font-weight:700;color:{{m.c}};background:rgba(255,255,255,.9);padding:1px 4px;border-radius:3px">{{m.t}}</span></span></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>{{eg.rp.lo}}</span><span>solid line: the level at which the machine fails · dashed: your rule</span><span>{{eg.rp.hi}}</span></div>
+<div style="font-size:14px;color:{{eg.rp.fg}};font-weight:600">{{eg.rp.verdict}}</div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{eg.isDeploy}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-width:820px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Deploy</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><sc-for list="{{eg.checks}}" as="c" hint-placeholder-count="3"><li style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:20px;height:20px;border-radius:50%;background:{{c.bg}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{c.mark}}</span>{{c.text}}</li></sc-for></ul>
+<p style="margin:0;font-size:14px;color:#44546F">When you deploy, Line 2 runs with your sensors and rules from the next round. Real events next round will play out against them, and the results show in the quarter report.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" onClick="{{eg.deploy}}" aria-disabled="{{eg.depBlocked}}" style="border:1px solid {{eg.depBg}};background:{{eg.depBg}};color:#fff;cursor:{{eg.depCur}}">{{eg.depLabel}}</button><span style="font-size:13px;color:#216E4E">{{eg.depMsg}}</span></div>
+</section>
+</sc-if>
+</sc-if>
+
 <p style="margin:0;font-size:12px;color:#626F86">Prototype · simulated hosts, consoles and events · Quellis Energy Systems is fictional.</p>
 </main>
 </div>
@@ -421,8 +538,7 @@ class Component extends DCLogic {
     var depBlocked = st.deployed || checks.some(function (c) { return !c[0]; });
 
     // ---- Desktop view -------------------------------------------------------
-    if (conV && conV.state === 'Running' && (st.cv || 'desk') === 'desk' && IMG[conV.img].gui) { if (!self.iv) self.iv = setInterval(function () { self.setState({ tick: (self.state.tick || 0) + 1 }); }, 1500); }
-    else if (self.iv) { clearInterval(self.iv); self.iv = null; }
+    var deskLive = !!(conV && conV.state === 'Running' && (st.cv || 'desk') === 'desk' && IMG[conV.img].gui && st.view === 'virt');
     var dk = null;
     if (conV) {
       var v0 = conV, I0 = IMG[v0.img], isWin = I0.fam === 'win', D = (st.desk || {})[v0.id] || { locked: isWin, wins: [], start: false }, tick = st.tick || 0;
@@ -475,16 +591,115 @@ class Component extends DCLogic {
         startBg: isWin ? '#0C66E4' : 'rgba(255,255,255,.12)', barBg: isWin ? 'rgba(20,24,30,.92)' : 'rgba(20,20,20,.88)',
         bL: '0', bR: isWin ? '0' : 'auto', bT: isWin ? 'auto' : '28px', bB: '0', bW: isWin ? 'auto' : '56px', bH: isWin ? '48px' : 'auto' };
     }
+    // ---- Edge lab (LB-02) -----------------------------------------------------
+    var E = st.ev || { tab: 'setup', wired: { temp: false, vib: false, cur: false }, proc: 'edge', data: 'sum', rules: { temp: { th: 90, dur: 60, act: 'alert' }, vib: { th: 7, dur: 600, act: 'alert' }, cur: { th: 28, dur: 10, act: 'alert' } }, tested: false, deployed: false, res: null, rp: { ev: 'A', step: 59, playing: false } };
+    var setE = function (q, keepTest) { var n = Object.assign({}, self.state.ev || E, q); if (!keepTest) { n.tested = false; n.res = null; } self.setState({ ev: n }); };
+    var T = st.tick || 0, nz = function (i, s) { var x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
+    var tempAt = function (i) { return 74 + 3 * Math.sin(i / 6) + (nz(i, 1) - 0.5) * 1.2; };
+    var vibAt = function (i) { return 2.3 + 0.4 * Math.sin(i / 4) + nz(i, 2) * 0.3; };
+    var curAt = function (i) { return 18 + 1.5 * Math.sin(i / 9) + (nz(i, 3) - 0.5) * 1.6; };
+    var SEN = {
+      temp: { label: 'Temperature', where: 'oven zone 3', unit: '°C', at: tempAt, fmt: function (v) { return v.toFixed(1) + ' °C'; }, x: '520px', y: '4px', min: 70, max: 100, step: 1, durMax: 300, durStep: 10, lo: 60, hi: 100, color: '#E56910', bps: 8 },
+      vib: { label: 'Vibration', where: 'drive motor', unit: 'mm/s', at: vibAt, fmt: function (v) { return v.toFixed(2) + ' mm/s'; }, x: '668px', y: '86px', min: 2, max: 10, step: 0.5, durMax: 3600, durStep: 60, lo: 0, hi: 10, color: '#6E5DC6', bps: 150000 },
+      cur: { label: 'Motor current', where: 'drive motor', unit: 'A', at: curAt, fmt: function (v) { return v.toFixed(1) + ' A'; }, x: '772px', y: '166px', min: 20, max: 40, step: 1, durMax: 120, durStep: 5, lo: 0, hi: 40, color: '#0C66E4', bps: 80 }
+    };
+    var SK = ['temp', 'vib', 'cur'], wiredKeys = SK.filter(function (k) { return E.wired[k]; });
+    var durTxt = function (s) { return s === 0 ? 'any time' : s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(s % 3600 ? 1 : 0) + ' h'; };
+    var effData = E.proc === 'cloud' ? 'raw' : E.data;
+    var bps = wiredKeys.reduce(function (a, k) { return a + (effData === 'raw' ? SEN[k].bps : effData === 'sum' ? 0.5 : 0.01); }, 0);
+    var gbMonth = bps * 2.592e6 / 1e9, linkPct = bps * 8 / 1e7 * 100, cloudCost = Math.round(gbMonth * 3 * 0.09);
+    var live = {}; SK.forEach(function (k) { live[k] = SEN[k].at(T); });
+    var trig = wiredKeys.filter(function (k) { return live[k] > E.rules[k].th; });
+    var hhmm = function (sec) { var d = new Date(Date.now() - sec * 1000); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); };
+    // Last quarter's events (sample interval dt seconds, 60 samples, failure at level F)
+    var EV = {
+      A: { name: 'Heater controller fault', date: 'Jul 14', sensor: 'temp', dt: 30, F: 95, what: 'Oven zone 3 heater stuck on; temperature climbed for 15 minutes', bad: '6 h 10 min', ok: '35 min', series: function (i) { return i < 20 ? 74 + (nz(i, 9) - 0.5) : 74 + (i - 20) * 0.75; } },
+      B: { name: 'Drive bearing wearing out', date: 'Aug 3', sensor: 'vib', dt: 4320, F: 8, what: 'Bearing wore over three days until the motor seized', bad: '9 h 30 min', ok: '1 h 20 min (planned stop)', series: function (i) { return 2.2 + 5.8 * Math.pow(Math.min(i, 52) / 52, 3) + nz(i, 8) * 0.2; } },
+      C: { name: 'Coolant pump failure', date: 'Sep 21', sensor: 'temp', dt: 3, F: 95, linkDown: true, what: 'Temperature shot up in about a minute; the plant internet link was down in a storm', bad: '7 h 45 min (oven damaged)', ok: '40 min', series: function (i) { return i < 20 ? 75 + (nz(i, 7) - 0.5) * 0.6 : 75 + (i - 20) * 1.1; } }
+    };
+    var NW = { temp: [[81, 1200], [83, 1200], [82, 1200], [84, 1200], [80, 1200], [83, 1200], [82, 1200]], vib: [[3.4, 300], [3.9, 300], [3.1, 300], [4.2, 300], [3.3, 300], [3.6, 300], [3.0, 300]], cur: [[31, 20], [33, 20], [30, 20], [32, 20], [31, 20], [34, 20], [30, 20]] };
+    var REACT = { stop: 0, slow: 60, alert: 240 }, ACT = { stop: 'line stopped automatically', slow: 'line slowed automatically', alert: 'supervisor alerted' };
+    var fmtS = function (s) { return s < 60 ? Math.round(s) + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : s < 86400 ? (s / 3600).toFixed(1) + ' h' : (s / 86400).toFixed(1) + ' days'; };
+    var evaluate = function (key) { var ev = EV[key], k = ev.sensor, r = E.rules[k], ser = []; for (var i = 0; i < 60; i++) ser.push(ev.series(i));
+      var F = ser.findIndex(function (v) { return v >= ev.F; }); if (F < 0) F = 59;
+      if (!E.wired[k]) return { ser: ser, F: F, d: -1, ok: false, out: 'No ' + SEN[k].label.toLowerCase() + ' sensor wired: nobody saw it coming' };
+      if (E.proc === 'cloud' && ev.linkDown) return { ser: ser, F: F, d: -1, ok: false, out: 'Internet link down: the cloud never got the readings' };
+      var need = Math.max(1, Math.ceil(r.dur / ev.dt)), d = -1;
+      for (var j = need - 1; j < 60; j++) { var all = true; for (var q = j - need + 1; q <= j; q++) if (ser[q] <= r.th) all = false; if (all) { d = j; break; } }
+      if (d < 0 || d >= F) return { ser: ser, F: F, d: -1, ok: false, out: 'Rule never fired before the failure' };
+      var lead = (F - d) * ev.dt - (E.proc === 'cloud' ? 0.3 : 0.01), react = k === 'vib' && r.act === 'slow' ? 3600 : REACT[r.act];
+      if (lead >= react) return { ser: ser, F: F, d: d, ok: true, out: 'Caught ' + fmtS(lead) + ' before failure · ' + ACT[r.act] };
+      return { ser: ser, F: F, d: d, ok: false, out: 'Fired ' + fmtS(lead) + ' before failure · too late for: ' + ACT[r.act] }; };
+    var normalWeek = function () { var tot = 0, lost = 0, parts = []; wiredKeys.forEach(function (k) { var r = E.rules[k], n = NW[k].filter(function (p) { return p[0] > r.th && p[1] >= r.dur; }).length; tot += n; lost += n * (r.act === 'stop' ? 40 : r.act === 'slow' ? 15 : 0); if (n) parts.push(n + ' on ' + SEN[k].label.toLowerCase()); });
+      return { n: tot, lost: lost, out: !wiredKeys.length ? 'No sensors wired' : tot ? tot + ' false alarm' + (tot > 1 ? 's' : '') + ' (' + parts.join(', ') + ')' : 'No false alarms' }; };
+    var runWhy = !wiredKeys.length ? 'Wire at least one sensor first.' : '';
+    var eRes = E.res;
+    var rpEv = E.rp.ev, rpStep = E.rp.step, rp;
+    if (rpEv === 'N') { var k0 = wiredKeys[0] || 'temp', S0 = SEN[k0], r0 = E.rules[k0], vals = []; for (var i2 = 0; i2 < 60; i2++) { var day = Math.floor(i2 / 8.6), inPeak = i2 % 9 === 4; vals.push(inPeak && NW[k0][day] ? NW[k0][day][0] : S0.at(i2 * 37)); }
+      var fa = []; vals.forEach(function (v, i3) { if (i3 % 9 === 4 && E.wired[k0] && v > r0.th && NW[k0][Math.floor(i3 / 8.6)][1] >= r0.dur && i3 <= rpStep) fa.push({ x: String(i3 / 60 * 100), c: '#B38600', t: 'False alarm' }); });
+      var nwk = normalWeek();
+      rp = { name: 'Normal week', sensor: S0.label + ' · ' + S0.where, span: '7 days', clock: 'Day ' + Math.min(7, Math.floor(rpStep / 8.6) + 1) + ' of 7', lo: S0.lo + ' ' + S0.unit, hi: S0.hi + ' ' + S0.unit,
+        bars: vals.map(function (v, i4) { return { h: i4 <= rpStep ? String(Math.max(1, (v - S0.lo) / (S0.hi - S0.lo) * 100)) : '0', c: E.wired[k0] && v > r0.th ? '#E34935' : S0.color }; }),
+        th: E.wired[k0] ? String((r0.th - S0.lo) / (S0.hi - S0.lo) * 100) : '', fail: '101', marks: fa,
+        verdict: rpStep >= 59 ? nwk.out + (nwk.lost ? ' · ' + nwk.lost + ' min of production lost to needless stops' : '') : 'Replaying…', fg: rpStep < 59 ? '#626F86' : nwk.n ? '#AE2E24' : '#216E4E' };
+    } else { var ev = EV[rpEv], S1 = SEN[ev.sensor], r1 = E.rules[ev.sensor], R = evaluate(rpEv), stopAt = R.ok ? R.d + Math.ceil((R.d >= 0 ? (ev.sensor === 'vib' && r1.act === 'slow' ? 3600 : REACT[r1.act]) : 0) / ev.dt) : -1;
+      var shown = R.ser.map(function (v, i5) { if (R.ok && i5 > stopAt) return Math.max(R.ser[0], R.ser[stopAt] - (i5 - stopAt) * (R.ser[stopAt] - R.ser[0]) / 8); if (!R.ok && i5 > R.F) return S1.lo + (S1.hi - S1.lo) * 0.02; return v; });
+      var marks = []; if (R.d >= 0 && R.d <= rpStep) marks.push({ x: String(R.d / 60 * 100), c: '#0C66E4', t: 'Rule fired' }); if (R.ok && stopAt <= rpStep) marks.push({ x: String(Math.min(stopAt, 59) / 60 * 100), c: '#1F845A', t: r1.act === 'alert' ? 'Supervisor stopped the line' : r1.act === 'slow' ? 'Line slowed' : 'Line stopped safely' }); if (!R.ok && R.F <= rpStep) marks.push({ x: String(R.F / 60 * 100), c: '#172B4D', t: 'Machine failed' });
+      rp = { name: ev.name + ' · ' + ev.date, sensor: S1.label + ' · ' + S1.where, span: fmtS(ev.dt * 60) + ' of data' + (ev.linkDown ? ' · internet link down' : ''), clock: fmtS(rpStep * ev.dt) + ' in', lo: S1.lo + ' ' + S1.unit, hi: S1.hi + ' ' + S1.unit,
+        bars: shown.map(function (v, i6) { return { h: i6 <= rpStep ? String(Math.max(1, Math.min(100, (v - S1.lo) / (S1.hi - S1.lo) * 100))) : '0', c: !R.ok && i6 > R.F ? '#B3B9C4' : E.wired[ev.sensor] && v > r1.th ? '#E34935' : S1.color }; }),
+        th: E.wired[ev.sensor] ? String((r1.th - S1.lo) / (S1.hi - S1.lo) * 100) : '', fail: String((ev.F - S1.lo) / (S1.hi - S1.lo) * 100), marks: marks,
+        verdict: rpStep >= 59 ? R.out + ' · downtime ' + (R.ok ? ev.ok : ev.bad) : 'Replaying…', fg: rpStep < 59 ? '#626F86' : R.ok ? '#216E4E' : '#AE2E24' }; }
+    var play = function (key) { setE({ rp: { ev: key, step: 0, playing: true } }, true); };
+    var eStage = E.deployed ? 'Deployed' : E.tested ? 'Tested' : wiredKeys.length ? 'In lab' : 'Pending';
+    var eChecks = [[wiredKeys.length > 0, 'At least one sensor wired to the edge box'], [E.tested, 'Test run done since your last change']];
+    var eDepBlocked = E.deployed || eChecks.some(function (c) { return !c[0]; });
+    var lat = []; for (var L2 = T - 29; L2 <= T; L2++) { var ms = E.proc === 'edge' ? 6 + nz(L2, 4) * 8 : 180 + nz(L2, 5) * 240 + (nz(L2, 6) > 0.93 ? 500 : 0); lat.push(ms); }
+    var trace = []; for (var t2 = T - 59; t2 <= T; t2++) trace.push(String(Math.max(1, (tempAt(t2) - 60) / 40 * 100)));
+    var eg = { stage: eStage, stBg: STG[eStage][0], stFg: STG[eStage][1],
+      tabs: [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']].map(function (t) { var on = E.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { setE({ tab: t[0] }, true); } }; }),
+      isSetup: E.tab === 'setup', isTest: E.tab === 'test', isDeploy: E.tab === 'deploy',
+      speed: String(42), rot: String((T * 30) % 360), belt: String(T * 14),
+      zones: [live.temp - 14, live.temp - 6, live.temp].map(function (t, i) { return { label: 'Zone ' + (i + 1), t: t.toFixed(0) + ' °C', glow: t < 66 ? '#7A3A12' : t < 76 ? '#A54800' : t < 86 ? '#E56910' : '#C9372C' }; }),
+      sensors: SK.map(function (k) { var S = SEN[k], on = E.wired[k], hot = on && live[k] > E.rules[k].th; return { label: S.label, val: S.fmt(live[k]), x: S.x, y: S.y, on: on ? 'true' : 'false', bd: hot ? '#C9372C' : on ? '#1F845A' : '#8590A2', fg: hot ? '#C9372C' : '#172B4D', wired: on ? 'Wired to edge-c2 · click to unwire' : 'Not wired · click to wire', wFg: on ? '#216E4E' : '#626F86',
+        toggle: function () { var w = Object.assign({}, E.wired); w[k] = !w[k]; setE({ wired: w }); } }; }),
+      leds: [['PWR', '#4BCE97'], ['RUN', T % 2 ? '#4BCE97' : '#1F3B2E'], ['NET', E.proc === 'cloud' || effData !== 'alerts' ? (T % 3 ? '#579DFF' : '#1C2B41') : '#579DFF'], ['ALM', trig.length ? '#F87168' : '#3D2523']].map(function (l, i) { return { k: l[0], c: l[1], x: (12 + i * 26) + 'px' }; }),
+      ports: [0, 1, 2, 3].map(function (i) { return i < wiredKeys.length ? '#4BCE97' : '#454F59'; }),
+      cpu: Math.round(6 + wiredKeys.length * 4 + (E.wired.vib && E.proc === 'edge' ? 22 : 0) + nz(T, 11) * 4) + '%', wiredN: String(wiredKeys.length),
+      log: (function () { var out = []; for (var j = 5; j >= 0; j--) { var i = T - j; if (!wiredKeys.length) { out.push({ t: hhmm(j) + '  edge-c2: waiting for sensors…', fg: '#8C9BAB' }); continue; }
+        var parts = wiredKeys.map(function (k) { return { temp: 'temp_z3=', vib: 'vib=', cur: 'i_motor=' }[k] + SEN[k].at(i).toFixed(k === 'vib' ? 2 : 1); }).join('  '), hot = wiredKeys.filter(function (k) { return SEN[k].at(i) > E.rules[k].th; });
+        out.push({ t: hhmm(j) + '  ' + parts + (hot.length ? '  RULE ' + hot.join(',') + ' > limit' : E.proc === 'cloud' ? '  → cloud' : '  ok'), fg: hot.length ? '#F87168' : '#C7D1DB' }); } return out; })(),
+      procs: [['edge', 'On the edge box', 'The box beside the machine checks every reading against your rules.'], ['cloud', 'In the cloud', 'Readings go over the internet; the cloud checks them and replies.']].map(function (p) { var on = E.proc === p[0]; return { label: p[1], sub: p[2], checked: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', bg: on ? '#F5F9FF' : '#fff', pick: function () { setE({ proc: p[0] }); } }; }),
+      lat: lat.map(function (m) { return String(Math.max(2, Math.min(100, m / 10))); }), latNow: Math.round(lat[29]) + ' ms', latC: E.proc === 'edge' ? '#1F845A' : '#B38600',
+      data: effData, setData: function (e) { setE({ data: e.target.value }); },
+      dataNote: (E.proc === 'cloud' && E.data !== 'raw' ? 'Cloud decisions need every raw reading, so everything is sent. ' : '') + (wiredKeys.length ? (gbMonth < 0.1 ? gbMonth.toFixed(3) : gbMonth.toFixed(gbMonth < 10 ? 1 : 0)) + ' GB a month · ' + (linkPct < 1 ? linkPct.toFixed(2) : linkPct.toFixed(0)) + '% of the plant’s 10 Mbps internet link · about $' + cloudCost.toLocaleString() + ' a round in cloud charges' : 'No sensors wired yet.'),
+      dataFg: E.proc === 'cloud' && E.data !== 'raw' ? '#7F5F01' : linkPct > 10 ? '#AE2E24' : '#44546F',
+      noRules: !wiredKeys.length,
+      rules: wiredKeys.map(function (k, i) { var S = SEN[k], r = E.rules[k], setR = function (q) { var rs = Object.assign({}, E.rules); rs[k] = Object.assign({}, r, q); setE({ rules: rs }); };
+        return { label: S.label, now: S.fmt(live[k]), min: String(S.min), max: String(S.max), step: String(S.step), th: String(r.th), thShow: r.th + ' ' + S.unit, dur: String(r.dur), durMax: String(S.durMax), durStep: String(S.durStep), durShow: durTxt(r.dur), act: r.act, bg: i % 2 ? '#F5F9FF' : '#fff',
+          setTh: function (e) { setR({ th: +e.target.value }); }, setDur: function (e) { setR({ dur: +e.target.value }); }, setAct: function (e) { setR({ act: e.target.value }); } }; }),
+      tNow: live.temp.toFixed(1) + ' °C', trace: trace, thLine: E.wired.temp ? String((E.rules.temp.th - 60) / 40 * 100) : '',
+      run: function () { if (runWhy) return; var res = ['A', 'B', 'C'].map(function (key) { var R2 = evaluate(key); return { key: key, ok: R2.ok, out: R2.out }; }); var nw = normalWeek(); res.push({ key: 'N', ok: nw.n === 0, out: nw.out, lost: nw.lost }); setE({ res: res, tested: true, rp: { ev: 'A', step: 0, playing: true } }, true); },
+      runWhy: runWhy, runBlocked: runWhy ? 'true' : 'false', runBg: runWhy ? '#8590A2' : '#0C66E4', runCur: runWhy ? 'not-allowed' : 'pointer', runLabel: eRes ? 'Run the test again' : 'Run the test',
+      hasRes: !!eRes,
+      res: (eRes || []).map(function (x, i) { var ev = EV[x.key]; return { name: x.key === 'N' ? 'Normal week' : ev.name, date: x.key === 'N' ? 'Sep 8–14' : ev.date, what: x.key === 'N' ? 'Nothing failed. Busy days run hotter.' : ev.what, out: x.out, fg: x.ok ? '#216E4E' : x.key === 'N' ? '#B38600' : '#AE2E24', down: x.key === 'N' ? (x.lost ? x.lost + ' min lost' : '—') : x.ok ? ev.ok : ev.bad, bg: i % 2 ? '#F5F9FF' : '#fff', play: function () { play(x.key); } }; }),
+      rp: rp,
+      checks: eChecks.map(function (c) { return { text: c[1], mark: c[0] ? '✓' : '✕', bg: c[0] ? '#1F845A' : '#C9372C' }; }),
+      depBlocked: eDepBlocked ? 'true' : 'false', depBg: eDepBlocked ? '#8590A2' : '#1F845A', depCur: eDepBlocked ? 'not-allowed' : 'pointer', depLabel: E.deployed ? 'Deployed' : 'Deploy',
+      depMsg: E.deployed ? 'Deployed. Line 2 runs with your rules from round 3.' : '', deploy: function () { if (!eDepBlocked) setE({ deployed: true }, true); } };
+    // One clock for everything that moves: the VM desktop, the live line, and replays.
+    var needTick = deskLive || (st.view === 'edge' && E.tab === 'setup') || (st.view === 'edge' && E.rp.playing);
+    if (needTick && !self.iv) self.iv = setInterval(function () { var s2 = self.state, q = { tick: (s2.tick || 0) + 1 }; if (s2.ev && s2.ev.rp.playing) { var stp = Math.min(59, s2.ev.rp.step + 2); q.ev = Object.assign({}, s2.ev, { rp: Object.assign({}, s2.ev.rp, { step: stp, playing: stp < 59 }) }); } self.setState(q); }, 500);
+    else if (!needTick && self.iv) { clearInterval(self.iv); self.iv = null; }
     var TABS = [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']];
     return {
-      isList: st.view === 'list', isVirt: st.view === 'virt', goList: function () { self.setState({ view: 'list', con: '' }); },
+      isList: st.view === 'list', isVirt: st.view === 'virt', isEdge: st.view === 'edge', eg: eg, goList: function () { self.setState({ view: 'list', con: '' }); },
       life: ['Bought on IT infrastructure', 'Pending', 'In lab', 'Tested', 'Deployed: has an effect'].map(function (l, i) { var c = [['#F7F8F9', '#44546F'], STG.Pending, STG['In lab'], STG.Tested, STG.Deployed][i]; return { label: l, bg: c[0], fg: c[1], arrow: i < 4 ? '→' : '' }; }),
       items: [
         { id: 'LB-01', name: 'Server virtualization', tech: 'Virtualization', unit: 'TC', bought: '2', stage: stageNow, canOpen: true, note: '' },
-        { id: 'LB-02', name: 'Edge box on Line 2', tech: 'Edge computing, IoT', unit: 'OP', bought: '2', stage: 'Pending', canOpen: false, note: 'Lab designed next' },
+        { id: 'LB-02', name: 'Edge box on Line 2', tech: 'Edge computing, IoT', unit: 'OP', bought: '2', stage: eStage, canOpen: true, note: '' },
         { id: 'LB-03', name: 'Defect detection at the edge', tech: 'AI hardware and software', unit: 'OP', bought: '—', stage: 'Not bought', canOpen: false, note: 'Needs LB-02 deployed' },
         { id: 'LB-04', name: 'Quantum chemistry pilot', tech: 'Quantum computing', unit: 'TC', bought: '—', stage: 'Not bought', canOpen: false, note: 'Lab designed later' }
-      ].map(function (r, i) { var c = STG[r.stage] || ['#fff', '#626F86']; return Object.assign(r, { stBg: c[0], stFg: c[1], bg: i % 2 ? '#F5F9FF' : '#fff', open: function () { self.setState({ view: 'virt', tab: 'setup' }); } }); }),
+      ].map(function (r, i) { var c = STG[r.stage] || ['#fff', '#626F86']; return Object.assign(r, { stBg: c[0], stFg: c[1], bg: i % 2 ? '#F5F9FF' : '#fff', open: function () { self.setState(r.id === 'LB-02' ? { view: 'edge' } : { view: 'virt', tab: 'setup' }); } }); }),
       stagePill: { label: stageNow, bg: STG[stageNow][0], fg: STG[stageNow][1] },
       tabs: TABS.map(function (t) { var on = st.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ tab: t[0] }); } }; }),
       isSetup: st.tab === 'setup', isTest: st.tab === 'test', isDeploy: st.tab === 'deploy',

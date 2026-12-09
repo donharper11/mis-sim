@@ -102,24 +102,62 @@ Bought on IT infrastructure → **Pending** (no effect, not tracked) → **In la
   - this feeds the Technology development need "Systems stay up and
     supported" and the infrastructure readiness behind the platform boost.
 
-## LB-02 Edge box on Line 2 (design)
+## LB-02 Edge box on Line 2 (prototyped, S50)
 
-- **Bought on IT infrastructure:** machine-data capture (OP2) plus an
-  industrial edge PC on the coating line. Story: Priya's Line 2 message.
-- **Set up:**
-  - wire the sensors (temperature, vibration, current) to the box;
-  - choose where the processing runs, on the box or in the cloud;
-  - write alert rules (if temperature is above X for Y seconds, then alert,
-    slow the line or stop it);
-  - set the data kept: all of it, one-minute summaries, or alerts only.
-- **Real feel:** live sensor traces scrolling; a latency readout (edge about
-  10 ms, cloud about 300 ms with a jitter trace); the bandwidth and cloud
-  bill for sending everything against summaries only.
-- **Test:** replay last quarter's three overheats and a normal week. The run
-  shows when each alert fired against when the machine failed, and how many
-  false stops the rules caused on normal days.
-- **Deploy effect:** Operations downtime and the "Keep equipment running"
-  need. This lab unlocks LB-03.
+- **Live line.** Coating machine C-2 runs on screen: the rolls turn, the belt
+  moves, and the three oven zones glow with their live temperature.
+- **Three sensors** sit on the machine with live readings:
+  - temperature, oven zone 3 (°C);
+  - vibration, drive motor (mm/s);
+  - motor current (A).
+  - Click a sensor to wire it to the edge box (a Siemens SIMATIC IPC127E,
+    HW-034).
+- **The edge box is alive:**
+  - LEDs for PWR, RUN (blinks), NET and ALM (lights when a rule triggers);
+  - its ports fill as sensors are wired;
+  - CPU load rises when it analyses vibration locally;
+  - a scrolling log of readings, flagging any reading over a rule's limit.
+- **Where alerts are decided:**
+  - on the edge box: a live latency trace of about 6–14 ms;
+  - in the cloud: about 180–420 ms, with spikes.
+  - Cloud decisions need every raw reading sent.
+- **Data sent to the cloud:** everything raw, one-minute summaries, or alerts
+  only. Shown live: GB a month, the share of the plant's 10 Mbps link, and the
+  cloud charges per round. Raw vibration (a 25.6 kHz waveform) is about 390 GB
+  a month and 12% of the link; this is the core argument for edge computing.
+- **Alert rules:** one per wired sensor. Each has a threshold slider, a
+  "for at least" duration slider, and an action (alert the supervisor, slow
+  the line, stop the line). A live 60-second temperature trace shows the rule
+  as a dashed line.
+- **Test (a replay of last quarter):**
+  - **A, Jul 14: heater controller fault.** Temperature climbs for 15 minutes;
+    the machine fails at 95 °C.
+  - **B, Aug 3: drive bearing wear.** Vibration rises over three days to 8
+    mm/s and the motor seizes. Only a vibration sensor sees it.
+  - **C, Sep 21: coolant pump failure.** Temperature shoots up in about a
+    minute, and the plant internet link was down in a storm, so cloud
+    processing misses it.
+  - **Normal week:** busy days run hotter (peaks of 80–84 °C for 20 minutes),
+    vibration peaks at 3–4.2, and current spikes at start-up (30–34 A for 20
+    s). These are false alarms if the rules are too tight.
+  - Reaction times: stop 0 s, slow 60 s (for a bearing, it needs an hour's
+    notice to plan a stop), supervisor 4 minutes.
+  - Each event can be replayed as an animated chart, with markers for "Rule
+    fired", "Line stopped safely" or "Machine failed".
+  - The results table shows the outcome and the downtime. Failed downtimes:
+    6 h 10 min, 9 h 30 min, 7 h 45 min. Caught downtimes: 35 min, 1 h 20 min,
+    40 min. False stops cost 40 minutes each, a slowdown 15 minutes.
+- **Trade-offs students discover (checked by script):**
+  - **The default rule** (90 °C for 1 minute, alert the supervisor) is too
+    late for A, misses C, and sees nothing of B.
+  - **84 °C, immediately, stop the line, plus vibration at 5 to slow:**
+    catches all three with no false alarms.
+  - **80 °C plus a current rule at 25 A:** catches the failures but makes 13
+    false alarms and loses 240 minutes.
+  - **Cloud processing:** misses C because the link was down.
+- **Deploy:** needs at least one sensor wired and a test since the last
+  change. Line 2 runs with these rules from the next round, and real events
+  then play out against them. This is what unlocks LB-03.
 
 ## LB-03 Defect detection at the edge (design: AI hardware and software)
 
