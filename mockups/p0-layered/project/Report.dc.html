@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quarter report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F7F8F9}
+a{color:#0C66E4}a:hover{color:#0055CC}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:#44546F;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0C66E4;box-shadow:inset 3px 0 0 #0C66E4}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 16px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:28px;background:#fff;color:#172B4D}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:8px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;color:#44546F;background:#F7F8F9;padding:10px 12px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 12px;height:40px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr:hover{background:#E9F2FF!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#626F86}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#626F86;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:Inter,-apple-system,'Segoe UI',Roboto,sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" style="flex:1 1 200px;background:#fff;border-right:1px solid #DCDFE4;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 8px 18px">
+<div style="width:36px;height:36px;border-radius:8px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">QE</div>
+<div><div style="font-weight:600;font-size:14px">Quellis Energy Systems</div><div style="font-size:12px;color:#626F86">Team Volt · Low-cost leadership</div></div>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Operations floor</a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<a class="nav" href="Platform.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>IT infrastructure</a>
+<a class="nav" href="Lab.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg>IT Lab</a>
+<a class="nav" href="Applications.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>Applications</a>
+<a class="nav" href="Training.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg>Training</a>
+<a class="nav" href="Rollout.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>Rollout</a>
+<a class="nav" href="Powerhouse.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>IT Powerhouse</a>
+<a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+<a class="nav on" href="Report.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>Quarter report</a>
+<div style="margin-top:18px;padding:12px;border-radius:6px;background:#F7F8F9;font-size:12px;color:#44546F;line-height:1.5"><div style="font-weight:600;color:#172B4D;margin-bottom:4px">Round 2 of 10</div>IT budget this round $1.80M<br>Decisions lock Fri 17:00</div>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px">
+<div style="flex:1 1 320px">
+<h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-0.01em">Quarter report · round 2</h1>
+<p style="margin:4px 0 0;font-size:14px;color:#44546F">What happened at Quellis this quarter, how each number moved and why, and the news from outside the firm.</p>
+</div>
+<div style="display:flex;gap:16px;align-items:center;padding:10px 14px;border-radius:6px;background:#fff;border:1px solid #DCDFE4">
+<div><div style="font-size:12px;color:#626F86">Firm score</div><div style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">{{firm}}<span style="font-size:14px;color:#626F86;font-weight:400"> / 100</span></div></div>
+<div><div style="font-size:12px;color:#626F86">Change</div><div style="font-size:18px;font-weight:700;color:{{firmFg}}">{{firmDelta}}</div></div>
+<div><div style="font-size:12px;color:#626F86">Rank</div><div style="font-size:18px;font-weight:700">{{rank}}</div></div>
+</div>
+</header>
+
+<div role="tablist" aria-label="Report sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};border-bottom:3px solid {{t.bd}};margin-bottom:-2px">{{t.label}}<sc-if value="{{t.badge}}" hint-placeholder-val="{{ false }}"> <span class="pill" style="background:#AE2E24;color:#fff;font-size:10px">{{t.badge}}</span></sc-if></button></sc-for>
+</div>
+
+<sc-if value="{{isReplay}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{play}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">{{playLabel}}</button>
+<button type="button" class="btn" onClick="{{stepFwd}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Next week</button>
+<button type="button" class="btn" onClick="{{reset}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Start over</button>
+<span style="font-size:13px;font-weight:600;width:96px">Week {{week}} of 13</span>
+<div style="flex:1 1 200px;height:8px;background:#DCDFE4;border-radius:4px"><div style="height:8px;border-radius:4px;background:#0C66E4;width:{{progress}}%"></div></div>
+</div>
+
+<section aria-label="KPI movement" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+<button type="button" class="kpi" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" style="border:{{k.border}};font:inherit;text-align:left;cursor:pointer;background:#fff;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;color:#172B4D">
+<span style="display:flex;gap:6px;align-items:center"><span class="code">{{k.unit}}</span><span style="font-size:13px;color:#44546F;font-weight:500">{{k.label}}</span></span>
+<span style="font-size:26px;font-weight:600;font-variant-numeric:tabular-nums">{{k.now}}</span>
+<span style="font-size:12px;color:#626F86">from {{k.from}} · <span style="font-weight:700;color:{{k.fg}}">{{k.verdict}}</span></span>
+</button>
+</sc-for>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" aria-label="Timeline" style="flex:3 1 480px;min-width:0;padding:16px">
+<h2 style="margin:0 0 10px;font-size:16px;font-weight:600">What happened</h2>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#626F86;padding:20px 0">Press Replay quarter or Next week to start.</p></sc-if>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="5">
+<li style="display:flex;gap:12px;padding:10px 0;border-top:1px solid #F1F2F4">
+<span style="font-size:12px;font-weight:600;color:#626F86;width:52px;flex:none;padding-top:2px">Week {{e.w}}</span>
+<span style="font-size:11px;font-weight:700;padding:2px 8px;height:18px;line-height:18px;border-radius:3px;flex:none;width:84px;text-align:center;background:{{e.bg}};color:{{e.fg}}">{{e.kind}}</span>
+<div style="font-size:13px;line-height:1.5;min-width:0"><div style="font-weight:600">{{e.title}}</div><div style="color:#44546F">{{e.detail}}</div><div style="font-size:12px;font-weight:600;color:{{e.effFg}}">{{e.effect}}</div></div>
+</li>
+</sc-for>
+</ol>
+</section>
+<section class="card" aria-live="polite" aria-label="Why this number moved" style="flex:2 1 340px;min-width:0;padding:16px">
+<h2 style="margin:0 0 4px;font-size:16px;font-weight:600">Why: {{sel.label}}</h2>
+<p style="margin:0 0 12px;font-size:13px;color:#44546F">{{sel.from}} → {{sel.to}} · feeds {{sel.persp}} on the scorecard. Select any number to trace it.</p>
+<sc-for list="{{sel.chain}}" as="c" hint-placeholder-count="4">
+<div style="display:flex;gap:10px;margin-bottom:8px">
+<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;height:18px;line-height:18px;flex:none;width:70px;text-align:center;background:{{c.bg}};color:{{c.fg}}">{{c.t}}</span>
+<span style="font-size:13px;line-height:1.45">{{c.x}}</span>
+</div>
+</sc-for>
+<div style="margin-top:12px;padding:10px;border-radius:6px;background:#F3F0FF;color:#352C63;font-size:13px;line-height:1.45"><strong>Questions for your team: </strong>{{sel.ask}}</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isBsc}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+<sc-for list="{{persp}}" as="p" hint-placeholder-count="4">
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-top:4px solid {{p.color}}">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:15px">{{p.name}}</strong><span style="font-size:12px;color:#626F86">weight {{p.w}}</span></div>
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:32px;font-weight:700;font-variant-numeric:tabular-nums">{{p.score}}</span><span style="font-size:13px;color:#626F86">/ 100</span><span style="font-size:14px;font-weight:700;color:{{p.dFg}}">{{p.delta}}</span></div>
+<div style="height:8px;background:#F1F2F4;border-radius:4px"><span style="display:block;height:8px;width:{{p.score}}%;background:{{p.color}};border-radius:4px"></span></div>
+<ul style="list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px">
+<sc-for list="{{p.items}}" as="i" hint-placeholder-count="3"><li style="display:flex;gap:8px;align-items:center"><span class="code">{{i.unit}}</span><span style="flex:1" class="clip" title="{{i.k}}">{{i.k}}</span><strong style="font-variant-numeric:tabular-nums">{{i.v}}</strong><span style="width:14px;text-align:center;color:{{i.fg}};font-weight:700">{{i.arrow}}</span></li></sc-for>
+</ul>
+</section>
+</sc-for>
+</div>
+<p style="margin:0;font-size:13px;color:#44546F">Weights follow your strategy: low-cost leadership puts more weight on financial and internal-process results. The firm score is the weighted sum of the four perspectives.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #F1F2F4;font-weight:600">Financial summary, this quarter</div>
+<table class="grid" style="min-width:0"><tbody><sc-for list="{{fin}}" as="f" hint-placeholder-count="6"><tr style="background:{{f.bg}}"><td>{{f.k}}</td><td class="num" style="font-weight:{{f.fw}}">{{f.v}}</td><td class="num" style="color:{{f.dFg}}">{{f.d}}</td></tr></sc-for></tbody></table>
+</section>
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #F1F2F4;font-weight:600">All teams · same market</div>
+<table class="grid" style="min-width:0"><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">Strategy</th><th scope="col">Firm score</th><th scope="col" class="num">Change</th></tr></thead>
+<tbody><sc-for list="{{teams}}" as="t" hint-placeholder-count="6"><tr style="background:{{t.bg}};font-weight:{{t.fw}}"><td>{{t.r}}</td><td>{{t.name}}</td><td>{{t.strat}}</td><td><span class="bar"><span style="width:{{t.s}}%;background:#0C66E4"></span></span><strong>{{t.s}}</strong></td><td class="num" style="color:{{t.dFg}}">{{t.d}}</td></tr></sc-for></tbody></table>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isUnits}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">Unit</th><th scope="col">KPI</th><th scope="col" class="num">Last round</th><th scope="col" class="num">This round</th><th scope="col">Change</th><th scope="col">Scorecard</th><th scope="col"><span style="position:absolute;left:-9999px">Why</span></th></tr></thead>
+<tbody><sc-for list="{{unitRows}}" as="u" hint-placeholder-count="12"><tr style="background:{{u.bg}}"><td><span class="code">{{u.unit}}</span></td><td>{{u.k}}</td><td class="num">{{u.a}}</td><td class="num" style="font-weight:600">{{u.b}}</td><td style="color:{{u.fg}};font-weight:700">{{u.d}}</td><td>{{u.persp}}</td><td><sc-if value="{{u.hasWhy}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{u.why}}">Why</button></sc-if></td></tr></sc-for></tbody>
+</table>
+</div>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Each KPI belongs to one unit and feeds one scorecard perspective. It is counted once.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{isWorld}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;max-width:860px">Things outside Quellis that every team faces: laws, skills, suppliers and partners (Laudon's social complementary assets). The same news reaches every team, announced ahead of time. What you do about it is up to you.</p>
+<sc-for list="{{news}}" as="n" hint-placeholder-count="3">
+<section class="card" style="padding:0;overflow:hidden;display:flex;flex-wrap:wrap">
+<div style="flex:0 0 150px;background:{{n.color}};color:#fff;padding:16px;display:flex;flex-direction:column;gap:4px;justify-content:center"><span style="font-size:12px;opacity:.9">{{n.when}}</span><span style="font-size:20px;font-weight:700">{{n.round}}</span><span class="pill" style="background:rgba(255,255,255,.22);color:#fff;align-self:flex-start">{{n.status}}</span></div>
+<div style="flex:1 1 400px;padding:14px 18px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;color:#626F86">{{n.source}}</div>
+<h2 style="margin:0;font-size:18px;font-weight:600">{{n.title}}</h2>
+<p style="margin:0;font-size:14px;line-height:1.55">{{n.body}}</p>
+<div style="font-size:13px;color:#44546F"><strong>Who it touches:</strong> {{n.touches}}</div>
+</div>
+</section>
+</sc-for>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample data only · in the product this replays the engine's computed round from the decision log · Quellis Energy Systems and all teams are fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'replay', week: 13, playing: false, picked: 'down' }; }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    var self = this, st = this.state, w = st.week;
+    var KIND = { Decision: ['#E9F2FF', '#0055CC'], Rollout: ['#DCFFF1', '#216E4E'], 'IT Lab': ['#F3F0FF', '#5E4DB2'], Booster: ['#FFF7D6', '#7F5F01'], Event: ['#FFECEB', '#AE2E24'], 'Outside world': ['#E7F9FF', '#206A83'] };
+    var EV = [
+      [1, 'Decision', 'Round 2 decisions took effect', 'Oracle Fusion Cloud ERP for Finance (SW-111, Standard) and two rollouts went into the quarter.', '', 'neutral'],
+      [2, 'Booster', 'Executive roadshow, second round (BO-01)', 'The CEO visited the last four units and answered staff questions.', 'Culture score +3', 'good'],
+      [3, 'Outside world', 'Battery passport rule announced', 'From round 6, energy-storage integrators must be able to trace every cell to its materials.', 'Applies to every team', 'neutral'],
+      [4, 'Rollout', 'Finance went live on Oracle Fusion (RO-01)', 'Role-based training (TR-02) for 25 staff; light process redesign; Grace Liu as sponsor.', 'Adoption 0% → 41% by week 8', 'good'],
+      [5, 'Event', 'Two quotes sent to Voltway', 'Two reps quoted the same order at different prices. Customer records are still in personal spreadsheets.', 'Quote errors 3 → 4 this quarter', 'bad'],
+      [6, 'Event', 'Line 2 down for six hours', 'A coating machine overheated. Nobody saw the warning signs: the machine data stays on the controller.', 'Line 2 downtime +6 h', 'bad'],
+      [7, 'IT Lab', 'Edge box on Line 2 still Pending (LB-02)', 'Bought on IT infrastructure in round 2 but not set up, tested or deployed in the IT Lab. It had no effect.', 'No effect this quarter', 'bad'],
+      [9, 'Rollout', 'First month-end close on one ledger', 'Finance closed September on Oracle Fusion. Two accountants still kept a parallel spreadsheet.', 'Days to close 12 → 10', 'good'],
+      [10, 'Event', 'Server room hit 31 °C', 'Old servers throttled for an afternoon; the accounting database was slow.', 'Uptime −0.3 pts', 'bad'],
+      [12, 'IT Lab', 'Server virtualization deployed (LB-01)', 'Four workloads move to virtual machines on two hosts when the round closes.', 'Takes effect in round 3', 'neutral'],
+      [13, 'Decision', 'Quarter closed', 'Results computed for all six teams.', '', 'neutral']
+    ];
+    var effC = { good: '#216E4E', bad: '#AE2E24', neutral: '#44546F' };
+    var events = EV.filter(function (e) { return e[0] <= w; }).reverse().map(function (e) { var c = KIND[e[1]]; return { w: e[0], kind: e[1], bg: c[0], fg: c[1], title: e[2], detail: e[3], effect: e[4], effFg: effC[e[5]] }; });
+    var D = function (t, x) { var c = { Decision: KIND.Decision, Rollout: KIND.Rollout, 'IT Lab': KIND['IT Lab'], Rule: ['#F1F2F4', '#44546F'], Data: ['#E7F9FF', '#206A83'], Event: KIND.Event, Result: ['#DCFFF1', '#216E4E'] }[t]; return { t: t, x: x, bg: c[0], fg: c[1] }; };
+    // key, unit, label, a, b, decimals, unit suffix, better (+1 up, -1 down), perspective, chain, questions
+    var K = function (key, unit, label, a, b, dec, suf, better, persp, chain, ask) { return { key: key, unit: unit, label: label, a: a, b: b, dec: dec, suf: suf, better: better, persp: persp, chain: chain, ask: ask }; };
+    var KP = [
+      K('down', 'OP', 'Line 2 downtime', 14, 20, 0, ' h', -1, 'Internal process', [D('Event', 'Week 6: a coating machine overheated; the line stopped for six hours.'), D('Data', 'Temperature, vibration and current readings never leave the machine controller.'), D('IT Lab', 'The edge box (LB-02) was bought this round but is still Pending in the IT Lab, so it did nothing.'), D('Result', '+6 hours of unplanned downtime.')], 'What did the edge box do this quarter? Which of last quarter’s failures would your rules have caught?'),
+      K('close', 'FI', 'Days to close', 12, 10, 0, ' days', -1, 'Internal process', [D('Rollout', 'RO-01 put Finance on Oracle Fusion in week 4, with role-based training and a sponsor.'), D('Rule', 'Close time falls with one ledger × staff adoption × the share of value captured by process redesign.'), D('Data', 'Adoption reached 41% by week 8; two accountants kept a parallel spreadsheet.'), D('Result', '2 days faster.')], 'Why are two accountants still using a spreadsheet? What did Grace Liu say about going live?'),
+      K('adopt', 'FI', 'Oracle Fusion adoption', 0, 58, 0, '%', 1, 'Learning & growth', [D('Rollout', 'Training TR-02 (role-based, 20 hours) for 25 staff; no power users.'), D('Rule', 'Adoption follows a Bass curve; training, power users, sponsor and incentives set its speed.'), D('Result', '58% of Finance staff use it for their daily work.')], 'Who are the 42% who do not use it yet, and what would help them?'),
+      K('quote', 'SM', 'Quote errors', 3, 4, 0, '', -1, 'Customer', [D('Event', 'Week 5: two reps sent Voltway different prices for the same order.'), D('Data', 'Each rep keeps customer records in a personal spreadsheet.'), D('Decision', 'Sales has no CRM yet.'), D('Result', 'One more quote error than last quarter.')], 'What did your interview with Leila Haddad tell you? What matters most to her unit?'),
+      K('up', 'TC', 'System uptime', 99.1, 98.8, 1, '%', 1, 'Internal process', [D('Event', 'Week 10: the server room reached 31 °C and the old servers slowed down.'), D('IT Lab', 'Server virtualization (LB-01) was deployed in week 12; it takes effect next round.'), D('Result', '−0.3 points.')], 'How did your virtual machines cope with the month-end replay and the host failure in the IT Lab?'),
+      K('cost', 'OP', 'Cost per kWh', 112, 114, 0, ' $', -1, 'Financial', [D('Event', 'Line 2 downtime cut output by 3% while fixed costs stayed the same.'), D('Rule', 'Cost per kWh = plant cost ÷ kWh produced.'), D('Result', '+$2 per kWh.')], 'Which unit’s KPIs move cost per kWh most? What does your strategy ask of it?')
+    ];
+    var sel = KP.filter(function (k) { return k.key === st.picked; })[0] || KP[0], frac = w / 13;
+    var fmt = function (k, v) { var s = v.toFixed(k.dec); return k.suf === ' $' ? '$' + s : s + k.suf; };
+    var verdict = function (k) { var d = k.b - k.a; if (Math.abs(d) < 1e-9) return ['no change', '#44546F']; var good = d * k.better > 0; return [(d > 0 ? '+' : '−') + (k.suf === ' $' ? '$' : '') + Math.abs(d).toFixed(k.dec) + (k.suf === ' $' ? '' : k.suf.trim() === '%' ? ' pts' : k.suf), good ? '#216E4E' : '#AE2E24']; };
+    var kpis = KP.map(function (k) { var now = k.a + (k.b - k.a) * frac, done = w >= 13, v = verdict(k), on = st.picked === k.key;
+      return { unit: k.unit, label: k.label, now: fmt(k, now), from: fmt(k, k.a), verdict: done ? v[0] : 'week ' + w, fg: done ? v[1] : '#626F86', pressed: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', pick: function () { self.setState({ picked: k.key, tab: 'replay' }); } }; });
+    // Scorecard: low-cost leadership weights
+    var P = [['Financial', 0.35, 54, 55, '#0C66E4'], ['Customer', 0.20, 61, 59, '#1F845A'], ['Internal process', 0.30, 47, 46, '#E56910'], ['Learning & growth', 0.15, 44, 51, '#6E5DC6']];
+    var PI = { Financial: [['FI', 'Revenue', '$15.2M', 1], ['OP', 'Cost per kWh', '$114', -1], ['FI', 'ROI on IT spend', '4%', 1]], Customer: [['OL', 'On-time delivery', '91%', 0], ['SM', 'Quote errors', '4', -1], ['SV', 'Warranty claim cycle', '9 days', 0]], 'Internal process': [['FI', 'Days to close', '10', 1], ['OP', 'Line 2 downtime', '20 h', -1], ['TC', 'System uptime', '98.8%', -1]], 'Learning & growth': [['FI', 'Oracle Fusion adoption', '58%', 1], ['HR', 'Training completion', '72%', 1], ['HR', 'Culture score', '52', 1]] };
+    var firmA = P.reduce(function (s, p) { return s + p[1] * p[2]; }, 0), firmB = P.reduce(function (s, p) { return s + p[1] * p[3]; }, 0), fd = firmB - firmA;
+    var TEAMS = [['Team Amp', 'Differentiation', 57.2, 1.4], ['Team Volt (you)', 'Low-cost leadership', firmB, fd], ['Team Ohm', 'Low-cost leadership', 52.1, -0.6], ['Team Flux', 'Focus: home storage', 51.4, 2.2], ['Team Joule', 'Differentiation', 49.8, -1.1], ['Team Watt', 'Focus: light EVs', 47.5, 0.3]].sort(function (a, b) { return b[2] - a[2]; });
+    var rk = TEAMS.findIndex(function (t) { return t[0].indexOf('(you)') > 0; }) + 1;
+    var UNITS = [['OP', 'Line 2 downtime', '14 h', '20 h', '+6 h', -1, 'Internal process', 'down'], ['OP', 'Cost per kWh', '$112', '$114', '+$2', -1, 'Financial', 'cost'], ['OP', 'Scrap rate', '4.1%', '4.2%', '+0.1 pts', -1, 'Internal process', ''], ['IL', 'Inventory accuracy', '86%', '86%', 'no change', 0, 'Internal process', ''], ['OL', 'On-time delivery', '91%', '91%', 'no change', 0, 'Customer', ''], ['SM', 'Quote errors', '3', '4', '+1', -1, 'Customer', 'quote'], ['SM', 'Forecast accuracy', '68%', '67%', '−1 pt', -1, 'Customer', ''], ['SV', 'Warranty claim cycle', '9 days', '9 days', 'no change', 0, 'Customer', ''], ['FI', 'Days to close', '12', '10', '−2 days', 1, 'Internal process', 'close'], ['FI', 'Oracle Fusion adoption', '0%', '58%', '+58 pts', 1, 'Learning & growth', 'adopt'], ['HR', 'Training completion', '61%', '72%', '+11 pts', 1, 'Learning & growth', ''], ['HR', 'Culture score', '49', '52', '+3', 1, 'Learning & growth', ''], ['TC', 'System uptime', '99.1%', '98.8%', '−0.3 pts', -1, 'Internal process', 'up'], ['PR', 'Invoice match rate', '61%', '61%', 'no change', 0, 'Internal process', '']];
+    var NEWS = [
+      ['This quarter', 'Round 2', 'Announced', '#206A83', 'National energy regulator', 'Battery passport rule: from round 6', 'From round 6, energy-storage integrators may only buy packs that carry a battery passport: a digital record of where each cell’s materials came from and how it was made.', 'Energy-storage integrators (one of your three customer groups), Operations, Procurement, Outbound logistics'],
+      ['Coming up', 'Round 4', 'Announced ahead', '#1F845A', 'Riverside Technical College', 'Battery-skills program opens', 'The local technical college opens evening courses in battery manufacturing and industrial IT. Places are limited; firms can sponsor students.', 'Human resources, Operations, Technology development'],
+      ['Coming up', 'Round 7', 'Announced ahead', '#AE2E24', 'Commodity markets', 'Lithium supply squeeze expected', 'Two large mines plan maintenance shutdowns. Analysts expect lithium carbonate to be scarce for two rounds; suppliers will favour customers who share forecasts.', 'Procurement, Inbound logistics, Operations']
+    ];
+    return {
+      firm: firmB.toFixed(1), firmDelta: (fd >= 0 ? '+' : '−') + Math.abs(fd).toFixed(1), firmFg: fd >= 0 ? '#216E4E' : '#AE2E24', rank: rk + ' of ' + TEAMS.length,
+      tabs: [['replay', 'Replay', ''], ['bsc', 'Balanced Scorecard', ''], ['units', 'Unit KPIs', ''], ['world', 'Outside world', '1 new']].map(function (t) { var on = st.tab === t[0]; return { label: t[1], badge: t[2], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ tab: t[0] }); } }; }),
+      isReplay: st.tab === 'replay', isBsc: st.tab === 'bsc', isUnits: st.tab === 'units', isWorld: st.tab === 'world',
+      week: String(w), progress: String(Math.round(frac * 100)), empty: !events.length, events: events, kpis: kpis,
+      playLabel: st.playing ? 'Pause' : 'Replay quarter',
+      play: function () { if (st.playing) { clearInterval(self.timer); self.setState({ playing: false }); return; } var start = st.week >= 13 ? 0 : st.week; self.setState({ week: start, playing: true }); clearInterval(self.timer);
+        self.timer = setInterval(function () { var nw = self.state.week + 1; if (nw >= 13) { clearInterval(self.timer); self.setState({ week: 13, playing: false }); } else self.setState({ week: nw }); }, 900); },
+      stepFwd: function () { clearInterval(self.timer); self.setState({ week: Math.min(13, st.week + 1), playing: false }); },
+      reset: function () { clearInterval(self.timer); self.setState({ week: 0, playing: false }); },
+      sel: { label: sel.label, from: fmt(sel, sel.a), to: w >= 13 ? fmt(sel, sel.b) : fmt(sel, sel.a + (sel.b - sel.a) * frac) + ' so far', persp: sel.persp, chain: sel.chain, ask: sel.ask },
+      persp: P.map(function (p) { var d = p[3] - p[2]; return { name: p[0], w: p[1].toFixed(2), score: String(p[3]), delta: (d >= 0 ? '+' : '−') + Math.abs(d), dFg: d >= 0 ? '#216E4E' : '#AE2E24', color: p[4],
+        items: PI[p[0]].map(function (i) { return { unit: i[0], k: i[1], v: i[2], arrow: i[3] > 0 ? '↑' : i[3] < 0 ? '↓' : '–', fg: i[3] > 0 ? '#216E4E' : i[3] < 0 ? '#AE2E24' : '#8590A2' }; }) }; }),
+      fin: [['Revenue', '$15.2M', '+$0.2M', 1, '700'], ['Cost of goods sold', '$11.6M', '+$0.3M', -1, '400'], ['IT spend (budget $1.80M)', '$1.89M', 'over by $0.09M', -1, '400'], ['Other operating costs', '$1.12M', '−$0.02M', 1, '400'], ['Operating profit', '$0.59M', '−$0.10M', -1, '700'], ['Cash at quarter end', '$8.4M', '−$0.6M', -1, '400']].map(function (f, i) { return { k: f[0], v: f[1], d: f[2], dFg: f[3] > 0 ? '#216E4E' : '#AE2E24', fw: f[4], bg: i % 2 ? '#F5F9FF' : '#fff' }; }),
+      teams: TEAMS.map(function (t, i) { var me = t[0].indexOf('(you)') > 0; return { r: String(i + 1), name: t[0], strat: t[1], s: t[2].toFixed(1), d: (t[3] >= 0 ? '+' : '−') + Math.abs(t[3]).toFixed(1), dFg: t[3] >= 0 ? '#216E4E' : '#AE2E24', fw: me ? '700' : '400', bg: me ? '#E9F2FF' : i % 2 ? '#F5F9FF' : '#fff' }; }),
+      unitRows: UNITS.map(function (u, i) { return { unit: u[0], k: u[1], a: u[2], b: u[3], d: u[4], fg: u[5] > 0 ? '#216E4E' : u[5] < 0 ? '#AE2E24' : '#626F86', persp: u[6], hasWhy: !!u[7], why: function () { self.setState({ tab: 'replay', picked: u[7], week: 13 }); }, bg: i % 2 ? '#F5F9FF' : '#fff' }; }),
+      news: NEWS.map(function (n) { return { when: n[0], round: n[1], status: n[2], color: n[3], source: n[4], title: n[5], body: n[6], touches: n[7] }; })
+    };
+  }
+}
+</script>
+</body>
+</html>
