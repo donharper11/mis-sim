@@ -151,6 +151,38 @@ Events, watch rules, obligations and policies: validator 0 errors, 0 warnings (W
   (Q5). The obligation `sale_detail_open_to_all_staff` is renamed
   `production_detail_open_to_all_staff`.
 
+## 3d. Q4 result (2026-12-09): the live demo runs Quellis
+
+- **Seeds.** `seed_cohort` binds section A to `quellis_energy@0.1.0` and section B to
+  `quellis_isolation_fixture@0.1.0` (`DEMO_PACKS` in `app/seed/demo.py`). The twin is the same
+  case under another key, generated with the main pack, so the two-section isolation checks
+  still compare two different registered packs. Only instructors see its display name,
+  "Quellis Energy Systems (isolation twin)".
+- **Live switch.** `scripts/switch_demo_to_quellis.py` (dry run by default) refuses any
+  instance with play on it: a team past round 1, a non-empty sheet, a checkpoint after round
+  0, a schedule, hosting platforms or legacy rows. It deletes the initial run rows, binds
+  through `InstanceService.bind_pack` and reinitializes the teams. Rehearsed in
+  `tests/test_switch_demo_to_quellis.py`.
+- **Production, 2026-12-09.** Release 1131f98 (database backed up first:
+  `~/backups/mis-sim/mis_sim-20261209-155438-pre-1131f98.dump`). Production was untouched
+  (four teams at round 1, empty sheets, no results). The switch registered both packs and
+  moved instance 1 (riverside_grocery) and instance 2 (m2_isolation_fixture) to Quellis; all
+  four teams are open in round 1.
+- **Verified live.** As one student per section, all 10 student endpoints return 200 with no
+  grocery wording. The seven student pages render with no console errors. The Applications
+  page lists Line data terminals (2014), Sage 300 order entry and accounting (SW-100), Excel
+  planning and stock sheets (SW-040), SQL Server 2016 (SW-042) and Plant floor PCs (SW-010).
+  The research walk proof passes.
+- **Fixed on the way.** The dashboard unit cards gave every unit the whole firm's rollout list
+  and the average adoption (this pre-dated Quellis). Each unit now shows only the
+  applications it uses, e.g. Finance: "Sage 300 accounting (SW-100): 21 of 35 trained,
+  process partial".
+- **For the next pack version (0.1.1, with Q5):** runtime unit labels are the keys with
+  spaces ("sales marketing"); give them proper names. The org units are still Riverside's
+  seven (Quellis has nine value-chain units; outbound logistics, procurement and HR have no
+  unit of their own). A content change needs a version bump and a rebind of the live
+  instances, so generalise the switch script to "untouched instance → new pack version".
+
 ## 4. Risks
 
 - **Calibration debt.** Riverside's numbers were tuned over many rounds of review; Quellis

@@ -165,26 +165,44 @@ def _unit_rows(
     return list(by_unit.values())
 
 
-def _modern_units(state: Mapping[str, Any]) -> list[DashboardUnit]:
+def _modern_units(state: Mapping[str, Any], pack: Any = None) -> list[DashboardUnit]:
+    """One card per org unit, built from the rollouts of the applications that unit uses.
+
+    A rollout belongs to the unit named by its catalog item's `people_affected.org_unit`.
+    Without the pack (or for a platform asset) a rollout has no unit and is not shown."""
     rollouts = state.get("rollouts") if isinstance(state.get("rollouts"), Mapping) else {}
     units = state.get("unit_resistance") if isinstance(state.get("unit_resistance"), Mapping) else {}
-    implemented = []
-    adoption_values = []
-    for rollout in rollouts.values():
-        if isinstance(rollout, Mapping):
-            trained = rollout.get("trained_count")
-            process = rollout.get("process")
-            if trained is not None:
-                implemented.append(f"trained {trained}")
-            if process:
-                implemented.append(f"process {process}")
+    assets = state.get("assets") if isinstance(state.get("assets"), Mapping) else {}
+    catalog = {item.key: item for item in pack.casepack.catalog} if pack is not None else {}
+    names = pack.casepack.labels.catalog if pack is not None else {}
+    by_unit: dict[str, list[tuple[str, Any, Mapping[str, Any]]]] = {}
+    for asset_key, rollout in rollouts.items():
+        asset = assets.get(asset_key) if isinstance(assets.get(asset_key), Mapping) else {}
+        item = catalog.get(asset.get("source_key")) if asset.get("source_kind") == "catalog" else None
+        if item is None or not isinstance(rollout, Mapping):
+            continue
+        by_unit.setdefault(item.people_affected.org_unit, []).append((names.get(item.key, item.key), item, rollout))
+    cards = []
+    for key in units:
+        rows = by_unit.get(key, [])
+        implemented = []
+        adoption_values = []
+        for name, item, rollout in rows:
+            parts = []
+            if rollout.get("trained_count") is not None:
+                parts.append(f"{rollout['trained_count']} of {item.people_affected.count} trained")
+            if rollout.get("process"):
+                parts.append(f"process {rollout['process']}")
+            if parts:
+                implemented.append(f"{name}: {', '.join(parts)}")
             adoption = _number(rollout.get("adoption"))
             if isinstance(adoption, (int, float)):
                 adoption_values.append(float(adoption))
-    return [DashboardUnit(
-        key=str(key), name=str(key), implemented=implemented,
-        adoption=(sum(adoption_values) / len(adoption_values)) if adoption_values else None,
-    ) for key in units]
+        cards.append(DashboardUnit(
+            key=str(key), name=str(key), running=[name for name, _, _ in rows], implemented=implemented,
+            adoption=(sum(adoption_values) / len(adoption_values)) if adoption_values else None,
+        ))
+    return cards
 
 
 async def _team_dashboard(session: AsyncSession, instance: SimulationInstance, team: Team) -> DashboardTeam:
@@ -257,7 +275,7 @@ async def _team_dashboard(session: AsyncSession, instance: SimulationInstance, t
                         engine.dispose()
                 capital_remaining = (await asyncio.to_thread(read_budget))["capital_remaining"]
             run_rate = _number(payload.get("financials", {}).get("opex_runrate")) if isinstance(payload, Mapping) else None
-            units = _modern_units(state)
+            units = _modern_units(state, pack)
             fallback_signals = state.get("signal_ledger", []) if isinstance(state.get("signal_ledger"), list) else []
 
     open_signals = _signals(payload, fallback_signals)
