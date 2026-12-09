@@ -16,6 +16,7 @@ from app.api import (
     runtime_controls,
     runtime_debrief,
     runtime_host_platform,
+    runtime_learning,
     runtime_persona,
     runtime_platform,
     runtime_review,
@@ -80,6 +81,7 @@ def create_app() -> FastAPI:
     app.include_router(runtime_round_control.router, prefix="/api")
     app.include_router(runtime_persona.router, prefix="/api")
     app.include_router(runtime_host_platform.router, prefix="/api")
+    app.include_router(runtime_learning.router, prefix="/api")
 
     @app.exception_handler(IntegrityError)
     async def integrity_error_handler(request, exc: IntegrityError):

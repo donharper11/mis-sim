@@ -1,5 +1,6 @@
 """Draws the 2D floor plans for the process walks (one SVG per process) and the moving parts.
-Run: python3 scene.py  → p2p-scene.svg, o2c-scene.svg, movers.json"""
+Run: python3 scene.py  → p2p-scene.svg, o2c-scene.svg, movers.json here, and copies them with the
+process JSON into frontend/src/learning/processes (the live app). Re-run after editing a process JSON."""
 import json
 UC={'OP':'#E56910','PR':'#0C66E4','IL':'#1F845A','FI':'#6E5DC6','':'#626F86'}
 o=[]
@@ -32,6 +33,8 @@ def label(x,y,t,c,size=12):
 
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
+APP=os.path.join(HERE,'../../../frontend/src/learning/processes')  # the live app's copy
+import shutil
 UC.update({'SM':'#CA3521','OL':'#1F845A'})
 
 def common(D, strip=True):
@@ -142,7 +145,9 @@ def deco_O2C():
 
 for pid,deco in (('p2p',deco_P2P),('o2c',deco_O2C)):
     o.clear(); D=json.load(open(os.path.join(HERE,pid+'.json'))); common(D); deco()
-    open(os.path.join(HERE,pid+'-scene.svg'),'w').write(''.join(o)); print(pid, len(''.join(o)))
+    for d in (HERE, APP):
+        open(os.path.join(d,pid+'-scene.svg'),'w').write(''.join(o))
+    print(pid, len(''.join(o)))
 # moving parts, drawn at the origin; the page moves them with CSS transforms
 def truck():
     return ('<rect x="-45" y="-16" width="66" height="32" rx="2" fill="#fff" stroke="#44546F" stroke-width="1.5"></rect><rect x="-45" y="-3" width="66" height="6" fill="#1F845A"></rect>'
@@ -153,3 +158,4 @@ o.clear(); drum(0,0); dr=''.join(o)
 o.clear(); crate(0,0); cr=''.join(o)
 o.clear(); crate(0,0,'#FFECEB','#C9372C'); bad=''.join(o)
 open(os.path.join(HERE,'movers.json'),'w').write(json.dumps({'truck':truck(),'forklift':fk,'drum':dr,'crate':cr,'bad':bad}))
+for f in ('movers.json','p2p.json','o2c.json'): shutil.copy(os.path.join(HERE,f), APP)

@@ -1,8 +1,8 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
-import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap } from "lucide-react";
+import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints } from "lucide-react";
 import AppShell from "../components/AppShell.jsx";
 import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import { errorMessage } from "../api/errors.js";
@@ -14,6 +14,7 @@ import Controls from "./Controls.jsx";
 import StrategyPage from "./StrategyPage.jsx";
 import InfrastructurePage from "./InfrastructurePage.jsx";
 import ApplicationsPage from "./ApplicationsPage.jsx";
+const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
 const viewTitles = {
   dashboard: "Dashboard",
   strategy: "Strategy",
@@ -23,6 +24,7 @@ const viewTitles = {
   review: "Review & Budget",
   debrief: "Debrief",
   challenges: "Challenges",
+  research: "Research",
 };
 
 const viewIcons = {
@@ -34,6 +36,7 @@ const viewIcons = {
   review: BarChart3,
   debrief: ClipboardCheck,
   challenges: Zap,
+  research: Footprints,
 };
 
 // Data each page needs on top of the shared context. Requests run in parallel.
@@ -45,6 +48,7 @@ const pageRequests = {
   strategy: { controls: "/controls" },
   challenges: { controls: "/controls" },
   debrief: { debrief: "/debrief" },
+  research: { learning: "/learning" },
 };
 
 // Shared context (who you are, instance, schedule, dashboard) survives page
@@ -76,6 +80,11 @@ async function loadPage(view, instanceId) {
       // Optional panel: an unavailable host list must not block the page.
       const response = await apiClient.get(`/instances/${instanceId}${path}`).catch(() => null);
       return [key, response?.data?.platforms || []];
+    }
+    if (key === "learning") {
+      // Saved walk progress is optional: without it the walk starts fresh.
+      const response = await apiClient.get(`/instances/${instanceId}${path}`).catch(() => null);
+      return [key, response?.data || { items: {} }];
     }
     return [key, (await apiClient.get(`/instances/${instanceId}${path}`)).data];
   }));
@@ -155,6 +164,8 @@ export default function Shell({ view = "dashboard" }) {
         return <Review data={state.review} controlsData={state.controls} instanceId={state.instance?.instance_id} />;
       case "debrief":
         return <Debrief data={state.debrief} instanceId={state.instance?.instance_id} />;
+      case "research":
+        return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><ResearchPage learning={state.learning} instanceId={state.instance?.instance_id} /></Suspense>;
       case "challenges":
         return <Controls data={state.controls} instanceId={state.instance?.instance_id} section="challenges" />;
       default:

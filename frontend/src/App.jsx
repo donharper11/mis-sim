@@ -36,6 +36,7 @@ export default function App() {
         <Route path="/review" element={<Shell view="review" />} />
         <Route path="/debrief" element={<Shell view="debrief" />} />
         <Route path="/challenges" element={<Shell view="challenges" />} />
+        <Route path="/research" element={<Shell view="research" />} />
         {/* Redirects from old routes */}
         <Route path="/platform" element={<Navigate to="/infrastructure" replace />} />
         <Route path="/services" element={<Navigate to="/infrastructure" replace />} />

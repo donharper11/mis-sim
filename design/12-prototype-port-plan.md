@@ -54,6 +54,14 @@ drawn from its own decisions.
 
 ## 4. Order of work
 
+**Decided 2026-12-09 (user):** D1, Quellis **replaces** Riverside ("we have been working with
+Quellis … it can replace it"). D2, recommended and awaiting the user's yes: score judgments that
+can be checked (walk spots minus false alarms, interview choices, data-lab answers; training and
+rollout count through results), keep reading and watching view-only with completion recorded;
+hands-on judgment about 15–20% of the team grade. Until confirmed, walks save progress with no
+score effect. The user also asked to wire things up and make them live now (no students active):
+the Research process walks went live first (S65), ahead of the pack swap.
+
 **Step 0 — two decisions from the user (blocking):**
 - D1: Quellis **replaces** Riverside as the live case, or is **added** as a second pack
   (PACK-01, "second industry", is still pending). The prototype assumes Quellis is the case.
