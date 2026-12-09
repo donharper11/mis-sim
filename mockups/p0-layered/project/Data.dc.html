@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data hub</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/b6cf6665c1cd05433f0b4bfa44c83f0f') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/53beeec44a32937527bd46ec651c78ef') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+body{margin:0;background:#fff;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-feature-settings:'cv11';letter-spacing:-0.005em;color:#172B4D;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:#0C66E4}a:hover{color:#0055CC}
+:focus-visible{outline:2px solid #0C66E4;outline-offset:2px}
+input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3px!important}
+.side{flex:1 1 220px;max-width:260px;background:#F7F8F9;border-right:1px solid #DCDFE4;padding:0 0 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
+.side details{display:flex;flex-direction:column}
+.side summary{list-style:none;cursor:pointer}
+.side summary::-webkit-details-marker{display:none}
+.side summary .chev{margin-left:auto;transition:transform .15s}
+.side details[open] summary .chev{transform:rotate(90deg)}
+.nav.sub{padding-left:44px;font-size:13px}
+.nav .badge{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;padding:1px 6px;border-radius:9px;background:#0C66E4;color:#fff;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid #DCDFE4;margin-bottom:10px;box-sizing:border-box}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#172B4D;line-height:1.1}
+.brand-sub{font-size:11px;color:#5E6B81}
+.brand-tile{width:32px;height:32px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.nav-sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;padding:14px 16px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 16px;color:#2C3E5D;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0055CC;box-shadow:inset 3px 0 0 #0C66E4}
+.nav.old{color:#6B778C;font-weight:400}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:-24px -32px 0;min-height:56px;padding:8px 32px;box-sizing:border-box;background:#fff;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81}
+.topbar strong{color:#172B4D;font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#F1F2F4;color:#172B4D}
+.chip.blue{background:#E9F2FF;color:#0055CC}
+.case{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#172B4D}
+.case svg{color:#0C66E4}
+.pg-head{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2);padding:22px 24px}
+.pg-head.pg-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.pg-row{display:flex;align-items:center;gap:10px}
+.pg-tag{margin-left:auto;font-size:12px;font-weight:600;color:#5E6B81}
+.pg-icon{flex:0 0 32px;height:32px;border-radius:3px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center}
+.pg-icon svg{width:20px;height:20px}
+.pg-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;color:#172B4D}
+.pg-desc{margin:0;font-size:14px;line-height:1.5;color:#5E6B81;max-width:768px}
+.btn.primary{border:1px solid #0C66E4;background:#0C66E4;color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.primary:hover{background:#0055CC}
+.pg-sub{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#172B4D}
+.card{background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.card .card{box-shadow:none}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 14px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:24px;background:#fff;color:#172B4D;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.big:hover{background:#F7F8F9}
+.opt{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:12px 14px;background:#fff;color:#172B4D;width:100%}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:32px;padding:0 12px;border-radius:3px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;background:#F7F8F9;padding:10px 16px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 16px;height:46px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr{cursor:pointer;transition:background .1s}
+.grid tbody tr:last-child td{border-bottom:0}
+.grid tbody tr:hover{background:#F1F2F4!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#5E6B81}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:none;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" class="side">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#0C66E4"></rect><rect x="7" y="17" width="4" height="8" rx="1" fill="#fff"></rect><rect x="14" y="12" width="4" height="13" rx="1" fill="#fff"></rect><rect x="21" y="7" width="4" height="18" rx="1" fill="#fff"></rect><path d="M7 12l7-5 4 3 7-5" fill="none" stroke="#85B8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div class="brand-name">MIS-BNBU</div><div class="brand-sub">MIS simulation</div></div></div>
+<a class="nav" href="Dashboard.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Dashboard</a>
+<a class="nav" href="Inbox.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
+<a class="nav sub" href="Strategy.dc.html">Strategy</a>
+<a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
+<a class="nav sub" href="Lab.dc.html">IT Lab</a>
+<a class="nav sub" href="Applications.dc.html">Applications</a>
+<a class="nav sub" href="Training.dc.html">Training</a>
+<a class="nav sub" href="Rollout.dc.html">Rollout</a>
+<a class="nav sub" href="Powerhouse.dc.html">IT Powerhouse</a>
+</details>
+<a class="nav" href="Market.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
+<a class="nav on" href="Data.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 1 of 10</span></div>
+
+<header class="pg-head pg-bar">
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg></span><h1 class="pg-title">Data hub</h1><span class="pg-tag">Laudon ch. 6</span></div><p class="pg-desc">Where Quellis's data lives, how good it is, and what you can do with it. Until you audit a data set you only see symptoms.</p></div>
+<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#5E6B81">Audits this round</span> <strong>{{auditSpend}}</strong></span><span><span style="color:#5E6B81">Rows moved today</span> <strong style="font-variant-numeric:tabular-nums">{{rows}}</strong></span></div>
+</header>
+
+<div role="tablist" aria-label="Data hub sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isOver}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Data quality" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">
+<sc-for list="{{entities}}" as="e" hint-placeholder-count="6">
+<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px">
+<svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="{{e.name}} quality {{e.scoreLabel}}" style="flex:none"><circle cx="28" cy="28" r="23" fill="none" stroke="#EBECF0" stroke-width="7"></circle><circle cx="28" cy="28" r="23" fill="none" stroke="{{e.ring}}" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{e.dash}}" transform="rotate(-90 28 28)"></circle><text x="28" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#172B4D">{{e.scoreLabel}}</text></svg>
+<div style="min-width:0"><div style="font-weight:600;font-size:15px"><span class="code">{{e.unit}}</span> {{e.name}}</div><div style="font-size:12px;color:#5E6B81">{{e.where}}</div></div>
+</div>
+<sc-if value="{{e.audited}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{e.dims}}" as="d" hint-placeholder-count="3"><div style="font-size:12px"><div style="display:flex;justify-content:space-between"><span>{{d.k}}</span><strong>{{d.v}}</strong></div><div style="height:5px;background:#EBECF0;border-radius:3px;margin-top:3px"><div style="height:5px;border-radius:3px;width:{{d.v}}%;background:{{d.c}}"></div></div></div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{e.hidden}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13px;color:#44546F;line-height:1.45;padding:8px 10px;border-radius:4px;background:#FFF7D6"><strong style="color:#7F5F01">Symptom: </strong>{{e.symptom}}</div>
+<button type="button" class="btn" onClick="{{e.audit}}" style="border:1px solid #0C66E4;background:#fff;color:#0055CC">Run a quality audit · $25k</button>
+</sc-if>
+<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;border-top:1px solid #EBECF0;padding-top:8px;margin-top:auto"><span style="color:#5E6B81">Data owner</span>
+<select value="{{e.owner}}" onChange="{{e.setOwner}}" style="font:inherit;font-size:13px;min-height:32px;border:1px solid #C7CCD4;padding:0 6px;color:{{e.ownerFg}};background:#fff"><sc-for list="{{owners}}" as="o" hint-placeholder-count="5"><option value="{{o}}">{{o}}</option></sc-for></select></label>
+</div>
+</sc-for>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" aria-label="Data stores" style="flex:3 1 480px;min-width:0;padding:16px">
+<h2 style="margin:0 0 12px;font-size:16px;font-weight:600">Where the data is kept</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+<sc-for list="{{stores}}" as="s" hint-placeholder-count="5">
+<div style="border:1px solid #DCDFE4;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:36px;border-radius:4px;background:{{s.color}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none">{{s.glyph}}</div><div><div style="font-weight:600;font-size:14px">{{s.name}}</div><div style="font-size:12px;font-weight:600;color:{{s.fg}}">{{s.status}}</div></div></div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{s.note}}</div>
+</div>
+</sc-for>
+</div>
+<h3 style="margin:16px 0 10px;font-size:15px;font-weight:600">What your data unlocks</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+<sc-for list="{{unlocks}}" as="u" hint-placeholder-count="5">
+<div style="display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:4px;background:{{u.bg}}">
+<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#fff;color:{{u.fg}};flex:none">{{u.state}}</span>
+<div style="font-size:13px;line-height:1.4"><div style="font-weight:600">{{u.name}}</div><div style="color:#44546F">{{u.need}}</div></div>
+</div>
+</sc-for>
+</div>
+</section>
+<section class="card" aria-label="Data flows" style="flex:2 1 320px;min-width:0;padding:16px">
+<h2 style="margin:0 0 8px;font-size:16px;font-weight:600">Data flows</h2>
+<sc-for list="{{pipes}}" as="p" hint-placeholder-count="5">
+<div style="padding:8px 0;border-top:1px solid #EBECF0;font-size:13px">
+<div style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:500">{{p.name}}</span><span style="font-weight:700;color:{{p.fg}}">{{p.status}}</span></div>
+<div style="height:5px;background:#EBECF0;border-radius:3px;margin:6px 0 3px"><div style="height:5px;border-radius:3px;width:{{p.pct}}%;background:{{p.bar}}"></div></div>
+<div style="font-size:12px;color:#5E6B81">{{p.note}}</div>
+</div>
+</sc-for>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isQuery}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;max-width:880px">Ask Quellis's data a question the way analysts do: pick a table, filter the rows, group them. The console writes the SQL for you. Rows are sample copies of last round's records.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:13px;color:#5E6B81">Try:</span><sc-for list="{{tries}}" as="t" hint-placeholder-count="4"><button type="button" class="chipq" onClick="{{t.go}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">{{t.label}}</button></sc-for></div>
+<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Table<select value="{{qb.table}}" onChange="{{qb.setTable}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{qb.tables}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Where<select value="{{qb.field}}" onChange="{{qb.setField}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{qb.fields}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Test<select value="{{qb.op}}" onChange="{{qb.setOp}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><option value="contains">contains</option><option value="=">equals</option></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81;flex:1 1 180px">Value<input type="text" value="{{qb.val}}" onInput="{{qb.setVal}}" onChange="{{qb.setVal}}" placeholder="Leave empty for all rows" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 10px;color:#172B4D"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Group by<select value="{{qb.group}}" onChange="{{qb.setGroup}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{qb.groups}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<button type="button" class="btn primary" onClick="{{qb.run}}">Run query</button>
+</div>
+<pre style="margin:0;padding:12px 14px;border-radius:4px;background:#172B4D;color:#E9F2FF;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre-wrap">{{qb.sql}}</pre>
+</section>
+<sc-if value="{{qb.hasRes}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:10px 16px;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81">{{qb.resLine}}</div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:640px">
+<thead><tr><sc-for list="{{qb.cols}}" as="c" hint-placeholder-count="5"><th scope="col" class="{{c.cls}}">{{c.label}}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{qb.rows}}" as="r" hint-placeholder-count="5"><tr style="cursor:default"><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td class="{{c.cls}}">{{c.v}}</td></sc-for></tr></sc-for></tbody>
+</table></div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isClean}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+<p style="margin:0;font-size:14px;color:#44546F;flex:1 1 480px">The supplier list was copied from the old ERP into Oracle Fusion, and some suppliers now appear twice. Compare each pair. Merge the ones that are the same company; keep apart the ones that are not. A wrong merge sends money to the wrong supplier.</p>
+<div style="display:flex;gap:16px;padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px"><span><span style="color:#5E6B81">Decided</span> <strong>{{cl.decided}} of {{cl.total}}</strong></span><span><span style="color:#5E6B81">Supplier uniqueness</span> <strong>{{cl.uniq}}</strong></span></div>
+</div>
+<sc-for list="{{pairs}}" as="p" hint-placeholder-count="3">
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;border:{{p.border}}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong style="font-size:14px">Pair {{p.n}} · name match {{p.sim}}</strong>
+<div role="radiogroup" aria-label="Decision for pair {{p.n}}" style="display:flex"><sc-for list="{{p.opts}}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{o.checked}}" class="tier" onClick="{{o.pick}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.bd}}">{{o.label}}</button></sc-for></div></div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:720px"><thead><tr><th scope="col">Record</th><th scope="col">Name</th><th scope="col">Tax ID</th><th scope="col">Address</th><th scope="col">Bank account</th><th scope="col">Came from</th></tr></thead>
+<tbody><sc-for list="{{p.recs}}" as="r" hint-placeholder-count="2"><tr style="cursor:default"><td class="mono" style="color:#172B4D">{{r.id}}</td><td style="font-weight:600">{{r.name}}</td><td style="font-weight:{{r.tFw}};color:{{r.tFg}}">{{r.tax}}</td><td class="clip">{{r.addr}}</td><td>{{r.bank}}</td><td>{{r.src}}</td></tr></sc-for></tbody></table></div>
+<sc-if value="{{p.shown}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.5;padding:8px 12px;border-radius:4px;background:{{p.fbBg}};color:{{p.fbFg}}"><strong>{{p.fbHead}}</strong> {{p.fb}}</div></sc-if>
+</section>
+</sc-for>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" onClick="{{cl.apply}}" aria-disabled="{{cl.off}}" style="opacity:{{cl.opacity}}">Apply decisions</button><button type="button" class="btn" onClick="{{cl.reset}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Start over</button><span style="font-size:13px;color:#5E6B81">{{cl.msg}}</span></div>
+</sc-if>
+
+<sc-if value="{{isGov}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;max-width:880px">Rules for who owns, changes, keeps and sees Quellis's data. Each one has a cost and a benefit; they apply when the round closes.</p>
+<section class="card" style="padding:0;overflow:hidden">
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
+<div style="display:flex;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid #EBECF0;flex-wrap:wrap">
+<button type="button" role="switch" aria-checked="{{r.on}}" aria-label="{{r.name}}" onClick="{{r.flip}}" style="flex:none;width:40px;height:22px;border-radius:11px;border:0;cursor:pointer;background:{{r.track}};position:relative;padding:0"><span style="position:absolute;top:3px;left:{{r.knob}};width:16px;height:16px;border-radius:50%;background:#fff"></span></button>
+<div style="flex:1 1 360px;font-size:14px;line-height:1.5"><div style="font-weight:600">{{r.name}}</div><div style="color:#44546F">{{r.effect}}</div></div>
+<span style="font-size:12px;color:#5E6B81">{{r.cost}}</span>
+</div>
+</sc-for>
+</section>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#5E6B81">Prototype · sample records and scores (first guesses) · supplier names, tax IDs and bank details are fictional · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'over', audited: ['supplier'], owners: { supplier: 'Procurement lead', item: 'Inventory planner', customer: 'No owner', batch: 'Quality manager', employee: 'HR director', gl: 'Finance controller' },
+      rules: { block: false, merge: true, retain: true, access: false, trace: false }, tick: 0,
+      q: { table: 'batches', field: 'line', op: '=', val: 'Line 2', group: 'result' }, ran: null,
+      dec: {}, applied: false };
+  }
+  componentDidMount() {
+    var reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, self = this;
+    if (!reduce) this.timer = setInterval(function () { if (self.state.view === 'over') self.setState({ tick: self.state.tick + 1 }); }, 1500);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    var self = this, st = this.state, t = st.tick;
+    var col = function (v) { return v >= 85 ? '#22A06B' : v >= 70 ? '#E2B203' : '#E34935'; };
+    var OWN = ['Procurement lead', 'Inventory planner', 'Sales director', 'Quality manager', 'HR director', 'Finance controller', 'IT manager', 'No owner'];
+    var uniqBoost = st.applied ? self.cleanScore().gain : 0;
+    var raw = [
+      ['supplier', 'PR', 'Supplier master', 'Oracle Fusion + old ERP copy + Excel', 90, 84, 78 + uniqBoost, ''],
+      ['item', 'IL', 'Material master', 'SQL Server 2016 stock database', 86, 74, 91, 'Stock counts differ from the system 1 time in 8. Planners keep their own Excel list.'],
+      ['customer', 'SM', 'Customer master', 'CRM-less: Excel per sales rep + Access', 71, 80, 69, 'Two reps quoted the same integrator different prices last round.'],
+      ['batch', 'OP', 'Cell batch records', 'Line PLC logs + paper travellers', 64, 88, 96, 'Service cannot trace 3 in 10 failed cells back to their batch.'],
+      ['employee', 'HR', 'Employee records', 'Payroll bureau + HR spreadsheets', 94, 89, 83, 'Training records are missing for night-shift staff.'],
+      ['gl', 'FI', 'Chart of accounts', 'Oracle Fusion general ledger', 97, 95, 99, 'Close takes 6 days; the old ledger codes are mapped by hand.']
+    ];
+    var audits = st.audited.length - 1;
+    var entities = raw.map(function (e) {
+      var seen = st.audited.indexOf(e[0]) >= 0, score = Math.round((e[4] + e[5] + e[6]) / 3), C = 2 * Math.PI * 23, owner = st.owners[e[0]];
+      return { unit: e[1], name: e[2], where: e[3], symptom: e[7], audited: seen, hidden: !seen, scoreLabel: seen ? String(score) : '?', ring: col(score),
+        dash: seen ? (score / 100 * C).toFixed(1) + ' ' + C.toFixed(1) : '0 ' + C.toFixed(1),
+        dims: [['Complete', e[4]], ['Accurate', e[5]], ['Unique (no duplicates)', e[6]]].map(function (d) { return { k: d[0], v: String(d[1]), c: col(d[1]) }; }),
+        owner: owner, ownerFg: owner === 'No owner' ? '#AE2E24' : '#172B4D',
+        setOwner: function (ev) { var o = Object.assign({}, st.owners); o[e[0]] = ev && ev.target ? ev.target.value : ev; self.setState({ owners: o }); },
+        audit: function () { self.setState({ audited: st.audited.concat([e[0]]) }); } };
+    });
+    var R = st.rules;
+    var view = st.view;
+    var out = {
+      tabs: [['over', 'Overview'], ['query', 'Query console'], ['clean', 'Clean supplier data'], ['gov', 'Governance']].map(function (x) { var on = view === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ view: x[0] }); } }; }),
+      isOver: view === 'over', isQuery: view === 'query', isClean: view === 'clean', isGov: view === 'gov',
+      auditSpend: '$' + (audits * 25) + 'k', rows: (184000 + t * 1270).toLocaleString('en-US'),
+      entities: entities, owners: OWN,
+      stores: [
+        { name: 'Operational databases', glyph: 'OLTP', color: '#626F86', fg: '#216E4E', status: 'Live · 6 systems', note: 'Oracle Fusion for Finance; SQL Server 2016 for stock; Access and Excel elsewhere. Good for transactions, poor for reports across units.' },
+        { name: 'Spreadsheets', glyph: 'XLS', color: '#1F845A', fg: '#A54800', status: '41 files in daily use', note: 'Planners, sales reps and HR keep their own copies. Nobody knows which one is right.' },
+        { name: 'Data warehouse', glyph: 'DW', color: '#1D7AFC', fg: '#5E6B81', status: 'Not built', note: 'Clean, integrated history for reports and OLAP (Snowflake, Redshift, Oracle ADW in the Marketplace).' },
+        { name: 'Data mart', glyph: 'DM', color: '#6E5DC6', fg: '#5E6B81', status: 'Not built', note: 'A slice of the warehouse for one group, such as Sales. Needs the warehouse first.' },
+        { name: 'Data lake', glyph: 'LAKE', color: '#1D7F8C', fg: '#5E6B81', status: 'Not built', note: 'Cheap storage for raw line sensor data and vision images. Needed for predictive maintenance and defect AI.' }
+      ],
+      unlocks: [
+        { name: 'Monthly finance pack', need: 'Ready now from the Oracle Fusion ledger', state: 'Ready', bg: '#DCFFF1', fg: '#216E4E' },
+        { name: 'Margin by customer group (OLAP)', need: 'Needs a warehouse with sales and cost loaded', state: 'Locked', bg: '#F1F2F4', fg: '#44546F' },
+        { name: 'Analytical CRM: churn and segments', need: 'Needs a warehouse or lake, and customer data above 80', state: 'Locked', bg: '#F1F2F4', fg: '#44546F' },
+        { name: 'Cell-to-batch tracing', need: 'Needs batch records above 85 complete', state: 'At risk', bg: '#FFF7D6', fg: '#7F5F01' },
+        { name: 'Predictive maintenance AI', need: 'Needs the data lake and 2 rounds of sensor history', state: 'Locked', bg: '#F1F2F4', fg: '#44546F' }
+      ],
+      pipes: [
+        { name: 'Oracle Fusion → nightly finance extract', status: 'Running', fg: '#0055CC', bar: '#1D7AFC', pct: String((t * 11) % 100), note: 'Ledger and payables · nightly' },
+        { name: 'Supplier de-duplication', status: R.merge ? 'Running' : 'Off', fg: R.merge ? '#0055CC' : '#5E6B81', bar: '#6E5DC6', pct: String(R.merge ? (t * 7 + 30) % 100 : 0), note: R.merge ? '6 likely duplicates waiting for a decision' : 'Turn on the weekly merge rule in Governance' },
+        { name: 'Stock database → Excel planning file', status: 'Slow', fg: '#A54800', bar: '#E2B203', pct: String((t * 4) % 100), note: 'Copied by hand each morning; 1 day behind' },
+        { name: 'Line 2 PLC logs → batch records', status: 'Failed', fg: '#AE2E24', bar: '#E34935', pct: '35', note: 'Batch ID field blank since firmware update on Line 2' },
+        { name: 'Payroll bureau file → HR sheet', status: 'Running', fg: '#0055CC', bar: '#1D7AFC', pct: String((t * 9 + 50) % 100), note: 'Weekly' }
+      ]
+    };
+    // ---- Query console
+    var T = {
+      batches: { label: 'cell_batches', cols: [['batch_id', 'Batch'], ['line', 'Line'], ['chemistry', 'Chemistry'], ['cells', 'Cells', 1], ['yield_pct', 'Yield %', 1], ['result', 'Result']],
+        rows: [['B-2041', 'Line 1', 'LFP', 4800, 96.1, 'Passed'], ['B-2042', 'Line 2', 'LFP', 4750, 91.4, 'Passed'], ['B-2043', 'Line 2', 'NMC', 3900, 84.2, 'Held'], ['B-2044', 'Line 1', 'NMC', 4100, 94.8, 'Passed'], ['B-2045', 'Line 2', 'LFP', 4820, 0, 'No batch ID'], ['B-2046', 'Line 1', 'LFP', 4790, 95.5, 'Passed'], ['B-2047', 'Line 2', 'NMC', 3950, 82.9, 'Held'], ['B-2048', 'Line 2', 'LFP', 4700, 0, 'No batch ID']] },
+      orders: { label: 'sales_orders', cols: [['order_id', 'Order'], ['customer', 'Customer'], ['grp', 'Group'], ['kwh', 'kWh', 1], ['value_k', 'Value $k', 1], ['on_time', 'On time']],
+        rows: [['SO-7710', 'Harbor Grid Storage', 'C1', 2400, 312, 'Yes'], ['SO-7711', 'Kestrel Motors', 'C2', 600, 101, 'No'], ['SO-7712', 'SunNest Installers', 'C3', 180, 34, 'Yes'], ['SO-7713', 'Harbor Grid Storage', 'C1', 1800, 230, 'No'], ['SO-7714', 'Volta Bikes', 'C2', 420, 73, 'Yes'], ['SO-7715', 'HomeCell Pro', 'C3', 210, 41, 'No'], ['SO-7716', 'GridWorks', 'C1', 3000, 378, 'Yes'], ['SO-7717', 'Kestrel Motors', 'C2', 550, 95, 'Yes']] },
+      claims: { label: 'warranty_claims', cols: [['claim_id', 'Claim'], ['customer', 'Customer'], ['batch_id', 'Batch'], ['days_open', 'Days open', 1], ['status', 'Status']],
+        rows: [['WC-301', 'Volta Bikes', 'B-1987', 4, 'Closed'], ['WC-302', 'HomeCell Pro', 'unknown', 19, 'Open'], ['WC-303', 'Kestrel Motors', 'B-2043', 7, 'Open'], ['WC-304', 'SunNest Installers', 'unknown', 23, 'Open'], ['WC-305', 'Harbor Grid Storage', 'B-1992', 3, 'Closed'], ['WC-306', 'Volta Bikes', 'unknown', 15, 'Open']] },
+      suppliers: { label: 'suppliers', cols: [['supplier_id', 'Supplier'], ['name', 'Name'], ['material', 'Material'], ['on_time_pct', 'On time %', 1], ['source', 'Source']],
+        rows: [['S-104', 'Lithium Andes SA', 'Lithium carbonate', 88, 'Fusion'], ['S-105', 'Lithium Andes S.A.', 'Lithium carbonate', 88, 'Old ERP'], ['S-210', 'Kobalt Refining', 'Cobalt sulphate', 74, 'Fusion'], ['S-233', 'Graphite One Ltd', 'Anode graphite', 92, 'Fusion'], ['S-301', 'PolySep Films', 'Separator film', 95, 'Excel'], ['S-302', 'Polysep Films Inc', 'Separator film', 95, 'Old ERP']] }
+    };
+    var q = st.q, tb = T[q.table];
+    var fi = Math.max(0, tb.cols.map(function (c) { return c[0]; }).indexOf(q.field));
+    var textCols = tb.cols.filter(function (c) { return !c[2]; });
+    var gi = tb.cols.map(function (c) { return c[0]; }).indexOf(q.group);
+    var setQ = function (k) { return function (ev) { var v = ev && ev.target ? ev.target.value : ev, n = Object.assign({}, st.q); n[k] = v; if (k === 'table') { var tt = T[v]; n.field = tt.cols[1][0]; n.group = ''; n.val = ''; n.op = 'contains'; } self.setState({ q: n }); }; };
+    var where = q.val ? '\nWHERE  ' + tb.cols[fi][0] + (q.op === '=' ? " = '" + q.val + "'" : " LIKE '%" + q.val + "%'") : '';
+    var sql = gi >= 0 ? 'SELECT ' + q.group + ', COUNT(*) AS row_count' + tb.cols.filter(function (c) { return c[2]; }).map(function (c) { return ', AVG(' + c[0] + ') AS avg_' + c[0]; }).join('') + '\nFROM   ' + tb.label + where + '\nGROUP BY ' + q.group + ';' : 'SELECT *\nFROM   ' + tb.label + where + ';';
+    var ran = st.ran, res = null;
+    if (ran) {
+      var rt = T[ran.table], rfi = Math.max(0, rt.cols.map(function (c) { return c[0]; }).indexOf(ran.field)), rgi = rt.cols.map(function (c) { return c[0]; }).indexOf(ran.group);
+      var rows = rt.rows.filter(function (r) { if (!ran.val) return true; var a = String(r[rfi]).toLowerCase(), b = ran.val.toLowerCase(); return ran.op === '=' ? a === b : a.indexOf(b) >= 0; });
+      var fmt = function (v) { return typeof v === 'number' ? (v % 1 ? v.toFixed(1) : v.toLocaleString('en-US')) : v; };
+      if (rgi >= 0) {
+        var nums = rt.cols.map(function (c, i) { return c[2] ? i : -1; }).filter(function (i) { return i >= 0; }), G = {}, order = [];
+        rows.forEach(function (r) { var k = r[rgi]; if (!G[k]) { G[k] = []; order.push(k); } G[k].push(r); });
+        res = { cols: [{ label: rt.cols[rgi][1], cls: '' }, { label: 'Rows', cls: 'num' }].concat(nums.map(function (i) { return { label: 'Average ' + rt.cols[i][1].toLowerCase(), cls: 'num' }; })),
+          rows: order.map(function (k) { var g = G[k]; return { cells: [{ v: k, cls: '' }, { v: String(g.length), cls: 'num' }].concat(nums.map(function (i) { return { v: fmt(g.reduce(function (s, r) { return s + r[i]; }, 0) / g.length), cls: 'num' }; })) }; }),
+          line: rows.length + ' of ' + rt.rows.length + ' rows matched · ' + order.length + ' groups' };
+      } else {
+        res = { cols: rt.cols.map(function (c) { return { label: c[1], cls: c[2] ? 'num' : '' }; }), rows: rows.map(function (r) { return { cells: r.map(function (v, i) { return { v: fmt(v), cls: rt.cols[i][2] ? 'num' : '' }; }) }; }), line: rows.length + ' of ' + rt.rows.length + ' rows matched' };
+      }
+    }
+    out.tries = [
+      ['Which Line 2 batches were held?', { table: 'batches', field: 'line', op: '=', val: 'Line 2', group: 'result' }],
+      ['Late orders by customer group', { table: 'orders', field: 'on_time', op: '=', val: 'No', group: 'grp' }],
+      ['Claims we cannot trace to a batch', { table: 'claims', field: 'batch_id', op: '=', val: 'unknown', group: '' }],
+      ['Suppliers that look duplicated', { table: 'suppliers', field: 'name', op: 'contains', val: 'Lithium', group: '' }]
+    ].map(function (x) { return { label: x[0], go: function () { self.setState({ q: x[1], ran: x[1] }); } }; });
+    out.qb = { table: q.table, field: tb.cols[fi][0], op: q.op, val: q.val, group: gi >= 0 ? q.group : '',
+      tables: Object.keys(T).map(function (k) { return { v: k, label: T[k].label }; }),
+      fields: tb.cols.map(function (c) { return { v: c[0], label: c[0] }; }),
+      groups: [{ v: '', label: '(no grouping)' }].concat(textCols.map(function (c) { return { v: c[0], label: c[0] }; })),
+      setTable: setQ('table'), setField: setQ('field'), setOp: setQ('op'), setVal: setQ('val'), setGroup: setQ('group'),
+      run: function () { self.setState({ ran: Object.assign({}, st.q) }); },
+      sql: sql, hasRes: !!res, cols: res ? res.cols : [], rows: res ? res.rows : [], resLine: res ? res.line : '' };
+    // ---- Clean supplier data
+    var cs = self.cleanScore();
+    out.pairs = self.PAIRS.map(function (p, i) {
+      var d = st.dec[i], shown = st.applied && d, right = d === p.ans;
+      return { n: String(i + 1), sim: p.sim, border: shown ? (right ? '2px solid #22A06B' : '2px solid #E34935') : '1px solid #DCDFE4',
+        opts: [['merge', 'Same company: merge'], ['keep', 'Different: keep both']].map(function (o) { var on = d === o[0]; return { label: o[1], checked: on ? 'true' : 'false', bg: on ? '#0C66E4' : '#fff', fg: on ? '#fff' : '#172B4D', bd: on ? '#0C66E4' : '#C7CCD4', pick: function () { if (st.applied) return; var n = Object.assign({}, st.dec); n[i] = o[0]; self.setState({ dec: n }); } }; }),
+        recs: p.recs.map(function (r) { var diff = p.recs[0][2] !== p.recs[1][2]; return { id: r[0], name: r[1], tax: r[2], addr: r[3], bank: r[4], src: r[5], tFw: diff ? '700' : '400', tFg: diff ? '#AE2E24' : '#172B4D' }; }),
+        shown: !!shown, fbBg: right ? '#DCFFF1' : '#FFECEB', fbFg: right ? '#164B35' : '#5D1F1A', fbHead: right ? 'Right.' : 'Wrong.', fb: p.why };
+    });
+    var decided = Object.keys(st.dec).length;
+    out.cl = { decided: String(decided), total: String(self.PAIRS.length), uniq: String(78 + (st.applied ? cs.gain : 0)),
+      off: decided === self.PAIRS.length && !st.applied ? 'false' : 'true', opacity: decided === self.PAIRS.length && !st.applied ? '1' : '.5',
+      apply: function () { if (Object.keys(st.dec).length === self.PAIRS.length) self.setState({ applied: true }); },
+      reset: function () { self.setState({ dec: {}, applied: false }); },
+      msg: st.applied ? cs.right + ' of ' + self.PAIRS.length + ' right · ' + (cs.wrongMerge ? cs.wrongMerge + ' wrong merge' + (cs.wrongMerge > 1 ? 's' : '') + ': payments may go to the wrong supplier' : 'no wrong merges') : 'Decide every pair, then apply.' };
+    // ---- Governance
+    out.rules = [
+      ['block', 'Block invoices from suppliers not in the master', 'Fewer bad payments; more invoices on hold until supplier data is clean.', 'Payables workload +8%'],
+      ['merge', 'Review duplicate suppliers weekly', 'Raises supplier uniqueness each round; the data owner approves merges.', '2 hours a week'],
+      ['retain', 'Keep financial records 7 years', 'Meets audit rules.', 'Storage +$4k a round'],
+      ['access', 'Restrict customer data to Sales and Service', 'Protects customer privacy; Marketing loses some reports.', 'No cost'],
+      ['trace', 'No batch leaves the line without a batch ID', 'Batch records become complete; the line stops when the label printer fails.', 'Output −1% on Line 2']
+    ].map(function (r) { var on = !!R[r[0]]; return { name: r[1], effect: r[2], cost: r[3], on: on ? 'true' : 'false', track: on ? '#0C66E4' : '#8590A2', knob: on ? '21px' : '3px', flip: function () { var n = Object.assign({}, R); n[r[0]] = !n[r[0]]; self.setState({ rules: n }); } }; });
+    return out;
+  }
+  cleanScore() {
+    var st = this.state, right = 0, wrongMerge = 0;
+    this.PAIRS.forEach(function (p, i) { var d = st.dec[i]; if (d === p.ans) right++; else if (d === 'merge') wrongMerge++; });
+    return { right: right, wrongMerge: wrongMerge, gain: right * 3 - wrongMerge * 4 };
+  }
+  get PAIRS() {
+    return [
+      { sim: '94', ans: 'merge', why: 'Same tax ID, same bank account, same street; only the spelling differs. One company entered twice.', recs: [['S-104', 'Lithium Andes SA', 'CL 76.112.408-3', 'Av. Apoquindo 3200, Santiago', '…4471', 'Oracle Fusion'], ['S-105', 'Lithium Andes S.A.', 'CL 76.112.408-3', 'Avenida Apoquindo 3200, Santiago', '…4471', 'Old ERP']] },
+      { sim: '91', ans: 'keep', why: 'The names are close but the tax IDs, addresses and banks differ. These are two firms; merging them would pay one firm’s invoices to the other.', recs: [['S-210', 'Kobalt Refining', 'DE 281 447 902', 'Hafenstr. 12, Hamburg', '…0918', 'Oracle Fusion'], ['S-211', 'Cobalt Refining Co', 'US 84-2219031', '400 Mill Rd, Reno NV', '…7702', 'Excel']] },
+      { sim: '88', ans: 'merge', why: 'Same tax ID and bank; the address is the same building written two ways.', recs: [['S-301', 'PolySep Films', 'KR 214-86-11092', '55 Sandan-ro, Ulsan', '…3350', 'Excel'], ['S-302', 'Polysep Films Inc', 'KR 214-86-11092', '55 Sandan-ro Bldg 2, Ulsan', '…3350', 'Old ERP']] },
+      { sim: '85', ans: 'keep', why: 'Same parent group, but a separate legal entity with its own tax ID and bank account: each needs its own supplier record.', recs: [['S-233', 'Graphite One Ltd', 'CA 812 445 671', '1200 Bay St, Toronto', '…6610', 'Oracle Fusion'], ['S-234', 'Graphite One Europe GmbH', 'DE 307 118 554', 'Industriepark 4, Leipzig', '…2287', 'Old ERP']] },
+      { sim: '97', ans: 'merge', why: 'Identical apart from a trailing space and a missing bank account in the copy. Keep the record that has the bank details.', recs: [['S-415', 'NorthPack Logistics', 'US 47-1102938', '18 Harbor Way, Oakland CA', '…5524', 'Oracle Fusion'], ['S-416', 'NorthPack Logistics ', 'US 47-1102938', '18 Harbor Way, Oakland CA', '(blank)', 'Old ERP']] },
+      { sim: '79', ans: 'keep', why: 'Different tax IDs, cities and banks. A similar name is not evidence on its own.', recs: [['S-520', 'Apex Electrolytes', 'JP 5011101034', '2-3 Chiyoda, Tokyo', '…1046', 'Oracle Fusion'], ['S-521', 'Apex Electrolyte Supply', 'MX AES-190412-KQ2', 'Blvd. Industrial 88, Monterrey', '…8830', 'Excel']] }
+    ];
+  }
+}
+</script>
+</body>
+</html>
