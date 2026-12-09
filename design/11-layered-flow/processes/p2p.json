@@ -6,7 +6,7 @@
  "summary": "From a planner noticing that material is running low to paying the supplier. One order traced: 4,000 kg of lithium carbonate from Lithium Andes for cell batches B-2050 to B-2056.",
  "trigger": "Operations needs cathode material for next week's batches.",
  "outcome": "Material in stock, the supplier paid the right amount once.",
- "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Coordinates are a 0-100 grid on the floor plan, not metres. Spots marked real:false are deliberate red herrings. 'via' lists the waypoints (same grid) the route takes from the previous step: out of a door and along the corridor. 'ipos' is the data processing cycle at each step (input, processing, storage, output); 'systems' lists the Quellis systems touched, 'stores' the one where the data lands. 'records' are the lines each system writes at that step (shown typing in the systems strip); 'warn' marks the lines where the mistake enters the data.",
+ "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Coordinates are a 0-100 grid on the floor plan, not metres. Spots marked real:false are deliberate red herrings. 'via' lists the waypoints (same grid) the route takes from the previous step: out of a door and along the corridor. 'ipos' is the data processing cycle at each step (input, processing, storage, output); 'systems' lists the Quellis systems touched, 'stores' the one where the data lands. 'records' are the lines each system writes at that step (shown typing in the systems strip); 'warn' marks the lines where the mistake enters the data. 'stage' scripts the vehicles and goods: init state, truck positions while travelling to a step ('travel', by step index), and actions on arrival at a step ('acts', by step index).",
  "units": [
   {
    "code": "OP",
@@ -1051,5 +1051,277 @@
    "holds": "Delivery notes, QC forms and binder; phone calls leave no record",
    "short": "Paper & phone"
   }
- ]
+ ],
+ "stage": {
+  "init": {
+   "truck": [
+    835,
+    158,
+    0
+   ],
+   "doors": 0,
+   "lifts": {
+    "fd": [
+     712,
+     282,
+     0
+    ],
+    "fs": [
+     96,
+     372,
+     0
+    ]
+   },
+   "goods": {
+    "dock": 0
+   }
+  },
+  "goods": {
+   "dock": {
+    "kind": "drum",
+    "slots": [
+     [
+      693,
+      354
+     ],
+     [
+      709,
+      354
+     ],
+     [
+      725,
+      354
+     ],
+     [
+      763,
+      354
+     ],
+     [
+      779,
+      354
+     ],
+     [
+      795,
+      354
+     ]
+    ]
+   }
+  },
+  "lifts": {
+   "fd": {
+    "carry": "drum"
+   },
+   "fs": {
+    "carry": "drum"
+   }
+  },
+  "travel": {
+   "3": [
+    [
+     925,
+     158,
+     0
+    ],
+    [
+     925,
+     158,
+     -90
+    ],
+    [
+     925,
+     262,
+     -90
+    ]
+   ]
+  },
+  "acts": {
+   "3": [
+    {
+     "do": [
+      {
+       "doors": 1
+      }
+     ],
+     "ms": 1200
+    },
+    {
+     "do": [
+      {
+       "lift": "fd",
+       "p": [
+        874,
+        268
+       ]
+      }
+     ],
+     "ms": 1900
+    },
+    {
+     "do": [
+      {
+       "load": "fd",
+       "v": 1
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "fd",
+       "p": [
+        764,
+        330
+       ]
+      }
+     ],
+     "ms": 1900
+    },
+    {
+     "do": [
+      {
+       "load": "fd",
+       "v": 0
+      },
+      {
+       "goods": "dock",
+       "add": 2
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "lift": "fd",
+       "p": [
+        874,
+        268
+       ]
+      }
+     ],
+     "ms": 1900
+    },
+    {
+     "do": [
+      {
+       "load": "fd",
+       "v": 1
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "fd",
+       "p": [
+        764,
+        330
+       ]
+      }
+     ],
+     "ms": 1900
+    },
+    {
+     "do": [
+      {
+       "load": "fd",
+       "v": 0
+      },
+      {
+       "goods": "dock",
+       "add": 2
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "lift": "fd",
+       "p": [
+        874,
+        268
+       ]
+      }
+     ],
+     "ms": 1900
+    },
+    {
+     "do": [
+      {
+       "load": "fd",
+       "v": 1
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "fd",
+       "p": [
+        764,
+        330
+       ]
+      }
+     ],
+     "ms": 1900
+    },
+    {
+     "do": [
+      {
+       "load": "fd",
+       "v": 0
+      },
+      {
+       "goods": "dock",
+       "add": 2
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "lift": "fd",
+       "p": [
+        712,
+        282
+       ]
+      }
+     ],
+     "ms": 1900
+    }
+   ],
+   "5": [
+    {
+     "do": [
+      {
+       "lift": "fs",
+       "p": [
+        120,
+        336
+       ]
+      }
+     ],
+     "ms": 2200
+    },
+    {
+     "do": [
+      {
+       "lift": "fs",
+       "p": [
+        96,
+        372
+       ]
+      }
+     ],
+     "ms": 2200
+    }
+   ]
+  }
+ },
+ "outside": "Supplier"
 }

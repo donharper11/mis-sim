@@ -30,6 +30,10 @@ IT infrastructure, Rollout, Training, IT Powerhouse, Research.
 A problem seen on its own teaches little. Research now runs know the units →
 the end-to-end process → walk the floor → interview. Four processes cover the
 nine units: procure-to-pay (PR, IL, FI, OP; built), plan-to-produce (OP, TC),
-order-to-cash (SM, OL, FI) and issue-to-resolve (SV, OP). Each process is one
+order-to-cash (SM, OP, OL, FI; built, S64) and issue-to-resolve (SV, OP). Each process is one
 JSON file in `processes/` (units, zones, steps with artefacts and spots, the
-chain of consequences), used by the 2D page now and by a 3D rendition later.
+chain of consequences, and a `stage` script for the truck, forklifts and goods),
+used by the 2D page now and by a 3D rendition later. `processes/scene.py`
+draws each process's floor plan (`<id>-scene.svg`) and the moving parts
+(`movers.json`). The page has a process picker; flags and checks are kept per
+process.
