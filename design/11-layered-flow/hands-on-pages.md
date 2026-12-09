@@ -5,8 +5,9 @@ thing a real project team works with. It uses Quellis data and last quarter's
 events, never a forecast. Reference pages that already do this: IT Lab
 (LB-01 to LB-04), the application marketplace cards, the Quarter report replay.
 
-Status on 2026-12-09: the AIDE frame is applied to all pages. Applications'
-hands-on layer (vendor demos and fit-gap) is built (S58); the rest is proposed.
+Status on 2026-12-09: the AIDE frame is applied to all pages. Built: Applications
+(vendor demos and fit-gap, S58) and IT infrastructure (live map and month-end
+replay, S59); the rest is proposed.
 
 | Page | Today (passive) | What a project team touches | Built from | Laudon |
 |---|---|---|---|---|

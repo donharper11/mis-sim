@@ -103,12 +103,18 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span><h1 class="pg-title">IT infrastructure</h1><span class="pg-tag">Laudon ch. 5</span></div>
 <p class="pg-desc">The hardware, software and services the whole firm runs on.</p>
 </header>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
 <span style="font-size:20px;font-weight:600">View existing infrastructure</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">See what the firm runs on today, module by module. Open any module to swap items in or out.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">Active: <strong style="color:#172B4D">{{activeName}}</strong>{{draftLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goMap}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.5"></circle><circle cx="19" cy="6" r="2.5"></circle><circle cx="12" cy="18" r="2.5"></circle><line x1="7" y1="7.5" x2="10.5" y2="16"></line><line x1="17" y1="7.5" x2="13.5" y2="16"></line><line x1="7.5" y1="6" x2="16.5" y2="6"></line></svg></span>
+<span style="font-size:20px;font-weight:600">Open the infrastructure map</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">See Quellis's sites, servers, links and cloud services on one map. Swap items and replay last round's month-end to find the hot spots.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">Today vs your plan · purchase orders and lead times</span>
 </button>
 <button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
@@ -259,7 +265,70 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 
 </sc-if>
 
-<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample prices (design/11 first guesses) · Quellis Energy Systems is fictional.</p>
+<sc-if value="{{isMap}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.5"></circle><circle cx="19" cy="6" r="2.5"></circle><circle cx="12" cy="18" r="2.5"></circle><line x1="7" y1="7.5" x2="10.5" y2="16"></line><line x1="17" y1="7.5" x2="13.5" y2="16"></line><line x1="7.5" y1="6" x2="16.5" y2="6"></line></svg></span><h1 class="pg-title">Infrastructure map</h1><span class="pg-tag">Laudon ch. 5, 7</span></div><p class="pg-desc">Quellis's sites, servers, links and cloud services. Click an item to see it or swap it; replay last round's month-end to see where it strains.</p></div>
+<div role="radiogroup" aria-label="Which setup" style="display:flex"><sc-for list="{{mp.srcTabs}}" as="t" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{t.sel}}" class="tier" onClick="{{t.go}}" style="background:{{t.bg}};color:{{t.fg}};border-color:{{t.bd}}">{{t.label}}</button></sc-for></div>
+</header>
+
+<section class="card" style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<button type="button" class="btn primary" onClick="{{mp.play}}">{{mp.playLabel}}</button>
+<ol aria-label="Month-end timeline" style="list-style:none;margin:0;padding:0;display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{mp.frames}}" as="f" hint-placeholder-count="8"><li><button type="button" onClick="{{f.go}}" aria-current="{{f.cur}}" style="font:inherit;font-size:12px;font-weight:600;min-height:30px;padding:0 9px;border-radius:999px;cursor:pointer;border:1px solid {{f.bd}};background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></li></sc-for></ol>
+<div style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px"><span><strong>{{mp.evNow}}</strong></span><span style="font-weight:600;color:{{mp.hotFg}}">{{mp.hotLine}}</span></div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" aria-label="Infrastructure map" style="flex:4 1 760px;min-width:0;padding:0;overflow-x:auto">
+<div style="position:relative;min-width:1000px;height:500px;font-size:12px">
+<div style="position:absolute;left:2%;top:10px;width:30%;height:190px;border:1px solid #DCDFE4;border-radius:6px;background:#F7F8F9"><span class="sect" style="position:absolute;left:10px;top:6px">Head office</span></div>
+<div style="position:absolute;left:35%;top:10px;width:63%;height:160px;border:1px dashed #85B8FF;border-radius:6px;background:#F5F9FF"><span class="sect" style="position:absolute;left:10px;top:6px;color:#0055CC">Cloud and internet</span></div>
+<div style="position:absolute;left:35%;top:185px;width:28%;height:160px;border:1px solid #DCDFE4;border-radius:6px;background:#F7F8F9"><span class="sect" style="position:absolute;left:10px;top:6px">Server room (head office)</span></div>
+<div style="position:absolute;left:66%;top:185px;width:32%;height:305px;border:1px solid #DCDFE4;border-radius:6px;background:#F7F8F9"><span class="sect" style="position:absolute;left:10px;top:6px">Plant · Lines 1 and 2</span></div>
+<div style="position:absolute;left:2%;top:270px;width:30%;height:200px;border:1px solid #DCDFE4;border-radius:6px;background:#F7F8F9"><span class="sect" style="position:absolute;left:10px;top:6px">Partners</span></div>
+<svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><sc-for list="{{mp.links}}" as="l" hint-placeholder-count="8"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" stroke="{{l.stroke}}" stroke-width="{{l.w}}" stroke-dasharray="{{l.dash}}" vector-effect="non-scaling-stroke" stroke-linecap="round"></line></sc-for></svg>
+<sc-for list="{{mp.links}}" as="l" hint-placeholder-count="8"><sc-if value="{{l.hasLabel}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{l.lx}};top:{{l.ly}};width:140px;text-align:center;font-size:11px;font-weight:700;color:{{l.lfg}};pointer-events:none"><span style="background:rgba(255,255,255,.92);padding:1px 4px;border-radius:3px">{{l.label}}</span></span></sc-if></sc-for>
+<sc-for list="{{mp.nodes}}" as="n" hint-placeholder-count="12">
+<button type="button" aria-pressed="{{n.pressed}}" onClick="{{n.pick}}" style="position:absolute;left:{{n.left}};top:{{n.top}};width:124px;height:52px;box-sizing:border-box;font:inherit;text-align:left;cursor:pointer;padding:5px 8px 5px 11px;border-radius:4px;border:{{n.bd}};background:{{n.bg}};color:#172B4D;box-shadow:0 1px 2px rgba(9,30,66,.15);overflow:hidden">
+<span style="position:absolute;left:0;top:0;bottom:0;width:4px;background:{{n.stripe}}"></span>
+<span style="display:flex;justify-content:space-between;gap:4px"><span style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{n.name}}</span><sc-if value="{{n.hasLoad}}" hint-placeholder-val="{{ false }}"><span style="font-weight:800;font-size:12px;color:{{n.lfg}}">{{n.load}}</span></sc-if></span>
+<span style="display:block;font-size:11px;color:#5E6B81;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{n.sub}}</span>
+<span style="display:block;font-size:10px;color:#8590A2" class="mono">{{n.pid}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;padding:8px 14px;border-top:1px solid #EBECF0;font-size:12px;color:#44546F"><span><span style="display:inline-block;width:18px;height:4px;background:#22A06B;vertical-align:middle"></span> under 70%</span><span><span style="display:inline-block;width:18px;height:4px;background:#E2B203;vertical-align:middle"></span> 70–89%</span><span><span style="display:inline-block;width:18px;height:4px;background:#E34935;vertical-align:middle"></span> 90% and over</span><span>Dashed: bought, not yet working</span><span>Load is last round's month-end demand on this setup, not a forecast.</span></div>
+</section>
+
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{mp.hasPanel}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div style="font-weight:700;font-size:15px">{{mp.panel.name}}</div><div style="font-size:12px;color:#5E6B81"><span class="mono">{{mp.panel.pid}}</span> · {{mp.panel.sub}}</div></div><button type="button" class="lnk" onClick="{{mp.closePanel}}" aria-label="Close">✕</button></div>
+<sc-if value="{{mp.panel.used}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px"><span style="color:#5E6B81">Used for</span> {{mp.panel.used}}</div></sc-if>
+<sc-if value="{{mp.panel.hasLoad}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px"><span style="font-size:22px;font-weight:800;color:{{mp.panel.lfg}}">{{mp.panel.load}}</span> <span style="color:#5E6B81">now · {{mp.panel.peak}}</span></div></sc-if>
+<sc-if value="{{mp.panel.hasOpts}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;font-weight:700;color:#5E6B81;text-transform:uppercase">Options</div>
+<sc-if value="{{mp.panel.readOnly}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#7F5F01">Swapping changes your plan, and the map switches to it.</div></sc-if>
+<sc-for list="{{mp.panel.opts}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" title="{{o.note}}" style="font:inherit;text-align:left;cursor:pointer;padding:8px 10px;border-radius:4px;border:1px solid {{o.bd}};background:{{o.bg}};color:#172B4D;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:13px">{{o.label}}</span><span style="font-size:12px;color:#5E6B81">{{o.cost}}</span></button></sc-for></sc-if>
+<sc-if value="{{mp.panel.canToggle}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{mp.panel.toggle}}" style="border:1px solid #C7CCD4;background:#fff;color:#AE2E24">{{mp.panel.toggleLabel}}</button></sc-if>
+</section>
+</sc-if>
+<sc-if value="{{mp.isPlan}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><div style="font-weight:600;font-size:14px">Add to the plan</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{mp.adds}}" as="a" hint-placeholder-count="4"><button type="button" class="chipq" title="{{a.title}}" onClick="{{a.go}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">{{a.label}}</button></sc-for></div></section>
+</sc-if>
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px"><div style="font-weight:600;font-size:14px">Last round's month-end, as it happened</div><sc-for list="{{mp.evDone}}" as="e" hint-placeholder-count="3"><div style="font-size:13px;line-height:1.45;border-top:1px solid #EBECF0;padding-top:6px"><strong>{{e.t}}</strong> · {{e.v}}</div></sc-for></section>
+</div>
+</div>
+
+<sc-if value="{{mp.hasPo}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #DCDFE4"><h2 style="margin:0;font-size:16px;font-weight:600">Purchase orders this plan needs</h2><span style="font-size:13px;color:#5E6B81">Upfront {{mp.poTotal}} · placed when the plan is made active</span></div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:760px"><thead><tr><th scope="col">PO</th><th scope="col">Item</th><th scope="col">Product</th><th scope="col" class="num">Upfront</th><th scope="col">Arrives</th><th scope="col">Then</th></tr></thead>
+<tbody><sc-for list="{{mp.po}}" as="p" hint-placeholder-count="4"><tr style="cursor:default"><td class="mono" style="color:#172B4D">{{p.no}}</td><td style="font-weight:600">{{p.name}}</td><td class="mono">{{p.pid}}</td><td class="num">{{p.cost}}</td><td>{{p.arrive}}</td><td style="color:{{p.wFg}}">{{p.where}}</td></tr></sc-for></tbody></table></div>
+</section>
+</sc-if>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · map loads replay last round's month-end demand (sample figures, first guesses) · sample prices (design/11 first guesses) · Quellis Energy Systems is fictional.</p>
 </main>
 </div>
 </x-dc>
@@ -474,7 +543,8 @@ class Component extends DCLogic {
       return out; };
     var gate = function (i) { return i > st.maxStep; };
     return {
-      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard',
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isMap: st.view === 'map', mp: self.mapVals(all, setPick, MULT, m),
+      goMap: function () { self.setState({ view: 'map' }); },
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); }, goWizard: function () { self.setState({ view: 'wizard', wizMsg: '', gateMsg: '' }); },
       activeName: st.active ? st.name : 'Legacy estate (round 1)', draftLine: st.draft && !st.active ? ' · Draft: ' + st.name : '',
       modules: MODS.map(function (md, i) { var rs = rowsOf(i), pend = rs.some(function (o) { return o.x.pending; });
@@ -498,6 +568,117 @@ class Component extends DCLogic {
         if (S.key === 'review') { self.setState({ active: true, draft: false, view: 'existing', mod: 0, inv: buildInv() }); return; }
         var n = st.step + 1; self.setState({ step: n, maxStep: Math.max(st.maxStep, n), wizMsg: '', gateMsg: '' }); },
       saveDraft: function () { self.setState({ draft: true, wizMsg: 'Draft saved: ' + st.name + '.' }); }
+    };
+  }
+  componentWillUnmount() { clearInterval(this.mapTimer); }
+  mapVals(all, setPick, MULT, m) {
+    var self = this, st = this.state, src = st.mapSrc || 'today', picks = st.picks, frame = st.frame == null ? 3 : st.frame;
+    var P = function (id) { return picks[id] !== undefined; };
+    var legacy = !st.active;
+    var F = (src === 'today' && legacy) ? { srv: 'dell', pcs: 'HW-010', email: 'exch', integ: 'none', edi: false, db: '2016', dw: false, lake: false, mart: false, wifi: 'partial', vpn: false, intra: false, extra: false, tablets: false, sensors: false, edge: 'pending', svc: 'own' } : {
+      srv: P('hw-srv-cloud') ? 'ec2' : P('hw-srv-virt') ? 'vsphere' : 'dell', pcs: P('hw-dev-new') ? 'HW-012' : 'HW-010', email: P('col-m365') ? 'm365' : P('col-gws') ? 'gws' : 'exch',
+      integ: P('ent-mw') ? 'mw' : P('ent-ws') ? 'ws' : P('ent-front') ? 'front' : 'none', edi: P('ent-edi'), db: P('dat-rdb') ? '2022' : '2016', dw: P('dat-dw'), lake: P('dat-lake'), mart: P('dat-mart'),
+      wifi: P('net-5g') ? '5g' : P('net-wifi') ? 'meraki' : 'partial', vpn: P('net-vpn'), intra: P('web-intra'), extra: P('web-extra'), tablets: P('hw-tab'), sensors: P('hw-sensors'), edge: P('hw-edge') ? 'yes' : 'pending', svc: P('svc-si') ? 'si' : P('svc-out') ? 'out' : 'own' };
+    var cl = function (v) { return Math.max(5, Math.min(100, Math.round(v))); };
+    var cloudSrv = F.srv === 'ec2', edgeOn = F.edge === 'yes';
+    var PK = {
+      srv: cl((F.srv === 'dell' ? 96 : 64) - (F.email !== 'exch' ? 6 : 0) - (F.dw ? 10 : 0) + (F.integ === 'mw' ? 4 : 0)),
+      ec2: cl(55 - (F.dw ? 8 : 0)),
+      db: cl((F.db === '2016' ? 91 : 66) - (F.dw ? 12 : 0) + (F.integ !== 'none' ? 4 : 0)),
+      l2: cl(100 - (F.integ !== 'none' ? 10 : 0) - (edgeOn ? 45 : 0) + (F.sensors && !edgeOn ? 30 : 0)),
+      l1: cl(58 - (edgeOn ? 20 : 0) + (F.sensors && !edgeOn ? 25 : 0)),
+      net: cl(62 + (cloudSrv ? 20 : 0) + (F.email !== 'exch' ? 8 : 0) + (F.dw || F.lake ? 10 : 0) + (F.extra ? 6 : 0) + (edgeOn ? 4 : 0)),
+      wifi: cl((F.wifi === 'partial' ? 88 : F.wifi === 'meraki' ? 45 : 20) + (F.tablets ? (F.wifi === '5g' ? 5 : 15) : 0)),
+      fusion: 42
+    };
+    var CURVE = [0.35, 0.5, 0.7, 1, 0.92, 0.85, 0.6, 0.4], k = CURVE[frame];
+    var load = function (key) { return PK[key] == null ? null : Math.round(PK[key] * k); };
+    var col = function (v) { return v == null ? '#8590A2' : v >= 90 ? '#E34935' : v >= 70 ? '#E2B203' : '#22A06B'; };
+    var srvName = { dell: 'Dell PowerEdge ×2', vsphere: 'VMware vSphere host', ec2: '' }[F.srv];
+    var N = [];
+    var node = function (id, x, y, name, pid, sub, opt) { opt = opt || {}; var ld = opt.lk ? load(opt.lk) : null; N.push({ id: id, x: x, y: y, name: name, pid: pid, sub: sub, ld: ld, lk: opt.lk, pending: !!opt.pending, swap: opt.swap || null, toggle: opt.toggle || null, used: opt.used || '' }); };
+    node('pcs', 17, 70, F.pcs === 'HW-012' ? 'Lenovo ThinkPad' : 'HP EliteDesk', F.pcs, '140 staff · ' + (F.pcs === 'HW-012' ? 'new' : '6 years old'), { swap: 'hw-dev-keep', used: 'Office work at head office and the plants' });
+    if (F.vpn) node('vpn', 9.5, 150, 'Cisco Secure Client', 'SW-060', 'VPN for staff off site', { toggle: 'net-vpn' });
+    if (!cloudSrv) node('srv', 43, 232, srvName, F.srv === 'dell' ? 'HW-001' : 'HW-003', 'Runs every business system', { lk: 'srv', swap: 'hw-srv-keep', used: 'Business systems, email, files and backups' });
+    else node('srvroom', 43, 232, 'Racks retired', '—', 'Servers moved to Amazon EC2', { swap: 'hw-srv-keep' });
+    if (!cloudSrv) { node('db', 56, 232, F.db === '2016' ? 'SQL Server 2016' : 'SQL Server 2022', F.db === '2016' ? 'SW-042' : 'SW-043', 'Stock and plant data', { lk: 'db', used: 'Shared relational database' });
+    if (F.email === 'exch') node('mail', 43, 300, 'Exchange Server', 'SW-030', 'Email on our own server', { swap: 'col-exch' });
+    node('bkp', 56, 300, 'Backup disk', '—', 'One disk, nightly', {}); }
+    else node('switch', 56, 300, 'Core network switch', '—', 'Stays on site', {});
+    if (F.integ === 'mw') node('hub', 24.5, 150, 'IBM App Connect', 'SW-022', 'Middleware hub (on site)', { swap: 'ent-files' });
+    // cloud row
+    var cx = [43, 55, 67, 79, 91], ci = 0, cnode = function (id, name, pid, sub, opt) { node(id, cx[ci % 5], ci < 5 ? 62 : 128, name, pid, sub, opt); ci++; };
+    cnode('fusion', 'Oracle Fusion ERP', 'SW-111', 'Finance · since round 2', { lk: 'fusion', used: 'Ledger, close and reporting' });
+    if (cloudSrv) cnode('ec2', 'Amazon EC2', 'CL-001', 'Rented servers', { lk: 'ec2', swap: 'hw-srv-keep' });
+    if (cloudSrv) cnode('db', F.db === '2016' ? 'SQL Server 2016' : 'SQL Server 2022', F.db === '2016' ? 'SW-042' : 'SW-043', 'On EC2 · snapshots', { lk: 'db', used: 'Shared relational database' });
+    if (cloudSrv && F.email === 'exch') cnode('mail', 'Exchange Server', 'SW-030', 'On EC2', { swap: 'col-exch' });
+    if (F.email === 'm365') cnode('m365', 'Microsoft 365', 'SW-031', 'Email, Teams, files', { swap: 'col-exch' });
+    if (F.email === 'gws') cnode('gws', 'Google Workspace', 'SW-032', 'Email, Meet, Drive', { swap: 'col-exch' });
+    if (F.integ === 'ws') cnode('mule', 'MuleSoft Anypoint', 'SW-023', 'API layer', { swap: 'ent-files' });
+    if (F.integ === 'front') cnode('papps', 'Power Apps', 'SW-021', 'Web front on old systems', { swap: 'ent-files' });
+    if (F.dw) cnode('dw', 'Amazon Redshift', 'CL-020', 'Data warehouse', { toggle: 'dat-dw' });
+    if (F.lake) cnode('lake', 'Amazon S3', 'CL-010', 'Data lake', { toggle: 'dat-lake' });
+    cnode('web', 'Wix website', 'SW-070', 'Information only', {});
+    if (F.extra) cnode('extra', 'Experience Cloud', 'SW-073', 'Supplier and customer portal', { toggle: 'web-extra' });
+    if (F.intra) cnode('intra', 'SharePoint intranet', 'SW-072', 'Staff portal', { toggle: 'web-intra' });
+    // plant
+    node('line1', 74, 232, 'Line 1 · SIMATIC', 'HW-030', 'Cell line, 2 shifts', {});
+    node('line2', 90, 232, 'Line 2 · SIMATIC', 'HW-030', 'Cell line · coater C-22', {});
+    node('robot', 74, 300, 'ABB IRB robots', 'HW-032', '2 robot cells', {});
+    node('wifi', 90, 300, F.wifi === 'partial' ? 'Plant Wi-Fi (partial)' : F.wifi === 'meraki' ? 'Cisco Meraki Wi-Fi' : 'Nokia private 5G', F.wifi === '5g' ? 'HW-043' : 'HW-042', F.wifi === 'partial' ? 'Dead spots at Line 2' : 'Full coverage', { lk: 'wifi', swap: 'net-wifi' });
+    node('edge', 90, 368, 'Siemens Industrial Edge', 'HW-035', edgeOn ? 'Summaries only to the server room' : 'Pending in IT Lab (LB-02)', { pending: !edgeOn, toggle: 'hw-edge' });
+    if (F.sensors) node('sensors', 74, 368, 'Siemens SITRANS', 'HW-034', 'Line sensors', { toggle: 'hw-sensors' });
+    if (F.tablets) node('tabs', 74, 436, 'Galaxy Tab Active', 'HW-022', 'Rugged tablets at the line', { toggle: 'hw-tab' });
+    // partners
+    node('sup', 10, 330, 'Suppliers (14)', '—', F.edi ? 'Orders by EDI' : 'Orders by email and PDF', {});
+    node('cus', 24, 330, 'Customers (38)', '—', F.edi ? 'Orders by EDI' : 'Orders by email', {});
+    if (F.edi) node('edi', 17, 420, 'IBM Sterling B2B', 'SW-024', 'EDI gateway', { toggle: 'ent-edi' });
+    var byId = {}; N.forEach(function (n) { byId[n.id] = n; });
+    var L = [];
+    var link = function (a, b, label, lk, dashed) { if (!byId[a] || !byId[b]) return; var ld = lk ? load(lk) : null; L.push({ x1: byId[a].x * 10, y1: byId[a].y, x2: byId[b].x * 10, y2: byId[b].y, label: label, ld: ld, dashed: dashed }); };
+    link('pcs', cloudSrv ? 'ec2' : 'srv', 'Office LAN 1 Gb', null);
+    link('pcs', 'fusion', 'Internet 200 Mb', 'net');
+    link('srv', 'db', '', null); link('srv', 'mail', '', null); link('srv', 'bkp', '', null); link('srv', 'hub', '', null);
+    link(cloudSrv ? 'srvroom' : 'srv', 'line1', 'Line 1 link 100 Mb', 'l1');
+    link(cloudSrv ? 'srvroom' : 'srv', 'line2', 'Line 2 link 100 Mb', 'l2');
+    link('line2', 'wifi', '', null); link('line1', 'robot', '', null);
+    link('line2', 'edge', '', null, !edgeOn); link('sensors', 'edge', '', null, !edgeOn); link('sensors', 'line1', '', null);
+    if (cloudSrv) { link('ec2', 'db', '', null); link('ec2', 'mail', '', null); link('srvroom', 'switch', '', null); }
+    link('sup', F.edi ? 'edi' : 'pcs', F.edi ? '' : 'Email', null); link('cus', F.edi ? 'edi' : 'pcs', '', null); link('edi', cloudSrv ? 'ec2' : 'srv', 'EDI', null);
+    link('extra', 'cus', '', null, false);
+    var sel = byId[st.mapSel] || null;
+    var findGroup = function (label) { var g = null; Object.keys(all).forEach(function (id) { if (all[id].g.label === label && (!g || true)) g = all[id].g; }); return g; };
+    var panel = null;
+    if (sel) {
+      var g = sel.swap && all[sel.swap] ? all[sel.swap].g : null, opts = [];
+      if (g) g.items.forEach(function (it) { var on = picks[it.id] !== undefined; opts.push({ label: (on ? 'In the plan: ' : 'Swap in ') + it.name, cost: (it.capex || it.opex) ? m(it.capex) + ' upfront · ' + m(it.opex) + ' a round' + (it.lead ? ' · ready in ' + it.lead + (it.lead > 1 ? ' rounds' : ' round') : '') : 'No cost', note: it.note, on: on, bg: on ? '#E9F2FF' : '#fff', bd: on ? '#0C66E4' : '#C7CCD4', go: function () { if (on) return; setPick(it, g, false); self.setState({ mapSrc: 'plan' }); } }); });
+      var tg = sel.toggle && all[sel.toggle] ? all[sel.toggle] : null;
+      panel = { name: sel.name, pid: sel.pid, sub: sel.sub, used: sel.used, hasLoad: sel.ld != null, load: sel.ld != null ? sel.ld + '%' : '', peak: sel.lk ? PK[sel.lk] + '% at the month-end peak' : '', lfg: col(sel.ld), opts: opts, hasOpts: opts.length > 0,
+        canToggle: !!tg && src === 'plan' && !(sel.id === 'edge' && !P('hw-edge')), toggleLabel: tg ? 'Remove ' + tg.it.name + ' from the plan' : '', toggle: function () { if (tg) setPick(tg.it, tg.g, true); self.setState({ mapSel: '' }); },
+        readOnly: src === 'today' && legacy && opts.length > 0 };
+    }
+    var ADDABLE = ['hw-sensors', 'hw-edge', 'hw-tab', 'dat-dw', 'dat-lake', 'web-extra', 'web-intra', 'net-vpn', 'ent-edi'];
+    var EV = [['Day 28', 'Finance starts the close in Oracle Fusion.'], ['Day 29', 'Stock-count files copied from Line 2 overnight.'], ['Day 30', 'Server room at 31 °C; one fan alarm (Dana’s warning, M2).'], ['Day 30, 18:00', 'Peak: close reports, stock counts and backups at once.'], ['Day 31', 'Backup to the single disk ran 7 hours, past the start of the shift.'], ['Day 31, 02:00', 'Line 2 link full for 2.5 hours; 40 minutes of machine logs lost.'], ['Day 1', 'Close reports still running at 09:00; staff wait.'], ['Day 2', 'Close finished after 6 days.']];
+    var hot = N.filter(function (n) { return n.ld != null && n.ld >= 90; }).map(function (n) { return n.name; }).concat(L.filter(function (l) { return l.ld != null && l.ld >= 90; }).map(function (l) { return l.label; }));
+    // purchase orders: plan items not in today's estate
+    var TODAY = { 'hw-srv-keep': 1, 'hw-dev-keep': 1, 'hw-mob-keep': 1, 'os-srv-win': 1, 'os-dev-keep': 1, 'ent-files': 1, 'col-exch': 1, 'web-site': 1, 'svc-own': 1 };
+    var po = Object.keys(picks).filter(function (id) { return all[id] && !TODAY[id] && (all[id].it.capex > 0 || all[id].it.lead > 0); }).map(function (id, i) { var it = all[id].it, kk = it.tier ? MULT[picks[id]] : 1, lab = /^hw-(edge|sensors)$/.test(id);
+      return { no: 'PO-' + (3401 + i), name: it.name, pid: it.pid, cost: id === 'hw-edge' ? '$0.00M' : m(it.capex * kk), arrive: it.lead ? 'Round ' + (2 + it.lead) : 'This round', where: lab ? (id === 'hw-edge' ? 'Already pending in IT Lab (LB-02)' : 'Lands in IT Lab as Pending') : 'Installed on arrival', wFg: lab ? '#7F5F01' : '#44546F' }; });
+    return {
+      src: src, isToday: src === 'today', srcLabel: src === 'today' ? (legacy ? 'Today: legacy estate' : 'Active: ' + st.name) : 'Your plan: ' + st.name,
+      srcTabs: [['today', legacy ? 'Today' : 'Active'], ['plan', 'Your plan (' + st.name + ')']].map(function (x) { var on = src === x[0]; return { label: x[1], sel: on ? 'true' : 'false', bg: on ? '#0C66E4' : '#fff', fg: on ? '#fff' : '#172B4D', bd: on ? '#0C66E4' : '#C7CCD4', go: function () { self.setState({ mapSrc: x[0], mapSel: '' }); } }; }),
+      nodes: N.map(function (n) { var on = st.mapSel === n.id; return { name: n.name, pid: n.pid, sub: n.sub, left: 'calc(' + n.x + '% - 62px)', top: (n.y - 26) + 'px', bd: on ? '2px solid #0C66E4' : n.pending ? '1px dashed #8590A2' : '1px solid #C7CCD4', bg: n.pending ? '#F7F8F9' : '#fff', hasLoad: n.ld != null, load: n.ld != null ? n.ld + '%' : '', lfg: col(n.ld), stripe: col(n.ld), pressed: on ? 'true' : 'false', pick: function () { self.setState({ mapSel: on ? '' : n.id }); } }; }),
+      links: L.map(function (l) { return { x1: String(l.x1), y1: String(l.y1), x2: String(l.x2), y2: String(l.y2), stroke: col(l.ld), w: l.ld == null ? '1.5' : l.ld >= 90 ? '5' : '3', dash: l.dashed ? '6 5' : '0', hasLabel: !!l.label, label: l.label + (l.ld != null ? ' · ' + l.ld + '%' : ''), lx: 'calc(' + ((l.x1 + l.x2) / 20) + '% - 70px)', ly: ((l.y1 + l.y2) / 2 - 10) + 'px', lfg: l.ld != null && l.ld >= 90 ? '#AE2E24' : '#44546F' }; }),
+      frames: EV.map(function (e, i) { var on = i === frame, past = i < frame; return { label: e[0], cur: on ? 'step' : 'false', bg: on ? '#0C66E4' : past ? '#E9F2FF' : '#fff', fg: on ? '#fff' : past ? '#0055CC' : '#44546F', bd: on || past ? '#0C66E4' : '#C7CCD4', go: function () { clearInterval(self.mapTimer); self.setState({ frame: i, playing: false }); } }; }),
+      evNow: EV[frame][0] + ' · ' + EV[frame][1], evDone: EV.slice(0, frame + 1).map(function (e) { return { t: e[0], v: e[1] }; }).reverse(),
+      playLabel: st.playing ? 'Pause' : 'Replay last round’s month-end',
+      play: function () { if (self.state.playing) { clearInterval(self.mapTimer); self.setState({ playing: false }); return; } clearInterval(self.mapTimer); self.setState({ playing: true, frame: 0 });
+        self.mapTimer = setInterval(function () { var f = (self.state.frame || 0) + 1; if (f >= EV.length) { clearInterval(self.mapTimer); self.setState({ playing: false }); } else self.setState({ frame: f }); }, 1100); },
+      hotLine: hot.length ? 'Over 90% at this moment: ' + hot.join(', ') + '.' : 'Nothing over 90% at this moment.', hotFg: hot.length ? '#AE2E24' : '#216E4E',
+      hasPanel: !!panel, panel: panel || { opts: [] }, closePanel: function () { self.setState({ mapSel: '' }); },
+      adds: src === 'plan' ? ADDABLE.filter(function (id) { return all[id] && picks[id] === undefined; }).map(function (id) { var a = all[id]; return { label: id === 'hw-edge' ? '+ Deploy the edge box from IT Lab' : '+ ' + a.it.name, title: a.it.note, go: function () { setPick(a.it, a.g, false); } }; }) : [],
+      isPlan: src === 'plan', po: po, hasPo: src === 'plan' && po.length > 0,
+      poTotal: m(po.reduce(function (s, p) { return s + Number(p.cost.replace(/[$M]/g, '')); }, 0))
     };
   }
 }
