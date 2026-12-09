@@ -60,6 +60,7 @@ GAME_FIXTURES["quellis_energy"] = {
     },
     "round2_training": ["initial_sql_server_2016", "initial_line_terminals_2014", "initial_sage_300_ledger", "initial_plant_spreadsheets", "initial_plant_floor_pcs"],
 }
+GAME_FIXTURES["quellis_isolation_fixture"] = GAME_FIXTURES["quellis_energy"]  # section B twin
 # The isolation fixture is a renamed copy of Riverside and plays the same games.
 GAME_FIXTURES["m2_isolation_fixture"] = GAME_FIXTURES["riverside_grocery"]
 STRATEGY_PLAN_PROFILES = GAME_FIXTURES["riverside_grocery"]["profiles"]  # legacy name

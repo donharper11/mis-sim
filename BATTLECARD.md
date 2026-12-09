@@ -25,7 +25,7 @@ All numeric persona claims must come from scoped engine facts.
 | Student coverage (M4) | TCO forecasts, project lifecycle, capital requests, freshness and full modern financial model implemented. Weighted scoring balance accepted September 18. Legacy scoring paths retain their contracts. |
 | Instructor operations (M5) | Setup/start with explicit per-team strategy, existing-user enrollment, assignment, round control, monitoring, grading/CSV export, registry, clone/archive/reset implemented. Setup audit closes all five findings October 2; 14 setup and 20 operations browser proofs recorded. CSV roster import/account provisioning remain open. |
 | AI | Provider fallback/grounding infrastructure and Riverside persona API implemented (October 3, `a292f8a`, 17 acceptance tests including grounding/advisor probes). Student interview UI, chapter-filtered coach and debrief narration remain open. The September AI audit predates A2 implementation. |
-| Content (M6) | Riverside is the substantive pack; `m2_isolation_fixture` is an isolation fixture, not a second industry. Runtime preference/authoring portability gaps remain. |
+| Content (M6) | Quellis Energy Systems (`quellis_energy`) is the live case since 2026-12-09 (design/13; Q5 calibration open). Section B binds its isolation twin. Riverside and `m2_isolation_fixture` remain as frozen test fixtures only. |
 | Release | Local operational rehearsal passed historically; manual, pilot script and local restore runbook prepared; production deployment, monitoring verification and final seeded rehearsal remain open. Observed human pilot follows readiness. |
 
 ## Current verification boundary

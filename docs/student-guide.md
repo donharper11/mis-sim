@@ -6,7 +6,9 @@ only and are listed separately in `demo-accounts.md`.
 
 ## Your task
 
-Manage the inherited IT estate of Riverside Grocers over six rounds. Technology creates
+Manage the inherited IT estate of Quellis Energy Systems over six rounds. Quellis makes
+lithium-ion cells and battery packs (614 people, two cell plants, a pack-assembly plant and
+a head office) and runs on Sage 300, Excel and email. Technology creates
 business value only when people can use it and management makes coherent decisions.
 Your results combine Technology, Organisation and Management; buying more software alone
 does not guarantee a better result.

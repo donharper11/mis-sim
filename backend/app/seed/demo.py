@@ -35,6 +35,15 @@ _SCENARIOS: dict[str, tuple[str, str]] = {
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
+#: The demo cohort's packs, (directory, pack_key, pack_version) for sections A and B.
+#: Quellis is the live case (design/13, D1); section B binds its isolation twin so the
+#: two-section checks compare two different registered packs. Riverside stays in packs/
+#: as a frozen test fixture only.
+DEMO_PACKS: tuple[tuple[str, str, str], ...] = (
+    ("quellis_energy", "quellis_energy", "0.1.0"),
+    ("quellis_isolation_fixture", "quellis_isolation_fixture", "0.1.0"),
+)
+
 
 def load_scenario(name: str) -> tuple[Casepack, TeamState]:
     if name not in _SCENARIOS:
@@ -188,14 +197,11 @@ async def seed_cohort(session) -> dict:
     has_registry = await session.run_sync(lambda sync: "casepack" in inspect(sync.get_bind()).get_table_names())
     if has_registry:
         def ensure_packs(sync):
-            for name, key, version in (
-                ("riverside_grocery", "riverside_grocery", "0.1.0"),
-                ("m2_isolation_fixture", "m2_isolation_fixture", "0.1.1"),
-            ):
+            for name, key, version in DEMO_PACKS:
                 if sync.scalar(select(RegistryCasepack).where(RegistryCasepack.pack_key == key, RegistryCasepack.pack_version == version)) is None:
                     register_casepack(sync, _BACKEND_ROOT / "packs" / name)
         await session.run_sync(ensure_packs)
-        pack_tuples = (("riverside_grocery", "0.1.0"), ("m2_isolation_fixture", "0.1.1"))
+        pack_tuples = tuple((key, version) for _, key, version in DEMO_PACKS)
     else:
         # Isolated pre-registry unit fixtures retain their historical synthetic IDs.
         pack_tuples = (("pack_alpha", "1.0.0"), ("pack_beta", "1.0.0"))
@@ -357,7 +363,7 @@ def _run_packs() -> int:
             await session.run_sync(
                 lambda sync: [
                     register_casepack(sync, _BACKEND_ROOT / "packs" / name)
-                    for name in ("riverside_grocery", "m2_isolation_fixture")
+                    for name, _, _ in DEMO_PACKS
                 ]
             )
             await session.commit()

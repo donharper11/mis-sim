@@ -24,6 +24,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "packs" / "riverside_grocery"
 OUT = ROOT / "packs" / "quellis_energy"
+# Section B of the demo cohort binds a twin: the same case under another pack key, so the
+# platform's two-section isolation checks still compare two different registered packs.
+TWIN = ROOT / "packs" / "quellis_isolation_fixture"
+TWIN_IDENTITY = {"pack_key": "quellis_isolation_fixture", "display_name": "Quellis Energy Systems (isolation twin)"}
 
 # ---------------------------------------------------------------- rename maps
 CAPABILITIES = {  # Riverside capability -> Quellis end-to-end process
@@ -286,7 +290,7 @@ def quellis_decisions(riverside_decisions: list) -> list:
     return rows
 
 
-def build(out: Path = OUT, facts: bool = True) -> Path:
+def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> Path:
     """Write the pack to `out`. facts=False writes the renamed Riverside skeleton only
     (names and wording, no Quellis numbers); tests replay it against Riverside exactly."""
     if out.exists():
@@ -299,6 +303,7 @@ def build(out: Path = OUT, facts: bool = True) -> Path:
     # pack.yaml
     pack = data["pack.yaml"]
     pack.update(pack_key="quellis_energy", pack_version="0.1.0", display_name="Quellis Energy Systems", vertical="battery_manufacturing")
+    pack.update(identity or {})
     pack["company"] = COMPANY if facts else {**pack["company"], "narrative": COMPANY["narrative"]}
     st = pack["initial_state"]
     st["needs_attention"] = ["order-to-cash system near capacity", "warehouse system deployed with no implementation support"]
@@ -392,9 +397,11 @@ def build(out: Path = OUT, facts: bool = True) -> Path:
 
 if __name__ == "__main__":
     build()
+    build(TWIN, identity=TWIN_IDENTITY)
     sys.path.insert(0, str(ROOT))
     from app.casepack.validate import validate_pack_dir
-    report = validate_pack_dir(OUT)
-    for finding in getattr(report, "findings", []):
-        print(finding)
-    print("exit", report.exit_code)
+    for target in (OUT, TWIN):
+        report = validate_pack_dir(target)
+        for finding in getattr(report, "findings", []):
+            print(finding)
+        print(target.name, "exit", report.exit_code)
