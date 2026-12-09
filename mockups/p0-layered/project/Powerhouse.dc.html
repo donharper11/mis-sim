@@ -83,6 +83,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <a class="nav" href="Inbox.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
 <a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
 <details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
+<a class="nav sub" href="Strategy.dc.html">Strategy</a>
 <a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
 <a class="nav sub" href="Lab.dc.html">IT Lab</a>
 <a class="nav sub" href="Applications.dc.html">Applications</a>
@@ -90,7 +91,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <a class="nav sub" href="Rollout.dc.html">Rollout</a>
 <a class="nav sub on" href="Powerhouse.dc.html" aria-current="page">IT Powerhouse</a>
 </details>
-<a class="nav" href="Marketplace.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
+<a class="nav" href="Market.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
 <a class="nav" href="DataHub.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
 <a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
 </nav>
@@ -100,19 +101,19 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 
 <sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">IT Powerhouse</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div>
-<p class="pg-desc">One-off boosters that help the whole firm take up change.</p>
+<p class="pg-desc">One-off programs that help the whole firm take up change.</p>
 </header>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
-<span style="font-size:20px;font-weight:600">View boosters</span>
-<span style="font-size:14px;color:#44546F;line-height:1.5">Boosters you have bought, what they target, and how many rounds they have left.</span>
+<span style="font-size:20px;font-weight:600">View programs</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Programs you have bought, what they target, and how many rounds they have left.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
 </button>
 <button type="button" class="big" onClick="{{goShop}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
-<span style="font-size:20px;font-weight:600">Buy a booster</span>
-<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the eight boosters, pick a target where one is needed, and buy.</span>
+<span style="font-size:20px;font-weight:600">Buy a program</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the eight programs, pick a target where one is needed, and buy.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{limitLine}}</span>
 </button>
 </div>
@@ -121,14 +122,14 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{isExisting}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Boosters</h1></div><p class="pg-desc">A booster bought this round can be cancelled until the round closes.</p></div>
-<button type="button" class="btn primary" onClick="{{goShop}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Buy a booster</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Programs</h1></div><p class="pg-desc">A program bought this round can be cancelled until the round closes.</p></div>
+<button type="button" class="btn primary" onClick="{{goShop}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Buy a program</button>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px">{{limitLine}}</div>
 </header>
 <section class="card" style="padding:0;overflow:hidden">
 <div style="overflow-x:auto">
 <table class="grid">
-<thead><tr><th scope="col">ID</th><th scope="col">Booster</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col" title="Round it was bought">Bought</th><th scope="col" title="Rounds it works in">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<thead><tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col" title="Round it was bought">Bought</th><th scope="col" title="Rounds it works in">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
 <tbody>
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
 <tr style="background:{{r.bg}}">
@@ -146,14 +147,14 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </tbody>
 </table>
 </div>
-<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Asset: the kind of complementary asset in Laudon's Table 1.3. Works in: the rounds the booster is in effect. Buying the same booster again counts for less each time.</p>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Asset: the kind of complementary asset in Laudon's Table 1.3. Works in: the rounds the program is in effect. Buying the same program again counts for less each time.</p>
 </section>
 </sc-if>
 
 <sc-if value="{{isShop}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Buy a booster</h1></div><p class="pg-desc">Click a booster to see what it involves and buy it.</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Buy a program</h1></div><p class="pg-desc">Click a program to see what it involves and buy it.</p></div>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span>{{limitLine}}</span><span><span style="color:#626F86">IT budget left</span> <strong>{{budgetLeft}}</strong></span></div>
 </header>
 <div role="group" aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:8px">
@@ -176,7 +177,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <span><span style="display:block;color:#626F86">Cost</span><span style="display:block;font-weight:600">{{b.cost}}</span></span>
 <span><span style="display:block;color:#626F86">Lasts</span><span style="display:block;font-weight:600">{{b.lasts}}</span></span>
 <span><span style="display:block;color:#626F86">Target</span><span style="display:block;font-weight:600">{{b.targetKind}}</span></span>
-<span><span style="display:block;color:#626F86">Booster ID</span><span style="display:block;font-weight:600">{{b.id}}</span></span>
+<span><span style="display:block;color:#626F86">Program ID</span><span style="display:block;font-weight:600">{{b.id}}</span></span>
 </span>
 </span>
 </button>
@@ -185,7 +186,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 
 <sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
-<div role="dialog" aria-modal="true" aria-label="Buy booster" class="card" style="width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div role="dialog" aria-modal="true" aria-label="Buy program" class="card" style="width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
 <div style="background:{{md.color}};color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
 <div style="flex:1 1 300px"><div style="font-size:12px;opacity:.9">{{md.id}} · {{md.kind}} · {{md.book}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{md.name}}</h2></div>
 <span class="pill" style="background:rgba(255,255,255,.22);color:#fff">{{md.cost}} · {{md.lasts}}</span>
@@ -205,14 +206,14 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
 <span style="flex:1 1 200px;font-size:13px;color:{{md.msgFg}}">{{md.msg}}</span>
 <button type="button" class="btn" onClick="{{md.close}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
-<button type="button" class="btn" onClick="{{md.buy}}" aria-disabled="{{md.blocked}}" style="border:1px solid {{md.btnBd}};background:{{md.btnBg}};color:#fff;cursor:{{md.btnCur}}">Buy booster</button>
+<button type="button" class="btn" onClick="{{md.buy}}" aria-disabled="{{md.blocked}}" style="border:1px solid {{md.btnBd}};background:{{md.btnBg}};color:#fff;cursor:{{md.btnCur}}">Buy program</button>
 </div>
 </div>
 </div>
 </sc-if>
 </sc-if>
 
-<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample boosters and prices (first guesses) · Quellis Energy Systems is fictional.</p>
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample programs and prices (first guesses) · Quellis Energy Systems is fictional.</p>
 </main>
 </div>
 </x-dc>
@@ -229,7 +230,7 @@ class Component extends DCLogic {
     var KIND = { org: ['Organizational', '#0C66E4', '#E9F2FF', '#0055CC'], man: ['Managerial', '#6E5DC6', '#F3F0FF', '#5E4DB2'], soc: ['Social', '#1F845A', '#DCFFF1', '#216E4E'] };
     var UNITS = [['IL', 'Inbound logistics'], ['OP', 'Operations'], ['OL', 'Outbound logistics'], ['SM', 'Sales & marketing'], ['SV', 'Service'], ['FI', 'Firm infrastructure'], ['HR', 'Human resources'], ['TC', 'Technology development'], ['PR', 'Procurement']];
     var GOLIVES = ['SW-111 · Oracle Fusion Cloud ERP · Finance (FI)', 'SW-111 · Oracle Fusion Cloud ERP · Procurement (PR)', 'SW-126 · Salesforce Sales Cloud · Sales (SM)', 'SW-122 · Siemens Opcenter · Manufacturing (OP)'];
-    // Boosters: each tied to one Table 1.3 item. Text says what it is, not what it will achieve.
+    // Programs: each tied to one Table 1.3 item. Text says what it is, not what it will achieve.
     var B = [
       { key: 'redesign', id: 'PB-01', mono: 'PR', kind: 'org', name: 'Process redesign sprint', book: 'Efficient business processes', cost: 0.12, lasts: 1, target: 'golive', targetLabel: 'Which go-live?',
         what: 'Consultants work with one unit for a round to redraw its process around a new application.', involves: ['Workshops with the people who do the work', 'A new process map, roles and hand-offs', 'Changes put in place before the round closes'] },
@@ -253,7 +254,7 @@ class Component extends DCLogic {
     var spentNow = thisRound.reduce(function (s, o) { return s + byKey(o.key).cost; }, 0);
     var COMMIT = 1.40; // sample: infrastructure, applications and rollouts already committed this round
     var left = 1.80 - COMMIT - spentNow;
-    var limitLine = 'Boosters this round: ' + thisRound.length + ' of ' + LIMIT;
+    var limitLine = 'Programs this round: ' + thisRound.length + ' of ' + LIMIT;
     var ST = { Active: ['#DCFFF1', '#216E4E'], Planned: ['#FFF7D6', '#7F5F01'], Expired: ['#F1F2F4', '#44546F'] };
     var rows = owned.filter(function (o) { return o.status !== 'Cancelled'; }).map(function (o, i) { var b = byKey(o.key), K = KIND[b.kind];
       return { id: o.id, name: b.name, kind: K[0], kBg: K[2], kFg: K[3], target: o.target, bought: String(o.round), works: b.lasts === 1 ? String(o.round + (o.status === 'Planned' ? 1 : 0)) : (o.round + (o.status === 'Planned' ? 1 : 0)) + '–' + (o.round + b.lasts - (o.status === 'Planned' ? 0 : 1)),
@@ -268,9 +269,9 @@ class Component extends DCLogic {
       md = { id: b.id, name: b.name, kind: K[0], book: b.book, color: K[1], what: b.what, involves: b.involves, cost: m(b.cost), lasts: b.lasts === 1 ? '1 round' : '2 rounds', works: b.lasts === 1 ? 'Round ' + (ROUND + 1) : 'Rounds ' + (ROUND + 1) + '–' + (ROUND + 2),
         needsTarget: b.target !== 'none', targetLabel: b.targetLabel || '', target: tgt, targets: [{ v: '', label: 'Choose…' }].concat(targets), setTarget: function (ev) { self.setState({ target: ev.target.value }); },
         left: m(left - b.cost), leftFg: poor ? '#C9372C' : '#1F845A',
-        repeat: times.length ? 'Bought before (round ' + times.map(function (o) { return o.round; }).join(', ') + '). Buying the same booster again counts for less each time.' : '',
+        repeat: times.length ? 'Bought before (round ' + times.map(function (o) { return o.round; }).join(', ') + '). Buying the same program again counts for less each time.' : '',
         blocked: blocked ? 'true' : 'false', btnBg: blocked ? '#8590A2' : '#0C66E4', btnBd: blocked ? '#8590A2' : '#0C66E4', btnCur: blocked ? 'not-allowed' : 'pointer',
-        msg: full ? 'You have bought 2 boosters this round. Cancel one on View boosters to buy another.' : poor ? 'Not enough IT budget left this round.' : noT ? 'Choose a target first.' : 'Starts when the round closes. You can cancel it until then.',
+        msg: full ? 'You have bought 2 programs this round. Cancel one on View programs to buy another.' : poor ? 'Not enough IT budget left this round.' : noT ? 'Choose a target first.' : 'Starts when the round closes. You can cancel it until then.',
         msgFg: blocked ? '#AE2E24' : '#626F86',
         close: function () { self.setState({ open: '', target: '' }); },
         buy: function () { if (blocked) return; var id = 'BO-' + ('0' + (owned.length + 1)).slice(-2); self.setState({ owned: owned.concat([{ id: id, key: b.key, target: b.target === 'none' ? 'Firm-wide' : tgt, round: ROUND, status: 'Planned' }]), open: '', target: '', view: 'existing' }); } };
@@ -279,7 +280,7 @@ class Component extends DCLogic {
     return {
       isLanding: st.view === 'landing', isExisting: st.view === 'existing', isShop: st.view === 'shop',
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); }, goShop: function () { self.setState({ view: 'shop' }); },
-      existingLine: rows.length + ' boosters · ' + rows.filter(function (r) { return r.status === 'Active'; }).length + ' active · ' + rows.filter(function (r) { return r.status === 'Planned'; }).length + ' starting next round',
+      existingLine: rows.length + ' programs · ' + rows.filter(function (r) { return r.status === 'Active'; }).length + ' active · ' + rows.filter(function (r) { return r.status === 'Planned'; }).length + ' starting next round',
       limitLine: limitLine, budgetLeft: m(left), rows: rows,
       filters: [['all', 'All'], ['org', 'Organizational'], ['man', 'Managerial'], ['soc', 'Social']].map(function (f) { var on = st.filter === f[0]; return { label: f[1], pressed: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D', pick: function () { self.setState({ filter: f[0] }); } }; }),
       cards: B.filter(function (b) { return st.filter === 'all' || b.kind === st.filter; }).map(function (b) { var K = KIND[b.kind], n = owned.filter(function (o) { return o.key === b.key && o.status !== 'Cancelled'; }).length;
