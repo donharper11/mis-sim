@@ -315,15 +315,16 @@ def _tco(pack: RuntimePackV1, prior: CheckpointStateV1, prepared: PreparedEffect
             if category == "training":
                 estimates[category] = max((int(option.cost) for option in source.training_options.values()), default=0)
             elif category == "integration":
-                tier = next((x for x in pack.casepack.platform.integration_tiers if x.key == "basic"), None)
+                # The entry-level integration tier: the first one the pack lists.
+                tier = next(iter(pack.casepack.platform.integration_tiers), None)
                 estimates[category] = int(tier.cost) if tier else 0
             elif category == "process_redesign":
                 estimates[category] = int(source.process_option.cost) if source.process_option else 0
             elif category == "capacity":
-                service = next((x for x in pack.casepack.platform.services if x.key == "compute_pool"), None)
+                service = next((x for x in pack.casepack.platform.services if "compute_capacity" in x.roles_filled), None)
                 estimates[category] = int(service.placement_options[raw["placement"]].capex) if service and raw["placement"] in service.placement_options else 0
             elif category == "backup":
-                service = next((x for x in pack.casepack.platform.services if x.key == "backup_recovery"), None)
+                service = next((x for x in pack.casepack.platform.services if "backup_recovery" in x.roles_filled), None)
                 estimates[category] = int(service.placement_options[raw["placement"]].capex) if service and raw["placement"] in service.placement_options else 0
             elif category == "maintenance":
                 estimates[category] = one_round_opex

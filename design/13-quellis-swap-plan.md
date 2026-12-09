@@ -49,6 +49,26 @@ Total about 3–4 weeks of focused work. Order is strict through Q4; Q5 and Q6 c
 - The decision pages from the prototype (marketplace, training calendar, IT Powerhouse): after
   Q4, on top of the Quellis pack (design/12 wave 2).
 
+## 3a. Q0 result (2026-12-09)
+
+Done, full backend suite green (839 + 2 new portability tests):
+- runtime loader: no fixed 131-leaf preference count (one disposition per authored leaf, any
+  number); demand units come from the pack's capabilities plus generic units; support and
+  integration tier ideals come from the pack's tiers; hiring and communication options are any
+  snake_case keys (at least one each).
+- no Riverside capability fallback in checkpoint validation (key shape only without a pack;
+  live callers always bind through `RuntimePackV1`).
+- TCO estimates find services by role (`compute_capacity`, `backup_recovery`) and use the
+  pack's first integration tier, not Riverside keys.
+- the dead Riverside runtime generator (250 lines) is deleted.
+- headless games (`games.py`) read a per-pack fixture (`GAME_FIXTURES`); Quellis gets one in Q5.
+
+Kept, with Quellis expected to reuse them: the engine's fixed role keys `identity_access`,
+`client_access`, `failover`, `compute_capacity`, `backup_recovery`; sponsor archetypes
+`c_suite`/`finance`; the casepack validator's closed lists (14 archetypes, 7 review areas,
+10 action types, 11 precondition types, 5 watch metrics). Seeds and the demo cohort still name
+Riverside: that is Q4.
+
 ## 4. Risks
 
 - **Calibration debt.** Riverside's numbers were tuned over many rounds of review; Quellis

@@ -20,15 +20,42 @@ from .types import COMMAND_FIELDS, SheetPatchV1, SimulationError, RuntimePackV1
 ARCHETYPES = ("balanced", "all_tech_no_org", "do_nothing", "overspender")
 ORG_OPERATIONS = {"train", "set_process", "communicate", "assign", "set_policy", "hire"}
 
-# M4 calibration profiles deliberately affect only the coherent plan. The three
-# negative controls remain the exact checked-in fixture so their penalties stay
-# interpretable. These are plan choices, not scoring constants.
-STRATEGY_PLAN_PROFILES: dict[str, dict[str, Any]] = {
-    "cost_leadership": {"customer_placement": "cloud", "focus": "order_fulfilment"},
-    "differentiation": {"customer_placement": "on_prem", "focus": "customer_insight"},
-    "customer_supplier_intimacy": {"customer_placement": "cloud", "focus": "customer_insight"},
-    "focus_strategy": {"customer_placement": "on_prem", "focus": "order_fulfilment"},
+_FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
+
+# Headless games are case content: each pack that can be played headless has a
+# checked-in decision fixture plus the M4 calibration profile below. The profiles
+# deliberately affect only the coherent plan; the three negative controls remain
+# the exact checked-in fixture so their penalties stay interpretable. These are
+# plan choices, not scoring constants.
+GAME_FIXTURES: dict[str, dict[str, Any]] = {
+    "riverside_grocery": {
+        "decisions": _FIXTURES / "simulation_v1_decisions.json",
+        "profiles": {
+            "cost_leadership": {"customer_placement": "cloud", "focus": "order_fulfilment"},
+            "differentiation": {"customer_placement": "on_prem", "focus": "customer_insight"},
+            "customer_supplier_intimacy": {"customer_placement": "cloud", "focus": "customer_insight"},
+            "focus_strategy": {"customer_placement": "on_prem", "focus": "order_fulfilment"},
+        },
+        "policy_defaults": {
+            "access_logging": "unlogged", "data_access": "open_to_all_staff",
+            "data_collection": "everything_by_default", "data_egress": "unrestricted",
+            "data_retention": "indefinite", "staff_monitoring": "untracked",
+        },
+        "round2_training": ["initial_order_db_cluster", "initial_pos_system_2011", "initial_accounting_package", "initial_store_spreadsheets", "initial_store_back_office_pc"],
+        "round2_training_keys": ["calibrate_order_data", "calibrate_pos", "calibrate_accounting", "calibrate_spreadsheets", "calibrate_backoffice"],
+        "customer_application": "customer",
+    },
 }
+# The isolation fixture is a renamed copy of Riverside and plays the same games.
+GAME_FIXTURES["m2_isolation_fixture"] = GAME_FIXTURES["riverside_grocery"]
+STRATEGY_PLAN_PROFILES = GAME_FIXTURES["riverside_grocery"]["profiles"]  # legacy name
+
+
+def game_fixture(pack: Any) -> dict[str, Any]:
+    key = pack.casepack.metadata.pack_key
+    if key not in GAME_FIXTURES:
+        raise SimulationError("unsupported_operation", "games", {"reason": "no headless game fixture for this case pack", "pack": key})
+    return GAME_FIXTURES[key]
 
 
 def _command(key: str, op: str, **fields: Any) -> dict[str, Any]:
@@ -54,7 +81,6 @@ def _patch(commands: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-FIXTURE = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "simulation_v1_decisions.json"
 
 
 class _ExecutionPack:
@@ -72,8 +98,8 @@ class _ExecutionPack:
         self.canonical_bytes = pack.canonical_bytes
 
 
-def _fixture() -> dict[str, dict[str, Any]]:
-    rows = json.loads(FIXTURE.read_text())
+def _fixture(pack: Any) -> dict[str, dict[str, Any]]:
+    rows = json.loads(game_fixture(pack)["decisions"].read_text())
     if not isinstance(rows, list):
         raise SimulationError("invalid_output", "decision_fixture")
     result = {str(row["archetype"]): row for row in rows}
@@ -88,7 +114,7 @@ def decision_plan(archetype: str, pack: RuntimePackV1, strategy: str | None = No
         raise SimulationError("invalid_input", "archetype")
     if strategy is not None and strategy not in {item.key for item in pack.casepack.strategies}:
         raise SimulationError("invalid_reference", "strategy", {"strategy": strategy})
-    rows = _fixture()[archetype]["rounds"]
+    rows = _fixture(pack)[archetype]["rounds"]
     if len(rows) != pack.casepack.metadata.rounds:
         raise SimulationError("invalid_output", "decision_fixture.rounds")
     return [SheetPatchV1.model_validate(row["accepted"]) for row in rows]
@@ -122,12 +148,9 @@ def calibrated_strategy_plan(
     plans = _fixture_decision_plan(archetype, pack, strategy)
     if archetype != "balanced":
         return plans
-    profile = STRATEGY_PLAN_PROFILES[strategy]
-    policy_defaults = {
-        "access_logging": "unlogged", "data_access": "open_to_all_staff",
-        "data_collection": "everything_by_default", "data_egress": "unrestricted",
-        "data_retention": "indefinite", "staff_monitoring": "untracked",
-    }
+    fixture = game_fixture(pack)
+    profile = fixture["profiles"][strategy]
+    policy_defaults = fixture["policy_defaults"]
     calibrated: list[SheetPatchV1] = []
     for round_number, patch in enumerate(plans, 1):
         categories = {
@@ -144,15 +167,12 @@ def calibrated_strategy_plan(
                 })
         if round_number == 2:
             categories.setdefault("training", []).extend([
-                {"key": "calibrate_order_data", "op": "train", "asset": "initial_order_db_cluster", "option": "full"},
-                {"key": "calibrate_pos", "op": "train", "asset": "initial_pos_system_2011", "option": "full"},
-                {"key": "calibrate_accounting", "op": "train", "asset": "initial_accounting_package", "option": "full"},
-                {"key": "calibrate_spreadsheets", "op": "train", "asset": "initial_store_spreadsheets", "option": "full"},
-                {"key": "calibrate_backoffice", "op": "train", "asset": "initial_store_back_office_pc", "option": "full"},
+                {"key": key, "op": "train", "asset": asset, "option": "full"}
+                for key, asset in zip(fixture["round2_training_keys"], fixture["round2_training"])
             ])
         if round_number == 3:
             application_rows = categories.setdefault("application", [])
-            customer = next((row for row in application_rows if row.get("key") == "customer"), None)
+            customer = next((row for row in application_rows if row.get("key") == fixture["customer_application"]), None)
             if customer is not None:
                 customer["placement"] = profile["customer_placement"]
         calibrated.append(SheetPatchV1.model_validate({
@@ -174,8 +194,8 @@ def _assert_finite(value: Any) -> None:
             _assert_finite(item)
 
 
-def _overspender_attempt() -> dict[str, Any]:
-    row = _fixture()["overspender"]["rounds"][0]
+def _overspender_attempt(pack: Any) -> dict[str, Any]:
+    row = _fixture(pack)["overspender"]["rounds"][0]
     return row["attempt"]
 
 
@@ -220,7 +240,7 @@ def run_game(
     for round, raw_patch in enumerate(plans, 1):
         if archetype == "overspender" and round == 1:
             before = service.read(instance_id, team_id)
-            attempt = service.patch_sheet(instance_id, team_id, round, 0, SheetPatchV1.model_validate(_overspender_attempt()))
+            attempt = service.patch_sheet(instance_id, team_id, round, 0, SheetPatchV1.model_validate(_overspender_attempt(pack)))
             locked_attempt = service.lock(instance_id, team_id, round, attempt.revision)
             try:
                 service.advance(instance_id, team_id, round, locked_attempt.locked_revision)
@@ -276,7 +296,7 @@ def run_strategy_matrix(
             rows.append({
                 "strategy": strategy,
                 "archetype": archetype,
-                "plan_profile": dict(STRATEGY_PLAN_PROFILES[strategy]) if archetype == "balanced" else None,
+                "plan_profile": dict(game_fixture(execution_pack)["profiles"][strategy]) if archetype == "balanced" else None,
                 "rounds": [
                     {"round": report["round"], "firm_score": report["score"].get("firm_score", 0.0), "scorecard": report.get("scorecard", {})}
                     for report in reports

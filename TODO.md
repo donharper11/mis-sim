@@ -38,7 +38,7 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
 
 - [ ] **SWAP-01 — IN PROGRESS (2026-12-09):** Quellis replaces Riverside as the live case
   (user D1). Plan: `design/13-quellis-swap-plan.md`, phases Q0–Q6. Q0 (PACK-02 code
-  generalisation) started: fixed 131-leaf count and grocery-only demand units removed.
+  generalisation) DONE 2026-12-09; Q1 (Quellis content files) in progress.
   Individual hands-on work is not scored for now (user D2).
 - [ ] **PORT-01 — PLANNED (2026-12-09):** move the prototype pages (Quellis, design canvas) into
   the live app per `design/12-prototype-port-plan.md`. Blocked on two user decisions: D1 Quellis

@@ -131,8 +131,14 @@ def test_checkpoint_capability_references_bind_to_supplied_pack_vocabulary():
     assert state.primary == {"banking_operations": None}
     with pytest.raises(ValueError):
         CheckpointStateV1.model_validate(base, context={"capabilities": ("customer_operations",)})
+    # Without pack context there is no Riverside fallback (Q0, design/13): only
+    # the key shape is checked; every live caller binds through RuntimePackV1.
+    assert CheckpointStateV1.model_validate(base).primary == {"banking_operations": None}
+    bad = deepcopy(base)
+    bad["governance"] = {"Banking-Ops": {"owner": None, "sponsor": None}}
+    bad["primary"] = {"Banking-Ops": None}
     with pytest.raises(ValueError):
-        CheckpointStateV1.model_validate(base)
+        CheckpointStateV1.model_validate(bad)
 
     # RuntimePackV1 is the production binding seam: its current pack
     # vocabulary is passed into DTO validation rather than using the fallback.
@@ -168,3 +174,32 @@ def test_bound_pack_initializes_and_transitions_non_riverside_capability_state(t
         assert "banking_operations" in service.read(1, 1).state.primary
     finally:
         engine.dispose()
+
+
+def _renamed_copy(tmp: Path, demand_unit: str, declare: bool) -> Path:
+    """Copy the Riverside pack with one demand unit and the hiring option renamed (Q0, design/13)."""
+    target = tmp / "pack"
+    shutil.copytree(PACK, target)
+    caps = yaml.safe_load((target / "capabilities.yaml").read_text())
+    rows = caps if isinstance(caps, list) else caps[next(iter(caps))]
+    row = next(x for x in rows if x["demand_unit"] == "campaigns")
+    if declare:
+        row["demand_unit"] = demand_unit
+    (target / "capabilities.yaml").write_text(yaml.safe_dump(caps, sort_keys=False))
+    text = (target / "runtime.yaml").read_text()
+    text = text.replace(": campaigns\n", f": {demand_unit}\n").replace("it_generalist", "plant_engineer")
+    (target / "runtime.yaml").write_text(text)
+    return target
+
+
+def test_runtime_accepts_case_demand_units_and_hiring_keys():
+    with tempfile.TemporaryDirectory() as tmp:
+        pack = load_runtime_pack(_renamed_copy(Path(tmp), "battery_packs", declare=True))
+        assert set(pack.runtime.people.hiring_options) == {"plant_engineer"}
+        assert "battery_packs" in {x.demand_unit for x in pack.casepack.capabilities}
+
+
+def test_runtime_rejects_undeclared_demand_unit():
+    with tempfile.TemporaryDirectory() as tmp:
+        with pytest.raises(SimulationError):
+            load_runtime_pack(_renamed_copy(Path(tmp), "battery_packs", declare=False))
