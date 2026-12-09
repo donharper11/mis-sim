@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import { StatusBadge } from "../components/index.js";
+import { AdoptionBars, Sparkline, TrendChart } from "../components/DashboardCharts.jsx";
 
 const scorecard = [
   ["financial", "Financial"],
@@ -34,6 +35,10 @@ export default function Dashboard({ data }) {
   const team = data?.teams?.find((item) => item.id === data.selected_team_id) || data?.teams?.[0];
   if (!team) return <TeamEmpty />;
   const hasAttention = team.attention.length > 0;
+  const history = team.history || [];
+  const rounds = data.total_rounds || 6;
+  const hasMargin = history.some((row) => typeof row.profit_margin === "number");
+  const target = history.find((row) => typeof row.margin_target === "number")?.margin_target;
   return (
     <div className="dashboard-page">
       <section className="dashboard-context">
@@ -56,6 +61,21 @@ export default function Dashboard({ data }) {
         </section>
       )}
 
+      <section className="dashboard-trends" aria-label="Results by round">
+        <TrendChart title="Firm score" subtitle="How much of its strategy the firm realised, 0–100." rounds={rounds}
+          points={history.map((row) => ({ round: row.round, value: typeof row.firm_score === "number" ? row.firm_score * 100 : null }))}
+          format={(v) => v.toFixed(0)} minValue={0} maxValue={100} />
+        {hasMargin ? (
+          <TrendChart title="Operating margin" subtitle="Profit as a share of the round's revenue, after IT costs, losses and process value." rounds={rounds}
+            points={history.map((row) => ({ round: row.round, value: typeof row.profit_margin === "number" ? row.profit_margin * 100 : null }))}
+            format={(v) => `${v.toFixed(1)}%`} reference={typeof target === "number" ? { value: target * 100, label: `Target ${(target * 100).toFixed(0)}%` } : null} />
+        ) : (
+          <TrendChart title="Capital spent" subtitle="Capital spent in each round." rounds={rounds}
+            points={history.map((row) => ({ round: row.round, value: typeof row.capital_spend === "number" ? row.capital_spend / 1000 : null }))}
+            format={(v) => `$${Math.round(v).toLocaleString()}k`} minValue={0} />
+        )}
+      </section>
+
       <div className="dashboard-grid">
         <section className="dashboard-chain" aria-labelledby="dashboard-chain-heading">
           <div className="dashboard-section-heading">
@@ -76,6 +96,7 @@ export default function Dashboard({ data }) {
         </section>
 
         <aside className="dashboard-side">
+          {team.units.length > 0 && <AdoptionBars units={team.units.map((unit) => ({ ...unit, name: humanize(unit.name) }))} />}
           <section className="dashboard-scorecard" aria-labelledby="dashboard-scorecard-heading">
             <h2 id="dashboard-scorecard-heading">Balanced Scorecard</h2>
             <div className="dashboard-scorecard__grid">
@@ -83,6 +104,7 @@ export default function Dashboard({ data }) {
                 <div className="dashboard-scorecard__tile" key={key}>
                   <span>{label}</span>
                   <strong>{percent(team.scorecard[key])}</strong>
+                  <Sparkline label={label} values={history.map((row) => row.scorecard?.[key])} />
                 </div>
               ))}
             </div>

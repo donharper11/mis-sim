@@ -28,3 +28,27 @@ def test_units_without_pack_show_no_rollouts():
     pack = load_runtime_pack(PACK)
     state = _state_payload(initialize_state(pack, "cost_leadership"))
     assert all(card.running == [] and card.implemented == [] for card in _modern_units(state))
+
+
+def test_history_rows_read_each_round_result(tmp_path):
+    """Dashboard trend charts plot only what each round's result recorded."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_quellis_pack import _engine
+    from app.api.dashboard import _history_row
+    from app.simulation.games import run_game
+
+    pack = load_runtime_pack(PACK)
+    db = _engine(tmp_path / "history.db")
+    reports = run_game(db, pack, "balanced", "cost_leadership", 1, 1)
+    db.dispose()
+    rows = [_history_row(r["round"], r) for r in reports]
+    assert [r.round for r in rows] == [1, 2, 3, 4, 5, 6]
+    for row, report in zip(rows, reports):
+        assert row.firm_score == report["score"]["firm_score"]
+        assert row.scorecard.financial == report["scorecard"]["financial"]
+        assert row.profit_margin == report["financial_model"]["profit_margin"]
+        assert row.margin_target == 0.1
+        assert row.capital_spend == report["financials"]["capital_spend"]
+    empty = _history_row(1, None)
+    assert empty.firm_score is None and empty.profit_margin is None

@@ -65,6 +65,18 @@ class DashboardUnit(BaseModel):
     contributing: list[str] = Field(default_factory=list)
 
 
+class DashboardRound(BaseModel):
+    """One advanced round as recorded in its result (nothing re-scored)."""
+
+    round: int
+    firm_score: float | None = None
+    scorecard: DashboardScorecard = Field(default_factory=DashboardScorecard)
+    profit_margin: float | None = None
+    margin_target: float | None = None
+    capital_spend: int | float | None = None
+    run_rate: int | float | None = None
+
+
 class DashboardTeam(BaseModel):
     id: int
     name: str
@@ -78,6 +90,7 @@ class DashboardTeam(BaseModel):
     open_signals: list[DashboardSignal] = Field(default_factory=list)
     attention: list[str] = Field(default_factory=list)
     units: list[DashboardUnit] = Field(default_factory=list)
+    history: list[DashboardRound] = Field(default_factory=list)
 
 
 class DashboardOut(BaseModel):
@@ -100,6 +113,18 @@ def _scorecard(payload: Mapping[str, Any] | None) -> DashboardScorecard:
     if not isinstance(values, Mapping):
         return DashboardScorecard()
     return DashboardScorecard(**{dimension: _number(values.get(dimension)) for dimension in _SCORECARD_DIMENSIONS})
+
+
+def _history_row(round_number: int, payload: Any) -> DashboardRound:
+    payload = payload if isinstance(payload, Mapping) else {}
+    score = payload.get("score") if isinstance(payload.get("score"), Mapping) else {}
+    model = payload.get("financial_model") if isinstance(payload.get("financial_model"), Mapping) else {}
+    financials = payload.get("financials") if isinstance(payload.get("financials"), Mapping) else {}
+    return DashboardRound(
+        round=round_number, firm_score=_number(score.get("firm_score")), scorecard=_scorecard(payload),
+        profit_margin=_number(model.get("profit_margin")), margin_target=_number(model.get("margin_target")),
+        capital_spend=_number(financials.get("capital_spend")), run_rate=_number(financials.get("opex_runrate")),
+    )
 
 
 def _signal(raw: Any, *, default_round: int | None = None) -> DashboardSignal | None:
@@ -279,6 +304,11 @@ async def _team_dashboard(session: AsyncSession, instance: SimulationInstance, t
             units = _modern_units(state, pack)
             fallback_signals = state.get("signal_ledger", []) if isinstance(state.get("signal_ledger"), list) else []
 
+    history = [_history_row(row.round, row.payload) for row in (await session.scalars(
+        select(RoundResult)
+        .where(RoundResult.instance_id == instance.instance_id, RoundResult.team_id == team.id)
+        .order_by(RoundResult.round)
+    )).all()]
     open_signals = _signals(payload, fallback_signals)
     attention = [signal.key for signal in open_signals]
     for unit in units:
@@ -289,6 +319,7 @@ async def _team_dashboard(session: AsyncSession, instance: SimulationInstance, t
         strategy=strategy, capital_remaining=capital_remaining, run_rate=run_rate,
         latest_result_round=result.round if result is not None else None,
         scorecard=_scorecard(payload), open_signals=open_signals, attention=attention, units=units,
+        history=history,
     )
 
 
