@@ -713,26 +713,32 @@ people:
       cost: 2500
       resistance_reduction: 0.08
   units:
-    finance:
-      label: finance
-      initial_resistance: 0.2
     all_staff:
-      label: all staff
+      label: All staff
       initial_resistance: 0.2
-    technology:
-      label: technology
-      initial_resistance: 0.2
-    sales_marketing:
-      label: sales marketing
-      initial_resistance: 0.2
-    service:
-      label: service
-      initial_resistance: 0.2
-    operations:
-      label: operations
+    finance:
+      label: Firm infrastructure (finance)
       initial_resistance: 0.2
     inbound_logistics:
-      label: inbound logistics
+      label: Inbound logistics
+      initial_resistance: 0.2
+    operations:
+      label: Operations
+      initial_resistance: 0.2
+    outbound_logistics:
+      label: Outbound logistics
+      initial_resistance: 0.2
+    procurement:
+      label: Procurement
+      initial_resistance: 0.2
+    sales_marketing:
+      label: Sales and marketing
+      initial_resistance: 0.2
+    service:
+      label: Service
+      initial_resistance: 0.2
+    technology:
+      label: Technology
       initial_resistance: 0.2
 initial:
   assets:
@@ -2701,27 +2707,6 @@ provenance:
   /people/communication_options/feedback_loops/resistance_reduction:
     source: AUTHORED
     note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /people/units/finance/initial_resistance:
-    source: AUTHORED
-    note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /people/units/all_staff/initial_resistance:
-    source: AUTHORED
-    note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /people/units/technology/initial_resistance:
-    source: AUTHORED
-    note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /people/units/sales_marketing/initial_resistance:
-    source: AUTHORED
-    note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /people/units/service/initial_resistance:
-    source: AUTHORED
-    note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /people/units/operations/initial_resistance:
-    source: AUTHORED
-    note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /people/units/inbound_logistics/initial_resistance:
-    source: AUTHORED
-    note: 'TODO: calibrate M1/M4 — owner M1/M4'
   /initial/assets/0/units:
     source: AUTHORED
     note: 'TODO: calibrate M1/M4 — owner M1/M4'
@@ -3022,6 +3007,17 @@ provenance:
   /preferences/rules/9/views/3/weight:
     source: AUTHORED
     note: 'TODO: calibrate M1/M4 — owner M1/M4'
+  /people/units/all_staff/initial_resistance: &id001
+    source: AUTHORED
+    note: 'TODO: calibrate M1/M4 — owner M1/M4'
+  /people/units/finance/initial_resistance: *id001
+  /people/units/inbound_logistics/initial_resistance: *id001
+  /people/units/operations/initial_resistance: *id001
+  /people/units/outbound_logistics/initial_resistance: *id001
+  /people/units/procurement/initial_resistance: *id001
+  /people/units/sales_marketing/initial_resistance: *id001
+  /people/units/service/initial_resistance: *id001
+  /people/units/technology/initial_resistance: *id001
 units:
   /capture_storage/data_platform/storage_rounds: rounds
   /catalog/line_terminals_2014/capacity_by_capability/plan_to_produce: work_orders
@@ -3304,13 +3300,6 @@ units:
   /people/communication_options/knowledge_portal/resistance_reduction: fraction
   /people/communication_options/feedback_loops/cost: dollars
   /people/communication_options/feedback_loops/resistance_reduction: fraction
-  /people/units/finance/initial_resistance: fraction
-  /people/units/all_staff/initial_resistance: fraction
-  /people/units/technology/initial_resistance: fraction
-  /people/units/sales_marketing/initial_resistance: fraction
-  /people/units/service/initial_resistance: fraction
-  /people/units/operations/initial_resistance: fraction
-  /people/units/inbound_logistics/initial_resistance: fraction
   /initial/assets/0/units: count
   /initial/assets/0/installed_round: rounds
   /initial/assets/1/units: count
@@ -3411,3 +3400,12 @@ units:
   /preferences/rules/9/views/1/weight: fraction
   /preferences/rules/9/views/2/weight: fraction
   /preferences/rules/9/views/3/weight: fraction
+  /people/units/all_staff/initial_resistance: fraction
+  /people/units/finance/initial_resistance: fraction
+  /people/units/inbound_logistics/initial_resistance: fraction
+  /people/units/operations/initial_resistance: fraction
+  /people/units/outbound_logistics/initial_resistance: fraction
+  /people/units/procurement/initial_resistance: fraction
+  /people/units/sales_marketing/initial_resistance: fraction
+  /people/units/service/initial_resistance: fraction
+  /people/units/technology/initial_resistance: fraction

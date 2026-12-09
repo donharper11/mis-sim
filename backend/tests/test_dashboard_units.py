@@ -16,7 +16,8 @@ def test_units_carry_only_their_own_applications():
     assert cards["finance"].running == ["Sage 300 accounting (SW-100)"]
     assert cards["finance"].implemented == ["Sage 300 accounting (SW-100): 21 of 35 trained, process partial"]
     assert "Sage 300 accounting (SW-100)" not in cards["operations"].running
-    assert cards["sales_marketing"].running == [] and cards["sales_marketing"].adoption is None
+    assert cards["sales_marketing"].running == ["Sage 300 order entry (SW-100)"]
+    assert cards["outbound_logistics"].running == [] and cards["outbound_logistics"].adoption is None  # WMS not bought yet
     # Every initial application appears under exactly one unit.
     shown = [name for card in cards.values() for name in card.running]
     assert len(shown) == len(set(shown)) == len(state["rollouts"])

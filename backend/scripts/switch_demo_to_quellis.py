@@ -1,10 +1,11 @@
-"""Move the demo cohort's instances from Riverside to Quellis (design/13 Q4).
+"""Move the demo cohort's instances to the current Quellis pack version (design/13 Q4, Q5).
 
 Usage (inside the API container, or with DATABASE_URL set):
     python scripts/switch_demo_to_quellis.py            # dry run: reports what would change
     python scripts/switch_demo_to_quellis.py --apply    # does it
 
-What it does, per instance bound to riverside_grocery or m2_isolation_fixture:
+What it does, per instance bound to an older demo pack (Riverside, its isolation fixture, or
+an earlier Quellis version):
 1. Refuses unless nothing has been played: every team at round 1, nothing advanced, every
    decision sheet empty at revision 0, only the round-0 checkpoint, no schedule, no hosting
    platforms and no rows in the legacy round tables.
@@ -13,7 +14,9 @@ What it does, per instance bound to riverside_grocery or m2_isolation_fixture:
    initializes every team at round 1 with the cohort's strategy, and reopens the instance.
 Registers the Quellis packs first if the registry lacks them. Saved walk progress
 (learning_progress) is pack-independent and is left alone. Re-running is safe: an instance
-already on Quellis is skipped, and one left in setup by an interrupted run is finished.
+already on the current version is skipped, and one left in setup by an interrupted run is
+finished. A pack content change needs a version bump (the registry keys on key and version),
+then this script moves the untouched demo instances to it.
 """
 from __future__ import annotations
 
@@ -39,8 +42,10 @@ from app.services.platform import InstanceService  # noqa: E402
 from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1  # noqa: E402
 from app.simulation.service import SimulationService  # noqa: E402
 
-MOVES = {"riverside_grocery": DEMO_PACKS[0][1:], "m2_isolation_fixture": DEMO_PACKS[1][1:]}
-TARGETS = {key for _, key, _ in DEMO_PACKS}
+# Section A's lineage moves to DEMO_PACKS[0], section B's (the isolation twin) to DEMO_PACKS[1].
+MOVES = {"riverside_grocery": DEMO_PACKS[0][1:], "quellis_energy": DEMO_PACKS[0][1:],
+         "m2_isolation_fixture": DEMO_PACKS[1][1:], "quellis_isolation_fixture": DEMO_PACKS[1][1:]}
+TARGETS = {(key, version) for _, key, version in DEMO_PACKS}
 STRATEGY = "cost_leadership"  # what seed_cohort and seed_readiness_demo initialize with
 
 
@@ -78,7 +83,7 @@ async def _register_and_bind(apply: bool) -> list[tuple[int, str, str]]:
         instances = (await session.scalars(select(SimulationInstance).order_by(SimulationInstance.instance_id))).all()
         for instance in instances:
             iid = instance.instance_id
-            if instance.pack_key in TARGETS:
+            if (instance.pack_key, instance.pack_version) in TARGETS:
                 runs = await session.scalar(select(func.count()).select_from(SimulationRunV1).where(SimulationRunV1.instance_id == iid))
                 if instance.status == "setup" and not runs:
                     todo.append((iid, instance.pack_key, instance.pack_version))  # interrupted earlier: finish it

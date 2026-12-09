@@ -80,8 +80,8 @@ stakeholders:
 events:
   event_stock_figures: Luis picked the Voltway order from a list that said 400 packs. He found 388 and wrote it in pencil.
     Sage 300 still says 400 left the building.
-  event_scanners_arrived: 'We paid for the new warehouse system in January. I still cannot value our stock: receivers were
-    never trained, so receipts are keyed the next morning, by hand.'
+  event_scanners_arrived: 'We paid for the new warehouse system in January. I still cannot value our stock: pickers were never
+    trained, so shipments are keyed into it the next morning, by hand.'
   event_line_terminal_support_ending: Support for the 2014 line data terminals ends in one round. We will not patch them after
     that.
   event_ransomware_demand: Someone has locked the Sage 300 server and is asking to be paid. Finance is running the close on

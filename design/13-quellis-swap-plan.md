@@ -183,6 +183,58 @@ Events, watch rules, obligations and policies: validator 0 errors, 0 warnings (W
   unit of their own). A content change needs a version bump and a rebind of the live
   instances, so generalise the switch script to "untouched instance → new pack version".
 
+## 3e. Q5 result (2026-12-09): pack 0.1.1, rehearsals, explanations
+
+**Evidence used.** design/10 §3.1 (units, headcount, system users) and the two process walks
+(which unit does each step in which system). design/10 §7 prices and §10 budget belong to the
+P2 market engine (ten quarterly rounds; "buy" capex is implementation cost, while here SaaS is
+subscription only). They do not map one to one onto this engine; see "Money" below.
+
+**Pack 0.1.1 (both Quellis packs).**
+- Nine units: Inbound logistics, Operations, Outbound logistics, Sales and marketing, Service,
+  Firm infrastructure (finance), Procurement, Technology, plus All staff for the firewall.
+  Products sit with the unit the walks show using them, with design/10 system users: Sage 300
+  order entry → Sales and marketing 30 (o2c step 3); SQL Server stock database → Inbound
+  logistics 30 (p2p step 6); Blue Yonder WMS → Outbound logistics 22 (o2c steps 6–7);
+  supplier portal → Procurement 14 (p2p step 2); cloud database → Technology 16. Human
+  resources has no product in this catalog, so no unit yet (an HR system is a catalog
+  addition). Unit labels are proper names.
+- The warehouse-system event now speaks of pickers, not receivers.
+
+**Rehearsals** (`test_quellis_rehearsal_orders_competent_median_negligent`; the median plan is
+the competent plan with basic training and no process redesign or communication). Final firm
+scores:
+
+| Strategy | Competent | Median | Negligent (all tech, no org) | Do nothing |
+|---|---|---|---|---|
+| Cost leadership | 0.115 | 0.071 | 0 | 0 |
+| Differentiation | 0.108 | 0.063 | 0 | 0 |
+| Customer and supplier intimacy | 0.127 | 0.077 | 0 | 0 |
+| Focus | 0.094 | 0.056 | 0 | 0 |
+
+The median team lands at about 60% of competent, so organisational effort is graded, not a
+cliff. The competent curve dips in rounds 2–3 (disruption) and recovers. Negligent and
+do-nothing both score 0 on the firm score; they differ only on the customer perspective
+(0.70 against 0.50 under cost leadership).
+
+**Explanations, checked in the browser.** The readiness proof plays six rounds on the Quellis
+cohort and passes (routes at four widths, saves, lock, six advances, report, zero errors). The
+debrief showed raw keys and code words ("order to cash … Throttled by mgmt", "Revenue basis:
+10000000", "Operating margin: 99%"). Now it shows the pack's labels ("Order to Cash", "Issue to
+Resolve (Service)"), "Limited most by management", dollar amounts, and "Revenue kept after IT
+costs and losses" (it was never an operating margin; Quellis's is 5.2%).
+
+**Open, needing a decision (engine or economics, not pack content):**
+1. *Money.* Riverside's IT wage ($31k per FTE per round) already matches design/10's developer
+   ($30k), but its budget is a sixth of design/10's ($250k against $1.5M per round) and its
+   product prices are a twelfth to a twenty-fourth. Scaling all money uniformly changes no
+   firm score (tested ×5). Adopting design/10's ratios would make staff cheap relative to
+   software: a rebalancing, not a calibration.
+2. *Financial perspective.* It compares IT cost with whole-firm revenue ($10M per round), so it
+   sits at 0.99 for every team and cannot separate good play from bad.
+3. *Firm score scale.* The best rehearsal reaches 0.127 of 1; the controls all show 0%.
+4. Revenue per round is $60M ÷ 6 rounds = $10M; design/10 has $15M per quarter.
+
 ## 4. Risks
 
 - **Calibration debt.** Riverside's numbers were tuned over many rounds of review; Quellis

@@ -56,6 +56,9 @@ def _round_payload(row: RoundResult, pack: Any | None) -> DebriefRoundOut:
     state_changes = payload.get("state_changes") if isinstance(payload.get("state_changes"), Mapping) else {}
     events = payload.get("events") if isinstance(payload.get("events"), list) else []
     if pack is not None:
+        for capability in score.get("capabilities") or []:
+            if isinstance(capability, dict) and capability.get("capability"):
+                capability.setdefault("label", pack.casepack.labels.capabilities.get(capability["capability"], capability["capability"].replace("_", " ")))
         for event in events:
             if isinstance(event, dict) and event.get("key"):
                 event.setdefault("label", pack.casepack.labels.event_names.get(event["key"], event["key"].replace("_", " ").title()))
@@ -105,7 +108,7 @@ def _report_text(report: DebriefOut) -> str:
         lines.append(f"Capital spend: {item.financials.get('capital_spend', '—')}")
         lines.append(f"Run-rate: {item.financials.get('opex_runrate', '—')}")
         lines.append(f"Revenue basis: {item.financial_model.get('revenue', '—')}")
-        lines.append(f"Operating margin: {item.financial_model.get('operating_margin', '—')}")
+        lines.append(f"Revenue kept after IT costs and losses: {item.financial_model.get('operating_margin', '—')}")
         lines.append(f"Financial model score: {item.financial_model.get('score', '—')}")
         lines.append(f"Technical debt: {item.technical_debt.get('closing', '—')}")
         lines.append("")

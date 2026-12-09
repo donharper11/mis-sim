@@ -184,7 +184,7 @@ LABELS = {
     },
     "events": {  # each message fits its sender and, where it can, a problem from the process walks
         "event_stock_figures": "Luis picked the Voltway order from a list that said 400 packs. He found 388 and wrote it in pencil. Sage 300 still says 400 left the building.",
-        "event_scanners_arrived": "We paid for the new warehouse system in January. I still cannot value our stock: receivers were never trained, so receipts are keyed the next morning, by hand.",
+        "event_scanners_arrived": "We paid for the new warehouse system in January. I still cannot value our stock: pickers were never trained, so shipments are keyed into it the next morning, by hand.",
         "event_line_terminal_support_ending": "Support for the 2014 line data terminals ends in one round. We will not patch them after that.",
         "event_ransomware_demand": "Someone has locked the Sage 300 server and is asking to be paid. Finance is running the close on paper.",
         "event_customer_records_exposed": "Two sales reps left last month and could still open the customer quote files. One of them now works for a competitor.",
@@ -258,6 +258,26 @@ PERSONA_TEXT = {
 COMPANY = {"employees": 614, "sites": 4, "revenue_musd": 60, "founded": 2009,
            "narrative": "Quellis Energy Systems makes lithium-ion cells and battery packs for energy storage and light electric vehicles, from two cell plants, a pack-assembly plant and a head office. It runs on Sage 300, Excel and email, and is starting to modernise how orders, production, suppliers and the books are handled."}
 
+# Q5: which value-chain unit uses each product, and its system users (design/10 §3.1),
+# placed by the process walks: order entry is Sales and marketing (o2c step 3), the stock
+# database is Inbound logistics (p2p step 6), picking and shipping are Outbound logistics
+# (o2c steps 6-7), purchase orders are Procurement (p2p step 2). Human resources has no
+# product in this catalog yet, so it has no unit (an HR system is a catalog addition).
+UNIT_OF = {
+    "line_terminals_2014": ("operations", 90), "plant_spreadsheets": ("operations", 90), "plant_floor_pcs": ("operations", 8),
+    "sage_300_orders": ("sales_marketing", 30), "salesforce_crm": ("sales_marketing", 30), "bi_workspace": ("sales_marketing", 30),
+    "sql_server_2016": ("inbound_logistics", 30), "blue_yonder_wms": ("outbound_logistics", 22),
+    "supplier_portal": ("procurement", 14), "service_cloud": ("service", 24),
+    "sage_300_ledger": ("finance", 35), "oracle_fusion": ("finance", 35),
+    "cloud_database": ("technology", 16), "perimeter_firewall": ("all_staff", 614),
+}
+UNIT_LABELS = {
+    "inbound_logistics": "Inbound logistics", "operations": "Operations", "outbound_logistics": "Outbound logistics",
+    "sales_marketing": "Sales and marketing", "service": "Service", "finance": "Firm infrastructure (finance)",
+    "procurement": "Procurement", "technology": "Technology", "all_staff": "All staff",
+}
+PACK_VERSION = "0.1.1"  # 0.1.0: Q1-Q4; 0.1.1: Q5 units
+
 PEOPLE_COUNTS = {  # catalog people_affected counts: Quellis system users per unit (design/10 §3.1)
     "line_terminals_2014": 90, "sage_300_orders": 90, "blue_yonder_wms": 30, "sage_300_ledger": 35, "plant_spreadsheets": 90,
     "perimeter_firewall": 614, "salesforce_crm": 30, "bi_workspace": 30, "supplier_portal": 30, "service_cloud": 24,
@@ -302,7 +322,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
 
     # pack.yaml
     pack = data["pack.yaml"]
-    pack.update(pack_key="quellis_energy", pack_version="0.1.0", display_name="Quellis Energy Systems", vertical="battery_manufacturing")
+    pack.update(pack_key="quellis_energy", pack_version=PACK_VERSION, display_name="Quellis Energy Systems", vertical="battery_manufacturing")
     pack.update(identity or {})
     pack["company"] = COMPANY if facts else {**pack["company"], "narrative": COMPANY["narrative"]}
     st = pack["initial_state"]
@@ -312,7 +332,10 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
     for u in st["unit_responses"]:
         u["responding"] = [x.replace("picking_20_minutes_slower", "receiving_20_minutes_slower").replace("spreadsheets_still_daily", "stock_sheets_still_daily") for x in u["responding"]]
         if facts:
-            u["people"] = {"inbound_logistics": 30, "operations": 90, "finance": 35}.get(u["unit"], u["people"])
+            if u["unit"] == "inbound_logistics":  # the warehouse system now sits with Outbound logistics
+                u["unit"] = "outbound_logistics"
+                u["responding"] = [x.replace("receiving_", "picking_") for x in u["responding"]]
+            u["people"] = {"outbound_logistics": 22, "operations": 90, "finance": 35}.get(u["unit"], u["people"])
 
     # capabilities: procure-to-pay sits in inbound logistics and needs supplier data
     for c in data["capabilities.yaml"] if facts else []:
@@ -326,7 +349,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
     # catalog: people, wording, supplier data owners
     for item in data["catalog.yaml"]:
         if facts:
-            item["people_affected"]["count"] = PEOPLE_COUNTS[item["key"]]
+            item["people_affected"]["org_unit"], item["people_affected"]["count"] = UNIT_OF[item["key"]]
         if item["key"] == CATALOG["erp_suite"]:
             item["description"], item["vendor_examples"] = ERP_TEXT
         if facts and item["key"] in ("supplier_portal", "oracle_fusion"):
@@ -373,9 +396,23 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
     rd[EVENTS["checkout_queues_lengthen"]]["explanation"] = "Temporary expediting of cells prevents this round's line-stoppage consequence. TODO: calibrate M1/M4"
     rd[EVENTS["warehouse_rollout_gap"]]["explanation"] = "Temporary support on the receiving dock prevents this round's rollout disruption. TODO: calibrate M1/M4"
 
-    # runtime: org unit display labels
-    for key, unit in data["runtime.yaml"]["people"]["units"].items():
-        unit["label"] = key.replace("_", " ")
+    # runtime: org units. With facts, the units are the ones UNIT_OF uses (same starting
+    # resistance as Riverside's, which authored one value for every unit).
+    runtime_units = data["runtime.yaml"]["people"]["units"]
+    if facts:
+        template = next(iter(runtime_units.values()))
+        wanted = sorted({unit for unit, _ in UNIT_OF.values()})
+        data["runtime.yaml"]["people"]["units"] = runtime_units = {key: {**template} for key in wanted}
+        registry = data["runtime.yaml"]
+        for section in ("units", "provenance"):
+            entries = registry[section]
+            sample = next(v for k, v in entries.items() if k.startswith("/people/units/"))
+            for k in [k for k in entries if k.startswith("/people/units/")]:
+                del entries[k]
+            for key in wanted:
+                entries[f"/people/units/{key}/initial_resistance"] = sample
+    for key, unit in runtime_units.items():
+        unit["label"] = UNIT_LABELS.get(key, key.replace("_", " ").capitalize())
 
     for f, d in data.items():
         target = out / f

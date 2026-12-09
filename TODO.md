@@ -42,8 +42,10 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
   `backend/scripts/build_quellis_pack.py`, 0 errors / 0 warnings, 12 port tests) DONE 2026-12-09.
   Q3 (messages fit senders, 3 events from the order-to-cash walk, scripted plans respond) DONE
   2026-12-09. Q4 DONE 2026-12-09: the live demo runs Quellis (both sections; switch script,
-  release 1131f98; design/13 §3d). Next: Q5 calibration with pack 0.1.1 (unit labels, nine
-  value-chain units), then Q6.
+  release 1131f98; design/13 §3d). Q5 DONE 2026-12-09: pack 0.1.1 (nine units from design/10
+  and the walks), competent/median/negligent rehearsal, debrief explanations readable
+  (design/13 §3e). Four calibration decisions open there (money ratios, financial
+  perspective, firm-score scale, revenue per round). Next: Q6.
   Individual hands-on work is not scored for now (user D2).
 - [ ] **PORT-01 — PLANNED (2026-12-09):** move the prototype pages (Quellis, design canvas) into
   the live app per `design/12-prototype-port-plan.md`. Blocked on two user decisions: D1 Quellis

@@ -121,8 +121,8 @@
   - entity: stock
     to_capability: order_to_cash
   people_affected:
-    org_unit: operations
-    count: 90
+    org_unit: sales_marketing
+    count: 30
   training_options:
     none:
       cost: 0
@@ -200,8 +200,8 @@
   - entity: stock
     to_capability: order_to_cash
   people_affected:
-    org_unit: inbound_logistics
-    count: 30
+    org_unit: outbound_logistics
+    count: 22
   training_options:
     none:
       cost: 0
@@ -624,8 +624,8 @@
   - entity: customer
     to_capability: customer_insight
   people_affected:
-    org_unit: sales_marketing
-    count: 30
+    org_unit: procurement
+    count: 14
   training_options:
     none:
       cost: 0
@@ -764,8 +764,8 @@
   - entity: sales_order
     to_capability: record_to_report
   people_affected:
-    org_unit: technology
-    count: 2
+    org_unit: inbound_logistics
+    count: 30
   training_options:
     none:
       cost: 0
@@ -907,7 +907,7 @@
     to_capability: customer_insight
   people_affected:
     org_unit: technology
-    count: 2
+    count: 16
   training_options:
     none:
       cost: 0

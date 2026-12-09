@@ -22,6 +22,7 @@ from app.simulation import models as simulation_models
 from app.simulation.content import load_runtime_pack
 from app.simulation import games
 from app.simulation.games import ARCHETYPES, run_game
+from app.simulation.types import SheetPatchV1
 
 ROOT = Path(__file__).parents[1]
 QUELLIS = ROOT / "packs" / "quellis_energy"
@@ -172,3 +173,30 @@ def test_quellis_events_come_from_the_walks():
     events = {e.key: e for e in load_runtime_pack(QUELLIS).casepack.events}
     assert {"dangerous_goods_hold", "cash_in_suspense", "two_quotes_one_order"} <= events.keys()
     assert events["cash_in_suspense"].outcomes.revenue_loss == 12767  # the o2c walk's suspense gap
+
+
+def _median_plan(pack, strategy):
+    """The competent plan with basic instead of full training and no process redesign or
+    communication: a team that buys the same technology but does half the organisational work."""
+    plans = []
+    for patch in games.decision_plan("balanced", pack, strategy):
+        categories = {c: [games._command_payload(x) for x in cmds] for c, cmds in patch.replace_categories.items()
+                      if c not in ("process_redesign", "communication")}
+        for row in categories.get("training", []):
+            if row.get("option") == "full":
+                row["option"] = "basic"
+        plans.append(SheetPatchV1.model_validate({"version": 1, "replace_categories": categories}))
+    return plans
+
+
+def test_quellis_rehearsal_orders_competent_median_negligent(tmp_path):
+    """Q5 rehearsal: organisational effort is graded, not a cliff (design/13 §3e)."""
+    pack = load_runtime_pack(QUELLIS)
+    final = {}
+    for name, archetype, plans in (("competent", "balanced", None), ("median", "balanced", _median_plan(pack, "cost_leadership")),
+                                   ("negligent", "all_tech_no_org", None)):
+        db = _engine(tmp_path / f"{name}.db")
+        final[name] = run_game(db, pack, archetype, "cost_leadership", 1, 1, plans=plans)[-1]["score"]["firm_score"]
+        db.dispose()
+    assert final["competent"] > final["median"] > final["negligent"], final
+    assert 0.4 < final["median"] / final["competent"] < 0.8, final

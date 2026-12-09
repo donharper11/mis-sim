@@ -6,7 +6,8 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      "/api": "http://localhost:8211"
+      // API_TARGET lets a local rehearsal API run beside the production container on 8211.
+      "/api": process.env.API_TARGET || "http://localhost:8211"
     }
   }
 });
