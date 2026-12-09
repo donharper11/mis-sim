@@ -1,0 +1,150 @@
+"""Quellis Energy Systems pack (design/13 Q1–Q2): valid, loadable, and a faithful port.
+
+Quellis starts from Riverside's validated numeric skeleton under Quellis names, so the
+same six-round decision plans must produce the same numbers on both packs. This guards
+the generator (scripts/build_quellis_pack.py) until Q5 calibrates Quellis on its own.
+"""
+
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+from sqlalchemy import create_engine
+
+from app.casepack.validate import validate_pack_dir
+from app.models import host_platform as host_models
+from app.models import platform as platform_models
+from app.models.base import Base
+from app.round import models as round_models
+from app.simulation import models as simulation_models
+from app.simulation.content import load_runtime_pack
+from app.simulation import games
+from app.simulation.games import ARCHETYPES, run_game
+
+ROOT = Path(__file__).parents[1]
+QUELLIS = ROOT / "packs" / "quellis_energy"
+RIVERSIDE = ROOT / "packs" / "riverside_grocery"
+
+_spec = importlib.util.spec_from_file_location("build_quellis_pack", ROOT / "scripts" / "build_quellis_pack.py")
+build = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(build)
+
+
+def _engine(path):
+    db = create_engine(f"sqlite:///{path}", future=True)
+    Base.metadata.create_all(db, tables=[x.__table__ for x in (*platform_models.ALL_TABLES, *host_models.ALL_TABLES, *round_models.ALL_TABLES, *simulation_models.ALL_TABLES)])
+    return db
+
+
+def _canonical(value):
+    """Order-free form: the engine sorts rows by key, and renamed keys sort differently."""
+    if isinstance(value, dict):
+        return {k: _canonical(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return sorted((_canonical(v) for v in value), key=lambda v: json.dumps(v, sort_keys=True, default=str))
+    return value
+
+
+def _numbers(value, path=""):
+    if isinstance(value, bool) or value is None:
+        return {}
+    if isinstance(value, (int, float)):
+        return {path: value}
+    out = {}
+    if isinstance(value, dict):
+        for key, child in value.items():
+            out.update(_numbers(child, f"{path}/{key}"))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            out.update(_numbers(child, f"{path}/{index}"))
+    return out
+
+
+def test_quellis_validates_clean_and_loads():
+    report = validate_pack_dir(QUELLIS)
+    assert report.errors == [] and report.warnings == []
+    pack = load_runtime_pack(QUELLIS)
+    meta = pack.casepack.metadata
+    assert (meta.pack_key, meta.display_name, meta.company.employees) == ("quellis_energy", "Quellis Energy Systems", 614)
+    assert {c.key for c in pack.casepack.capabilities} == {"order_to_cash", "plan_to_produce", "record_to_report", "customer_insight", "procure_to_pay", "service", "firm_infrastructure"}
+
+
+def test_quellis_wording_has_no_grocery_terms():
+    labels = load_runtime_pack(QUELLIS).casepack.labels.model_dump()
+    grocery = re.compile(r"\b(grocer\w*|riverside|checkouts?|point-of-sale|shopping|shoppers?|households?|aisles?|stores)\b", re.I)
+    hits = [f"{section}.{key}: {text}" for section, rows in labels.items() if isinstance(rows, dict)
+            for key, text in rows.items() if grocery.search(str(text))]
+    assert hits == []
+
+
+def test_quellis_overrides_are_facts_not_renames():
+    pack = load_runtime_pack(QUELLIS).casepack
+    users = {x.key: x.people_affected.count for x in pack.catalog}
+    assert users["sage_300_ledger"] == 35 and users["line_terminals_2014"] == 90 and users["perimeter_firewall"] == 614
+    assert "supplier" in {e.key for e in pack.entities}
+
+
+def _order_preserving_build():
+    """A fresh copy of the generator whose renames keep Riverside's sort order.
+
+    The engine breaks ties by key name (e.g. graph.serving_path takes the shortest,
+    then lexicographically first, path), so Quellis names legitimately change which
+    node wins a tie. Appending a suffix to every renamed key keeps the order, so any
+    numeric difference left can only come from a reference the rename broke."""
+    spec = importlib.util.spec_from_file_location("build_quellis_pack_suffix", ROOT / "scripts" / "build_quellis_pack.py")
+    b = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(b)
+    maps = (b.CAPABILITIES, b.CATALOG, b.ROLES, b.ENTITIES, b.LEVELS, b.DRIVERS_AND_UNITS, b.EVENTS, b.LABEL_KEYS, b.WATCH, b.PERSONAS, b.UNITS)
+    old_personas = dict(b.PERSONAS)
+    for m in maps:
+        for k in m:
+            m[k] = k + "_q"
+    b.TOKENS.clear()
+    for m in maps[:-1]:
+        b.TOKENS.update(m)
+    b.SUBSTRING.clear()
+    b.SUBSTRING.update({**b.CATALOG, **b.PERSONAS})
+    for section in b.LABELS.values():
+        section.clear()
+    b.PERSONA_TEXT = {k + "_q": b.PERSONA_TEXT[v] for k, v in old_personas.items()}
+    return b
+
+
+@pytest.mark.parametrize("archetype", ARCHETYPES)
+def test_quellis_rename_replays_riverside_numbers(tmp_path, monkeypatch, archetype):
+    """Names and wording only: every number of a six-round game must match Riverside's."""
+    b = _order_preserving_build()
+    skeleton = b.build(tmp_path / "skeleton", facts=False)
+    riverside_fixture = games.GAME_FIXTURES["riverside_grocery"]
+    decisions = tmp_path / "decisions.json"
+    decisions.write_text(json.dumps(b.walk(json.loads(Path(riverside_fixture["decisions"]).read_text()))))
+    renamed = b.walk({k: v for k, v in riverside_fixture.items() if k != "decisions"})
+    monkeypatch.setitem(games.GAME_FIXTURES, "quellis_energy", {**renamed, "decisions": decisions})
+    reports = {}
+    for name, path in (("riverside", RIVERSIDE), ("quellis", skeleton)):
+        db = _engine(tmp_path / f"{name}.db")
+        reports[name] = run_game(db, load_runtime_pack(path), archetype, "cost_leadership", 1, 1)
+        db.dispose()
+    expected = _numbers(_canonical(b.walk(reports["riverside"])))
+    actual = _numbers(_canonical(reports["quellis"]))
+    assert expected.keys() == actual.keys()
+    assert expected == actual
+
+
+def test_quellis_fixture_is_riverside_renamed():
+    riverside, quellis = games.GAME_FIXTURES["riverside_grocery"], games.GAME_FIXTURES["quellis_energy"]
+    for key in riverside:
+        if key != "decisions":
+            assert build.walk(riverside[key]) == quellis[key], key
+    assert json.loads(Path(quellis["decisions"]).read_text()) == build.walk(json.loads(Path(riverside["decisions"]).read_text()))
+
+
+@pytest.mark.parametrize("strategy", ("cost_leadership", "differentiation", "customer_supplier_intimacy", "focus_strategy"))
+def test_quellis_plays_six_rounds(tmp_path, strategy):
+    db = _engine(tmp_path / "q.db")
+    reports = run_game(db, load_runtime_pack(QUELLIS), "balanced", strategy, 1, 1)
+    db.dispose()
+    assert len(reports) == 6
+    assert all(0 <= r["score"]["firm_score"] <= 1 for r in reports)

@@ -61,13 +61,64 @@ Done, full backend suite green (839 + 2 new portability tests):
 - TCO estimates find services by role (`compute_capacity`, `backup_recovery`) and use the
   pack's first integration tier, not Riverside keys.
 - the dead Riverside runtime generator (250 lines) is deleted.
-- headless games (`games.py`) read a per-pack fixture (`GAME_FIXTURES`); Quellis gets one in Q5.
+- headless games (`games.py`) read a per-pack fixture (`GAME_FIXTURES`); Quellis has a renamed copy (Q1), and Q5 replaces it.
 
 Kept, with Quellis expected to reuse them: the engine's fixed role keys `identity_access`,
 `client_access`, `failover`, `compute_capacity`, `backup_recovery`; sponsor archetypes
 `c_suite`/`finance`; the casepack validator's closed lists (14 archetypes, 7 review areas,
 10 action types, 11 precondition types, 5 watch metrics). Seeds and the demo cohort still name
 Riverside: that is Q4.
+
+## 3b. Q1–Q2 result (2026-12-09)
+
+Q1 and Q2 were done together: `backend/scripts/build_quellis_pack.py` generates
+`backend/packs/quellis_energy/` (content files and `runtime.yaml`) from Riverside's validated
+numeric skeleton. Casepack validator: 0 errors, 0 warnings. Runtime loader: passes. Full backend
+suite: 853 passed, 48 skipped. Edit the script, not the generated YAML.
+
+What the generator does:
+1. Renames every case key with a context-aware walk. Org units are handled apart from
+   capabilities because Riverside reuses `store_operations`, `marketing_sales` and `service` for
+   both. JSON-pointer segments in the runtime registry and `initial_<product>` asset ids are
+   renamed too.
+2. Rewrites the wording students see: labels, event messages, personas (voice, stance,
+   fallback), the narrative, needs-attention items and review warnings.
+3. Overrides Quellis facts (`facts=True`): company (614 people, 4 sites, $60M revenue),
+   system users per application (design/10 §3.1), a new `supplier` entity (procure to pay
+   needs supplier data; the supplier portal and Oracle Fusion own it), and procure to pay
+   placed in inbound logistics.
+4. Writes the headless-game fixture `tests/fixtures/quellis_v1_decisions.json`.
+
+| Riverside | Quellis |
+|---|---|
+| order_fulfilment | order_to_cash |
+| store_operations (capability) | plan_to_produce |
+| financial_reporting | record_to_report |
+| marketing_sales (capability) | procure_to_pay |
+| customer_insight, service, firm_infrastructure | same keys; service is labelled "Issue to Resolve (Service)" |
+| org units store_operations, warehouse, finance, firm, marketing_sales, service, it | operations, inbound_logistics, finance, all_staff, sales_marketing, service, technology |
+| pos_system_2011, order_mgmt_v42, centraline_im7, accounting_package | line_terminals_2014, sage_300_orders (SW-100), blue_yonder_wms (SW-121), sage_300_ledger (SW-100) |
+| store_spreadsheets, customer_database, service_desk, erp_suite | plant_spreadsheets (SW-040), salesforce_crm (SW-126), service_cloud (SW-129), oracle_fusion (SW-111) |
+| ecommerce_site, order_db_cluster, nosql_database, store_back_office_pc | supplier_portal (SW-073), sql_server_2016 (SW-042), cloud_database (SW-043), plant_floor_pcs (SW-010) |
+| next_gen_firewall, analytics_workspace | perimeter_firewall, bi_workspace |
+| entities order, inventory, product, sale, service_ticket | sales_order, stock, part, production_record, warranty_claim (+ new supplier) |
+| personas Tom Beckett, Dana Ruiz, Centraline, Maya Oduya, Lena Hart, Rob Alderman, Priya Shah, Sam Okoro | Tom Becker, Grace Liu, Linecraft Systems, Dana Okafor, Ana Petrova, Victor Hale (CEO), Helen Brandt (auditor), Ines Moreau (Voltway) |
+
+Kept unchanged: platform service keys, strategies, policies, stakeholder archetypes, engine role
+keys. `provenance.note` text keeps Riverside's history on purpose; students do not see it.
+
+How the port is proven (`backend/tests/test_quellis_pack.py`, 12 tests):
+- A skeleton build (names and wording only, `facts=False`) plays all four test teams for six
+  rounds, and every number matches Riverside. Renames in that build keep Riverside's sort order
+  because the engine breaks ties by key name (`graph.serving_path` takes the shortest, then
+  alphabetically first, path). With the real Quellis names a different node can win a tie, for
+  example recovery time 8 h instead of 12 h in one event. That is correct engine behaviour, and
+  Q5 calibration covers it.
+- The shipped pack validates clean, plays six rounds under every strategy, has no grocery
+  wording in its labels, and carries the Quellis facts.
+
+Still Riverside-shaped until Q3–Q5: event and watch-rule thresholds, all costs, capacities and
+demand curves (Riverside numbers under Quellis names), and the decision fixture plans.
 
 ## 4. Risks
 
