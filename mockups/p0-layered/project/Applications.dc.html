@@ -74,6 +74,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 .lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
 .lnk:hover{text-decoration:underline}
 .sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+.demo-hot{box-shadow:0 0 0 3px #85B8FF}
 </style>
 </helmet>
 <div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
@@ -108,12 +109,18 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></span><h1 class="pg-title">Applications</h1><span class="pg-tag">Laudon ch. 2, 9</span></div>
 <p class="pg-desc">The systems each unit works in every day: what to buy, build or keep.</p>
 </header>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:980px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></span>
 <span style="font-size:20px;font-weight:600">View existing applications</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">See what each unit uses today and how well it meets the unit's needs. Open any row to change it.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goDemo}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
+<span style="font-size:20px;font-weight:600">Watch a vendor demo</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Click through a product with Quellis records, replaying a problem from your inbox. Then mark a fit-gap checklist against the unit's needs.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{demoLine}}</span>
 </button>
 <button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
@@ -248,7 +255,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <sc-if value="{{isProduct}}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px"><span class="pill" style="background:{{prod.tagBg}};color:{{prod.tagFg}}">{{prod.tag}}</span><strong>{{prod.name}}</strong><span class="mono">{{prod.id}}</span><span style="color:#626F86">{{prod.vendorName}}</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px"><span class="pill" style="background:{{prod.tagBg}};color:{{prod.tagFg}}">{{prod.tag}}</span><strong>{{prod.name}}</strong><span class="mono">{{prod.id}}</span><span style="color:#626F86">{{prod.vendorName}}</span><sc-if value="{{prod.demo}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{prod.watch}}" style="margin-left:auto">▶ Watch the demo and fit-gap</button></sc-if></div>
 <sc-if value="{{prod.showTier}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600">Tier</span>
 <div role="radiogroup" aria-label="Tier" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
@@ -313,7 +320,60 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </section>
 </sc-if>
 
-<p style="margin:0;font-size:12px;color:#626F86">Prototype · sample prices and levels (design/11 add-ons, first guesses) · vendor names as text only · Quellis Energy Systems is fictional.</p>
+<sc-if value="{{isDemo}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{dm.back}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">{{dm.backLabel}}</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span><h1 class="pg-title">Vendor demos and fit-gap</h1><span class="pg-tag">Laudon ch. 2, 9</span></div><p class="pg-desc">Click through a product's main screens with Quellis records, then mark how well it covers the unit's needs.</p></div>
+</header>
+
+<div role="tablist" aria-label="Demos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+<sc-for list="{{dm.list}}" as="d" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{d.sel}}" onClick="{{d.go}}" class="card" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:12px 14px;display:flex;gap:12px;align-items:center;border:{{d.border}}">
+<span style="width:40px;height:40px;border-radius:4px;background:{{d.color}};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none">{{d.glyph}}</span>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:700;font-size:14px">{{d.product}} <span class="mono" style="font-weight:400">{{d.pid}}</span></span><span style="display:block;font-size:12px;color:#5E6B81">{{d.unit}} · {{d.problem}}</span><span style="display:block;font-size:12px;font-weight:600;color:{{d.stFg}};margin-top:2px">{{d.status}}</span></span>
+</button>
+</sc-for>
+</div>
+
+<section class="card" style="padding:14px 16px;display:flex;gap:12px;align-items:flex-start;background:#FFFBF0;border-color:#F5CD47">
+<span style="width:36px;height:36px;border-radius:50%;background:#7F5F01;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none">{{dm.cur.initials}}</span>
+<div style="font-size:14px;line-height:1.55"><div style="font-size:12px;color:#5E6B81">{{dm.cur.who}}</div><div style="font-weight:700">{{dm.cur.subject}}</div><div>“{{dm.cur.quote}}”</div></div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section aria-label="Product demo" style="flex:3 1 640px;min-width:0;display:flex;flex-direction:column;gap:10px">
+<ol aria-label="Demo steps" style="list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{dm.steps}}" as="s" hint-placeholder-count="4"><li><button type="button" onClick="{{s.go}}" aria-current="{{s.cur}}" style="font:inherit;font-size:12px;font-weight:600;min-height:30px;padding:0 10px;border-radius:999px;cursor:pointer;border:1px solid {{s.bd}};background:{{s.bg}};color:{{s.fg}}">{{s.label}}</button></li></sc-for></ol>
+<div style="border:1px solid #B3B9C4;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 4px 12px rgba(9,30,66,.12)">
+<div style="display:flex;align-items:center;gap:8px;padding:7px 12px;background:#F1F2F4;border-bottom:1px solid #DCDFE4"><span style="width:10px;height:10px;border-radius:50%;background:#E34935"></span><span style="width:10px;height:10px;border-radius:50%;background:#E2B203"></span><span style="width:10px;height:10px;border-radius:50%;background:#22A06B"></span><span style="flex:1;margin-left:8px;padding:3px 10px;border-radius:3px;background:#fff;font-size:12px;color:#5E6B81">{{dm.cur.url}}</span></div>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;background:{{dm.cur.color}};color:#fff"><strong style="font-size:14px">{{dm.cur.product}}</strong><span style="font-size:13px;opacity:.85">{{dm.scr.crumb}}</span><span style="margin-left:auto;font-size:12px;opacity:.85">Signed in as {{dm.scr.user}}</span></div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:12px;min-height:300px">
+<h2 style="margin:0;font-size:18px;font-weight:700">{{dm.scr.title}}</h2>
+<sc-if value="{{dm.scr.alert}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:4px;background:{{dm.scr.alertBg}};border-left:4px solid {{dm.scr.alertBd}};font-size:14px;line-height:1.5"><strong style="color:{{dm.scr.alertBd}}">{{dm.scr.alertHead}}</strong><span>{{dm.scr.alert}}</span></div></sc-if>
+<sc-if value="{{dm.scr.hasFields}}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 16px"><sc-for list="{{dm.scr.fields}}" as="f" hint-placeholder-count="4"><div style="font-size:13px"><div style="font-size:11px;font-weight:700;color:#5E6B81;text-transform:uppercase;letter-spacing:.03em">{{f.k}}</div><div style="font-weight:600;color:{{f.fg}};margin-top:2px">{{f.v}}</div></div></sc-for></div></sc-if>
+<sc-if value="{{dm.scr.hasTable}}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto;border:1px solid #DCDFE4;border-radius:4px"><table class="grid" style="min-width:560px"><thead><tr><sc-for list="{{dm.scr.cols}}" as="c" hint-placeholder-count="4"><th scope="col">{{c}}</th></sc-for></tr></thead><tbody><sc-for list="{{dm.scr.rows}}" as="r" hint-placeholder-count="4"><tr style="cursor:default;background:{{r.bg}}"><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><td style="font-weight:{{r.fw}}">{{c}}</td></sc-for></tr></sc-for></tbody></table></div></sc-if>
+<div style="display:flex;justify-content:flex-end;margin-top:auto"><sc-if value="{{dm.scr.hot}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary demo-hot" onClick="{{dm.next}}">{{dm.scr.hot}}</button></sc-if><sc-if value="{{dm.done}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{dm.restart}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Watch again</button></sc-if></div>
+</div>
+</div>
+<div style="padding:12px 14px;border-radius:4px;background:#E9F2FF;font-size:14px;line-height:1.55"><strong>What you are seeing.</strong> {{dm.scr.say}}</div>
+<sc-if value="{{dm.scr.note}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#7F5F01">{{dm.scr.note}}</div></sc-if>
+</section>
+
+<section class="card" aria-label="Fit-gap checklist" style="flex:2 1 400px;min-width:0;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0;font-size:16px;font-weight:600">Fit-gap: {{dm.cur.unit}}</h2><span style="font-size:12px;color:#5E6B81">{{dm.marked}} of 5 marked</span></div>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">For each need, what would it take with {{dm.cur.product}}? <strong>Fits</strong> works as delivered · <strong>Configure</strong> set up by Quellis, no code · <strong>Add-on</strong> another module or product · <strong>Gap</strong> not covered.</p>
+<sc-for list="{{dm.fg}}" as="n" hint-placeholder-count="5">
+<div style="border-top:1px solid #EBECF0;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:14px;font-weight:600">{{n.need}} <span style="font-size:11px;font-weight:700;color:#5E6B81">{{n.weight}}</span></div>
+<div role="radiogroup" aria-label="{{n.need}}" style="display:flex;flex-wrap:wrap"><sc-for list="{{n.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.checked}}" class="tier" onClick="{{o.pick}}" style="background:{{o.bg}};color:{{o.fg}};border-color:{{o.bd}}">{{o.label}}</button></sc-for></div>
+<sc-if value="{{n.shown}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.5;padding:6px 10px;border-radius:4px;background:{{n.vBg}}"><strong>Vendor says {{n.vendor}}.</strong> {{n.why}}</div></sc-if>
+</div>
+</sc-for>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #EBECF0;padding-top:12px"><button type="button" class="btn primary" onClick="{{dm.compare}}" aria-disabled="{{dm.cmpOff}}" style="opacity:{{dm.cmpOp}}">Compare with the vendor's answers</button><span style="font-size:13px;color:#44546F">{{dm.result}}</span></div>
+</section>
+</div>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · demo screens are illustrations made for this case, not the vendors' real screens · sample prices and levels (design/11 add-ons, first guesses) · vendor names as text only · Quellis Energy Systems is fictional.</p>
 </main>
 </div>
 </x-dc>
@@ -321,11 +381,11 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { view: 'landing', step: 0, maxStep: 0, gateMsg: '', unit: 8, arch: 'suite', vendor: '', tier: 1, custom: [], build: [0, 1, 2], adds: [], q: -1, wizMsg: '', added: [{ unit: 5, pid: 'SW-111', prodId: 'SW-111', app: 'Oracle Fusion Cloud ERP', module: 'Finance', used: 'Ledger, close, budgets and reporting', arch: 'Suite module', vendor: 'Oracle', tier: 'Standard', tierI: 1, adds: [], addons: [], custom: [], build: [], fit: 0.29, baseOp: 0.045, cost: 0.045, created: '2', pending: false }], uSel: 8, edit: -1, ed: null };
+    this.state = { view: 'landing', step: 0, maxStep: 0, gateMsg: '', unit: 8, arch: 'suite', vendor: '', tier: 1, custom: [], build: [0, 1, 2], adds: [], q: -1, wizMsg: '', added: [{ unit: 5, pid: 'SW-111', prodId: 'SW-111', app: 'Oracle Fusion Cloud ERP', module: 'Finance', used: 'Ledger, close, budgets and reporting', arch: 'Suite module', vendor: 'Oracle', tier: 'Standard', tierI: 1, adds: [], addons: [], custom: [], build: [], fit: 0.29, baseOp: 0.045, cost: 0.045, created: '2', pending: false }], uSel: 8, edit: -1, ed: null, demo: 'D1', dstep: 0, fg: {}, fgShown: {}, demoFrom: 'landing' };
   }
   renderVals() {
     var APROD = {"SW-040": ["Spreadsheet", "Microsoft Excel", "Microsoft"], "SW-035": ["Email client", "Microsoft Outlook", "Microsoft"], "SW-100": ["Accounting system", "Sage 300", "Sage"], "SW-101": ["Design (CAD)", "Autodesk AutoCAD", "Autodesk"], "SW-110": ["ERP suite", "SAP S/4HANA", "SAP"], "SW-111": ["ERP suite", "Oracle Fusion Cloud ERP", "Oracle"], "SW-112": ["ERP suite", "Microsoft Dynamics 365", "Microsoft"], "SW-113": ["ERP suite", "Kingdee Cloud", "Kingdee"], "SW-120": ["Warehouse management", "Manhattan WMS", "Manhattan Associates"], "SW-121": ["Warehouse management", "Blue Yonder WMS", "Blue Yonder"], "SW-122": ["Manufacturing execution (MES)", "Siemens Opcenter", "Siemens"], "SW-123": ["Manufacturing execution (MES)", "Rockwell Plex", "Rockwell Automation"], "SW-124": ["Transport management", "Oracle Transportation Management", "Oracle"], "SW-125": ["Transport management", "Blue Yonder TMS", "Blue Yonder"], "SW-126": ["CRM", "Salesforce Sales Cloud", "Salesforce"], "SW-127": ["CRM", "HubSpot Sales Hub", "HubSpot"], "SW-128": ["CRM", "Salesforce Service Cloud", "Salesforce"], "SW-129": ["CRM", "ServiceNow Customer Service", "ServiceNow"], "SW-130": ["Financials", "Oracle NetSuite", "Oracle"], "SW-131": ["Financials", "Workday Financials", "Workday"], "SW-132": ["Human capital management", "Workday HCM", "Workday"], "SW-133": ["Human capital management", "SAP SuccessFactors", "SAP"], "SW-134": ["IT service management", "ServiceNow ITSM", "ServiceNow"], "SW-135": ["IT service management", "Jira Service Management", "Atlassian"], "SW-136": ["Procurement", "SAP Ariba", "SAP"], "SW-137": ["Procurement", "Coupa", "Coupa"], "SV-001": ["IT services", "In-house IT team", "Quellis (in-house)"], "SV-002": ["IT services", "Accenture", "Accenture"]};
-    var self = this, st = this.state;
+    var self = this, st = this.state, DEMO_OF = { 'SW-126': 'D1', 'SW-111': 'D2', 'SW-122': 'D3' };
     var m = function (n) { return '$' + n.toFixed(2) + 'M'; };
     var TIERS = ['Basic', 'Standard', 'Advanced', 'Premium'], MULT = [1, 1.5, 2.2, 3];
     var PR = { P1: 0.6, P2: 0.5, P3: 0.5, P4: 0.3, P5: 0.4, P6: 0.4 };
@@ -474,7 +534,8 @@ class Component extends DCLogic {
     var pfeat = ['P1', 'P2', 'P4', 'P5', 'P6'];
     return {
       platform: pfeat.map(function (p) { return { k: PN[p], v: Math.round(PR[p] * 100) + ' / 100', fg: wfg(PR[p]) }; }),
-      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard',
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isDemo: st.view === 'demo', dm: self.demoVals(U),
+      goDemo: function () { self.setState({ view: 'demo', demoFrom: 'landing' }); }, demoLine: '3 demos · ' + Object.keys(st.fgShown || {}).length + (Object.keys(st.fgShown || {}).length === 1 ? ' fit-gap done' : ' fit-gaps done'),
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); },
       goWizard: function () { self.setState({ view: 'wizard', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', vendor: '', mf: 'all', adds: defaultsOf(U[st.unit]), custom: [], q: -1 }); },
       existingLine: inv.length + ' applications across 9 units · ' + st.added.length + ' added by your team',
@@ -519,7 +580,7 @@ class Component extends DCLogic {
           cost: a.key === 'custom' ? 'About $0.25M a need · 3+ rounds' : m(a.cap) + ' upfront (Standard) · ' + a.lead + ' round',
           cover: u.needs.map(function (n, i) { return { short: n, pct: Math.round(cv[i] * 100) }; }),
           pick: function () { self.setState({ arch: a.key, vendor: '', custom: [] }); } }; }),
-      prod: { tag: TAGS[st.arch][0], tagBg: TAGS[st.arch][1], tagFg: TAGS[st.arch][2], name: st.arch === 'custom' ? 'Quellis ' + u.core + ' (built by ' + APROD[vendor][1] + ')' : APROD[vendor][1], id: vendor, vendorName: APROD[vendor][2], vendorLabel: st.arch === 'custom' ? 'Who builds it' : 'Product', vendor: vendor, vendors: vendors.map(function (k) { return { id: k, label: plabel(k) }; }), setVendor: function (ev) { self.setState({ vendor: ev.target.value }); },
+      prod: { demo: !!DEMO_OF[vendor] && st.arch !== 'custom', watch: function () { self.setState({ view: 'demo', demo: DEMO_OF[vendor], dstep: 0, demoFrom: 'wizard' }); }, tag: TAGS[st.arch][0], tagBg: TAGS[st.arch][1], tagFg: TAGS[st.arch][2], name: st.arch === 'custom' ? 'Quellis ' + u.core + ' (built by ' + APROD[vendor][1] + ')' : APROD[vendor][1], id: vendor, vendorName: APROD[vendor][2], vendorLabel: st.arch === 'custom' ? 'Who builds it' : 'Product', vendor: vendor, vendors: vendors.map(function (k) { return { id: k, label: plabel(k) }; }), setVendor: function (ev) { self.setState({ vendor: ev.target.value }); },
         showTier: st.arch !== 'custom', tiers: TIERS.map(function (tn, ti) { var p = ti === st.tier; return { label: tn, pressed: p ? 'true' : 'false', bg: p ? '#0C66E4' : '#fff', fg: p ? '#fff' : '#172B4D', bd: p ? '#0C66E4' : '#DCDFE4', pick: function () { self.setState({ tier: ti }); } }; }),
         pickLabel: st.arch === 'custom' ? 'Needs to build' : 'Customise (optional, up to 2)', pickHint: st.arch === 'custom' ? 'Tick each need you will pay to build.' : 'Laudon ch. 9: one firm spent $10M over 13 years maintaining 6,400 customisations. Use sparingly.',
         needPicks: prodNeedPicks,
@@ -551,6 +612,87 @@ class Component extends DCLogic {
           if (row.arch.indexOf('Suite') === 0) row.arch = 'Suite module';
           self.setState({ added: st.added.concat([row]), view: 'existing', uSel: st.unit, step: 0, maxStep: 0 }); return; }
         var n = st.step + 1; self.setState({ step: n, maxStep: Math.max(st.maxStep, n), gateMsg: '', wizMsg: '' }); }
+    };
+  }
+  demoVals(U) {
+    var self = this, st = this.state, key = st.demo || 'D1';
+    var F = function (k, v, fg) { return { k: k, v: v, fg: fg || '#172B4D' }; };
+    var R = function (cells, hi) { return { cells: cells, bg: hi ? '#FFF7D6' : 'transparent', fw: hi ? '700' : '400' }; };
+    var D = {
+      D1: { product: 'Salesforce Sales Cloud', pid: 'SW-126', glyph: 'CRM', color: '#0B5CAB', unit: 'Sales & marketing', uIdx: 3, url: 'quellis.my.salesforce.com/lightning/r/Account/Voltway',
+        problem: 'the Voltway double quote', who: 'Leila Haddad · Sales and marketing director · Inbox, round 2', initials: 'LH', subject: 'Voltway got two quotes from us',
+        quote: 'Two of our reps sent her quotes for the same order, at different prices, on the same day. She was polite about it. She will not be the second time.',
+        steps: [
+          { tab: 'Account', crumb: 'Accounts › Voltway', user: 'Sam Lee (sales rep)', title: 'Voltway · light-EV maker (C2)', fields: [F('Account owner', 'Marco Ruiz'), F('Open opportunities', '1 · 400 packs for Q2'), F('Last quote', 'Q-0412 · 14 Mar · $118,400', '#0055CC'), F('Customer since', 'Round 0')],
+            cols: ['Activity', 'By', 'When', 'Detail'], rows: [R(['Quote Q-0412 sent', 'Marco Ruiz', '14 Mar 10:05', '400 × 48 V 2 kWh pack at $296']), R(['Call logged', 'Sam Lee', '14 Mar 11:20', 'Buyer asked for a price on 400 packs']), R(['Meeting', 'Marco Ruiz', '02 Mar', 'Q2 volumes and delivery dates'])],
+            say: 'One record for Voltway that every rep sees: who owns the account, the open deal, and the quote already sent. At Quellis today each rep keeps this in a personal Excel file.', hot: 'New quote (as Sam Lee)' },
+          { tab: 'New quote', crumb: 'Quotes › New', user: 'Sam Lee (sales rep)', title: 'New quote for Voltway', alertHead: 'Possible duplicate.', alertKind: 'warn', alert: 'Voltway already has an open quote on this opportunity: Q-0412 from Marco Ruiz, sent 14 Mar 10:05, $118,400.',
+            fields: [F('Opportunity', 'Voltway · 400 packs Q2'), F('Price book', 'Light-EV 2026'), F('Quantity', '400'), F('Unit price', '$296 from the price book')],
+            say: 'This is the moment Leila’s problem happened. The duplicate rule stops a second quote on the same opportunity and shows the first one. Quellis sets this rule up itself: it is configuration, not code.', hot: 'Open Q-0412 instead' },
+          { tab: 'Discount', crumb: 'Quotes › Q-0412 › Discount', user: 'Sam Lee (sales rep)', title: 'Q-0412 · change the discount', alertHead: 'Needs approval.', alertKind: 'info', alert: 'Discounts above 5% go to the sales and marketing director (Leila Haddad) before the quote can be sent.',
+            fields: [F('List price', '$296.00'), F('Discount asked', '8%', '#AE2E24'), F('Net price', '$272.32'), F('Margin after discount', '14%', '#AE2E24')],
+            say: 'Every rep prices from one price book, and discounts above a limit go to a manager. Two reps can no longer send two prices.', hot: 'Submit for approval' },
+          { tab: 'Pipeline', crumb: 'Forecasts › Round 3', user: 'Leila Haddad (director)', title: 'Pipeline this round', alertHead: 'Approval waiting.', alertKind: 'ok', alert: 'Q-0412 discount 8% from Sam Lee. Leila can approve or reject from here.',
+            cols: ['Opportunity', 'Group', 'Stage', 'Amount', 'Weighted'], rows: [R(['Harbor Grid Storage · 2.4 MWh', 'C1', 'Negotiation 80%', '$312,000', '$249,600']), R(['Voltway · 400 packs', 'C2', 'Proposal 60%', '$118,400', '$71,040'], true), R(['GridWorks · 3 MWh', 'C1', 'Proposal 60%', '$378,000', '$226,800']), R(['SunNest Installers · 180 kWh', 'C3', 'Qualify 20%', '$34,000', '$6,800'])],
+            say: 'Each quote feeds the forecast, so Leila sees the round’s pipeline without asking each rep. Voltway gets one quote, at one price, approved by her.', hot: '' }
+        ],
+        fit: [['fit', 'Shown in step 1: one account record with owner, deals and activity.'], ['fit', 'Shown in step 4: pipeline and weighted forecast.'], ['add', 'Segments and customer value need the analytics add-on, and a data warehouse or lake (Data hub).'], ['cfg', 'Shown in steps 2–3: price book, duplicate rule and discount approval, all set up by Quellis. Complex pack configuration would need the CPQ add-on.'], ['gap', 'Ordering online needs a separate online store or customer portal.']] },
+      D2: { product: 'Oracle Fusion Cloud ERP', pid: 'SW-111', glyph: 'ERP', color: '#C74634', unit: 'Procurement', uIdx: 8, url: 'quellis.fa.oraclecloud.com/payables/invoices',
+        problem: 'matching invoices by hand', who: 'Oracle sales team · vendor · Inbox, round 2', initials: 'OR', subject: 'Extend Fusion Cloud to every unit, 20% off this round',
+        quote: 'Customers who extend Fusion to procurement, supply chain and manufacturing see results across the business. Sign by the end of the quarter for 20% off every additional module.',
+        steps: [
+          { tab: 'Invoices', crumb: 'Payables › Invoices', user: 'Wen Zhao (payables clerk)', title: 'Supplier invoices received today', cols: ['Invoice', 'Supplier', 'Amount', 'Match', 'Status'],
+            rows: [R(['88231', 'PolySep Films', '$41,800', 'PO + receipt', 'Matched · pay 30 Apr']), R(['5521', 'Lithium Andes SA', '$212,500', 'PO + receipt', 'Matched · pay 2 May']), R(['KR-0917', 'Kobalt Refining', '$96,300', 'PO + receipt', 'On hold: price'], true), R(['7712', 'NorthPack Logistics', '$8,940', 'PO', 'Matched · pay 28 Apr'])],
+            say: 'Fusion matches each invoice to its purchase order and the goods receipt by itself: a three-way match. Only exceptions reach a person. Today Wen does every one by hand in Excel.', hot: 'Open Kobalt KR-0917' },
+          { tab: 'Match', crumb: 'Invoices › KR-0917 › Match', user: 'Wen Zhao (payables clerk)', title: 'KR-0917 · cobalt sulphate', alertHead: 'Price variance.', alertKind: 'warn', alert: 'Invoiced price is 4.7% above the purchase order. The tolerance is 2%, so the invoice is on hold and will not be paid.',
+            cols: ['Line', 'Purchase order PO-3310', 'Goods receipt GR-8812', 'Invoice KR-0917'], rows: [R(['Quantity', '10,000 kg', '10,000 kg', '10,000 kg']), R(['Unit price', '$9.20', '—', '$9.63'], true), R(['Total', '$92,000', '—', '$96,300'], true)],
+            say: 'The supplier billed above the agreed price. The hold stops $4,300 going out until the buyer decides. The 2% tolerance is a setting Quellis chooses.', hot: 'Send to the buyer' },
+          { tab: 'Supplier', crumb: 'Suppliers › Kobalt Refining', user: 'Tomás Reyes (buyer)', title: 'Kobalt Refining · supplier scorecard', fields: [F('On-time delivery', '74%', '#AE2E24'), F('Price variances this year', '3'), F('Quality rejects', '1.2%'), F('Spend this year', '$1.31M')],
+            say: 'Every hold and late delivery lands on the supplier’s record, and Procurement uses it when choosing suppliers. The scorecard is configured from standard fields.', hot: '' }
+        ],
+        fit: [['fit', 'Shown in steps 1–2: three-way match with a tolerance and holds.'], ['add', 'Sharing forecasts needs the supplier portal module (extra subscription).'], ['cfg', 'Shown in step 3: scorecards configured from standard fields.'], ['gap', 'Tier-2 and tier-3 risk needs an outside supply-risk service.'], ['gap', 'Ethical-sourcing evidence needs a separate traceability service.']] },
+      D3: { product: 'Siemens Opcenter', pid: 'SW-122', glyph: 'MES', color: '#009999', unit: 'Operations', uIdx: 1, url: 'opcenter.quellis.local/line-2/live',
+        problem: 'Line 2 down for six hours', who: 'Priya Nair · Operations director · Inbox, round 2', initials: 'PN', subject: 'Line 2 down for six hours',
+        quote: 'Line 2 stopped for six hours on Tuesday: a coating machine overheated. Nobody saw the warning signs because the machine data stays on the controller.',
+        steps: [
+          { tab: 'Live line', crumb: 'Lines › Line 2 › Live', user: 'Shift lead, Line 2', title: 'Line 2 · live', alertHead: 'Warning.', alertKind: 'warn', alert: 'Coater C-22, oven zone 3 at 148 °C and rising. Limit 150 °C.',
+            cols: ['Machine', 'State', 'Reading', 'Batch'], rows: [R(['Mixer M-21', 'Running', 'Slurry 41 °C', 'B-2047']), R(['Coater C-22', 'Running', 'Zone 3 148 °C ↑', 'B-2047'], true), R(['Calender K-23', 'Running', 'Gap 92 µm', 'B-2046']), R(['Notcher N-24', 'Idle', 'Waiting for rolls', '—'])],
+            say: 'Machine readings leave the controller and reach one screen with alerts: the warning Priya’s team never saw.', note: 'For this, the line needs an edge gateway to collect machine data (HW-035, bought and pending in the IT Lab).', hot: 'Open the C-22 alert' },
+          { tab: 'Alert', crumb: 'Alerts › C-22 zone 3', user: 'Shift lead, Line 2', title: 'Alert · C-22 oven zone 3', fields: [F('Started', '09:42'), F('Trend', '+0.6 °C every 10 min', '#AE2E24'), F('Time to limit', 'about 30 min', '#AE2E24'), F('Batch on the machine', 'B-2047 · 3,950 cells')],
+            say: 'The alert names the batch on the machine, so the shift lead can slow the line and protect the cells. Predicting the fault days ahead is a separate add-on (predictive maintenance).', hot: 'Put B-2047 on quality hold' },
+          { tab: 'Genealogy', crumb: 'Batches › B-2047 › Genealogy', user: 'Quality manager', title: 'B-2047 · on quality hold', alertHead: 'Hold placed.', alertKind: 'ok', alert: 'B-2047 cannot be packed or shipped until Quality releases it.',
+            cols: ['Traced item', 'From', 'Quantity', 'Where now'], rows: [R(['Cathode lot L-88', 'Lithium Andes SA (S-104)', '410 kg', 'Used']), R(['Electrode roll ER-7731', 'Coater C-22, 09:10–10:20', '2 rolls', 'In B-2047'], true), R(['Cells', 'B-2047', '3,950', 'Hold · cell store']), R(['Packs shipped', '—', '0', 'No customer affected'])],
+            say: 'Every cell in B-2047 is traced to its materials, the machine and the time it was made. None has shipped, so no customer is affected. This is the record Service needs when a cell fails.', hot: '' }
+        ],
+        fit: [['add', 'Finite scheduling to orders needs the advanced scheduling module.'], ['cfg', 'Shown in steps 2–3: inspection plans and quality holds are set up by Quellis.'], ['add', 'Predictive maintenance is an add-on, and needs the edge gateway and sensor history.'], ['fit', 'Shown in step 1: live line screen with alerts (once machine data reaches it).'], ['gap', 'Cost per cell and pack comes from the ERP, not the MES.']] }
+    };
+    var d = D[key], n = d.steps.length, step = Math.min(st.dstep || 0, n - 1), s = d.steps[step];
+    var NEEDS = U[d.uIdx].needs;
+    var OPT = [['fit', 'Fits'], ['cfg', 'Configure'], ['add', 'Add-on'], ['gap', 'Gap']], LBL = { fit: 'Fits', cfg: 'Configure', add: 'Add-on', gap: 'Gap' };
+    var marks = (st.fg && st.fg[key]) || {}, shown = !!(st.fgShown && st.fgShown[key]);
+    var marked = Object.keys(marks).length, agree = d.fit.filter(function (f, i) { return marks[i] === f[0]; }).length;
+    var AK = { warn: ['#FFF7D6', '#A54800'], info: ['#E9F2FF', '#0055CC'], ok: ['#DCFFF1', '#216E4E'] };
+    var ak = AK[s.alertKind || 'info'];
+    var fromWiz = st.demoFrom === 'wizard';
+    return {
+      back: function () { self.setState({ view: fromWiz ? 'wizard' : 'landing' }); }, backLabel: fromWiz ? '← Back to the wizard' : '← Back',
+      list: Object.keys(D).map(function (k) { var x = D[k], on = k === key, mk = (st.fg && st.fg[k]) || {}, c = Object.keys(mk).length, sh = st.fgShown && st.fgShown[k];
+        return { sel: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', glyph: x.glyph, color: x.color, product: x.product, pid: x.pid, unit: x.unit, problem: x.problem,
+          status: sh ? 'Fit-gap done · ' + x.fit.filter(function (f, i) { return mk[i] === f[0]; }).length + ' of 5 agree with the vendor' : c ? 'Fit-gap ' + c + ' of 5 marked' : 'Not started', stFg: sh ? '#216E4E' : c ? '#7F5F01' : '#5E6B81',
+          go: function () { self.setState({ demo: k, dstep: 0 }); } }; }),
+      cur: { product: d.product, unit: d.unit, color: d.color, url: d.url, who: d.who, initials: d.initials, subject: d.subject, quote: d.quote },
+      steps: d.steps.map(function (x, i) { var on = i === step, past = i < step; return { label: (i + 1) + '. ' + x.tab, cur: on ? 'step' : 'false', bg: on ? '#0C66E4' : past ? '#E9F2FF' : '#fff', fg: on ? '#fff' : past ? '#0055CC' : '#44546F', bd: on || past ? '#0C66E4' : '#C7CCD4', go: function () { self.setState({ dstep: i }); } }; }),
+      scr: { crumb: s.crumb, user: s.user, title: s.title, alert: s.alert || '', alertHead: s.alertHead || '', alertBg: ak[0], alertBd: ak[1],
+        hasFields: !!s.fields, fields: s.fields || [], hasTable: !!s.rows, cols: s.cols || [], rows: s.rows || [], say: s.say, note: s.note || '', hot: s.hot },
+      next: function () { self.setState({ dstep: step + 1 }); }, done: !s.hot, restart: function () { self.setState({ dstep: 0 }); },
+      marked: String(marked),
+      fg: NEEDS.map(function (need, i) { var v = d.fit[i];
+        return { need: need, weight: i < 3 ? 'CORE' : 'LIGHTER', shown: shown, vendor: LBL[v[0]], why: v[1], vBg: marks[i] === v[0] ? '#DCFFF1' : '#FFF7D6',
+          opts: OPT.map(function (o) { var on = marks[i] === o[0]; return { label: o[1], checked: on ? 'true' : 'false', bg: on ? '#0C66E4' : '#fff', fg: on ? '#fff' : '#172B4D', bd: on ? '#0C66E4' : '#C7CCD4',
+            pick: function () { var all = Object.assign({}, st.fg), m = Object.assign({}, all[key] || {}); m[i] = o[0]; all[key] = m; self.setState({ fg: all }); } }; }) }; }),
+      cmpOff: marked === 5 ? 'false' : 'true', cmpOp: marked === 5 ? '1' : '.5',
+      compare: function () { if (Object.keys(((self.state.fg || {})[key]) || {}).length < 5) return; var x = Object.assign({}, st.fgShown); x[key] = true; self.setState({ fgShown: x }); },
+      result: shown ? 'You agree with the vendor on ' + agree + ' of 5. A vendor’s answers are its own claims: trust what the demo showed.' : marked < 5 ? 'Mark all five needs first.' : 'Ready to compare.'
     };
   }
 }
