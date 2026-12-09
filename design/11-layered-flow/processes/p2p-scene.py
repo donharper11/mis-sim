@@ -22,7 +22,7 @@ def rack(x,y,w,rows=3):
             A(f'<rect x="{bx}" y="{yy+6}" width="12" height="11" fill="{col}" stroke="#8A6239" stroke-width=".6"></rect>')
         A(f'<rect x="{x}" y="{yy+17}" width="{w}" height="3" fill="#E56910"></rect>')
     A(f'<rect x="{x}" y="{y}" width="3" height="{rows*22}" fill="#2C3E5D"></rect><rect x="{x+w-3}" y="{y}" width="3" height="{rows*22}" fill="#2C3E5D"></rect>')
-def forklift(x,y):
+def forklift(x=0,y=0):
     A(f'<rect x="{x}" y="{y}" width="24" height="14" rx="2" fill="#F5CD47" stroke="#946F00" stroke-width=".8"></rect><rect x="{x+3}" y="{y-12}" width="14" height="12" fill="none" stroke="#2C3E5D" stroke-width="1.5"></rect><line x1="{x-4}" y1="{y-16}" x2="{x-4}" y2="{y+14}" stroke="#2C3E5D" stroke-width="2"></line><line x1="{x-14}" y1="{y+12}" x2="{x-4}" y2="{y+12}" stroke="#2C3E5D" stroke-width="2"></line><circle cx="{x+5}" cy="{y+15}" r="4" fill="#172B4D"></circle><circle cx="{x+19}" cy="{y+15}" r="4" fill="#172B4D"></circle>')
 def label(x,y,t,c,size=12):
     A(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="700" fill="{c}" letter-spacing=".4">{t}</text>')
@@ -67,16 +67,15 @@ A('<path d="M792 128V92l16 -12v12l16 -12v12l16 -12v12l16 -12v48z" fill="#DCDFE4"
 A('<text x="797" y="119.5" font-size="7.5" font-weight="700" fill="#44546F">LITHIUM ANDES</text>')
 person(948,100,'#626F86'); A('<text x="925" y="138" font-size="9" fill="#44546F">sales desk</text>')
 # Dock 660-970 x, 229-405 y; pin 820,317
-A('<rect x="964" y="250" width="8" height="70" fill="#626F86"></rect>'+''.join(f'<line x1="964" y1="{254+i*8}" x2="972" y2="{254+i*8}" stroke="#A5ADBA"></line>' for i in range(8)))
-A('<g><rect x="900" y="258" width="66" height="40" rx="2" fill="#fff" stroke="#44546F" stroke-width="1.5"></rect><rect x="900" y="276" width="66" height="5" fill="#1F845A"></rect><rect x="966" y="264" width="22" height="34" rx="3" fill="#0C66E4"></rect><rect x="972" y="268" width="12" height="10" fill="#9DD9EE"></rect><circle cx="914" cy="300" r="6" fill="#172B4D"></circle><circle cx="952" cy="300" r="6" fill="#172B4D"></circle><circle cx="980" cy="300" r="6" fill="#172B4D"></circle></g>')
-A('<text x="904" y="272" font-size="8" font-weight="700" fill="#44546F">3,000 kg</text>')
+# dock door in the top wall (truck backs in from the yard; the truck itself is animated in the page)
+A('<rect x="893" y="225" width="64" height="8" fill="#EEF1F4"></rect>'+''.join(f'<rect x="{893+i*8}" y="225" width="4" height="3" fill="#F5CD47"></rect>' for i in range(8)))
+A('<text x="856" y="245" font-size="8" font-weight="700" fill="#626F86">DOOR 1 →</text>')
 pallet(690,372,52)
 for i in range(3): drum(693+i*16,354)
 pallet(760,372,52)
 for i in range(3): drum(763+i*16,354)
 A('<text x="700" y="398" font-size="9" fill="#44546F">6 drums · lot L-88</text>')
 person(870,348,UC['IL']); A('<rect x="878" y="354" width="9" height="12" fill="#fff" stroke="#626F86"></rect><text x="855" y="394" font-size="9" fill="#44546F">Jun</text>')
-forklift(700,268)
 # QC lab 360-620 x; pin 490,317
 A('<g transform="translate(40 6)">');A('<rect x="378" y="262" width="120" height="7" fill="#DCDFE4" stroke="#8590A2"></rect><rect x="382" y="269" width="4" height="22" fill="#8590A2"></rect><rect x="490" y="269" width="4" height="22" fill="#8590A2"></rect>')
 A('<path d="M398 262l3-10v-8h6v8l3 10z" fill="#9DD9EE" stroke="#44546F"></path><path d="M420 262h14v-4h-4l2-12h-3l-4 10h-5z" fill="#44546F"></path><rect x="446" y="248" width="8" height="14" fill="#E9F2FF" stroke="#44546F"></rect><rect x="458" y="252" width="8" height="10" fill="#DCFFF1" stroke="#44546F"></rect>');A('</g>')
@@ -85,8 +84,16 @@ A('<rect x="378" y="380" width="40" height="6" fill="#626F86"></rect>'); drum(39
 A('<rect x="520" y="340" width="70" height="46" fill="#fff" stroke="#8590A2"></rect><text x="526" y="354" font-size="8" font-weight="700" fill="#44546F">QC BINDER</text>'+''.join(f'<line x1="526" y1="{360+i*6}" x2="582" y2="{360+i*6}" stroke="#C1C7D0"></line>' for i in range(4)))
 # Stores 30-320 x; pin 170,317
 rack(44,250,100); rack(214,250,96)
-forklift(90,368); drum(240,370); drum(256,370); pallet(236,387,40)
+drum(240,370); drum(256,370); pallet(236,387,40)
 A('<rect x="44" y="330" width="60" height="22" fill="#fff" stroke="#8590A2"></rect><text x="49" y="344" font-size="8" fill="#44546F">PC · stock DB</text>')
 scene=''.join(o)
 open(__import__('os').path.join(__import__('os').path.dirname(__file__),'p2p-scene.svg'),'w').write(scene)
 print(len(scene))
+
+# moving parts, drawn at the origin; the page moves them with CSS transforms
+def truck():
+    return ('<rect x="-45" y="-16" width="66" height="32" rx="2" fill="#fff" stroke="#44546F" stroke-width="1.5"></rect><rect x="-45" y="-3" width="66" height="6" fill="#1F845A"></rect>'
+            '<rect x="23" y="-15" width="22" height="30" rx="4" fill="#0C66E4"></rect><rect x="37" y="-12" width="5" height="24" rx="1" fill="#9DD9EE"></rect>'
+            '<rect x="-40" y="-19" width="12" height="3" fill="#172B4D"></rect><rect x="-40" y="16" width="12" height="3" fill="#172B4D"></rect><rect x="-12" y="-19" width="12" height="3" fill="#172B4D"></rect><rect x="-12" y="16" width="12" height="3" fill="#172B4D"></rect><rect x="30" y="-18" width="10" height="3" fill="#172B4D"></rect><rect x="30" y="15" width="10" height="3" fill="#172B4D"></rect>')
+o.clear(); forklift(0,0); fk=''.join(o)
+open(__import__('os').path.join(__import__('os').path.dirname(__file__),'p2p-movers.json'),'w').write(__import__('json').dumps({'truck':truck(),'forklift':fk}))

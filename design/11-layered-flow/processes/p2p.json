@@ -6,7 +6,7 @@
  "summary": "From a planner noticing that material is running low to paying the supplier. One order traced: 4,000 kg of lithium carbonate from Lithium Andes for cell batches B-2050 to B-2056.",
  "trigger": "Operations needs cathode material for next week's batches.",
  "outcome": "Material in stock, the supplier paid the right amount once.",
- "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Coordinates are a 0-100 grid on the floor plan, not metres. Spots marked real:false are deliberate red herrings. 'via' lists the waypoints (same grid) the route takes from the previous step: out of a door and along the corridor.",
+ "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Coordinates are a 0-100 grid on the floor plan, not metres. Spots marked real:false are deliberate red herrings. 'via' lists the waypoints (same grid) the route takes from the previous step: out of a door and along the corridor. 'ipos' is the data processing cycle at each step (input, processing, storage, output); 'systems' lists the Quellis systems touched, 'stores' the one where the data lands.",
  "units": [
   {
    "code": "OP",
@@ -235,7 +235,18 @@
     }
    ],
    "carrier": "email",
-   "caption": "Kofi checks his stock sheet and emails Purchasing for about 4,000 kg."
+   "caption": "Kofi checks his stock sheet and emails Purchasing for about 4,000 kg.",
+   "ipos": {
+    "input": "Next week's batch plan; stock figure from the planners' sheet",
+    "processing": "Kofi works out the shortfall by hand in Excel",
+    "storage": "Excel planning file on his laptop",
+    "output": "Email to Purchasing: \"about 4,000 kg\""
+   },
+   "systems": [
+    "excel",
+    "outlook"
+   ],
+   "stores": "excel"
   },
   {
    "n": 2,
@@ -309,7 +320,19 @@
      39,
      41
     ]
-   ]
+   ],
+   "ipos": {
+    "input": "Kofi's email; supplier list in Excel",
+    "processing": "Tomás picks a supplier record and keys PO-3312; approval by email",
+    "storage": "Sage 300 (PO and supplier record); approval only in Mei Lin's inbox",
+    "output": "PO-3312 as a PDF, emailed to the supplier"
+   },
+   "systems": [
+    "outlook",
+    "excel",
+    "sage"
+   ],
+   "stores": "sage"
   },
   {
    "n": 3,
@@ -379,7 +402,17 @@
      76.5,
      25
     ]
-   ]
+   ],
+   "ipos": {
+    "input": "PO-3312 PDF",
+    "processing": "Supplier's own system (outside Quellis)",
+    "storage": "Only in Procurement's inbox: nothing updates Sage 300",
+    "output": "Order confirmation PDF with a split delivery"
+   },
+   "systems": [
+    "outlook"
+   ],
+   "stores": "outlook"
   },
   {
    "n": 4,
@@ -453,7 +486,17 @@
      82,
      45
     ]
-   ]
+   ],
+   "ipos": {
+    "input": "Truck with 3,000 kg; paper delivery note",
+    "processing": "Jun counts and signs by hand; writes the PO quantity",
+    "storage": "Paper note in the receiving tray",
+    "output": "Signed note saying 4,000 kg"
+   },
+   "systems": [
+    "paper"
+   ],
+   "stores": "paper"
   },
   {
    "n": 5,
@@ -517,7 +560,17 @@
      49,
      48
     ]
-   ]
+   ],
+   "ipos": {
+    "input": "Drums and a sample",
+    "processing": "Moisture test; lot number read off tape",
+    "storage": "QC form filed in the binder",
+    "output": "Phone call to Stores: released"
+   },
+   "systems": [
+    "paper"
+   ],
+   "stores": "paper"
   },
   {
    "n": 6,
@@ -581,7 +634,18 @@
      17,
      48
     ]
-   ]
+   ],
+   "ipos": {
+    "input": "Yesterday's signed delivery note",
+    "processing": "Jun keys the receipt next morning, then copies the totals",
+    "storage": "SQL Server 2016 stock database, plus the planners' Excel copy",
+    "output": "Stock figure for planners: 6,400 kg (true figure 5,400)"
+   },
+   "systems": [
+    "sql",
+    "excel"
+   ],
+   "stores": "sql"
   },
   {
    "n": 7,
@@ -657,7 +721,20 @@
      64,
      44
     ]
-   ]
+   ],
+   "ipos": {
+    "input": "Invoice PDF by email; PO from Sage 300; receipt from Receiving's sheet",
+    "processing": "Three-way match by hand in Excel",
+    "storage": "AP matching sheet in Excel; posted to the Oracle Fusion ledger",
+    "output": "Invoice approved for payment"
+   },
+   "systems": [
+    "outlook",
+    "sage",
+    "excel",
+    "fusion"
+   ],
+   "stores": "fusion"
   },
   {
    "n": 8,
@@ -709,7 +786,18 @@
    ],
    "carrier": "pay",
    "caption": "The payment run pays Lithium Andes.",
-   "via": []
+   "via": [],
+   "ipos": {
+    "input": "Approved invoices",
+    "processing": "Weekly payment run",
+    "storage": "Oracle Fusion ledger and the bank",
+    "output": "$55,200 paid; remittance email"
+   },
+   "systems": [
+    "fusion",
+    "outlook"
+   ],
+   "stores": "fusion"
   }
  ],
  "chain": [
@@ -732,6 +820,50 @@
    "from": "s7c",
    "to": "s8a",
    "text": "$13,800 paid for goods not yet delivered."
+  }
+ ],
+ "systems": [
+  {
+   "id": "outlook",
+   "name": "Microsoft Outlook / Exchange",
+   "pid": "SW-035",
+   "kind": "email",
+   "holds": "Requests, POs, confirmations and invoices as attachments in personal inboxes"
+  },
+  {
+   "id": "excel",
+   "name": "Microsoft Excel files",
+   "pid": "SW-040",
+   "kind": "sheet",
+   "holds": "Planning file, supplier list, planners' stock sheet, AP matching sheet: separate copies on laptops and shares"
+  },
+  {
+   "id": "sage",
+   "name": "Sage 300 (old ERP)",
+   "pid": "SW-100",
+   "kind": "app",
+   "holds": "Supplier records and purchase orders"
+  },
+  {
+   "id": "sql",
+   "name": "SQL Server 2016 stock database",
+   "pid": "",
+   "kind": "db",
+   "holds": "Stock on hand by material and lot"
+  },
+  {
+   "id": "fusion",
+   "name": "Oracle Fusion Cloud ERP",
+   "pid": "SW-111",
+   "kind": "cloud",
+   "holds": "General ledger and payments (Finance, since round 2)"
+  },
+  {
+   "id": "paper",
+   "name": "Paper and phone",
+   "pid": "",
+   "kind": "paper",
+   "holds": "Delivery notes, QC forms and binder; phone calls leave no record"
   }
  ]
 }
