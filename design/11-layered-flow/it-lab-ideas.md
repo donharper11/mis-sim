@@ -224,25 +224,50 @@ Bought on IT infrastructure → **Pending** (no effect, not tracked) → **In la
   It also needs a test since the last change and no labelling or training
   running.
 
-## LB-04 Quantum chemistry pilot (design: the "quantum leap")
+## LB-04 Quantum chemistry pilot (prototyped, S52)
 
-- **Story:** Technology development wants a new cathode chemistry. There are
-  about a million candidate mixtures to screen.
+- **Story:** Technology development is screening candidate cathode mixtures,
+  and one of them is the answer. The lab runs a **real state-vector
+  simulation** of Grover's search in the browser: 4–10 qubits, 16–1,024
+  candidates, amplitudes, oracle and diffusion steps.
 - **Set up:**
-  - pick a cloud quantum service;
-  - choose the qubits and shots;
-  - run the same search two ways.
-- **The leap, shown live:**
-  - the classical search ticks through candidates one by one (on average
-    N/2 = 500,000 checks);
-  - Grover's search finds the marked candidate in about √N ≈ 1,000 steps;
-  - a real small simulation (10–12 qubits) animates the probability bars
-    rising on the answer;
-  - then the honest catch: noise. With too many steps or too few shots the
-    answer smears. This shows why quantum is a pilot, not production.
-- **Deploy effect:** small and long-term. A chance of a breakthrough event in
-  later rounds (better cell cost or energy density), never guaranteed. A
-  talking point about hype against value.
+  - qubits slider: each qubit doubles the candidates;
+  - Grover steps slider: the best is about π/4 × √N, and more is *worse*;
+  - machine: a perfect simulator, today's hardware (error of 0.006 × qubits
+    per step, 2% readout error), or older hardware (0.02 × qubits per step,
+    5% readout error).
+- **Circuit diagram:** one wire per qubit, H gates, oracle and diffusion
+  blocks (the first three drawn, then "… k steps in all"), and measurement.
+- **The race:**
+  - a normal computer checks one candidate per step, shown as a grid that
+    greys out as it is checked;
+  - a quantum grid brightens on the answer step by step;
+  - a chart of the answer's chance after each step shows the peak and the
+    overshoot. Ten qubits: 99.9% at 25 steps, 2% at 52.
+- **Measure:** 10–1,000 shots sampled from the state, with the top five
+  results. Measuring collapses the state.
+- **The quantum leap table** (average steps, normal against Grover):
+  - 1,024 candidates: 512 against 25;
+  - 1 million: 500,000 against 785 (637× fewer);
+  - 1 billion: 20,132× fewer;
+  - 1 trillion: 636,620× fewer.
+- **The honest note:** searching a list is a teaching example. The expected
+  value in battery research is simulating molecules, and that is years away.
+- **Test: submit the circuit to a cloud service.** All three have
+  illustrative prices and noise:
+  - IBM Quantum: about $1.60 a second, medium noise;
+  - Amazon Braket: $0.30 a job plus $0.03 a shot, lower noise;
+  - Azure Quantum: about $1.20 a shot, lowest noise.
+  - A job log shows submission, transpiling with circuit depth, the queue
+    position counting down, running, and the result.
+  - A jobs table: ID, service, qubits, steps, shots, most frequent result,
+    answer in shots, found it?, cost.
+  - Checked: 10 qubits, 25 steps, 100 shots finds the answer on IBM (18 of
+    100 shots, $7) and on Azure (50 of 100, $120).
+- **Deploy:** needs at least one cloud job. Technology development runs the
+  pilot for two rounds, with an uncertain, long-term payoff (an occasional
+  breakthrough event, never guaranteed). This is the talking point about hype
+  against value.
 
 ## Further labs (later)
 

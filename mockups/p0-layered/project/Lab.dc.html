@@ -544,6 +544,113 @@ a{color:#0C66E4}a:hover{color:#0055CC}
 </sc-if>
 </sc-if>
 
+<sc-if value="{{isQm}}" hint-placeholder-val="{{ false }}">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button type="button" class="btn" onClick="{{goList}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
+<div style="flex:1 1 300px"><h1 style="margin:0;font-size:26px;font-weight:600">Quantum chemistry pilot</h1><p style="margin:2px 0 0;font-size:14px;color:#44546F">LB-04 · cloud quantum computing service · Technology development (TC)</p></div>
+<span class="pill" style="background:{{qm.stBg}};color:{{qm.stFg}};font-size:12px">{{qm.stage}}</span>
+</header>
+<div role="tablist" aria-label="Lab steps" style="display:flex;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{qm.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};border-bottom:3px solid {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{qm.isSetup}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-size:15px;line-height:1.55;max-width:900px">Technology development is screening candidate cathode mixtures. One of them is the mixture they want. A normal computer checks candidates one at a time. A quantum computer can search them all at once with <strong>Grover's algorithm</strong>. This lab runs a real simulation of the qubits.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px">
+<div><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Qubits</span><strong>{{qm.n}} qubits · {{qm.N}} candidates</strong></div><input type="range" min="4" max="10" step="1" value="{{qm.n}}" onInput="{{qm.setN}}" onChange="{{qm.setN}}" aria-label="Qubits" style="width:100%;accent-color:#6E5DC6"><div style="font-size:12px;color:#626F86">Each extra qubit doubles the number of candidates.</div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Grover steps</span><strong>{{qm.k}} · best is {{qm.kopt}}</strong></div><input type="range" min="0" max="{{qm.kmax}}" step="1" value="{{qm.k}}" onInput="{{qm.setK}}" onChange="{{qm.setK}}" aria-label="Grover steps" style="width:100%;accent-color:#6E5DC6"><div style="font-size:12px;color:#626F86">About π/4 × √{{qm.N}} steps. More is not better: watch the chart.</div></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Machine<select value="{{qm.noise}}" onChange="{{qm.setNoise}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="ideal">Perfect simulator (no noise)</option><option value="today">Today's hardware (some noise)</option><option value="old">Older hardware (noisy)</option></select><span style="font-size:12px;font-weight:400;color:#626F86">{{qm.noiseNote}}</span></label>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline"><strong style="font-size:15px">The circuit</strong><span style="font-size:13px;color:#626F86">{{qm.circLine}}</span></div>
+<div style="position:relative;overflow-x:auto;padding:6px 0">
+<div style="position:relative;display:flex;gap:10px;align-items:stretch;min-width:max-content;padding-left:46px">
+<div style="position:absolute;left:0;top:0;display:flex;flex-direction:column"><sc-for list="{{qm.wires}}" as="w" hint-placeholder-count="6"><div style="height:30px;display:flex;align-items:center;font-size:12px;font-family:ui-monospace,Menlo,monospace;color:#44546F">{{w}}</div></sc-for></div>
+<div style="position:absolute;left:46px;right:0;top:0;display:flex;flex-direction:column;pointer-events:none"><sc-for list="{{qm.wires}}" as="w" hint-placeholder-count="6"><div style="height:30px;display:flex;align-items:center"><span style="display:block;width:100%;height:1px;background:#8590A2"></span></div></sc-for></div>
+<sc-for list="{{qm.cols}}" as="c" hint-placeholder-count="5">
+<div style="position:relative;display:flex;flex-direction:column;z-index:1">
+<sc-if value="{{c.tall}}" hint-placeholder-val="{{ false }}"><div style="width:{{c.w}}px;height:{{c.h}}px;margin:3px 0;border-radius:4px;background:{{c.bg}};color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;writing-mode:{{c.wm}}">{{c.label}}</div></sc-if>
+<sc-if value="{{c.each}}" hint-placeholder-val="{{ false }}"><sc-for list="{{qm.wires}}" as="w" hint-placeholder-count="6"><div style="height:30px;display:flex;align-items:center"><span style="width:24px;height:22px;border-radius:3px;background:{{c.bg}};color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{c.label}}</span></div></sc-for></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:600;flex:1 1 200px">The race</h2>
+<button type="button" class="btn" onClick="{{qm.race}}" style="border:1px solid #6E5DC6;background:#6E5DC6;color:#fff">{{qm.raceLabel}}</button></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><strong>Normal computer: one candidate per step</strong><span style="font-variant-numeric:tabular-nums">{{qm.cChecked}}</span></div>
+<div style="display:grid;grid-template-columns:repeat({{qm.cols2}},1fr);gap:1px;width:100%;max-width:300px;aspect-ratio:{{qm.aspect}}"><sc-for list="{{qm.cgrid}}" as="g" hint-placeholder-count="64"><span style="background:{{g}}"></span></sc-for></div>
+<div style="font-size:12px;color:#626F86">{{qm.cNote}}</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><strong>Quantum computer: all candidates at once</strong><span style="font-variant-numeric:tabular-nums">{{qm.qStep}}</span></div>
+<div style="display:grid;grid-template-columns:repeat({{qm.cols2}},1fr);gap:1px;width:100%;max-width:300px;aspect-ratio:{{qm.aspect}};background:#1D2125"><sc-for list="{{qm.qgrid}}" as="g" hint-placeholder-count="64"><span style="background:#B8ACF6;opacity:{{g}}"></span></sc-for></div>
+<div style="font-size:12px;color:#626F86">Brightness: the chance that measuring gives that candidate. Each step makes the answer brighter.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><strong>Chance of the answer after each step</strong><span style="font-variant-numeric:tabular-nums;color:#5E4DB2;font-weight:700">{{qm.pNow}}</span></div>
+<div style="position:relative;height:150px;display:flex;align-items:flex-end;gap:1px;border:1px solid #DCDFE4;background:#F7F8F9;padding:2px"><sc-for list="{{qm.chart}}" as="b" hint-placeholder-count="20"><span style="flex:1;height:{{b.h}}%;background:{{b.c}};opacity:{{b.o}}"></span></sc-for></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>step 0</span><span>dark bar: your number of steps</span><span>step {{qm.kmax}}</span></div>
+</div>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:600">Measure</h2>
+<label style="font-size:13px;display:flex;align-items:center;gap:8px">Shots<input type="range" min="10" max="1000" step="10" value="{{qm.shots}}" onInput="{{qm.setShots}}" onChange="{{qm.setShots}}" aria-label="Shots" style="width:180px;accent-color:#6E5DC6"><strong>{{qm.shots}}</strong></label>
+<button type="button" class="btn" onClick="{{qm.measure}}" style="border:1px solid #6E5DC6;background:#fff;color:#5E4DB2">Measure</button>
+<span style="font-size:12px;color:#626F86">Measuring ends the quantum state: each shot gives one candidate.</span></div>
+<sc-if value="{{qm.hasMeas}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px;max-width:640px"><sc-for list="{{qm.meas}}" as="m" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:130px 1fr 70px;gap:8px;align-items:center;font-size:13px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:{{m.fw}}">{{m.label}}</span><span style="height:14px;background:#F1F2F4;border-radius:2px"><span style="display:block;height:14px;width:{{m.pct}}%;background:{{m.c}};border-radius:2px"></span></span><span style="text-align:right;font-variant-numeric:tabular-nums">{{m.n}}</span></div></sc-for></div>
+<div style="font-size:14px;font-weight:600;color:{{qm.measFg}}">{{qm.measVerdict}}</div>
+</sc-if>
+</section>
+
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #F1F2F4;font-weight:600">The quantum leap: steps needed to find one answer</div>
+<table class="grid"><thead><tr><th scope="col">Candidates</th><th scope="col" class="num">Normal computer (on average)</th><th scope="col" class="num">Grover's algorithm</th><th scope="col" class="num">Times fewer steps</th></tr></thead>
+<tbody><sc-for list="{{qm.leap}}" as="x" hint-placeholder-count="4"><tr style="background:{{x.bg}}"><td style="font-weight:600">{{x.n}}</td><td class="num">{{x.c}}</td><td class="num" style="color:#5E4DB2;font-weight:700">{{x.q}}</td><td class="num">{{x.r}}</td></tr></sc-for></tbody></table>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Searching a list is a teaching example. In battery research, quantum computers are expected to help most by simulating molecules, which normal computers cannot do exactly. Experts expect that to take years.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{qm.isTest}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Test: run your circuit on real cloud hardware</h2>
+<p style="margin:0;font-size:14px;color:#44546F;max-width:880px">Send the circuit you built ({{qm.n}} qubits, {{qm.k}} Grover steps, {{qm.shots}} shots) to a cloud quantum service. Jobs wait in a queue with other customers'. Prices and noise levels are illustrative.</p>
+<div role="radiogroup" aria-label="Service" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+<sc-for list="{{qm.provs}}" as="p" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:{{p.border}};border-radius:8px;background:{{p.bg}};padding:10px 12px;color:#172B4D"><span style="display:block;font-weight:600;font-size:14px">{{p.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{p.sub}}</span></button></sc-for>
+</div>
+<div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn" onClick="{{qm.submit}}" aria-disabled="{{qm.subBlocked}}" style="border:1px solid {{qm.subBg}};background:{{qm.subBg}};color:#fff;cursor:{{qm.subCur}}">Submit job</button><span style="font-size:13px;color:#626F86">{{qm.subNote}}</span></div>
+<div style="background:#161A1D;border-radius:6px;padding:8px 10px;min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;color:#C7D1DB">
+<sc-for list="{{qm.jlog}}" as="l" hint-placeholder-count="6"><div style="color:{{l.fg}}">{{l.t}}</div></sc-for>
+</div>
+</section>
+<sc-if value="{{qm.hasJobs}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Job</th><th scope="col">Service</th><th scope="col" class="num">Qubits</th><th scope="col" class="num">Steps</th><th scope="col" class="num">Shots</th><th scope="col">Most frequent result</th><th scope="col" class="num">Answer in shots</th><th scope="col">Found it?</th><th scope="col" class="num">Cost</th></tr></thead>
+<tbody><sc-for list="{{qm.jobs}}" as="j" hint-placeholder-count="2"><tr style="background:{{j.bg}}"><td class="mono">{{j.id}}</td><td>{{j.prov}}</td><td class="num">{{j.n}}</td><td class="num">{{j.k}}</td><td class="num">{{j.shots}}</td><td class="mono">{{j.top}}</td><td class="num">{{j.hit}}</td><td><span class="pill" style="background:{{j.fBg}};color:{{j.fFg}}">{{j.found}}</span></td><td class="num">{{j.cost}}</td></tr></sc-for></tbody></table></div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{qm.isDeploy}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-width:820px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Deploy the pilot</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><sc-for list="{{qm.checks}}" as="c" hint-placeholder-count="2"><li style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:20px;height:20px;border-radius:50%;background:{{c.bg}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{c.mark}}</span>{{c.text}}</li></sc-for></ul>
+<p style="margin:0;font-size:14px;color:#44546F">When you deploy, Technology development runs a quantum chemistry pilot with the chosen service for the next two rounds. This is research: any result is uncertain and long-term. Watch the quarter report.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" onClick="{{qm.deploy}}" aria-disabled="{{qm.depBlocked}}" style="border:1px solid {{qm.depBg}};background:{{qm.depBg}};color:#fff;cursor:{{qm.depCur}}">{{qm.depLabel}}</button><span style="font-size:13px;color:#216E4E">{{qm.depMsg}}</span></div>
+</section>
+</sc-if>
+</sc-if>
+
 <p style="margin:0;font-size:12px;color:#626F86">Prototype · simulated hosts, consoles and events · Quellis Energy Systems is fictional.</p>
 </main>
 </div>
@@ -884,20 +991,85 @@ class Component extends DCLogic {
       checks: aiChecks.map(function (c) { return { text: c[1], mark: c[0] ? '✓' : '✕', bg: c[0] ? '#1F845A' : '#C9372C' }; }),
       depBlocked: aiDepBlocked ? 'true' : 'false', depBg: aiDepBlocked ? '#8590A2' : '#1F845A', depCur: aiDepBlocked ? 'not-allowed' : 'pointer', depLabel: AI.deployed ? 'Deployed' : 'Deploy',
       depMsg: AI.deployed ? 'Deployed. The camera starts rejecting cells from round 3.' : '', deploy: function () { if (!aiDepBlocked) setA({ deployed: true }, true); } };
+    // ---- Quantum lab (LB-04): a real state-vector simulation of Grover's search ---
+    var Q0 = { tab: 'setup', n: 6, k: -1, noise: 'ideal', shots: 100, race: { step: -1, running: false }, meas: null, mseed: 1, prov: 'ibm', busy: null, jobs: [], log: [{ t: 'No jobs submitted yet.', fg: '#8C9BAB' }], deployed: false, touched: false };
+    var QM = st.qm || Q0;
+    var setQ = function (q) { self.setState({ qm: Object.assign({}, self.state.qm || Q0, q, { touched: true }) }); };
+    var qn = QM.n, QN = 1 << qn, kopt = Math.max(1, Math.floor(Math.PI / 4 * Math.sqrt(QN))), kmax = Math.min(60, 2 * kopt + 2), qk = QM.k < 0 ? kopt : Math.min(QM.k, kmax), mk = Math.floor(QN * 0.61);
+    var NOISE = { ideal: [0, 0], today: [0.006, 0.02], old: [0.02, 0.05] };
+    var grover = function (steps, eRate) { var a = new Float64Array(QN), r = 1 / Math.sqrt(QN), hist = [], f = 1 - eRate; for (var i = 0; i < QN; i++) a[i] = r;
+      hist.push(1 / QN); for (var s3 = 1; s3 <= steps; s3++) { a[mk] = -a[mk]; var sum = 0; for (var j = 0; j < QN; j++) sum += a[j]; var mean = sum / QN; for (var j2 = 0; j2 < QN; j2++) a[j2] = 2 * mean - a[j2]; var fk = Math.pow(f, s3); hist.push(fk * a[mk] * a[mk] + (1 - fk) / QN); }
+      return { amp: a, hist: hist }; };
+    var eNow = NOISE[QM.noise][0] * qn;
+    var full = grover(kmax, eNow), raceStep = QM.race.step < 0 ? qk : Math.min(QM.race.step, qk);
+    var atStep = grover(raceStep, eNow), fS = Math.pow(1 - eNow, raceStep);
+    var probs = function (g, steps, e) { var fk = Math.pow(1 - e, steps), p = new Float64Array(QN); for (var i = 0; i < QN; i++) p[i] = fk * g.amp[i] * g.amp[i] + (1 - fk) / QN; return p; };
+    var pShown = probs(atStep, raceStep, eNow);
+    var gcols = 1 << Math.ceil(qn / 2), grows = QN / gcols;
+    var sample = function (p, shots, seed, ro) { var cum = new Float64Array(QN), acc = 0; for (var i = 0; i < QN; i++) { acc += p[i]; cum[i] = acc; } var cnt = {};
+      for (var s4 = 0; s4 < shots; s4++) { var u = nz(seed * 7919 + s4, 71) * acc, lo = 0, hi = QN - 1; while (lo < hi) { var mid = (lo + hi) >> 1; if (cum[mid] < u) lo = mid + 1; else hi = mid; } var out = nz(seed * 31 + s4, 72) < ro ? Math.floor(nz(seed * 13 + s4, 73) * QN) : lo; cnt[out] = (cnt[out] || 0) + 1; }
+      var top = Object.keys(cnt).map(function (x) { return [+x, cnt[x]]; }).sort(function (a2, b2) { return b2[1] - a2[1]; }); return { top: top.slice(0, 5), hit: cnt[mk] || 0, best: top[0][0] }; };
+    var lab = function (i) { return 'Mixture #' + ('000' + i).slice(-4); };
+    var PROV = { ibm: ['IBM Quantum', 'Pay as you go, about $1.60 a second · noise: medium', 0.006, function (sh) { return 1.6 * (4 + sh * 0.002); }], braket: ['Amazon Braket', 'About $0.30 a job + $0.03 a shot · noise: lower', 0.004, function (sh) { return 0.3 + 0.03 * sh; }], azure: ['Azure Quantum', 'Credits, about $1.20 a shot · noise: lowest', 0.0025, function (sh) { return 1.2 * sh; }] };
+    var qStage = QM.deployed ? 'Deployed' : QM.jobs.length ? 'Tested' : QM.touched ? 'In lab' : 'Pending';
+    var raceDone = QM.race.step >= qk && !QM.race.running, cSteps = QM.race.step < 0 ? 0 : Math.min(QM.race.step, qk);
+    var fmtN = function (x) { return x >= 1e12 ? (x / 1e12).toLocaleString() + ' trillion' : x >= 1e9 ? (x / 1e9).toLocaleString() + ' billion' : x >= 1e6 ? (x / 1e6).toLocaleString() + ' million' : Math.round(x).toLocaleString(); };
+    var qChecks = [[QM.jobs.length > 0, 'At least one job run on cloud quantum hardware'], [!QM.busy, 'No job running']];
+    var qDepBlocked = QM.deployed || qChecks.some(function (c) { return !c[0]; });
+    var cols = [{ each: true, tall: false, label: 'H', bg: '#6E5DC6' }]; for (var ci = 0; ci < Math.min(qk, 3); ci++) { cols.push({ tall: true, each: false, label: 'Oracle', bg: '#AE2E24', w: 48 }); cols.push({ tall: true, each: false, label: 'Diffuse', bg: '#0C66E4', w: 52 }); }
+    if (qk > 3) cols.push({ tall: true, each: false, label: '… ' + qk + ' steps in all', bg: '#8590A2', w: 74 }); cols.push({ each: true, tall: false, label: 'M', bg: '#172B4D' });
+    cols = cols.map(function (c) { return Object.assign({ w: 24, h: qn * 30 - 6, wm: 'horizontal-tb' }, c); });
+    var qmv = { stage: qStage, stBg: STG[qStage][0], stFg: STG[qStage][1],
+      tabs: [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']].map(function (t) { var on = QM.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { setQ({ tab: t[0] }); } }; }),
+      isSetup: QM.tab === 'setup', isTest: QM.tab === 'test', isDeploy: QM.tab === 'deploy',
+      n: String(qn), N: QN.toLocaleString(), k: String(qk), kopt: String(kopt), kmax: String(kmax),
+      setN: function (e) { setQ({ n: +e.target.value, k: -1, race: { step: -1, running: false }, meas: null }); }, setK: function (e) { setQ({ k: +e.target.value, race: { step: -1, running: false }, meas: null }); },
+      noise: QM.noise, setNoise: function (e) { setQ({ noise: e.target.value, meas: null }); },
+      noiseNote: QM.noise === 'ideal' ? 'A perfect machine, which does not exist yet.' : QM.noise === 'today' ? 'Each step adds a little error. More qubits, more error.' : 'Errors pile up quickly with each step.',
+      wires: Array.apply(null, Array(qn)).map(function (x, i) { return 'q' + i; }), cols: cols,
+      circLine: qn + ' qubits · H puts each qubit in superposition · each step: an oracle marks the answer, diffusion boosts it · M measures',
+      race: function () { setQ({ race: { step: 0, running: true }, meas: null }); }, raceLabel: QM.race.running ? 'Racing…' : raceDone ? 'Race again' : 'Start the race',
+      cols2: String(gcols), aspect: gcols + ' / ' + grows,
+      cgrid: Array.apply(null, Array(QN)).map(function (x, i) { return i === mk && cSteps > mk ? '#1F845A' : i < cSteps ? '#B3B9C4' : i === cSteps && QM.race.running ? '#E2B203' : '#DCDFE4'; }),
+      cChecked: cSteps + ' of ' + QN.toLocaleString() + ' checked',
+      cNote: raceDone ? 'After ' + qk + ' steps the normal computer has checked ' + qk + ' of ' + QN.toLocaleString() + '. This time the answer is ' + lab(mk) + ', so it would need ' + (mk + 1).toLocaleString() + ' steps. On average: ' + (QN / 2).toLocaleString() + '.' : 'Grey: checked. It finds the answer only when it reaches it.',
+      qgrid: Array.prototype.map.call(pShown, function (p) { return String(Math.max(0.04, Math.min(1, Math.sqrt(p)))); }), qStep: 'step ' + raceStep + ' of ' + qk,
+      pNow: Math.round(full.hist[raceStep] * 1000) / 10 + '%',
+      chart: full.hist.map(function (p, i) { return { h: String(Math.max(1, p * 100)), c: i === qk ? '#5E4DB2' : '#B8ACF6', o: i <= raceStep || QM.race.step < 0 ? '1' : '.35' }; }),
+      shots: String(QM.shots), setShots: function (e) { setQ({ shots: +e.target.value, meas: null }); },
+      measure: function () { var R = sample(probs(grover(qk, eNow), qk, eNow), QM.shots, QM.mseed, NOISE[QM.noise][1]); setQ({ meas: R, mseed: QM.mseed + 1, race: { step: qk, running: false } }); },
+      hasMeas: !!QM.meas, meas: QM.meas ? QM.meas.top.map(function (t) { return { label: lab(t[0]), n: t[1] + ' shots', pct: String(Math.round(t[1] / QM.meas.top[0][1] * 100)), c: t[0] === mk ? '#1F845A' : '#B8ACF6', fw: t[0] === mk ? '700' : '400' }; }) : [],
+      measVerdict: QM.meas ? (QM.meas.best === mk ? 'Found it: ' + lab(mk) + ' came up in ' + QM.meas.hit + ' of ' + QM.shots + ' shots.' : 'Not clear: the answer came up in ' + QM.meas.hit + ' of ' + QM.shots + ' shots. Noise or the number of steps hid it.') : '', measFg: QM.meas && QM.meas.best === mk ? '#216E4E' : '#AE2E24',
+      leap: [QN, 1e6, 1e9, 1e12].map(function (x, i) { var g = Math.PI / 4 * Math.sqrt(x); return { n: fmtN(x) + (i === 0 ? ' (this lab)' : ''), c: fmtN(x / 2), q: fmtN(Math.round(g)), r: Math.round(x / 2 / g).toLocaleString() + '×', bg: i % 2 ? '#F5F9FF' : '#fff' }; }),
+      provs: Object.keys(PROV).map(function (k) { var on = QM.prov === k; return { label: PROV[k][0], sub: PROV[k][1], checked: on ? 'true' : 'false', border: on ? '2px solid #6E5DC6' : '1px solid #DCDFE4', bg: on ? '#F3F0FF' : '#fff', pick: function () { setQ({ prov: k }); } }; }),
+      submit: function () { if (QM.busy) return; var P2 = PROV[QM.prov], e2 = P2[2] * qn, R = sample(probs(grover(qk, e2), qk, e2), QM.shots, QM.mseed + 100, 0.02), id = 'QJ-' + ('00' + (QM.jobs.length + 1)).slice(-3), cost = P2[3](QM.shots), depth = 1 + qk * (6 * qn);
+        var lines = [{ t: id + ' submitted to ' + P2[0], fg: '#C7D1DB' }, { t: 'transpiled: ' + qn + ' qubits, circuit depth ' + depth, fg: '#C7D1DB' }, { t: 'queued: position 9', fg: '#8C9BAB' }, { t: 'queued: position 4', fg: '#8C9BAB' }, { t: 'queued: position 1', fg: '#8C9BAB' }, { t: 'running ' + QM.shots + ' shots on a cloud quantum processor', fg: '#C7D1DB' },
+          { t: 'done · most frequent: ' + lab(R.best) + ' · answer in ' + R.hit + ' of ' + QM.shots + ' shots', fg: R.best === mk ? '#7EE2B8' : '#F87168' }];
+        var job = { id: id, prov: P2[0], n: qn, k: qk, shots: QM.shots, top: lab(R.best), hit: R.hit, found: R.best === mk, cost: cost };
+        setQ({ busy: { step: 0, lines: lines, fin: { jobs: QM.jobs.concat([job]) } }, log: [], mseed: QM.mseed + 1 }); },
+      subBlocked: QM.busy ? 'true' : 'false', subBg: QM.busy ? '#8590A2' : '#6E5DC6', subCur: QM.busy ? 'not-allowed' : 'pointer', subNote: 'About $' + Math.round(PROV[QM.prov][3](QM.shots)).toLocaleString() + ' for this job.',
+      jlog: QM.log.length ? QM.log : [{ t: 'No jobs submitted yet.', fg: '#8C9BAB' }], hasJobs: QM.jobs.length > 0,
+      jobs: QM.jobs.map(function (j, i) { return { id: j.id, prov: j.prov, n: String(j.n), k: String(j.k), shots: String(j.shots), top: j.top, hit: String(j.hit), found: j.found ? 'Yes' : 'No', fBg: j.found ? '#DCFFF1' : '#FFECEB', fFg: j.found ? '#216E4E' : '#AE2E24', cost: '$' + Math.round(j.cost).toLocaleString(), bg: i % 2 ? '#F5F9FF' : '#fff' }; }),
+      checks: qChecks.map(function (c) { return { text: c[1], mark: c[0] ? '✓' : '✕', bg: c[0] ? '#1F845A' : '#C9372C' }; }),
+      depBlocked: qDepBlocked ? 'true' : 'false', depBg: qDepBlocked ? '#8590A2' : '#1F845A', depCur: qDepBlocked ? 'not-allowed' : 'pointer', depLabel: QM.deployed ? 'Deployed' : 'Deploy',
+      depMsg: QM.deployed ? 'Deployed. The pilot runs in rounds 3 and 4.' : '', deploy: function () { if (!qDepBlocked) setQ({ deployed: true }); } };
     // One clock for everything that moves: the VM desktop, the live line, and replays.
-    var needTick = deskLive || (st.view === 'edge' && E.tab === 'setup') || (st.view === 'edge' && E.rp.playing) || (st.view === 'ai' && (AI.tab === 'setup' || !!AI.busy));
-    if (needTick && !self.iv) self.iv = setInterval(function () { var s2 = self.state, q = { tick: (s2.tick || 0) + 1 }; if (s2.ev && s2.ev.rp.playing) { var stp = Math.min(59, s2.ev.rp.step + 2); q.ev = Object.assign({}, s2.ev, { rp: Object.assign({}, s2.ev.rp, { step: stp, playing: stp < 59 }) }); } if (s2.ai && s2.ai.busy) { var bz = s2.ai.busy, ln = bz.lines[bz.step]; var na = Object.assign({}, s2.ai, { log: s2.ai.log.concat([ln]).slice(-12), busy: Object.assign({}, bz, { step: bz.step + 1 }) }); if (bz.step + 1 >= bz.lines.length) { Object.assign(na, bz.fin); na.busy = null; } q.ai = na; } self.setState(q); }, 500);
+    var needTick = deskLive || (st.view === 'edge' && E.tab === 'setup') || (st.view === 'edge' && E.rp.playing) || (st.view === 'ai' && (AI.tab === 'setup' || !!AI.busy)) || (st.view === 'qm' && (QM.race.running || !!QM.busy));
+    if (needTick && !self.iv) self.iv = setInterval(function () { var s2 = self.state, q = { tick: (s2.tick || 0) + 1 }; if (s2.ev && s2.ev.rp.playing) { var stp = Math.min(59, s2.ev.rp.step + 2); q.ev = Object.assign({}, s2.ev, { rp: Object.assign({}, s2.ev.rp, { step: stp, playing: stp < 59 }) }); } if (s2.ai && s2.ai.busy) { var bz = s2.ai.busy, ln = bz.lines[bz.step]; var na = Object.assign({}, s2.ai, { log: s2.ai.log.concat([ln]).slice(-12), busy: Object.assign({}, bz, { step: bz.step + 1 }) }); if (bz.step + 1 >= bz.lines.length) { Object.assign(na, bz.fin); na.busy = null; } q.ai = na; }
+      if (s2.qm && s2.qm.race.running) { var kk = s2.qm.k < 0 ? Math.max(1, Math.floor(Math.PI / 4 * Math.sqrt(1 << s2.qm.n))) : s2.qm.k, ns = s2.qm.race.step + 1; q.qm = Object.assign({}, s2.qm, { race: { step: ns, running: ns < kk } }); }
+      if (s2.qm && s2.qm.busy) { var qb = s2.qm.busy, qq = Object.assign({}, q.qm || s2.qm); qq.log = (qq.log || []).concat([qb.lines[qb.step]]); qq.busy = Object.assign({}, qb, { step: qb.step + 1 }); if (qb.step + 1 >= qb.lines.length) { Object.assign(qq, qb.fin); qq.busy = null; } q.qm = qq; }
+      self.setState(q); }, 500);
     else if (!needTick && self.iv) { clearInterval(self.iv); self.iv = null; }
     var TABS = [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']];
     return {
-      isList: st.view === 'list', isVirt: st.view === 'virt', isEdge: st.view === 'edge', eg: eg, isAi: st.view === 'ai', ai: aiv, goList: function () { self.setState({ view: 'list', con: '' }); },
+      isList: st.view === 'list', isVirt: st.view === 'virt', isEdge: st.view === 'edge', eg: eg, isAi: st.view === 'ai', ai: aiv, isQm: st.view === 'qm', qm: qmv, goList: function () { self.setState({ view: 'list', con: '' }); },
       life: ['Bought on IT infrastructure', 'Pending', 'In lab', 'Tested', 'Deployed: has an effect'].map(function (l, i) { var c = [['#F7F8F9', '#44546F'], STG.Pending, STG['In lab'], STG.Tested, STG.Deployed][i]; return { label: l, bg: c[0], fg: c[1], arrow: i < 4 ? '→' : '' }; }),
       items: [
         { id: 'LB-01', name: 'Server virtualization', tech: 'Virtualization', unit: 'TC', bought: '2', stage: stageNow, canOpen: true, note: '' },
         { id: 'LB-02', name: 'Edge box on Line 2', tech: 'Edge computing, IoT', unit: 'OP', bought: '2', stage: eStage, canOpen: true, note: '' },
         { id: 'LB-03', name: 'Defect detection at the edge', tech: 'AI hardware and software', unit: 'OP', bought: '2', stage: aiStage, canOpen: true, note: '' },
-        { id: 'LB-04', name: 'Quantum chemistry pilot', tech: 'Quantum computing', unit: 'TC', bought: '—', stage: 'Not bought', canOpen: false, note: 'Lab designed later' }
-      ].map(function (r, i) { var c = STG[r.stage] || ['#fff', '#626F86']; return Object.assign(r, { stBg: c[0], stFg: c[1], bg: i % 2 ? '#F5F9FF' : '#fff', open: function () { self.setState(r.id === 'LB-02' ? { view: 'edge' } : r.id === 'LB-03' ? { view: 'ai' } : { view: 'virt', tab: 'setup' }); } }); }),
+        { id: 'LB-04', name: 'Quantum chemistry pilot', tech: 'Quantum computing', unit: 'TC', bought: '2', stage: qStage, canOpen: true, note: '' }
+      ].map(function (r, i) { var c = STG[r.stage] || ['#fff', '#626F86']; return Object.assign(r, { stBg: c[0], stFg: c[1], bg: i % 2 ? '#F5F9FF' : '#fff', open: function () { self.setState(r.id === 'LB-02' ? { view: 'edge' } : r.id === 'LB-03' ? { view: 'ai' } : r.id === 'LB-04' ? { view: 'qm' } : { view: 'virt', tab: 'setup' }); } }); }),
       stagePill: { label: stageNow, bg: STG[stageNow][0], fg: STG[stageNow][1] },
       tabs: TABS.map(function (t) { var on = st.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ tab: t[0] }); } }; }),
       isSetup: st.tab === 'setup', isTest: st.tab === 'test', isDeploy: st.tab === 'deploy',
