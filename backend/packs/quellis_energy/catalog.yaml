@@ -1035,3 +1035,118 @@
       The config tiers are that ladder converted to multipliers: mean Basic 44571, mean Mid 70000, mean Advanced 115000, giving
       1.00 / 1.57 / 2.58. This is the one place the 21 module rows become pack content, and it is why they are not 21 catalog
       rows. TODO: calibrate -- compute multipliers, opex and lead times are authored; mis_lite carries cost only.'
+- key: workday_hcm
+  roles_filled:
+  - employee_records
+  serves:
+  - firm_infrastructure
+  deployment_modes:
+    saas:
+      capex: 350000
+      opex: 40000
+      lead_time_rounds: 2
+      bypasses_platform: true
+  sizing:
+    driver: sites
+    base:
+      compute: 0
+      storage_gb: 0
+    per_unit:
+      compute: 0
+      storage_gb: 0
+      per: 1
+  availability: 0.995
+  service_life_rounds: 6
+  staff_load: 0.2
+  owns_entities:
+  - entity: user_account
+    level_of_detail: named_user
+  people_affected:
+    org_unit: human_resources
+    count: 12
+  training_options:
+    none:
+      cost: 0
+      coverage: 0.0
+    basic:
+      cost: 24000
+      coverage: 0.6
+    full:
+      cost: 48000
+      coverage: 1.0
+  process_option:
+    cost: 30000
+    label_key: redesign_hr_records
+  rgt_tag: run
+  true_cost_categories:
+  - integration
+  - training
+  decoy_cost_categories:
+  - capacity
+  config_tiers:
+    core:
+      capex_multiplier: 1.0
+      compute_multiplier: 1.0
+  vendor_examples: Workday HCM (SW-132)
+  description: 'Workday Human Capital Management: one record per employee for hiring, moves, leavers and training. Replaces
+    the HR spreadsheets.'
+  provenance:
+    source: AUTHORED
+    note: 'Quellis HR: design/10 §6 option 6 (capex, opex per round, 2-round lead); catalogue.md IDs'
+- key: sap_successfactors
+  roles_filled:
+  - employee_records
+  serves:
+  - firm_infrastructure
+  deployment_modes:
+    saas:
+      capex: 300000
+      opex: 40000
+      lead_time_rounds: 2
+      bypasses_platform: true
+  sizing:
+    driver: sites
+    base:
+      compute: 0
+      storage_gb: 0
+    per_unit:
+      compute: 0
+      storage_gb: 0
+      per: 1
+  availability: 0.99
+  service_life_rounds: 6
+  staff_load: 0.2
+  owns_entities:
+  - entity: user_account
+    level_of_detail: named_user
+  people_affected:
+    org_unit: human_resources
+    count: 12
+  training_options:
+    none:
+      cost: 0
+      coverage: 0.0
+    basic:
+      cost: 24000
+      coverage: 0.6
+    full:
+      cost: 48000
+      coverage: 1.0
+  process_option:
+    cost: 30000
+    label_key: redesign_hr_records
+  rgt_tag: run
+  true_cost_categories:
+  - integration
+  - training
+  decoy_cost_categories:
+  - capacity
+  config_tiers:
+    core:
+      capex_multiplier: 1.0
+      compute_multiplier: 1.0
+  vendor_examples: SAP SuccessFactors (SW-133)
+  description: 'SAP SuccessFactors Employee Central: employee records, recruiting and learning. Replaces the HR spreadsheets.'
+  provenance:
+    source: AUTHORED
+    note: 'Quellis HR: design/10 §6 option 6 (capex, opex per round, 2-round lead); catalogue.md IDs'

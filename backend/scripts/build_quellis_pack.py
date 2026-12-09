@@ -276,13 +276,15 @@ UNIT_OF = {
     "supplier_portal": ("procurement", 14), "service_cloud": ("service", 24),
     "sage_300_ledger": ("finance", 35), "oracle_fusion": ("finance", 35),
     "cloud_database": ("technology", 16), "perimeter_firewall": ("all_staff", 614),
+    "workday_hcm": ("human_resources", 12), "sap_successfactors": ("human_resources", 12),
 }
 UNIT_LABELS = {
     "inbound_logistics": "Inbound logistics", "operations": "Operations", "outbound_logistics": "Outbound logistics",
     "sales_marketing": "Sales and marketing", "service": "Service", "finance": "Firm infrastructure (finance)",
     "procurement": "Procurement", "technology": "Technology", "all_staff": "All staff",
+    "human_resources": "Human resources",
 }
-PACK_VERSION = "0.2.0"  # 0.1.0: Q1-Q4; 0.1.1: Q5 units; 0.2.0: Q5 calibration (economics, scoring, money)
+PACK_VERSION = "0.3.0"  # 0.1.0: Q1-Q4; 0.1.1: Q5 units; 0.2.0: Q5 calibration (economics, scoring, money); 0.3.0: HR unit and systems
 
 PEOPLE_COUNTS = {  # catalog people_affected counts: Quellis system users per unit (design/10 §3.1)
     "line_terminals_2014": 90, "sage_300_orders": 90, "blue_yonder_wms": 30, "sage_300_ledger": 35, "plant_spreadsheets": 90,
@@ -326,7 +328,7 @@ ECONOMICS = {
     "rounds_per_year": 4, "operating_margin_pct": 5.2, "target_margin_pct": 10.0,
     "capability_benefits": {"order_to_cash": 250000, "plan_to_produce": 440000, "record_to_report": 105000,
                             "procure_to_pay": 125000, "service": 110000, "customer_insight": 200000,
-                            "firm_infrastructure": 50000},
+                            "firm_infrastructure": 170000},  # 50k authored + 120k HR turnover (K20: 15 leavers x $8k)
     # Measured on 0.2.0: a do-nothing team's round-1 IT run-rate and benefit, i.e. what the
     # starting estate costs and delivers inside the 5.2% starting margin. Guarded by
     # test_quellis_starting_margin_is_the_case_margin.
@@ -343,6 +345,56 @@ MONEY_KEYS = {"capex", "opex", "cost", "revenue_loss", "capex_per_round", "openi
               "capital_committed", "capital_remaining", "run_rate", "run_rate_after", "run_rate_before", "run_rate_effect",
               "reopen_cost"}
 WAGE_POINTERS = {"/people/starting_wage_per_fte", "/people/hiring_options/it_generalist/wage_per_round"}
+
+
+# HR (design/10 §2: 12 people, "HR in spreadsheets"; §6 option 6). HR is a support activity, so
+# its systems serve firm infrastructure: the HR system of record holds every named user, which
+# is what joiner/mover/leaver sign-in control needs. Firm infrastructure therefore also requires
+# an employee-records role, which Quellis does not fill at the start. Amounts are design/10's
+# own (already case scale), so they are added after the x6 money scaling.
+HR_ROLE = ("employee_records", "Employee records")
+HR_PRODUCTS = {
+    "workday_hcm": {"label": "Workday HCM (SW-132)", "capex": 350000, "opex": 40000, "availability": 0.995,
+                    "description": "Workday Human Capital Management: one record per employee for hiring, moves, leavers and training. Replaces the HR spreadsheets.",
+                    "vendor_examples": "Workday HCM (SW-132)"},
+    "sap_successfactors": {"label": "SAP SuccessFactors (SW-133)", "capex": 300000, "opex": 40000, "availability": 0.99,
+                           "description": "SAP SuccessFactors Employee Central: employee records, recruiting and learning. Replaces the HR spreadsheets.",
+                           "vendor_examples": "SAP SuccessFactors (SW-133)"},
+}
+HR_PROCESS_LABEL = ("redesign_hr_records", "Change how HR records joiners, moves and leavers")
+
+
+def _add_hr(data: dict) -> None:
+    role, role_label = HR_ROLE
+    for c in data["capabilities.yaml"]:
+        if c["key"] == "firm_infrastructure":
+            c["required_roles"] = c["required_roles"] + [role]
+    data["labels.yaml"]["roles"][role] = role_label
+    data["labels.yaml"]["misc"][HR_PROCESS_LABEL[0]] = HR_PROCESS_LABEL[1]
+    runtime = data["runtime.yaml"]
+    for key, p in HR_PRODUCTS.items():
+        unit, people = UNIT_OF[key]
+        data["catalog.yaml"].append({
+            "key": key, "roles_filled": [role], "serves": ["firm_infrastructure"],
+            "deployment_modes": {"saas": {"capex": p["capex"], "opex": p["opex"], "lead_time_rounds": 2, "bypasses_platform": True}},
+            "sizing": {"driver": "sites", "base": {"compute": 0, "storage_gb": 0}, "per_unit": {"compute": 0, "storage_gb": 0, "per": 1}},
+            "availability": p["availability"], "service_life_rounds": 6, "staff_load": 0.2,
+            "owns_entities": [{"entity": "user_account", "level_of_detail": "named_user"}],
+            "people_affected": {"org_unit": unit, "count": people},
+            "training_options": {"none": {"cost": 0, "coverage": 0.0}, "basic": {"cost": 24000, "coverage": 0.6},
+                                 "full": {"cost": 48000, "coverage": 1.0}},
+            "process_option": {"cost": 30000, "label_key": HR_PROCESS_LABEL[0]},
+            "rgt_tag": "run", "true_cost_categories": ["integration", "training"], "decoy_cost_categories": ["capacity"],
+            "config_tiers": {"core": {"capex_multiplier": 1.0, "compute_multiplier": 1.0}},
+            "vendor_examples": p["vendor_examples"], "description": p["description"],
+            "provenance": {"source": "AUTHORED", "note": "Quellis HR: design/10 §6 option 6 (capex, opex per round, 2-round lead); catalogue.md IDs"},
+        })
+        runtime["catalog"][key] = {"purchasable_placements": ["saas"], "capacity_by_capability": {"firm_infrastructure": None},
+                                   "capacity_multiplier_by_config": {"core": 1.0}, "opex_multiplier_by_config": {"core": 1.0}}
+        data["labels.yaml"]["catalog"][key] = p["label"]
+        for section in ("units", "provenance"):
+            for field in ("capacity_multiplier_by_config", "opex_multiplier_by_config"):
+                runtime[section][f"/catalog/{key}/{field}/core"] = runtime[section][f"/catalog/supplier_portal/{field}/core"]
 
 
 def _scale_money(data: dict) -> None:
@@ -505,6 +557,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
         pack["economics"] = ECONOMICS
         pack["scoring"] = SCORING
         _scale_money(data)
+        _add_hr(data)
 
     for f, d in data.items():
         target = out / f

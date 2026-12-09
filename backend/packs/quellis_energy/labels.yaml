@@ -37,6 +37,7 @@ roles:
   ai_inference: AI inference
   ml_training: ML model training
   it_monitoring: IT monitoring
+  employee_records: Employee records
 sidebar:
   dashboard: Dashboard
   strategy: Strategy
@@ -157,6 +158,8 @@ catalog:
   plant_floor_pcs: Plant floor PCs (Windows 10, SW-010)
   cloud_database: Cloud database (SQL Server 2022, SW-043)
   oracle_fusion: Oracle Fusion Cloud ERP (SW-111)
+  workday_hcm: Workday HCM (SW-132)
+  sap_successfactors: SAP SuccessFactors (SW-133)
 watch_rules:
   otc_cap_01: Order-to-cash capacity
   wms_rollout_01: Warehouse system without support
@@ -215,6 +218,7 @@ misc:
   impact_market_share: Market share
   impact_profitability: Profitability
   impact_security_resilience: Security resilience
+  redesign_hr_records: Change how HR records joiners, moves and leavers
 infrastructure_categories:
   computing: Computer Hardware Platforms
   networking: Networking & Telecommunications

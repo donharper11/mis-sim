@@ -22,6 +22,7 @@ from app.simulation import models as simulation_models
 from app.simulation.content import load_runtime_pack
 from app.simulation import games
 from app.simulation.games import ARCHETYPES, run_game
+from app.simulation.service import initialize_state
 from app.simulation.types import SheetPatchV1
 
 ROOT = Path(__file__).parents[1]
@@ -230,3 +231,50 @@ def test_quellis_money_is_on_the_case_scale():
     people, before = load_runtime_pack(QUELLIS).runtime.people, riverside.runtime.people
     assert people.starting_wage_per_fte == before.starting_wage_per_fte == 31000
     assert riverside.casepack.metadata.economics is None and riverside.casepack.metadata.scoring is None
+
+
+def _with_hr_system(pack, product):
+    """The competent plan plus an HR system bought in round 1 and rolled out when it arrives (round 3)."""
+    plans = []
+    for number, patch in enumerate(games.decision_plan("balanced", pack, "cost_leadership"), 1):
+        categories = {c: [games._command_payload(x) for x in cmds] for c, cmds in patch.replace_categories.items()}
+        if number == 1:
+            categories.setdefault("application", []).append({"catalog": product, "config": "core", "key": "hr_system", "op": "buy_application",
+                                                             "placement": "saas", "primary_for": None, "tco_categories": ["integration", "training"]})
+        if number == 3:
+            categories.setdefault("governance", []).append({"asset": "r1_hr_system", "capability": "firm_infrastructure", "key": "primary_firm", "op": "set_primary"})
+            categories.setdefault("training", []).append({"asset": "r1_hr_system", "key": "train_hr", "op": "train", "option": "full"})
+            categories.setdefault("process_redesign", []).append({"asset": "r1_hr_system", "choice": "redesigned", "key": "process_hr", "op": "set_process"})
+        plans.append(SheetPatchV1.model_validate({"version": 1, "replace_categories": categories}))
+    return plans
+
+
+def test_quellis_hr_unit_and_systems():
+    pack = load_runtime_pack(QUELLIS)
+    assert pack.runtime.people.units["human_resources"].label == "Human resources"
+    items = {item.key: item for item in pack.casepack.catalog}
+    firm = next(c for c in pack.casepack.capabilities if c.key == "firm_infrastructure")
+    assert "employee_records" in firm.required_roles
+    for key, label, capex in (("workday_hcm", "Workday HCM (SW-132)", 350000), ("sap_successfactors", "SAP SuccessFactors (SW-133)", 300000)):
+        item = items[key]
+        assert (item.people_affected.org_unit, item.people_affected.count) == ("human_resources", 12)
+        assert item.serves == ["firm_infrastructure"] and item.roles_filled == ["employee_records"]
+        assert item.deployment_modes["saas"].capex == capex and item.deployment_modes["saas"].opex == 40000  # design/10 §6, not x6
+        assert pack.casepack.labels.catalog[key] == label
+    # Nothing Quellis runs at the start holds employee records (design/10: HR in spreadsheets).
+    assert not any(a.source_key in items and "employee_records" in items[a.source_key].roles_filled
+                   for a in initialize_state(pack, "cost_leadership").assets.values())
+
+
+def test_quellis_hr_system_rollout_lifts_firm_infrastructure(tmp_path):
+    """Buying an HR system and rolling it out makes firm infrastructure count; buying nothing leaves it at 0."""
+    pack = load_runtime_pack(QUELLIS)
+    final = {}
+    for name, plans in (("without", None), ("with", _with_hr_system(pack, "workday_hcm"))):
+        db = _engine(tmp_path / f"{name}.db")
+        report = run_game(db, pack, "balanced", "cost_leadership", 1, 1, plans=plans)[-1]
+        db.dispose()
+        firm = next(c for c in report["score"]["capabilities"] if c["capability"] == "firm_infrastructure")
+        final[name] = (firm["realised"], report["score"]["firm_score"], report["financial_model"]["profit_margin"])
+    assert final["without"][0] == 0 and final["with"][0] > 0.4, final
+    assert final["with"][1] > final["without"][1] and final["with"][2] > final["without"][2], final

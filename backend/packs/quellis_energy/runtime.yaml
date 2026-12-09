@@ -186,6 +186,24 @@ catalog:
       basic: 1.0
       mid: 1.0
       advanced: 1.0
+  workday_hcm:
+    purchasable_placements:
+    - saas
+    capacity_by_capability:
+      firm_infrastructure: null
+    capacity_multiplier_by_config:
+      core: 1.0
+    opex_multiplier_by_config:
+      core: 1.0
+  sap_successfactors:
+    purchasable_placements:
+    - saas
+    capacity_by_capability:
+      firm_infrastructure: null
+    capacity_multiplier_by_config:
+      core: 1.0
+    opex_multiplier_by_config:
+      core: 1.0
 services:
   client_network:
     serves:
@@ -718,6 +736,9 @@ people:
       initial_resistance: 0.2
     finance:
       label: Firm infrastructure (finance)
+      initial_resistance: 0.2
+    human_resources:
+      label: Human resources
       initial_resistance: 0.2
     inbound_logistics:
       label: Inbound logistics
@@ -1996,13 +2017,13 @@ provenance:
   /catalog/supplier_portal/capacity_by_capability/procure_to_pay:
     source: AUTHORED
     note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /catalog/supplier_portal/capacity_multiplier_by_config/core:
+  /catalog/supplier_portal/capacity_multiplier_by_config/core: &id002
     source: AUTHORED
     note: 'TODO: calibrate M1/M4 — owner M1/M4'
   /catalog/supplier_portal/capacity_multiplier_by_config/loyalty:
     source: AUTHORED
     note: 'TODO: calibrate M1/M4 — owner M1/M4'
-  /catalog/supplier_portal/opex_multiplier_by_config/core:
+  /catalog/supplier_portal/opex_multiplier_by_config/core: &id003
     source: AUTHORED
     note: 'TODO: calibrate M1/M4 — owner M1/M4'
   /catalog/supplier_portal/opex_multiplier_by_config/loyalty:
@@ -3011,6 +3032,7 @@ provenance:
     source: AUTHORED
     note: 'TODO: calibrate M1/M4 — owner M1/M4'
   /people/units/finance/initial_resistance: *id001
+  /people/units/human_resources/initial_resistance: *id001
   /people/units/inbound_logistics/initial_resistance: *id001
   /people/units/operations/initial_resistance: *id001
   /people/units/outbound_logistics/initial_resistance: *id001
@@ -3018,6 +3040,10 @@ provenance:
   /people/units/sales_marketing/initial_resistance: *id001
   /people/units/service/initial_resistance: *id001
   /people/units/technology/initial_resistance: *id001
+  /catalog/workday_hcm/capacity_multiplier_by_config/core: *id002
+  /catalog/workday_hcm/opex_multiplier_by_config/core: *id003
+  /catalog/sap_successfactors/capacity_multiplier_by_config/core: *id002
+  /catalog/sap_successfactors/opex_multiplier_by_config/core: *id003
 units:
   /capture_storage/data_platform/storage_rounds: rounds
   /catalog/line_terminals_2014/capacity_by_capability/plan_to_produce: work_orders
@@ -3402,6 +3428,7 @@ units:
   /preferences/rules/9/views/3/weight: fraction
   /people/units/all_staff/initial_resistance: fraction
   /people/units/finance/initial_resistance: fraction
+  /people/units/human_resources/initial_resistance: fraction
   /people/units/inbound_logistics/initial_resistance: fraction
   /people/units/operations/initial_resistance: fraction
   /people/units/outbound_logistics/initial_resistance: fraction
@@ -3409,3 +3436,7 @@ units:
   /people/units/sales_marketing/initial_resistance: fraction
   /people/units/service/initial_resistance: fraction
   /people/units/technology/initial_resistance: fraction
+  /catalog/workday_hcm/capacity_multiplier_by_config/core: fraction
+  /catalog/workday_hcm/opex_multiplier_by_config/core: fraction
+  /catalog/sap_successfactors/capacity_multiplier_by_config/core: fraction
+  /catalog/sap_successfactors/opex_multiplier_by_config/core: fraction

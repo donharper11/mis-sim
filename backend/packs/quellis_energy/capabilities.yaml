@@ -142,6 +142,7 @@
   - backup_recovery
   - network_path
   - security_monitoring
+  - employee_records
   required_entities:
   - entity: user_account
     min_level_of_detail: named_user
