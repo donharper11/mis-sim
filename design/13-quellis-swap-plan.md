@@ -280,6 +280,25 @@ margin than doing nothing: it pays the run-rate and gets little of the value. Te
 - `GET /api/instances/{id}/learning/walks` returns the walks for the pack the instance is bound to. A pack with no `learning` directory, including Riverside, returns an empty list. A registered path outside the pack root is refused.
 - The Research page reads that response. Progress is still saved per student as `walk.p2p` and `walk.o2c`, with no score effect (D2).
 
+## 3h. HR unit and systems (2026-12-10): pack 0.3.0
+
+User decision 2026-12-10: HR sits inside firm infrastructure (HR is a support activity), not a
+new eighth process.
+
+| Item | Value |
+|---|---|
+| Unit | `human_resources`, "Human resources", 12 people (design/10 §2) |
+| Products | Workday HCM (SW-132): $350k to buy, $40k a round. SAP SuccessFactors (SW-133): $300k, $40k a round. SaaS, 2-round lead (design/10 §6 option 6; case-scale amounts, added after the x6 money scaling) |
+| Role | Both fill a new `employee_records` role; firm infrastructure now requires it. Quellis starts with HR in spreadsheets, so nothing fills it at the start |
+| Value | Firm infrastructure benefit $50k -> $170k a round: + design/10 K20 turnover saving (15 fewer leavers a round x $8k) |
+| Left out | "LMS subscription only": it holds training records, not employee records |
+
+Rehearsal: the scripted plans never make firm infrastructure work, so §3f's numbers are
+unchanged. The competent plan plus an HR system bought in round 1, then made primary, trained
+and redesigned on arrival in round 3: firm infrastructure 0 -> 0.56, round-6 firm score
+0.40 -> 0.44, margin 6.5% -> 6.9%. Buying without the rollout leaves it at 0 (no primary
+deployment). Tests: `test_quellis_hr_unit_and_systems`, `test_quellis_hr_system_rollout_lifts_firm_infrastructure`.
+
 ## 4. Risks
 
 - **Calibration debt.** Riverside's numbers were tuned over many rounds of review; Quellis

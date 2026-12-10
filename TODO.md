@@ -46,6 +46,9 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
   and the walks), competent/median/negligent rehearsal, debrief explanations readable
   (design/13 §3e). Calibration DONE 2026-12-09: pack 0.2.0 (money x6, $15M a round, business
   margin as the financial perspective, graded firm score; design/13 §3f). Q6 DONE 2026-12-10: the two process walks live in the pack under learning/ and the Research page reads them from the API (design/13 §3g). The pack digest is unchanged.
+  HR DONE 2026-12-10: pack 0.3.0 adds the 12-person HR unit and Workday HCM (SW-132) /
+  SAP SuccessFactors (SW-133) for firm infrastructure, which now also needs employee records
+  (release b4f60f5, live instances switched; design/13 §3h).
   Individual hands-on work is not scored for now (user D2).
 - [ ] **PORT-01 — IN PROGRESS (2026-12-10):** move the prototype pages into the live app per
   `design/12-prototype-port-plan.md`. D1 and D2 are decided (see SWAP-01): Quellis is the live
