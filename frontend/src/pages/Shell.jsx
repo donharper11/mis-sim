@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
-import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints, BookOpen } from "lucide-react";
+import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints, BookOpen, Library } from "lucide-react";
 import AppShell from "../components/AppShell.jsx";
 import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import { errorMessage } from "../api/errors.js";
@@ -16,6 +16,7 @@ const InfrastructurePage = lazy(() => import("./InfrastructurePage.jsx"));
 const ApplicationsPage = lazy(() => import("./ApplicationsPage.jsx"));
 const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
 const LessonPage = lazy(() => import("./LessonPage.jsx"));
+const DataHubPage = lazy(() => import("./DataHubPage.jsx"));
 const viewTitles = {
   dashboard: "Dashboard",
   strategy: "Strategy",
@@ -27,6 +28,7 @@ const viewTitles = {
   challenges: "Challenges",
   research: "Research",
   lesson: "Lesson",
+  data: "Data",
 };
 
 const viewIcons = {
@@ -40,6 +42,7 @@ const viewIcons = {
   challenges: Zap,
   research: Footprints,
   lesson: BookOpen,
+  data: Library,
 };
 
 // Data each page needs on top of the shared context. Requests run in parallel.
@@ -171,6 +174,8 @@ export default function Shell({ view = "dashboard" }) {
         return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><ResearchPage learning={state.learning} instanceId={state.instance?.instance_id} /></Suspense>;
       case "lesson":
         return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><LessonPage instanceId={state.instance?.instance_id} /></Suspense>;
+      case "data":
+        return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><DataHubPage instanceId={state.instance?.instance_id} /></Suspense>;
       case "challenges":
         return <Controls data={state.controls} instanceId={state.instance?.instance_id} section="challenges" />;
       default:

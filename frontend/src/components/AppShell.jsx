@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { NavLink } from "react-router-dom";
-import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen } from "lucide-react";
+import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library } from "lucide-react";
 
 const resultItems = ["Dashboard", "Challenges", "Debrief"];
 
@@ -80,6 +80,7 @@ export default function AppShell({ me, instance, schedule, dashboard, activePath
           <div className="product-shell__nav-group">
             <NavItem label="Research" to="/research" icon={Footprints} active={activePath === "/research"} />
             <NavItem label="Lesson" to="/lesson" icon={BookOpen} active={activePath === "/lesson"} />
+            <NavItem label="Data" to="/data" icon={Library} active={activePath === "/data"} />
           </div>
           <div className="product-shell__nav-label">Your Decisions</div>
           <div className="product-shell__nav-group">

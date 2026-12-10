@@ -31,10 +31,11 @@ TWIN_IDENTITY = {"pack_key": "quellis_isolation_fixture", "display_name": "Quell
 # Q6: the two process walks are authored in design/11. They are copied into the pack
 # and are not part of the scored YAML, so they do not change the pack digest.
 LEARNING_SRC = ROOT.parent / "design" / "11-layered-flow" / "processes"
-LEARNING_FILES = ("p2p.json", "o2c.json", "p2p-scene.svg", "o2c-scene.svg", "movers.json")
+LEARNING_FILES = ("p2p.json", "o2c.json", "ptp.json", "i2r.json", "p2p-scene.svg", "o2c-scene.svg", "ptp-scene.svg", "i2r-scene.svg", "movers.json")
 # PORT-01: the three vendor demos. Same rule as the walks: teaching files, not scored YAML.
 DEMO_SRC = ROOT.parent / "design" / "11-layered-flow" / "demos" / "vendor-demos.json"
 LESSON_SRC = ROOT.parent / "design" / "11-layered-flow" / "lessons" / "lesson.json"
+DATA_SRC = ROOT.parent / "design" / "11-layered-flow" / "data" / "data-hub.json"
 
 # ---------------------------------------------------------------- rename maps
 CAPABILITIES = {  # Riverside capability -> Quellis end-to-end process
@@ -437,7 +438,7 @@ def quellis_decisions(riverside_decisions: list) -> list:
 
 
 def _install_learning(out: Path) -> None:
-    """Copy the authored walks, vendor demos, and sample lesson into the pack. Missing source is a build error."""
+    """Copy the authored walks, vendor demos, sample lesson, and data-hub explanations into the pack. Missing source is a build error."""
     dest = out / "learning"
     dest.mkdir(parents=True, exist_ok=True)
     for name in LEARNING_FILES:
@@ -451,6 +452,9 @@ def _install_learning(out: Path) -> None:
     if not LESSON_SRC.is_file():
         raise FileNotFoundError(f"sample lesson source is missing: {LESSON_SRC}")
     shutil.copyfile(LESSON_SRC, dest / "lesson.json")
+    if not DATA_SRC.is_file():
+        raise FileNotFoundError(f"data hub source is missing: {DATA_SRC}")
+    shutil.copyfile(DATA_SRC, dest / "data-hub.json")
 
 
 def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> Path:
@@ -582,7 +586,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
         "Numbers are the Riverside pack's validated skeleton under Quellis names; `provenance.note` entries are Riverside's.\n"
         "Quellis facts overridden: company, people affected per application (design/10 §3.1 system users), products with\n"
         "catalogue IDs (design/11-layered-flow/catalogue.md), managers and wording. Calibration to Quellis is Q5.\n"
-        "Process walks in learning/ are copied from design/11-layered-flow/processes (Q6). Vendor demos and the sample lesson are copied from design/11-layered-flow/demos and lessons (PORT-01). All of these stay outside the pack digest.\n", encoding="utf-8")
+        "Process walks in learning/ are copied from design/11-layered-flow/processes (Q6, PORT-01): procure-to-pay, order-to-cash, plan-to-produce, and issue-to-resolve. Vendor demos, the sample lesson, and the data-hub explanations are copied from design/11-layered-flow (PORT-01). All of these stay outside the pack digest.\n", encoding="utf-8")
     return out
 
 
