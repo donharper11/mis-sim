@@ -309,6 +309,8 @@ def new_section(c: dict[str, Any], names: list[str]) -> Section:
 def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_forecast: bool = False) -> list[dict]:
     """Advance every team one round. `decisions[i]` are team i's decisions for round t.
     Returns each team's KPI record for the round (also appended to team.kpi_hist)."""
+    from app.transformation.why import explain_outcomes, explain_step4
+
     c, st = section.content, section.teams
     n = len(st)
     mk, pl = c["market"], c["plant"]
@@ -322,7 +324,9 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
         update_data_quality(c, s, t)
         E, fit_avg = effective_use(c, s, t)
         s.E = E
-        ks.append(kpis(c, s, t, E, fit_avg))
+        record = kpis(c, s, t, E, fit_avg)
+        record["why"] = explain_step4(c, s, t, E, fit_avg)
+        ks.append(record)
     at = mk["attractiveness"]
     A = []
     for s, m in zip(st, ks):
@@ -387,6 +391,12 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
         s.churn_prev = m["K6_churn"]
         s.last_demand = demand[i]
         s.last_order = order[i]
+        m["why"].update(explain_outcomes(
+            revenue=rev, sold=sold, price=price, operating_profit=op,
+            materials=materials, conversion=conversion, demand=demand[i], forecast=forecast[i],
+            ordered=order[i], received=got[i], op_margin=m["op_margin"], k3=m["K3_cost_kwh"],
+            k9=m["K9_fill"], k14=m["K14_supply_fill"], k17=m["K17_fc_acc"],
+        ))
         s.kpi_hist.append(m)
         s.rows.append((t, round(demand[i], 1), round(forecast[i], 1), round(order[i], 1),
                        round(got[i], 1), round(sold, 1), round(s.inv, 1), round(rev, 2),
