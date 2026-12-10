@@ -157,8 +157,12 @@ also passed, including restored People/Security tabs and draft preservation acro
   into disposable Postgres on 127.0.0.1:55435 (container removed). Revision 20261210_0015;
   1 course, 2 sections, 2 active instances (quellis_energy and quellis_isolation_fixture
   0.3.1, round 1 of 6), 4 teams, 16 enrollments, 16 M2 students, 3 staff, 0 round results,
-  0 teams missing an instance. Production was not restored and stayed healthy. Open: uptime
-  monitoring/alerting.
+  0 teams missing an instance. Production was not restored and stayed healthy. Health check
+  2026-12-10: `deploy/healthcheck.sh` every 5 minutes. It checks the public `/api/health`,
+  the local API on port 8211, and that `mis-sim-api-1` and `mis-sim-db-1` are healthy.
+  Results go to `~/logs/mis-sim-health.log`. A failure is also written to syslog as
+  `mis-sim-health`. It does not restart anything. No mail or webhook destination is
+  configured.
 - [ ] **REHEARSAL-01 — OPEN:** After remaining features land, run the complete instructor/student
   rehearsal ourselves with seeded demo accounts through normal UI flows, including setup/start,
   decisions, progression, debrief, grading/export and lifecycle operations. Record real persisted
