@@ -104,6 +104,15 @@ Status 2026-12-10, process walks: plan-to-produce (batch B-2054) and issue-to-re
 Progress items are `walk.ptp` and `walk.i2r`. The spot count on the page is that
 student's. It does not change the team result.
 
+Status 2026-12-10, unit briefs: the nine Quellis units are the first section of Research
+(order: unit brief → process map → walk). Built by `design/11-layered-flow/units/build_briefs.py`
+from the four walks (head, role, inputs, outputs, systems, steps) and design/10 §3.1–3.2
+(headcount, system users, KPIs with start and best values); shipped at
+`learning/unit-briefs.json`, served by `GET /api/instances/{id}/learning/unit-briefs`. The
+walks' staff figures now match design/10 (they had drifted: e.g. inbound logistics 60 → 36).
+HR has no walk and no named head in the case; its brief says so. Wave 1 is complete except the
+data-hub query console and supplier clean-up and the training calendar (kind B).
+
 **Step 3 — Wave 2, decisions (kind B)** following P2 → P3 → P4 → P5. Each decision page
 moves when its rules exist: Strategy and Infrastructure first (P2), Applications and
 marketplace (P3), Data hub (P4), Training calendar, Powerhouse, Rollout and interviews

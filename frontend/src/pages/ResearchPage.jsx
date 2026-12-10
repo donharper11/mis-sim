@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiClient } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
 import { INITIAL_WALK, buildFrames, frameTiming, progressItem, progressOf, walkView } from "../learning/walkModel.js";
+import UnitBriefs from "../components/UnitBriefs.jsx";
 
 const TABS = [["units", "1 · Know the units"], ["map", "2 · The process"], ["walk", "3 · Walk the floor"]];
 const SPEEDS = [["slow", "Slow"], ["medium", "Medium"], ["fast", "Fast"]];
@@ -212,6 +213,7 @@ export default function ResearchPage({ learning, instanceId }) {
 
   return (
     <div className="pw-page">
+      <UnitBriefs instanceId={instanceId} onWalk={(id) => { pickProc(id); document.querySelector(".pw-head")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
       <header className="pw-head">
         <div className="pw-head__title"><h2>Process walk: {v.name}</h2><span className="pw-tag">Laudon ch. 2, 9</span></div>
         <p className="page-lede">{v.summary}</p>

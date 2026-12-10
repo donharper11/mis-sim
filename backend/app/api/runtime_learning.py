@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_instance, get_current_user, get_session
 from app.casepack.registry import pack_root
 from app.learning.data_hub import load_data_hub
+from app.learning.unit_briefs import load_unit_briefs
 from app.learning.demos import load_demos
 from app.learning.lessons import load_lessons
 from app.learning.walks import LearningContentError, load_walks
@@ -160,6 +161,32 @@ async def read_data_hub(
     except LearningContentError:
         raise HTTPException(status_code=500, detail=unavailable) from None
     return DataHubOut.model_validate(payload)
+
+
+class UnitBriefsOut(BaseModel):
+    lede: str = ""
+    source: str = ""
+    units: list[dict[str, Any]] = Field(default_factory=list)
+
+
+@router.get("/instances/{instance_id}/learning/unit-briefs", response_model=UnitBriefsOut)
+async def read_unit_briefs(
+    instance: SimulationInstance = Depends(get_current_instance),
+    _: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> UnitBriefsOut:
+    unavailable = "The unit briefs for this case could not be loaded."
+    row = await session.scalar(select(Casepack).where(
+        Casepack.pack_key == instance.pack_key,
+        Casepack.pack_version == instance.pack_version,
+    ))
+    if row is None:
+        raise HTTPException(status_code=404, detail="This section's case content is not registered.")
+    try:
+        payload = load_unit_briefs(_pack_directory(row, unavailable))
+    except LearningContentError:
+        raise HTTPException(status_code=500, detail=unavailable) from None
+    return UnitBriefsOut.model_validate(payload)
 
 
 @router.get("/instances/{instance_id}/learning", response_model=ProgressOut)

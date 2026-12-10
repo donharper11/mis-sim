@@ -648,6 +648,39 @@ select {
 .dashboard-scorecard__tile { display: grid; gap: var(--space-xs); padding: var(--space-md); background: var(--surface-sunken); border: 1px solid var(--border-default); }
 .dashboard-scorecard__tile span { color: var(--text-muted); font-size: 12px; }
 .dashboard-scorecard__tile strong { color: var(--text-primary); font-size: 18px; }
+/* Unit briefs (UnitBriefs.jsx): the first step of Research */
+.ub { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); padding: var(--space-2xl); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.ub__head h2 { margin: 0; font-size: 17px; color: var(--text-primary); }
+.ub__head .page-lede { margin: 4px 0 0; }
+.ub__group { display: grid; gap: var(--space-xs); }
+.ub__group-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.ub__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-sm); }
+.ub-card { display: grid; gap: 2px; text-align: left; padding: var(--space-md); background: var(--surface-sunken); border: 1px solid var(--border-default); border-radius: var(--radius); cursor: pointer; font: inherit; color: var(--text-secondary); }
+.ub-card:hover { border-color: var(--p-blue-600); }
+.ub-card:focus-visible { outline: 2px solid var(--p-blue-600); outline-offset: 2px; }
+.ub-card--open { border-color: var(--p-blue-600); background: var(--surface-selected); }
+.ub-card__name { font-weight: 600; color: var(--text-primary); }
+.ub-card__nums { font-size: 12px; color: var(--text-primary); }
+.ub-card__work { font-size: 12px; color: var(--text-muted); }
+.ub-brief { display: grid; gap: var(--space-md); padding: var(--space-lg); border: 1px solid var(--border-default); border-radius: var(--radius); }
+.ub-brief__head { display: flex; justify-content: space-between; align-items: start; gap: var(--space-md); }
+.ub-brief__head h3 { margin: 0; font-size: 16px; color: var(--text-primary); }
+.ub-brief__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-2xl); }
+.ub-brief h4 { margin: 0 0 var(--space-xs); font-size: 13px; color: var(--text-primary); }
+.ub-brief h4:not(:first-child) { margin-top: var(--space-md); }
+.ub-brief p { margin: 0 0 var(--space-xs); font-size: 13px; color: var(--text-secondary); }
+.ub-muted { color: var(--text-muted); font-size: 12px; }
+.ub-process { padding: var(--space-sm) 0; border-top: 1px solid var(--border-default); }
+.ub-process:first-of-type { border-top: none; padding-top: 0; }
+.ub-process__head { display: flex; justify-content: space-between; gap: var(--space-sm); align-items: baseline; margin-bottom: 2px; }
+.ub-steps { margin: var(--space-xs) 0 0; padding-left: 1.4rem; font-size: 12px; color: var(--text-secondary); }
+.ub-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ub-chips li { padding: 2px 8px; border: 1px solid var(--border-default); border-radius: 999px; font-size: 12px; color: var(--text-secondary); background: var(--surface-sunken); }
+.ub-kpis { font-size: 12px; }
+.ub-link, .ub-close { background: none; border: none; padding: 0; color: var(--text-link); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
+.ub-source { font-size: 11px; color: var(--text-hint); margin: 0; }
+@media (max-width: 720px) { .ub-brief__grid { grid-template-columns: 1fr; } }
+
 /* Dashboard charts (DashboardCharts.jsx): one series, the accent blue; recessive axes. */
 .dashboard-trends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
 .dashboard-chart { padding: var(--space-2xl); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius); box-shadow: var(--shadow-card); min-width: 0; }

@@ -12,7 +12,7 @@
    "code": "OP",
    "name": "Operations",
    "head": "Priya Nair, Operations director",
-   "staff": 400,
+   "staff": 410,
    "role": "Plans and makes cells and packs. In this process it raises the need and checks incoming material.",
    "in": [
     "Customer orders",
@@ -37,7 +37,7 @@
    "code": "PR",
    "name": "Procurement",
    "head": "Mei Lin, Procurement manager",
-   "staff": 20,
+   "staff": 14,
    "role": "Chooses suppliers and places purchase orders.",
    "in": [
     "Material requests",
@@ -61,7 +61,7 @@
    "code": "IL",
    "name": "Inbound logistics",
    "head": "Marco Reyes, Inbound logistics manager",
-   "staff": 60,
+   "staff": 36,
    "role": "Receives goods at the dock, stores them and keeps the stock count.",
    "in": [
     "Deliveries",
@@ -85,7 +85,7 @@
    "code": "FI",
    "name": "Finance",
    "head": "Grace Liu, Finance director",
-   "staff": 25,
+   "staff": 40,
    "role": "Matches supplier invoices to orders and receipts, and pays.",
    "in": [
     "Supplier invoices",

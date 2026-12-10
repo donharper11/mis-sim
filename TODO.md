@@ -59,6 +59,7 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
   (2026-12-10). They do not score. Plan-to-produce and issue-to-resolve play on Research
   with the two walks already there (2026-12-10). The problems a student spots stay on that
   student. The training calendar, the query console, and the supplier clean-up are not ported.
+  Unit briefs (all nine units, first section of Research) DONE 2026-12-10.
   Marketplace, wizard, and scored fit-gap stay kind B until the engine phases.
 
 ## Readiness target — clarified by the user, 2026-10-07

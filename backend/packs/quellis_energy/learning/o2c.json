@@ -12,7 +12,7 @@
    "code": "SM",
    "name": "Sales & marketing",
    "head": "Leila Haddad, Sales and marketing director",
-   "staff": 40,
+   "staff": 32,
    "role": "Finds customers, quotes prices and takes orders.",
    "in": [
     "Customer enquiries",
@@ -37,7 +37,7 @@
    "code": "OP",
    "name": "Operations",
    "head": "Priya Nair, Operations director",
-   "staff": 400,
+   "staff": 410,
    "role": "Plans Line 2 and builds the packs. In this process it promises the date and makes the order.",
    "in": [
     "Sales orders",
@@ -61,7 +61,7 @@
    "code": "OL",
    "name": "Outbound logistics",
    "head": "Tom Becker, Outbound logistics manager",
-   "staff": 50,
+   "staff": 28,
    "role": "Stores finished packs, then picks, packs and ships them.",
    "in": [
     "Finished packs",
@@ -87,7 +87,7 @@
    "code": "FI",
    "name": "Finance",
    "head": "Grace Liu, Finance director",
-   "staff": 25,
+   "staff": 40,
    "role": "Invoices customers and collects the cash.",
    "in": [
     "Shipping notes",

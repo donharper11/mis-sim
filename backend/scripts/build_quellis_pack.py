@@ -36,6 +36,7 @@ LEARNING_FILES = ("p2p.json", "o2c.json", "ptp.json", "i2r.json", "p2p-scene.svg
 DEMO_SRC = ROOT.parent / "design" / "11-layered-flow" / "demos" / "vendor-demos.json"
 LESSON_SRC = ROOT.parent / "design" / "11-layered-flow" / "lessons" / "lesson.json"
 DATA_SRC = ROOT.parent / "design" / "11-layered-flow" / "data" / "data-hub.json"
+BRIEFS_SRC = ROOT.parent / "design" / "11-layered-flow" / "units" / "unit-briefs.json"
 
 # ---------------------------------------------------------------- rename maps
 CAPABILITIES = {  # Riverside capability -> Quellis end-to-end process
@@ -478,6 +479,9 @@ def _install_learning(out: Path) -> None:
     if not DATA_SRC.is_file():
         raise FileNotFoundError(f"data hub source is missing: {DATA_SRC}")
     shutil.copyfile(DATA_SRC, dest / "data-hub.json")
+    if not BRIEFS_SRC.is_file():
+        raise FileNotFoundError(f"unit briefs source is missing: {BRIEFS_SRC}")
+    shutil.copyfile(BRIEFS_SRC, dest / "unit-briefs.json")
 
 
 def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> Path:
