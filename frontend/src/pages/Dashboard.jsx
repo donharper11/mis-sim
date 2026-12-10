@@ -46,7 +46,7 @@ export default function Dashboard({ data }) {
           <p className="eyebrow">Where the business stands this round</p>
           <p className="dashboard-context__copy">{team.name} · {team.latest_result_round ? `Results through round ${team.latest_result_round}` : "No round results yet"}</p>
         </div>
-        {team.strategy && <span className="dashboard-context__chip">{humanize(team.strategy)}</span>}
+        {team.strategy && <span className="dashboard-context__chip">{team.strategy_label || humanize(team.strategy)}</span>}
       </section>
 
       {hasAttention && (
@@ -80,17 +80,17 @@ export default function Dashboard({ data }) {
         <section className="dashboard-chain" aria-labelledby="dashboard-chain-heading">
           <div className="dashboard-section-heading">
             <h2 id="dashboard-chain-heading">How each unit is responding</h2>
-            <span className="dashboard-muted">{team.units.length} units with runtime records</span>
+            <span className="dashboard-muted">{team.units.length} business units</span>
           </div>
           {team.units.length === 0 ? (
-            <p className="dashboard-muted dashboard-empty-inline">No unit response records have been persisted for this round.</p>
+            <p className="dashboard-muted dashboard-empty-inline">Each unit&apos;s response appears here after the first round is advanced.</p>
           ) : team.units.map((unit) => (
             <article className="dashboard-unit" key={unit.key}>
               <h3>{humanize(unit.name)}{unit.people !== null ? ` · ${unit.people} people` : ""}</h3>
-              <p><b>Running</b> {unit.running.length ? unit.running.join(", ") : "No asset record"}</p>
-              <p><b>Implemented</b> {unit.implemented.length ? unit.implemented.join(" · ") : "No rollout record"}</p>
+              <p><b>Running</b> {unit.running.length ? unit.running.join(", ") : "No applications yet"}</p>
+              <p><b>Implemented</b> {unit.implemented.length ? unit.implemented.join(" · ") : "Nothing rolled out yet"}</p>
               <p><b>Responding</b> adoption {percent(unit.adoption)}{unit.process ? ` · process ${unit.process}` : ""}</p>
-              <p><b>Contributing</b> {unit.contributing.length ? unit.contributing.join(", ") : "No capability record"}</p>
+              <p><b>Contributing</b> {unit.contributing.length ? unit.contributing.join(", ") : "Not part of a process yet"}</p>
             </article>
           ))}
         </section>

@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 // Research: process walks. A learning view: students follow one order end to end,
-// watch the data move through Quellis systems, then walk the floor and flag problems.
+// watch the data move through the firm's systems, then walk the floor and flag problems.
 // The walk content comes from the case pack (GET .../learning/walks).
 // Progress (flags, checked stops, current stop) is saved per student and process.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -35,7 +35,7 @@ function DataCycle({ ip, heading }) {
           </div>
         ))}
       </div>
-      <div className="pw-cycle__sys-label">Quellis systems at this step</div>
+      <div className="pw-cycle__sys-label">The firm&apos;s systems at this step</div>
       <div className="pw-cycle__sys">
         {ip.sys.map((y) => (
           <div key={y.id} title={y.holds} className="pw-sys" style={{ borderColor: y.bd, background: y.bg, color: y.fg, opacity: y.op }}>
@@ -283,7 +283,7 @@ export default function ResearchPage({ learning, instanceId }) {
               <span><span className="pw-legend__diamond" />hand-off between units (hover for how)</span>
               <span>Ring and shirt colour = unit: {v.legend}</span>
               <span>Small badge = where that step’s data is stored (hover for the system)</span>
-              <span>Bottom strip = Quellis systems: each lights up when a step uses it; red lines are where the mistake enters the data</span>
+              <span>Bottom strip = the firm&apos;s systems: each lights up when a step uses it; red lines are where the mistake enters the data</span>
             </div>
           </section>
 

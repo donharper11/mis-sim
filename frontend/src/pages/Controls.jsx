@@ -24,14 +24,6 @@ function TextField({ label, value, onChange, type = "text", min, maxLength, plac
 
 /* ---------- Extracted panels ---------- */
 
-const policyLabels = {
-  data_collection: "What customer data do we collect?",
-  data_retention: "How long do we keep data?",
-  data_access: "Who can access customer records?",
-  access_logging: "Do we log who accesses data?",
-  data_egress: "Can data leave our systems?",
-  staff_monitoring: "Do we monitor employee activity?",
-};
 
 export function StrategyPanel({ view, instanceId, onSaved }) {
   const [viewState, setViewState] = useState(view);
@@ -46,7 +38,11 @@ export function StrategyPanel({ view, instanceId, onSaved }) {
   // sheet.  The pending declare_strategy command lives in selected_commands.
   const pendingStrategy = team?.selected_commands?.find((c) => c.op === "declare_strategy")?.strategy;
   const effectiveStrategy = pendingStrategy || team?.strategy || null;
-  const strategyLabel = (viewState?.strategies || []).find((item) => item.key === effectiveStrategy)?.label || effectiveStrategy?.replaceAll("_", " ");
+  const strategyLabel = (viewState?.strategies || []).find((item) => item.key === effectiveStrategy)?.label || "—";
+  // Changing a declared strategy is allowed; it costs the new strategy's reopen cost and
+  // raises resistance in every unit (engine: organisation.py, pack reopen_cost).
+  const switching = !!effectiveStrategy && !!selected("strategy") && selected("strategy") !== effectiveStrategy;
+  const switchCost = (viewState?.strategies || []).find((item) => item.key === selected("strategy"))?.cost;
 
   useEffect(() => {
     if (effectiveStrategy && !selection.strategy) {
@@ -72,15 +68,14 @@ export function StrategyPanel({ view, instanceId, onSaved }) {
   }
 
   const locked = team?.locked_revision !== null;
-  const currentRound = team?.current_round || 1;
 
   return <div className="controls-page">
     {locked && <section className="review-banner"><strong>This round is locked.</strong><span>Decisions reopen when the instructor advances the round.</span></section>}
     {effectiveStrategy && <section className="controls-panel" style={{ padding: "var(--space-md) var(--space-lg)" }}><p style={{ margin: 0 }}><strong>Current strategy:</strong> <span className="dashboard-context__chip">{strategyLabel}</span></p></section>}
     {!effectiveStrategy && <section className="controls-panel" style={{ padding: "var(--space-md) var(--space-lg)" }}><p style={{ margin: 0 }}><strong>Current strategy:</strong> Not yet declared</p></section>}
-    {currentRound > 2 && effectiveStrategy && <section className="review-banner"><strong>Strategy is locked after round 2.</strong><span>You declared &ldquo;{strategyLabel}&rdquo; and it cannot be changed.</span></section>}
-    <div className="option-card-grid">{(viewState?.strategies || []).map((item) => <OptionCard key={item.key} title={item.label} detail={item.values.map((v) => v.replaceAll("_", " ")).join(", ")} selected={selected("strategy", effectiveStrategy) === item.key} disabled={readOnly || (currentRound > 2 && !!effectiveStrategy)} onSelect={() => set("strategy", item.key)} />)}</div>
-    <section className="controls-actions"><button type="button" className="components-primary" disabled={readOnly || saving || !selected("strategy") || (currentRound > 2 && !!effectiveStrategy)} title={locked ? "This round is locked" : (currentRound > 2 && !!effectiveStrategy) ? "Strategy is locked after round 2" : undefined} onClick={save}>{saving ? "Saving…" : "Save strategy"}</button>{error && <p className="components-error" role="alert">{error}</p>}</section>
+    {switching && <section className="review-banner"><strong>Changing strategy has a cost.</strong><span>Moving from &ldquo;{strategyLabel}&rdquo; costs ${(switchCost || 0).toLocaleString()} of capital and raises resistance to change in every unit.</span></section>}
+    <div className="option-card-grid">{(viewState?.strategies || []).map((item) => <OptionCard key={item.key} title={item.label} detail={item.detail} selected={selected("strategy", effectiveStrategy) === item.key} disabled={readOnly} onSelect={() => set("strategy", item.key)} />)}</div>
+    <section className="controls-actions"><button type="button" className="components-primary" disabled={readOnly || saving || !selected("strategy")} title={locked ? "This round is locked" : undefined} onClick={save}>{saving ? "Saving…" : switching ? "Change strategy" : "Save strategy"}</button>{error && <p className="components-error" role="alert">{error}</p>}</section>
   </div>;
 }
 
@@ -160,8 +155,8 @@ export function SecurityPanel({ view, instanceId, onSaved }) {
   }
 
   return <div className="controls-page">
-    <section className="controls-panel"><h2>Data policies</h2><div className="controls-grid">{(viewState?.policies || []).map((item) => <SelectField key={item.key} label={policyLabels[item.key] || item.label} value={selected(`policy:${item.key}`, policies[item.key])} options={item.options.map((key) => ({ key, label: key.replaceAll("_", " ") }))} onChange={(value) => set(`policy:${item.key}`, value)} disabled={readOnly} />)}</div></section>
-    <section className="controls-panel"><h2>Security component request</h2><div className="controls-grid"><SelectField label="Component" value={selected("security_component")} options={viewState?.security_components || []} onChange={(value) => { set("security_component", value); set("security_placement", ""); }} disabled={readOnly} /><SelectField label="Placement" value={selected("security_placement")} options={((viewState?.security_components || []).find((item) => item.key === selected("security_component"))?.values || []).map((key) => ({ key, label: key.replaceAll("_", " ") }))} onChange={(value) => set("security_placement", value)} disabled={readOnly} /></div></section>
+    <section className="controls-panel"><h2>Data policies</h2><div className="controls-grid">{(viewState?.policies || []).map((item) => <SelectField key={item.key} label={item.label} value={selected(`policy:${item.key}`, policies[item.key])} options={item.options.map((key, index) => ({ key, label: item.option_labels?.[index] || key }))} onChange={(value) => set(`policy:${item.key}`, value)} disabled={readOnly} />)}</div></section>
+    <section className="controls-panel"><h2>Security component request</h2><div className="controls-grid"><SelectField label="Component" value={selected("security_component")} options={viewState?.security_components || []} onChange={(value) => { set("security_component", value); set("security_placement", ""); }} disabled={readOnly} /><SelectField label="Placement" value={selected("security_placement")} options={((viewState?.security_components || []).find((item) => item.key === selected("security_component"))?.values || []).map((key, index) => ({ key, label: (viewState?.security_components || []).find((item) => item.key === selected("security_component"))?.value_labels?.[index] || key }))} onChange={(value) => set("security_placement", value)} disabled={readOnly} /></div></section>
     <section className="controls-actions"><button type="button" className="components-primary" disabled={readOnly || saving || !commands().length} onClick={save}>{saving ? "Saving…" : "Save data policies"}</button>{error && <p className="components-error" role="alert">{error}</p>}</section>
   </div>;
 }
@@ -304,7 +299,7 @@ export default function Controls({ data, instanceId, section }) {
   return <div className="controls-page">
     <section className="components-context"><p className="eyebrow">{current.eyebrow}</p><p className="components-muted">{team.name} · Round {team.current_round}</p><p className="controls-description">{current.description}</p></section>
     {team.locked_revision !== null && <section className="review-banner"><strong>This round is locked.</strong><span>Decisions reopen when the instructor advances the round.</span></section>}
-    {section === "challenges" && <section className="controls-panel"><h2>Challenge response</h2><SelectField label="Inbox event" value={selected("event")} options={view.challenges} onChange={(value) => { set("event", value); set("option", ""); set("rationale", ""); set("note", ""); }} disabled={readOnly} />{challenge && <><SelectField label="Response" value={selected("option")} options={challenge.options} onChange={(value) => { set("option", value); const choice = challenge.options.find((item) => item.key === value); set("rationale", choice?.rationale_tags?.[0] || ""); }} disabled={readOnly} />{selected("option") && <SelectField label="Rationale" value={selected("rationale")} options={(challenge.options.find((item) => item.key === selected("option"))?.rationale_tags || []).map((key) => ({ key, label: key.replaceAll("_", " ") }))} onChange={(value) => set("rationale", value)} disabled={readOnly} />}<label className="controls-field"><span>Decision note (optional)</span><textarea value={selected("note")} maxLength={2000} placeholder="Explain the evidence behind this response." disabled={readOnly} onChange={(event) => set("note", event.target.value)} /></label></>}</section>}
+    {section === "challenges" && <section className="controls-panel"><h2>Challenge response</h2><SelectField label="Inbox event" value={selected("event")} options={view.challenges} onChange={(value) => { set("event", value); set("option", ""); set("rationale", ""); set("note", ""); }} disabled={readOnly} />{challenge && <><SelectField label="Response" value={selected("option")} options={challenge.options} onChange={(value) => { set("option", value); const choice = challenge.options.find((item) => item.key === value); set("rationale", choice?.rationale_tags?.[0] || ""); }} disabled={readOnly} />{selected("option") && <SelectField label="Rationale" value={selected("rationale")} options={(() => { const choice = challenge.options.find((item) => item.key === selected("option")); return (choice?.rationale_tags || []).map((key, index) => ({ key, label: choice?.rationale_labels?.[index] || key })); })()} onChange={(value) => set("rationale", value)} disabled={readOnly} />}<label className="controls-field"><span>Decision note (optional)</span><textarea value={selected("note")} maxLength={2000} placeholder="Explain the evidence behind this response." disabled={readOnly} onChange={(event) => set("note", event.target.value)} /></label></>}</section>}
     <section className="controls-actions"><button type="button" className="components-primary" disabled={readOnly || saving || !commands().length} onClick={save}>{saving ? "Saving…" : `Save ${current.title.toLowerCase()} decision`}</button>{error && <p className="components-error" role="alert">{error}</p>}</section>
   </div>;
 }

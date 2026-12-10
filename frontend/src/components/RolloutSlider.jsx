@@ -132,7 +132,7 @@ export default function RolloutSlider({ deployment, team, instanceId, onSaved, o
       <div className="rollout-inline-header">
         <div>
           <h3>{deployment.label}</h3>
-          <p className="components-muted">{deployment.org_unit?.replaceAll("_", " ") || "Firm-wide"} · {deployment.people || "—"} people</p>
+          <p className="components-muted">{deployment.org_unit_label || deployment.org_unit || "Firm-wide"} · {deployment.people || "—"} people</p>
         </div>
         <div className="rollout-status">
           <StatusBadge status={deployment.status} />
@@ -154,7 +154,7 @@ export default function RolloutSlider({ deployment, team, instanceId, onSaved, o
               )}
             </span>
           )}
-          {deployment.org_unit && <span>BU: {deployment.org_unit.replaceAll("_", " ")}</span>}
+          {deployment.org_unit && <span>Unit: {deployment.org_unit_label || deployment.org_unit}</span>}
           {deployment.placement && <span>Placement: {placementNames[deployment.placement] || deployment.placement}</span>}
           {deployment.capex > 0 && <span>Setup: {fmt$(deployment.capex)} CAPEX</span>}
           {deployment.opex > 0 && <span>OPEX: {fmt$(deployment.opex)}/round</span>}

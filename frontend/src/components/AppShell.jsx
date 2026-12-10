@@ -56,6 +56,7 @@ function formatMoney(value) {
 }
 
 export default function AppShell({ me, instance, schedule, dashboard, activePath = "/", pageTitle = "Dashboard", pageIcon: PageIcon, children }) {
+  const staff = me?.role === "instructor" || me?.role === "admin";
   const round = instance ? Math.max(instance.current_round, 1) : null;
   const totalRounds = instance?.total_rounds || null;
   const team = dashboard?.teams?.find((item) => item.id === dashboard.selected_team_id) || dashboard?.teams?.[0];
@@ -65,13 +66,14 @@ export default function AppShell({ me, instance, schedule, dashboard, activePath
         <div className="product-shell__brand"><span className="product-shell__brand-mark" aria-hidden="true"><Layers size={14} /></span>MIS Simulation</div>
         {me?.name && <div className="product-shell__user">{me.name}</div>}
         <nav aria-label="Main navigation">
-          {(me?.role === "instructor" || me?.role === "admin") && <div className="product-shell__nav-group product-shell__nav-group--staff">
+          {staff && <div className="product-shell__nav-group product-shell__nav-group--staff">
             <NavItem label="Instructor setup" to="/instructor/setup" icon={Settings} active={activePath === "/instructor/setup"} />
             <NavItem label="Round control" to="/instructor/round-control" icon={Radio} active={activePath === "/instructor/round-control"} />
             <NavItem label="Monitoring" to="/instructor/monitoring" icon={Eye} active={activePath === "/instructor/monitoring"} />
             <NavItem label="Grading" to="/instructor/grading" icon={GraduationCap} active={activePath === "/instructor/grading"} />
             {me?.role === "admin" && <NavItem label="Registry" to="/instructor/registry" icon={Database} active={activePath === "/instructor/registry"} />}
           </div>}
+          {!staff && <>
           <div className="product-shell__nav-label">Results</div>
           <div className="product-shell__nav-group">
             {resultItems.map((item) => <NavItem key={item} label={item} to={resultPath(item)} icon={resultIcons[item]} active={(item === "Dashboard" && activePath === "/") || (item === "Challenges" && activePath === "/challenges") || (item === "Review & Budget" && activePath === "/review") || (item === "Debrief" && activePath === "/debrief")} />)}
@@ -86,6 +88,7 @@ export default function AppShell({ me, instance, schedule, dashboard, activePath
           <div className="product-shell__nav-group">
             {phases.map((phase) => <PhaseItem key={phase.num} num={phase.num} label={phase.label} to={phase.to} active={activePath === phase.to} />)}
           </div>
+          </>}
         </nav>
       </aside>
       <div className="product-shell__workspace">

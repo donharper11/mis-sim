@@ -11,10 +11,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.words import humanize, word
 from app.api.deps import get_current_instance, get_current_user, get_session
-from app.api.runtime_platform import _runtime_pack, _team_for_user
+from app.api.runtime_platform import _label, _runtime_pack, _team_for_user
 from app.models.platform import SimulationInstance, Team, User
 from app.round.models import RoundResult
+from app.simulation.models import SimulationCheckpointV1
 
 router = APIRouter(tags=["debrief-runtime"])
 
@@ -49,11 +51,21 @@ class DebriefOut(BaseModel):
     team: DebriefTeamOut | None = None
 
 
-def _round_payload(row: RoundResult, pack: Any | None) -> DebriefRoundOut:
+def _asset_names(state: Mapping[str, Any] | None, pack: Any | None) -> dict[str, str]:
+    """Asset id (e.g. r1_warehouse) -> product name, from the team's latest checkpoint."""
+    assets = state.get("assets") if isinstance(state, Mapping) and isinstance(state.get("assets"), Mapping) else {}
+    return {str(key): _label(pack, str(raw.get("source_key", key))) for key, raw in assets.items() if isinstance(raw, Mapping)}
+
+
+def _round_payload(row: RoundResult, pack: Any | None, asset_names: dict[str, str] | None = None) -> DebriefRoundOut:
     payload = row.payload if isinstance(row.payload, Mapping) else {}
     score = payload.get("score") if isinstance(payload.get("score"), Mapping) else {}
     scorecard = score.get("balanced_scorecard") if isinstance(score.get("balanced_scorecard"), Mapping) else payload.get("scorecard", {})
-    state_changes = payload.get("state_changes") if isinstance(payload.get("state_changes"), Mapping) else {}
+    state_changes = dict(payload.get("state_changes")) if isinstance(payload.get("state_changes"), Mapping) else {}
+    names = asset_names or {}
+    for field in ("arrived", "retired", "expired"):
+        if isinstance(state_changes.get(field), list):
+            state_changes[f"{field}_labels"] = [names.get(str(item), humanize(str(item))) for item in state_changes[field]]
     events = payload.get("events") if isinstance(payload.get("events"), list) else []
     if pack is not None:
         for capability in score.get("capabilities") or []:
@@ -61,11 +73,14 @@ def _round_payload(row: RoundResult, pack: Any | None) -> DebriefRoundOut:
                 capability.setdefault("label", pack.casepack.labels.capabilities.get(capability["capability"], capability["capability"].replace("_", " ")))
         for event in events:
             if isinstance(event, dict) and event.get("key"):
-                event.setdefault("label", pack.casepack.labels.event_names.get(event["key"], event["key"].replace("_", " ").title()))
+                event.setdefault("label", pack.casepack.labels.event_names.get(event["key"], humanize(event["key"])))
     return DebriefRoundOut(
         round=row.round, scorecard=dict(scorecard) if isinstance(scorecard, Mapping) else {}, score=dict(score),
         events=[dict(event) for event in events if isinstance(event, Mapping)],
-        responses=[dict(response) for response in (payload.get("responses") or []) if isinstance(response, Mapping)],
+        responses=[{**dict(response), "option_label": word(pack, str(response.get("option", "")), "misc"),
+                    "rationale_label": word(pack, str(response.get("rationale_tag", "")), "misc"),
+                    "event_label": word(pack, str(response.get("event", "")), "event_names")}
+                   for response in (payload.get("responses") or []) if isinstance(response, Mapping)],
         data_freshness=dict(payload.get("data_freshness") or {}),
         prevented_events=[dict(event) for event in (payload.get("prevented_events") or []) if isinstance(event, Mapping)],
         state_changes=dict(state_changes), financials=dict(payload.get("financials") or {}),
@@ -77,7 +92,11 @@ def _round_payload(row: RoundResult, pack: Any | None) -> DebriefRoundOut:
 
 async def _read_team(session: AsyncSession, instance: SimulationInstance, team: Team, pack: Any | None) -> DebriefTeamOut:
     rows = list((await session.scalars(select(RoundResult).where(RoundResult.instance_id == instance.instance_id, RoundResult.team_id == team.id).order_by(RoundResult.round))).all())
-    return DebriefTeamOut(id=team.id, name=team.name, status="ready" if rows else "no-results", latest_round=rows[-1].round if rows else None, rounds=[_round_payload(row, pack) for row in rows])
+    latest = await session.scalar(select(SimulationCheckpointV1).where(
+        SimulationCheckpointV1.instance_id == instance.instance_id, SimulationCheckpointV1.team_id == team.id,
+    ).order_by(SimulationCheckpointV1.round.desc()).limit(1))
+    names = _asset_names(latest.state if latest is not None else None, pack)
+    return DebriefTeamOut(id=team.id, name=team.name, status="ready" if rows else "no-results", latest_round=rows[-1].round if rows else None, rounds=[_round_payload(row, pack, names) for row in rows])
 
 
 @router.get("/instances/{instance_id}/debrief", response_model=DebriefOut)

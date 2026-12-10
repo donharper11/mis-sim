@@ -15,7 +15,9 @@ def test_units_carry_only_their_own_applications():
     assert set(cards) == set(state["unit_resistance"])
     assert cards["finance"].running == ["Sage 300 accounting (SW-100)"]
     assert cards["finance"].name == "Firm infrastructure (finance)" and cards["sales_marketing"].name == "Sales and marketing"
-    assert cards["finance"].implemented == ["Sage 300 accounting (SW-100): 21 of 35 trained, process partial"]
+    assert cards["finance"].implemented == ["Sage 300 accounting (SW-100): 21 of 35 trained (60%), process partly redesigned, adoption 60%"]
+    assert cards["finance"].contributing == [pack.casepack.labels.capabilities["record_to_report"]]
+    assert cards["outbound_logistics"].contributing == []
     assert "Sage 300 accounting (SW-100)" not in cards["operations"].running
     assert cards["sales_marketing"].running == ["Sage 300 order entry (SW-100)"]
     assert cards["outbound_logistics"].running == [] and cards["outbound_logistics"].adoption is None  # WMS not bought yet

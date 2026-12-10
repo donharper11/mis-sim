@@ -40,8 +40,8 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 #: two-section checks compare two different registered packs. Riverside stays in packs/
 #: as a frozen test fixture only.
 DEMO_PACKS: tuple[tuple[str, str, str], ...] = (
-    ("quellis_energy", "quellis_energy", "0.3.0"),
-    ("quellis_isolation_fixture", "quellis_isolation_fixture", "0.3.0"),
+    ("quellis_energy", "quellis_energy", "0.3.1"),
+    ("quellis_isolation_fixture", "quellis_isolation_fixture", "0.3.1"),
 )
 
 
@@ -251,17 +251,26 @@ async def seed_cohort(session) -> dict:
 
 
 def _local_database(url: str) -> bool:
+    """True for SQLite and loopback hosts. The Compose host "db" is production's too, so it
+    counts only with MIS_SIM_ALLOW_DEMO_USERS=1 set by whoever runs the seed on a dev stack."""
+    import os
     parsed = make_url(url)
     if parsed.get_backend_name() == "sqlite":
         return True
-    return (parsed.host or "").lower() in {"localhost", "127.0.0.1", "::1", "db"}
+    host = (parsed.host or "").lower()
+    if host == "db":
+        return os.environ.get("MIS_SIM_ALLOW_DEMO_USERS") == "1"
+    return host in {"localhost", "127.0.0.1", "::1"}
 
 
 async def seed_users(session, cohort: dict | None = None) -> dict:
     """Create or update deterministic development accounts without emitting secrets."""
     from app.config import settings
-    if not _local_database(settings.DATABASE_URL):
-        raise RuntimeError("--users refuses non-local DATABASE_URL")
+    # Check the database this session actually writes to, not just the configured default.
+    bind = getattr(session, "bind", None)
+    target = str(bind.url) if bind is not None and getattr(bind, "url", None) is not None else settings.DATABASE_URL
+    if not _local_database(target):
+        raise RuntimeError("--users refuses a non-local database (set MIS_SIM_ALLOW_DEMO_USERS=1 for a Compose dev stack)")
     if cohort is None:
         cohort = await seed_cohort(session)
     accounts = []

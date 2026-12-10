@@ -116,7 +116,7 @@ export default function InstructorRegistry() {
             <form className="setup-inline-form" onSubmit={registerPack}>
               <input
                 aria-label="Pack key"
-                placeholder="Pack key (e.g. riverside_grocery)"
+                placeholder="Pack key (folder name under packs/)"
                 value={registerKey}
                 onChange={(e) => setRegisterKey(e.target.value)}
                 required

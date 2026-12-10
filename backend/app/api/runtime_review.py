@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.words import humanize
 from app.api.deps import get_current_instance, get_current_user, get_session
 from app.api.runtime_platform import _runtime_pack, _team_for_user
 from app.models.platform import SimulationInstance, Team, User
@@ -80,15 +81,28 @@ _CATEGORY_LABELS = {
 }
 
 
+def _rounds(keys: list[Any]) -> str:
+    rounds = [str(key) for key in keys]
+    if len(rounds) == 1:
+        return f"round {rounds[0]}"
+    return "rounds " + ", ".join(rounds[:-1]) + f" and {rounds[-1]}"
+
+
 def _warning_text(raw: Any) -> str:
+    """Preview warnings as sentences (codes: simulation/types.py WarningV1)."""
     if isinstance(raw, Mapping):
-        code = str(raw.get("code", "warning")).replace("_", " ")
-        keys = raw.get("keys") or []
-        return f"{code.title()}: {', '.join(str(key) for key in keys)}" if keys else code.title()
+        code = str(raw.get("code", ""))
+        keys = list(raw.get("keys") or [])
+        if code == "operating_deficit":
+            where = f" in {_rounds(keys)}" if keys else ""
+            return f"At this run-rate the operating budget goes below zero{where}. Cut recurring costs or ask for more funding."
+        if code == "unpriced_repair":
+            return "A repair in this plan has no price yet, so its cost is not included in these totals."
+        return humanize(code) if code else "Check this plan before locking it."
     return str(raw)
 
 
-def _review_from_view(view: Any, team: Team) -> ReviewTeamOut:
+def _review_from_view(view: Any, team: Team, pack: Any | None = None) -> ReviewTeamOut:
     sheet = view.sheet
     if sheet is None:
         return ReviewTeamOut(id=team.id, name=team.name, current_round=view.current_round, status=view.status)
@@ -102,9 +116,17 @@ def _review_from_view(view: Any, team: Team) -> ReviewTeamOut:
         category = str(entry.get("category") or entry.get("kind") or "other")
         grouped[category]["capital"] += max(0, -int(entry.get("capital_delta", 0)))
         grouped[category]["operating"] += max(0, -int(entry.get("operating_delta", 0)))
-    lines = [ReviewLineOut(category=_CATEGORY_LABELS.get(category, category.replace("_", " ").title()), changes=values["changes"], capital=values["capital"], operating=values["operating"]) for category, values in sorted(grouped.items()) if values["changes"] or values["capital"] or values["operating"]]
-    forecasts = list(preview.operating_forecast)
-    before = forecasts[0].opening if forecasts else None
+    before = None
+    if pack is not None:
+        # The run-rate this round's decisions start from: the same recurring charges, quoted
+        # on the state before them. Each line's run-rate effect is the change, not the total,
+        # so wages and maintenance the firm already pays do not look like new spending.
+        from app.simulation.accounting import recurring_entries
+        prior = recurring_entries(pack, view.state, view.current_round)
+        before = -sum(x.operating_delta for x in prior)
+        for entry in prior:
+            grouped[str(entry.category or entry.kind or "other")]["operating"] -= max(0, -int(entry.operating_delta))
+    lines = [ReviewLineOut(category=_CATEGORY_LABELS.get(category, humanize(category)), changes=values["changes"], capital=values["capital"], operating=values["operating"]) for category, values in sorted(grouped.items()) if values["changes"] or values["capital"] or values["operating"]]
     return ReviewTeamOut(
         id=team.id, name=team.name, current_round=view.current_round, status=view.status,
         revision=sheet.revision, locked_revision=sheet.locked_revision, lines=lines,
@@ -125,7 +147,7 @@ async def _read_team(session: AsyncSession, instance: SimulationInstance, team: 
                 engine.dispose()
         try:
             view = await asyncio.to_thread(read_run)
-            return _review_from_view(view, team)
+            return _review_from_view(view, team, pack)
         except SimulationError as exc:
             raise HTTPException(status_code=409, detail={"code": exc.code, "field": exc.field}) from exc
     if run is not None:

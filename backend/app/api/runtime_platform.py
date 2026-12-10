@@ -138,7 +138,8 @@ def _label(pack: Any | None, key: str, *, service: bool = False) -> str:
             value = getattr(labels, family, {}).get(key)
             if value:
                 return value
-    return key.replace("_", " ").title()
+    from app.api.words import humanize
+    return humanize(key)
 
 
 def _placements(pack: Any | None, key: str, *, service: bool) -> list[str]:

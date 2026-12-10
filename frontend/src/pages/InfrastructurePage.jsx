@@ -658,7 +658,8 @@ export default function InfrastructurePage({ platformData, controlsData, instanc
       <section className="components-toolbar">
         <div />
         <div>
-          {!readOnly && !showNewPlatformForm && <button type="button" className="components-primary" onClick={() => setShowNewPlatformForm(true)}>+ New Host Platform</button>}
+          {/* With no platforms yet the empty state below carries the only "new" button. */}
+          {!readOnly && !showNewPlatformForm && hostPlatforms.length > 0 && <button type="button" className="components-primary" onClick={() => setShowNewPlatformForm(true)}>+ New Host Platform</button>}
         </div>
       </section>
 

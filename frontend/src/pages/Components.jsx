@@ -5,12 +5,18 @@ import { apiClient } from "../api/client.js";
 import { DetailTable, OptionCard, OptionRow } from "../components/index.js";
 import { errorMessage } from "../api/errors.js";
 
-const placementNames = { cloud: "Cloud", on_prem: "On-Premises", saas: "SaaS" };
 const wizardStepLabels = ["Select application", "Where will it run?", "Configuration tier", "Cost forecast", "Confirm & add"];
 
-function formatOrgUnit(value) {
-  if (!value) return "Firmwide";
-  return value.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+// Labels come from the API (pack unit names, engine placement words); keys never show.
+function orgUnitName(asset) {
+  return asset.org_unit ? asset.org_unit_label || asset.org_unit : "Firm-wide";
+}
+
+function tierDetail(item) {
+  const parts = [];
+  if (item.capex_multiplier !== 1) parts.push(`purchase price ×${item.capex_multiplier}`);
+  if (item.compute_multiplier !== 1) parts.push(`computing load ×${item.compute_multiplier}`);
+  return parts.length ? parts.join(" · ") : "Standard price and computing load";
 }
 
 function assetStatus(asset) {
@@ -182,7 +188,7 @@ function EditAppModal({ asset, team, instanceId, onSaved, onClose, hostPlatforms
           </label>
           <label>Base Platform
             <select value={basePlatformId} onChange={(e) => setBasePlatformId(e.target.value)} disabled={readOnly}>
-              <option value="">{placementNames[asset.placement] || asset.placement || "Current platform"}</option>
+              <option value="">{asset.placement_label || "Current platform"}</option>
               {availablePlatforms.map((p) => <option key={p.id} value={String(p.id)}>{p.platform_code} — {p.name}{p.status === "pending" ? " (pending)" : ""}</option>)}
             </select>
           </label>
@@ -246,10 +252,10 @@ function AddWizard({ team, onClose, onSaved, instanceId }) {
       <div className="components-steps" aria-label="Wizard steps">{wizardStepLabels.map((label, index) => <span className={step === index + 1 ? "components-step--active" : step > index + 1 ? "components-step--done" : ""} key={label}>{index + 1}. {label}</span>)}</div>
       <form onSubmit={submit}>
         {step === 1 && <div className="option-card-grid">{team.choices.map((item) => <OptionCard key={item.key} title={item.label} detail={`${item.people || "—"} people · ${(item.serves || []).join(", ") || "No capability recorded"}`} selected={choiceKey === item.key} onSelect={() => selectChoice(item.key)} />)}</div>}
-        {step === 2 && <div className="choice-stack">{choice?.placements.map((item) => <OptionRow key={item.key} label={placementNames[item.key] || item.label} detail={`$${item.capex.toLocaleString()} capex · $${item.opex.toLocaleString()} per round${item.lead_time ? ` · available in ${item.lead_time} round${item.lead_time === 1 ? "" : "s"}` : " · available now"}`} selected={placement === item.key} onSelect={() => setPlacement(item.key)} />)}</div>}
-        {step === 3 && <div className="choice-stack">{choice?.configs.map((item) => <OptionRow key={item.key} label={item.label} detail="Configuration for this component" selected={config === item.key} onSelect={() => setConfig(item.key)} />)}</div>}
-        {step === 4 && <div className="components-review"><h3>What else will this cost?</h3><p className="components-muted">Select the secondary cost categories you expect. The debrief compares this forecast with the costs the round actually produces.</p><div className="components-tco-grid">{[...(choice?.true_cost_categories || []), ...(choice?.decoy_cost_categories || [])].map((category) => <label className="components-tco-option" key={category}><input type="checkbox" checked={tcoCategories.includes(category)} onChange={(event) => setTcoCategories((prior) => event.target.checked ? [...prior, category] : prior.filter((item) => item !== category))} /><span>{category.replaceAll("_", " ")}</span></label>)}</div><p>{choice?.label} · {placementNames[placement] || placement} · {config} · {mode ? `$${mode.capex.toLocaleString()} capex + $${mode.opex.toLocaleString()} per round` : "Choose a placement"}</p></div>}
-        {step === 5 && <div className="components-review"><h3>{choice?.label}</h3><p>{placementNames[placement] || placement} · {config} · {mode ? `$${mode.capex.toLocaleString()} capex + $${mode.opex.toLocaleString()} per round` : "Choose a placement"}</p><p>Forecast: {tcoCategories.length ? tcoCategories.map((item) => item.replaceAll("_", " ")).join(", ") : "No secondary costs selected"}.</p><p className="components-muted">This adds one application command to the current round sheet.</p></div>}
+        {step === 2 && <div className="choice-stack">{choice?.placements.map((item) => <OptionRow key={item.key} label={item.label} detail={`$${item.capex.toLocaleString()} capex · $${item.opex.toLocaleString()} per round${item.lead_time ? ` · available in ${item.lead_time} round${item.lead_time === 1 ? "" : "s"}` : " · available now"}`} selected={placement === item.key} onSelect={() => setPlacement(item.key)} />)}</div>}
+        {step === 3 && <div className="choice-stack">{choice?.configs.map((item) => <OptionRow key={item.key} label={item.label} detail={tierDetail(item)} selected={config === item.key} onSelect={() => setConfig(item.key)} />)}</div>}
+        {step === 4 && <div className="components-review"><h3>What else will this cost?</h3><p className="components-muted">Select the secondary cost categories you expect. The debrief compares this forecast with the costs the round actually produces.</p><div className="components-tco-grid">{[...(choice?.true_cost_categories || []), ...(choice?.decoy_cost_categories || [])].map((category) => <label className="components-tco-option" key={category}><input type="checkbox" checked={tcoCategories.includes(category)} onChange={(event) => setTcoCategories((prior) => event.target.checked ? [...prior, category] : prior.filter((item) => item !== category))} /><span>{choice?.cost_category_labels?.[category] || category}</span></label>)}</div><p>{choice?.label} · {choice?.placements.find((item) => item.key === placement)?.label || "Choose a placement"} · {choice?.configs.find((item) => item.key === config)?.label || config} · {mode ? `$${mode.capex.toLocaleString()} capex + $${mode.opex.toLocaleString()} per round` : "Choose a placement"}</p></div>}
+        {step === 5 && <div className="components-review"><h3>{choice?.label}</h3><p>{choice?.placements.find((item) => item.key === placement)?.label || "Choose a placement"} · {choice?.configs.find((item) => item.key === config)?.label || config} · {mode ? `$${mode.capex.toLocaleString()} capex + $${mode.opex.toLocaleString()} per round` : "Choose a placement"}</p><p>Forecast: {tcoCategories.length ? tcoCategories.map((item) => choice?.cost_category_labels?.[item] || item).join(", ") : "No secondary costs selected"}.</p><p className="components-muted">This adds one application command to the current round sheet.</p></div>}
         <div className="components-wizard-actions"><button type="button" className="components-secondary" disabled={step === 1} onClick={() => setStep((value) => value - 1)}>Back</button>{step < 5 ? <button type="button" className="components-primary" disabled={(step === 1 && !choice) || (step === 2 && !placement) || (step === 3 && !config)} onClick={() => setStep((value) => value + 1)}>Continue</button> : <button type="submit" className="components-primary" disabled={!canSave || saving}>{saving ? "Saving…" : "Add to plan"}</button>}</div>
         {error && <p className="components-error" role="alert">{error}</p>}
       </form>
@@ -270,14 +276,14 @@ export default function Components({ data, instanceId, hostPlatforms }) {
   // Build business-unit filter list from assets
   const filterOptions = useMemo(() => {
     if (!team?.assets) return ["All"];
-    const units = new Set(team.assets.map((a) => a.org_unit || "firmwide"));
-    return ["All", ...Array.from(units).sort().map((u) => formatOrgUnit(u))];
+    const units = new Set(team.assets.map((a) => orgUnitName(a)));
+    return ["All", ...Array.from(units).sort()];
   }, [team]);
 
   const rows = useMemo(() => {
     const assets = team?.assets || [];
     if (filter === "All") return assets;
-    return assets.filter((asset) => formatOrgUnit(asset.org_unit) === filter);
+    return assets.filter((asset) => orgUnitName(asset) === filter);
   }, [team, filter]);
 
   if (!team) return <section className="components-empty"><h2>Your team has not entered the runtime yet</h2><p>Components will appear here after the team runtime is initialized.</p></section>;
@@ -286,6 +292,6 @@ export default function Components({ data, instanceId, hostPlatforms }) {
     {showSimpleForm && !wizard && <SimpleAddForm team={team} instanceId={instanceId} hostPlatforms={hostPlatforms} onSaved={(next) => { setView(next); setShowSimpleForm(false); }} onAdvanced={() => { setShowSimpleForm(false); setWizard(true); }} onCancel={() => setShowSimpleForm(false)} />}
     {wizard && <AddWizard team={team} instanceId={instanceId} onClose={() => setWizard(false)} onSaved={(next) => setView(next)} />}
     {editAsset && <EditAppModal asset={editAsset} team={team} instanceId={instanceId} hostPlatforms={hostPlatforms} onSaved={(next) => { setView(next); setEditAssetId(null); }} onClose={() => setEditAssetId(null)} />}
-    <section className="components-table-panel"><div className="components-panel-heading"><div><h2>Applications</h2><p className="components-muted">Registered assets and their current rollout state</p></div><span className="components-muted">{rows.length} shown</span></div><DetailTable columns={[{ key: "label", label: "Application" }, { key: "typeLabel", label: "Type" }, { key: "placement", label: "Runs on" }, { key: "org_unit", label: "For whom" }, { key: "adoption", label: "Adoption" }, { key: "statusLabel", label: "Status" }]} rows={rows.map((asset) => { const [, label] = assetStatus(asset); return { ...asset, typeLabel: asset.label, placement: placementNames[asset.placement] || asset.placement || "—", org_unit: formatOrgUnit(asset.org_unit), adoption: typeof asset.adoption === "number" ? `${Math.round(asset.adoption * 100)}%` : "—", statusLabel: label, key: asset.id }; })} onRowClick={(row) => setEditAssetId(row.id)} /></section>
+    <section className="components-table-panel"><div className="components-panel-heading"><div><h2>Applications</h2><p className="components-muted">Registered assets and their current rollout state</p></div><span className="components-muted">{rows.length} shown</span></div><DetailTable columns={[{ key: "label", label: "Application" }, { key: "typeLabel", label: "Type" }, { key: "placement", label: "Runs on" }, { key: "org_unit", label: "For whom" }, { key: "adoption", label: "Adoption" }, { key: "statusLabel", label: "Status" }]} rows={rows.map((asset) => { const [, label] = assetStatus(asset); return { ...asset, typeLabel: asset.label, placement: asset.placement_label || "—", org_unit: orgUnitName(asset), adoption: typeof asset.adoption === "number" ? `${Math.round(asset.adoption * 100)}%` : "—", statusLabel: label, key: asset.id }; })} onRowClick={(row) => setEditAssetId(row.id)} /></section>
   </div>;
 }

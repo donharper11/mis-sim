@@ -24,7 +24,7 @@ async function login(page, staff=false) {
   await page.getByLabel(staff?'Email':'Student ID',{exact:true}).fill(staff?'m2.instructor.a@example.edu':'M2-101');
   await page.getByLabel('Password',{exact:true}).fill(staff?'InstructorPass!2026':'StudentPass!2026');
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
-  await page.waitForURL(`${base}/`);
+  await page.waitForURL(staff ? `${base}/instructor/setup` : `${base}/`);
   await page.locator('.product-shell').waitFor();
 }
 async function visit(page, path) {

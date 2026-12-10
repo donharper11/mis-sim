@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.contracts import ProviderRequestV1, ProviderResponseV1
 from app.ai.grounding_adapter import build_persona_grounding
 from app.ai.orchestrator import ProviderOrchestrator, ProviderTier
+from app.api.words import humanize
 from app.api.deps import get_current_instance, get_current_user, get_session
 from app.casepack.registry import RegistryError, aresolve_runtime_pack
 from app.models.platform import Enrollment, SimulationInstance, Team, User
@@ -130,7 +131,7 @@ def _label(pack: Any, key: str, section: str = "misc") -> str:
             value = getattr(labels, family, {}).get(key)
             if value:
                 return value
-    return key.replace("_", " ").title()
+    return humanize(key)
 
 
 # ---------------------------------------------------------------------------

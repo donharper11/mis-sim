@@ -17,6 +17,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_instance, get_current_user, get_session
+from app.api.words import word
 from app.models.platform import Enrollment, SimulationInstance, Team, User
 from app.round.models import (
     ArchNodeRow,
@@ -85,6 +86,7 @@ class DashboardTeam(BaseModel):
     current_round: int
     status: str
     strategy: str | None = None
+    strategy_label: str | None = None
     capital_remaining: int | None = None
     run_rate: int | None = None
     latest_result_round: int | None = None
@@ -203,6 +205,10 @@ def _unit_rows(
     return list(by_unit.values())
 
 
+#: How a rollout's process state reads to a student (engine states: organisation.PROCESS_FIT).
+PROCESS_WORDS = {"unchanged": "process unchanged", "partial": "process partly redesigned", "redesigned": "process redesigned"}
+
+
 def _modern_units(state: Mapping[str, Any], pack: Any = None) -> list[DashboardUnit]:
     """One card per org unit, built from the rollouts of the applications that unit uses.
 
@@ -213,6 +219,7 @@ def _modern_units(state: Mapping[str, Any], pack: Any = None) -> list[DashboardU
     assets = state.get("assets") if isinstance(state.get("assets"), Mapping) else {}
     catalog = {item.key: item for item in pack.casepack.catalog} if pack is not None else {}
     names = pack.casepack.labels.catalog if pack is not None else {}
+    process_names = pack.casepack.labels.capabilities if pack is not None else {}
     by_unit: dict[str, list[tuple[str, Any, Mapping[str, Any]]]] = {}
     for asset_key, rollout in rollouts.items():
         asset = assets.get(asset_key) if isinstance(assets.get(asset_key), Mapping) else {}
@@ -225,20 +232,27 @@ def _modern_units(state: Mapping[str, Any], pack: Any = None) -> list[DashboardU
         rows = by_unit.get(key, [])
         implemented = []
         adoption_values = []
+        contributing: list[str] = []
         for name, item, rollout in rows:
             parts = []
-            if rollout.get("trained_count") is not None:
-                parts.append(f"{rollout['trained_count']} of {item.people_affected.count} trained")
+            trained, people = rollout.get("trained_count"), item.people_affected.count
+            if trained is not None:
+                parts.append(f"{trained} of {people} trained ({round(100 * trained / people)}%)" if people else f"{trained} trained")
             if rollout.get("process"):
-                parts.append(f"process {rollout['process']}")
-            if parts:
-                implemented.append(f"{name}: {', '.join(parts)}")
+                parts.append(PROCESS_WORDS.get(rollout["process"], f"process {rollout['process']}"))
             adoption = _number(rollout.get("adoption"))
             if isinstance(adoption, (int, float)):
                 adoption_values.append(float(adoption))
+                parts.append(f"adoption {round(100 * adoption)}%")
+            if parts:
+                implemented.append(f"{name}: {', '.join(parts)}")
+            for capability in item.serves:
+                label = process_names.get(capability, capability.replace("_", " "))
+                if label not in contributing:
+                    contributing.append(label)
         cards.append(DashboardUnit(
             key=str(key), name=pack.runtime.people.units[key].label if pack is not None and key in pack.runtime.people.units else str(key),
-            running=[name for name, _, _ in rows], implemented=implemented,
+            running=[name for name, _, _ in rows], implemented=implemented, contributing=contributing,
             adoption=(sum(adoption_values) / len(adoption_values)) if adoption_values else None,
         ))
     return cards
@@ -333,7 +347,8 @@ async def _team_dashboard(session: AsyncSession, instance: SimulationInstance, t
             attention.append(unit.name)
     return DashboardTeam(
         id=team.id, name=team.name, current_round=current_round, status=status,
-        strategy=strategy, capital_remaining=capital_remaining, run_rate=run_rate,
+        strategy=strategy, strategy_label=word(pack, strategy, "strategies") if strategy else None,
+        capital_remaining=capital_remaining, run_rate=run_rate,
         latest_result_round=result.round if result is not None else None,
         scorecard=_scorecard(payload), open_signals=open_signals, attention=attention, units=units,
         history=history,

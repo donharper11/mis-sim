@@ -23,8 +23,8 @@ export default function Login() {
         : { student_id: form.identifier, password: form.password, ...(sectionId ? { section_id: sectionId } : {}) };
       const response = await apiClient.post(staff ? "/auth/staff-login" : "/auth/login", payload);
       storeAccessToken(response.data.access_token);
-      await apiClient.get("/auth/me");
-      navigate("/");
+      const me = (await apiClient.get("/auth/me")).data;
+      navigate(me.role === "instructor" || me.role === "admin" ? "/instructor/setup" : "/");
     } catch (requestError) {
       const data = requestError.response?.data;
       if (requestError.response?.status === 409 && data?.sections) {

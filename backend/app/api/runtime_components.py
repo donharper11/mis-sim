@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_instance, get_current_user, get_session
+from app.api.words import placement, unit_label, word
 from app.api.runtime_platform import _label, _runtime_pack, _team_for_user
 from app.models.platform import SimulationInstance, Team, User
 from app.round.db import make_engine
@@ -39,6 +40,8 @@ class ComponentPlacementOut(BaseModel):
 class ComponentConfigOut(BaseModel):
     key: str
     label: str
+    capex_multiplier: float = 1.0
+    compute_multiplier: float = 1.0
 
 
 class ComponentChoiceOut(BaseModel):
@@ -52,6 +55,8 @@ class ComponentChoiceOut(BaseModel):
     configs: list[ComponentConfigOut] = Field(default_factory=list)
     true_cost_categories: list[str] = Field(default_factory=list)
     decoy_cost_categories: list[str] = Field(default_factory=list)
+    #: Readable names for every cost category above.
+    cost_category_labels: dict[str, str] = Field(default_factory=dict)
 
 
 class ComponentAssetOut(BaseModel):
@@ -59,12 +64,14 @@ class ComponentAssetOut(BaseModel):
     label: str
     source_key: str
     placement: str
+    placement_label: str | None = None
     config: str | None = None
     units: int = 1
     installed_round: int
     status: str
     serves: list[str] = Field(default_factory=list)
     org_unit: str | None = None
+    org_unit_label: str | None = None
     people: int | None = None
     trained_count: int | None = None
     adoption: float | None = None
@@ -114,17 +121,19 @@ def _catalog_choice(pack: Any, item: Any) -> ComponentChoiceOut:
     return ComponentChoiceOut(
         key=item.key,
         label=_label(pack, item.key),
-        serves=[labels.capabilities.get(key, key.replace("_", " ").title()) for key in item.serves],
-        org_unit=labels.misc.get(item.people_affected.org_unit, item.people_affected.org_unit.replace("_", " ").title()),
+        serves=[word(pack, key, "capabilities") for key in item.serves],
+        org_unit=unit_label(pack, item.people_affected.org_unit),
         people=item.people_affected.count,
         placements=[ComponentPlacementOut(
-            key=str(key.value), label=str(key.value).replace("_", " ").title(),
+            key=str(key.value), label=placement(str(key.value)),
             capex=mode.capex, opex=mode.opex, lead_time=mode.lead_time_rounds,
             bypasses_platform=mode.bypasses_platform,
         ) for key, mode in item.deployment_modes.items()],
-        configs=[ComponentConfigOut(key=key, label=key.replace("_", " ").title()) for key in item.config_tiers],
+        configs=[ComponentConfigOut(key=key, label=word(pack, key), capex_multiplier=float(tier.capex_multiplier),
+                                    compute_multiplier=float(tier.compute_multiplier)) for key, tier in item.config_tiers.items()],
         true_cost_categories=list(item.true_cost_categories),
         decoy_cost_categories=list(item.decoy_cost_categories),
+        cost_category_labels={key: word(pack, key) for key in [*item.true_cost_categories, *item.decoy_cost_categories]},
     )
 
 
@@ -133,15 +142,16 @@ def _asset_from(raw: Mapping[str, Any], pack: Any | None, rollout: Mapping[str, 
     item = next((entry for entry in (pack.casepack.catalog if pack is not None else []) if entry.key == source_key), None)
     serves = [str(value) for value in (item.serves if item is not None else raw.get("serves", []) or [])]
     labels = pack.casepack.labels if pack is not None else None
-    serves = [labels.capabilities.get(value, value.replace("_", " ").title()) if labels is not None else value.replace("_", " ").title() for value in serves]
+    serves = [word(pack, value, "capabilities") for value in serves]
     org_unit = item.people_affected.org_unit if item is not None else raw.get("org_unit")
     people = item.people_affected.count if item is not None else raw.get("people")
     return ComponentAssetOut(
         id=str(raw.get("id", raw.get("key", ""))), label=_label(pack, source_key), source_key=source_key,
-        placement=str(raw.get("placement", "")), config=raw.get("config"), units=int(raw.get("units", 1)),
+        placement=str(raw.get("placement", "")), placement_label=placement(str(raw.get("placement", ""))) if raw.get("placement") else None,
+        config=raw.get("config"), units=int(raw.get("units", 1)),
         installed_round=int(raw.get("installed_round", 0)),
         status="retired" if raw.get("retired_round") is not None or (legacy is not None and getattr(legacy, "abandoned", False)) else "active",
-        serves=serves, org_unit=org_unit, people=people,
+        serves=serves, org_unit=org_unit, org_unit_label=unit_label(pack, org_unit), people=people,
         trained_count=(rollout or {}).get("trained_count", raw.get("trained_count")),
         adoption=(rollout or {}).get("adoption", raw.get("adoption")),
         process=(rollout or {}).get("process", raw.get("process")),

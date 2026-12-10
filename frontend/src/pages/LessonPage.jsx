@@ -17,10 +17,10 @@ function savedOf(raw) {
 
 export default function LessonPage({ instanceId }) {
   const { catalog, items, error } = useLessonCatalog(instanceId);
-  if (error) return <section className="controls-empty"><h2>The sample lesson could not be loaded</h2><p>{error}</p></section>;
+  if (error) return <section className="controls-empty"><h2>The lesson could not be loaded</h2><p>{error}</p></section>;
   if (!catalog) return <div className="loading-state" aria-live="polite"><div className="loading-spinner" /><span>Loading…</span></div>;
   const lesson = catalog.lessons?.[0];
-  if (!lesson) return <section className="controls-empty"><h2>This case has no sample lesson</h2><p>The training calendar is separate and is not on this page.</p></section>;
+  if (!lesson) return <section className="controls-empty"><h2>This case has no lesson yet</h2><p>The training calendar is separate and is not on this page.</p></section>;
   return <LessonPlayer lesson={lesson} instanceId={instanceId} saved={items?.[progressItem(lesson.id)]} />;
 }
 
@@ -151,7 +151,7 @@ export function useLessonCatalog(instanceId) {
       if (!live) return;
       setCatalog(lessons.data);
       setItems(progress.data?.items || {});
-    }).catch(() => { if (live) setError("The sample lesson could not be loaded."); });
+    }).catch(() => { if (live) setError("The lesson could not be loaded."); });
     return () => { live = false; };
   }, [instanceId]);
   return { catalog, items, error };

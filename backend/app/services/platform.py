@@ -101,7 +101,7 @@ class SectionService:
         team_size_min = values.get("team_size_min", 2)
         team_size_max = values.get("team_size_max", 6)
         if max_teams <= 0 or team_size_min < 1 or team_size_min > team_size_max:
-            raise PlatformConflict("Section team limits must satisfy max_teams > 0 and 1 <= team_size_min <= team_size_max")
+            raise PlatformConflict("Team limits are not valid: allow at least one team, and a smallest team size of at least 1 that is no larger than the largest team size.")
         section = Section(course_id=course_id, **values)
         session.add(section)
         await session.flush()
@@ -142,7 +142,7 @@ class InstanceService:
         await SectionService.read(session, section_id)
         existing = await session.scalar(select(SimulationInstance).where(SimulationInstance.section_id == section_id))
         if existing is not None:
-            raise PlatformConflict(f"Section {section_id} already has simulation instance {existing.instance_id}")
+            raise PlatformConflict("This section already has a simulation. Reset or archive it before binding another case.")
         # Legacy isolated hierarchy fixtures predate the registry table. Production
         # schemas have it and therefore cannot create an arbitrary pack binding.
         try:
@@ -203,14 +203,14 @@ class TeamService:
         if instance is None:
             raise PlatformNotFound(f"Simulation instance {instance_id} was not found")
         if instance.section_id != section_id:
-            raise PlatformConflict("Team section_id must match the simulation instance's section")
+            raise PlatformConflict("This team belongs to a different section.")
         if instance.status != "setup":
             raise PlatformConflict("Teams can only be changed while the simulation instance is in setup")
         if section.max_teams < 1 or section.team_size_min < 1 or section.team_size_min > section.team_size_max:
             raise PlatformConflict("Section team-size limits are invalid")
         team_count = await session.scalar(select(func.count(Team.id)).where(Team.instance_id == instance_id))
         if team_count >= section.max_teams:
-            raise PlatformConflict(f"Section {section_id} cannot exceed its maximum of {section.max_teams} teams")
+            raise PlatformConflict(f"This section allows at most {section.max_teams} teams.")
         team = Team(instance_id=instance_id, section_id=section_id, **values)
         session.add(team)
         await session.flush()
@@ -244,7 +244,7 @@ class TeamService:
         instance_id: int | None = None,
     ) -> Team:
         if section_id is None and instance_id is None:
-            raise PlatformConflict("Team reads require section_id or instance_id scope")
+            raise PlatformConflict("Choose a section first.")
         predicates = [Team.id == team_id]
         if section_id is not None:
             predicates.append(Team.section_id == section_id)
@@ -270,17 +270,17 @@ class EnrollmentService:
             try:
                 team = await TeamService.read(session, team_id, section_id=section_id)
             except PlatformNotFound as exc:
-                raise PlatformConflict("Enrollment team_id must belong to the enrollment section") from exc
+                raise PlatformConflict("That team is not part of this section.") from exc
             if team.section_id != section_id:
-                raise PlatformConflict("Enrollment team_id must belong to the enrollment section")
+                raise PlatformConflict("That team is not part of this section.")
             members = await session.scalar(select(func.count(Enrollment.id)).where(Enrollment.team_id == team.id, Enrollment.is_active.is_(True)))
             if members >= section.team_size_max:
-                raise PlatformConflict(f"Team {team.id} cannot exceed its maximum size of {section.team_size_max}")
+                raise PlatformConflict(f"{team.name} is full: teams in this section have at most {section.team_size_max} members.")
         existing = await session.scalar(
             select(Enrollment).where(Enrollment.user_id == user_id, Enrollment.section_id == section_id)
         )
         if existing is not None:
-            raise PlatformConflict(f"User {user_id} is already enrolled in section {section_id}")
+            raise PlatformConflict("This student is already enrolled in this section.")
         enrollment = Enrollment(section_id=section_id, user_id=user_id, team_id=team_id, **values)
         session.add(enrollment)
         await session.flush()
@@ -317,7 +317,7 @@ class EnrollmentService:
                 Enrollment.team_id == enrollment.team_id, Enrollment.is_active.is_(True), Enrollment.id != enrollment.id
             ))
             if source_members < section.team_size_min:
-                raise PlatformConflict(f"Moving this student would leave team {enrollment.team_id} below its minimum size of {section.team_size_min}")
+                raise PlatformConflict(f"Moving this student would leave their current team below its minimum of {section.team_size_min} members.")
         if team_id is not None:
             try:
                 team = await session.scalar(select(Team).where(
@@ -326,14 +326,14 @@ class EnrollmentService:
                 if team is None:
                     raise PlatformNotFound(f"Team {team_id} was not found in the requested scope")
             except PlatformNotFound as exc:
-                raise PlatformConflict("Enrollment team_id must belong to the enrollment section and instance") from exc
+                raise PlatformConflict("That team is not part of this section's simulation.") from exc
             members = await session.scalar(select(func.count(Enrollment.id)).where(
                 Enrollment.team_id == team.id,
                 Enrollment.is_active.is_(True),
                 Enrollment.id != enrollment.id,
             ))
             if members >= section.team_size_max:
-                raise PlatformConflict(f"Team {team.id} cannot exceed its maximum size of {section.team_size_max}")
+                raise PlatformConflict(f"{team.name} is full: teams in this section have at most {section.team_size_max} members.")
         enrollment.team_id = team_id
         await session.flush()
         return enrollment
@@ -347,7 +347,7 @@ class EnrollmentService:
         instance_id: int | None = None,
     ) -> Enrollment:
         if section_id is None and instance_id is None:
-            raise PlatformConflict("Enrollment reads require section_id or instance_id scope")
+            raise PlatformConflict("Choose a section first.")
         predicates = [Enrollment.id == enrollment_id]
         if section_id is not None:
             predicates.append(Enrollment.section_id == section_id)

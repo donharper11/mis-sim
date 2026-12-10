@@ -7,6 +7,8 @@ read-only cross-team monitoring and round progression routes.
 
 from __future__ import annotations
 
+import logging
+
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
@@ -34,6 +36,8 @@ from app.services.platform import (
 from app.services.instructor_start import InvalidStart, inspect_start, start_instance
 from app.simulation.models import SimulationCheckpointV1, SimulationRunV1
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["instructor"])
 
@@ -147,7 +151,10 @@ def _error(exc: Exception) -> HTTPException:
         return HTTPException(status_code=404, detail=str(exc))
     if isinstance(exc, PlatformConflict):
         return HTTPException(status_code=409, detail=str(exc))
-    return HTTPException(status_code=400, detail=str(exc))
+    # Anything else is unexpected: log it with its details, and give the user a plain
+    # sentence. Exception text (for example SQL from the database driver) never reaches the UI.
+    logger.exception("Unexpected error in %s", __name__)
+    return HTTPException(status_code=500, detail="This change could not be saved, and nothing was changed. Please try again.")
 
 
 async def _team_out(session: AsyncSession, team: Team) -> TeamOut:
@@ -325,13 +332,13 @@ async def update_instance_settings(
             raise PlatformConflict("No settings fields provided")
         if "default_round_duration_hours" in updates:
             if updates["default_round_duration_hours"] <= 0:
-                raise PlatformConflict("default_round_duration_hours must be positive")
+                raise PlatformConflict("Round length must be more than zero hours.")
         if "grace_period_minutes" in updates:
             if updates["grace_period_minutes"] < 0:
-                raise PlatformConflict("grace_period_minutes must be non-negative")
+                raise PlatformConflict("Grace period cannot be negative.")
         if "lock_warning_minutes" in updates:
             if updates["lock_warning_minutes"] < 0:
-                raise PlatformConflict("lock_warning_minutes must be non-negative")
+                raise PlatformConflict("The lock warning cannot be negative.")
         settings = dict(instance.settings) if instance.settings else {}
         settings.update(updates)
         instance.settings = settings

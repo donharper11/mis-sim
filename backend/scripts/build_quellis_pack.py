@@ -286,7 +286,7 @@ UNIT_LABELS = {
     "procurement": "Procurement", "technology": "Technology", "all_staff": "All staff",
     "human_resources": "Human resources",
 }
-PACK_VERSION = "0.3.0"  # 0.1.0: Q1-Q4; 0.1.1: Q5 units; 0.2.0: Q5 calibration (economics, scoring, money); 0.3.0: HR unit and systems
+PACK_VERSION = "0.3.1"  # 0.1.0: Q1-Q4; 0.1.1: Q5 units; 0.2.0: Q5 calibration (economics, scoring, money); 0.3.0: HR unit and systems; 0.3.1: UX-03 clean-up
 
 PEOPLE_COUNTS = {  # catalog people_affected counts: Quellis system users per unit (design/10 §3.1)
     "line_terminals_2014": 90, "sage_300_orders": 90, "blue_yonder_wms": 30, "sage_300_ledger": 35, "plant_spreadsheets": 90,
@@ -397,6 +397,29 @@ def _add_hr(data: dict) -> None:
         for section in ("units", "provenance"):
             for field in ("capacity_multiplier_by_config", "opex_multiplier_by_config"):
                 runtime[section][f"/catalog/{key}/{field}/core"] = runtime[section][f"/catalog/supplier_portal/{field}/core"]
+
+
+# UX-03 clean-up (2026-12-10). The security panel lists catalog items the pack files under the
+# "security" infrastructure category (it used to match words in product keys). And Riverside's
+# online-shop "loyalty" configuration tier on the supplier portal becomes an EDI link to suppliers.
+SECURITY_ITEMS = ("perimeter_firewall",)
+TIER_RENAMES = {"supplier_portal": {"loyalty": "supplier_edi"}}
+
+
+def _tidy_catalog(data: dict) -> None:
+    runtime = data["runtime.yaml"]
+    for item in data["catalog.yaml"]:
+        if item["key"] in SECURITY_ITEMS:
+            item["infrastructure_category"] = "security"
+        for old, new in TIER_RENAMES.get(item["key"], {}).items():
+            item["config_tiers"] = {new if k == old else k: v for k, v in item["config_tiers"].items()}
+            entry = runtime["catalog"][item["key"]]
+            for field in ("capacity_multiplier_by_config", "opex_multiplier_by_config"):
+                entry[field] = {new if k == old else k: v for k, v in entry[field].items()}
+            for section in ("units", "provenance"):
+                registry = runtime[section]
+                for pointer in [p for p in registry if p.startswith(f"/catalog/{item['key']}/") and p.endswith(f"/{old}")]:
+                    registry[pointer[: -len(old)] + new] = registry.pop(pointer)
 
 
 def _scale_money(data: dict) -> None:
@@ -566,6 +589,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
         pack["scoring"] = SCORING
         _scale_money(data)
         _add_hr(data)
+        _tidy_catalog(data)
 
     for f, d in data.items():
         target = out / f

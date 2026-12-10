@@ -59,7 +59,10 @@ class PackViewScopeMiddleware:
 
 
 def create_app() -> FastAPI:
+    from app.config import settings
+    docs = settings.API_DOCS
     app = FastAPI(
+        docs_url="/docs" if docs else None, redoc_url="/redoc" if docs else None, openapi_url="/openapi.json" if docs else None,
         title="MIS Simulation",
         description="Management Information Systems simulation platform",
         version="0.2.0",

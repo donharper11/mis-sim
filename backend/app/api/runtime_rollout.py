@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_instance, get_current_user, get_session
+from app.api.words import unit_label, word
 from app.api.runtime_platform import _label, _runtime_pack, _team_for_user
 from app.models.platform import SimulationInstance, Team, User
 from app.round.db import make_engine
@@ -39,6 +40,7 @@ class RolloutDeploymentOut(BaseModel):
     id: str
     label: str
     org_unit: str | None = None
+    org_unit_label: str | None = None
     people: int | None = None
     trained_count: int = 0
     training_pct: float = 0.0
@@ -91,7 +93,7 @@ def _communication_options(pack: Any | None) -> list[RolloutOptionOut]:
     if pack is None:
         return options
     for key, option in pack.runtime.people.communication_options.items():
-        options.append(RolloutOptionOut(key=key, label=key.replace("_", " ").title(), cost=int(option.cost)))
+        options.append(RolloutOptionOut(key=key, label=word(pack, key), cost=int(option.cost)))
     return options
 
 
@@ -126,7 +128,7 @@ def _deployment(
     # Prefer a particular deployment assignment over the catalog-wide fallback.
     plat_info = (platform_map or {}).get(str(raw.get("id", raw.get("key", "")))) or (platform_map or {}).get(source_key)
     return RolloutDeploymentOut(
-        id=str(raw.get("id", raw.get("key", ""))), label=_label(pack, source_key), org_unit=org_unit,
+        id=str(raw.get("id", raw.get("key", ""))), label=_label(pack, source_key), org_unit=org_unit, org_unit_label=unit_label(pack, org_unit),
         people=people, trained_count=trained, training_pct=(trained / people if people else 0.0),
         process=process, communication=communication, adoption=adoption,
         status="needs-attention" if adoption < 0.5 else "partly-done" if adoption < 0.9 else "complete",

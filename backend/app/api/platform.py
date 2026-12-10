@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -24,6 +26,8 @@ from app.services.platform import (
     SectionService,
     TeamService,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["platform"])
 
@@ -54,7 +58,7 @@ class SectionIn(BaseModel):
     @model_validator(mode="after")
     def validate_team_bounds(self):
         if self.team_size_min > self.team_size_max:
-            raise ValueError("team_size_min must be less than or equal to team_size_max")
+            raise ValueError("The smallest team size cannot be larger than the largest team size.")
         return self
 
 
@@ -160,7 +164,10 @@ def _error(exc: Exception) -> HTTPException:
         return HTTPException(status_code=404, detail=str(exc))
     if isinstance(exc, (PlatformConflict, DeletionBlocked)):
         return HTTPException(status_code=409, detail=str(exc))
-    return HTTPException(status_code=400, detail=str(exc))
+    # Anything else is unexpected: log it with its details, and give the user a plain
+    # sentence. Exception text (for example SQL from the database driver) never reaches the UI.
+    logger.exception("Unexpected error in %s", __name__)
+    return HTTPException(status_code=500, detail="This change could not be saved, and nothing was changed. Please try again.")
 
 
 @router.post("/courses", response_model=CourseOut, status_code=201)
@@ -169,7 +176,7 @@ async def create_course(payload: CourseIn, session: AsyncSession = Depends(get_s
         values = payload.model_dump()
         values["instructor_id"] = current_user.id if current_user.role == "instructor" else values["instructor_id"]
         if values["instructor_id"] is None:
-            raise PlatformConflict("Admin course creation requires instructor_id")
+            raise PlatformConflict("Choose the instructor who will own this course.")
         row = await CourseService.create(session, **values)
         await session.commit()
         return row
@@ -220,7 +227,7 @@ async def create_instance(section_id: int, payload: InstanceIn, session: AsyncSe
             raise PlatformConflict(str(exc)) from exc
         authored_rounds = runtime_pack.casepack.metadata.rounds
         if payload.total_rounds > authored_rounds:
-            raise PlatformConflict(f"total_rounds cannot exceed the registered pack's {authored_rounds} authored rounds")
+            raise PlatformConflict(f"This case has {authored_rounds} rounds, so a simulation cannot run longer than that.")
         row = await InstanceService.create(session, section_id, **payload.model_dump())
         await session.commit()
         return row

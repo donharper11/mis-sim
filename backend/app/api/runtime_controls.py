@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_instance, get_current_user, get_session
 from app.api.runtime_platform import _label, _runtime_pack, _team_for_user
+from app.api.words import humanize, placement, word
 from app.models.platform import SimulationInstance, Team, User
 from app.round.db import make_engine
 from app.simulation.models import (
@@ -35,6 +36,10 @@ class OptionOut(BaseModel):
     label: str
     detail: str | None = None
     values: list[str] = Field(default_factory=list)
+    #: Readable words for `values` (placements, policy choices), same order.
+    value_labels: list[str] = Field(default_factory=list)
+    #: For strategies: capital charged when a team changes to this strategy after declaring one.
+    cost: int | None = None
 
 
 class GovernanceOut(BaseModel):
@@ -50,6 +55,7 @@ class PolicyOut(BaseModel):
     label: str
     selected: str
     options: list[str] = Field(default_factory=list)
+    option_labels: list[str] = Field(default_factory=list)
 
 
 class ChallengeOptionOut(BaseModel):
@@ -57,6 +63,7 @@ class ChallengeOptionOut(BaseModel):
     label: str
     cost: int = 0
     rationale_tags: list[str] = Field(default_factory=list)
+    rationale_labels: list[str] = Field(default_factory=list)
 
 
 class ChallengeOut(BaseModel):
@@ -116,8 +123,27 @@ _SECTIONS = {
 }
 
 
-def _option(key: str, label: str | None = None, detail: str | None = None, values: list[str] | None = None) -> OptionOut:
-    return OptionOut(key=key, label=label or key.replace("_", " ").title(), detail=detail, values=values or [])
+def _option(key: str, label: str | None = None, detail: str | None = None, values: list[str] | None = None,
+            value_labels: list[str] | None = None, cost: int | None = None) -> OptionOut:
+    return OptionOut(key=key, label=label or humanize(key), detail=detail, values=values or [],
+                     value_labels=value_labels if value_labels is not None else [humanize(v) for v in (values or [])], cost=cost)
+
+
+def _strategy_option(pack: Any, item: Any) -> OptionOut:
+    weights = sorted(item.capability_weights.items(), key=lambda kv: -kv[1])
+    detail = ", ".join(f"{word(pack, key, 'capabilities')} {round(100 * value)}%" for key, value in weights)
+    return _option(item.key, word(pack, item.key, "strategies"), detail=detail, values=[key for key, _ in weights],
+                   value_labels=[word(pack, key, "capabilities") for key, _ in weights], cost=int(item.reopen_cost))
+
+
+def _security_items(pack: Any) -> list[Any]:
+    """Catalog items the pack files under the security infrastructure category; failing that,
+    the items that serve the firm-infrastructure support activity."""
+    tagged = [item for item in pack.casepack.catalog if item.infrastructure_category == "security"]
+    if tagged:
+        return tagged
+    support = {c.key for c in pack.casepack.capabilities if c.chain_position == "support/firm_infrastructure"}
+    return [item for item in pack.casepack.catalog if support & set(item.serves)]
 
 
 def _state_and_sheet(session, instance: SimulationInstance, team: Team):
@@ -149,9 +175,9 @@ def _governance(pack: Any, state: Mapping[str, Any]) -> list[GovernanceOut]:
 def _policies(pack: Any, state: Mapping[str, Any]) -> list[PolicyOut]:
     current = state.get("policies", {}) if isinstance(state.get("policies"), Mapping) else {}
     return [PolicyOut(
-        key=item.key, label=_label(pack, item.key),
+        key=item.key, label=word(pack, item.key, "policies"),
         selected=str((current.get(item.key) or {}).get("selected", item.default)),
-        options=list(item.options),
+        options=list(item.options), option_labels=[word(pack, option, "misc") for option in item.options],
     ) for item in pack.casepack.policies]
 
 
@@ -162,20 +188,16 @@ def _sheet_commands(sheet: SimulationSheetV1 | None) -> list[dict[str, Any]]:
 async def _read_controls(session: AsyncSession, instance: SimulationInstance, team: Team | None, pack: Any | None) -> ControlsOut:
     if pack is None:
         raise HTTPException(status_code=409, detail="The registered runtime pack is unavailable")
-    strategies = [_option(item.key, item.key.replace("_", " ").title(), values=list(item.capability_weights)) for item in pack.casepack.strategies]
+    strategies = [_strategy_option(pack, item) for item in pack.casepack.strategies]
     services = [_option(item.key, _label(pack, item.key, service=True), values=[str(key.value) for key in item.placement_options]) for item in pack.casepack.platform.services]
-    security = []
-    for item in pack.casepack.catalog:
-        if "security" in item.key or "firewall" in item.key or "identity" in item.key or "threat" in item.key:
-            security.append(_option(item.key, _label(pack, item.key), values=[str(key.value) for key in item.deployment_modes]))
-    if not security:
-        security = [_option(item.key, _label(pack, item.key), values=[str(key.value) for key in item.deployment_modes]) for item in pack.casepack.catalog]
+    security = [_option(item.key, _label(pack, item.key), values=[str(key.value) for key in item.deployment_modes],
+                        value_labels=[placement(str(key.value)) for key in item.deployment_modes]) for item in _security_items(pack)]
     people_units = [_option(key, _label(pack, key)) for key in pack.runtime.people.units]
-    hiring = [_option(key, key.replace("_", " ").title(), detail=f"{value.fte:g} FTE · ${value.wage_per_round:,}/round") for key, value in pack.runtime.people.hiring_options.items()]
-    communication = [_option(key, key.replace("_", " ").title(), detail=f"${value.cost:,} · resistance −{value.resistance_reduction:g}") for key, value in pack.runtime.people.communication_options.items()]
+    hiring = [_option(key, word(pack, key), detail=f"{value.fte:g} FTE · ${value.wage_per_round:,}/round") for key, value in pack.runtime.people.hiring_options.items()]
+    communication = [_option(key, word(pack, key), detail=f"${value.cost:,} · resistance −{value.resistance_reduction:g}") for key, value in pack.runtime.people.communication_options.items()]
     challenges = [ChallengeOut(
         key=item.key, label=_label(pack, item.key), status="available",
-        options=[ChallengeOptionOut(key=option.key, label=option.key.replace("_", " ").title(), cost=int(option.cost), rationale_tags=list(option.tags)) for option in item.options],
+        options=[ChallengeOptionOut(key=option.key, label=word(pack, option.key), cost=int(option.cost), rationale_tags=list(option.tags), rationale_labels=[word(pack, tag) for tag in option.tags]) for option in item.options],
     ) for item in pack.casepack.events]
     current_round = max(instance.current_round, 1)
     current_team = None

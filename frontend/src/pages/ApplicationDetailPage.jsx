@@ -5,10 +5,7 @@ import { apiClient } from "../api/client.js";
 import { RolloutSlider, StatusBadge } from "../components/index.js";
 import { errorMessage } from "../api/errors.js";
 
-function formatOrgUnit(value) {
-  if (!value) return "Firmwide";
-  return value.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}
+
 
 function assetStatus(asset) {
   if (asset.status === "retired") return ["not-started", "Retired"];
@@ -50,7 +47,7 @@ export default function ApplicationDetailPage({ data, rolloutData, instanceId })
         <div className="components-panel-heading">
           <div>
             <h1 id="app-detail-heading" style={{ margin: 0, fontSize: "18px" }}>{asset.label}</h1>
-            <p className="components-muted">{formatOrgUnit(asset.org_unit)} · {asset.people || "—"} people · {asset.serves?.join(", ") || "No capability recorded"}</p>
+            <p className="components-muted">{asset.org_unit ? asset.org_unit_label || asset.org_unit : "Firm-wide"} · {asset.people || "—"} people · {asset.serves?.join(", ") || "Not part of a process yet"}</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-md)" }}>
             <StatusBadge status={status} label={statusLabel} />

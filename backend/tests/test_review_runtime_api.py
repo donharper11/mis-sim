@@ -60,3 +60,35 @@ def test_review_read_is_scoped_and_uninitialized_lock_is_blocked(tmp_path):
         await engine.dispose()
 
     asyncio.run(run())
+
+
+def test_review_lines_show_this_rounds_run_rate_change_not_the_existing_estate(tmp_path):
+    """UX-03: round 1 'was' is the starting run-rate, and existing wages/maintenance are not new spending."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_quellis_pack import QUELLIS, _engine
+    from app.api.runtime_review import _review_from_view
+    from app.models.platform import Team
+    from app.simulation import games
+    from app.simulation.content import load_runtime_pack
+    from app.simulation.service import SimulationService
+    from app.simulation.types import SheetPatchV1
+
+    pack = load_runtime_pack(QUELLIS)
+    engine = _engine(tmp_path / "review.db")
+    service = SimulationService(engine, pack)
+    service.initialize(1, 1, "cost_leadership")
+    team = Team(id=1, name="T", section_id=1, instance_id=1)
+    empty = service.patch_sheet(1, 1, 1, 0, SheetPatchV1.model_validate({"version": 1, "replace_categories": {}}))
+    idle = _review_from_view(service.read(1, 1), team, pack)
+    baseline = pack.casepack.metadata.economics.baseline_it_runrate
+    assert idle.run_rate_before == idle.run_rate_after == baseline  # not $0
+    assert all(line.operating == 0 for line in idle.lines)  # no decisions, no run-rate change
+    plan = games.decision_plan("balanced", pack, "cost_leadership")[0]
+    categories = {c: [games._command_payload(x) for x in cmds] for c, cmds in plan.replace_categories.items()}
+    service.patch_sheet(1, 1, 1, empty.revision, SheetPatchV1.model_validate({"version": 1, "replace_categories": categories}))
+    busy = _review_from_view(service.read(1, 1), team, pack)
+    assert busy.run_rate_before == baseline
+    assert sum(line.operating for line in busy.lines) == busy.run_rate_after - busy.run_rate_before
+    engine.dispose()

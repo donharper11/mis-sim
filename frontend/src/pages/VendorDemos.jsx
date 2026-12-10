@@ -76,7 +76,7 @@ export default function VendorDemos({ catalog, instanceId, learningItems }) {
     <div className="vd">
       <header className="pw-head">
         <div className="pw-head__title"><h2>Vendor demos and fit-gap</h2><span className="pw-tag">Laudon ch. 2, 9</span></div>
-        <p className="page-lede">Click through a product’s main screens with Quellis records, then mark how well it covers the unit’s needs. These screens are illustrations for this case, not the vendors’ real products.</p>
+        <p className="page-lede">Click through a product’s main screens with the firm&apos;s own records, then mark how well it covers the unit’s needs. These screens are illustrations for this case, not the vendors’ real products.</p>
       </header>
 
       <div role="tablist" aria-label="Demos" className="vd-list">
@@ -164,7 +164,7 @@ export default function VendorDemos({ catalog, instanceId, learningItems }) {
 
         <section className="vd-fit" aria-label="Fit-gap checklist">
           <div className="vd-fit__head"><h3>Fit-gap: {current.unit}</h3><span>{marked} of {current.needs.length} marked</span></div>
-          <p>For each need, what would it take with {current.product}? <strong>Fits</strong> works as delivered · <strong>Configure</strong> set up by Quellis, no code · <strong>Add-on</strong> another module or product · <strong>Gap</strong> not covered.</p>
+          <p>For each need, what would it take with {current.product}? <strong>Fits</strong> works as delivered · <strong>Configure</strong> set up by the firm, no code · <strong>Add-on</strong> another module or product · <strong>Gap</strong> not covered.</p>
           {current.needs.map((need, index) => {
             const answer = current.answers[index];
             const chosen = marks[index];

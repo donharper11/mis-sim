@@ -27,7 +27,7 @@ try {
   await page.getByLabel('Email', { exact: true }).fill('m2.instructor.a@example.edu');
   await page.getByLabel('Password', { exact: true }).fill('InstructorPass!2026');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.waitForURL(base + '/');
+  await page.waitForURL(base + '/instructor/setup');
   await page.goto(base + '/instructor/setup');
 
   const created = (path) => page.waitForResponse((r) => r.url().endsWith(path) && r.request().method() === 'POST').then((r) => r.json());

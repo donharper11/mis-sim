@@ -130,6 +130,11 @@ export default function Shell({ view = "dashboard" }) {
       pagePromise.catch(() => {});
       try {
         const fresh = await contextPromise;
+        if (fresh.me?.role === "instructor" || fresh.me?.role === "admin") {
+          // Student pages need a team; staff work from the instructor pages.
+          navigate("/instructor/setup", { replace: true });
+          return;
+        }
         contextCache = { token, value: fresh };
         if (active) setContext(fresh);
       } catch (requestError) {
