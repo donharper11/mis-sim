@@ -11,6 +11,9 @@
 > this host (port 8211, frp tunnel `~/.config/frpc-mis-sim.toml`); frontend =
 > `frontend/dist` copied to `/var/www/mis-sim` on the relay `47.86.57.36`
 > (`ssh -i ~/.ssh/alibaba2.pem root@…`). Rebuild the API image after backend changes.
+> **Database (2026-12-10):** Postgres is published on 127.0.0.1 only (port 5440); its
+> password is in the git-ignored `.env` (`POSTGRES_PASSWORD`, `DATABASE_URL`), with no
+> default in `docker-compose.yml`. Never print it. Demo users need `MIS_SIM_ALLOW_DEMO_USERS=1`.
 > **Dashboard charts (2026-12-10):** done — firm score and operating margin by round,
 > scorecard sparklines, adoption by unit (`frontend/src/components/DashboardCharts.jsx`,
 > plain SVG, data from the dashboard API's per-round `history`). The "deferred" notes
