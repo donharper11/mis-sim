@@ -136,9 +136,12 @@ also passed, including restored People/Security tabs and draft preservation acro
   include competent and negligent paths and clear expected causal evidence.
 - [x] **OPS-01 — LOCAL PASS:** [Reproduction runbook](docs/readiness-runbook.md), guarded round-one seed, real migration and restore proof;
   verify against a disposable database and capture the actual migration inventory.
-- [ ] **OPS-02 — EXTERNAL DEPENDENCY:** Production host/domain, TLS, secrets, monitoring,
-  scheduler operation, restore rehearsal and deployed-version verification. Destination
-  requested from user; no deployment has been claimed or authorized to an unknown host.
+- [ ] **OPS-02 — MOSTLY DONE (2026-12-10):** Production runs at https://mis-sim.camdani.com
+  (API via docker compose on the build host, frontend on the relay; CLAUDE.md "Deployment").
+  Done: domain, TLS (Let's Encrypt on the relay, renewal dry run passed 2026-12-10), deployed-
+  version verification (`deploy/deploy.sh --check`), DB backup before every backend release,
+  Alibaba budget alert (user), demo passwords rotated (docs/demo-accounts.md). Open: uptime
+  monitoring/alerting, and a restore rehearsal from a `~/backups/mis-sim/` dump.
 - [ ] **REHEARSAL-01 — OPEN:** After remaining features land, run the complete instructor/student
   rehearsal ourselves with seeded demo accounts through normal UI flows, including setup/start,
   decisions, progression, debrief, grading/export and lifecycle operations. Record real persisted
@@ -155,16 +158,20 @@ also passed, including restored People/Security tabs and draft preservation acro
 - [ ] **AI-04 — OPEN:** Refresh independent AI acceptance against A2 implementation rather
   than September's obsolete missing-route finding. Live provider availability is separate
   from deterministic injected-provider tests; retain disabled-by-default behavior.
-- [ ] **ROSTER-01 — OPEN:** Account provisioning and CSV preview/apply with row-level errors,
-  instructor ownership, duplicate/idempotency handling and browser acceptance. Existing
-  identity enrollment and grade CSV export do not implement roster CSV import.
+- [x] **ROSTER-01 — DONE (2026-12-10, 0c99c45):** Roster CSV import on Instructor setup
+  (`student_id,name,email[,team]`): preview with row-level errors saves nothing; apply re-checks
+  and creates accounts, named teams, enrollments and team moves in one transaction through the
+  setup services; section owner or admin, setup only; re-applying is a no-op. Initial passwords
+  are returned once as a CSV download and stored hashed. Tests `test_roster_import.py`; browser
+  `frontend/tests/roster-import-proof.mjs` (8 checks). Follow-up: students cannot change their
+  own password yet (no endpoint) — add self-service change, ideally prompted at first sign-in.
 
 ## P3 — M6 content portability
 
 - [ ] **PACK-01 — DECISION PENDING:** Select substantive second industry (community bank,
   hospital, logistics or light manufacturing); requested from user October 6.
-- [ ] **PACK-02 — OPEN:** Remove hidden Riverside preference cardinality assumptions through
-  an explicit reviewed contract; document required runtime supplement and validators.
+- [x] **PACK-02 — DONE (2026-12-09):** Done as SWAP-01 Q0 (code generalisation); Quellis runs
+  on it (design/13 §3a).
 - [ ] **PACK-03 — OPEN:** Author second vertical and run six rounds plus deterministic
   replay, causal checks, digest/isolation checks with no case-specific engine branches.
 - [ ] **PACK-04 — OPEN:** Verify content, causal explanations and calibration through seeded
@@ -173,14 +180,15 @@ also passed, including restored People/Security tabs and draft preservation acro
 
 ## P4 — presentation and performance
 
-- [ ] **UX-01 — OPEN:** Dashboard charts from real score/history evidence. Do not invent
-  market-share metrics: a competitive-market model is deliberately outside current scope.
+- [x] **UX-01 — DONE (2026-12-10, f92e4ef):** Firm score and operating margin by round,
+  scorecard sparklines, adoption by unit, from each round's recorded result (dashboard API
+  `history`). No market-share metrics.
 - [ ] **UX-02 — OPEN:** Remaining responsive/visual comparison with supplied screenshots.
-  Four-width route/overflow rehearsal passed; Barlow now ships locally with OFL license.
-  Current Barlow/rounded-card design differs from historical IBM Plex/flat-card wording;
-  preserve current design during mechanical fixes and record the documentation mismatch.
-- [ ] **PERF-01 — OPEN:** Route-level lazy loading and measured bundle improvement; preserve
-  accessible loading/error states and rerun navigation browser proofs.
+  Four-width route/overflow rehearsal passed. The design is now the Atlassian-style look
+  (Inter, served locally; CLAUDE.md 2026-12-08), not Barlow; compare against that.
+- [x] **PERF-01 — DONE (2026-12-10, 19e88e2):** Student pages load on demand, vendor chunk,
+  Ant Design only with Rollout. First visit 261 -> 165 KB compressed (measured on production);
+  six-round readiness proof passed on the production build with zero errors.
 - [ ] **DOC-02 — OPEN:** Reconcile older north-star/register/frontend docs incrementally as
   each touched behavior is verified; original audit records remain historical.
 
