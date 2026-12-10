@@ -278,6 +278,19 @@ body {
   flex: 1 1 180px;
 }
 
+/* Roster CSV import (RosterImport.jsx) */
+.roster-import { display: grid; gap: var(--space-sm); margin: var(--space-md) 0; padding: var(--space-md); border: 1px solid var(--border-default); border-radius: var(--radius); background: var(--surface-sunken); }
+.roster-import h4 { margin: 0; font-size: 14px; color: var(--text-primary); }
+.roster-import__intro p { margin: 2px 0 0; }
+.roster-import__file { position: relative; display: inline-flex; align-items: center; padding: 6px 12px; border: 1px solid var(--border-default); border-radius: var(--radius); background: var(--surface-card); color: var(--text-primary); cursor: pointer; font-size: 13px; }
+.roster-import__file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.roster-import__file:focus-within { outline: 2px solid var(--p-blue-600); outline-offset: 2px; }
+.setup-card button.roster-import__link { background: none; border: none; color: var(--text-link); padding: 0; text-decoration: underline; }
+.roster-import__summary { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.roster-import__bad { color: var(--p-red-600); }
+.roster-import__row--bad td { background: var(--p-red-50); }
+.roster-import__result p { margin: 0 0 var(--space-xs); }
+
 .setup-card__heading {
   display: flex;
   justify-content: space-between;

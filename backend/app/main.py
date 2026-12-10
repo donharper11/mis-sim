@@ -12,6 +12,7 @@ from app.api import (
     health,
     instructor,
     platform,
+    roster,
     runtime_components,
     runtime_controls,
     runtime_debrief,
@@ -71,6 +72,7 @@ def create_app() -> FastAPI:
     app.include_router(admin.router, prefix="/api")
     app.include_router(instructor.router, prefix="/api")
     app.include_router(platform.router, prefix="/api")
+    app.include_router(roster.router, prefix="/api")
     app.include_router(dashboard.router, prefix="/api")
     app.include_router(runtime_platform.router, prefix="/api")
     app.include_router(runtime_components.router, prefix="/api")

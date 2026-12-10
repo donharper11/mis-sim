@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell.jsx";
+import RosterImport from "../components/RosterImport.jsx";
 import {
   apiClient,
   getCourseSetup,
@@ -202,6 +203,13 @@ export default function InstructorSetup() {
           <section className="setup-card" aria-labelledby="roster-heading">
             <div className="setup-card__heading"><h3 id="roster-heading">Roster and teams</h3><button type="button" onClick={createTeam} disabled={!selectedSection.instance}>Create team</button></div>
             <form className="setup-inline-form" onSubmit={enrollStudent}><input aria-label="Existing student user ID" inputMode="numeric" placeholder="Existing student user ID" value={studentId} onChange={(event) => setStudentId(event.target.value)} required /><button type="submit" disabled={!selectedSection.instance}>Enroll existing identity</button></form>
+            <RosterImport
+              key={selectedSection.id}
+              sectionId={selectedSection.id}
+              sectionLabel={selectedSection.section_code}
+              disabledReason={!selectedSection.instance ? "Bind a case pack to this section first; teams belong to the simulation." : selectedSection.instance.status !== "setup" ? "This section's simulation has started, so its roster can no longer change." : ""}
+              onApplied={() => load(state.courseId, state.sectionId)}
+            />
             {state.roster.length === 0 ? <p className="muted-copy">No enrolled identities yet.</p> : <div className="setup-table-wrap"><table className="setup-table"><thead><tr><th>Student</th><th>Email</th><th>Role</th><th>Team</th></tr></thead><tbody>{state.roster.map((row) => <tr key={row.enrollment_id}><td>{row.name}<small>{row.student_id || "No student ID"}</small></td><td>{row.email}</td><td>{row.role}</td><td><select aria-label={`Team for ${row.name}`} value={row.team?.id || ""} onChange={(event) => assign(row.enrollment_id, event.target.value)}><option value="">Unassigned</option>{state.teams.map((team) => <option key={team.id} value={team.id}>{team.name} ({team.member_count})</option>)}</select></td></tr>)}</tbody></table></div>}
           </section>
           {selectedSection.instance && <section className="setup-card" aria-labelledby="start-heading">
