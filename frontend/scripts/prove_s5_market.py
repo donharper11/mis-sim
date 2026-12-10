@@ -31,12 +31,16 @@ def login(page, student_id: str) -> None:
 
 
 def add_system(page, name: str, rollout: str, cutover: str, trained: str, licences: str) -> None:
+    page.get_by_role("tab", name="Catalogue").click()
     card = page.get_by_role("article", name=name)
-    card.get_by_role("radio", name=re.compile(rollout)).check()
-    card.get_by_role("radio", name=re.compile(cutover)).check()
-    card.get_by_label("People trained, percent").fill(trained)
-    card.get_by_label("Licences, percent").fill(licences)
-    card.get_by_role("button", name="Add to this round").click()
+    card.get_by_role("button", name="Add to shortlist").click()
+    page.get_by_role("tab", name=re.compile(r"^Shortlist")).click()
+    row = page.get_by_role("article", name=name)
+    row.get_by_role("radio", name=re.compile(rollout)).check()
+    row.get_by_role("radio", name=re.compile(cutover)).check()
+    row.get_by_label("People trained, percent").fill(trained)
+    row.get_by_label("Licences, percent").fill(licences)
+    row.get_by_role("button", name="Add to this round").click()
 
 
 def assert_no_raw_keys(page) -> None:
@@ -89,10 +93,12 @@ def main() -> None:
         expect(page.get_by_role("heading", name="Transformation budget")).to_be_visible()
         expect(page.get_by_text("Model budget")).to_be_visible()
         expect(page.get_by_role("article", name="EDI service")).to_be_visible()
-        expect(page.get_by_role("heading", name="Platform", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="Platform", exact=True)).to_be_visible()
+        expect(page.get_by_role("tab", name="Build, buy or hybrid")).to_be_visible()
         assert_no_raw_keys(page)
 
         add_system(page, "EDI service", "Basic training", "Big bang", "80", "100")
+        page.get_by_role("tab", name="This round").click()
         page.get_by_role("checkbox", name="Audit Vendor master this round").check()
         page.get_by_label("Additional Developer").fill("1")
         page.get_by_role("button", name="Save decisions").click()
