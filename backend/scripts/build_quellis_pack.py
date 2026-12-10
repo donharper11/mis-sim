@@ -28,6 +28,11 @@ OUT = ROOT / "packs" / "quellis_energy"
 # platform's two-section isolation checks still compare two different registered packs.
 TWIN = ROOT / "packs" / "quellis_isolation_fixture"
 TWIN_IDENTITY = {"pack_key": "quellis_isolation_fixture", "display_name": "Quellis Energy Systems (isolation twin)"}
+# P2 (design/14): the same case running the design/10 transformation model over 10 rounds. A
+# separate pack so live sections on quellis_energy never switch engines by accident (S6 swaps).
+MODEL = ROOT / "packs" / "quellis_transformation"
+MODEL_IDENTITY = {"pack_key": "quellis_transformation", "display_name": "Quellis Energy Systems (10-round model)"}
+MODEL_ROUNDS = 10
 # Q6: the two process walks are authored in design/11. They are copied into the pack
 # and are not part of the scored YAML, so they do not change the pack digest.
 LEARNING_SRC = ROOT.parent / "design" / "11-layered-flow" / "processes"
@@ -461,9 +466,43 @@ def quellis_decisions(riverside_decisions: list) -> list:
     return rows
 
 
+def _extend_rounds(data: dict, rounds: int) -> None:
+    """Stretch every per-round list to `rounds` entries. Growth series continue their last
+    step; flat series repeat. Registry entries for new elements copy the last element's."""
+    def grow(values: list) -> list:
+        out = list(values)
+        step = out[-1] - out[-2] if len(out) > 1 else 0
+        while len(out) < rounds:
+            out.append(type(out[-1])(out[-1] + step))
+        return out
+
+    pack = data["pack.yaml"]
+    old = pack["rounds"]
+    pack["rounds"] = rounds
+    pack["budget"]["capex_per_round"] = pack["budget"]["capex_per_round"] + [pack["budget"]["capex_per_round"][-1]] * (rounds - old)
+    for capability in data["capabilities.yaml"]:
+        capability["demand_curve"] = grow(capability["demand_curve"])
+    runtime = data["runtime.yaml"]
+    lists = {f"/drivers/{k}": v for k, v in runtime["drivers"].items()}
+    for key, values in lists.items():
+        runtime["drivers"][key.rsplit("/", 1)[1]] = grow(values)
+    accounting = runtime["accounting"]
+    accounting["operating_allowances"] = accounting["operating_allowances"] + [accounting["operating_allowances"][-1]] * (rounds - old)
+    accounting["capital_request"]["approval_rounds"] = list(range(1, rounds + 1))
+    for section in ("units", "provenance"):
+        registry = runtime[section]
+        for pointer in [p for p in registry if p.endswith(f"/{old - 1}")]:
+            base = pointer[: -len(str(old - 1))]
+            for i in range(old, rounds):
+                registry.setdefault(f"{base}{i}", registry[pointer])
+
+
 def _install_transformation(out: Path) -> None:
-    """P2: the design/10 transformation model content (design/14). Outside Casepack and its
-    digest until S2 folds it in with a new pack version."""
+    """P2: the design/10 transformation model content (design/14).
+
+    Installed only on the opt-in model pack. When the file is present, load_runtime_pack
+    includes it in the pack digest. Live packs are built without it, so their digest
+    stays the one they had."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("build_transformation_content", Path(__file__).with_name("build_transformation_content.py"))
     module = importlib.util.module_from_spec(spec)
@@ -494,7 +533,7 @@ def _install_learning(out: Path) -> None:
     shutil.copyfile(BRIEFS_SRC, dest / "unit-briefs.json")
 
 
-def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> Path:
+def build(out: Path = OUT, facts: bool = True, identity: dict | None = None, rounds: int | None = None, model: bool = False) -> Path:
     """Write the pack to `out`. facts=False writes the renamed Riverside skeleton only
     (names and wording, no Quellis numbers); tests replay it against Riverside exactly."""
     if out.exists():
@@ -604,6 +643,8 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
         _scale_money(data)
         _add_hr(data)
         _tidy_catalog(data)
+    if rounds is not None:
+        _extend_rounds(data, rounds)
 
     for f, d in data.items():
         target = out / f
@@ -613,7 +654,8 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
     # replay Riverside's numbers does not need the teaching walks.
     if facts:
         _install_learning(out)
-        _install_transformation(out)
+        if model:
+            _install_transformation(out)
     # Headless-game decision fixture (Riverside's six-round decision plans under Quellis names).
     if out != OUT:
         return out
@@ -632,9 +674,10 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
 if __name__ == "__main__":
     build()
     build(TWIN, identity=TWIN_IDENTITY)
+    build(MODEL, identity=MODEL_IDENTITY, rounds=MODEL_ROUNDS, model=True)
     sys.path.insert(0, str(ROOT))
     from app.casepack.validate import validate_pack_dir
-    for target in (OUT, TWIN):
+    for target in (OUT, TWIN, MODEL):
         report = validate_pack_dir(target)
         for finding in getattr(report, "findings", []):
             print(finding)

@@ -1,0 +1,257 @@
+{
+  "options": [
+    {"id": "fit", "label": "Fits"},
+    {"id": "cfg", "label": "Configure"},
+    {"id": "add", "label": "Add-on"},
+    {"id": "gap", "label": "Gap"}
+  ],
+  "demos": [
+    {
+      "id": "D1",
+      "product": "Salesforce Sales Cloud",
+      "pid": "SW-126",
+      "glyph": "CRM",
+      "color": "#0B5CAB",
+      "unit": "Sales & marketing",
+      "problem": "the Voltway double quote",
+      "who": "Leila Haddad · Sales and marketing director · Inbox, round 2",
+      "initials": "LH",
+      "subject": "Voltway got two quotes from us",
+      "quote": "Two of our reps sent her quotes for the same order, at different prices, on the same day. She was polite about it. She will not be the second time.",
+      "url": "quellis.my.salesforce.com/lightning/r/Account/Voltway",
+      "needs": [
+        {"text": "One view of each customer", "weight": "CORE"},
+        {"text": "Forecast demand and the pipeline", "weight": "CORE"},
+        {"text": "Know customer value and segments", "weight": "CORE"},
+        {"text": "Quotes, configuration and pricing", "weight": "LIGHTER"},
+        {"text": "Customers order online", "weight": "LIGHTER"}
+      ],
+      "answers": [
+        {"choice": "fit", "why": "Shown in step 1: one account record with owner, deals and activity."},
+        {"choice": "fit", "why": "Shown in step 4: pipeline and weighted forecast."},
+        {"choice": "add", "why": "Segments and customer value need the analytics add-on, and a data warehouse or lake (Data hub)."},
+        {"choice": "cfg", "why": "Shown in steps 2–3: price book, duplicate rule and discount approval, all set up by Quellis. Complex pack configuration would need the CPQ add-on."},
+        {"choice": "gap", "why": "Ordering online needs a separate online store or customer portal."}
+      ],
+      "steps": [
+        {
+          "tab": "Account",
+          "crumb": "Accounts › Voltway",
+          "user": "Sam Lee (sales rep)",
+          "title": "Voltway · light-EV maker (C2)",
+          "say": "One record for Voltway that every rep sees: who owns the account, the open deal, and the quote already sent. At Quellis today each rep keeps this in a personal Excel file.",
+          "hot": "New quote (as Sam Lee)",
+          "fields": [
+            {"k": "Account owner", "v": "Marco Ruiz"},
+            {"k": "Open opportunities", "v": "1 · 400 packs for Q2"},
+            {"k": "Last quote", "v": "Q-0412 · 14 Mar · $118,400", "tone": "link"},
+            {"k": "Customer since", "v": "Round 0"}
+          ],
+          "cols": ["Activity", "By", "When", "Detail"],
+          "rows": [
+            ["Quote Q-0412 sent", "Marco Ruiz", "14 Mar 10:05", "400 × 48 V 2 kWh pack at $296"],
+            ["Call logged", "Sam Lee", "14 Mar 11:20", "Buyer asked for a price on 400 packs"],
+            ["Meeting", "Marco Ruiz", "02 Mar", "Q2 volumes and delivery dates"]
+          ]
+        },
+        {
+          "tab": "New quote",
+          "crumb": "Quotes › New",
+          "user": "Sam Lee (sales rep)",
+          "title": "New quote for Voltway",
+          "alert": {"kind": "warn", "head": "Possible duplicate.", "text": "Voltway already has an open quote on this opportunity: Q-0412 from Marco Ruiz, sent 14 Mar 10:05, $118,400."},
+          "say": "This is the moment Leila’s problem happened. The duplicate rule stops a second quote on the same opportunity and shows the first one. Quellis sets this rule up itself: it is configuration, not code.",
+          "hot": "Open Q-0412 instead",
+          "fields": [
+            {"k": "Opportunity", "v": "Voltway · 400 packs Q2"},
+            {"k": "Price book", "v": "Light-EV 2026"},
+            {"k": "Quantity", "v": "400"},
+            {"k": "Unit price", "v": "$296 from the price book"}
+          ]
+        },
+        {
+          "tab": "Discount",
+          "crumb": "Quotes › Q-0412 › Discount",
+          "user": "Sam Lee (sales rep)",
+          "title": "Q-0412 · change the discount",
+          "alert": {"kind": "info", "head": "Needs approval.", "text": "Discounts above 5% go to the sales and marketing director (Leila Haddad) before the quote can be sent."},
+          "say": "Every rep prices from one price book, and discounts above a limit go to a manager. Two reps can no longer send two prices.",
+          "hot": "Submit for approval",
+          "fields": [
+            {"k": "List price", "v": "$296.00"},
+            {"k": "Discount asked", "v": "8%", "tone": "bad"},
+            {"k": "Net price", "v": "$272.32"},
+            {"k": "Margin after discount", "v": "14%", "tone": "bad"}
+          ]
+        },
+        {
+          "tab": "Pipeline",
+          "crumb": "Forecasts › Round 3",
+          "user": "Leila Haddad (director)",
+          "title": "Pipeline this round",
+          "alert": {"kind": "ok", "head": "Approval waiting.", "text": "Q-0412 discount 8% from Sam Lee. Leila can approve or reject from here."},
+          "say": "Each quote feeds the forecast, so Leila sees the round’s pipeline without asking each rep. Voltway gets one quote, at one price, approved by her.",
+          "hot": "",
+          "cols": ["Opportunity", "Group", "Stage", "Amount", "Weighted"],
+          "rows": [
+            ["Harbor Grid Storage · 2.4 MWh", "C1", "Negotiation 80%", "$312,000", "$249,600"],
+            {"highlight": true, "cells": ["Voltway · 400 packs", "C2", "Proposal 60%", "$118,400", "$71,040"]},
+            ["GridWorks · 3 MWh", "C1", "Proposal 60%", "$378,000", "$226,800"],
+            ["SunNest Installers · 180 kWh", "C3", "Qualify 20%", "$34,000", "$6,800"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "product": "Oracle Fusion Cloud ERP",
+      "pid": "SW-111",
+      "glyph": "ERP",
+      "color": "#C74634",
+      "unit": "Procurement",
+      "problem": "matching invoices by hand",
+      "who": "Oracle sales team · vendor · Inbox, round 2",
+      "initials": "OR",
+      "subject": "Extend Fusion Cloud to every unit, 20% off this round",
+      "quote": "Customers who extend Fusion to procurement, supply chain and manufacturing see results across the business. Sign by the end of the quarter for 20% off every additional module.",
+      "url": "quellis.fa.oraclecloud.com/payables/invoices",
+      "needs": [
+        {"text": "Purchase orders and invoices match automatically", "weight": "CORE"},
+        {"text": "Share forecasts and schedules with suppliers", "weight": "CORE"},
+        {"text": "Select and rate suppliers", "weight": "CORE"},
+        {"text": "See tier-2 and tier-3 supply risk", "weight": "LIGHTER"},
+        {"text": "Evidence of ethical sourcing", "weight": "LIGHTER"}
+      ],
+      "answers": [
+        {"choice": "fit", "why": "Shown in steps 1–2: three-way match with a tolerance and holds."},
+        {"choice": "add", "why": "Sharing forecasts needs the supplier portal module (extra subscription)."},
+        {"choice": "cfg", "why": "Shown in step 3: scorecards configured from standard fields."},
+        {"choice": "gap", "why": "Tier-2 and tier-3 risk needs an outside supply-risk service."},
+        {"choice": "gap", "why": "Ethical-sourcing evidence needs a separate traceability service."}
+      ],
+      "steps": [
+        {
+          "tab": "Invoices",
+          "crumb": "Payables › Invoices",
+          "user": "Wen Zhao (payables clerk)",
+          "title": "Supplier invoices received today",
+          "say": "Fusion matches each invoice to its purchase order and the goods receipt by itself: a three-way match. Only exceptions reach a person. Today Wen does every one by hand in Excel.",
+          "hot": "Open Kobalt KR-0917",
+          "cols": ["Invoice", "Supplier", "Amount", "Match", "Status"],
+          "rows": [
+            ["88231", "PolySep Films", "$41,800", "PO + receipt", "Matched · pay 30 Apr"],
+            ["5521", "Lithium Andes SA", "$212,500", "PO + receipt", "Matched · pay 2 May"],
+            {"highlight": true, "cells": ["KR-0917", "Kobalt Refining", "$96,300", "PO + receipt", "On hold: price"]},
+            ["7712", "NorthPack Logistics", "$8,940", "PO", "Matched · pay 28 Apr"]
+          ]
+        },
+        {
+          "tab": "Match",
+          "crumb": "Invoices › KR-0917 › Match",
+          "user": "Wen Zhao (payables clerk)",
+          "title": "KR-0917 · cobalt sulphate",
+          "alert": {"kind": "warn", "head": "Price variance.", "text": "Invoiced price is 4.7% above the purchase order. The tolerance is 2%, so the invoice is on hold and will not be paid."},
+          "say": "The supplier billed above the agreed price. The hold stops $4,300 going out until the buyer decides. The 2% tolerance is a setting Quellis chooses.",
+          "hot": "Send to the buyer",
+          "cols": ["Line", "Purchase order PO-3310", "Goods receipt GR-8812", "Invoice KR-0917"],
+          "rows": [
+            ["Quantity", "10,000 kg", "10,000 kg", "10,000 kg"],
+            {"highlight": true, "cells": ["Unit price", "$9.20", "—", "$9.63"]},
+            {"highlight": true, "cells": ["Total", "$92,000", "—", "$96,300"]}
+          ]
+        },
+        {
+          "tab": "Supplier",
+          "crumb": "Suppliers › Kobalt Refining",
+          "user": "Tomás Reyes (buyer)",
+          "title": "Kobalt Refining · supplier scorecard",
+          "say": "Every hold and late delivery lands on the supplier’s record, and Procurement uses it when choosing suppliers. The scorecard is configured from standard fields.",
+          "hot": "",
+          "fields": [
+            {"k": "On-time delivery", "v": "74%", "tone": "bad"},
+            {"k": "Price variances this year", "v": "3"},
+            {"k": "Quality rejects", "v": "1.2%"},
+            {"k": "Spend this year", "v": "$1.31M"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "product": "Siemens Opcenter",
+      "pid": "SW-122",
+      "glyph": "MES",
+      "color": "#009999",
+      "unit": "Operations",
+      "problem": "Line 2 down for six hours",
+      "who": "Priya Nair · Operations director · Inbox, round 2",
+      "initials": "PN",
+      "subject": "Line 2 down for six hours",
+      "quote": "Line 2 stopped for six hours on Tuesday: a coating machine overheated. Nobody saw the warning signs because the machine data stays on the controller.",
+      "url": "opcenter.quellis.local/line-2/live",
+      "needs": [
+        {"text": "Plan and schedule production to orders", "weight": "CORE"},
+        {"text": "Catch defects on the line", "weight": "CORE"},
+        {"text": "Keep equipment running", "weight": "CORE"},
+        {"text": "Live plant dashboard with alerts", "weight": "LIGHTER"},
+        {"text": "True cost per cell and pack", "weight": "LIGHTER"}
+      ],
+      "answers": [
+        {"choice": "add", "why": "Finite scheduling to orders needs the advanced scheduling module."},
+        {"choice": "cfg", "why": "Shown in steps 2–3: inspection plans and quality holds are set up by Quellis."},
+        {"choice": "add", "why": "Predictive maintenance is an add-on, and needs the edge gateway and sensor history."},
+        {"choice": "fit", "why": "Shown in step 1: live line screen with alerts (once machine data reaches it)."},
+        {"choice": "gap", "why": "Cost per cell and pack comes from the ERP, not the MES."}
+      ],
+      "steps": [
+        {
+          "tab": "Live line",
+          "crumb": "Lines › Line 2 › Live",
+          "user": "Shift lead, Line 2",
+          "title": "Line 2 · live",
+          "alert": {"kind": "warn", "head": "Warning.", "text": "Coater C-22, oven zone 3 at 148 °C and rising. Limit 150 °C."},
+          "note": "For this, the line needs an edge gateway to collect machine data (HW-035, bought and pending in the IT Lab).",
+          "say": "Machine readings leave the controller and reach one screen with alerts: the warning Priya’s team never saw.",
+          "hot": "Open the C-22 alert",
+          "cols": ["Machine", "State", "Reading", "Batch"],
+          "rows": [
+            ["Mixer M-21", "Running", "Slurry 41 °C", "B-2047"],
+            {"highlight": true, "cells": ["Coater C-22", "Running", "Zone 3 148 °C ↑", "B-2047"]},
+            ["Calender K-23", "Running", "Gap 92 µm", "B-2046"],
+            ["Notcher N-24", "Idle", "Waiting for rolls", "—"]
+          ]
+        },
+        {
+          "tab": "Alert",
+          "crumb": "Alerts › C-22 zone 3",
+          "user": "Shift lead, Line 2",
+          "title": "Alert · C-22 oven zone 3",
+          "say": "The alert names the batch on the machine, so the shift lead can slow the line and protect the cells. Predicting the fault days ahead is a separate add-on (predictive maintenance).",
+          "hot": "Put B-2047 on quality hold",
+          "fields": [
+            {"k": "Started", "v": "09:42"},
+            {"k": "Trend", "v": "+0.6 °C every 10 min", "tone": "bad"},
+            {"k": "Time to limit", "v": "about 30 min", "tone": "bad"},
+            {"k": "Batch on the machine", "v": "B-2047 · 3,950 cells"}
+          ]
+        },
+        {
+          "tab": "Genealogy",
+          "crumb": "Batches › B-2047 › Genealogy",
+          "user": "Quality manager",
+          "title": "B-2047 · on quality hold",
+          "alert": {"kind": "ok", "head": "Hold placed.", "text": "B-2047 cannot be packed or shipped until Quality releases it."},
+          "say": "Every cell in B-2047 is traced to its materials, the machine and the time it was made. None has shipped, so no customer is affected. This is the record Service needs when a cell fails.",
+          "hot": "",
+          "cols": ["Traced item", "From", "Quantity", "Where now"],
+          "rows": [
+            ["Cathode lot L-88", "Lithium Andes SA (S-104)", "410 kg", "Used"],
+            {"highlight": true, "cells": ["Electrode roll ER-7731", "Coater C-22, 09:10–10:20", "2 rolls", "In B-2047"]},
+            ["Cells", "B-2047", "3,950", "Hold · cell store"],
+            ["Packs shipped", "—", "0", "No customer affected"]
+          ]
+        }
+      ]
+    }
+  ]
+}

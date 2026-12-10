@@ -34,9 +34,9 @@ shared, so teams cannot advance one at a time.
 
 | Slice | Delivers | Proof |
 |---|---|---|
-| **S1 Model core** (DONE 2026-12-10) | All constants as pack content (`<pack>/transformation.yaml`, generated from the reference by `backend/scripts/build_transformation_content.py`); a pure engine `backend/app/transformation/model.py` (`run_round` for a whole section) | `tests/test_transformation_golden.py`: engine = reference to 1e-12 for N=6/10 mixed, all-competent, all-median, perfect forecast; over-budget refused; design targets met; a nudged constant is detected |
-| **S2 Decisions and state** | Decision commands (buy option, audit, cleanse, govern, hire) on the sheet; model state in the checkpoint; the content inside the pack digest (new pack version, 10 rounds) | Per-command validation tests; a scripted game through `SimulationService` equals `run_scripts` |
-| **S3 Section market step** | Round advance computes steps 5–8 across all teams of a section once every team is locked; results persisted per team | Section advance = `run_round`; replay determinism; 10-team timing |
+| **S1 Model core** (DONE 2026-12-10) | All constants as pack content (`transformation.yaml`, generated from the reference by `backend/scripts/build_transformation_content.py`); a pure engine `backend/app/transformation/model.py` (`run_round` for a whole section). S2 moved that file onto `quellis_transformation`. | `tests/test_transformation_golden.py` loads `quellis_transformation`: engine = reference to 1e-12 for N=6/10 mixed, all-competent, all-median, perfect forecast; over-budget refused; design targets met; a nudged constant is detected |
+| **S2 Decisions and state** (LOCAL PASS 2026-12-11) | Commands `model_buy`, `model_data`, `model_hire` on the sheet; model state in sibling table `transformation_round_v1`; `transformation.yaml` inside the digest of pack `quellis_transformation` (10 rounds). Live packs do not carry the file. | Per-command refusal on save; a scripted game through `SimulationService` equals `run_scripts`; a pack without the file refuses the commands |
+| **S3 Section market step** (LOCAL PASS 2026-12-11) | Round advance runs the shared market once all teams are locked; one `transformation_round_v1` row; each team's result stores its record | 3 teams × 10 rounds equals `run_scripts`; a retried advance reuses `state_digest`; 10 teams × round 1 equals `run_round` and the ten advances finish within 30s |
 | **S4 Scoring and why** | K1–K23 into the four perspectives with the T6 weights (design/10 §3.2); firm score; a causal "why" per KPI (which capabilities, drift, data quality) | Competent > median > negligent on firm score; every KPI's why names its inputs |
 | **S5 Decision screens** | Wave 2 of design/12: marketplace and option choice, rollout approach, data audits/cleansing/governance, hiring; debrief on KPIs and market | Browser proofs; no raw keys |
 | **S6 Calibrate and switch** | Rehearsal of 10 rounds with archetypes; instructor tools for 10 rounds; live switch | Readiness proof for 10 rounds; switch script |
@@ -66,3 +66,12 @@ shared, so teams cannot advance one at a time.
    (strategy? policies? events?), and how do events interact with the model's KPIs?
 4. **Ten rounds** in setup, scheduling and grading, which today assume the pack's round
    count; the Quellis pack has 6.
+
+## Answers recorded with S2 and S3 (2026-12-11)
+
+1. **Advance.** `SimulationService.advance` calls `ensure_section_round` when the pack has the model. The market round is written once, after every team is locked, and every later advance of that round reuses the row. Instructor round-control locks every team still on the round, then advances.
+2. **State.** The model state is the sibling table `transformation_round_v1` (alembic `20261210_0016`), not a new checkpoint field. The row holds the section state, each team's record, and a `state_digest`.
+3. **Old decision types.** Model commands are an added sheet category. Today's categories still save on the model pack. They do not feed the model's KPIs. That coupling is not part of S2.
+4. **Ten rounds.** Only `quellis_transformation` has 10 rounds. `quellis_energy` and `quellis_isolation_fixture` stay on 6. Their `transformation.yaml` files were removed, and because that file was never in their digest, the digest is the one they had. The model pack's digest includes the file. No Casepack field was added.
+
+S4 scoring is next. The model pack is not the live case, and this slice is not deployed.

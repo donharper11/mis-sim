@@ -17,7 +17,7 @@ import pytest
 from app.transformation.model import DecisionError, load_content, run_scripts
 
 ROOT = Path(__file__).resolve().parents[2]
-QUELLIS = ROOT / "backend" / "packs" / "quellis_energy"
+QUELLIS = ROOT / "backend" / "packs" / "quellis_transformation"
 
 
 @pytest.fixture(scope="module")

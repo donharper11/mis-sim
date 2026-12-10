@@ -29,7 +29,11 @@ COMMAND_CATEGORIES = {
     "hire": "staffing", "set_support": "staffing", "assign": "governance",
     "set_primary": "governance", "declare_strategy": "governance", "set_policy": "policy",
     "respond": "event_response", "request_capital": "capital_request",
+    # P2 transformation model (design/14): only packs that carry the model accept these.
+    "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
 }
+MODEL_OPS = {"model_buy", "model_data", "model_hire"}
+MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "buy_application": ("catalog", "placement", "config", "primary_for", "tco_categories"),
     "replace_application": ("asset", "placement", "config"),
@@ -46,6 +50,9 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "set_policy": ("policy", "selected"),
     "respond": ("event", "option", "rationale_tag", "note"),
     "request_capital": ("amount", "reason"),
+    "model_buy": ("option", "rollout", "train", "licences", "cutover"),
+    "model_data": ("action", "entity"),
+    "model_hire": ("kind", "units"),
 }
 NULLABLE_COMMAND_FIELDS = {"primary_for", "entity", "tier", "owner", "sponsor", "asset", "note"}
 
@@ -124,6 +131,12 @@ class CommandV1(StrictModel):
     note: str | None = None
     amount: StrictInt | None = None
     reason: str | None = None
+    # P2 transformation model fields
+    rollout: str | None = None
+    train: float | None = None
+    licences: float | None = None
+    cutover: str | None = None
+    action: str | None = None
 
     @field_validator("key")
     @classmethod
@@ -167,6 +180,12 @@ class CommandV1(StrictModel):
             raise ValueError("invalid process choice")
         if self.op == "set_support" and self.tier is None and self.covered_assets is None:
             raise ValueError("set_support requires tier or covered_assets")
+        if self.op in MODEL_OPS:
+            if self.op == "model_data" and (self.entity is None or self.action not in MODEL_DATA_ACTIONS):
+                raise ValueError("model_data needs an entity and an action of audit, cleanse or govern")
+            for share in (self.train, self.licences):
+                if share is not None and (isinstance(share, bool) or not math.isfinite(share) or not 0 <= share <= 1):
+                    raise ValueError("train and licences are shares between 0 and 1")
         if self.tco_categories is not None:
             if len(set(self.tco_categories)) != len(self.tco_categories):
                 raise ValueError("duplicate tco category")
@@ -473,6 +492,8 @@ class RuntimePackV1(StrictModel):
     runtime: RuntimeContentV1
     pack_digest: StrictStr = Field(pattern=HEX64_RE.pattern)
     canonical_bytes: bytes
+    #: P2 transformation model content (design/14), or None for packs without the model.
+    transformation: Any = None
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 

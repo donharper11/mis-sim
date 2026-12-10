@@ -367,6 +367,10 @@ class SimulationService:
                 raise SimulationError("locked", "round")
             existing = _commands(sheet.commands)
             merged = normalize_patch(existing, patch)
+            if patch.replace_categories:
+                # P2: model decisions are checked against the team's model state on save.
+                from app.transformation.runtime import check_team
+                check_team(session, self.runtime_pack, instance_id, team_id, round, merged)
             if not patch.replace_categories:
                 return SheetViewV1(
                     version=1, round=round, revision=sheet.revision,
@@ -455,6 +459,12 @@ class SimulationService:
         instance_id, team_id = self._scope(instance_id, team_id)
         if type(round) is not int or round < 1 or type(locked_revision) is not int or locked_revision < 0:
             raise SimulationError("invalid_input", "round")
+        market_round = None
+        if self.runtime_pack.transformation is not None:
+            # P2: the market round runs once for the whole section (all teams locked); every
+            # team's advance then records its own part of that round.
+            from app.transformation.runtime import ensure_section_round
+            market_round = ensure_section_round(self.engine, self.runtime_pack, instance_id, round)
         with self._transaction() as session:
             self._verify_schedule_claim(session, schedule_claim)
             run = self._run(session, instance_id, team_id, lock=True)
@@ -491,6 +501,8 @@ class SimulationService:
             # digests before touching either result row or pointer.
             result = json.loads(json.dumps(result, allow_nan=False, separators=(",", ":")))
             result.setdefault("round", round)
+            if market_round is not None:
+                result["transformation"] = json.loads(json.dumps(market_round.results[str(team_id)], allow_nan=False))
             session.add(SimulationCheckpointV1(
                 instance_id=instance_id, team_id=team_id, round=round, version=1,
                 pack_digest=self.runtime_pack.pack_digest, sheet_revision=locked_revision,

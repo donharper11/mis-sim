@@ -304,8 +304,21 @@ def load_runtime_pack(path: str | Path) -> RuntimePackV1:
         raise SimulationError("invalid_input", "runtime", {"reason": str(exc).split("\n", 1)[0]}) from exc
     frozen_pack = copy.deepcopy(pack)
     frozen_runtime = copy.deepcopy(runtime)
-    payload = canonical_json({"casepack": frozen_pack, "runtime": frozen_runtime})
-    return RuntimePackV1(casepack=frozen_pack, runtime=frozen_runtime, pack_digest=hashlib.sha256(payload).hexdigest(), canonical_bytes=payload)
+    # P2 (design/14): a pack carrying the transformation model has its content in the digest.
+    # Packs without it keep exactly the digest they always had.
+    from app.transformation.model import load_content
+    try:
+        transformation = load_content(pack_dir)
+    except (ValueError, KeyError, TypeError, yaml.YAMLError) as exc:
+        raise SimulationError("invalid_input", "transformation.yaml", {"reason": str(exc).split("\n", 1)[0]}) from exc
+    if transformation is not None:
+        if transformation["rounds"] != pack.metadata.rounds:
+            raise SimulationError("invalid_input", "transformation.yaml", {"reason": "model rounds must equal the pack's rounds"})
+        payload = canonical_json({"casepack": frozen_pack, "runtime": frozen_runtime, "transformation": transformation})
+    else:
+        payload = canonical_json({"casepack": frozen_pack, "runtime": frozen_runtime})
+    return RuntimePackV1(casepack=frozen_pack, runtime=frozen_runtime, pack_digest=hashlib.sha256(payload).hexdigest(),
+                         canonical_bytes=payload, transformation=transformation)
 
 
 def normalize_patch(existing: tuple[CommandV1, ...], patch: SheetPatchV1) -> tuple[CommandV1, ...]:

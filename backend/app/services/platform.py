@@ -446,6 +446,7 @@ async def reset_instance(session: AsyncSession, instance_id: int) -> SimulationI
     from app.models.scheduling import RoundSchedule, RoundScheduleTeam
     from app.round import models as round_models
     from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1
+    from app.transformation.models import TransformationRoundV1
 
     # SQLite ignores FOR UPDATE: reserve its writer before reading eligibility,
     # otherwise a waiting reset could delete runs published by a concurrent start.
@@ -469,7 +470,7 @@ async def reset_instance(session: AsyncSession, instance_id: int) -> SimulationI
         await session.execute(select(model).where(model.instance_id == instance_id).order_by(order).with_for_update())
     for model in (
         RoundScheduleTeam, RoundSchedule, HostPlatformMember, HostPlatform,
-        SimulationSheetV1, SimulationCheckpointV1, SimulationRunV1,
+        SimulationSheetV1, SimulationCheckpointV1, SimulationRunV1, TransformationRoundV1,
         *reversed(round_models.ALL_TABLES), GradeOverride, GradeConfig,
     ):
         await session.execute(model.__table__.delete().where(model.instance_id == instance_id))

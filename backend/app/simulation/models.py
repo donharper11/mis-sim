@@ -80,3 +80,8 @@ class SimulationCheckpointV1(Base):
 
 ALL_TABLES = (SimulationRunV1, SimulationSheetV1, SimulationCheckpointV1)
 
+
+
+# P2: the section-wide transformation model table registers with the same metadata.
+from app.transformation.models import TransformationRoundV1  # noqa: E402,F401
+# Not in ALL_TABLES: migration 20260915_0005 pins that inventory; alembic 20261210_0016 creates it.

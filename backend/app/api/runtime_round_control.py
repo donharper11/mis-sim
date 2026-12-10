@@ -89,6 +89,33 @@ class AdvanceOut(BaseModel):
     results: list[dict[str, Any]] = Field(default_factory=list)
 
 
+async def _lock_all(session: AsyncSession, pack: Any, instance_id: int, team_ids: list[int], target_round: int, expected_started_at: Any) -> None:
+    """P2: the shared market round needs every team's decisions, so lock everyone first."""
+    pending = []
+    for team_id in team_ids:
+        run = await session.get(SimulationRunV1, (instance_id, team_id))
+        if run is None or run.status == "completed" or run.current_round != target_round:
+            continue
+        sheet = await session.get(SimulationSheetV1, (instance_id, team_id, target_round))
+        if sheet is not None and sheet.locked_revision is None:
+            pending.append((team_id, sheet.revision))
+    await session.rollback()
+
+    def lock_pending():
+        engine = make_engine()
+        try:
+            service = SimulationService(engine, pack)
+            for team_id, revision in pending:
+                service.lock(instance_id, team_id, target_round, revision, expected_started_at=expected_started_at)
+        finally:
+            engine.dispose()
+    try:
+        await asyncio.to_thread(lock_pending)
+    except SimulationError as exc:
+        status = 409 if exc.code in {"revision_conflict", "locked", "round_state", "unaffordable", "not_found"} else 422
+        raise HTTPException(status_code=status, detail={"code": exc.code, "field": exc.field}) from exc
+
+
 @router.post("/instances/{instance_id}/round-control/advance", response_model=AdvanceOut)
 async def advance_round(
     instance: SimulationInstance = Depends(get_current_instance),  # noqa: B008
@@ -117,6 +144,8 @@ async def advance_round(
     # without updating the presentation-level instance pointer, so reconcile the
     # pointer after a successful batch instead of rejecting a valid scheduled round.
     target_round = next(iter(active_rounds), max(instance.current_round, 1))
+    if pack.transformation is not None:
+        await _lock_all(session, pack, instance_id_value, team_ids, target_round, expected_started_at)
     advanced: list[int] = []
     completed: list[int] = []
     results: list[dict[str, Any]] = []

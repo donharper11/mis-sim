@@ -1,0 +1,160 @@
+"""Wire the transformation model into round play (P2 S2/S3, design/14).
+
+- Students record model decisions as sheet commands in the "transformation" category
+  (model_buy, model_data, model_hire; types.py).
+- Saving a sheet checks those decisions against the team's model state (`check_team`):
+  unknown choices, options not yet unlocked and over-budget plans are refused at once.
+- Advancing a round runs the model for the whole section once (`ensure_section_round`),
+  after every team is locked, and stores one TransformationRoundV1 row; every team's own
+  advance reuses that row, so a retried or partial advance gives the same result.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+from dataclasses import asdict, fields
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.simulation.models import SimulationRunV1, SimulationSheetV1
+from app.simulation.types import MODEL_OPS, SimulationError
+from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
+from app.transformation.models import TransformationRoundV1
+
+_SETS = {"governed", "cleansing", "audited"}
+
+
+def team_to_json(team: ModelTeam) -> dict[str, Any]:
+    data = asdict(team)
+    for name in _SETS:
+        data[name] = sorted(data[name])
+    data["platform_pending"] = list(team.platform_pending) if team.platform_pending else None
+    data["rows"] = [list(row) for row in team.rows]
+    return data
+
+
+def team_from_json(data: dict[str, Any]) -> ModelTeam:
+    values = {f.name: copy.deepcopy(data[f.name]) for f in fields(ModelTeam) if f.name in data}
+    for name in _SETS:
+        values[name] = set(values.get(name, []))
+    if values.get("platform_pending"):
+        values["platform_pending"] = tuple(values["platform_pending"])
+    values["rows"] = [tuple(row) for row in values.get("rows", [])]
+    return ModelTeam(**values)
+
+
+def _digest(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
+def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sheet commands -> model decisions. Hires and data actions come before purchases, so a
+    specialist hired this round counts for a purchase made this round (§8.4)."""
+    first, buys = [], []
+    for command in commands:
+        op = command.get("op")
+        if op == "model_hire":
+            first.append({"hire": command["kind"], "n": int(command["units"])})
+        elif op == "model_data":
+            first.append({command["action"]: command["entity"]})
+        elif op == "model_buy":
+            buys.append({"buy": command["option"], "rollout": command["rollout"], "train": float(command["train"]),
+                         "licences": float(command["licences"]), "cutover": command["cutover"]})
+    return first + buys
+
+
+def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
+    """Refuse choices the pack does not offer, before the rules see them."""
+    entities = set(content["data"]["entities"])
+    for d in decisions:
+        if "buy" in d:
+            if d["buy"] not in content["options"]:
+                raise DecisionError(f"{d['buy']} is not an option in this case")
+            if d["rollout"] not in content["rollout"] or d["cutover"] not in content["cutover"]:
+                raise DecisionError("choose a rollout approach and a cut-over from the case's list")
+        if "hire" in d and d["hire"] not in content["hires"]:
+            raise DecisionError(f"{d['hire']} is not a role the case can hire")
+        for action in ("audit", "cleanse", "govern"):
+            if action in d and d[action] not in entities:
+                raise DecisionError(f"{d[action]} is not a data area in this case")
+
+
+def _prior(session: Session, instance_id: int, round_number: int) -> TransformationRoundV1 | None:
+    if round_number <= 1:
+        return None
+    return session.get(TransformationRoundV1, (instance_id, round_number - 1))
+
+
+def _team_ids(session: Session, instance_id: int) -> list[int]:
+    """The teams playing this instance: every initialized simulation run, in team order."""
+    return list(session.scalars(select(SimulationRunV1.team_id).where(SimulationRunV1.instance_id == instance_id).order_by(SimulationRunV1.team_id)).all())
+
+
+def check_team(session: Session, pack: Any, instance_id: int, team_id: int, round_number: int, commands: list[Any]) -> None:
+    """Called when a sheet is saved: would this team's model decisions be accepted?"""
+    content = pack.transformation
+    if content is None:
+        if any(getattr(c, "op", None) in MODEL_OPS for c in commands):
+            raise SimulationError("unsupported_operation", "transformation", {"reason": "this case does not use the transformation model"})
+        return
+    payload = [c.model_dump(mode="python") if hasattr(c, "model_dump") else c for c in commands]
+    decisions = model_decisions([c for c in payload if c.get("op") in MODEL_OPS])
+    prior = _prior(session, instance_id, round_number)
+    team = team_from_json(prior.state["teams"][str(team_id)]) if prior is not None and str(team_id) in prior.state["teams"] else new_team(content, str(team_id))
+    try:
+        _known(content, decisions)
+        apply_decisions(content, team, round_number, decisions)
+    except DecisionError as exc:
+        raise SimulationError("invalid_input", "transformation", {"reason": str(exc)}) from exc
+
+
+def ensure_section_round(engine: Any, pack: Any, instance_id: int, round_number: int) -> TransformationRoundV1:
+    """Run the model for the whole section once for this round, after every team is locked."""
+    content = pack.transformation
+    with Session(engine) as session:
+        existing = session.get(TransformationRoundV1, (instance_id, round_number))
+        if existing is not None:
+            if existing.pack_digest != pack.pack_digest:
+                raise SimulationError("pack_mismatch", "transformation_round.pack_digest")
+            return existing
+        team_ids = _team_ids(session, instance_id)
+        decisions: list[list[dict[str, Any]]] = []
+        for team_id in team_ids:
+            sheet = session.get(SimulationSheetV1, (instance_id, team_id, round_number))
+            if sheet is None or sheet.locked_revision is None:
+                raise SimulationError("round_state", "transformation", {"reason": "every team must be locked before the market round runs", "team": team_id})
+            decisions.append(model_decisions([c for c in (sheet.commands or []) if c.get("op") in MODEL_OPS]))
+        prior = _prior(session, instance_id, round_number)
+        if round_number > 1 and prior is None:
+            raise SimulationError("round_state", "transformation", {"reason": "the previous market round is missing"})
+        if prior is not None and prior.pack_digest != pack.pack_digest:
+            raise SimulationError("pack_mismatch", "transformation_round.pack_digest")
+        section = Section(content=content, teams=[
+            team_from_json(prior.state["teams"][str(t)]) if prior is not None and str(t) in prior.state["teams"] else new_team(content, str(t))
+            for t in team_ids
+        ], a0=prior.state.get("a0") if prior is not None else None)
+        try:
+            records = run_round(section, round_number, decisions)
+        except DecisionError as exc:
+            raise SimulationError("invalid_input", "transformation", {"reason": str(exc)}) from exc
+        state = {"a0": section.a0, "teams": {str(t): team_to_json(team) for t, team in zip(team_ids, section.teams)}}
+        results = {str(t): {"decisions": d, "record": r} for t, d, r in zip(team_ids, decisions, records)}
+        row = TransformationRoundV1(instance_id=instance_id, round=round_number, pack_digest=pack.pack_digest,
+                                    state=state, results=results, state_digest=_digest(state))
+        session.add(row)
+        try:
+            session.commit()
+        except IntegrityError:
+            # Another advance stored this round first; the round is deterministic, so use it.
+            session.rollback()
+            row = session.get(TransformationRoundV1, (instance_id, round_number))
+            if row is None:
+                raise
+        session.refresh(row)
+        session.expunge(row)
+        return row
