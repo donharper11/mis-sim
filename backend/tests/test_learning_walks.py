@@ -29,17 +29,35 @@ AUTHORED = REPO / "design" / "11-layered-flow" / "processes"
 
 def test_quellis_walks_match_the_authored_files_and_riverside_has_none():
     loaded = load_walks(QUELLIS)
-    assert [item["id"] for item in loaded["processes"]] == ["P2P", "O2C"]
-    assert [item["name"] for item in loaded["processes"]] == ["Procure-to-pay", "Order-to-cash"]
+    assert [item["id"] for item in loaded["processes"]] == ["P2P", "PTP", "O2C", "I2R"]
+    assert [item["name"] for item in loaded["processes"]] == ["Procure-to-pay", "Plan-to-produce", "Order-to-cash", "Issue-to-resolve"]
+    for item in loaded["processes"]:
+        for unit in item["walk"]["units"]:
+            for key in ("in", "out", "systems", "judged"):
+                values = unit[key]
+                assert isinstance(values, list) and values
+                assert all(isinstance(part, str) and part for part in values)
     for item, filename, scene in (
         (loaded["processes"][0], "p2p.json", "p2p-scene.svg"),
-        (loaded["processes"][1], "o2c.json", "o2c-scene.svg"),
+        (loaded["processes"][1], "ptp.json", "ptp-scene.svg"),
+        (loaded["processes"][2], "o2c.json", "o2c-scene.svg"),
+        (loaded["processes"][3], "i2r.json", "i2r-scene.svg"),
     ):
         assert item["walk"] == json.loads((AUTHORED / filename).read_text(encoding="utf-8"))
         assert item["scene"] == (AUTHORED / scene).read_text(encoding="utf-8")
     assert loaded["movers"] == json.loads((AUTHORED / "movers.json").read_text(encoding="utf-8"))
     assert load_walks(TWIN)["processes"][0]["walk"] == loaded["processes"][0]["walk"]
     assert load_walks(RIVERSIDE) == {"processes": [], "movers": {}}
+
+
+def test_the_pack_builder_copies_the_four_walks(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_quellis_pack", ROOT / "scripts" / "build_quellis_pack.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module._install_learning(tmp_path)
+    for name in ("p2p.json", "ptp.json", "o2c.json", "i2r.json", "ptp-scene.svg", "i2r-scene.svg"):
+        assert (tmp_path / "learning" / name).read_bytes() == (AUTHORED / name).read_bytes()
 
 
 def test_walks_do_not_change_the_pack_digest(tmp_path):
@@ -127,7 +145,7 @@ def test_walks_endpoint_serves_the_bound_pack_and_refuses_the_wrong_section(tmp_
                 served = await client.get(f"/api/instances/{iid}/learning/walks", headers=own)
                 assert served.status_code == 200, served.text
                 body = served.json()
-                assert [item["id"] for item in body["processes"]] == ["P2P", "O2C"]
+                assert [item["id"] for item in body["processes"]] == ["P2P", "PTP", "O2C", "I2R"]
                 assert body["processes"][0]["walk"]["name"] == "Procure-to-pay"
                 assert body["movers"]["forklift"]
                 assert "<script" not in body["processes"][0]["scene"].lower()

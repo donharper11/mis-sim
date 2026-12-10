@@ -31,7 +31,7 @@ TWIN_IDENTITY = {"pack_key": "quellis_isolation_fixture", "display_name": "Quell
 # Q6: the two process walks are authored in design/11. They are copied into the pack
 # and are not part of the scored YAML, so they do not change the pack digest.
 LEARNING_SRC = ROOT.parent / "design" / "11-layered-flow" / "processes"
-LEARNING_FILES = ("p2p.json", "o2c.json", "p2p-scene.svg", "o2c-scene.svg", "movers.json")
+LEARNING_FILES = ("p2p.json", "o2c.json", "ptp.json", "i2r.json", "p2p-scene.svg", "o2c-scene.svg", "ptp-scene.svg", "i2r-scene.svg", "movers.json")
 # PORT-01: the three vendor demos. Same rule as the walks: teaching files, not scored YAML.
 DEMO_SRC = ROOT.parent / "design" / "11-layered-flow" / "demos" / "vendor-demos.json"
 LESSON_SRC = ROOT.parent / "design" / "11-layered-flow" / "lessons" / "lesson.json"
@@ -586,7 +586,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
         "Numbers are the Riverside pack's validated skeleton under Quellis names; `provenance.note` entries are Riverside's.\n"
         "Quellis facts overridden: company, people affected per application (design/10 §3.1 system users), products with\n"
         "catalogue IDs (design/11-layered-flow/catalogue.md), managers and wording. Calibration to Quellis is Q5.\n"
-        "Process walks in learning/ are copied from design/11-layered-flow/processes (Q6). Vendor demos, the sample lesson, and the data-hub explanations are copied from design/11-layered-flow (PORT-01). All of these stay outside the pack digest.\n", encoding="utf-8")
+        "Process walks in learning/ are copied from design/11-layered-flow/processes (Q6, PORT-01): procure-to-pay, order-to-cash, plan-to-produce, and issue-to-resolve. Vendor demos, the sample lesson, and the data-hub explanations are copied from design/11-layered-flow (PORT-01). All of these stay outside the pack digest.\n", encoding="utf-8")
     return out
 
 

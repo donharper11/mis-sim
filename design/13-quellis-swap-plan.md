@@ -299,6 +299,14 @@ and redesigned on arrival in round 3: firm infrastructure 0 -> 0.56, round-6 fir
 0.40 -> 0.44, margin 6.5% -> 6.9%. Buying without the rollout leaves it at 0 (no primary
 deployment). Tests: `test_quellis_hr_unit_and_systems`, `test_quellis_hr_system_rollout_lifts_firm_infrastructure`.
 
+## 3i. Two more process walks (2026-12-10)
+
+Plan-to-produce and issue-to-resolve join the Q6 path. Authoring source is still
+`design/11-layered-flow/processes/` (`ptp.json`, `i2r.json`, and their floor plans).
+The loader order is procure-to-pay, plan-to-produce, order-to-cash, issue-to-resolve.
+Progress items are `walk.ptp` and `walk.i2r`, per student, with no effect on firm score.
+The page's "Problems spotted" count is that student's own check.
+
 ## 4. Risks
 
 - **Calibration debt.** Riverside's numbers were tuned over many rounds of review; Quellis

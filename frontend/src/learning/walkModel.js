@@ -3,8 +3,8 @@
 // Process content is served from the case pack (GET .../learning/walks). The caller
 // passes that catalog in; this module no longer bundles a case.
 
-export const UC = { OP: "#E56910", PR: "#0C66E4", IL: "#1F845A", FI: "#6E5DC6", SM: "#CA3521", OL: "#1F845A", "": "#626F86" };
-const UCN = { OP: "orange", PR: "blue", IL: "green", FI: "purple", SM: "red", OL: "green" };
+export const UC = { OP: "#E56910", PR: "#0C66E4", IL: "#1F845A", FI: "#6E5DC6", SM: "#CA3521", OL: "#1F845A", TC: "#1D7F8C", SV: "#AE4787", "": "#626F86" };
+const UCN = { OP: "orange", PR: "blue", IL: "green", FI: "purple", SM: "red", OL: "green", TC: "teal", SV: "plum" };
 export const SPEED = { slow: 38, medium: 70, fast: 130 };
 
 const ICON = {

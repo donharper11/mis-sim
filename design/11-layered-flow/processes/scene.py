@@ -35,7 +35,7 @@ import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.path.join(HERE,'../../../frontend/src/learning/processes')  # the live app's copy
 import shutil
-UC.update({'SM':'#CA3521','OL':'#1F845A'})
+UC.update({'SM':'#CA3521','OL':'#1F845A','TC':'#1D7F8C','SV':'#AE4787'})
 
 def common(D, strip=True):
     A('<rect x="0" y="0" width="1000" height="440" fill="#EEF1F4"></rect>')
@@ -143,10 +143,39 @@ def deco_O2C():
     person(960-30,372,OL); A('<rect x="938" y="378" width="9" height="12" fill="#fff" stroke="#626F86"></rect>'); name(915,416,'Aisha')
     A('<rect x="790" y="372" width="40" height="22" fill="#FFF7D6" stroke="#B38600"></rect><text x="793" y="381" font-size="6.5" font-weight="700" fill="#7F5F01">UN3480</text><text x="793" y="390" font-size="6.5" font-weight="700" fill="#7F5F01">CLASS 9</text>')
 
-for pid,deco in (('p2p',deco_P2P),('o2c',deco_O2C)):
-    o.clear(); D=json.load(open(os.path.join(HERE,pid+'.json'))); common(D); deco()
-    for d in (HERE, APP):
-        open(os.path.join(d,pid+'-scene.svg'),'w').write(''.join(o))
+def deco_PTP():
+    OP, TC = UC['OP'], UC['TC']
+    A('<rect x="150" y="44" width="78" height="40" fill="#fff" stroke="#8590A2"></rect><text x="156" y="58" font-size="8" font-weight="700" fill="#44546F">YIELD 96%</text><text x="156" y="74" font-size="8" fill="#AE2E24">line is at 88%</text>')
+    worker_desk(42, 138, OP, True); name(40, 104, 'Kofi')
+    worker_desk(292, 138, TC, True); name(290, 104, 'Sofia')
+    A('<rect x="420" y="46" width="52" height="62" rx="2" fill="#1B3A4B"></rect><rect x="426" y="54" width="40" height="16" fill="#0B2E24"></rect><text x="432" y="65" font-size="8" fill="#7DFFB3">R-14</text><text x="428" y="90" font-size="7" fill="#F5CD47">BATCH ----</text>')
+    name(424, 120, 'PLC')
+    worker_desk(545, 138, OP, True); name(543, 104, 'Lena')
+    A('<rect x="680" y="48" width="58" height="42" fill="#fff" stroke="#8590A2"></rect><text x="686" y="64" font-size="8" font-weight="700" fill="#44546F">QC BINDER</text><text x="686" y="80" font-size="8" fill="#44546F">no serial</text>')
+    A('<rect x="48" y="300" width="540" height="10" rx="3" fill="#8590A2"></rect>' + ''.join(f'<circle cx="{64+i*28}" cy="305" r="3" fill="#C1C7D0"></circle>' for i in range(18)))
+    person(150, 268, OP); name(138, 256, 'Ravi')
+    A('<rect x="360" y="248" width="78" height="36" fill="#FFF7D6" stroke="#B38600"></rect><text x="366" y="262" font-size="8" font-weight="700" fill="#7F5F01">NIGHT BOOK</text><text x="366" y="276" font-size="8" fill="#7F5F01">190 failed</text>')
+    name(360, 298, 'D. Cole')
+
+def deco_I2R():
+    SV, OP = UC['SV'], UC['OP']
+    worker_desk(42, 138, SV, True); name(40, 104, 'Noor')
+    A('<rect x="150" y="46" width="72" height="42" fill="#fff" stroke="#8590A2"></rect><text x="156" y="62" font-size="8" font-weight="700" fill="#44546F">CL-118</text><text x="156" y="78" font-size="8" fill="#AE2E24">owner blank</text>')
+    worker_desk(300, 138, SV, True); name(298, 104, 'inbox only')
+    A('<rect x="800" y="78" width="78" height="46" rx="2" fill="#DCDFE4" stroke="#626F86"></rect><text x="812" y="106" font-size="9" font-weight="800" fill="#1F845A">VOLTWAY</text>')
+    person(910, 100, '#626F86'); name(896, 138, 'Ines')
+    A('<rect x="48" y="300" width="250" height="10" rx="3" fill="#8590A2"></rect>')
+    person(140, 268, OP); name(128, 256, 'Ravi')
+    A('<rect x="230" y="248" width="58" height="44" rx="2" fill="#1B3A4B"></rect><text x="236" y="274" font-size="7" fill="#F5CD47">BATCH ----</text>')
+    worker_desk(470, 330, OP, True); name(468, 300, 'Lena')
+    A('<rect x="600" y="300" width="46" height="28" fill="#FFECEB" stroke="#AE2E24"></rect><text x="606" y="318" font-size="8" fill="#AE2E24">3 held</text>')
+
+DECOS = (('p2p', deco_P2P), ('ptp', deco_PTP), ('o2c', deco_O2C), ('i2r', deco_I2R))
+for pid, deco in DECOS:
+    o.clear(); D = json.load(open(os.path.join(HERE, pid + '.json'))); common(D); deco()
+    dests = [HERE] + ([APP] if os.path.isdir(APP) else [])
+    for d in dests:
+        open(os.path.join(d, pid + '-scene.svg'), 'w').write(''.join(o))
     print(pid, len(''.join(o)))
 # moving parts, drawn at the origin; the page moves them with CSS transforms
 def truck():
@@ -158,4 +187,5 @@ o.clear(); drum(0,0); dr=''.join(o)
 o.clear(); crate(0,0); cr=''.join(o)
 o.clear(); crate(0,0,'#FFECEB','#C9372C'); bad=''.join(o)
 open(os.path.join(HERE,'movers.json'),'w').write(json.dumps({'truck':truck(),'forklift':fk,'drum':dr,'crate':cr,'bad':bad}))
-for f in ('movers.json','p2p.json','o2c.json'): shutil.copy(os.path.join(HERE,f), APP)
+if os.path.isdir(APP):
+    for f in ('movers.json','p2p.json','o2c.json','ptp.json','i2r.json'): shutil.copy(os.path.join(HERE,f), APP)

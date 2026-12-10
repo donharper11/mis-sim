@@ -1,0 +1,748 @@
+{
+  "id": "PTP",
+  "name": "Plan-to-produce",
+  "version": 1,
+  "laudon": "ch. 2 (a process crosses units), ch. 9 (operations and the systems on the line)",
+  "summary": "From the weekly plan to cells that carry a batch name. One batch traced: B-2054, the cells for Voltway's 400 QP-48 packs. Kofi has already told Sales those packs can be ready on 9 April.",
+  "trigger": "Sales is waiting on the date Planning already sent.",
+  "outcome": "A named batch of the cells that really passed, ready for pack assembly.",
+  "note": "Shared case data for the 2D walk. The count of problems you spot is yours. It does not change the team result.",
+  "units": [
+    {
+      "code": "OP",
+      "name": "Operations",
+      "head": "Priya Nair, Operations director",
+      "staff": 400,
+      "role": "Plans Line 2 and builds the cells. In this process it releases the batch and records what the line actually made.",
+      "in": [
+        "The week's pack plan",
+        "Cathode already in the plant"
+      ],
+      "out": [
+        "Cells that passed",
+        "A batch name on the cells"
+      ],
+      "systems": [
+        "Excel plan",
+        "Paper works order",
+        "Line 2 PLC",
+        "Paper QC binder"
+      ],
+      "judged": [
+        "On-time production",
+        "Yield",
+        "Cost per kWh"
+      ]
+    },
+    {
+      "code": "TC",
+      "name": "Technology",
+      "head": "Dana Okafor, Technology development manager",
+      "staff": 16,
+      "role": "Keeps the line systems and the process recipe. In this process it issues the mix Line 2 is supposed to run.",
+      "in": [
+        "The batch plan from Operations"
+      ],
+      "out": [
+        "The recipe the line will run",
+        "A batch field the PLC can store"
+      ],
+      "systems": [
+        "Excel recipe file",
+        "Line 2 PLC"
+      ],
+      "judged": [
+        "Uptime",
+        "Projects on time",
+        "A batch name on every tray"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "plan",
+      "label": "Planning office",
+      "unit": "OP",
+      "x": 3,
+      "y": 8,
+      "w": 22,
+      "h": 30
+    },
+    {
+      "id": "tech",
+      "label": "Technology office",
+      "unit": "TC",
+      "x": 28,
+      "y": 8,
+      "w": 22,
+      "h": 30
+    },
+    {
+      "id": "qual",
+      "label": "Quality office",
+      "unit": "OP",
+      "x": 53,
+      "y": 8,
+      "w": 22,
+      "h": 30
+    },
+    {
+      "id": "line",
+      "label": "Line 2",
+      "unit": "OP",
+      "x": 3,
+      "y": 52,
+      "w": 62,
+      "h": 40,
+      "door": 34
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "id": "plan",
+      "label": "Batch plan released",
+      "unit": "OP",
+      "who": "Kofi Mensah, production planner",
+      "zone": "plan",
+      "x": 14,
+      "y": 22,
+      "system": "Excel planning file, then email",
+      "days": 1,
+      "artefact": {
+        "kind": "email",
+        "title": "Email · To: Line 2 and Sales · Re: batch B-2054",
+        "lines": [
+          {
+            "t": "Batch B-2054 starts Monday 7 April: cells for 400 QP-48 packs.",
+            "spot": "s1a"
+          },
+          {
+            "t": "Ready date 9 April, using last week's yield of 96%.",
+            "spot": "s1b"
+          },
+          {
+            "t": "Cathode on hand: 2,400 kg, from my sheet yesterday at 17:00.",
+            "spot": "s1c"
+          },
+          {
+            "t": "Please confirm the crew for the day shift.",
+            "spot": "s1d"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s1a",
+          "real": false,
+          "why": "A normal release: one batch, one customer order, one start date."
+        },
+        {
+          "id": "s1b",
+          "real": true,
+          "why": "The last five shifts passed 88%, not 96%. The ready date repeats a stale yield.",
+          "need": "OP · Plan with the yield the line is actually getting",
+          "ask": "OP"
+        },
+        {
+          "id": "s1c",
+          "real": true,
+          "why": "The stock figure is a day old and lives only on the planner's sheet.",
+          "need": "OP · Plan from the stock figure the plant shares",
+          "ask": "OP"
+        },
+        {
+          "id": "s1d",
+          "real": false,
+          "why": "Asking the supervisor to confirm the crew is ordinary."
+        }
+      ],
+      "carrier": "email",
+      "caption": "Kofi releases B-2054 and tells Sales the packs can be ready on 9 April.",
+      "ipos": {
+        "input": "The Voltway quantity and last week's yield",
+        "processing": "Kofi sets the ready date in Excel",
+        "storage": "Excel planning file on his laptop",
+        "output": "Email: ready 9 April, yield 96%"
+      },
+      "systems": [
+        "excel",
+        "outlook"
+      ],
+      "stores": "excel",
+      "records": [
+        {
+          "sys": "excel",
+          "lines": [
+            "B-2054",
+            "yield 96% (last week)",
+            "cathode 2,400 kg (yesterday)"
+          ],
+          "warn": [
+            1,
+            2
+          ]
+        },
+        {
+          "sys": "outlook",
+          "lines": [
+            "To: Line 2, Sales",
+            "ready 9 April"
+          ],
+          "warn": [
+            1
+          ]
+        }
+      ],
+      "inDoc": "Batch plan"
+    },
+    {
+      "n": 2,
+      "id": "recipe",
+      "label": "Recipe issued",
+      "unit": "TC",
+      "who": "Sofia Berg, process engineer",
+      "zone": "tech",
+      "x": 39,
+      "y": 25,
+      "system": "Excel recipe file, emailed to the line",
+      "days": 1,
+      "artefact": {
+        "kind": "sheet",
+        "title": "Line2_recipe_March.xlsx · issued for B-2054",
+        "lines": [
+          {
+            "t": "Recipe R-18, March file, for the QP-48 cathode mix.",
+            "spot": "s2a"
+          },
+          {
+            "t": "Line 2 PLC still has recipe R-14 loaded from February.",
+            "spot": "s2b"
+          },
+          {
+            "t": "No change record. The file name is the only version.",
+            "spot": "s2c"
+          },
+          {
+            "t": "Copied to Ravi and Dana.",
+            "spot": "s2d"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s2a",
+          "real": false,
+          "why": "The issued recipe names the mix and the product."
+        },
+        {
+          "id": "s2b",
+          "real": true,
+          "why": "The file says R-18 and the PLC is still running R-14. Nobody loads the new recipe.",
+          "need": "TC · The line runs the recipe that was issued",
+          "ask": "TC"
+        },
+        {
+          "id": "s2c",
+          "real": true,
+          "why": "Without a change record, a later failure cannot be tied to the mix that was supposed to run.",
+          "need": "TC · Know which recipe version is on the line",
+          "ask": "TC"
+        },
+        {
+          "id": "s2d",
+          "real": false,
+          "why": "Copying the supervisor and Dana is how this office sends work today."
+        }
+      ],
+      "carrier": "sheet",
+      "caption": "Sofia sends the March recipe. The PLC is still on February's mix.",
+      "ipos": {
+        "input": "Batch B-2054 and the March recipe file",
+        "processing": "Sofia emails the file; the PLC is not updated",
+        "storage": "Excel recipe file and the old recipe on the PLC",
+        "output": "Mail: use the March file"
+      },
+      "systems": [
+        "excel",
+        "outlook",
+        "plc"
+      ],
+      "stores": "excel",
+      "records": [
+        {
+          "sys": "excel",
+          "lines": [
+            "R-18 March",
+            "PLC still on R-14",
+            "no change record"
+          ],
+          "warn": [
+            1,
+            2
+          ]
+        },
+        {
+          "sys": "plc",
+          "lines": [
+            "recipe loaded: R-14",
+            "batch field: (blank)"
+          ],
+          "warn": [
+            0,
+            1
+          ]
+        }
+      ],
+      "inDoc": "Recipe file",
+      "handoff": "Planning emails the batch to Technology"
+    },
+    {
+      "n": 3,
+      "id": "start",
+      "label": "Line started",
+      "unit": "OP",
+      "who": "Ravi Kumar, Line 2 supervisor",
+      "zone": "line",
+      "x": 16,
+      "y": 72,
+      "system": "Paper works order; Line 2 PLC",
+      "days": 1,
+      "artefact": {
+        "kind": "paper",
+        "title": "Works order WO-2054",
+        "lines": [
+          {
+            "t": "WO-2054, batch B-2054, target 2,400 good cells.",
+            "spot": "s3a"
+          },
+          {
+            "t": "PLC batch ID field is blank. It has been blank since the firmware update.",
+            "spot": "s3b"
+          },
+          {
+            "t": "Day shift crew signed in on the board.",
+            "spot": "s3c"
+          },
+          {
+            "t": "The works order stays on the clipboard. It is not in Sage.",
+            "spot": "s3d"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s3a",
+          "real": false,
+          "why": "The works order names the batch and the target."
+        },
+        {
+          "id": "s3b",
+          "real": true,
+          "why": "The line is running, and the system that should name the batch stores nothing.",
+          "need": "TC · Every tray leaves the line with a batch ID",
+          "ask": "TC"
+        },
+        {
+          "id": "s3c",
+          "real": false,
+          "why": "A signed-in crew is what the board is for."
+        },
+        {
+          "id": "s3d",
+          "real": true,
+          "why": "Packing and Service cannot look this works order up later. It never leaves the clipboard.",
+          "need": "OP · The works order is a record other units can open",
+          "ask": "OP"
+        }
+      ],
+      "carrier": "pack",
+      "caption": "Ravi starts Line 2. The batch field on the PLC is empty.",
+      "ipos": {
+        "input": "Works order WO-2054 and recipe R-18 on paper",
+        "processing": "Ravi starts the line; the PLC keeps a blank batch field",
+        "storage": "Clipboard on Line 2",
+        "output": "Line running, no batch ID stored"
+      },
+      "systems": [
+        "paper",
+        "plc"
+      ],
+      "stores": "paper",
+      "records": [
+        {
+          "sys": "paper",
+          "lines": [
+            "WO-2054",
+            "target 2,400",
+            "not in Sage"
+          ],
+          "warn": [
+            2
+          ]
+        },
+        {
+          "sys": "plc",
+          "lines": [
+            "batch ID: (blank)",
+            "since firmware update"
+          ],
+          "warn": [
+            0
+          ]
+        }
+      ],
+      "inDoc": "Works order",
+      "handoff": "The recipe file is handed to the supervisor"
+    },
+    {
+      "n": 4,
+      "id": "scrap",
+      "label": "Scrap written down",
+      "unit": "OP",
+      "who": "D. Cole, night shift",
+      "zone": "line",
+      "x": 40,
+      "y": 72,
+      "system": "Paper night book",
+      "days": 1,
+      "artefact": {
+        "kind": "paper",
+        "title": "Night book · 8 April",
+        "lines": [
+          {
+            "t": "190 cells failed the end-of-line test. Written in the night book only.",
+            "spot": "s4a"
+          },
+          {
+            "t": "Signed D. Cole. No training record for this Line 2 recipe.",
+            "spot": "s4b"
+          },
+          {
+            "t": "Break times are filled in.",
+            "spot": "s4c"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s4a",
+          "real": true,
+          "why": "The plan and Sage still expect 2,400 good cells. The 190 exist only in the night book.",
+          "need": "OP · Record scrap where the plan can see it",
+          "ask": "OP"
+        },
+        {
+          "id": "s4b",
+          "real": true,
+          "why": "The night book names someone whose training record does not cover this recipe.",
+          "need": "OP · The person who ran the line is trained on this recipe",
+          "ask": "OP"
+        },
+        {
+          "id": "s4c",
+          "real": false,
+          "why": "Break times are not the problem on this page."
+        }
+      ],
+      "carrier": "sheet",
+      "caption": "The night shift writes 190 failed cells in a book the plan does not read.",
+      "ipos": {
+        "input": "End-of-line test results for the night",
+        "processing": "D. Cole writes the count in the night book",
+        "storage": "Paper night book on Line 2",
+        "output": "190 failed, unseen by the plan"
+      },
+      "systems": [
+        "paper"
+      ],
+      "stores": "paper",
+      "records": [
+        {
+          "sys": "paper",
+          "lines": [
+            "190 failed",
+            "signed D. Cole",
+            "no training record"
+          ],
+          "warn": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "inDoc": "Night book",
+      "handoff": "The day supervisor leaves the book on the line desk"
+    },
+    {
+      "n": 5,
+      "id": "hold",
+      "label": "Failed cells held",
+      "unit": "OP",
+      "who": "Lena Novak, quality technician",
+      "zone": "qual",
+      "x": 64,
+      "y": 25,
+      "system": "Paper QC binder",
+      "days": 1,
+      "artefact": {
+        "kind": "form",
+        "title": "QC binder · hold tray",
+        "lines": [
+          {
+            "t": "Hold 3 cells for a customer question. The tray tag says B-2054.",
+            "spot": "s5a"
+          },
+          {
+            "t": "The binder records pass or fail. It does not name the slurry lot or the serial.",
+            "spot": "s5b"
+          },
+          {
+            "t": "The PLC row for this shift has no batch ID to copy from.",
+            "spot": "s5c"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s5a",
+          "real": false,
+          "why": "Holding a few cells for a question is normal quality work."
+        },
+        {
+          "id": "s5b",
+          "real": true,
+          "why": "About 3 in 10 failed cells cannot be tied to a batch. These three are the same gap.",
+          "need": "OP · Trace a failed cell back to its batch",
+          "ask": "OP"
+        },
+        {
+          "id": "s5c",
+          "real": true,
+          "why": "Quality cannot copy a batch ID the line never stored.",
+          "need": "TC · The batch field is filled before the tray moves",
+          "ask": "TC"
+        }
+      ],
+      "carrier": "sheet",
+      "caption": "Lena holds three cells and cannot say which batch they came from.",
+      "ipos": {
+        "input": "Three failed cells and a tray tag",
+        "processing": "Lena looks for a lot and a serial in the binder",
+        "storage": "Paper QC binder",
+        "output": "Pass or fail only; no serial"
+      },
+      "systems": [
+        "paper",
+        "plc"
+      ],
+      "stores": "paper",
+      "records": [
+        {
+          "sys": "paper",
+          "lines": [
+            "hold 3 cells",
+            "tag B-2054",
+            "no serial, no slurry lot"
+          ],
+          "warn": [
+            2
+          ]
+        },
+        {
+          "sys": "plc",
+          "lines": [
+            "batch ID: (blank)"
+          ],
+          "warn": [
+            0
+          ]
+        }
+      ],
+      "inDoc": "Hold tray",
+      "handoff": "The hold tray is walked to the quality office"
+    },
+    {
+      "n": 6,
+      "id": "close",
+      "label": "Plan closed",
+      "unit": "OP",
+      "who": "Kofi Mensah, production planner",
+      "zone": "plan",
+      "x": 14,
+      "y": 33,
+      "system": "Excel planning file, then email",
+      "days": 2,
+      "artefact": {
+        "kind": "email",
+        "title": "Email · To: Sales · Re: B-2054 closed",
+        "lines": [
+          {
+            "t": "Closed at 2,400 good cells, ready for packing.",
+            "spot": "s6a"
+          },
+          {
+            "t": "Sales can book the packs. I have not changed the 9 April promise.",
+            "spot": "s6b"
+          },
+          {
+            "t": "Dana is copied on the mail.",
+            "spot": "s6c"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s6a",
+          "real": true,
+          "why": "The night book says 190 failed. The plan never subtracted them.",
+          "need": "OP · Close the plan at the number the line actually made",
+          "ask": "OP"
+        },
+        {
+          "id": "s6b",
+          "real": true,
+          "why": "The promise Sales is using was built on a 96% yield the line did not hit.",
+          "need": "OP · Tell Sales when the date slips",
+          "ask": "OP"
+        },
+        {
+          "id": "s6c",
+          "real": false,
+          "why": "Copying Dana does not fix the count or the date."
+        }
+      ],
+      "carrier": "email",
+      "caption": "Kofi closes the batch at the planned 2,400 and leaves the 9 April date in place.",
+      "ipos": {
+        "input": "The original plan, not the night book",
+        "processing": "Kofi closes the row at the planned quantity",
+        "storage": "Excel planning file",
+        "output": "Mail: 2,400 good, date unchanged"
+      },
+      "systems": [
+        "excel",
+        "outlook"
+      ],
+      "stores": "excel",
+      "records": [
+        {
+          "sys": "excel",
+          "lines": [
+            "closed 2,400 good",
+            "190 failed not subtracted",
+            "ready date still 9 April"
+          ],
+          "warn": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sys": "outlook",
+          "lines": [
+            "To: Sales",
+            "book the packs"
+          ],
+          "warn": [
+            1
+          ]
+        }
+      ],
+      "inDoc": "Closed plan",
+      "handoff": "Email back to Sales"
+    }
+  ],
+  "chain": [
+    {
+      "from": "s1b",
+      "to": "s6a",
+      "text": "The plan used a 96% yield, so it closed at 2,400 good cells the line did not make."
+    },
+    {
+      "from": "s1b",
+      "to": "s6b",
+      "text": "The 9 April promise was never rebuilt once the yield was wrong."
+    },
+    {
+      "from": "s2b",
+      "to": "s4a",
+      "text": "The line ran February's recipe, and the 190 failed cells were written only in the night book."
+    },
+    {
+      "from": "s3b",
+      "to": "s5b",
+      "text": "A blank batch field means the held cells have nothing to trace."
+    },
+    {
+      "from": "s4a",
+      "to": "s6a",
+      "text": "Scrap that stays in the night book never reaches the plan Kofi closes."
+    }
+  ],
+  "systems": [
+    {
+      "id": "outlook",
+      "name": "Microsoft Outlook / Exchange",
+      "pid": "",
+      "kind": "email",
+      "holds": "Mail between Planning, Technology, the line and Sales",
+      "short": "Outlook"
+    },
+    {
+      "id": "excel",
+      "name": "Microsoft Excel files",
+      "pid": "",
+      "kind": "sheet",
+      "holds": "The batch plan, the recipe file and the close",
+      "short": "Excel"
+    },
+    {
+      "id": "sage",
+      "name": "Sage 300 (old ERP)",
+      "pid": "",
+      "kind": "app",
+      "holds": "Works orders, when someone keys them",
+      "short": "Sage 300"
+    },
+    {
+      "id": "plc",
+      "name": "Line 2 PLC",
+      "pid": "",
+      "kind": "app",
+      "holds": "The recipe loaded on the line, and the batch field",
+      "short": "Line 2 PLC"
+    },
+    {
+      "id": "sql",
+      "name": "SQL Server 2016 stock database",
+      "pid": "",
+      "kind": "db",
+      "holds": "Material on hand, when Receiving has keyed it",
+      "short": "Stock DB"
+    },
+    {
+      "id": "paper",
+      "name": "Paper and phone",
+      "pid": "",
+      "kind": "paper",
+      "holds": "Works orders, the night book and the QC binder",
+      "short": "Paper"
+    }
+  ],
+  "stage": {
+    "init": {
+      "truck": null,
+      "doors": 0,
+      "lifts": {},
+      "goods": {}
+    },
+    "goods": {},
+    "lifts": {},
+    "travel": {},
+    "acts": {}
+  },
+  "outside": "rest of the plant"
+}

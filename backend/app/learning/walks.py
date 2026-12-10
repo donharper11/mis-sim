@@ -6,7 +6,7 @@ never reads them, so they do not change the pack digest and a live instance
 does not need a new pack version to receive them.
 
 Authoring source is ``design/11-layered-flow/processes/``. The Quellis pack
-builder copies the two walks (procure-to-pay and order-to-cash), their floor
+builder copies the four walks, their floor
 plans, and the shared moving parts into the pack. A pack with no ``learning``
 directory has no walks.
 """
@@ -18,10 +18,12 @@ from pathlib import Path
 from typing import Any
 
 # Fixed set. The page does not choose filenames, and this list is the order
-# students see. Q6 covers these two walks only.
+# students see: procure-to-pay, plan-to-produce, order-to-cash, issue-to-resolve.
 WALK_FILES = (
     ("p2p.json", "p2p-scene.svg"),
+    ("ptp.json", "ptp-scene.svg"),
     ("o2c.json", "o2c-scene.svg"),
+    ("i2r.json", "i2r-scene.svg"),
 )
 MOVERS_FILE = "movers.json"
 MAX_JSON_BYTES = 200_000

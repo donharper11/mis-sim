@@ -99,6 +99,11 @@ by `GET /api/instances/{id}/learning/data-hub`, and drawn at `/data`. Progress i
 `data.hub` and stores only which tab the student last opened. It does not score.
 The query console, the supplier clean-up, paid audits, and rule switches stay out.
 
+Status 2026-12-10, process walks: plan-to-produce (batch B-2054) and issue-to-resolve
+(claim CL-118) now ship beside procure-to-pay and order-to-cash. Same API, same page.
+Progress items are `walk.ptp` and `walk.i2r`. The spot count on the page is that
+student's. It does not change the team result.
+
 **Step 3 — Wave 2, decisions (kind B)** following P2 → P3 → P4 → P5. Each decision page
 moves when its rules exist: Strategy and Infrastructure first (P2), Applications and
 marketplace (P3), Data hub (P4), Training calendar, Powerhouse, Rollout and interviews
