@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
-import { NavLink } from "react-router-dom";
-import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store, LogOut } from "lucide-react";
+import { clearAccessToken } from "../api/client.js";
 
 const resultItems = ["Dashboard", "Challenges", "Debrief"];
 
@@ -56,6 +57,7 @@ function formatMoney(value) {
 }
 
 export default function AppShell({ me, instance, schedule, dashboard, transformation, activePath = "/", pageTitle = "Dashboard", pageIcon: PageIcon, children }) {
+  const navigate = useNavigate();
   const staff = me?.role === "instructor" || me?.role === "admin";
   const model = Boolean(transformation?.enabled);
   const decisionPhases = model ? [{ num: 1, label: "Marketplace", to: "/market", icon: Store }] : phases;
@@ -93,6 +95,10 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
           </div>
           </>}
         </nav>
+        <button type="button" className="product-shell__nav-item product-shell__signout" onClick={() => { clearAccessToken(); navigate("/login", { replace: true }); }}>
+          <LogOut size={16} />
+          Sign out
+        </button>
       </aside>
       <div className="product-shell__workspace">
         <header className="product-shell__topbar">
