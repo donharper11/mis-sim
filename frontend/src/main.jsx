@@ -1,53 +1,14 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { ConfigProvider } from "antd";
 import "antd/dist/reset.css";
 import "./i18n";
 import "./styles/theme.css";
 import App from "./App.jsx";
 
-const rootStyles = getComputedStyle(document.documentElement);
-const token = (name) => {
-  const value = rootStyles.getPropertyValue(name).trim();
-  if (!value) {
-    throw new Error(`Missing design token: ${name}`);
-  }
-  return value;
-};
-
+// Ant Design's theme is applied where Ant Design is used (src/antdTheme.js, RolloutSlider),
+// so its runtime is not part of the first download.
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: token("--action-primary"),
-          colorPrimaryHover: token("--action-primary-hover"),
-          colorInfo: token("--status-info-marker"),
-          colorSuccess: token("--status-ok-marker"),
-          colorWarning: token("--status-warn-marker"),
-          colorError: token("--status-danger-marker"),
-          colorText: token("--text-primary"),
-          colorTextSecondary: token("--text-secondary"),
-          colorBgLayout: token("--surface-page"),
-          colorBgContainer: token("--surface-card"),
-          fontFamily: token("--font-body"),
-          borderRadius: 3
-        },
-        components: {
-          Button: {
-            borderRadius: 3
-          },
-          Select: {
-            borderRadius: 3
-          },
-          Table: {
-            borderRadius: 4,
-            headerBorderRadius: 4
-          }
-        }
-      }}
-    >
-      <App />
-    </ConfigProvider>
+    <App />
   </React.StrictMode>
 );

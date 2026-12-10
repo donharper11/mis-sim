@@ -7,13 +7,13 @@ import AppShell from "../components/AppShell.jsx";
 import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import { errorMessage } from "../api/errors.js";
 import Dashboard from "./Dashboard.jsx";
-import Rollout from "./Rollout.jsx";
-import Review from "./Review.jsx";
-import Debrief from "./Debrief.jsx";
-import Controls from "./Controls.jsx";
-import StrategyPage from "./StrategyPage.jsx";
-import InfrastructurePage from "./InfrastructurePage.jsx";
-import ApplicationsPage from "./ApplicationsPage.jsx";
+const Rollout = lazy(() => import("./Rollout.jsx"));
+const Review = lazy(() => import("./Review.jsx"));
+const Debrief = lazy(() => import("./Debrief.jsx"));
+const Controls = lazy(() => import("./Controls.jsx"));
+const StrategyPage = lazy(() => import("./StrategyPage.jsx"));
+const InfrastructurePage = lazy(() => import("./InfrastructurePage.jsx"));
+const ApplicationsPage = lazy(() => import("./ApplicationsPage.jsx"));
 const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
 const LessonPage = lazy(() => import("./LessonPage.jsx"));
 const viewTitles = {
@@ -189,7 +189,7 @@ export default function Shell({ view = "dashboard" }) {
         </section>
       );
     }
-    return <ErrorBoundary resetKey={view}>{renderView()}</ErrorBoundary>;
+    return <ErrorBoundary resetKey={view}><Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}>{renderView()}</Suspense></ErrorBoundary>;
   }
 
   return (

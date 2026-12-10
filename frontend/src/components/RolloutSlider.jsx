@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useState, useMemo } from "react";
-import { Slider } from "antd";
+import { ConfigProvider, Slider } from "antd";
+import { antdTheme } from "../antdTheme.js";
 import { GraduationCap, Cog, Megaphone } from "lucide-react";
 import { apiClient } from "../api/client.js";
 import { StatusBadge } from "./index.js";
@@ -38,6 +39,7 @@ function CategoryCard({ category, options, selectedKey, onSelect, disabled }) {
       <div className="rollout-category-card__icon"><Icon size={32} /></div>
       <div className="rollout-category-card__label">{meta.label}</div>
       <div className="rollout-category-card__slider">
+        <ConfigProvider theme={antdTheme()}>
         <Slider
           min={0}
           max={100}
@@ -53,6 +55,7 @@ function CategoryCard({ category, options, selectedKey, onSelect, disabled }) {
             onSelect(options[nearest].key);
           }}
         />
+        </ConfigProvider>
       </div>
       <div className="rollout-category-card__desc">{opt?.label || "—"}</div>
       <div className="rollout-category-card__info">

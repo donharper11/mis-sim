@@ -53,7 +53,11 @@ The UI is being iteratively refined to match a set of sample screenshots in `sam
 ### Potential Future Work
 - Dashboard visualization charts (donut for market share, line for trends, bar for comparison)
 - Any remaining color/spacing tweaks after visual comparison with samples
-- Performance: the JS bundle is >1MB — could benefit from code-splitting via dynamic imports
+- Performance: DONE 2026-12-10. Student pages load on demand; React/router/axios/i18next/icons
+  sit in a `vendor` chunk (`vite.config.js` `manualChunks`), so releases don't invalidate them.
+  Ant Design loads only with the Rollout page: its ConfigProvider wraps the slider
+  (`src/antdTheme.js`), not the app. Don't put ConfigProvider back in `main.jsx`, because that
+  pulls Ant Design into every page. First visit is ~170 KB compressed (was ~261 KB).
 
 ## Key Files
 
