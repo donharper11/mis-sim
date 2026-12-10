@@ -72,6 +72,64 @@ def check_content(c: dict[str, Any]) -> None:
     for cap, entities in c["data"]["cap_entity"].items():
         if entities != ["ALL"] and set(entities) - set(c["data"]["entities"]):
             raise ValueError(f"capability {cap} depends on an unknown data entity")
+    _check_display(c)
+
+
+_FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
+
+
+def _check_display(c: dict[str, Any]) -> None:
+    """The decision screens print the pack's words. Refuse a pack that would show a raw key."""
+    display = c.get("display")
+    if not isinstance(display, dict):
+        raise ValueError("transformation content needs a display block for the decision screens")
+    needs = display.get("needs")
+    if not isinstance(needs, list) or not needs:
+        raise ValueError("display.needs must list each catalog need")
+    ids = [item.get("id") for item in needs]
+    if len(ids) != len(set(ids)) or any(not isinstance(item.get("name"), str) or not item["name"].strip() for item in needs):
+        raise ValueError("each catalog need needs one id and a student name")
+    named = {item["id"]: item["name"] for item in needs}
+    if c["scoring"]["needs"] != len(needs):
+        raise ValueError("scoring.needs must equal the number of catalog needs")
+    for key, option in c["options"].items():
+        if option.get("need") not in named:
+            raise ValueError(f"option {key} need is not in display.needs")
+        name = option.get("name")
+        if not isinstance(name, str) or not name.strip() or "_" in name or name == key:
+            raise ValueError(f"option {key} needs a student name")
+        if option["kind"] not in display.get("kinds", {}):
+            raise ValueError(f"option {key} kind has no student word")
+        if option["risk"] not in display.get("risks", {}):
+            raise ValueError(f"option {key} risk has no student word")
+    for family in ("rollout", "cutover", "hires"):
+        for key, row in c[family].items():
+            label = row.get("name")
+            if not isinstance(label, str) or not label.strip() or "_" in label:
+                raise ValueError(f"{family} {key} needs a student name")
+    entities = display.get("entities") or {}
+    for key in c["data"]["entities"]:
+        row = entities.get(key)
+        if not isinstance(row, dict) or not str(row.get("name") or "").strip() or not str(row.get("symptom") or "").strip():
+            raise ValueError(f"data entity {key} needs a name and a symptom")
+        if "_" in row["name"]:
+            raise ValueError(f"data entity {key} name still contains a raw key")
+    for key in c["scoring"]["perspectives"]:
+        label = (display.get("perspectives") or {}).get(key)
+        if not isinstance(label, str) or not label.strip():
+            raise ValueError(f"perspective {key} needs a student name")
+    measures = display.get("measures") or {}
+    for key in list(c["scoring"]["kpis"]) + list(display.get("market") or []):
+        row = measures.get(key)
+        if not isinstance(row, dict) or not str(row.get("name") or "").strip() or row.get("format") not in _FORMATS:
+            raise ValueError(f"measure {key} needs a name and a format")
+        if row["format"] == "quantity" and not str(row.get("unit") or "").strip():
+            raise ValueError(f"measure {key} needs a unit")
+        if "_" in row["name"]:
+            raise ValueError(f"measure {key} name still contains a raw key")
+    for key in ("legacy", "cloud", "onprem", "hybrid"):
+        if not str((display.get("platforms") or {}).get(key) or "").strip():
+            raise ValueError(f"platform {key} needs a student name")
 
 
 @dataclass
@@ -133,6 +191,28 @@ def _pool(c: dict[str, Any], units: list[str]) -> float:
     return sum(c["units"][u]["pool"] for u in units)
 
 
+def delivery_lead(c: dict[str, Any], key: str, hires: dict[str, int]) -> tuple[int, int, list[str]]:
+    """Catalog lead, lead after a skill slip, and the hire keys still missing (§8.4).
+
+    The promised date uses the catalog lead. A risky option (risk H, or risk M and build)
+    slips when a required skill is missing: build or hybrid needs a developer, and hybrid
+    or risk H needs an integration specialist. The missing list is empty when nothing slips.
+    """
+    option = c["options"][key]
+    risk = c["delivery_risk"]
+    lead = int(option["lead"])
+    risky = option["risk"] == "H" or (option["risk"] == "M" and option["kind"] == "build")
+    missing: list[str] = []
+    if option["kind"] != "buy" and hires.get(risk["developer_hire"], 0) < 1:
+        missing.append(risk["developer_hire"])
+    if (option["kind"] == "hybrid" or option["risk"] == "H") and hires.get(risk["integration_hire"], 0) < 1:
+        missing.append(risk["integration_hire"])
+    if not risky:
+        missing = []
+    extra = int(risk["slip_rounds"]) if missing else 0
+    return lead, lead + extra, missing
+
+
 def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]) -> None:
     """Step 1. `decisions` are this round's: audit/cleanse/govern (entity), hire (kind, n),
     buy (option, rollout, train, licences, cutover)."""
@@ -144,7 +224,7 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             team.pending_capex.remove(item)
         else:
             item[2] = left - 1
-    data, risk = c["data"], c["delivery_risk"]
+    data = c["data"]
     for d in decisions:
         if "audit" in d:
             team.audited.add(d["audit"]); _spend(team, "audits", data["audit_cost"])
@@ -159,14 +239,8 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             ok, why = unlock_ok(c, key, team, t)
             if not ok:
                 raise DecisionError(f"{team.name} R{t}: {key} not available yet: {why}")
-            lead = o["lead"]
-            team.promised[key] = t + lead  # the date promised before a skill slip
-            # §8.4: a risky option slips when a required skill is missing at decision.
-            risky = o["risk"] == "H" or (o["risk"] == "M" and o["kind"] == "build")
-            dev_ok = o["kind"] == "buy" or team.hires.get(risk["developer_hire"], 0) >= 1
-            int_ok = not (o["kind"] == "hybrid" or o["risk"] == "H") or team.hires.get(risk["integration_hire"], 0) >= 1
-            if risky and not (dev_ok and int_ok):
-                lead += risk["slip_rounds"]
+            promised, lead, _missing = delivery_lead(c, key, team.hires)
+            team.promised[key] = t + promised  # the date promised before a skill slip
             capex = o["capex"] * c["cutover"][d.get("cutover")]["capex_multiplier"] if d.get("cutover") in c["cutover"] else o["capex"]
             n = max(1, o["lead"])
             team.pending_capex.append([key, capex / n, n])

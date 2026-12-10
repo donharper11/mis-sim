@@ -157,23 +157,28 @@ place:
     hybrid: 0.95
 cutover:
   bigbang:
+    name: Big bang
     price_score: 0.45
     capex_multiplier: 1.0
   phased:
+    name: Phased
     price_score: 0.9
     capex_multiplier: 1.1
 rollout:
   none:
+    name: None, announcement only
     promotion: 0.2
     bass_p: 0.03
     bass_q: 0.3
     training_per_user: 0.0
   basic:
+    name: Basic training
     promotion: 0.6
     bass_p: 0.08
     bass_q: 0.35
     training_per_user: 0.0002
   role:
+    name: Role-based training and champions
     promotion: 0.95
     bass_p: 0.15
     bass_q: 0.55
@@ -181,6 +186,7 @@ rollout:
 no_fit_product: 0.8
 options:
   cloud:
+    name: Public cloud
     capex: 0.3
     opex: 0.1
     lead: 1
@@ -196,6 +202,7 @@ options:
     store: null
     need: 1
   onprem:
+    name: On-premises refresh
     capex: 0.9
     opex: 0.04
     lead: 2
@@ -211,6 +218,7 @@ options:
     store: null
     need: 1
   hybrid_plat:
+    name: Hybrid platform
     capex: 0.6
     opex: 0.07
     lead: 2
@@ -226,6 +234,7 @@ options:
     store: null
     need: 1
   sap:
+    name: SAP S/4HANA Cloud
     capex: 1.8
     opex: 0.12
     lead: 2
@@ -247,6 +256,7 @@ options:
     store: null
     need: 2
   netsuite:
+    name: Oracle NetSuite
     capex: 1.2
     opex: 0.1
     lead: 2
@@ -268,6 +278,7 @@ options:
     store: null
     need: 2
   kingdee:
+    name: Kingdee Cloud
     capex: 0.9
     opex: 0.08
     lead: 2
@@ -289,6 +300,7 @@ options:
     store: null
     need: 2
   custom_erp:
+    name: Custom ERP
     capex: 2.6
     opex: 0.06
     lead: 4
@@ -310,6 +322,7 @@ options:
     store: null
     need: 2
   hybrid_erp:
+    name: Hybrid ERP
     capex: 2.1
     opex: 0.13
     lead: 2
@@ -331,6 +344,7 @@ options:
     store: null
     need: 2
   siemens_mes:
+    name: Siemens Opcenter
     capex: 0.9
     opex: 0.06
     lead: 2
@@ -346,6 +360,7 @@ options:
     store: null
     need: 3
   hybrid_mes:
+    name: Hybrid manufacturing system
     capex: 1.1
     opex: 0.06
     lead: 2
@@ -361,6 +376,7 @@ options:
     store: null
     need: 3
   scm_suite:
+    name: Supply chain suite
     capex: 0.7
     opex: 0.07
     lead: 2
@@ -379,6 +395,7 @@ options:
     store: null
     need: 4
   extranet:
+    name: Supplier extranet
     capex: 0.4
     opex: 0.02
     lead: 2
@@ -394,6 +411,7 @@ options:
     store: null
     need: 4
   edi:
+    name: EDI service
     capex: 0.15
     opex: 0.02
     lead: 1
@@ -411,6 +429,7 @@ options:
     store: null
     need: 4
   salesforce:
+    name: Salesforce
     capex: 0.4
     opex: 0.06
     lead: 1
@@ -429,6 +448,7 @@ options:
     store: null
     need: 5
   hubspot:
+    name: HubSpot
     capex: 0.15
     opex: 0.03
     lead: 1
@@ -447,6 +467,7 @@ options:
     store: null
     need: 5
   workday:
+    name: Workday
     capex: 0.35
     opex: 0.04
     lead: 2
@@ -463,6 +484,7 @@ options:
     store: null
     need: 6
   warehouse:
+    name: Cloud warehouse
     capex: 0.25
     opex: 0.05
     lead: 1
@@ -477,6 +499,7 @@ options:
     store: warehouse
     need: 7
   lake:
+    name: Data lake
     capex: 0.2
     opex: 0.03
     lead: 2
@@ -491,6 +514,7 @@ options:
     store: lake
     need: 7
   integration:
+    name: Integration platform
     capex: 0.2
     opex: 0.04
     lead: 1
@@ -505,6 +529,7 @@ options:
     store: null
     need: 7
   mdm:
+    name: Master data management
     capex: 0.25
     opex: 0.03
     lead: 2
@@ -519,6 +544,7 @@ options:
     store: null
     need: 7
   bi_olap:
+    name: BI and OLAP
     capex: 0.1
     opex: 0.03
     lead: 1
@@ -534,6 +560,7 @@ options:
     store: null
     need: 7
   ml_forecast:
+    name: Forecasting
     capex: 0.3
     opex: 0.04
     lead: 1
@@ -549,6 +576,7 @@ options:
     store: null
     need: 8
   ai_vision:
+    name: Vision inspection
     capex: 0.5
     opex: 0.04
     lead: 2
@@ -563,6 +591,7 @@ options:
     store: null
     need: 8
   ai_invoice:
+    name: Invoice matching
     capex: 0.15
     opex: 0.02
     lead: 1
@@ -577,6 +606,7 @@ options:
     store: null
     need: 8
   ai_churn:
+    name: Churn prediction
     capex: 0.2
     opex: 0.01
     lead: 1
@@ -695,13 +725,160 @@ data:
     cap: 0.03
 hires:
   developer:
+    name: Developer
     cost: 0.03
   data_engineer:
+    name: Data engineer
     cost: 0.035
   integration:
+    name: Integration specialist
     cost: 0.035
   support:
+    name: Support
     cost: 0.02
+display:
+  needs:
+  - id: 1
+    name: Platform
+  - id: 2
+    name: ERP
+  - id: 3
+    name: MES
+  - id: 4
+    name: Supply chain
+  - id: 5
+    name: CRM
+  - id: 6
+    name: HR
+  - id: 7
+    name: Data
+  - id: 8
+    name: AI
+  kinds:
+    buy: Buy
+    build: Build
+    hybrid: Hybrid
+  risks:
+    L: Low
+    M: Medium
+    H: High
+  perspectives:
+    financial: Financial
+    customer: Customer
+    internal: Internal
+    learning: Learning and growth
+  platforms:
+    legacy: Legacy server room
+    cloud: Public cloud
+    onprem: On premises
+    hybrid: Hybrid
+  entities:
+    vendor:
+      name: Vendor master
+      symptom: Accounts payable mismatches and double payments
+    item:
+      name: Item master
+      symptom: Counts disagree with the system
+    bom:
+      name: Bill of materials
+      symptom: Mid-run material shortages
+    customer:
+      name: Customer master
+      symptom: Two representatives calling one buyer
+    production:
+      name: Production records
+      symptom: Defects that cannot be traced
+    employee:
+      name: Employee records
+      symptom: Wrong training records
+  market:
+  - revenue
+  - operating_profit
+  - op_margin
+  - demand
+  - sold
+  measures:
+    revenue:
+      name: Revenue
+      format: money_millions
+    operating_profit:
+      name: Operating profit
+      format: money_millions
+    op_margin:
+      name: Operating margin
+      format: percent
+    demand:
+      name: Demand
+      format: quantity
+      unit: MWh
+    sold:
+      name: Sold
+      format: quantity
+      unit: MWh
+    K3_cost_kwh:
+      name: Cost per good kWh
+      format: quantity
+      unit: $/kWh
+    K4_value:
+      name: Net transformation value
+      format: money_millions
+    K5_share:
+      name: Customer adoption share
+      format: percent
+    K6_churn:
+      name: Customer churn
+      format: percent
+    NPS:
+      name: Net Promoter Score
+      format: number
+    K8_on_time:
+      name: On-time delivery
+      format: percent
+    K9_fill:
+      name: Order fill rate
+      format: percent
+    K10_warranty:
+      name: Warranty claim cycle
+      format: days
+    K11_yield:
+      name: Production yield
+      format: percent
+    K12_inv_acc:
+      name: Inventory record accuracy
+      format: percent
+    K13_recv_err:
+      name: Receiving error rate
+      format: percent
+    K14_supply_fill:
+      name: Supply fill rate
+      format: percent
+    K15_ap_match:
+      name: Accounts payable match rate
+      format: percent
+    K16_close_days:
+      name: Days to close
+      format: days
+    K17_fc_acc:
+      name: Forecast accuracy
+      format: percent
+    K18_uptime:
+      name: Critical system uptime
+      format: percent
+    K19_trained:
+      name: Training coverage
+      format: percent
+    K20_turnover:
+      name: Staff turnover
+      format: percent
+    K21_hire_days:
+      name: Time to hire
+      format: days
+    K22_on_time:
+      name: Projects on time
+      format: percent
+    DQ_index:
+      name: Data quality index
+      format: number
 use:
   support_hours_base: 2000
   support_hours_per_hire:

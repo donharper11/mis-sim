@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { NavLink } from "react-router-dom";
-import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library } from "lucide-react";
+import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store } from "lucide-react";
 
 const resultItems = ["Dashboard", "Challenges", "Debrief"];
 
@@ -41,8 +41,8 @@ const phaseIcons = {
   5: BarChart3,
 };
 
-function PhaseItem({ num, label, to, active }) {
-  const Icon = phaseIcons[num];
+function PhaseItem({ num, label, to, active, icon }) {
+  const Icon = icon || phaseIcons[num];
   return (
     <NavLink className={`product-shell__phase${active ? " product-shell__phase--active" : ""}`} to={to}>
       {Icon ? <Icon size={16} /> : <span className="product-shell__phase-num">{num}</span>}
@@ -55,8 +55,11 @@ function formatMoney(value) {
   return typeof value === "number" && Number.isFinite(value) ? `$${value.toLocaleString()}` : "—";
 }
 
-export default function AppShell({ me, instance, schedule, dashboard, activePath = "/", pageTitle = "Dashboard", pageIcon: PageIcon, children }) {
+export default function AppShell({ me, instance, schedule, dashboard, transformation, activePath = "/", pageTitle = "Dashboard", pageIcon: PageIcon, children }) {
   const staff = me?.role === "instructor" || me?.role === "admin";
+  const model = Boolean(transformation?.enabled);
+  const decisionPhases = model ? [{ num: 1, label: "Marketplace", to: "/market", icon: Store }] : phases;
+  const shownResults = model ? ["Dashboard", "Debrief"] : resultItems;
   const round = instance ? Math.max(instance.current_round, 1) : null;
   const totalRounds = instance?.total_rounds || null;
   const team = dashboard?.teams?.find((item) => item.id === dashboard.selected_team_id) || dashboard?.teams?.[0];
@@ -76,7 +79,7 @@ export default function AppShell({ me, instance, schedule, dashboard, activePath
           {!staff && <>
           <div className="product-shell__nav-label">Results</div>
           <div className="product-shell__nav-group">
-            {resultItems.map((item) => <NavItem key={item} label={item} to={resultPath(item)} icon={resultIcons[item]} active={(item === "Dashboard" && activePath === "/") || (item === "Challenges" && activePath === "/challenges") || (item === "Review & Budget" && activePath === "/review") || (item === "Debrief" && activePath === "/debrief")} />)}
+            {shownResults.map((item) => <NavItem key={item} label={item} to={resultPath(item)} icon={resultIcons[item]} active={(item === "Dashboard" && activePath === "/") || (item === "Challenges" && activePath === "/challenges") || (item === "Review & Budget" && activePath === "/review") || (item === "Debrief" && activePath === "/debrief")} />)}
           </div>
           <div className="product-shell__nav-label">Learn</div>
           <div className="product-shell__nav-group">
@@ -86,7 +89,7 @@ export default function AppShell({ me, instance, schedule, dashboard, activePath
           </div>
           <div className="product-shell__nav-label">Your Decisions</div>
           <div className="product-shell__nav-group">
-            {phases.map((phase) => <PhaseItem key={phase.num} num={phase.num} label={phase.label} to={phase.to} active={activePath === phase.to} />)}
+            {decisionPhases.map((phase) => <PhaseItem key={phase.label} num={phase.num} label={phase.label} to={phase.to} icon={phase.icon} active={activePath === phase.to} />)}
           </div>
           </>}
         </nav>
@@ -95,7 +98,7 @@ export default function AppShell({ me, instance, schedule, dashboard, activePath
         <header className="product-shell__topbar">
           <h1>{PageIcon && <PageIcon size={26} />} {pageTitle}</h1>
           {instance && <div className="product-shell__topbar-meta">
-            {team && <span className="product-shell__topbar-stat"><span>Capital</span><strong>{formatMoney(team.capital_remaining)}</strong></span>}
+            {model ? <span className="product-shell__topbar-stat"><span>Model budget</span><strong>{transformation.budget?.available_text || "—"}</strong></span> : team && <span className="product-shell__topbar-stat"><span>Capital</span><strong>{formatMoney(team.capital_remaining)}</strong></span>}
             <span className="product-shell__topbar-stat"><span>Status</span><strong>{instance?.status === "completed" ? "Completed" : instance?.status === "paused" ? "Paused" : schedule?.decisions_locked || team?.status === "locked" ? "Locked" : "Open"}</strong></span>
             <div className="product-shell__round" aria-label={round ? `Round ${round} of ${totalRounds}` : "Round unavailable"}>
               <span className="product-shell__round-label">Round</span>

@@ -38,7 +38,7 @@ shared, so teams cannot advance one at a time.
 | **S2 Decisions and state** (LOCAL PASS 2026-12-11) | Commands `model_buy`, `model_data`, `model_hire` on the sheet; model state in sibling table `transformation_round_v1`; `transformation.yaml` inside the digest of pack `quellis_transformation` (10 rounds). Live packs do not carry the file. | Per-command refusal on save; a scripted game through `SimulationService` equals `run_scripts`; a pack without the file refuses the commands |
 | **S3 Section market step** (LOCAL PASS 2026-12-11) | Round advance runs the shared market once all teams are locked; one `transformation_round_v1` row; each team's result stores its record | 3 teams × 10 rounds equals `run_scripts`; a retried advance reuses `state_digest`; 10 teams × round 1 equals `run_round` and the ten advances finish within 30s |
 | **S4 Scoring and why** (LOCAL PASS 2026-12-11) | Causal why on every computed KPI. K4, K5, K19 and K22 added from design/10. Four perspectives at one quarter each; T6 weights inside a perspective. K4 is reported and left out of the index. Revenue, margin and cost are indexed against their opening level and cannot score above 1. | `tests/test_transformation_why.py` and `tests/test_transformation_score.py`. Six-team mix mean firm score: competent 0.626, median 0.400, negligent 0.287. |
-| **S5 Decision screens** | Wave 2 of design/12: marketplace and option choice, rollout approach, data audits/cleansing/governance, hiring; debrief on KPIs and market | Browser proofs; no raw keys |
+| **S5 Decision screens** (LOCAL PASS 2026-12-11) | Marketplace at /market: option choice, rollout, data audit, cleansing, governance, and hiring, plus a model debrief. Names and figures come from the pack display block and the same decision rules as the round. Packs without the model keep today's decision pages. | Disposable browser proof: the live pack is unchanged; a plan saves; an over-budget plan names the dollar shortfall and is not stored; the debrief after advance shows the firm score, revenue, and learning and growth with no raw keys. Not deployed. Not the live case. |
 | **S6 Calibrate and switch** | Rehearsal of 10 rounds with archetypes; instructor tools for 10 rounds; live switch | Readiness proof for 10 rounds; switch script |
 
 ## Rules for every slice
@@ -74,7 +74,7 @@ shared, so teams cannot advance one at a time.
 3. **Old decision types.** Model commands are an added sheet category. Today's categories still save on the model pack. They do not feed the model's KPIs. That coupling is not part of S2.
 4. **Ten rounds.** Only `quellis_transformation` has 10 rounds. `quellis_energy` and `quellis_isolation_fixture` stay on 6. Their `transformation.yaml` files were removed, and because that file was never in their digest, the digest is the one they had. The model pack's digest includes the file. No Casepack field was added.
 
-S5 decision screens are next. The model pack is not the live case, and this slice is not deployed.
+S5 decision screens are a local pass (2026-12-11). S6 is next. The model pack is not the live case, and this slice is not deployed.
 
 ## Firm score recorded 2026-12-11
 

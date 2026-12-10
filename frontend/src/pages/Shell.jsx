@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
-import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints, BookOpen, Library } from "lucide-react";
+import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints, BookOpen, Library, Store } from "lucide-react";
 import AppShell from "../components/AppShell.jsx";
 import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import { errorMessage } from "../api/errors.js";
@@ -17,6 +17,7 @@ const ApplicationsPage = lazy(() => import("./ApplicationsPage.jsx"));
 const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
 const LessonPage = lazy(() => import("./LessonPage.jsx"));
 const DataHubPage = lazy(() => import("./DataHubPage.jsx"));
+const MarketPage = lazy(() => import("./MarketPage.jsx"));
 const viewTitles = {
   dashboard: "Dashboard",
   strategy: "Strategy",
@@ -29,6 +30,7 @@ const viewTitles = {
   research: "Research",
   lesson: "Lesson",
   data: "Data",
+  market: "Marketplace",
 };
 
 const viewIcons = {
@@ -43,6 +45,7 @@ const viewIcons = {
   research: Footprints,
   lesson: BookOpen,
   data: Library,
+  market: Store,
 };
 
 // Data each page needs on top of the shared context. Requests run in parallel.
@@ -68,14 +71,15 @@ function currentToken() {
 
 async function loadContext() {
   const me = (await apiClient.get("/auth/me")).data;
-  if (!me.instance_id) return { me, instance: null, schedule: null, dashboard: null };
+  if (!me.instance_id) return { me, instance: null, schedule: null, dashboard: null, transformation: { enabled: false } };
   const root = `/instances/${me.instance_id}`;
-  const [instance, schedule, dashboard] = await Promise.all([
+  const [instance, schedule, dashboard, transformation] = await Promise.all([
     apiClient.get(root).then((r) => r.data),
     apiClient.get(`${root}/schedule`).then((r) => r.data),
     apiClient.get(`${root}/dashboard`).then((r) => r.data),
+    apiClient.get(`${root}/transformation`).then((r) => r.data).catch(() => ({ enabled: false })),
   ]);
-  return { me, instance, schedule, dashboard };
+  return { me, instance, schedule, dashboard, transformation };
 }
 
 async function loadPage(view, instanceId) {
@@ -103,6 +107,13 @@ export default function Shell({ view = "dashboard" }) {
   const [context, setContext] = useState(cached);
   const [page, setPage] = useState({ view: null, status: "loading", data: {}, error: "" });
   const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!context?.transformation?.enabled) return;
+    if (["strategy", "infrastructure", "applications", "rollout", "review", "challenges"].includes(view)) {
+      navigate("/market", { replace: true });
+    }
+  }, [context, navigate, view]);
 
   useEffect(() => {
     let active = true;
@@ -174,7 +185,9 @@ export default function Shell({ view = "dashboard" }) {
       case "review":
         return <Review data={state.review} controlsData={state.controls} instanceId={state.instance?.instance_id} />;
       case "debrief":
-        return <Debrief data={state.debrief} instanceId={state.instance?.instance_id} />;
+        return <Debrief data={state.debrief} instanceId={state.instance?.instance_id} transformation={state.transformation} />;
+      case "market":
+        return <MarketPage instanceId={state.instance?.instance_id} />;
       case "research":
         return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><ResearchPage learning={state.learning} instanceId={state.instance?.instance_id} /></Suspense>;
       case "lesson":
@@ -203,7 +216,7 @@ export default function Shell({ view = "dashboard" }) {
   }
 
   return (
-    <AppShell me={state.me} instance={state.instance} schedule={state.schedule} dashboard={state.dashboard} activePath={activePath} pageTitle={title} pageIcon={viewIcons[view]}>
+    <AppShell me={state.me} instance={state.instance} schedule={state.schedule} dashboard={state.dashboard} transformation={state.transformation} activePath={activePath} pageTitle={title} pageIcon={viewIcons[view]}>
       {renderBody()}
     </AppShell>
   );

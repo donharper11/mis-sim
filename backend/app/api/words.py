@@ -10,7 +10,8 @@ from __future__ import annotations
 from typing import Any
 
 ACRONYMS = {"it": "IT", "hr": "HR", "ai": "AI", "ml": "ML", "saas": "SaaS", "crm": "CRM", "erp": "ERP", "bi": "BI",
-            "wms": "WMS", "mes": "MES", "edi": "EDI", "api": "API", "sla": "SLA", "kpi": "KPI", "rpo": "RPO", "rto": "RTO"}
+            "wms": "WMS", "mes": "MES", "edi": "EDI", "api": "API", "sla": "SLA", "kpi": "KPI", "rpo": "RPO", "rto": "RTO",
+            "gl": "GL", "ap": "AP", "mrp": "MRP", "spc": "SPC", "olap": "OLAP", "mdm": "MDM", "mgmt": "management"}
 PLACEMENT_WORDS = {"on_prem": "On premises", "cloud": "Cloud", "saas": "SaaS (vendor hosted)", "hybrid": "Hybrid"}
 
 

@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
 import { apiClient } from "../api/client.js";
+import { ModelResults } from "./MarketPage.jsx";
 
 const TERMS = { tech: "technology", org: "organisation", mgmt: "management" };
 
@@ -12,11 +13,25 @@ function percent(value) {
   return typeof value === "number" && Number.isFinite(value) ? `${Math.round(value * 100)}%` : "—";
 }
 
-export default function Debrief({ data, instanceId }) {
+export default function Debrief({ data, instanceId, transformation }) {
   const [view, setView] = useState(data);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => setView(data), [data]);
+  if (transformation?.enabled) {
+    const history = [...(transformation.history || [])].reverse();
+    return (
+      <div className="debrief-page">
+        <section className="components-context">
+          <div>
+            <p className="eyebrow">Market results</p>
+            <p className="components-muted">Firm score and the four perspectives, from the transformation model.</p>
+          </div>
+        </section>
+        <ModelResults history={history} />
+      </div>
+    );
+  }
   const team = view?.team;
   if (!team) return <section className="components-empty"><h2>Your team has not entered the runtime yet</h2><p>The debrief will appear after a round has been advanced.</p></section>;
   const latest = team.rounds[team.rounds.length - 1];

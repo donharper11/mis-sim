@@ -41,6 +41,71 @@ UNLOCKS = {
                    "why": "needs ERP accounts payable live"},
 }
 
+# Student words for the decision screens (design/10 §7 and §3.2). The engine does not read these.
+# content() refuses to write a pack if a catalog key has no name here.
+NEED_NAMES = {
+    1: "Platform", 2: "ERP", 3: "MES", 4: "Supply chain",
+    5: "CRM", 6: "HR", 7: "Data", 8: "AI",
+}
+OPTION_NAMES = {
+    "cloud": "Public cloud", "onprem": "On-premises refresh", "hybrid_plat": "Hybrid platform",
+    "sap": "SAP S/4HANA Cloud", "netsuite": "Oracle NetSuite", "kingdee": "Kingdee Cloud",
+    "custom_erp": "Custom ERP", "hybrid_erp": "Hybrid ERP",
+    "siemens_mes": "Siemens Opcenter", "hybrid_mes": "Hybrid manufacturing system",
+    "scm_suite": "Supply chain suite", "extranet": "Supplier extranet", "edi": "EDI service",
+    "salesforce": "Salesforce", "hubspot": "HubSpot", "workday": "Workday",
+    "warehouse": "Cloud warehouse", "lake": "Data lake", "integration": "Integration platform",
+    "mdm": "Master data management", "bi_olap": "BI and OLAP",
+    "ml_forecast": "Forecasting", "ai_vision": "Vision inspection",
+    "ai_invoice": "Invoice matching", "ai_churn": "Churn prediction",
+}
+ROLLOUT_NAMES = {
+    "none": "None, announcement only",
+    "basic": "Basic training",
+    "role": "Role-based training and champions",
+}
+CUTOVER_NAMES = {"bigbang": "Big bang", "phased": "Phased"}
+HIRE_NAMES = {
+    "developer": "Developer", "data_engineer": "Data engineer",
+    "integration": "Integration specialist", "support": "Support",
+}
+ENTITY_DISPLAY = {
+    "vendor": {"name": "Vendor master", "symptom": "Accounts payable mismatches and double payments"},
+    "item": {"name": "Item master", "symptom": "Counts disagree with the system"},
+    "bom": {"name": "Bill of materials", "symptom": "Mid-run material shortages"},
+    "customer": {"name": "Customer master", "symptom": "Two representatives calling one buyer"},
+    "production": {"name": "Production records", "symptom": "Defects that cannot be traced"},
+    "employee": {"name": "Employee records", "symptom": "Wrong training records"},
+}
+MEASURES = {
+    "revenue": {"name": "Revenue", "format": "money_millions"},
+    "operating_profit": {"name": "Operating profit", "format": "money_millions"},
+    "op_margin": {"name": "Operating margin", "format": "percent"},
+    "demand": {"name": "Demand", "format": "quantity", "unit": "MWh"},
+    "sold": {"name": "Sold", "format": "quantity", "unit": "MWh"},
+    "K3_cost_kwh": {"name": "Cost per good kWh", "format": "quantity", "unit": "$/kWh"},
+    "K4_value": {"name": "Net transformation value", "format": "money_millions"},
+    "K5_share": {"name": "Customer adoption share", "format": "percent"},
+    "K6_churn": {"name": "Customer churn", "format": "percent"},
+    "NPS": {"name": "Net Promoter Score", "format": "number"},
+    "K8_on_time": {"name": "On-time delivery", "format": "percent"},
+    "K9_fill": {"name": "Order fill rate", "format": "percent"},
+    "K10_warranty": {"name": "Warranty claim cycle", "format": "days"},
+    "K11_yield": {"name": "Production yield", "format": "percent"},
+    "K12_inv_acc": {"name": "Inventory record accuracy", "format": "percent"},
+    "K13_recv_err": {"name": "Receiving error rate", "format": "percent"},
+    "K14_supply_fill": {"name": "Supply fill rate", "format": "percent"},
+    "K15_ap_match": {"name": "Accounts payable match rate", "format": "percent"},
+    "K16_close_days": {"name": "Days to close", "format": "days"},
+    "K17_fc_acc": {"name": "Forecast accuracy", "format": "percent"},
+    "K18_uptime": {"name": "Critical system uptime", "format": "percent"},
+    "K19_trained": {"name": "Training coverage", "format": "percent"},
+    "K20_turnover": {"name": "Staff turnover", "format": "percent"},
+    "K21_hire_days": {"name": "Time to hire", "format": "days"},
+    "K22_on_time": {"name": "Projects on time", "format": "percent"},
+    "DQ_index": {"name": "Data quality index", "format": "number"},
+}
+
 
 def _model():
     spec = importlib.util.spec_from_file_location("market_model", MODEL)
@@ -56,9 +121,18 @@ def _float(value):
 def content() -> dict:
     m = _model()
     unit = lambda u: UNIT_KEYS[u]  # noqa: E731
+    if set(OPTION_NAMES) != set(m.O):
+        raise SystemExit(f"option names drifted from the catalog: {set(OPTION_NAMES) ^ set(m.O)}")
+    if set(NEED_NAMES) != set(m.NEED.values()):
+        raise SystemExit(f"need names drifted from the catalog: {set(NEED_NAMES) ^ set(m.NEED.values())}")
+    if set(ROLLOUT_NAMES) != set(m.PROMO) or set(CUTOVER_NAMES) != set(m.PRICE_SCORE) or set(HIRE_NAMES) != set(m.HIRE_COST):
+        raise SystemExit("rollout, cut-over, or hire names drifted from the model")
+    if set(ENTITY_DISPLAY) != set(m.ENTITY_ERR0):
+        raise SystemExit(f"entity names drifted: {set(ENTITY_DISPLAY) ^ set(m.ENTITY_ERR0)}")
     options = {}
     for key, o in m.O.items():
         options[key] = {
+            "name": OPTION_NAMES[key],
             "capex": o["capex"], "opex": o["opex"], "lead": o["lead"], "fit": o["fit"], "kind": o["kind"],
             "risk": o["risk"], "caps": dict(o["caps"]), "units": [unit(u) for u in o["units"]],
             "platform": o.get("platform"), "store": o.get("store"), "need": m.NEED[key],
@@ -97,8 +171,8 @@ def content() -> dict:
         },
         "units": {unit(u): {"pool": m.POOL[u], "w4p": list(m.W4P[u])} for u in m.POOL},
         "place": {("_default" if u == "_default" else unit(u)): dict(v) for u, v in m.PLACE.items()},
-        "cutover": {k: {"price_score": v, "capex_multiplier": 1.10 if k == "phased" else 1.0} for k, v in m.PRICE_SCORE.items()},
-        "rollout": {k: {"promotion": v[0], "bass_p": v[1], "bass_q": v[2], "training_per_user": v[3]} for k, v in m.PROMO.items()},
+        "cutover": {k: {"name": CUTOVER_NAMES[k], "price_score": v, "capex_multiplier": 1.10 if k == "phased" else 1.0} for k, v in m.PRICE_SCORE.items()},
+        "rollout": {k: {"name": ROLLOUT_NAMES[k], "promotion": v[0], "bass_p": v[1], "bass_q": v[2], "training_per_user": v[3]} for k, v in m.PROMO.items()},
         "no_fit_product": m.NO_FIT_PRODUCT,
         "options": options,
         "unlocks": UNLOCKS,
@@ -110,7 +184,17 @@ def content() -> dict:
             "ungoverned_drift": 0.005, "error_ceiling": 0.30, "dq_floor": 0.3, "dq_slope": 2.0,
             "source_writers": [{"entity": "production", "options": ["hybrid_mes", "siemens_mes"], "min_adoption": 0.5, "cap": 0.03}],
         },
-        "hires": {k: {"cost": v} for k, v in m.HIRE_COST.items()},
+        "hires": {k: {"name": HIRE_NAMES[k], "cost": v} for k, v in m.HIRE_COST.items()},
+        "display": {
+            "needs": [{"id": need_id, "name": NEED_NAMES[need_id]} for need_id in sorted(NEED_NAMES)],
+            "kinds": {"buy": "Buy", "build": "Build", "hybrid": "Hybrid"},
+            "risks": {"L": "Low", "M": "Medium", "H": "High"},
+            "perspectives": {"financial": "Financial", "customer": "Customer", "internal": "Internal", "learning": "Learning and growth"},
+            "platforms": {"legacy": "Legacy server room", "cloud": "Public cloud", "onprem": "On premises", "hybrid": "Hybrid"},
+            "entities": ENTITY_DISPLAY,
+            "market": ["revenue", "operating_profit", "op_margin", "demand", "sold"],
+            "measures": MEASURES,
+        },
         "use": {"support_hours_base": 2000, "support_hours_per_hire": {"support": 400, "integration": 400},
                 "support_need_new": 1.0, "support_need_settled": 0.3, "settle_rounds": 2,
                 "legacy_platform": "legacy", "legacy_throughput": 0.6,

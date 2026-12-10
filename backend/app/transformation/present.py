@@ -1,0 +1,289 @@
+"""Student-facing transformation view (P2 S5).
+
+Every word and figure comes from the pack's display block or from the same
+decision rules the round runs. The screen prints these strings.
+"""
+
+from __future__ import annotations
+
+import copy
+from typing import Any
+
+from app.api.words import humanize
+from app.transformation.model import DecisionError, apply_decisions, delivery_lead, unlock_ok
+from app.transformation.runtime import _known, model_decisions
+
+
+def whole_dollars(millions: float) -> int:
+    """Model money is millions of dollars. The student view uses whole dollars."""
+    return round(millions * 1_000_000)
+
+
+def dollar_text(amount: int | float) -> str:
+    return f"${round(amount):,}"
+
+
+def format_measure(spec: dict[str, Any], value: float) -> str:
+    """One measure, in the unit the pack names. money_millions is scaled; nothing else is."""
+    fmt = spec["format"]
+    if fmt == "money_millions":
+        return dollar_text(whole_dollars(value))
+    if fmt == "percent":
+        return f"{value * 100:.1f}%"
+    if fmt == "days":
+        shown = round(float(value), 1)
+        number = f"{shown:.0f}" if shown == round(shown) else f"{shown:.1f}"
+        return f"{number} day" if shown == 1 else f"{number} days"
+    if fmt == "number":
+        return f"{float(value):.2f}"
+    if fmt == "quantity":
+        return f"{float(value):.1f} {spec['unit']}"
+    raise ValueError(f"unknown measure format {fmt}")
+
+
+def student_problem(message: str, budget_left: float) -> str:
+    """The engine's refusal, without the team id or the $M unit."""
+    if "over budget" in message:
+        short = whole_dollars(max(0.0, -budget_left))
+        return f"These decisions cost {dollar_text(short)} more than the transformation budget."
+    if "not available yet:" in message:
+        why = message.split("not available yet:", 1)[1].strip()
+        if why:
+            return f"A system is not available yet. {why[:1].upper()}{why[1:]}"
+        return "A system is not available yet."
+    if "not an option" in message:
+        return "One of these systems is not in the catalog."
+    if "not a role" in message:
+        return "One of these roles is not in the case."
+    if "not a data area" in message:
+        return "One of these data areas is not in the case."
+    if "choose a rollout" in message:
+        return "Choose a rollout approach and a cut-over from the list."
+    return "These decisions were not accepted. Check each choice and try again."
+
+
+def coerce_shares(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """JSON has no float, so a share of 1 arrives as an int. The command model wants a float."""
+    out = []
+    for command in commands:
+        item = dict(command)
+        for field in ("train", "licences"):
+            value = item.get(field)
+            if type(value) is int:
+                item[field] = float(value)
+        out.append(item)
+    return out
+
+
+def _slip_text(content: dict[str, Any], key: str, hires: dict[str, int]) -> str | None:
+    promised, actual, missing = delivery_lead(content, key, hires)
+    if actual == promised or not missing:
+        return None
+    names = [content["hires"][item]["name"] for item in missing]
+    extra = actual - promised
+    unit = "round" if extra == 1 else "rounds"
+    return f"This slips by {extra} {unit} unless the team has {' and '.join(names)}."
+
+
+def _data_actions(content: dict[str, Any]) -> dict[str, dict[str, str]]:
+    data = content["data"]
+    audit = dollar_text(whole_dollars(data["audit_cost"]))
+    cleanse = dollar_text(whole_dollars(data["cleanse_cost"]))
+    removed = round((1 - data["cleanse_factor"]) * 100)
+    stop = data["cleanse_stop"] * 100
+    stop_text = f"{stop:.0f}%" if stop == round(stop) else f"{stop:.1f}%"
+    drift = data["ungoverned_drift"] * 100
+    drift_text = f"{drift:.0f}" if drift == round(drift) else f"{drift:.1f}"
+    return {
+        "audit": {"cost_text": audit, "effect": f"An audit costs {audit} and reveals the error rate."},
+        "cleanse": {
+            "cost_text": cleanse,
+            "effect": (
+                f"Cleansing costs {cleanse} per round while the error is above {stop_text}, "
+                f"and removes {removed}% of the remaining error each round."
+            ),
+        },
+        "govern": {"effect": f"Without governance, the error grows by {drift_text} points per round."},
+    }
+
+
+def _history(content: dict[str, Any], history: list[tuple[int, dict[str, Any]]]) -> list[dict[str, Any]]:
+    display = content["display"]
+    measures = display["measures"]
+    market_keys = list(display["market"])
+    other_keys = [key for key in content["scoring"]["kpis"] if key not in market_keys]
+
+    def line(record: dict[str, Any], key: str) -> dict[str, str] | None:
+        value = record.get(key)
+        if value is None:
+            return None
+        spec = measures[key]
+        return {"name": spec["name"], "text": format_measure(spec, value)}
+
+    rows = []
+    for round_number, record in history:
+        firm = record.get("firm_score")
+        stored = record.get("perspectives") or {}
+        perspectives = []
+        for key in content["scoring"]["perspectives"]:
+            if key not in stored:
+                continue
+            perspectives.append({
+                "name": display["perspectives"][key],
+                "text": format_measure({"format": "percent"}, stored[key]),
+            })
+        rows.append({
+            "round": round_number,
+            "firm_score": format_measure({"format": "percent"}, firm) if firm is not None else None,
+            "perspectives": perspectives,
+            "market": [item for item in (line(record, key) for key in market_keys) if item is not None],
+            "measures": [item for item in (line(record, key) for key in other_keys) if item is not None],
+        })
+    return rows
+
+
+def build_student_view(
+    content: dict[str, Any],
+    *,
+    round_number: int,
+    revision: int,
+    locked: bool,
+    commands: list[dict[str, Any]],
+    team: Any,
+    history: list[tuple[int, dict[str, Any]]],
+    unit_labels: dict[str, str],
+) -> dict[str, Any]:
+    """The marketplace payload. `team` is the state before this round's decisions."""
+    display = content["display"]
+    available = team.budget_left + content["budget_per_round"]
+    projected: float | None = None
+    problem: str | None = None
+    trial = copy.deepcopy(team)
+    try:
+        decisions = model_decisions(commands)
+        _known(content, decisions)
+        apply_decisions(content, trial, round_number, decisions)
+        projected = trial.budget_left
+    except DecisionError as exc:
+        problem = student_problem(str(exc), trial.budget_left)
+    staff = trial.hires if projected is not None else team.hires
+    need_names = {item["id"]: item["name"] for item in display["needs"]}
+
+    options = []
+    for option_key, option in content["options"].items():
+        ok, why = unlock_ok(content, option_key, team, round_number)
+        live_round = team.golive.get(option_key)
+        if live_round is not None and live_round <= round_number - 1:
+            status = "live"
+        elif live_round is not None:
+            status = "ordered"
+        elif ok:
+            status = "available"
+        else:
+            status = "locked"
+        if status == "live":
+            status_text = f"Live since round {live_round}"
+        elif status == "ordered":
+            status_text = f"On order, goes live in round {live_round}"
+        elif status == "available":
+            status_text = "Available"
+        else:
+            status_text = why or "Not available yet"
+        units = []
+        for unit in option["units"]:
+            label = unit_labels.get(unit)
+            if not label or "_" in label:
+                raise ValueError(f"unit {unit} has no student name")
+            units.append(label)
+        fit = option["fit"]
+        adopted = team.adopt.get(option_key, 0.0)
+        lead = int(option["lead"])
+        options.append({
+            "key": option_key,
+            "label": option["name"],
+            "need": option["need"],
+            "need_name": need_names[option["need"]],
+            "kind_label": display["kinds"][option["kind"]],
+            "risk_label": display["risks"][option["risk"]],
+            "capex_text": dollar_text(whole_dollars(option["capex"])),
+            "opex_text": f"{dollar_text(whole_dollars(option['opex']))} per round from go-live",
+            "lead": lead,
+            "lead_text": f"{lead} round" if lead == 1 else f"{lead} rounds",
+            "fit_text": "Catalog fit is not scored for this system" if fit is None else f"Catalog fit {fit:.2f}",
+            "capabilities": [
+                {"label": humanize(cap), "level_text": f"{level * 100:.0f}%"}
+                for cap, level in option["caps"].items()
+            ],
+            "units": units,
+            "status": status,
+            "status_text": status_text,
+            "slip_text": _slip_text(content, option_key, staff) if status == "available" else None,
+            "adoption_text": f"In use by {adopted * 100:.1f}% of the people it serves" if adopted > 0 else None,
+        })
+
+    platform = display["platforms"].get(team.platform)
+    if not platform:
+        raise ValueError(f"platform {team.platform} has no student name")
+    available_dollars = whole_dollars(available)
+    after_dollars = whole_dollars(projected) if projected is not None else None
+    return {
+        "enabled": True,
+        "round": round_number,
+        "total_rounds": content["rounds"],
+        "revision": revision,
+        "locked": locked,
+        "budget": {
+            "available": available_dollars,
+            "available_text": dollar_text(available_dollars),
+            "after_decisions": after_dollars,
+            "after_decisions_text": dollar_text(after_dollars) if after_dollars is not None else None,
+            "per_round_text": dollar_text(whole_dollars(content["budget_per_round"])),
+            "problem": problem,
+            "capital_note": "Capital cost is paid in equal parts over the system's lead time, starting this round.",
+        },
+        "needs": [{"id": item["id"], "name": item["name"]} for item in display["needs"]],
+        "options": options,
+        "rollouts": [
+            {
+                "key": key,
+                "label": row["name"],
+                "training_text": "No training cost" if row["training_per_user"] == 0
+                else f"{dollar_text(whole_dollars(row['training_per_user']))} per person",
+            }
+            for key, row in content["rollout"].items()
+        ],
+        "cutovers": [
+            {
+                "key": key,
+                "label": row["name"],
+                "capital_text": "Same capital cost" if row["capex_multiplier"] == 1 else f"Capital cost × {row['capex_multiplier']:g}",
+            }
+            for key, row in content["cutover"].items()
+        ],
+        "hires": [
+            {
+                "key": key,
+                "label": row["name"],
+                "count": team.hires.get(key, 0),
+                "cost_text": f"{dollar_text(whole_dollars(row['cost']))} per person each round",
+            }
+            for key, row in content["hires"].items()
+        ],
+        "hiring_note": "Pay is charged every round for everyone in the role, including people hired in earlier rounds. A hire this round is added to that number.",
+        "data": [
+            {
+                "entity": entity,
+                "label": display["entities"][entity]["name"],
+                "symptom": None if entity in team.audited else display["entities"][entity]["symptom"],
+                "error_text": f"{team.err[entity] * 100:.1f}%" if entity in team.audited else None,
+                "audited": entity in team.audited,
+                "cleansing": entity in team.cleansing,
+                "governed": entity in team.governed,
+            }
+            for entity in content["data"]["entities"]
+        ],
+        "data_actions": _data_actions(content),
+        "platform": {"label": platform},
+        "decisions": commands,
+        "history": _history(content, history),
+    }
