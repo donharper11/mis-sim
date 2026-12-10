@@ -111,10 +111,14 @@ A local pass is not independent audit or production acceptance.
   in-flight writes across restart. New requests from stale tabs still need separately owned
   client generation tokens (READY-START-CLIENT).
 
-- [ ] **QA-07 — OPEN:** Repair SQLite archive migration (READY-AUD-BE-002): fresh migrated
-  databases retain an old status CHECK and reject archive. Owner: platform/migrations;
-  require a real migrated-database regression and populated upgrade proof. [Preflight](handoffs/readiness-2026-10-06/sqlite-archive-preflight-review.md)
-  verifies the exact gap; [contract](handoffs/readiness-2026-10-06/sqlite-archive-contract.md) is independently accepted for implementation after instructor-start closes.
+- [ ] **QA-07 — LOCAL PASS (2026-12-10):** SQLite databases migrated through 0010 kept the
+  four-status check and rejected `archived`. Revision `20261210_0015` reads the live table
+  and widens only `ck_simulation_instance_status`. PostgreSQL already had the five-value
+  check and is not rewritten. Downgrade is a no-op, so archived rows stay archived.
+  `tests/test_archive_migration.py` migrates real SQLite and disposable Postgres databases.
+  [Preflight](handoffs/readiness-2026-10-06/sqlite-archive-preflight-review.md),
+  [contract](handoffs/readiness-2026-10-06/sqlite-archive-contract.md). Independent review
+  is still open.
 
 - [ ] **QA-08 — OPEN:** Profile repair-inclusive reads/advance (READY-004), then measure
   representative simulated cohort load before making performance readiness claims.
