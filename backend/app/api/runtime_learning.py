@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_instance, get_current_user, get_session
 from app.casepack.registry import pack_root
 from app.learning.demos import load_demos
+from app.learning.lessons import load_lessons
 from app.learning.walks import LearningContentError, load_walks
 from app.models.learning import LearningProgress
 from app.models.platform import Casepack, SimulationInstance, User
@@ -105,6 +106,30 @@ async def read_demos(
     except LearningContentError:
         raise HTTPException(status_code=500, detail=unavailable) from None
     return DemosOut.model_validate(payload)
+
+
+class LessonsOut(BaseModel):
+    lessons: list[dict[str, Any]] = Field(default_factory=list)
+
+
+@router.get("/instances/{instance_id}/learning/lessons", response_model=LessonsOut)
+async def read_lessons(
+    instance: SimulationInstance = Depends(get_current_instance),
+    _: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> LessonsOut:
+    unavailable = "The sample lesson for this case could not be loaded."
+    row = await session.scalar(select(Casepack).where(
+        Casepack.pack_key == instance.pack_key,
+        Casepack.pack_version == instance.pack_version,
+    ))
+    if row is None:
+        raise HTTPException(status_code=404, detail="This section's case content is not registered.")
+    try:
+        payload = load_lessons(_pack_directory(row, unavailable))
+    except LearningContentError:
+        raise HTTPException(status_code=500, detail=unavailable) from None
+    return LessonsOut.model_validate(payload)
 
 
 @router.get("/instances/{instance_id}/learning", response_model=ProgressOut)

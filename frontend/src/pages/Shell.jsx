@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
-import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints } from "lucide-react";
+import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints, BookOpen } from "lucide-react";
 import AppShell from "../components/AppShell.jsx";
 import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import { errorMessage } from "../api/errors.js";
@@ -15,6 +15,7 @@ import StrategyPage from "./StrategyPage.jsx";
 import InfrastructurePage from "./InfrastructurePage.jsx";
 import ApplicationsPage from "./ApplicationsPage.jsx";
 const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
+const LessonPage = lazy(() => import("./LessonPage.jsx"));
 const viewTitles = {
   dashboard: "Dashboard",
   strategy: "Strategy",
@@ -25,6 +26,7 @@ const viewTitles = {
   debrief: "Debrief",
   challenges: "Challenges",
   research: "Research",
+  lesson: "Lesson",
 };
 
 const viewIcons = {
@@ -37,6 +39,7 @@ const viewIcons = {
   debrief: ClipboardCheck,
   challenges: Zap,
   research: Footprints,
+  lesson: BookOpen,
 };
 
 // Data each page needs on top of the shared context. Requests run in parallel.
@@ -166,6 +169,8 @@ export default function Shell({ view = "dashboard" }) {
         return <Debrief data={state.debrief} instanceId={state.instance?.instance_id} />;
       case "research":
         return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><ResearchPage learning={state.learning} instanceId={state.instance?.instance_id} /></Suspense>;
+      case "lesson":
+        return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><LessonPage instanceId={state.instance?.instance_id} /></Suspense>;
       case "challenges":
         return <Controls data={state.controls} instanceId={state.instance?.instance_id} section="challenges" />;
       default:

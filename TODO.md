@@ -51,7 +51,9 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
   `design/12-prototype-port-plan.md`. D1 and D2 are decided (see SWAP-01): Quellis is the live
   case, and individual hands-on work is not scored. Wave 1 so far: process walks are done
   (Q6); vendor demos D1–D3 play on Applications from the pack (`learning/vendor-demos.json`,
-  2026-12-10). Still to port in this wave: the sample lesson and the data-hub explanations.
+  2026-12-10); the TR-01 sample lesson plays at /lesson from `learning/lesson.json`
+  (2026-12-10). The training calendar is not ported. Still to port in this wave: the
+  data-hub explanations.
   Marketplace, wizard, and scored fit-gap stay kind B until the engine phases.
 
 ## Readiness target — clarified by the user, 2026-10-07

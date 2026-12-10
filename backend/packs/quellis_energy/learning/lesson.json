@@ -1,0 +1,60 @@
+{
+  "lessons": [
+    {
+      "id": "TR-01",
+      "name": "New system basics",
+      "title": "Receiving goods in Oracle Fusion",
+      "color": "#C74634",
+      "lede": "Two minutes of TR-01 New system basics, as a receiving clerk in Inbound logistics gets it before Procurement goes live. Three short screens, then three questions. The score is yours, not the unit's.",
+      "screens": [
+        {
+          "crumb": "Receiving › Expected today",
+          "say": "Each morning Receiving lists the purchase orders due today. Pick the one that matches the delivery note.",
+          "rows": [
+            ["PO-3310", "Kobalt Refining", "Cobalt sulphate", "10,000 kg"],
+            ["PO-3312", "Lithium Andes SA", "Lithium carbonate", "1,000 kg"],
+            ["PO-3315", "PolySep Films", "Separator film", "400 rolls"]
+          ]
+        },
+        {
+          "crumb": "Receiving › PO-3312",
+          "say": "Count what is on the dock, and enter what actually arrived, even if it is short. Add the delivery note number.",
+          "rows": [
+            ["Ordered", "1,000 kg"],
+            ["Arrived", "(you enter)"],
+            ["Delivery note", "LA-77812"]
+          ]
+        },
+        {
+          "crumb": "Receiving › Confirm",
+          "say": "Confirm. Fusion records the receipt, updates stock, and Payables can now match the supplier's invoice against it.",
+          "rows": [
+            ["Receipt", "GR-8820"],
+            ["Stock", "+ quantity received"],
+            ["Payables", "ready to match"]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Lithium Andes delivered 950 kg against a purchase order for 1,000 kg. What do you enter on the receipt?",
+          "options": ["1,000 kg, the ordered amount", "950 kg, what arrived", "Nothing until the rest arrives"],
+          "answer": 1,
+          "why": "Receive what physically arrived. The order stays open for the last 50 kg, and the invoice is matched to 950."
+        },
+        {
+          "q": "The invoice says $9.63 a kg; the purchase order says $9.20. The tolerance is 2%. What does Fusion do?",
+          "options": ["Pays it: the quantity matches", "Puts the invoice on hold for a price variance", "Changes the order to $9.63"],
+          "answer": 1,
+          "why": "A 4.7% difference is above the 2% tolerance, so the invoice is held until the buyer decides."
+        },
+        {
+          "q": "You search for PO-3318 in Receiving and it isn't there. What is the most likely reason?",
+          "options": ["The order is still waiting for approval", "Fusion is down", "The supplier cancelled it"],
+          "answer": 0,
+          "why": "Only approved orders can be received. Check the order's status before calling the help desk."
+        }
+      ]
+    }
+  ]
+}

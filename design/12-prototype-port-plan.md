@@ -87,6 +87,12 @@ and drawn on the Applications page above the existing decision form. Progress it
 `demo.d1`, `demo.d2`, and `demo.d3`. They do not score. A pack with no demo file leaves
 Applications as the decision form only.
 
+Status 2026-12-10, sample lesson: TR-01 New system basics (three receiving screens and
+three questions) is in the Quellis pack at `learning/lesson.json`, served by
+`GET /api/instances/{id}/learning/lessons`, and drawn at `/lesson`. Progress is
+`lesson.tr-01`. The score is the student's and does not change the team result. The
+training calendar stays out of this slice.
+
 **Step 3 — Wave 2, decisions (kind B)** following P2 → P3 → P4 → P5. Each decision page
 moves when its rules exist: Strategy and Infrastructure first (P2), Applications and
 marketplace (P3), Data hub (P4), Training calendar, Powerhouse, Rollout and interviews
