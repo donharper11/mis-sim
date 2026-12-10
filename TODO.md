@@ -152,8 +152,13 @@ also passed, including restored People/Security tabs and draft preservation acro
   (API via docker compose on the build host, frontend on the relay; CLAUDE.md "Deployment").
   Done: domain, TLS (Let's Encrypt on the relay, renewal dry run passed 2026-12-10), deployed-
   version verification (`deploy/deploy.sh --check`), DB backup before every backend release,
-  Alibaba budget alert (user), demo passwords rotated (docs/demo-accounts.md). Open: uptime
-  monitoring/alerting, and a restore rehearsal from a `~/backups/mis-sim/` dump.
+  Alibaba budget alert (user), demo passwords rotated (docs/demo-accounts.md). Restore
+  rehearsal 2026-12-10: `mis_sim-20261210-105846-pre-b334ad7.dump` restored with pg_restore
+  into disposable Postgres on 127.0.0.1:55435 (container removed). Revision 20261210_0015;
+  1 course, 2 sections, 2 active instances (quellis_energy and quellis_isolation_fixture
+  0.3.1, round 1 of 6), 4 teams, 16 enrollments, 16 M2 students, 3 staff, 0 round results,
+  0 teams missing an instance. Production was not restored and stayed healthy. Open: uptime
+  monitoring/alerting.
 - [ ] **REHEARSAL-01 — OPEN:** After remaining features land, run the complete instructor/student
   rehearsal ourselves with seeded demo accounts through normal UI flows, including setup/start,
   decisions, progression, debrief, grading/export and lifecycle operations. Record real persisted
