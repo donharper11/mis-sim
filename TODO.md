@@ -62,6 +62,13 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
   Unit briefs (all nine units, first section of Research) DONE 2026-12-10.
   Marketplace, wizard, and scored fit-gap stay kind B until the engine phases.
 
+- [ ] **P2-ENGINE — IN PROGRESS (2026-12-10):** port the design/10 transformation model into the
+  engine, 10 rounds (user decisions 2026-12-10). Contract and slices:
+  `design/14-p2-transformation-contract.md`. S1 model core DONE 2026-12-10: content in
+  `<pack>/transformation.yaml` (generated from the reference), pure engine
+  `backend/app/transformation/model.py`, golden test equal to the reference to 1e-12. Next: S2
+  decisions and state, S3 section market step, S4 scoring, S5 screens, S6 switch.
+
 ## Readiness target — clarified by the user, 2026-10-07
 
 Launch/production-ready means the platform is usable and technically ready to bring in live

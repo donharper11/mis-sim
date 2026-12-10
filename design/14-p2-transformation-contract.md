@@ -1,0 +1,68 @@
+# 14 — P2 contract: the transformation model engine
+
+**Decided 2026-12-10 (user):**
+- **Port the design/10 model** (`design/10-battery-case/market_model.py` v2, reviewed
+  2026-12-08) into the engine. It is not a bridge to today's 16 products and 7 processes.
+- **10 quarterly rounds**, as designed.
+
+The live game keeps today's engine (pack `quellis_energy` 0.3.x, 6 rounds) until the switch
+in S6.
+
+## What the model is
+
+The chain, per round, for all teams of a section together. The market and suppliers are
+shared, so teams cannot advance one at a time.
+
+1. **Decisions.** Buy an option with a rollout approach, training share, licences and
+   cut-over; audit, cleanse or govern a data entity; hire. Budget is $1.5M a round and
+   carries over. Capex is paid in instalments.
+2. **Data quality** per entity (vendor, item, bill of materials, customer, production,
+   employee).
+3. **Effective use E** per capability (about 25, e.g. AP three-way match, MRP). Built from
+   Bass adoption, which is 4P fit-driven; a capacity ratio (licences, training, support
+   hours, platform); and a data-quality factor.
+4. **Unit KPIs** (15 rules feeding K1–K23). Each closes its gap from base to best by the
+   weighted use of its capabilities. Legacy drift applies until the right capability is in
+   use, plus AI-on-dirty-data risk.
+5. **Customer attractiveness**, turned into share of a growing, seasonal market against
+   incumbents.
+6. **Forecast, plan and material orders.**
+7. **Supplier allocation**, supplier by supplier: visibility, payment discipline, stability.
+8. **Production, sales, stock and P&L.** Revenue is earned, not fixed.
+
+## Slices
+
+| Slice | Delivers | Proof |
+|---|---|---|
+| **S1 Model core** (DONE 2026-12-10) | All constants as pack content (`<pack>/transformation.yaml`, generated from the reference by `backend/scripts/build_transformation_content.py`); a pure engine `backend/app/transformation/model.py` (`run_round` for a whole section) | `tests/test_transformation_golden.py`: engine = reference to 1e-12 for N=6/10 mixed, all-competent, all-median, perfect forecast; over-budget refused; design targets met; a nudged constant is detected |
+| **S2 Decisions and state** | Decision commands (buy option, audit, cleanse, govern, hire) on the sheet; model state in the checkpoint; the content inside the pack digest (new pack version, 10 rounds) | Per-command validation tests; a scripted game through `SimulationService` equals `run_scripts` |
+| **S3 Section market step** | Round advance computes steps 5–8 across all teams of a section once every team is locked; results persisted per team | Section advance = `run_round`; replay determinism; 10-team timing |
+| **S4 Scoring and why** | K1–K23 into the four perspectives with the T6 weights (design/10 §3.2); firm score; a causal "why" per KPI (which capabilities, drift, data quality) | Competent > median > negligent on firm score; every KPI's why names its inputs |
+| **S5 Decision screens** | Wave 2 of design/12: marketplace and option choice, rollout approach, data audits/cleansing/governance, hiring; debrief on KPIs and market | Browser proofs; no raw keys |
+| **S6 Calibrate and switch** | Rehearsal of 10 rounds with archetypes; instructor tools for 10 rounds; live switch | Readiness proof for 10 rounds; switch script |
+
+## Rules for every slice
+
+- **Constants are pack content** (GOVERNANCE §4.6); formula shapes are engine code,
+  documented against design/10 section numbers.
+- **Riverside and the live Quellis 0.3.x stay unchanged** until S6. The model is opt-in by
+  the presence of `transformation.yaml`.
+- **The digest serialises absent fields as null** (`canonical_json`, `exclude_none=False`).
+  So adding a `Casepack` field changes every pack's digest, and live instances need a
+  version bump and switch. S1 therefore keeps the content outside `Casepack`; S2 folds it
+  in together with the new pack version.
+- **The reference model stays the specification.** If design/10 changes, regenerate the
+  content and keep the golden test green.
+
+## Questions S2 and S3 must answer first
+
+1. **Advance.** Where can a section-wide market step hook into round advance? Today
+   `SimulationService.advance` runs per team, atomically, and round control advances a
+   section. The step needs every team's step-4 results before any team's step 5.
+2. **Checkpoint state.** `CheckpointStateV1` is strict. Does the model's state (go-live,
+   adoption, errors, inventory, pending capex, market memory such as churn, last order and
+   a0) go into a new versioned field or a sibling table?
+3. **Old decision types.** Which of today's decision categories survive in a model pack
+   (strategy? policies? events?), and how do events interact with the model's KPIs?
+4. **Ten rounds** in setup, scheduling and grading, which today assume the pack's round
+   count; the Quellis pack has 6.

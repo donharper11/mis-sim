@@ -461,6 +461,16 @@ def quellis_decisions(riverside_decisions: list) -> list:
     return rows
 
 
+def _install_transformation(out: Path) -> None:
+    """P2: the design/10 transformation model content (design/14). Outside Casepack and its
+    digest until S2 folds it in with a new pack version."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_transformation_content", Path(__file__).with_name("build_transformation_content.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.write(out)
+
+
 def _install_learning(out: Path) -> None:
     """Copy the authored walks, vendor demos, sample lesson, and data-hub explanations into the pack. Missing source is a build error."""
     dest = out / "learning"
@@ -603,6 +613,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None) -> 
     # replay Riverside's numbers does not need the teaching walks.
     if facts:
         _install_learning(out)
+        _install_transformation(out)
     # Headless-game decision fixture (Riverside's six-round decision plans under Quellis names).
     if out != OUT:
         return out
