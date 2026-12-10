@@ -115,6 +115,17 @@ O = {
  "ai_invoice":   dict(capex=.15, opex=.02, lead=1, fit=None, kind="buy",    risk="M", caps={"ai_invoice_matching": .9}, units=["procurement"]),
  "ai_churn":     dict(capex=.20, opex=.01, lead=1, fit=None, kind="build",  risk="M", caps={"ai_churn_prediction": .8}, units=["sales"]),
 }
+NEED = {
+    "cloud": 1, "onprem": 1, "hybrid_plat": 1,
+    "sap": 2, "netsuite": 2, "kingdee": 2, "custom_erp": 2, "hybrid_erp": 2,
+    "siemens_mes": 3, "hybrid_mes": 3,
+    "scm_suite": 4, "extranet": 4, "edi": 4,
+    "salesforce": 5, "hubspot": 5,
+    "workday": 6,
+    "warehouse": 7, "lake": 7, "integration": 7, "mdm": 7, "bi_olap": 7,
+    "ml_forecast": 8, "ai_vision": 8, "ai_invoice": 8, "ai_churn": 8,
+}
+
 NO_FIT_PRODUCT = 0.80   # Product score for infrastructure/data/AI rows that have no catalog fit
 
 # Section 9: entity each capability depends on (None = no master-data dependency)

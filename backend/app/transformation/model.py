@@ -80,6 +80,7 @@ class Team:
 
     name: str
     golive: dict[str, int] = field(default_factory=dict)
+    promised: dict[str, int] = field(default_factory=dict)
     buy: dict[str, dict] = field(default_factory=dict)
     adopt: dict[str, float] = field(default_factory=dict)
     err: dict[str, float] = field(default_factory=dict)
@@ -159,6 +160,7 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             if not ok:
                 raise DecisionError(f"{team.name} R{t}: {key} not available yet: {why}")
             lead = o["lead"]
+            team.promised[key] = t + lead  # the date promised before a skill slip
             # §8.4: a risky option slips when a required skill is missing at decision.
             risky = o["risk"] == "H" or (o["risk"] == "M" and o["kind"] == "build")
             dev_ok = o["kind"] == "buy" or team.hires.get(risk["developer_hire"], 0) >= 1
@@ -337,7 +339,8 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
         section.a0 = A[0]
     a_inc = section.a0 * (1 + mk["incumbent_gain"]) ** (t - 1)
     denom = sum(a ** mk["share_k"] for a in A) + mk["incumbent_slots"] * n * a_inc ** mk["share_k"]
-    demand = [market * a ** mk["share_k"] / denom * (1 + mk["churn_base"] - s.churn_prev) for a, s in zip(A, st)]
+    shares = [a ** mk["share_k"] / denom for a in A]  # K5, before the churn adjustment
+    demand = [market * share * (1 + mk["churn_base"] - s.churn_prev) for share, s in zip(shares, st)]
     forecast = [d if perfect_forecast else m["forecast_q"] * d + (1 - m["forecast_q"]) * s.last_demand
                 for s, m, d in zip(st, ks, demand)]
     plan = [max(0.0, f - s.inv) for f, s in zip(forecast, st)]
@@ -397,6 +400,42 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
             ordered=order[i], received=got[i], op_margin=m["op_margin"], k3=m["K3_cost_kwh"],
             k9=m["K9_fill"], k14=m["K14_supply_fill"], k17=m["K17_fc_acc"],
         ))
+        history = [row["operating_profit"] for row in s.kpi_hist] + [op]
+        opening = history[0]
+        m["K4_value"] = sum(value - opening for value in history) - s.spend
+        m["K5_share"] = shares[i]
+        best_train: dict[str, float] = {}
+        for key, decision in s.buy.items():
+            share = float(decision["train"])
+            for unit in c["options"][key]["units"]:
+                best_train[unit] = max(best_train.get(unit, 0.0), share)
+        users = sum(unit["pool"] for unit in c["units"].values())
+        trained = sum(c["units"][unit]["pool"] * share for unit, share in best_train.items())
+        m["K19_trained"] = trained / users
+        covered = set()
+        for key, promised in s.promised.items():
+            if s.golive.get(key, 99) <= t and s.golive[key] == promised:
+                covered.add(c["options"][key]["need"])
+        m["K22_on_time"] = len(covered) / c["scoring"]["needs"]
+        m["why"]["K4_value"] = {"value": m["K4_value"], "inputs": [
+            {"name": "spend", "level": s.spend},
+            {"name": "operating_profit_r1", "level": opening},
+        ]}
+        m["why"]["K5_share"] = {"value": m["K5_share"], "inputs": [
+            {"name": "attractiveness", "level": A[i]},
+            {"name": "share_k", "level": mk["share_k"]},
+        ]}
+        m["why"]["K19_trained"] = {"value": m["K19_trained"], "inputs": [
+            {"name": unit, "level": share, "pool": c["units"][unit]["pool"]} for unit, share in sorted(best_train.items())
+        ] or [{"name": "users", "level": users}]}
+        m["why"]["K22_on_time"] = {"value": m["K22_on_time"], "inputs": [
+            {"name": "needs", "level": c["scoring"]["needs"]},
+            {"name": "on_time", "level": len(covered)},
+        ]}
+        from app.transformation.score import score_record
+        scored = score_record(c, m)
+        m["perspectives"] = scored["perspectives"]
+        m["firm_score"] = scored["firm"]
         s.kpi_hist.append(m)
         s.rows.append((t, round(demand[i], 1), round(forecast[i], 1), round(order[i], 1),
                        round(got[i], 1), round(sold, 1), round(s.inv, 1), round(rev, 2),

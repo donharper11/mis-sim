@@ -20,7 +20,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT.parent / "design" / "10-battery-case" / "market_model.py"
-PACKS = (ROOT / "packs" / "quellis_energy", ROOT / "packs" / "quellis_isolation_fixture")
+PACKS = (ROOT / "packs" / "quellis_transformation",)
 
 UNIT_KEYS = {"inbound": "inbound_logistics", "operations": "operations", "outbound": "outbound_logistics",
              "sales": "sales_marketing", "service": "service", "firm": "finance", "hr": "human_resources",
@@ -61,7 +61,7 @@ def content() -> dict:
         options[key] = {
             "capex": o["capex"], "opex": o["opex"], "lead": o["lead"], "fit": o["fit"], "kind": o["kind"],
             "risk": o["risk"], "caps": dict(o["caps"]), "units": [unit(u) for u in o["units"]],
-            "platform": o.get("platform"), "store": o.get("store"),
+            "platform": o.get("platform"), "store": o.get("store"), "need": m.NEED[key],
         }
     cap_entity = {cap: (list(dep) if isinstance(dep, tuple) else [dep]) for cap, dep in m.CAP_ENTITY.items()}
     scripts = {name: [{"round": r, **{k: _float(v) for k, v in d.items()}} for r, d in rows]
@@ -115,6 +115,39 @@ def content() -> dict:
                 "support_need_new": 1.0, "support_need_settled": 0.3, "settle_rounds": 2,
                 "legacy_platform": "legacy", "legacy_throughput": 0.6,
                 "initial_adoption": 0.5, "on_the_job": 0.5, "additive_caps": ["supplier_collaboration"], "fit_default": 0.45},
+        "scoring": {
+            "perspectives": {"financial": 0.25, "customer": 0.25, "internal": 0.25, "learning": 0.25},
+            "needs": len(set(m.NEED.values())),
+            "users": sum(m.POOL.values()),
+            # scale gap: between start and best. fraction: the value is already 0-1.
+            # ratio_to_start: no best, so the opening level is the top of the index.
+            # ratio_to_start_lower: no best, and lower is better. omit: reported only (K4).
+            "kpis": {
+                "revenue": {"perspective": "financial", "weight": 0.35, "start": 15.0, "best": None, "scale": "ratio_to_start"},
+                "op_margin": {"perspective": "financial", "weight": 0.25, "start": 0.052, "best": None, "scale": "ratio_to_start"},
+                "K3_cost_kwh": {"perspective": "financial", "weight": 0.20, "start": 74.7, "best": None, "scale": "ratio_to_start_lower"},
+                "K4_value": {"perspective": "financial", "weight": 0.20, "start": 0.0, "best": None, "scale": "omit"},
+                "K5_share": {"perspective": "customer", "weight": 0.20, "start": None, "best": None, "scale": "fraction"},
+                "K6_churn": {"perspective": "customer", "weight": 0.15, "start": 0.06, "best": 0.02, "scale": "gap"},
+                "NPS": {"perspective": "customer", "weight": 0.25, "start": 12.0, "best": 48.0, "scale": "gap"},
+                "K8_on_time": {"perspective": "customer", "weight": 0.20, "start": 0.82, "best": 0.98, "scale": "gap"},
+                "K9_fill": {"perspective": "customer", "weight": 0.20, "start": 1.0, "best": 1.0, "scale": "fraction"},
+                "K10_warranty": {"perspective": "internal", "weight": 0.10, "start": 21.0, "best": 5.0, "scale": "gap"},
+                "K11_yield": {"perspective": "internal", "weight": 0.15, "start": 0.88, "best": 0.96, "scale": "gap"},
+                "K12_inv_acc": {"perspective": "internal", "weight": 0.10, "start": 0.85, "best": 0.99, "scale": "gap"},
+                "K13_recv_err": {"perspective": "internal", "weight": 0.05, "start": 0.06, "best": 0.01, "scale": "gap"},
+                "K14_supply_fill": {"perspective": "internal", "weight": 0.10, "start": 1.0, "best": 1.0, "scale": "fraction"},
+                "K15_ap_match": {"perspective": "internal", "weight": 0.10, "start": 0.70, "best": 0.97, "scale": "gap"},
+                "K16_close_days": {"perspective": "internal", "weight": 0.10, "start": 12.0, "best": 4.0, "scale": "gap"},
+                "K17_fc_acc": {"perspective": "internal", "weight": 0.15, "start": None, "best": 1.0, "scale": "fraction"},
+                "K18_uptime": {"perspective": "internal", "weight": 0.15, "start": 0.93, "best": 0.995, "scale": "gap"},
+                "K19_trained": {"perspective": "learning", "weight": 0.30, "start": 0.0, "best": 1.0, "scale": "gap"},
+                "K20_turnover": {"perspective": "learning", "weight": 0.25, "start": 0.045, "best": 0.02, "scale": "gap"},
+                "K21_hire_days": {"perspective": "learning", "weight": 0.10, "start": 60.0, "best": 30.0, "scale": "gap"},
+                "K22_on_time": {"perspective": "learning", "weight": 0.15, "start": 0.0, "best": 1.0, "scale": "gap"},
+                "DQ_index": {"perspective": "learning", "weight": 0.20, "start": 0.72, "best": 1.0, "scale": "gap"},
+            },
+        },
         "kpis": {
             "rules": {k: {"base": b, "best": best, "weights": dict(w)} for k, (b, best, w) in m.KPI_RULES.items()},
             "order": list(m.KPI_ORDER),

@@ -194,6 +194,7 @@ options:
     - technology
     platform: cloud
     store: null
+    need: 1
   onprem:
     capex: 0.9
     opex: 0.04
@@ -208,6 +209,7 @@ options:
     - technology
     platform: onprem
     store: null
+    need: 1
   hybrid_plat:
     capex: 0.6
     opex: 0.07
@@ -222,6 +224,7 @@ options:
     - technology
     platform: hybrid
     store: null
+    need: 1
   sap:
     capex: 1.8
     opex: 0.12
@@ -242,6 +245,7 @@ options:
     - operations
     platform: null
     store: null
+    need: 2
   netsuite:
     capex: 1.2
     opex: 0.1
@@ -262,6 +266,7 @@ options:
     - operations
     platform: null
     store: null
+    need: 2
   kingdee:
     capex: 0.9
     opex: 0.08
@@ -282,6 +287,7 @@ options:
     - operations
     platform: null
     store: null
+    need: 2
   custom_erp:
     capex: 2.6
     opex: 0.06
@@ -302,6 +308,7 @@ options:
     - operations
     platform: null
     store: null
+    need: 2
   hybrid_erp:
     capex: 2.1
     opex: 0.13
@@ -322,6 +329,7 @@ options:
     - operations
     platform: null
     store: null
+    need: 2
   siemens_mes:
     capex: 0.9
     opex: 0.06
@@ -336,6 +344,7 @@ options:
     - operations
     platform: null
     store: null
+    need: 3
   hybrid_mes:
     capex: 1.1
     opex: 0.06
@@ -350,6 +359,7 @@ options:
     - operations
     platform: null
     store: null
+    need: 3
   scm_suite:
     capex: 0.7
     opex: 0.07
@@ -367,6 +377,7 @@ options:
     - outbound_logistics
     platform: null
     store: null
+    need: 4
   extranet:
     capex: 0.4
     opex: 0.02
@@ -381,6 +392,7 @@ options:
     - inbound_logistics
     platform: null
     store: null
+    need: 4
   edi:
     capex: 0.15
     opex: 0.02
@@ -397,6 +409,7 @@ options:
     - procurement
     platform: null
     store: null
+    need: 4
   salesforce:
     capex: 0.4
     opex: 0.06
@@ -414,6 +427,7 @@ options:
     - service
     platform: null
     store: null
+    need: 5
   hubspot:
     capex: 0.15
     opex: 0.03
@@ -431,6 +445,7 @@ options:
     - service
     platform: null
     store: null
+    need: 5
   workday:
     capex: 0.35
     opex: 0.04
@@ -446,6 +461,7 @@ options:
     - human_resources
     platform: null
     store: null
+    need: 6
   warehouse:
     capex: 0.25
     opex: 0.05
@@ -459,6 +475,7 @@ options:
     - technology
     platform: null
     store: warehouse
+    need: 7
   lake:
     capex: 0.2
     opex: 0.03
@@ -472,6 +489,7 @@ options:
     - technology
     platform: null
     store: lake
+    need: 7
   integration:
     capex: 0.2
     opex: 0.04
@@ -485,6 +503,7 @@ options:
     - technology
     platform: null
     store: null
+    need: 7
   mdm:
     capex: 0.25
     opex: 0.03
@@ -498,6 +517,7 @@ options:
     - technology
     platform: null
     store: null
+    need: 7
   bi_olap:
     capex: 0.1
     opex: 0.03
@@ -512,6 +532,7 @@ options:
     - sales_marketing
     platform: null
     store: null
+    need: 7
   ml_forecast:
     capex: 0.3
     opex: 0.04
@@ -526,6 +547,7 @@ options:
     - sales_marketing
     platform: null
     store: null
+    need: 8
   ai_vision:
     capex: 0.5
     opex: 0.04
@@ -539,6 +561,7 @@ options:
     - operations
     platform: null
     store: null
+    need: 8
   ai_invoice:
     capex: 0.15
     opex: 0.02
@@ -552,6 +575,7 @@ options:
     - procurement
     platform: null
     store: null
+    need: 8
   ai_churn:
     capex: 0.2
     opex: 0.01
@@ -565,6 +589,7 @@ options:
     - sales_marketing
     platform: null
     store: null
+    need: 8
 unlocks:
   bi_olap:
     requires:
@@ -692,6 +717,153 @@ use:
   additive_caps:
   - supplier_collaboration
   fit_default: 0.45
+scoring:
+  perspectives:
+    financial: 0.25
+    customer: 0.25
+    internal: 0.25
+    learning: 0.25
+  needs: 8
+  users: 273
+  kpis:
+    revenue:
+      perspective: financial
+      weight: 0.35
+      start: 15.0
+      best: null
+      scale: ratio_to_start
+    op_margin:
+      perspective: financial
+      weight: 0.25
+      start: 0.052
+      best: null
+      scale: ratio_to_start
+    K3_cost_kwh:
+      perspective: financial
+      weight: 0.2
+      start: 74.7
+      best: null
+      scale: ratio_to_start_lower
+    K4_value:
+      perspective: financial
+      weight: 0.2
+      start: 0.0
+      best: null
+      scale: omit
+    K5_share:
+      perspective: customer
+      weight: 0.2
+      start: null
+      best: null
+      scale: fraction
+    K6_churn:
+      perspective: customer
+      weight: 0.15
+      start: 0.06
+      best: 0.02
+      scale: gap
+    NPS:
+      perspective: customer
+      weight: 0.25
+      start: 12.0
+      best: 48.0
+      scale: gap
+    K8_on_time:
+      perspective: customer
+      weight: 0.2
+      start: 0.82
+      best: 0.98
+      scale: gap
+    K9_fill:
+      perspective: customer
+      weight: 0.2
+      start: 1.0
+      best: 1.0
+      scale: fraction
+    K10_warranty:
+      perspective: internal
+      weight: 0.1
+      start: 21.0
+      best: 5.0
+      scale: gap
+    K11_yield:
+      perspective: internal
+      weight: 0.15
+      start: 0.88
+      best: 0.96
+      scale: gap
+    K12_inv_acc:
+      perspective: internal
+      weight: 0.1
+      start: 0.85
+      best: 0.99
+      scale: gap
+    K13_recv_err:
+      perspective: internal
+      weight: 0.05
+      start: 0.06
+      best: 0.01
+      scale: gap
+    K14_supply_fill:
+      perspective: internal
+      weight: 0.1
+      start: 1.0
+      best: 1.0
+      scale: fraction
+    K15_ap_match:
+      perspective: internal
+      weight: 0.1
+      start: 0.7
+      best: 0.97
+      scale: gap
+    K16_close_days:
+      perspective: internal
+      weight: 0.1
+      start: 12.0
+      best: 4.0
+      scale: gap
+    K17_fc_acc:
+      perspective: internal
+      weight: 0.15
+      start: null
+      best: 1.0
+      scale: fraction
+    K18_uptime:
+      perspective: internal
+      weight: 0.15
+      start: 0.93
+      best: 0.995
+      scale: gap
+    K19_trained:
+      perspective: learning
+      weight: 0.3
+      start: 0.0
+      best: 1.0
+      scale: gap
+    K20_turnover:
+      perspective: learning
+      weight: 0.25
+      start: 0.045
+      best: 0.02
+      scale: gap
+    K21_hire_days:
+      perspective: learning
+      weight: 0.1
+      start: 60.0
+      best: 30.0
+      scale: gap
+    K22_on_time:
+      perspective: learning
+      weight: 0.15
+      start: 0.0
+      best: 1.0
+      scale: gap
+    DQ_index:
+      perspective: learning
+      weight: 0.2
+      start: 0.72
+      best: 1.0
+      scale: gap
 kpis:
   rules:
     K11_yield:

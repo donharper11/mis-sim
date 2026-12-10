@@ -71,7 +71,7 @@ to an older digest), which made Review/Dashboard fail and the UI crash to blank.
   `quellis_isolation_fixture` no longer carry `transformation.yaml`, so their digest is
   unchanged. S3 section market step LOCAL PASS 2026-12-11: one shared round after every team
   is locked; a 3-team game equals `run_scripts`; a 10-team round equals `run_round` and the
-  ten advances finish within 30s. S4 why LOCAL PASS 2026-12-11 for the KPIs the engine computes (capabilities, drift, data quality, and the market quantities on the round). Firm score is open: design/10 §3.2 does not set how the four perspectives combine, and K4, K5, K19 and K22 are not computed yet. Next: those, then S5 screens, S6 switch. Not deployed.
+  ten advances finish within 30s. S4 why and firm score LOCAL PASS 2026-12-11. The four perspectives count one quarter each. On the six-team mix the mean firm scores are competent 0.626, median 0.400, negligent 0.287. K4 is reported and left out of the index because it has no scale. Revenue, margin and cost are capped at their opening level. Next: S5 screens, S6 switch. Not deployed.
 
 ## Readiness target — clarified by the user, 2026-10-07
 
