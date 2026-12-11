@@ -46,6 +46,28 @@ function showProblem(host, message) {
   shadow.append(note);
 }
 
+function researchLive(briefs, walks, progress) {
+  const procs = {};
+  for (const item of walks?.processes || []) {
+    if (item?.id && item.walk) procs[item.id] = item.walk;
+  }
+  return {
+    lede: briefs?.lede || "",
+    source: briefs?.source || "",
+    units: briefs?.units || [],
+    procs,
+    progress: progress?.items || {},
+  };
+}
+
+function saveResearchProgress(instanceId, proc, state) {
+  const item = `walk.${String(proc).toLowerCase()}`;
+  return apiClient
+    .put(`/instances/${instanceId}/learning/${item}`, { state })
+    .then(() => ({ ok: true }))
+    .catch((error) => ({ error: errorMessage(error, "This walk could not be saved.") }));
+}
+
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
@@ -76,6 +98,30 @@ export default function DesignScreen({ view, context }) {
 
     async function open() {
       const screenProps = { round: facts.roundNumber };
+      if (view === "research") {
+        if (!instanceId) {
+          showProblem(host, "Research could not be loaded.");
+          return;
+        }
+        try {
+          const [briefs, walks, progress] = await Promise.all([
+            apiClient.get(`/instances/${instanceId}/learning/unit-briefs`),
+            apiClient.get(`/instances/${instanceId}/learning/walks`),
+            apiClient.get(`/instances/${instanceId}/learning`),
+          ]);
+          if (cancel) return;
+          const live = researchLive(briefs.data, walks.data, progress.data);
+          if (!live.units.length || !Object.keys(live.procs).length) {
+            showProblem(host, "This case does not include unit briefs and process walks.");
+            return;
+          }
+          screenProps.live = live;
+          screenProps.onProgress = (proc, state) => saveResearchProgress(instanceId, proc, state);
+        } catch (error) {
+          if (!cancel) showProblem(host, errorMessage(error, "Research could not be loaded."));
+          return;
+        }
+      }
       if (view === "market" || view === "data") {
         const screenName = view === "data" ? "data hub" : "marketplace";
         if (!instanceId) {

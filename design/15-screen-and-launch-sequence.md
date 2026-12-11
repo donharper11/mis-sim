@@ -8,7 +8,7 @@
 
 The 10-round case runs. A student on the preview can open all twelve designed screens. Three of those screens save real decisions. The other nine still show the prototype's sample company. The public site still shows the old shell.
 
-- Branch `build/readiness-2026-10-06` at `9bfbd98`, pushed, not deployed.
+- Branch `build/readiness-2026-10-06` at `fadda38`, pushed, not deployed. A1 passed on a disposable stack on 2026-12-12.
 - Public site https://mis-sim.camdani.com is `df992ff`.
 - Sections A and B are the 6-round case, round 1, demo accounts, no live students.
 - Section C is the 10-round preview. Student M2-301 sees the designed screens.
@@ -24,7 +24,7 @@ The 10-round case runs. A student on the preview can open all twelve designed sc
 | D2 | Save an audit, cleansing, or governance for a real data set | Done, `d1d2edf` |
 | D3 | Save a hire for one of the four real roles | Done, `9bfbd98` |
 
-We are between D3 and A1. The next step is A1. Do not start A2, and do not start the launch steps, while A1 is open.
+A1 passed on a disposable stack on 2026-12-12. The next step is A2. Do not start A3, and do not start the launch steps, while A2 is open.
 
 ## Two finish lines
 
@@ -49,7 +49,7 @@ We are between D3 and A1. The next step is A1. Do not start A2, and do not start
 
 Show the nine unit briefs and the four process walks that already play on the old Research page. Spotting a problem stays on that student and does not change the firm score. Interviews are not this step.
 
-Done when a disposable browser, signed in as M2-301, opens Research, sees the real unit names, opens a walk, and does not see Team Volt.
+Done when a disposable browser, signed in as M2-301, opens Research, sees the real unit names, opens a walk, and does not see Team Volt. Passed 2026-12-12.
 
 ### A2 — Applications
 
