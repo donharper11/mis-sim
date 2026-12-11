@@ -99,6 +99,13 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
 
+<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">IT Lab</h1></div>
+<p class="pg-desc">This case does not include that exercise.</p>
+</header>
+</sc-if>
+
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">IT Lab</h1><span class="pg-tag">Laudon ch. 5</span></div>
 <p class="pg-desc">Set up, test and deploy the new technology you bought. Until then it has no effect.</p>
@@ -693,6 +700,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <p style="margin:0;font-size:12px;color:#626F86">Prototype · simulated hosts, consoles and events · Quellis Energy Systems is fictional.</p>
+</sc-if>
 </main>
 </div>
 </x-dc>
@@ -1102,7 +1110,10 @@ class Component extends DCLogic {
       self.setState(q); }, 500);
     else if (!needTick && self.iv) { clearInterval(self.iv); self.iv = null; }
     var TABS = [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']];
+    var saved = self.props.live || null;
     return {
+      showSample: !saved,
+      showLive: !!saved,
       isList: st.view === 'list', isVirt: st.view === 'virt', isEdge: st.view === 'edge', eg: eg, isAi: st.view === 'ai', ai: aiv, isQm: st.view === 'qm', qm: qmv, goList: function () { self.setState({ view: 'list', con: '' }); },
       life: ['Bought on IT infrastructure', 'Pending', 'In lab', 'Tested', 'Deployed: has an effect'].map(function (l, i) { var c = [['#F7F8F9', '#44546F'], STG.Pending, STG['In lab'], STG.Tested, STG.Deployed][i]; return { label: l, bg: c[0], fg: c[1], arrow: i < 4 ? '→' : '' }; }),
       items: [

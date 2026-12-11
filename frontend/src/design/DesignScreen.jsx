@@ -287,6 +287,28 @@ export default function DesignScreen({ view, context }) {
         }
         screenProps.live = { name: strategyName };
       }
+      if (view === "inbox" || view === "lab" || view === "powerhouse") {
+        screenProps.live = { note: true };
+      }
+      if (view === "infrastructure") {
+        if (!instanceId) {
+          showProblem(host, "IT infrastructure could not be loaded.");
+          return;
+        }
+        try {
+          const response = await apiClient.get(`/instances/${instanceId}/transformation`);
+          if (cancel) return;
+          if (!response.data?.enabled) {
+            showProblem(host, "This case does not include IT infrastructure.");
+            return;
+          }
+          const platform = mapLive(response.data).platform || "—";
+          screenProps.live = { note: true, platform };
+        } catch (error) {
+          if (!cancel) showProblem(host, errorMessage(error, "IT infrastructure could not be loaded."));
+          return;
+        }
+      }
       if (view === "market" || view === "data") {
         const screenName = view === "data" ? "data hub" : "marketplace";
         if (!instanceId) {

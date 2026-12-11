@@ -99,6 +99,13 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
 
+<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">IT Powerhouse</h1></div>
+<p class="pg-desc">This case does not include that exercise.</p>
+</header>
+</sc-if>
+
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">IT Powerhouse</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div>
 <p class="pg-desc">One-off programs that help the whole firm take up change.</p>
@@ -276,6 +283,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <p style="margin:0;font-size:12px;color:#626F86">Prototype · replies, attendance and questions are sample case material (first guesses) · sample programs and prices (first guesses) · Quellis Energy Systems is fictional.</p>
+</sc-if>
 </main>
 </div>
 </x-dc>
@@ -339,7 +347,10 @@ class Component extends DCLogic {
         buy: function () { if (blocked) return; var id = 'BO-' + ('0' + (owned.length + 1)).slice(-2); self.setState({ owned: owned.concat([{ id: id, key: b.key, target: b.target === 'none' ? 'Firm-wide' : tgt, round: ROUND, status: 'Planned' }]), open: '', target: '', view: 'existing' }); } };
     }
     var TK = { none: 'Firm-wide', unit: 'One unit', golive: 'One go-live' };
+    var saved = self.props.live || null;
     return {
+      showSample: !saved,
+      showLive: !!saved,
       isLanding: st.view === 'landing', isExisting: st.view === 'existing', isShop: st.view === 'shop', isEvents: st.view === 'events', ev: self.evVals(B),
       goEvents: function () { self.setState({ view: 'events' }); },
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); }, goShop: function () { self.setState({ view: 'shop' }); },
