@@ -100,34 +100,43 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
 
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;color:#44546F;background:#fff;border:1px solid #DCDFE4;border-radius:4px;padding:8px 12px">
 <span>Running on <strong style="color:#172B4D">Volt Hybrid 1.0</strong></span>
 <sc-for list="{{platform}}" as="p" hint-placeholder-count="5"><span>{{p.k}}: <strong style="color:{{p.fg}}">{{p.v}}</strong></span></sc-for>
 </div>
+</sc-if>
+<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#44546F">{{caseNote}}</p>
+</sc-if>
 
 <sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></span><h1 class="pg-title">Applications</h1><span class="pg-tag">Laudon ch. 2, 9</span></div>
 <p class="pg-desc">The systems each unit works in every day: what to buy, build or keep.</p>
 </header>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></span>
 <span style="font-size:20px;font-weight:600">View existing applications</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">See what each unit uses today and how well it meets the unit's needs. Open any row to change it.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
 </button>
+</sc-if>
 <button type="button" class="big" onClick="{{goDemo}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
 <span style="font-size:20px;font-weight:600">Watch a vendor demo</span>
-<span style="font-size:14px;color:#44546F;line-height:1.5">Click through a product with Quellis records, replaying a problem from your inbox. Then mark a fit-gap checklist against the unit's needs.</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">{{demoBlurb}}</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{demoLine}}</span>
 </button>
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
 <span style="font-size:20px;font-weight:600">Add a new application</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">Pick the application, browse the marketplace (suite modules, best-of-breed products, or build your own), then choose the tier and features.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">5 short steps · Laudon ch. 9, 11, 12</span>
 </button>
+</sc-if>
 </div>
 </sc-if>
 
@@ -323,7 +332,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{isDemo}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{dm.back}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">{{dm.backLabel}}</button>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span><h1 class="pg-title">Vendor demos and fit-gap</h1><span class="pg-tag">Laudon ch. 2, 9</span></div><p class="pg-desc">Click through a product's main screens with Quellis records, then mark how well it covers the unit's needs.</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span><h1 class="pg-title">{{demoTitle}}</h1><span class="pg-tag">Laudon ch. 2, 9</span></div><p class="pg-desc">{{demoDesc}}</p></div>
 </header>
 
 <div role="tablist" aria-label="Demos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
@@ -358,6 +367,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{dm.scr.note}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#7F5F01">{{dm.scr.note}}</div></sc-if>
 </section>
 
+<sc-if value="{{showFit}}" hint-placeholder-val="{{ true }}">
 <section class="card" aria-label="Fit-gap checklist" style="flex:2 1 400px;min-width:0;padding:16px;display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0;font-size:16px;font-weight:600">Fit-gap: {{dm.cur.unit}}</h2><span style="font-size:12px;color:#5E6B81">{{dm.marked}} of 5 marked</span></div>
 <p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">For each need, what would it take with {{dm.cur.product}}? <strong>Fits</strong> works as delivered · <strong>Configure</strong> set up by Quellis, no code · <strong>Add-on</strong> another module or product · <strong>Gap</strong> not covered.</p>
@@ -370,10 +380,14 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-for>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #EBECF0;padding-top:12px"><button type="button" class="btn primary" onClick="{{dm.compare}}" aria-disabled="{{dm.cmpOff}}" style="opacity:{{dm.cmpOp}}">Compare with the vendor's answers</button><span style="font-size:13px;color:#44546F">{{dm.result}}</span></div>
 </section>
+</sc-if>
+<sc-if value="{{dm.note}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{dm.note}}</p></sc-if>
 </div>
 </sc-if>
 
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <p style="margin:0;font-size:12px;color:#626F86">Prototype · demo screens are illustrations made for this case, not the vendors' real screens · sample prices and levels (design/11 add-ons, first guesses) · vendor names as text only · Quellis Energy Systems is fictional.</p>
+</sc-if>
 </main>
 </div>
 </x-dc>
@@ -381,7 +395,10 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { view: 'landing', step: 0, maxStep: 0, gateMsg: '', unit: 8, arch: 'suite', vendor: '', tier: 1, custom: [], build: [0, 1, 2], adds: [], q: -1, wizMsg: '', added: [{ unit: 5, pid: 'SW-111', prodId: 'SW-111', app: 'Oracle Fusion Cloud ERP', module: 'Finance', used: 'Ledger, close, budgets and reporting', arch: 'Suite module', vendor: 'Oracle', tier: 'Standard', tierI: 1, adds: [], addons: [], custom: [], build: [], fit: 0.29, baseOp: 0.045, cost: 0.045, created: '2', pending: false }], uSel: 8, edit: -1, ed: null, demo: 'D1', dstep: 0, fg: {}, fgShown: {}, demoFrom: 'landing' };
+    var demos = props.live && props.live.demos;
+    var first = demos && demos.length ? demos[0].id : 'D1';
+    var saved = demos && demos.length ? ((props.live.progress || {})['demo.' + String(first).toLowerCase()] || {}) : {};
+    this.state = { view: 'landing', step: 0, maxStep: 0, gateMsg: '', unit: 8, arch: 'suite', vendor: '', tier: 1, custom: [], build: [0, 1, 2], adds: [], q: -1, wizMsg: '', added: [{ unit: 5, pid: 'SW-111', prodId: 'SW-111', app: 'Oracle Fusion Cloud ERP', module: 'Finance', used: 'Ledger, close, budgets and reporting', arch: 'Suite module', vendor: 'Oracle', tier: 'Standard', tierI: 1, adds: [], addons: [], custom: [], build: [], fit: 0.29, baseOp: 0.045, cost: 0.045, created: '2', pending: false }], uSel: 8, edit: -1, ed: null, demo: first, dstep: Number.isInteger(saved.step) ? saved.step : 0, fg: {}, fgShown: {}, demoFrom: 'landing', demoNote: '' };
   }
   renderVals() {
     var APROD = {"SW-040": ["Spreadsheet", "Microsoft Excel", "Microsoft"], "SW-035": ["Email client", "Microsoft Outlook", "Microsoft"], "SW-100": ["Accounting system", "Sage 300", "Sage"], "SW-101": ["Design (CAD)", "Autodesk AutoCAD", "Autodesk"], "SW-110": ["ERP suite", "SAP S/4HANA", "SAP"], "SW-111": ["ERP suite", "Oracle Fusion Cloud ERP", "Oracle"], "SW-112": ["ERP suite", "Microsoft Dynamics 365", "Microsoft"], "SW-113": ["ERP suite", "Kingdee Cloud", "Kingdee"], "SW-120": ["Warehouse management", "Manhattan WMS", "Manhattan Associates"], "SW-121": ["Warehouse management", "Blue Yonder WMS", "Blue Yonder"], "SW-122": ["Manufacturing execution (MES)", "Siemens Opcenter", "Siemens"], "SW-123": ["Manufacturing execution (MES)", "Rockwell Plex", "Rockwell Automation"], "SW-124": ["Transport management", "Oracle Transportation Management", "Oracle"], "SW-125": ["Transport management", "Blue Yonder TMS", "Blue Yonder"], "SW-126": ["CRM", "Salesforce Sales Cloud", "Salesforce"], "SW-127": ["CRM", "HubSpot Sales Hub", "HubSpot"], "SW-128": ["CRM", "Salesforce Service Cloud", "Salesforce"], "SW-129": ["CRM", "ServiceNow Customer Service", "ServiceNow"], "SW-130": ["Financials", "Oracle NetSuite", "Oracle"], "SW-131": ["Financials", "Workday Financials", "Workday"], "SW-132": ["Human capital management", "Workday HCM", "Workday"], "SW-133": ["Human capital management", "SAP SuccessFactors", "SAP"], "SW-134": ["IT service management", "ServiceNow ITSM", "ServiceNow"], "SW-135": ["IT service management", "Jira Service Management", "Atlassian"], "SW-136": ["Procurement", "SAP Ariba", "SAP"], "SW-137": ["Procurement", "Coupa", "Coupa"], "SV-001": ["IT services", "In-house IT team", "Quellis (in-house)"], "SV-002": ["IT services", "Accenture", "Accenture"]};
@@ -535,7 +552,14 @@ class Component extends DCLogic {
     return {
       platform: pfeat.map(function (p) { return { k: PN[p], v: Math.round(PR[p] * 100) + ' / 100', fg: wfg(PR[p]) }; }),
       isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isDemo: st.view === 'demo', dm: self.demoVals(U),
-      goDemo: function () { self.setState({ view: 'demo', demoFrom: 'landing' }); }, demoLine: '3 demos · ' + Object.keys(st.fgShown || {}).length + (Object.keys(st.fgShown || {}).length === 1 ? ' fit-gap done' : ' fit-gaps done'),
+      showSample: !(self.props.live && self.props.live.demos && self.props.live.demos.length),
+      showLive: !!(self.props.live && self.props.live.demos && self.props.live.demos.length),
+      showFit: !(self.props.live && self.props.live.demos && self.props.live.demos.length),
+      caseNote: (self.props.live && self.props.live.demos && self.props.live.demos.length) ? 'Buying a system stays on the Marketplace. These demos do not change the firm score.' : '',
+      demoTitle: (self.props.live && self.props.live.demos && self.props.live.demos.length) ? 'Vendor demos' : 'Vendor demos and fit-gap',
+      demoDesc: (self.props.live && self.props.live.demos && self.props.live.demos.length) ? 'Click through a product with this case\'s records. These demos do not change the firm score.' : 'Click through a product\'s main screens with Quellis records, then mark how well it covers the unit\'s needs.',
+      demoBlurb: (self.props.live && self.props.live.demos && self.props.live.demos.length) ? 'Click through the three products in this case. Nothing here changes the firm score, and nothing here buys a system.' : 'Click through a product with Quellis records, replaying a problem from your inbox. Then mark a fit-gap checklist against the unit\'s needs.',
+      goDemo: function () { self.setState({ view: 'demo', demoFrom: 'landing' }); }, demoLine: (self.props.live && self.props.live.demos && self.props.live.demos.length) ? (self.props.live.demos.length + ' demos · these do not change the firm score') : ('3 demos · ' + Object.keys(st.fgShown || {}).length + (Object.keys(st.fgShown || {}).length === 1 ? ' fit-gap done' : ' fit-gaps done')),
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); },
       goWizard: function () { self.setState({ view: 'wizard', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', vendor: '', mf: 'all', adds: defaultsOf(U[st.unit]), custom: [], q: -1 }); },
       existingLine: inv.length + ' applications across 9 units · ' + st.added.length + ' added by your team',
@@ -614,7 +638,47 @@ class Component extends DCLogic {
         var n = st.step + 1; self.setState({ step: n, maxStep: Math.max(st.maxStep, n), gateMsg: '', wizMsg: '' }); }
     };
   }
+  liveDemoVals(demos) {
+    var self = this, st = this.state, byId = {}, key = st.demo;
+    demos.forEach(function (item) { byId[item.id] = item; });
+    if (!byId[key]) key = demos[0].id;
+    var d = byId[key], n = d.steps.length, step = Math.min(st.dstep || 0, n - 1), s = d.steps[step];
+    var TONE = { link: '#0055CC', bad: '#AE2E24' };
+    var AK = { warn: ['#FFF7D6', '#A54800'], info: ['#E9F2FF', '#0055CC'], ok: ['#DCFFF1', '#216E4E'] };
+    var ak = AK[(s.alert && s.alert.kind) || 'info'] || AK.info;
+    var fieldOf = function (f) { return { k: f.k, v: f.v, fg: TONE[f.tone] || '#172B4D' }; };
+    var rowOf = function (row) {
+      if (Array.isArray(row)) return { cells: row, bg: 'transparent', fw: '400' };
+      var cells = row.cells || [];
+      return { cells: cells, bg: row.highlight ? '#FFF7D6' : 'transparent', fw: row.highlight ? '700' : '400' };
+    };
+    var progressOf = function (id) { return ((self.props.live && self.props.live.progress) || {})['demo.' + String(id).toLowerCase()] || {}; };
+    var remember = function (id, nextStep) {
+      self.setState({ demo: id, dstep: nextStep, demoNote: '' });
+      if (!self.props.onProgress) return;
+      Promise.resolve(self.props.onProgress(id, { step: nextStep })).then(function (res) {
+        if (self.state.demo !== id) return;
+        self.setState({ demoNote: res && res.error ? res.error : 'Saved for you. This does not change the firm score.' });
+      });
+    };
+    return {
+      back: function () { self.setState({ view: 'landing', demoNote: '' }); }, backLabel: '← Back', note: st.demoNote || '',
+      list: demos.map(function (x) {
+        var on = x.id === key, saved = progressOf(x.id), started = Number.isInteger(saved.step) && saved.step > 0;
+        return { sel: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', glyph: x.glyph, color: x.color, product: x.product, pid: x.pid, unit: x.unit, problem: x.problem,
+          status: started ? 'Started' : 'Not started', stFg: started ? '#216E4E' : '#5E6B81',
+          go: function () { var sv = progressOf(x.id); self.setState({ demo: x.id, dstep: Number.isInteger(sv.step) ? sv.step : 0, demoNote: '' }); } };
+      }),
+      cur: { product: d.product, unit: d.unit, color: d.color, url: d.url, who: d.who, initials: d.initials, subject: d.subject, quote: d.quote },
+      steps: d.steps.map(function (x, i) { var on = i === step, past = i < step; return { label: (i + 1) + '. ' + x.tab, cur: on ? 'step' : 'false', bg: on ? '#0C66E4' : past ? '#E9F2FF' : '#fff', fg: on ? '#fff' : past ? '#0055CC' : '#44546F', bd: on || past ? '#0C66E4' : '#C7CCD4', go: function () { remember(d.id, i); } }; }),
+      scr: { crumb: s.crumb, user: s.user, title: s.title, alert: (s.alert && s.alert.text) || '', alertHead: (s.alert && s.alert.head) || '', alertBg: ak[0], alertBd: ak[1],
+        hasFields: !!(s.fields && s.fields.length), fields: (s.fields || []).map(fieldOf), hasTable: !!(s.rows && s.rows.length), cols: s.cols || [], rows: (s.rows || []).map(rowOf), say: s.say, note: s.note || '', hot: s.hot || '' },
+      next: function () { remember(d.id, step + 1); }, done: !s.hot, restart: function () { remember(d.id, 0); },
+      marked: '0', fg: [], cmpOff: 'true', cmpOp: '.5', compare: function () {}, result: ''
+    };
+  }
   demoVals(U) {
+    if (this.props.live && this.props.live.demos && this.props.live.demos.length) return this.liveDemoVals(this.props.live.demos);
     var self = this, st = this.state, key = st.demo || 'D1';
     var F = function (k, v, fg) { return { k: k, v: v, fg: fg || '#172B4D' }; };
     var R = function (cells, hi) { return { cells: cells, bg: hi ? '#FFF7D6' : 'transparent', fw: hi ? '700' : '400' }; };

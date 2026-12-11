@@ -68,6 +68,21 @@ function saveResearchProgress(instanceId, proc, state) {
     .catch((error) => ({ error: errorMessage(error, "This walk could not be saved.") }));
 }
 
+function demosLive(catalog, progress) {
+  return {
+    demos: catalog?.demos || [],
+    progress: progress?.items || {},
+  };
+}
+
+function saveDemoProgress(instanceId, id, state) {
+  const item = `demo.${String(id).toLowerCase()}`;
+  return apiClient
+    .put(`/instances/${instanceId}/learning/${item}`, { state })
+    .then(() => ({ ok: true }))
+    .catch((error) => ({ error: errorMessage(error, "This demo could not be saved.") }));
+}
+
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
@@ -119,6 +134,29 @@ export default function DesignScreen({ view, context }) {
           screenProps.onProgress = (proc, state) => saveResearchProgress(instanceId, proc, state);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "Research could not be loaded."));
+          return;
+        }
+      }
+      if (view === "applications") {
+        if (!instanceId) {
+          showProblem(host, "Applications could not be loaded.");
+          return;
+        }
+        try {
+          const [demos, progress] = await Promise.all([
+            apiClient.get(`/instances/${instanceId}/learning/demos`),
+            apiClient.get(`/instances/${instanceId}/learning`),
+          ]);
+          if (cancel) return;
+          const live = demosLive(demos.data, progress.data);
+          if (live.demos.length !== 3) {
+            showProblem(host, "This case does not include the three vendor demos.");
+            return;
+          }
+          screenProps.live = live;
+          screenProps.onProgress = (id, state) => saveDemoProgress(instanceId, id, state);
+        } catch (error) {
+          if (!cancel) showProblem(host, errorMessage(error, "Applications could not be loaded."));
           return;
         }
       }
