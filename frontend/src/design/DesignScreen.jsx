@@ -37,6 +37,12 @@ function liveFacts(context) {
   };
 }
 
+function strategyLive(context) {
+  const dashboard = context?.dashboard;
+  const team = dashboard?.teams?.find((item) => item.id === dashboard.selected_team_id) || dashboard?.teams?.[0];
+  return { name: team?.strategy_label || "" };
+}
+
 function showProblem(host, message) {
   const shadow = host.shadowRoot || host.attachShadow({ mode: "open" });
   shadow.replaceChildren();
@@ -155,6 +161,7 @@ export default function DesignScreen({ view, context }) {
   const hostRef = useRef(null);
   const navigate = useNavigate();
   const facts = liveFacts(context);
+  const strategyName = strategyLive(context).name;
   const instanceId = context?.instance?.instance_id;
 
   useEffect(() => {
@@ -273,6 +280,13 @@ export default function DesignScreen({ view, context }) {
           return;
         }
       }
+      if (view === "strategy") {
+        if (!strategyName) {
+          showProblem(host, "This section does not have a strategy.");
+          return;
+        }
+        screenProps.live = { name: strategyName };
+      }
       if (view === "market" || view === "data") {
         const screenName = view === "data" ? "data hub" : "marketplace";
         if (!instanceId) {
@@ -319,7 +333,7 @@ export default function DesignScreen({ view, context }) {
       cancel = true;
       unmount();
     };
-  }, [view, navigate, instanceId, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
+  }, [view, navigate, instanceId, strategyName, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
 
   return <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />;
 }

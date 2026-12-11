@@ -99,6 +99,17 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 1 of 10</span></div>
 
+<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span><h1 class="pg-title">Strategy</h1></div>
+<p class="pg-desc">The strategy this section was given.</p>
+</header>
+<section aria-label="Section strategy" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:8px;max-width:720px">
+<h2 style="margin:0;font-size:28px;font-weight:700">{{strategyName}}</h2>
+<p style="margin:0;font-size:16px;line-height:1.5">This is the strategy for this section. Choosing another one does not change the result.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <header class="pg-head pg-bar">
 <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span><h1 class="pg-title">Strategy</h1><span class="pg-tag">Laudon ch. 3</span></div><p class="pg-desc">Choose how Quellis competes. Each unit's priorities and the scorecard follow from it.</p></div>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#5E6B81">Current</span> <strong>{{curName}}</strong></span><span><span style="color:#5E6B81">Status</span> <strong style="color:{{lockFg}}">{{lockLine}}</strong></span></div>
@@ -171,6 +182,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <p style="margin:0;font-size:12px;color:#5E6B81">Prototype · rules from spec 09 S32–S33 and design/11 §2 (first guesses to calibrate) · other teams' strategies are sample data · Quellis Energy Systems is fictional.</p>
+</sc-if>
 </main>
 </div>
 </x-dc>
@@ -212,7 +224,11 @@ class Component extends DCLogic {
     else if (free) { actTitle = 'Switch to ' + sc[0] + '?'; actText = 'Free until round 2 closes. Lead needs and the scorecard switch when the round closes.'; actLabel = 'Make ' + sc[0] + ' our strategy'; canAct = true; }
     else if (canChange) { actTitle = 'Change to ' + sc[0] + '?'; actText = 'This is your one change. It costs $5M and unsettles staff and customers for two rounds.'; actLabel = 'Review the change'; canAct = true; }
     else { actTitle = 'Strategy locked'; actText = 'Your strategy can no longer change. The table shows what ' + sc[0] + ' would have meant.'; canAct = false; actLabel = ''; }
+    var saved = self.props.live || null;
     return {
+      showSample: !saved,
+      showLive: !!saved,
+      strategyName: saved ? (saved.name || '') : '',
       round: String(round), curName: S[cur][0], selName: sc[0], lockLine: lockLine, lockFg: free ? '#216E4E' : locked ? '#AE2E24' : '#7F5F01',
       timeline: [['Rounds 1–2: choose freely', round <= 2], ['Rounds 3–5: one change, $5M', round >= 3 && round <= 5], ['Round 6 on: locked', round >= 6]].map(function (t, i) { return { label: t[0], bg: t[1] ? '#0C66E4' : '#F1F2F4', fg: t[1] ? '#fff' : '#44546F', arrow: i < 2 ? '→' : '' }; }),
       strats: Object.keys(S).map(function (k) { var s = S[k], on = sel === k; return { code: k, name: s[0], short: s[1], means: s[2], suits: s[3], teams: TEAMS[k], color: s[4], band: s[5], checked: on ? 'true' : 'false', isCur: cur === k, border: on ? '2px solid ' + s[4] : '1px solid #DCDFE4', pick: function () { self.setState({ sel: k }); } }; }),

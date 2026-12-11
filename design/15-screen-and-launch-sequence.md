@@ -6,9 +6,9 @@
 
 ## Where we are
 
-The 10-round case runs. A student on the preview can open all twelve designed screens. Marketplace, Data hub, and Hiring save real decisions. Research, Applications, and Training show this case. Dashboard shows the round result from the same rules the round runs, or says the result appears when the round closes. Rollout lists the systems saved on the Marketplace, with their rollout, cut-over, training, and licences. Inbox, Strategy, IT infrastructure, IT Lab, and IT Powerhouse still show the prototype's sample company. The public site still shows the old shell.
+The 10-round case runs. A student on the preview can open all twelve designed screens. Marketplace, Data hub, and Hiring save real decisions. Research, Applications, and Training show this case. Dashboard shows the round result from the same rules the round runs, or says the result appears when the round closes. Rollout lists the systems saved on the Marketplace, with their rollout, cut-over, training, and licences. Strategy shows the strategy this section was given. Inbox, IT infrastructure, IT Lab, and IT Powerhouse still show the prototype's sample company. The public site still shows the old shell.
 
-- Branch `build/readiness-2026-10-06` at `214bcff`, pushed, not deployed. A1, A2, A3, and A4 are on that tip. A5 passed on a disposable stack on 2026-12-12.
+- Branch `build/readiness-2026-10-06` at `7db5516`, pushed, not deployed. A1 through A5 are on that tip. A6 passed on a disposable stack on 2026-12-12.
 - Public site https://mis-sim.camdani.com is `df992ff`.
 - Sections A and B are the 6-round case, round 1, demo accounts, no live students.
 - Section C is the 10-round preview. Student M2-301 sees the designed screens.
@@ -24,7 +24,7 @@ The 10-round case runs. A student on the preview can open all twelve designed sc
 | D2 | Save an audit, cleansing, or governance for a real data set | Done, `d1d2edf` |
 | D3 | Save a hire for one of the four real roles | Done, `9bfbd98` |
 
-A1, A2, A3, A4, and A5 passed on a disposable stack on 2026-12-12. The next step is A6. Do not start A7, and do not start the launch steps, while A6 is open.
+A1 through A6 passed on a disposable stack on 2026-12-12. The next step is A7. Do not start the launch steps while A7 is open.
 
 ## Two finish lines
 
@@ -79,7 +79,7 @@ Done when the same browser opens Rollout after a saved system and sees that syst
 
 Show the strategy the section was given, in the case's words. The other prototype strategies are not choices, because choosing one does not change the 10-round result. No peer-team names.
 
-Done when the same browser opens Strategy, sees the section's strategy, and does not see Team Volt.
+Done when the same browser opens Strategy, sees the section's strategy, and does not see Team Volt. Passed 2026-12-12.
 
 ### A7 — Screens the case does not run
 
