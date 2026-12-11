@@ -200,6 +200,21 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </section>
 </sc-if>
 
+<sc-if value="{{isHire}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;max-width:880px">{{hiringNote}}</p>
+<sc-if value="{{showHireSave}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="btn primary" onClick="{{saveHires}}">{{hireSaveLabel}}</button><span style="font-size:13px;color:#5E6B81">{{hireSaveMsg}}</span></div></sc-if>
+<section aria-label="Hiring" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="4">
+<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:16px;font-weight:600">{{r.label}}</h2>
+<p style="margin:0;font-size:13px;color:#44546F">Already hired: {{r.already}}. {{r.cost}}</p>
+<sc-if value="{{r.showInput}}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5E6B81">People to add this round<input type="text" inputmode="numeric" aria-label="{{r.inputLabel}}" value="{{r.units}}" onInput="{{r.setUnits}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"></label></sc-if>
+<p style="margin:0;font-size:13px;color:#44546F">{{r.heldText}}</p>
+</div>
+</sc-for>
+</section>
+</sc-if>
+
 <sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
 <div role="dialog" aria-modal="true" aria-label="{{md.name}}" class="card" style="width:min(1080px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
@@ -487,6 +502,26 @@ class Component extends DCLogic {
     var labelOf = function (rows, key) { var row = (rows || []).filter(function (item) { return item.key === key; })[0]; return row ? row.label : key; };
     var setDraft = function (id, patch) { var drafts = Object.assign({}, self.state.drafts); drafts[id] = Object.assign({ rollout: '', cutover: '', train: '', licences: '' }, drafts[id], patch); self.setState({ drafts: drafts }); };
     var chipList = function (rows, selected, onPick) { return (rows || []).map(function (row) { var look = pill(selected === row.key); var extra = row.training_text || row.capital_text || ''; return { label: extra ? row.label + ' · ' + extra : row.label, border: look.border, bg: look.bg, fg: look.fg, pressed: look.pressed, pick: function () { onPick(row.key); } }; }); };
+    var setHire = function (kind, ev) {
+      if (!LIVE || (live && live.locked) || self.state.saving) return;
+      var raw = ev && ev.target ? String(ev.target.value) : String(ev == null ? '' : ev);
+      if (raw !== '' && !/^\d+$/.test(raw)) return;
+      var units = raw === '' ? 0 : Number(raw);
+      var plan = self.state.plan || { buys: [], data: [], hires: [] };
+      var hires = units > 0 ? (plan.hires || []).filter(function (row) { return row.kind !== kind; }).concat([{ kind: kind, units: units }]) : (plan.hires || []).filter(function (row) { return row.kind !== kind; });
+      self.setState({ plan: { buys: plan.buys || [], data: plan.data || [], hires: hires }, problem: '', msg: '' });
+    };
+    var savePlan = function () {
+      if (!LIVE || self.state.saving || !self.props.onSave || (self.props.live && self.props.live.locked)) return;
+      var plan = self.state.plan || { buys: [], data: [], hires: [] };
+      self.setState({ saving: true, problem: '' });
+      Promise.resolve(self.props.onSave(plan)).then(function (next) {
+        if (!next || next.error) { self.setState({ saving: false, problem: (next && next.error) || 'These decisions could not be saved.' }); return; }
+        self.props.live = next;
+        var saved = next.budget && next.budget.after_decisions_text ? 'Saved for this round. After these choices: ' + next.budget.after_decisions_text + '.' : 'Saved for this round.';
+        self.setState({ saving: false, problem: '', msg: saved, plan: { buys: next.buys || [], data: next.data || [], hires: next.hires || [] } });
+      });
+    };
     if (LIVE && op) {
       var buy = (st.plan.buys || []).filter(function (row) { return row.option === op.id; })[0];
       var draft = (st.drafts && st.drafts[op.id]) || { rollout: '', cutover: '', train: '', licences: '' };
@@ -527,26 +562,18 @@ class Component extends DCLogic {
         var plan = self.state.plan || { buys: [], data: [], hires: [] };
         self.setState({ plan: { buys: plan.buys.filter(function (row) { return row.option !== op.id; }), data: plan.data || [], hires: plan.hires || [] }, problem: '', msg: 'Removed from this round. Save to keep it.' });
       };
-      md.save = function () {
-        if (self.state.saving || !self.props.onSave || (self.props.live && self.props.live.locked)) return;
-        var plan = self.state.plan || { buys: [], data: [], hires: [] };
-        self.setState({ saving: true, problem: '' });
-        Promise.resolve(self.props.onSave(plan)).then(function (next) {
-          if (!next || next.error) { self.setState({ saving: false, problem: (next && next.error) || 'These decisions could not be saved.' }); return; }
-          self.props.live = next;
-          var saved = next.budget && next.budget.after_decisions_text ? 'Saved for this round. After these choices: ' + next.budget.after_decisions_text + '.' : 'Saved for this round.';
-          self.setState({ saving: false, problem: '', msg: saved, plan: { buys: next.buys || [], data: next.data || [], hires: next.hires || [] } });
-        });
-      };
+      md.save = savePlan;
     }
     var nd = LIVE ? null : NEEDS[st.need];
     var buyKey = function (rows) { return (rows || []).map(function (row) { return [row.option, row.rollout, row.cutover, row.train, row.licences].join(':'); }).sort().join('|'); };
+    var hireKey = function (rows) { return (rows || []).map(function (row) { return row.kind + ':' + row.units; }).sort().join('|'); };
     var needsOut = LIVE ? live.needs.map(function (n) { var look = pill(String(st.need) === String(n.id)); return { label: n.name, border: look.border, bg: look.bg, fg: look.fg, pressed: look.pressed, pick: function () { self.setState({ need: String(n.id) }); } }; }) : Object.keys(NEEDS).map(function (k) { var look = pill(st.need === k); return { label: NEEDS[k].label, border: look.border, bg: look.bg, fg: look.fg, pressed: look.pressed, pick: function () { self.setState({ need: k }); } }; });
     var routesOut = LIVE ? ALL.filter(function (p) { return String(p.needId) === String(st.need); }).map(function (p) { var tone = TAG[p.type] || TAG.Buy; return { route: p.type, who: p.name, showCover: false, cover: '', rows: [R('Upfront', p.capexText), R('Per round', p.perText), R('Ready in', p.readyText), R('Risk', (p.tags && p.tags[0]) || ''), R('Status', p.statusText || '')], tagBg: tone[0], tagFg: tone[1], actLabel: 'Open in catalogue', act: function () { self.setState({ open: p.id, msg: '' }); } }; }) : nd.routes.map(function (o) { var tone = TAG[o[0]], id = o[4]; return { route: o[0], who: o[1], showCover: true, cover: String(o[2]), rows: o[3], tagBg: tone[0], tagFg: tone[1], actLabel: id ? 'Open in catalogue' : 'Plan a build on Applications', act: function () { if (id) self.setState({ open: id, msg: '' }); else if (typeof window !== 'undefined') window.location.href = 'Applications.dc.html'; } }; });
     var tabs = [['cat', 'Catalogue', ''], ['cmp', 'Shortlist & compare', String(st.short.length)], ['quotes', 'Quotes', LIVE ? '' : String(st.quotes.length)], ['bbh', 'Build, buy or hybrid', '']];
+    if (LIVE) tabs.push(['hire', 'Hiring', '']);
     return {
       tabs: tabs.map(function (t) { var on = st.tab === t[0]; return { label: t[1], n: t[2], hasN: !!t[2] && t[2] !== '0', sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ tab: t[0] }); } }; }),
-      isCat: st.tab === 'cat', isCmp: st.tab === 'cmp', isQuotes: st.tab === 'quotes', isBbh: st.tab === 'bbh',
+      isCat: st.tab === 'cat', isCmp: st.tab === 'cmp', isQuotes: st.tab === 'quotes', isBbh: st.tab === 'bbh', isHire: st.tab === 'hire',
       intro: LIVE ? 'Browse the systems this case can buy, compare up to four, and record this round’s choices.' : 'Browse every product and service Quellis can buy, compare them, and ask vendors for quotes.',
       shortN: String(st.short.length),
       countBLabel: LIVE ? 'Saved this round' : 'Quotes this round',
@@ -559,7 +586,22 @@ class Component extends DCLogic {
       showTco: !LIVE && !!SH.length,
       showStory: !LIVE,
       showCoverNote: !LIVE,
-      dirty: LIVE && buyKey(st.plan && st.plan.buys) !== buyKey(live.buys),
+      dirty: LIVE && (buyKey(st.plan && st.plan.buys) !== buyKey(live.buys) || hireKey(st.plan && st.plan.hires) !== hireKey(live.hires)),
+      showHireSave: LIVE && !(live && live.locked),
+      hiringNote: LIVE ? (live.hiringNote || '') : '',
+      hireSaveLabel: st.saving ? 'Saving…' : 'Save',
+      hireSaveMsg: st.tab === 'hire' ? (st.msg || '') : '',
+      saveHires: savePlan,
+      roles: LIVE ? (live.roles || []).map(function (role) {
+        var planned = ((st.plan && st.plan.hires) || []).filter(function (row) { return row.kind === role.key; })[0];
+        var units = planned ? String(planned.units) : '';
+        return {
+          label: role.label, already: String(role.count == null ? 0 : role.count), cost: role.cost || '',
+          showInput: !(live && live.locked), inputLabel: 'People to add this round, ' + role.label, units: units,
+          setUnits: function (ev) { setHire(role.key, ev); },
+          heldText: live && live.locked ? 'This round is locked, so hiring can no longer be changed.' : ''
+        };
+      }) : [],
       dirtyText: 'This round has choices that are not saved yet.',
       pageProblem: st.problem && !op ? st.problem : '',
       q: st.q, unit: st.unit, setQ: function (e) { self.setState({ q: e.target.value }); },

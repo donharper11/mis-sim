@@ -87,6 +87,13 @@ export function mapLive(view) {
     buys: plan.buys,
     data: plan.data,
     hires: plan.hires,
+    roles: (view?.hires || []).map((row) => ({
+      key: row.key,
+      label: row.label,
+      count: row.count,
+      cost: row.cost_text || "",
+    })),
+    hiringNote: view?.hiring_note || "",
     entities: (view?.data || []).map((row) => ({
       id: row.entity,
       name: row.label,
