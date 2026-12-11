@@ -8,7 +8,7 @@
 
 The 10-round case runs. A student on the preview can open all twelve designed screens. Three of those screens save real decisions. The other nine still show the prototype's sample company. The public site still shows the old shell.
 
-- Branch `build/readiness-2026-10-06` at `fadda38`, pushed, not deployed. A1 and A2 passed on a disposable stack on 2026-12-12.
+- Branch `build/readiness-2026-10-06` at `fadda38`, pushed, not deployed. A1, A2, and A3 passed on a disposable stack on 2026-12-12.
 - Public site https://mis-sim.camdani.com is `df992ff`.
 - Sections A and B are the 6-round case, round 1, demo accounts, no live students.
 - Section C is the 10-round preview. Student M2-301 sees the designed screens.
@@ -24,7 +24,7 @@ The 10-round case runs. A student on the preview can open all twelve designed sc
 | D2 | Save an audit, cleansing, or governance for a real data set | Done, `d1d2edf` |
 | D3 | Save a hire for one of the four real roles | Done, `9bfbd98` |
 
-A1 and A2 passed on a disposable stack on 2026-12-12. The next step is A3. Do not start A4, and do not start the launch steps, while A3 is open.
+A1, A2, and A3 passed on a disposable stack on 2026-12-12. The next step is A4. Do not start A5, and do not start the launch steps, while A4 is open.
 
 ## Two finish lines
 
@@ -61,7 +61,7 @@ Done when the same browser opens Applications, plays one demo, and does not see 
 
 Show the sample lesson that already plays at `/lesson`. The score is the student's and does not change the firm score. No training calendar.
 
-Done when the same browser opens Training, reaches the lesson, and does not see a calendar of sample sessions.
+Done when the same browser opens Training, reaches the lesson, and does not see a calendar of sample sessions. Passed 2026-12-12.
 
 ### A4 — Dashboard
 

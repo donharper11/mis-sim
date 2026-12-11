@@ -83,6 +83,22 @@ function saveDemoProgress(instanceId, id, state) {
     .catch((error) => ({ error: errorMessage(error, "This demo could not be saved.") }));
 }
 
+function lessonLive(catalog, progress) {
+  const lesson = (catalog?.lessons || [])[0] || null;
+  return {
+    lesson,
+    progress: progress?.items || {},
+  };
+}
+
+function saveLessonProgress(instanceId, id, state) {
+  const item = `lesson.${String(id).toLowerCase()}`;
+  return apiClient
+    .put(`/instances/${instanceId}/learning/${item}`, { state })
+    .then(() => ({ ok: true }))
+    .catch((error) => ({ error: errorMessage(error, "This lesson could not be saved.") }));
+}
+
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
@@ -157,6 +173,30 @@ export default function DesignScreen({ view, context }) {
           screenProps.onProgress = (id, state) => saveDemoProgress(instanceId, id, state);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "Applications could not be loaded."));
+          return;
+        }
+      }
+      if (view === "training") {
+        if (!instanceId) {
+          showProblem(host, "Training could not be loaded.");
+          return;
+        }
+        try {
+          const [lessons, progress] = await Promise.all([
+            apiClient.get(`/instances/${instanceId}/learning/lessons`),
+            apiClient.get(`/instances/${instanceId}/learning`),
+          ]);
+          if (cancel) return;
+          const live = lessonLive(lessons.data, progress.data);
+          const lesson = live.lesson;
+          if (!lesson || !lesson.screens?.length || !lesson.questions?.length) {
+            showProblem(host, "This case does not include a sample lesson.");
+            return;
+          }
+          screenProps.live = live;
+          screenProps.onProgress = (id, state) => saveLessonProgress(instanceId, id, state);
+        } catch (error) {
+          if (!cancel) showProblem(host, errorMessage(error, "Training could not be loaded."));
           return;
         }
       }

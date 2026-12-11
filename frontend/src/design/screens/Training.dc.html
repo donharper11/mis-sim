@@ -101,27 +101,44 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 
 <sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg></span><h1 class="pg-title">Training</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div>
-<p class="pg-desc">Set up the training programs your rollouts use.</p>
+<p class="pg-desc">{{pageDesc}}</p>
 </header>
+<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;line-height:1.5;color:#44546F">{{caseNote}}</p>
+</sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg></span>
 <span style="font-size:20px;font-weight:600">View training programs</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">Every program your firm has set up, what it covers, its cost per person, and which rollouts use it.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
 </button>
+</sc-if>
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="big" onClick="{{goCal}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
 <span style="font-size:20px;font-weight:600">Open the training calendar</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">Book this round's classes into the training room, see who is away from work and the cover it costs, and try a two-minute lesson.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">Round 3 · Procurement go-live end of week 2</span>
 </button>
+</sc-if>
+<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="big" onClick="{{goLesson}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg></span>
+<span style="font-size:20px;font-weight:600">Try the sample lesson</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">{{lessonBlurb}}</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{lessonLine}}</span>
+</button>
+</sc-if>
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="big" onClick="{{goWizard}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
 <span style="font-size:20px;font-weight:600">Create a training program</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">Name it, choose what it covers and who it is for, then set the format, length, practice and coaching.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">5 short steps · Laudon ch. 1, Table 1.3</span>
 </button>
+</sc-if>
 </div>
 </sc-if>
 
@@ -339,7 +356,38 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 </sc-if>
 
+<sc-if value="{{isLesson}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg></span><h1 class="pg-title">Try a lesson</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div><p class="pg-desc">{{ls.lede}}</p></div>
+</header>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#44546F">{{caseNote}}</p>
+<p role="status" style="margin:0;font-size:14px;color:#216E4E">{{ls.note}}</p>
+<section class="card" style="padding:0;overflow:hidden;max-width:900px">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;background:{{ls.color}};color:#fff"><strong style="font-size:14px">{{ls.bar}}</strong><span style="margin-left:auto;font-size:12px">{{ls.step}}</span></div>
+<div style="padding:18px;display:flex;flex-direction:column;gap:14px;min-height:260px">
+<sc-if value="{{ls.inPage}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin:0;font-size:17px;font-weight:700">{{ls.crumb}}</h2>
+<div style="border:1px solid #DCDFE4;border-radius:4px;overflow:hidden"><table class="grid"><tbody><sc-for list="{{ls.rows}}" as="r" hint-placeholder-count="3"><tr style="cursor:default"><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2"><td>{{c}}</td></sc-for></tr></sc-for></tbody></table></div>
+<div style="padding:10px 14px;border-radius:4px;background:#E9F2FF;font-size:14px;line-height:1.55">{{ls.say}}</div>
+<div style="display:flex;justify-content:flex-end"><button type="button" class="btn primary" onClick="{{ls.next}}">{{ls.nextLabel}}</button></div>
+</sc-if>
+<sc-if value="{{ls.inQuiz}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin:0;font-size:17px;font-weight:700;line-height:1.45">{{ls.q}}</h2>
+<div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ls.opts}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.go}}" style="font:inherit;font-size:14px;text-align:left;cursor:pointer;padding:12px 14px;border-radius:4px;border:1px solid #C7CCD4;background:#fff;color:#172B4D">{{o.label}}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{ls.done}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:34px;font-weight:800">{{ls.score}} of {{ls.of}}</span><span style="font-size:14px;color:#5E6B81">your score</span></div>
+<sc-for list="{{ls.review}}" as="r" hint-placeholder-count="3"><div style="border-top:1px solid #EBECF0;padding-top:10px;font-size:14px;line-height:1.5"><div style="font-weight:600"><span style="color:{{r.fg}}">{{r.mk}}</span> {{r.q}}</div><div style="color:#44546F">You chose: {{r.mine}} · Answer: <strong>{{r.right}}</strong></div><div style="color:#44546F">{{r.why}}</div></div></sc-for>
+<div><button type="button" class="btn" onClick="{{ls.again}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Try again</button></div>
+</sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <p style="margin:0;font-size:12px;color:#626F86">Prototype · calendar rules, cover cost and the lesson are sample case material (first guesses) · sample programs and prices (first guesses) · Quellis Energy Systems is fictional.</p>
+</sc-if>
 </main>
 </div>
 </x-dc>
@@ -348,8 +396,15 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     var T = function (id, name, covers, aud, format, provider, hours, practice, coach, status) { return { id: id, name: name, covers: covers, aud: aud, format: format, provider: provider, hours: hours, practice: practice, coach: coach, status: status, pending: false }; };
+    var lesson = props.live && props.live.lesson;
+    var savedLesson = { page: 0, ans: {} };
+    if (lesson) {
+      var raw = ((props.live.progress || {})['lesson.' + String(lesson.id).toLowerCase()]) || {};
+      var savedPage = typeof raw.page === 'number' && raw.page >= 0 ? raw.page : 0;
+      savedLesson = { page: savedPage, ans: raw.answers && typeof raw.answers === 'object' ? raw.answers : {} };
+    }
     this.state = {
-      view: 'landing', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', edit: -1, ed: null,
+      view: 'landing', step: 0, maxStep: 0, gateMsg: '', wizMsg: '', edit: -1, ed: null, note: '', lesson: savedLesson,
       cal: { tab: 'cal', sessions: [{ unit: 'PR', prog: 'TR-01', w: 1, d: 0, h: 0, seats: 12 }], form: { w: 1, d: 2, h: 0, unit: 'PR', prog: 'TR-01', seats: 8 }, lesson: { page: 0, ans: {} } },
       w: { name: '', covers: '', aud: ['front'], format: 'class', provider: 'hr', hours: 8, practice: 0, coach: 0 },
       progs: [
@@ -412,7 +467,15 @@ class Component extends DCLogic {
       { label: '4 Depth', ask: 'set the depth', title: 'Set the depth', ch: 'Ch. 1 · training programs', intro: 'Move each slider to show how far you intend to go. The cost per person moves with it.' },
       { label: '5 Review', ask: 'review', title: 'Review', ch: '', intro: 'Check the program, then save it so rollouts can use it.' }
     ];
+    var liveOn = !!(self.props.live && self.props.live.lesson);
     return {
+      showSample: !liveOn, showLive: liveOn, isLesson: st.view === 'lesson',
+      caseNote: liveOn ? 'This lesson is yours. It does not change the firm score.' : '',
+      pageDesc: liveOn ? 'Try the sample lesson for this case.' : 'Set up the training programs your rollouts use.',
+      lessonBlurb: liveOn ? (self.props.live.lesson.lede || '') : '',
+      lessonLine: liveOn ? ((self.props.live.lesson.id || 'Lesson') + ' · this does not change the firm score') : '',
+      goLesson: function () { self.setState({ view: 'lesson', note: '' }); },
+      ls: liveOn ? self.liveLessonVals() : { rows: [], opts: [], review: [], inPage: false, inQuiz: false, done: false, note: '', color: '#C74634' },
       isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isCal: st.view === 'cal', tc: self.calVals(),
       goCal: function () { self.setState({ view: 'cal' }); },
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); },
@@ -518,6 +581,75 @@ class Component extends DCLogic {
         again: function () { lset({ page: 0, ans: {} }); } }
     };
   }
+
+  liveLessonVals() {
+    var self = this;
+    var lesson = self.props.live.lesson;
+    var L = self.state.lesson || { page: 0, ans: {} };
+    var screens = lesson.screens || [];
+    var questions = lesson.questions || [];
+    var page = typeof L.page === 'number' && L.page >= 0 ? L.page : 0;
+    var ans = L.ans || {};
+    var picked = function (i) {
+      var v = ans[i];
+      if (v === undefined || v === null) v = ans[String(i)];
+      if (v === undefined || v === null || v === '') return null;
+      var n = Number(v);
+      return n === Math.floor(n) ? n : null;
+    };
+    var answered = 0, score = 0;
+    questions.forEach(function (q, i) {
+      var choice = picked(i);
+      if (choice === null) return;
+      answered += 1;
+      if (choice === q.answer) score += 1;
+    });
+    var done = questions.length > 0 && answered === questions.length;
+    var inQuiz = page >= screens.length && !done;
+    var qi = Math.min(Math.max(page - screens.length, 0), Math.max(questions.length - 1, 0));
+    var screen = screens[Math.min(page, Math.max(screens.length - 1, 0))] || { crumb: '', say: '', rows: [] };
+    var remember = function (next) {
+      self.setState({ lesson: next, note: '' });
+      var save = self.props.onProgress;
+      if (typeof save !== 'function') return;
+      Promise.resolve(save(lesson.id, { page: next.page, answers: next.ans })).then(function (res) {
+        self.setState({ note: res && res.error ? res.error : 'Saved for you. This does not change the firm score.' });
+      });
+    };
+    return {
+      lede: lesson.lede || '',
+      color: lesson.color || '#C74634',
+      bar: (lesson.id || '') + ' · ' + (lesson.title || lesson.name || ''),
+      note: self.state.note || '',
+      inPage: !inQuiz && !done,
+      inQuiz: inQuiz,
+      done: done,
+      step: done ? 'Your score' : (inQuiz ? ('Question ' + (qi + 1) + ' of ' + questions.length) : ('Screen ' + (Math.min(page, screens.length - 1) + 1) + ' of ' + screens.length)),
+      crumb: screen.crumb || '',
+      say: screen.say || '',
+      rows: (screen.rows || []).map(function (r) { return { cells: r }; }),
+      nextLabel: page === screens.length - 1 ? 'Start the questions' : 'Next',
+      next: function () { remember({ page: page + 1, ans: ans }); },
+      q: inQuiz ? questions[qi].q : '',
+      opts: inQuiz ? questions[qi].options.map(function (label, i) {
+        return { label: label, go: function () {
+          var nextAns = {};
+          Object.keys(ans).forEach(function (k) { nextAns[k] = ans[k]; });
+          nextAns[qi] = i;
+          remember({ page: page + 1, ans: nextAns });
+        } };
+      }) : [],
+      score: String(score),
+      of: String(questions.length),
+      review: questions.map(function (q, i) {
+        var choice = picked(i);
+        var ok = choice === q.answer;
+        return { q: q.q, mine: choice === null ? '' : (q.options[choice] || ''), right: q.options[q.answer] || '', why: q.why || '', mk: ok ? '✓' : '✗', fg: ok ? '#216E4E' : '#AE2E24' };
+      }),
+      again: function () { remember({ page: 0, ans: {} }); }
+    };
+  }
+
 }
 </script>
 </body>
