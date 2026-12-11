@@ -99,6 +99,19 @@ function saveLessonProgress(instanceId, id, state) {
     .catch((error) => ({ error: errorMessage(error, "This lesson could not be saved.") }));
 }
 
+function dashboardLive(view) {
+  const history = Array.isArray(view?.history) ? view.history : [];
+  const latest = history.length ? history[history.length - 1] : null;
+  const revenue = (latest?.market || []).find((item) => item?.name === "Revenue");
+  return {
+    closed: Boolean(latest),
+    round: latest?.round ?? null,
+    firmScore: latest?.firm_score || "",
+    revenue: revenue?.text || "",
+    perspectives: latest?.perspectives || [],
+  };
+}
+
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
@@ -197,6 +210,24 @@ export default function DesignScreen({ view, context }) {
           screenProps.onProgress = (id, state) => saveLessonProgress(instanceId, id, state);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "Training could not be loaded."));
+          return;
+        }
+      }
+      if (view === "dashboard") {
+        if (!instanceId) {
+          showProblem(host, "The dashboard could not be loaded.");
+          return;
+        }
+        try {
+          const response = await apiClient.get(`/instances/${instanceId}/transformation`);
+          if (cancel) return;
+          if (!response.data?.enabled) {
+            showProblem(host, "This case does not include a firm score.");
+            return;
+          }
+          screenProps.live = dashboardLive(response.data);
+        } catch (error) {
+          if (!cancel) showProblem(host, errorMessage(error, "The dashboard could not be loaded."));
           return;
         }
       }
