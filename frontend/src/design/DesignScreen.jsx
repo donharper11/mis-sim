@@ -76,22 +76,23 @@ export default function DesignScreen({ view, context }) {
 
     async function open() {
       const screenProps = { round: facts.roundNumber };
-      if (view === "market") {
+      if (view === "market" || view === "data") {
+        const screenName = view === "data" ? "data hub" : "marketplace";
         if (!instanceId) {
-          showProblem(host, "The marketplace could not be loaded.");
+          showProblem(host, `The ${screenName} could not be loaded.`);
           return;
         }
         try {
           const response = await apiClient.get(`/instances/${instanceId}/transformation`);
           if (cancel) return;
           if (!response.data?.enabled) {
-            showProblem(host, "This case does not use the marketplace.");
+            showProblem(host, `This case does not use the ${screenName}.`);
             return;
           }
           screenProps.live = mapLive(response.data);
           screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
         } catch (error) {
-          if (!cancel) showProblem(host, errorMessage(error, "The marketplace could not be loaded."));
+          if (!cancel) showProblem(host, errorMessage(error, `The ${screenName} could not be loaded.`));
           return;
         }
       }
