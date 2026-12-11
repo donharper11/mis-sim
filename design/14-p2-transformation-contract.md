@@ -74,7 +74,7 @@ shared, so teams cannot advance one at a time.
 3. **Old decision types.** Model commands are an added sheet category. Today's categories still save on the model pack. They do not feed the model's KPIs. That coupling is not part of S2.
 4. **Ten rounds.** Only `quellis_transformation` has 10 rounds. `quellis_energy` and `quellis_isolation_fixture` stay on 6. Their `transformation.yaml` files were removed, and because that file was never in their digest, the digest is the one they had. The model pack's digest includes the file. No Casepack field was added.
 
-S5 decision screens are a local pass (2026-12-11). S6 is next. The model pack is not the live case, and this slice is not deployed.
+S5 decision screens are a local pass (2026-12-11). The order from here is design/15-screen-and-launch-sequence.md. The model pack is not the live case, and this slice is not deployed.
 
 ## Firm score recorded 2026-12-11
 
