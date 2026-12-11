@@ -36,7 +36,11 @@ export default function App() {
         <Route path="/review" element={<Shell view="review" />} />
         <Route path="/debrief" element={<Shell view="debrief" />} />
         <Route path="/challenges" element={<Shell view="challenges" />} />
+        <Route path="/inbox" element={<Shell view="inbox" />} />
         <Route path="/research" element={<Shell view="research" />} />
+        <Route path="/lab" element={<Shell view="lab" />} />
+        <Route path="/training" element={<Shell view="training" />} />
+        <Route path="/powerhouse" element={<Shell view="powerhouse" />} />
         <Route path="/lesson" element={<Shell view="lesson" />} />
         <Route path="/data" element={<Shell view="data" />} />
         <Route path="/market" element={<Shell view="market" />} />

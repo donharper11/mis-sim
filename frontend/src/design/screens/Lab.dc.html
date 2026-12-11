@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT Lab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/b6cf6665c1cd05433f0b4bfa44c83f0f') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/53beeec44a32937527bd46ec651c78ef') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+body{margin:0;background:#fff;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-feature-settings:'cv11';letter-spacing:-0.005em;color:#172B4D;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:#0C66E4}a:hover{color:#0055CC}
+:focus-visible{outline:2px solid #0C66E4;outline-offset:2px}
+input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3px!important}
+.side{flex:1 1 220px;max-width:260px;background:#F7F8F9;border-right:1px solid #DCDFE4;padding:0 0 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
+.side details{display:flex;flex-direction:column}
+.side summary{list-style:none;cursor:pointer}
+.side summary::-webkit-details-marker{display:none}
+.side summary .chev{margin-left:auto;transition:transform .15s}
+.side details[open] summary .chev{transform:rotate(90deg)}
+.nav.sub{padding-left:44px;font-size:13px}
+.nav .badge{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;padding:1px 6px;border-radius:9px;background:#0C66E4;color:#fff;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid #DCDFE4;margin-bottom:10px;box-sizing:border-box}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#172B4D;line-height:1.1}
+.brand-sub{font-size:11px;color:#5E6B81}
+.brand-tile{width:32px;height:32px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.nav-sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;padding:14px 16px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 16px;color:#2C3E5D;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0055CC;box-shadow:inset 3px 0 0 #0C66E4}
+.nav.old{color:#6B778C;font-weight:400}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:-24px -32px 0;min-height:56px;padding:8px 32px;box-sizing:border-box;background:#fff;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81}
+.topbar strong{color:#172B4D;font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#F1F2F4;color:#172B4D}
+.chip.blue{background:#E9F2FF;color:#0055CC}
+.case{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#172B4D}
+.case svg{color:#0C66E4}
+.pg-head{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2);padding:22px 24px}
+.pg-head.pg-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.pg-row{display:flex;align-items:center;gap:10px}
+.pg-tag{margin-left:auto;font-size:12px;font-weight:600;color:#5E6B81}
+.pg-icon{flex:0 0 32px;height:32px;border-radius:3px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center}
+.pg-icon svg{width:20px;height:20px}
+.pg-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;color:#172B4D}
+.pg-desc{margin:0;font-size:14px;line-height:1.5;color:#5E6B81;max-width:768px}
+.btn.primary{border:1px solid #0C66E4;background:#0C66E4;color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.primary:hover{background:#0055CC}
+.pg-sub{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#172B4D}
+.card{background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.card .card{box-shadow:none}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 14px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:24px;background:#fff;color:#172B4D;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.big:hover{background:#F7F8F9}
+.opt{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:12px 14px;background:#fff;color:#172B4D;width:100%}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:32px;padding:0 12px;border-radius:3px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;background:#F7F8F9;padding:10px 16px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 16px;height:46px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr{cursor:pointer;transition:background .1s}
+.grid tbody tr:last-child td{border-bottom:0}
+.grid tbody tr:hover{background:#F1F2F4!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#5E6B81}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:none;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" class="side">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#0C66E4"></rect><rect x="7" y="17" width="4" height="8" rx="1" fill="#fff"></rect><rect x="14" y="12" width="4" height="13" rx="1" fill="#fff"></rect><rect x="21" y="7" width="4" height="18" rx="1" fill="#fff"></rect><path d="M7 12l7-5 4 3 7-5" fill="none" stroke="#85B8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div class="brand-name">MIS-BNBU</div><div class="brand-sub">MIS simulation</div></div></div>
+<a class="nav" href="Dashboard.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Dashboard</a>
+<a class="nav" href="Inbox.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
+<a class="nav sub" href="Strategy.dc.html">Strategy</a>
+<a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
+<a class="nav sub on" href="Lab.dc.html" aria-current="page">IT Lab</a>
+<a class="nav sub" href="Applications.dc.html">Applications</a>
+<a class="nav sub" href="Training.dc.html">Training</a>
+<a class="nav sub" href="Rollout.dc.html">Rollout</a>
+<a class="nav sub" href="Powerhouse.dc.html">IT Powerhouse</a>
+</details>
+<a class="nav" href="Market.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
+<a class="nav" href="Data.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">IT Lab</h1><span class="pg-tag">Laudon ch. 5</span></div>
+<p class="pg-desc">Set up, test and deploy the new technology you bought. Until then it has no effect.</p>
+</header>
+<ol aria-label="Lifecycle" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px">
+<sc-for list="{{life}}" as="l" hint-placeholder-count="5"><li style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:{{l.bg}};color:{{l.fg}};font-size:12px">{{l.label}}</span><span style="color:#8590A2">{{l.arrow}}</span></li></sc-for>
+</ol>
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">ID</th><th scope="col">Item</th><th scope="col">Technology</th><th scope="col">Unit</th><th scope="col" title="Round bought">Bought</th><th scope="col">Stage</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<tbody>
+<sc-for list="{{items}}" as="r" hint-placeholder-count="4">
+<tr style="background:{{r.bg}}">
+<td class="mono">{{r.id}}</td>
+<td style="font-weight:600">{{r.name}}</td>
+<td>{{r.tech}}</td>
+<td><span class="code">{{r.unit}}</span></td>
+<td>{{r.bought}}</td>
+<td><span class="pill" style="background:{{r.stBg}};color:{{r.stFg}}">{{r.stage}}</span></td>
+<td><sc-if value="{{r.canOpen}}" hint-placeholder-val="{{ true }}"><button type="button" class="lnk" onClick="{{r.open}}">Open lab</button></sc-if><sc-if value="{{r.note}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#626F86">{{r.note}}</span></sc-if></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Pending: bought, not set up, no effect. In lab: being set up. Tested: test run done. Deployed: in use from the next round.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{isVirt}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goList}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">Server virtualization</h1></div><p class="pg-desc">LB-01 · Microsoft Hyper-V on two Dell PowerEdge R760 hosts · Technology development (TC)</p></div>
+<span class="pill" style="background:{{stagePill.bg}};color:{{stagePill.fg}};font-size:12px">{{stagePill.label}}</span>
+</header>
+<div role="tablist" aria-label="Lab steps" style="display:flex;gap:0;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};border-bottom:3px solid {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isSetup}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
+<sc-for list="{{hosts}}" as="h" hint-placeholder-count="2">
+<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:#22A06B"></span><strong style="font-size:15px">{{h.name}}</strong><span style="font-size:12px;color:#626F86">{{h.model}}</span><span style="margin-left:auto;font-size:12px;color:#626F86">{{h.vmCount}}</span></div>
+<sc-for list="{{h.meters}}" as="m" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:70px 1fr 120px;gap:8px;align-items:center;font-size:12px"><span style="color:#626F86">{{m.label}}</span><span style="height:8px;border-radius:4px;background:#F1F2F4;overflow:hidden"><span style="display:block;height:8px;width:{{m.pct}}%;background:{{m.color}}"></span></span><span style="text-align:right;font-variant-numeric:tabular-nums">{{m.text}}</span></div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<section class="card" style="padding:0;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F1F2F4">
+<h2 style="margin:0;font-size:17px;font-weight:600;flex:1 1 200px">Virtual machines</h2>
+<span style="font-size:13px;color:#44546F">Licences: <strong>{{licence}}</strong> a round</span>
+<button type="button" class="btn" onClick="{{newVm}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">+ Create virtual machine</button>
+</div>
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">Name</th><th scope="col">Operating system</th><th scope="col">Runs</th><th scope="col" class="num">vCPU</th><th scope="col" class="num">Memory</th><th scope="col" class="num">Disk</th><th scope="col">Host</th><th scope="col">State</th><th scope="col"><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{vmRows}}" as="v" hint-placeholder-count="2">
+<tr style="background:{{v.bg}}">
+<td class="mono" style="font-weight:600">{{v.name}}</td>
+<td>{{v.os}}</td>
+<td class="clip" style="max-width:180px" title="{{v.runs}}">{{v.runs}}</td>
+<td class="num">{{v.cpu}}</td><td class="num">{{v.ram}}</td><td class="num">{{v.disk}}</td>
+<td>{{v.host}}</td>
+<td><span class="pill" style="background:{{v.sBg}};color:{{v.sFg}}">{{v.state}}</span></td>
+<td style="display:flex;gap:12px"><button type="button" class="lnk" onClick="{{v.power}}">{{v.powerLabel}}</button><button type="button" class="lnk" onClick="{{v.console}}">Console</button><button type="button" class="lnk" onClick="{{v.del}}" style="color:#AE2E24">Delete</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{noVms}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:18px 16px;font-size:14px;color:#626F86">No virtual machines yet. Four workloads still run on old physical servers: create a virtual machine for each.</p></sc-if>
+</section>
+
+<section class="card" style="padding:14px 16px">
+<div class="sect" style="margin-bottom:8px">Workloads to move off the old servers</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+<sc-for list="{{workloads}}" as="w" hint-placeholder-count="4">
+<div style="border:1px solid #DCDFE4;border-radius:4px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;gap:8px;align-items:center"><strong style="font-size:14px;flex:1">{{w.name}}</strong><span class="pill" style="background:{{w.bg}};color:{{w.fg}}">{{w.status}}</span></div>
+<span style="color:#626F86">Today: {{w.from}}</span>
+<span style="color:#172B4D">{{w.spec}}</span>
+<span style="color:#44546F">{{w.hint}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<button type="button" role="switch" aria-checked="{{haOn}}" onClick="{{toggleHa}}" style="font:inherit;cursor:pointer;border:0;background:none;display:flex;align-items:center;gap:10px;padding:0;color:#172B4D"><span style="width:40px;height:22px;border-radius:11px;background:{{haTrack}};position:relative;display:inline-block"><span style="position:absolute;top:3px;left:{{haKnob}};width:16px;height:16px;border-radius:50%;background:#fff"></span></span><strong style="font-size:14px">High availability (failover cluster)</strong></button>
+<span style="font-size:13px;color:#44546F;flex:1 1 300px">If one host fails, its virtual machines restart on the other host, if there is room.</span>
+</section>
+</sc-if>
+
+<sc-if value="{{isTest}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Test run: replay last round on your setup</h2>
+<p style="margin:0;font-size:14px;color:#44546F;max-width:820px">Two real events from last round are replayed against the virtual machines you built: the month-end close, and the day the accounting server's power supply failed. Nothing here predicts next round.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="btn" onClick="{{runTest}}" aria-disabled="{{testBlocked}}" style="border:1px solid {{testBg}};background:{{testBg}};color:#fff;cursor:{{testCur}}">{{testLabel}}</button><span style="font-size:13px;color:#AE2E24">{{testWhy}}</span></div>
+</section>
+<sc-if value="{{hasResult}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #F1F2F4;font-weight:600">Event 1 · Month-end close (3 days of peak load)</div>
+<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Virtual machine</th><th scope="col">Runs</th><th scope="col">Peak CPU</th><th scope="col">Memory</th><th scope="col">Disk</th><th scope="col">What happened</th></tr></thead>
+<tbody><sc-for list="{{res.peak}}" as="p" hint-placeholder-count="4"><tr style="background:{{p.bg}}"><td class="mono">{{p.name}}</td><td>{{p.runs}}</td><td><span class="bar"><span style="width:{{p.cpuW}}%;background:{{p.cpuC}}"></span></span><strong>{{p.cpu}}</strong></td><td>{{p.ram}}</td><td>{{p.disk}}</td><td style="color:{{p.fg}};font-weight:600">{{p.what}}</td></tr></sc-for></tbody></table></div>
+<div style="padding:12px 16px;border-top:1px solid #DCDFE4;border-bottom:1px solid #F1F2F4;font-weight:600">Event 2 · {{res.failHost}} fails at 10:14 on a Tuesday</div>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:#F7F8F9">
+<sc-for list="{{res.log}}" as="l" hint-placeholder-count="4"><div style="color:{{l.fg}}">{{l.t}}</div></sc-for>
+</div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isDeploy}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-width:820px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Deploy</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{checks}}" as="c" hint-placeholder-count="3"><li style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:20px;height:20px;border-radius:50%;background:{{c.bg}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{c.mark}}</span>{{c.text}}</li></sc-for>
+</ul>
+<p style="margin:0;font-size:14px;color:#44546F">When you deploy, the four workloads move to your virtual machines when the round closes, and the old physical servers are switched off. Results show on the Dashboard.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" onClick="{{deploy}}" aria-disabled="{{depBlocked}}" style="border:1px solid {{depBg}};background:{{depBg}};color:#fff;cursor:{{depCur}}">{{depLabel}}</button><span style="font-size:13px;color:#216E4E">{{depMsg}}</span></div>
+</section>
+</sc-if>
+
+<sc-if value="{{vmOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Create virtual machine" class="card" style="width:min(940px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div style="background:#fff;color:#172B4D;border-bottom:1px solid #DCDFE4;padding:16px 24px"><div style="font-size:12px;opacity:.85">Hyper-V · {{nv.hostName}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">Create virtual machine</h2></div>
+<div style="flex:1 1 auto;overflow:auto;padding:18px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Name<input type="text" value="{{nv.name}}" onInput="{{nv.setName}}" onChange="{{nv.setName}}" style="font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px"></label>
+<fieldset style="border:0;margin:0;padding:0"><legend style="font-size:14px;font-weight:600;padding:0;margin-bottom:6px">Operating system image</legend>
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{nv.images}}" as="i" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{i.checked}}" aria-disabled="{{i.dis}}" onClick="{{i.pick}}" style="font:inherit;text-align:left;cursor:{{i.cur}};opacity:{{i.op}};border:{{i.border}};border-radius:4px;background:{{i.bg}};padding:8px 12px;display:flex;gap:10px;align-items:center;color:#172B4D"><span style="width:32px;height:32px;border-radius:4px;background:{{i.color}};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">{{i.mono}}</span><span style="flex:1"><span style="display:block;font-weight:600;font-size:14px">{{i.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{i.sub}}</span></span></button></sc-for>
+</div></fieldset>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Workload it will run
+<select value="{{nv.work}}" onChange="{{nv.setWork}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{nv.works}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.label}}</option></sc-for></select>
+<span style="font-size:12px;font-weight:400;color:{{nv.workFg}}">{{nv.workNote}}</span></label>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{nv.sliders}}" as="s" hint-placeholder-count="3">
+<div><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">{{s.label}}</span><strong style="font-variant-numeric:tabular-nums">{{s.show}}</strong></div>
+<input type="range" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.val}}" onInput="{{s.set}}" onChange="{{s.set}}" aria-label="{{s.label}}" style="width:100%;accent-color:#0C66E4;margin:6px 0 0">
+<div style="font-size:12px;color:#626F86">{{s.room}}</div></div>
+</sc-for>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Host
+<select value="{{nv.host}}" onChange="{{nv.setHost}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="0">HV-01</option><option value="1">HV-02</option></select></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Network
+<select value="{{nv.net}}" onChange="{{nv.setNet}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="office">Office LAN (10.20.0.0/16)</option><option value="plant">Plant network (10.40.0.0/16)</option></select></label>
+</div>
+</div>
+<div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
+<span style="flex:1 1 240px;font-size:13px;color:{{nv.msgFg}}">{{nv.msg}}</span>
+<button type="button" class="btn" onClick="{{nv.cancel}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn" onClick="{{nv.create}}" aria-disabled="{{nv.blocked}}" style="border:1px solid {{nv.btn}};background:{{nv.btn}};color:#fff;cursor:{{nv.cur}}">Create</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{conOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:11">
+<div role="dialog" aria-modal="true" aria-label="Virtual machine connection" style="width:min(1180px,100%);height:min(760px,92vh);display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#161A1D;box-shadow:0 8px 24px rgba(9,30,66,.4)">
+<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#22272B;color:#C7D1DB;font-size:13px"><span style="width:10px;height:10px;border-radius:50%;background:{{con.dot}}"></span><strong>{{con.title}}</strong><span style="color:#8C9BAB">{{con.sub}}</span>
+<span role="tablist" aria-label="View" style="margin-left:auto;display:flex;border:1px solid #454F59;border-radius:4px;overflow:hidden"><sc-for list="{{con.views}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:12px;border:0;padding:4px 12px;cursor:pointer;background:{{t.bg}};color:{{t.fg}}">{{t.label}}</button></sc-for></span>
+<button type="button" onClick="{{con.close}}" style="font:inherit;font-size:13px;background:#2C333A;color:#C7D1DB;border:1px solid #454F59;border-radius:4px;padding:4px 10px;cursor:pointer">Close</button></div>
+
+<sc-if value="{{con.isTerm}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;overflow:auto;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:#C7D1DB;white-space:pre-wrap">
+<sc-for list="{{con.lines}}" as="l" hint-placeholder-count="8"><div style="color:{{l.fg}}">{{l.t}}</div></sc-for>
+</div>
+<div style="display:flex;gap:8px;align-items:center;padding:8px 14px;background:#1D2125;border-top:1px solid #2C333A;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px">
+<span style="color:#7EE2B8">{{con.prompt}}</span>
+<input type="text" value="{{con.cmd}}" onInput="{{con.setCmd}}" onChange="{{con.setCmd}}" onKeyDown="{{con.key}}" aria-label="Command" placeholder="{{con.ph}}" style="flex:1;font:inherit;background:transparent;border:0;color:#fff;outline:none;min-height:30px">
+<button type="button" onClick="{{con.run}}" style="font:inherit;font-size:12px;background:#2C333A;color:#C7D1DB;border:1px solid #454F59;border-radius:4px;padding:4px 10px;cursor:pointer">Run</button>
+</div>
+</sc-if>
+
+<sc-if value="{{con.isDesk}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;position:relative;overflow:hidden;background:{{dk.wall}};font-family:'Segoe UI',Inter,system-ui,sans-serif;color:#172B4D">
+
+<sc-if value="{{dk.msg}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#DEE4EA;text-align:center;padding:24px">
+<div style="font-size:20px;font-weight:600">{{dk.msg}}</div><div style="font-size:14px;max-width:560px;line-height:1.55;color:#B6C2CF">{{dk.msgSub}}</div>
+<button type="button" onClick="{{dk.toTerm}}" style="font:inherit;font-size:14px;background:#0C66E4;color:#fff;border:0;border-radius:4px;padding:8px 16px;cursor:pointer">{{dk.msgBtn}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{dk.locked}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{dk.unlock}}" aria-label="Sign in" style="position:absolute;inset:0;border:0;background:transparent;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:48px 56px;font:inherit">
+<span style="font-size:88px;font-weight:300;line-height:1">{{dk.time}}</span><span style="font-size:26px;font-weight:300;margin-top:6px">{{dk.date}}</span>
+<span style="margin-top:28px;font-size:14px;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:4px">{{dk.lockHint}}</span>
+</button>
+</sc-if>
+
+<sc-if value="{{dk.ready}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{dk.topbar}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;right:0;top:0;height:28px;background:#1D1D1D;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;z-index:50"><span style="font-weight:600">Activities</span><span>{{dk.time}}</span><span>{{dk.tray}}</span></div></sc-if>
+<div style="position:absolute;left:{{dk.iconLeft}};top:{{dk.iconTop}};display:flex;flex-direction:column;gap:14px;z-index:1">
+<sc-for list="{{dk.icons}}" as="i" hint-placeholder-count="4"><button type="button" onClick="{{i.open}}" style="font:inherit;width:84px;border:0;background:transparent;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)"><span style="width:44px;height:44px;border-radius:8px;background:{{i.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;text-shadow:none">{{i.mono}}</span>{{i.label}}</button></sc-for>
+</div>
+
+<sc-for list="{{dk.wins}}" as="w" hint-placeholder-count="1">
+<div role="group" aria-label="{{w.title}}" onClick="{{w.focus}}" style="position:absolute;left:{{w.left}};top:{{w.top}};width:{{w.width}};z-index:{{w.z}};background:#fff;border-radius:{{w.radius}};box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;border:1px solid {{w.border}}">
+<div style="display:flex;align-items:center;gap:8px;padding:0 0 0 12px;height:34px;background:{{w.barBg}};color:{{w.barFg}};font-size:13px"><span style="width:18px;height:18px;border-radius:4px;background:{{w.color}};color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center">{{w.mono}}</span><span style="flex:1;font-weight:600">{{w.title}}</span><button type="button" onClick="{{w.close}}" aria-label="Close {{w.title}}" style="font:inherit;width:44px;height:34px;border:0;background:transparent;color:inherit;cursor:pointer;font-size:16px">✕</button></div>
+<div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;font-size:13px;max-height:420px;overflow:auto">
+<sc-if value="{{w.head}}" hint-placeholder-val="{{ false }}"><div style="font-size:18px;font-weight:600">{{w.head}}</div></sc-if>
+<sc-if value="{{w.hasSpark}}" hint-placeholder-val="{{ false }}"><div><div style="display:flex;justify-content:space-between;font-size:12px;color:#44546F"><span>{{w.sparkLabel}}</span><strong style="color:#172B4D">{{w.sparkNow}}</strong></div>
+<div style="height:90px;display:flex;align-items:flex-end;gap:2px;border:1px solid {{w.sparkC}};background:{{w.sparkBg}};padding:2px;margin-top:4px"><sc-for list="{{w.spark}}" as="p" hint-placeholder-count="30"><span style="flex:1;height:{{p}}%;background:{{w.sparkC}};opacity:.75"></span></sc-for></div></div></sc-if>
+<sc-if value="{{w.hasCores}}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px"><sc-for list="{{w.cores}}" as="c" hint-placeholder-count="4"><div style="border:1px solid #DCDFE4;border-radius:3px;padding:3px;font-size:10px;color:#626F86"><div style="height:28px;display:flex;align-items:flex-end;background:#F7F8F9"><span style="width:100%;height:{{c.pct}}%;background:{{w.sparkC}}"></span></div>{{c.label}}</div></sc-for></div></sc-if>
+<sc-for list="{{w.bars}}" as="b" hint-placeholder-count="1"><div style="display:flex;gap:10px;align-items:center"><span style="width:34px;height:28px;border-radius:4px;background:#E9F2FF;color:#0055CC;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">{{b.mono}}</span><div style="flex:1"><div style="font-weight:600">{{b.label}}</div><div style="height:12px;background:#E6E6E6;margin:3px 0"><span style="display:block;height:12px;width:{{b.pct}}%;background:{{b.color}}"></span></div><div style="font-size:12px;color:#626F86">{{b.text}}</div></div></div></sc-for>
+<sc-if value="{{w.hasRows}}" hint-placeholder-val="{{ false }}"><table style="border-collapse:collapse;width:100%"><tbody><sc-for list="{{w.rows}}" as="r" hint-placeholder-count="6"><tr><td style="padding:4px 12px 4px 0;color:#626F86;white-space:nowrap;vertical-align:top">{{r.k}}</td><td style="padding:4px 0;color:{{r.fg}};font-weight:{{r.fw}}">{{r.v}}</td></tr></sc-for></tbody></table></sc-if>
+<sc-if value="{{w.note}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#626F86;border-top:1px solid #F1F2F4;padding-top:8px">{{w.note}}</div></sc-if>
+</div>
+</div>
+</sc-for>
+
+<sc-if value="{{dk.startOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:{{dk.startLeft}};bottom:{{dk.startBottom}};top:{{dk.startTop}};width:300px;background:rgba(32,32,32,.96);color:#fff;border-radius:8px;padding:14px;z-index:60;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.5)">
+<div style="font-size:12px;color:#B6C2CF;margin-bottom:6px">{{dk.startTitle}}</div>
+<sc-for list="{{dk.apps}}" as="a" hint-placeholder-count="5"><button type="button" onClick="{{a.open}}" style="font:inherit;font-size:14px;text-align:left;border:0;background:transparent;color:#fff;cursor:pointer;padding:8px;border-radius:4px;display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:6px;background:{{a.color}};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">{{a.mono}}</span>{{a.label}}</button></sc-for>
+<button type="button" onClick="{{dk.signOut}}" style="font:inherit;font-size:13px;text-align:left;border:0;border-top:1px solid #454F59;background:transparent;color:#B6C2CF;cursor:pointer;padding:10px 8px 4px;margin-top:6px">Sign out</button>
+</div>
+</sc-if>
+
+<div style="position:absolute;left:{{dk.bL}};right:{{dk.bR}};top:{{dk.bT}};bottom:{{dk.bB}};width:{{dk.bW}};height:{{dk.bH}};background:{{dk.barBg}};display:flex;flex-direction:{{dk.barDir}};align-items:center;gap:6px;padding:4px 8px;z-index:55;box-sizing:border-box">
+<button type="button" onClick="{{dk.toggleStart}}" aria-label="{{dk.startTitle}}" style="font:inherit;width:40px;height:40px;border:0;border-radius:6px;background:{{dk.startBg}};color:#fff;cursor:pointer;display:grid;grid-template-columns:repeat(3,6px);gap:3px;align-content:center;justify-content:center"><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span><span style="width:6px;height:6px;background:#fff;border-radius:1px"></span></button>
+<sc-for list="{{dk.task}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.open}}" aria-label="{{t.label}}" title="{{t.label}}" style="font:inherit;width:40px;height:40px;border:0;border-radius:6px;background:{{t.bg}};cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative"><span style="width:26px;height:26px;border-radius:6px;background:{{t.color}};color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">{{t.mono}}</span><span style="position:absolute;bottom:2px;width:{{t.dotW}};height:3px;border-radius:2px;background:#4CC2FF"></span></button></sc-for>
+<sc-if value="{{dk.clock}}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto;color:#fff;font-size:12px;text-align:right;line-height:1.3;padding-right:6px">{{dk.time}}<br>{{dk.date}}</span></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isEdge}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goList}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">Edge box on Line 2</h1></div><p class="pg-desc">LB-02 · Siemens SIMATIC IPC127E edge PC (HW-034) on coating machine C-2 · Operations (OP)</p></div>
+<span class="pill" style="background:{{eg.stBg}};color:{{eg.stFg}};font-size:12px">{{eg.stage}}</span>
+</header>
+<div role="tablist" aria-label="Lab steps" style="display:flex;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{eg.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};border-bottom:3px solid {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{eg.isSetup}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #F1F2F4"><span style="width:10px;height:10px;border-radius:50%;background:#22A06B"></span><strong>Line 2 · Coating machine C-2</strong><span style="font-size:13px;color:#626F86">running · {{eg.speed}} m/min · live</span><span style="margin-left:auto;font-size:12px;color:#626F86">Click a sensor to wire it to the edge box</span></div>
+<div style="position:relative;height:230px;background:linear-gradient(180deg,#F7F8F9 0%,#EEF1F4 100%);overflow:hidden">
+<div style="position:absolute;left:28px;top:70px;width:86px;height:86px;border-radius:50%;background:conic-gradient(#626F86 0 25%,#8590A2 0 50%,#626F86 0 75%,#8590A2 0);transform:rotate({{eg.rot}}deg);border:6px solid #44546F;box-sizing:border-box"></div>
+<div style="position:absolute;left:24px;top:166px;font-size:11px;color:#626F86;width:96px;text-align:center">Unwind roll</div>
+<div style="position:absolute;left:150px;top:62px;width:84px;height:54px;border-radius:6px;background:#44546F;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center">Coating head</div>
+<div style="position:absolute;left:260px;top:50px;width:390px;height:78px;border-radius:8px;background:#2C333A;display:flex;gap:6px;padding:8px;box-sizing:border-box">
+<sc-for list="{{eg.zones}}" as="z" hint-placeholder-count="3"><div style="flex:1;border-radius:4px;background:{{z.glow}};color:#fff;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center"><strong>{{z.label}}</strong><span>{{z.t}}</span></div></sc-for>
+</div>
+<div style="position:absolute;left:262px;top:132px;font-size:11px;color:#626F86">Drying oven, 3 zones</div>
+<div style="position:absolute;left:110px;top:128px;right:120px;height:10px;background:repeating-linear-gradient(90deg,#B3B9C4 0 14px,#DCDFE4 14px 28px);background-position:{{eg.belt}}px 0;border-radius:3px"></div>
+<div style="position:absolute;right:28px;top:70px;width:86px;height:86px;border-radius:50%;background:conic-gradient(#626F86 0 25%,#8590A2 0 50%,#626F86 0 75%,#8590A2 0);transform:rotate({{eg.rot}}deg);border:6px solid #44546F;box-sizing:border-box"></div>
+<div style="position:absolute;right:24px;top:166px;font-size:11px;color:#626F86;width:96px;text-align:center">Rewind roll</div>
+<div style="position:absolute;left:690px;top:150px;width:70px;height:44px;border-radius:6px;background:#626F86;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center">Drive motor</div>
+<sc-for list="{{eg.sensors}}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{s.toggle}}" aria-pressed="{{s.on}}" style="position:absolute;left:{{s.x}};top:{{s.y}};font:inherit;font-size:12px;cursor:pointer;border:2px solid {{s.bd}};border-radius:8px;background:#fff;padding:5px 9px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;box-shadow:0 2px 6px rgba(9,30,66,.18);color:#172B4D">
+<span style="font-weight:700">{{s.label}}</span><span style="font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;color:{{s.fg}}">{{s.val}}</span><span style="font-size:10px;color:{{s.wFg}}">{{s.wired}}</span></button>
+</sc-for>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px">
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:12px;align-items:center">
+<div style="width:120px;height:74px;border-radius:4px;background:#22272B;position:relative;flex:0 0 120px">
+<sc-for list="{{eg.leds}}" as="l" hint-placeholder-count="3"><span style="position:absolute;left:{{l.x}};top:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:#8C9BAB"><span style="width:8px;height:8px;border-radius:50%;background:{{l.c}};box-shadow:0 0 6px {{l.c}}"></span>{{l.k}}</span></sc-for>
+<span style="position:absolute;left:10px;bottom:8px;display:flex;gap:4px"><sc-for list="{{eg.ports}}" as="p" hint-placeholder-count="4"><span style="width:14px;height:10px;border-radius:2px;background:{{p}}"></span></sc-for></span>
+</div>
+<div style="flex:1"><div style="font-weight:600">edge-c2 · SIMATIC IPC127E</div><div style="font-size:12px;color:#626F86">Intel Atom, 4 cores · 8 GB · 128 GB SSD · on the Plant network</div><div style="font-size:12px;margin-top:4px">CPU <strong>{{eg.cpu}}</strong> · Sensors wired <strong>{{eg.wiredN}}</strong> of 3</div></div>
+</div>
+<div style="background:#161A1D;border-radius:4px;padding:8px 10px;height:118px;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;color:#C7D1DB">
+<sc-for list="{{eg.log}}" as="l" hint-placeholder-count="6"><div style="color:{{l.fg}};white-space:nowrap">{{l.t}}</div></sc-for>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div class="sect">Where alerts are decided</div>
+<div role="radiogroup" aria-label="Processing" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<sc-for list="{{eg.procs}}" as="p" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:{{p.border}};border-radius:4px;background:{{p.bg}};padding:8px 10px;color:#172B4D"><span style="display:block;font-weight:600;font-size:14px">{{p.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{p.sub}}</span></button></sc-for>
+</div>
+<div><div style="display:flex;justify-content:space-between;font-size:12px;color:#44546F"><span>Sensor to decision, live</span><strong style="color:#172B4D">{{eg.latNow}}</strong></div>
+<div style="height:54px;display:flex;align-items:flex-end;gap:2px;border:1px solid #DCDFE4;background:#F7F8F9;padding:2px;margin-top:4px"><sc-for list="{{eg.lat}}" as="h" hint-placeholder-count="30"><span style="flex:1;height:{{h}}%;background:{{eg.latC}}"></span></sc-for></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>0 ms</span><span>1,000 ms</span></div></div>
+<div class="sect" style="margin-top:4px">Data sent to the cloud</div>
+<select value="{{eg.data}}" onChange="{{eg.setData}}" aria-label="Data sent to the cloud" style="font:inherit;font-size:14px;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="raw">Everything, raw</option><option value="sum">One-minute summaries</option><option value="alerts">Alerts only</option></select>
+<div style="font-size:13px;color:{{eg.dataFg}}">{{eg.dataNote}}</div>
+</section>
+</div>
+
+<section class="card" style="padding:0;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F1F2F4"><h2 style="margin:0;font-size:17px;font-weight:600;flex:1 1 200px">Alert rules</h2><span style="font-size:12px;color:#626F86">One rule per wired sensor</span></div>
+<sc-if value="{{eg.noRules}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px;font-size:14px;color:#626F86">Wire a sensor to the edge box to write a rule for it.</p></sc-if>
+<sc-for list="{{eg.rules}}" as="r" hint-placeholder-count="2">
+<div style="display:grid;grid-template-columns:150px minmax(200px,1fr) minmax(200px,1fr) 200px;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid #F1F2F4;background:{{r.bg}}">
+<div><div style="font-weight:600">{{r.label}}</div><div style="font-size:12px;color:#626F86">Now {{r.now}}</div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>If above</span><strong>{{r.thShow}}</strong></div><input type="range" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.th}}" onInput="{{r.setTh}}" onChange="{{r.setTh}}" aria-label="{{r.label}} threshold" style="width:100%;accent-color:#0C66E4"></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>For at least</span><strong>{{r.durShow}}</strong></div><input type="range" min="0" max="{{r.durMax}}" step="{{r.durStep}}" value="{{r.dur}}" onInput="{{r.setDur}}" onChange="{{r.setDur}}" aria-label="{{r.label}} duration" style="width:100%;accent-color:#0C66E4"></div>
+<label style="font-size:13px;display:flex;flex-direction:column;gap:4px">Then<select value="{{r.act}}" onChange="{{r.setAct}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="alert">Alert the supervisor</option><option value="slow">Slow the line</option><option value="stop">Stop the line</option></select></label>
+</div>
+</sc-for>
+<div style="padding:12px 16px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#44546F"><span>Oven zone 3 temperature, last 60 seconds · dashed line: your rule</span><strong style="color:#172B4D">{{eg.tNow}}</strong></div>
+<div style="position:relative;height:120px;display:flex;align-items:flex-end;gap:2px;border:1px solid #DCDFE4;background:#FFF4EC;padding:2px;margin-top:4px">
+<sc-for list="{{eg.trace}}" as="h" hint-placeholder-count="60"><span style="flex:1;height:{{h}}%;background:#E56910;opacity:.8"></span></sc-for>
+<sc-if value="{{eg.thLine}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:0;right:0;bottom:{{eg.thLine}}%;border-top:2px dashed #AE2E24"></span></sc-if>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>60 °C</span><span>100 °C</span></div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{eg.isTest}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Test run: replay last round on your rules</h2>
+<p style="margin:0;font-size:14px;color:#44546F;max-width:860px">Three real failures on Line 2 last round, and one normal week, replayed through the sensors you wired and the rules you wrote. Nothing here predicts next round.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="btn" onClick="{{eg.run}}" aria-disabled="{{eg.runBlocked}}" style="border:1px solid {{eg.runBg}};background:{{eg.runBg}};color:#fff;cursor:{{eg.runCur}}">{{eg.runLabel}}</button><span style="font-size:13px;color:#AE2E24">{{eg.runWhy}}</span></div>
+</section>
+<sc-if value="{{eg.hasRes}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">What failed</th><th scope="col">Your rules</th><th scope="col">Downtime</th><th scope="col"><span style="position:absolute;left:-9999px">Replay</span></th></tr></thead>
+<tbody><sc-for list="{{eg.res}}" as="x" hint-placeholder-count="4"><tr style="background:{{x.bg}}"><td style="font-weight:600">{{x.name}}</td><td>{{x.date}}</td><td class="clip" style="max-width:220px" title="{{x.what}}">{{x.what}}</td><td style="color:{{x.fg}};font-weight:600" class="clip" title="{{x.out}}">{{x.out}}</td><td style="font-weight:600">{{x.down}}</td><td><button type="button" class="lnk" onClick="{{x.play}}">Replay</button></td></tr></sc-for></tbody></table></div>
+</section>
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline"><strong style="font-size:15px">Replay · {{eg.rp.name}}</strong><span style="font-size:13px;color:#626F86">{{eg.rp.sensor}} · {{eg.rp.span}}</span><span style="margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums">{{eg.rp.clock}}</span></div>
+<div style="position:relative;height:160px;display:flex;align-items:flex-end;gap:2px;border:1px solid #DCDFE4;background:#F7F8F9;padding:2px">
+<sc-for list="{{eg.rp.bars}}" as="b" hint-placeholder-count="60"><span style="flex:1;height:{{b.h}}%;background:{{b.c}}"></span></sc-for>
+<sc-if value="{{eg.rp.th}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:0;right:0;bottom:{{eg.rp.th}}%;border-top:2px dashed #AE2E24"></span></sc-if>
+<span style="position:absolute;left:0;right:0;bottom:{{eg.rp.fail}}%;border-top:1px solid #172B4D;opacity:.5"></span>
+<sc-for list="{{eg.rp.marks}}" as="m" hint-placeholder-count="2"><span style="position:absolute;top:0;bottom:0;left:{{m.x}}%;border-left:2px solid {{m.c}}"><span style="position:absolute;top:4px;left:4px;white-space:nowrap;font-size:11px;font-weight:700;color:{{m.c}};background:rgba(255,255,255,.9);padding:1px 4px;border-radius:3px">{{m.t}}</span></span></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>{{eg.rp.lo}}</span><span>solid line: the level at which the machine fails · dashed: your rule</span><span>{{eg.rp.hi}}</span></div>
+<div style="font-size:14px;color:{{eg.rp.fg}};font-weight:600">{{eg.rp.verdict}}</div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{eg.isDeploy}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-width:820px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Deploy</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><sc-for list="{{eg.checks}}" as="c" hint-placeholder-count="3"><li style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:20px;height:20px;border-radius:50%;background:{{c.bg}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{c.mark}}</span>{{c.text}}</li></sc-for></ul>
+<p style="margin:0;font-size:14px;color:#44546F">When you deploy, Line 2 runs with your sensors and rules from the next round. Real events next round will play out against them, and the results show in the quarter report.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" onClick="{{eg.deploy}}" aria-disabled="{{eg.depBlocked}}" style="border:1px solid {{eg.depBg}};background:{{eg.depBg}};color:#fff;cursor:{{eg.depCur}}">{{eg.depLabel}}</button><span style="font-size:13px;color:#216E4E">{{eg.depMsg}}</span></div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isAi}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goList}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">Defect detection at the edge</h1></div><p class="pg-desc">LB-03 · camera station at the end of Line 2, model running on edge-c2 · Operations (OP)</p></div>
+<span class="pill" style="background:{{ai.stBg}};color:{{ai.stFg}};font-size:12px">{{ai.stage}}</span>
+</header>
+<div role="tablist" aria-label="Lab steps" style="display:flex;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{ai.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};border-bottom:3px solid {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{ai.isSetup}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #F1F2F4"><span style="width:10px;height:10px;border-radius:50%;background:#E34935;box-shadow:0 0 6px #E34935"></span><strong>Camera 1 · end of Line 2</strong><span style="font-size:13px;color:#626F86">last week's images, slow motion · line runs {{ai.lineRate}} cells a second</span><span style="margin-left:auto;font-size:13px">Model keeps up with <strong style="color:{{ai.keepFg}}">{{ai.keep}}</strong> of cells</span></div>
+<div style="display:flex;gap:12px;padding:16px;background:#1D2125;overflow:hidden">
+<sc-for list="{{ai.stream}}" as="c" hint-placeholder-count="6">
+<div style="flex:0 0 150px;display:flex;flex-direction:column;gap:6px;opacity:{{c.op}}">
+<div style="position:relative;width:150px;height:110px;border-radius:4px;background:#0F1214;overflow:hidden">
+<span style="position:absolute;left:22px;top:24px;width:106px;height:74px;border-radius:5px;background:linear-gradient(135deg,#C7CDD4,#9AA4AE 55%,#B7BEC6);box-shadow:inset 0 0 0 1px #6B7682"></span>
+<span style="position:absolute;left:{{c.tabX}}px;top:10px;width:22px;height:16px;background:#D9B26B;border-radius:2px"></span>
+<span style="position:absolute;left:{{c.tabX2}}px;top:10px;width:22px;height:16px;background:#B8B8B8;border-radius:2px"></span>
+<sc-if value="{{c.hasMark}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{c.mx}}px;top:{{c.my}}px;width:{{c.mw}}px;height:{{c.mh}}px;background:{{c.mbg}};border-radius:{{c.mr}};transform:rotate({{c.rot}}deg)"></span></sc-if>
+<sc-if value="{{c.box}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{c.bx}}px;top:{{c.by}}px;width:{{c.bw}}px;height:{{c.bh}}px;border:2px solid {{c.boxC}};border-radius:2px"><span style="position:absolute;left:-2px;top:-16px;font-size:9px;font-weight:700;background:{{c.boxC}};color:#fff;padding:1px 4px;white-space:nowrap">{{c.boxT}}</span></span></sc-if>
+<span style="position:absolute;right:4px;bottom:3px;font-size:9px;color:#8C9BAB;font-family:ui-monospace,Menlo,monospace">#{{c.id}}</span>
+</div>
+<div style="display:flex;align-items:center;gap:6px;font-size:12px"><span class="pill" style="background:{{c.vBg}};color:{{c.vFg}}">{{c.verdict}}</span><span style="color:#C7D1DB;font-variant-numeric:tabular-nums">{{c.score}}</span></div>
+<div style="height:4px;background:#2C333A;border-radius:2px"><span style="display:block;height:4px;width:{{c.pct}}%;background:{{c.vBar}};border-radius:2px"></span></div>
+<div style="font-size:11px;color:#8C9BAB">Inspector label: {{c.truth}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px">
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div class="sect">Model</div>
+<div role="radiogroup" aria-label="Model" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+<sc-for list="{{ai.models}}" as="m" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:{{m.border}};border-radius:4px;background:{{m.bg}};padding:8px 10px;color:#172B4D"><span style="display:block;font-weight:600;font-size:14px">{{m.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{m.sub}}</span></button></sc-for>
+</div>
+<div class="sect">Runs on</div>
+<div role="radiogroup" aria-label="Hardware" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+<sc-for list="{{ai.hw}}" as="m" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:{{m.border}};border-radius:4px;background:{{m.bg}};padding:8px 10px;color:#172B4D"><span style="display:block;font-weight:600;font-size:14px">{{m.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{m.sub}}</span></button></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#F7F8F9;border-radius:4px;padding:10px">
+<sc-for list="{{ai.meters}}" as="m" hint-placeholder-count="4"><div><div style="font-size:11px;color:#626F86">{{m.k}}</div><div style="font-size:16px;font-weight:700;color:{{m.fg}};font-variant-numeric:tabular-nums">{{m.v}}</div></div></sc-for>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div class="sect">Training data</div>
+<div style="font-size:14px;line-height:1.5"><strong>{{ai.dataLine}}</strong><br><span style="color:#626F86">{{ai.dataSub}}</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" class="btn" onClick="{{ai.label}}" aria-disabled="{{ai.labelBlocked}}" style="border:1px solid #0C66E4;background:#fff;color:#0C66E4;cursor:{{ai.labelCur}};opacity:{{ai.labelOp}}">Label 500 images from Line 2</button>
+<button type="button" class="btn" onClick="{{ai.retrain}}" aria-disabled="{{ai.trainBlocked}}" style="border:1px solid {{ai.trainBg}};background:{{ai.trainBg}};color:#fff;cursor:{{ai.trainCur}}">Retrain the model</button>
+</div>
+<sc-if value="{{ai.busy}}" hint-placeholder-val="{{ false }}"><div><div style="display:flex;justify-content:space-between;font-size:12px;color:#44546F"><span>{{ai.busyLabel}}</span><strong>{{ai.busyPct}}%</strong></div><div style="height:8px;background:#F1F2F4;border-radius:4px;margin-top:4px"><span style="display:block;height:8px;width:{{ai.busyPct}}%;background:#0C66E4;border-radius:4px"></span></div></div></sc-if>
+<div style="background:#161A1D;border-radius:4px;padding:8px 10px;height:112px;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;color:#C7D1DB">
+<sc-for list="{{ai.tlog}}" as="l" hint-placeholder-count="6"><div style="color:{{l.fg}};white-space:nowrap">{{l.t}}</div></sc-for>
+</div>
+</section>
+</div>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:600;flex:1 1 260px">Confidence threshold</h2><span style="font-size:13px;color:#44546F">Reject a cell when the model's defect score is above <strong style="color:#172B4D">{{ai.thShow}}</strong></span></div>
+<input type="range" min="0.05" max="0.95" step="0.01" value="{{ai.th}}" onInput="{{ai.setTh}}" onChange="{{ai.setTh}}" aria-label="Confidence threshold" style="width:100%;accent-color:#0C66E4">
+<div style="display:grid;grid-template-columns:minmax(300px,1.4fr) minmax(280px,1fr);gap:18px">
+<div>
+<div style="font-size:12px;color:#44546F;margin-bottom:4px">Defect scores on last week's 10,000 labelled cells · <span style="color:#1F845A;font-weight:700">good cells</span> · <span style="color:#C9372C;font-weight:700">defective cells</span> (each scaled to its own peak)</div>
+<div style="position:relative;height:150px;display:flex;align-items:flex-end;gap:3px;border:1px solid #DCDFE4;background:#F7F8F9;padding:2px 2px 0">
+<sc-for list="{{ai.hist}}" as="b" hint-placeholder-count="20"><span style="flex:1;height:100%;display:flex;align-items:flex-end;gap:1px"><span style="flex:1;height:{{b.g}}%;background:#4BCE97"></span><span style="flex:1;height:{{b.d}}%;background:#F87168"></span></span></sc-for>
+<span style="position:absolute;top:0;bottom:0;left:{{ai.thPct}}%;border-left:2px dashed #172B4D"><span style="position:absolute;top:2px;left:4px;font-size:11px;font-weight:700;white-space:nowrap">reject →</span></span>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>0 · surely good</span><span>1 · surely defective</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:grid;grid-template-columns:110px 1fr 1fr;gap:4px;font-size:12px;text-align:center">
+<span></span><span style="font-weight:700;color:#44546F">Model: pass</span><span style="font-weight:700;color:#44546F">Model: reject</span>
+<span style="font-weight:700;color:#44546F;text-align:left;align-self:center">Really good</span><span style="background:#DCFFF1;padding:8px 4px;border-radius:4px"><strong style="font-size:18px">{{ai.cm.tn}}</strong><br>passed</span><span style="background:#FFF7D6;padding:8px 4px;border-radius:4px"><strong style="font-size:18px">{{ai.cm.fp}}</strong><br>good cells scrapped</span>
+<span style="font-weight:700;color:#44546F;text-align:left;align-self:center">Really defective</span><span style="background:#FFECEB;padding:8px 4px;border-radius:4px"><strong style="font-size:18px">{{ai.cm.fn}}</strong><br>defects missed</span><span style="background:#DCFFF1;padding:8px 4px;border-radius:4px"><strong style="font-size:18px">{{ai.cm.tp}}</strong><br>caught</span>
+</div>
+<div style="font-size:13px;line-height:1.6;background:#F5F9FF;border-radius:4px;padding:8px 10px">Good cells scrapped: <strong>{{ai.cm.fpCost}}</strong> ($14 each)<br>Defects missed: <strong>{{ai.cm.fnCost}}</strong> (about $900 each in warranty claims)<br>{{ai.cm.skip}}</div>
+</div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ai.isTest}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Test run: last round's hand audit</h2>
+<p style="margin:0;font-size:14px;color:#44546F;max-width:860px">Inspectors checked 10,000 cells from Line 2 by hand last round. Your model, on your hardware, at your threshold, looks at the same cells. Nothing here predicts next round.</p>
+<div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn" onClick="{{ai.run}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">{{ai.runLabel}}</button></div>
+</section>
+<sc-if value="{{ai.hasRes}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #F1F2F4;font-weight:600">{{ai.res.head}}</div>
+<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Defect type</th><th scope="col" class="num">In the audit</th><th scope="col">Caught</th><th scope="col" class="num">Missed</th></tr></thead>
+<tbody><sc-for list="{{ai.res.types}}" as="x" hint-placeholder-count="5"><tr style="background:{{x.bg}}"><td style="font-weight:600">{{x.name}}</td><td class="num">{{x.n}}</td><td><span class="bar"><span style="width:{{x.pct}}%;background:{{x.c}}"></span></span><strong>{{x.pct}}%</strong></td><td class="num" style="color:{{x.mFg}};font-weight:600">{{x.miss}}</td></tr></sc-for></tbody></table></div>
+<div style="padding:10px 16px;font-size:14px;border-top:1px solid #F1F2F4;line-height:1.6">{{ai.res.summary}}</div>
+</section>
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div class="sect">The model's mistakes, from the audit</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<sc-for list="{{ai.res.gallery}}" as="c" hint-placeholder-count="6">
+<div style="width:150px;display:flex;flex-direction:column;gap:4px">
+<div style="position:relative;width:150px;height:110px;border-radius:4px;background:#0F1214;overflow:hidden">
+<span style="position:absolute;left:22px;top:24px;width:106px;height:74px;border-radius:5px;background:linear-gradient(135deg,#C7CDD4,#9AA4AE 55%,#B7BEC6);box-shadow:inset 0 0 0 1px #6B7682"></span>
+<span style="position:absolute;left:{{c.tabX}}px;top:10px;width:22px;height:16px;background:#D9B26B;border-radius:2px"></span><span style="position:absolute;left:{{c.tabX2}}px;top:10px;width:22px;height:16px;background:#B8B8B8;border-radius:2px"></span>
+<sc-if value="{{c.hasMark}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{c.mx}}px;top:{{c.my}}px;width:{{c.mw}}px;height:{{c.mh}}px;background:{{c.mbg}};border-radius:{{c.mr}};transform:rotate({{c.rot}}deg)"></span></sc-if>
+</div>
+<span class="pill" style="background:{{c.vBg}};color:{{c.vFg}};align-self:flex-start">{{c.kind}}</span>
+<span style="font-size:12px;color:#44546F">{{c.note}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ai.isDeploy}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-width:820px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Deploy</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><sc-for list="{{ai.checks}}" as="c" hint-placeholder-count="3"><li style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:20px;height:20px;border-radius:50%;background:{{c.bg}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{c.mark}}</span>{{c.text}}</li></sc-for></ul>
+<p style="margin:0;font-size:14px;color:#44546F">When you deploy, the camera starts rejecting cells on Line 2 with your model and threshold from the next round. The inspectors move to checking the cells the model rejects.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" onClick="{{ai.deploy}}" aria-disabled="{{ai.depBlocked}}" style="border:1px solid {{ai.depBg}};background:{{ai.depBg}};color:#fff;cursor:{{ai.depCur}}">{{ai.depLabel}}</button><span style="font-size:13px;color:#216E4E">{{ai.depMsg}}</span></div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isQm}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goList}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">Quantum chemistry pilot</h1></div><p class="pg-desc">LB-04 · cloud quantum computing service · Technology development (TC)</p></div>
+<span class="pill" style="background:{{qm.stBg}};color:{{qm.stFg}};font-size:12px">{{qm.stage}}</span>
+</header>
+<div role="tablist" aria-label="Lab steps" style="display:flex;border-bottom:2px solid #DCDFE4">
+<sc-for list="{{qm.tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};border-bottom:3px solid {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{qm.isSetup}}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-size:15px;line-height:1.55;max-width:900px">Technology development is screening candidate cathode mixtures. One of them is the mixture they want. A normal computer checks candidates one at a time. A quantum computer can search them all at once with <strong>Grover's algorithm</strong>. This lab runs a real simulation of the qubits.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px">
+<div><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Qubits</span><strong>{{qm.n}} qubits · {{qm.N}} candidates</strong></div><input type="range" min="4" max="10" step="1" value="{{qm.n}}" onInput="{{qm.setN}}" onChange="{{qm.setN}}" aria-label="Qubits" style="width:100%;accent-color:#6E5DC6"><div style="font-size:12px;color:#626F86">Each extra qubit doubles the number of candidates.</div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Grover steps</span><strong>{{qm.k}} · best is {{qm.kopt}}</strong></div><input type="range" min="0" max="{{qm.kmax}}" step="1" value="{{qm.k}}" onInput="{{qm.setK}}" onChange="{{qm.setK}}" aria-label="Grover steps" style="width:100%;accent-color:#6E5DC6"><div style="font-size:12px;color:#626F86">About π/4 × √{{qm.N}} steps. More is not better: watch the chart.</div></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">Machine<select value="{{qm.noise}}" onChange="{{qm.setNoise}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #DCDFE4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><option value="ideal">Perfect simulator (no noise)</option><option value="today">Today's hardware (some noise)</option><option value="old">Older hardware (noisy)</option></select><span style="font-size:12px;font-weight:400;color:#626F86">{{qm.noiseNote}}</span></label>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline"><strong style="font-size:15px">The circuit</strong><span style="font-size:13px;color:#626F86">{{qm.circLine}}</span></div>
+<div style="position:relative;overflow-x:auto;padding:6px 0">
+<div style="position:relative;display:flex;gap:10px;align-items:stretch;min-width:max-content;padding-left:46px">
+<div style="position:absolute;left:0;top:0;display:flex;flex-direction:column"><sc-for list="{{qm.wires}}" as="w" hint-placeholder-count="6"><div style="height:30px;display:flex;align-items:center;font-size:12px;font-family:ui-monospace,Menlo,monospace;color:#44546F">{{w}}</div></sc-for></div>
+<div style="position:absolute;left:46px;right:0;top:0;display:flex;flex-direction:column;pointer-events:none"><sc-for list="{{qm.wires}}" as="w" hint-placeholder-count="6"><div style="height:30px;display:flex;align-items:center"><span style="display:block;width:100%;height:1px;background:#8590A2"></span></div></sc-for></div>
+<sc-for list="{{qm.cols}}" as="c" hint-placeholder-count="5">
+<div style="position:relative;display:flex;flex-direction:column;z-index:1">
+<sc-if value="{{c.tall}}" hint-placeholder-val="{{ false }}"><div style="width:{{c.w}}px;height:{{c.h}}px;margin:3px 0;border-radius:4px;background:{{c.bg}};color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;writing-mode:{{c.wm}}">{{c.label}}</div></sc-if>
+<sc-if value="{{c.each}}" hint-placeholder-val="{{ false }}"><sc-for list="{{qm.wires}}" as="w" hint-placeholder-count="6"><div style="height:30px;display:flex;align-items:center"><span style="width:24px;height:22px;border-radius:3px;background:{{c.bg}};color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{c.label}}</span></div></sc-for></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:600;flex:1 1 200px">The race</h2>
+<button type="button" class="btn" onClick="{{qm.race}}" style="border:1px solid #6E5DC6;background:#6E5DC6;color:#fff">{{qm.raceLabel}}</button></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><strong>Normal computer: one candidate per step</strong><span style="font-variant-numeric:tabular-nums">{{qm.cChecked}}</span></div>
+<div style="display:grid;grid-template-columns:repeat({{qm.cols2}},1fr);gap:1px;width:100%;max-width:300px;aspect-ratio:{{qm.aspect}}"><sc-for list="{{qm.cgrid}}" as="g" hint-placeholder-count="64"><span style="background:{{g}}"></span></sc-for></div>
+<div style="font-size:12px;color:#626F86">{{qm.cNote}}</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><strong>Quantum computer: all candidates at once</strong><span style="font-variant-numeric:tabular-nums">{{qm.qStep}}</span></div>
+<div style="display:grid;grid-template-columns:repeat({{qm.cols2}},1fr);gap:1px;width:100%;max-width:300px;aspect-ratio:{{qm.aspect}};background:#1D2125"><sc-for list="{{qm.qgrid}}" as="g" hint-placeholder-count="64"><span style="background:#B8ACF6;opacity:{{g}}"></span></sc-for></div>
+<div style="font-size:12px;color:#626F86">Brightness: the chance that measuring gives that candidate. Each step makes the answer brighter.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><strong>Chance of the answer after each step</strong><span style="font-variant-numeric:tabular-nums;color:#5E4DB2;font-weight:700">{{qm.pNow}}</span></div>
+<div style="position:relative;height:150px;display:flex;align-items:flex-end;gap:1px;border:1px solid #DCDFE4;background:#F7F8F9;padding:2px"><sc-for list="{{qm.chart}}" as="b" hint-placeholder-count="20"><span style="flex:1;height:{{b.h}}%;background:{{b.c}};opacity:{{b.o}}"></span></sc-for></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#8590A2"><span>step 0</span><span>dark bar: your number of steps</span><span>step {{qm.kmax}}</span></div>
+</div>
+</div>
+</section>
+
+<section class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:600">Measure</h2>
+<label style="font-size:13px;display:flex;align-items:center;gap:8px">Shots<input type="range" min="10" max="1000" step="10" value="{{qm.shots}}" onInput="{{qm.setShots}}" onChange="{{qm.setShots}}" aria-label="Shots" style="width:180px;accent-color:#6E5DC6"><strong>{{qm.shots}}</strong></label>
+<button type="button" class="btn" onClick="{{qm.measure}}" style="border:1px solid #6E5DC6;background:#fff;color:#5E4DB2">Measure</button>
+<span style="font-size:12px;color:#626F86">Measuring ends the quantum state: each shot gives one candidate.</span></div>
+<sc-if value="{{qm.hasMeas}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px;max-width:640px"><sc-for list="{{qm.meas}}" as="m" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:130px 1fr 70px;gap:8px;align-items:center;font-size:13px"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:{{m.fw}}">{{m.label}}</span><span style="height:14px;background:#F1F2F4;border-radius:2px"><span style="display:block;height:14px;width:{{m.pct}}%;background:{{m.c}};border-radius:2px"></span></span><span style="text-align:right;font-variant-numeric:tabular-nums">{{m.n}}</span></div></sc-for></div>
+<div style="font-size:14px;font-weight:600;color:{{qm.measFg}}">{{qm.measVerdict}}</div>
+</sc-if>
+</section>
+
+<section class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #F1F2F4;font-weight:600">The quantum leap: steps needed to find one answer</div>
+<table class="grid"><thead><tr><th scope="col">Candidates</th><th scope="col" class="num">Normal computer (on average)</th><th scope="col" class="num">Grover's algorithm</th><th scope="col" class="num">Times fewer steps</th></tr></thead>
+<tbody><sc-for list="{{qm.leap}}" as="x" hint-placeholder-count="4"><tr style="background:{{x.bg}}"><td style="font-weight:600">{{x.n}}</td><td class="num">{{x.c}}</td><td class="num" style="color:#5E4DB2;font-weight:700">{{x.q}}</td><td class="num">{{x.r}}</td></tr></sc-for></tbody></table>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Searching a list is a teaching example. In battery research, quantum computers are expected to help most by simulating molecules, which normal computers cannot do exactly. Experts expect that to take years.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{qm.isTest}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Test: run your circuit on real cloud hardware</h2>
+<p style="margin:0;font-size:14px;color:#44546F;max-width:880px">Send the circuit you built ({{qm.n}} qubits, {{qm.k}} Grover steps, {{qm.shots}} shots) to a cloud quantum service. Jobs wait in a queue with other customers'. Prices and noise levels are illustrative.</p>
+<div role="radiogroup" aria-label="Service" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+<sc-for list="{{qm.provs}}" as="p" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:{{p.border}};border-radius:4px;background:{{p.bg}};padding:10px 12px;color:#172B4D"><span style="display:block;font-weight:600;font-size:14px">{{p.label}}</span><span style="display:block;font-size:12px;color:#626F86">{{p.sub}}</span></button></sc-for>
+</div>
+<div style="display:flex;gap:10px;align-items:center"><button type="button" class="btn" onClick="{{qm.submit}}" aria-disabled="{{qm.subBlocked}}" style="border:1px solid {{qm.subBg}};background:{{qm.subBg}};color:#fff;cursor:{{qm.subCur}}">Submit job</button><span style="font-size:13px;color:#626F86">{{qm.subNote}}</span></div>
+<div style="background:#161A1D;border-radius:4px;padding:8px 10px;min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;color:#C7D1DB">
+<sc-for list="{{qm.jlog}}" as="l" hint-placeholder-count="6"><div style="color:{{l.fg}}">{{l.t}}</div></sc-for>
+</div>
+</section>
+<sc-if value="{{qm.hasJobs}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Job</th><th scope="col">Service</th><th scope="col" class="num">Qubits</th><th scope="col" class="num">Steps</th><th scope="col" class="num">Shots</th><th scope="col">Most frequent result</th><th scope="col" class="num">Answer in shots</th><th scope="col">Found it?</th><th scope="col" class="num">Cost</th></tr></thead>
+<tbody><sc-for list="{{qm.jobs}}" as="j" hint-placeholder-count="2"><tr style="background:{{j.bg}}"><td class="mono">{{j.id}}</td><td>{{j.prov}}</td><td class="num">{{j.n}}</td><td class="num">{{j.k}}</td><td class="num">{{j.shots}}</td><td class="mono">{{j.top}}</td><td class="num">{{j.hit}}</td><td><span class="pill" style="background:{{j.fBg}};color:{{j.fFg}}">{{j.found}}</span></td><td class="num">{{j.cost}}</td></tr></sc-for></tbody></table></div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{qm.isDeploy}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-width:820px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Deploy the pilot</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><sc-for list="{{qm.checks}}" as="c" hint-placeholder-count="2"><li style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:20px;height:20px;border-radius:50%;background:{{c.bg}};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{c.mark}}</span>{{c.text}}</li></sc-for></ul>
+<p style="margin:0;font-size:14px;color:#44546F">When you deploy, Technology development runs a quantum chemistry pilot with the chosen service for the next two rounds. This is research: any result is uncertain and long-term. Watch the quarter report.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" onClick="{{qm.deploy}}" aria-disabled="{{qm.depBlocked}}" style="border:1px solid {{qm.depBg}};background:{{qm.depBg}};color:#fff;cursor:{{qm.depCur}}">{{qm.depLabel}}</button><span style="font-size:13px;color:#216E4E">{{qm.depMsg}}</span></div>
+</section>
+</sc-if>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · simulated hosts, consoles and events · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'list', tab: 'setup', stage: 'Pending', vms: [], ha: false, nv: null, con: '', cmd: '', logs: {}, result: null, tested: false, deployed: false, seq: 1 };
+    this.timers = [];
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var HOSTS = [{ name: 'HV-01', model: 'Dell PowerEdge R760 · 32 cores · 256 GB · 4 TB' }, { name: 'HV-02', model: 'Dell PowerEdge R760 · 32 cores · 256 GB · 4 TB' }];
+    var CAP = { cpu: 32, ram: 256, disk: 4000 };
+    var IMG = {
+      win: { label: 'Windows Server 2022 Datacenter', sub: 'With desktop · licence per host: unlimited Windows VMs on it', mono: 'WS', color: '#0C66E4', fam: 'win', gui: true },
+      ubu: { label: 'Ubuntu Server 24.04 LTS', sub: 'Linux · free, open source · support optional · no desktop', mono: 'UB', color: '#C25100', fam: 'lin' },
+      rhel: { label: 'Red Hat Enterprise Linux 9', sub: 'Linux · open source · paid subscription with support · no desktop', mono: 'RH', color: '#AE2E24', fam: 'lin' },
+      ubd: { label: 'Ubuntu Desktop 24.04 LTS', sub: 'Linux with a desktop · for staff PCs and testing, not for servers', mono: 'UD', color: '#C25100', fam: 'lin', gui: true },
+      mac: { label: 'macOS', sub: 'Cannot run here: Apple’s licence allows macOS virtual machines only on Apple hardware', mono: 'OS', color: '#626F86', fam: 'mac', off: true }
+    };
+    // Workloads still on old physical servers. need = what the workload uses at month-end peak.
+    var W = [
+      { key: 'acct', name: 'Accounting database', from: 'SQL Server 2016 on a 2014 tower server', need: { cpu: 6, ram: 48, disk: 600 }, os: 'any', spec: 'Old server: 4 cores, 32 GB, 1 TB disk with 560 GB used. CPU maxes out at month-end.', hint: 'SQL Server runs on Windows or Linux.', svc: 'mssql-server', winSvc: 'MSSQLSERVER' },
+      { key: 'mail', name: 'Email', from: 'Microsoft Exchange on a 2016 server', need: { cpu: 4, ram: 24, disk: 400 }, os: 'win', spec: 'Old server: 4 cores, 32 GB, 600 GB disk with 370 GB used.', hint: 'Exchange runs only on Windows Server.', svc: '', winSvc: 'MSExchangeTransport' },
+      { key: 'files', name: 'File server', from: 'Shared drives on a 2015 server', need: { cpu: 2, ram: 8, disk: 1800 }, os: 'any', spec: 'Old server: 2 cores, 8 GB, 2 TB disk with 1.7 TB used and growing.', hint: 'Mostly storage. Little CPU.', svc: 'smbd', winSvc: 'LanmanServer' },
+      { key: 'web', name: 'Intranet', from: 'Staff web pages on an old desktop under a desk', need: { cpu: 1, ram: 4, disk: 60 }, os: 'any', spec: 'Old desktop: 2 cores, 4 GB, 120 GB disk with 55 GB used.', hint: 'Small, but people notice when it is down.', svc: 'nginx', winSvc: 'W3SVC' }
+    ];
+    var wBy = function (k) { return W.filter(function (w) { return w.key === k; })[0]; };
+    var vms = st.vms;
+    var used = function (h, skip) { var u = { cpu: 0, ram: 0, disk: 0 }; vms.forEach(function (v) { if (v.host === h && v.id !== skip) { u.cpu += v.cpu; u.ram += v.ram; u.disk += v.disk; } }); return u; };
+    var GB = function (g) { return g >= 1000 ? (g / 1000).toFixed(g % 1000 ? 1 : 0) + ' TB' : g + ' GB'; };
+    var winHosts = [0, 1].filter(function (h) { return vms.some(function (v) { return v.host === h && IMG[v.img].fam === 'win'; }); }).length;
+    var rhelN = vms.filter(function (v) { return v.img === 'rhel'; }).length;
+    var lic = winHosts * 0.012 + rhelN * 0.0015;
+    var stageNow = st.deployed ? 'Deployed' : st.tested ? 'Tested' : vms.length ? 'In lab' : 'Pending';
+    var STG = { Pending: ['#F1F2F4', '#44546F'], 'In lab': ['#E9F2FF', '#0055CC'], Tested: ['#FFF7D6', '#7F5F01'], Deployed: ['#DCFFF1', '#216E4E'] };
+    var later = function (ms, fn) { self.timers.push(setTimeout(fn, ms)); };
+    var addLog = function (id, lines) { var L = Object.assign({}, self.state.logs); L[id] = (L[id] || []).concat(lines); self.setState({ logs: L }); };
+    var setVm = function (id, q) { self.setState({ vms: self.state.vms.map(function (v) { return v.id === id ? Object.assign({}, v, q) : v; }) }); };
+    var bootLines = function (v) { var w = wBy(v.work), ip = (v.net === 'plant' ? '10.40.' : '10.20.') + '8.' + (20 + v.n);
+      if (IMG[v.img].fam === 'lin') return [
+        'Hyper-V Generation 2 virtual machine · UEFI', 'Booting `' + IMG[v.img].label + '`', '[    0.000000] Linux version 6.8.0-45-generic', '[    0.412310] smpboot: Allowing ' + v.cpu + ' CPUs', '[    0.523118] Memory: ' + (v.ram * 1024 - 312) + 'M available', '[    1.204522] hv_storvsc: sda ' + v.disk + ' GiB', '[  OK  ] Reached target Network.', '[  OK  ] Started OpenSSH server.',
+        w && w.svc ? '[  OK  ] Started ' + w.svc + '.service.' : '[  OK  ] Reached target Multi-User System.', IMG[v.img].gui ? '[  OK  ] Started GNOME Display Manager.' : '[  OK  ] Reached target Multi-User System.', '', v.name + ' login: admin (automatic)', 'IP address: ' + ip, 'Type help for commands.' ];
+      return [ 'Hyper-V Generation 2 virtual machine · UEFI', 'Starting Windows', 'Getting devices ready', 'Applying computer settings', 'Windows Server 2022 Datacenter · ' + v.cpu + ' virtual processors · ' + v.ram + ' GB', w && w.winSvc ? 'Service ' + w.winSvc + ' started.' : 'Services started.', '', 'Signed in as QUELLIS\\admin', 'IP address: ' + ip, 'PowerShell 7 ready. Type help for commands.' ]; };
+    var power = function (v) {
+      if (v.state === 'Running' || v.state === 'Starting') { setVm(v.id, { state: 'Off' }); addLog(v.id, [{ t: 'System is powering off.', fg: '#F87168' }]); return; }
+      setVm(v.id, { state: 'Starting' }); var L = bootLines(v);
+      L.forEach(function (t, i) { later(260 * (i + 1), function () { addLog(v.id, [{ t: t, fg: /OK|ready|started|Signed/i.test(t) ? '#7EE2B8' : '#C7D1DB' }]); if (i === L.length - 1) { setVm(v.id, { state: 'Running' }); if (self.state.con === v.id && IMG[v.img].gui) self.setState({ cv: 'desk' }); } }); });
+    };
+    var exec = function (v, raw) { var c = raw.trim(), w = wBy(v.work), lin = IMG[v.img].fam === 'lin', u = used(v.host), out;
+      var load = (0.3 + Math.random() * 0.4).toFixed(2), memUsed = Math.min(v.ram, Math.round((w ? w.need.ram * 0.55 : 1) * 10) / 10);
+      if (!c) return;
+      if (v.state !== 'Running') { addLog(v.id, [{ t: 'The machine is off. Start it first.', fg: '#F87168' }]); return; }
+      if (c === 'clear' || c === 'cls') { var L = Object.assign({}, self.state.logs); L[v.id] = []; self.setState({ logs: L }); return; }
+      if (lin) {
+        out = c === 'help' ? ['Commands: uname -a · hostname · nproc · free -h · df -h · ip a · uptime · top · systemctl status <service> · clear']
+          : c === 'uname -a' ? ['Linux ' + v.name + ' 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux']
+          : c === 'hostname' ? [v.name] : c === 'nproc' ? [String(v.cpu)]
+          : c === 'free -h' ? ['               total        used        free', 'Mem:           ' + v.ram + 'Gi        ' + memUsed + 'Gi       ' + (v.ram - memUsed).toFixed(1) + 'Gi']
+          : c === 'df -h' ? ['Filesystem      Size  Used Avail Use% Mounted on', '/dev/sda1       ' + v.disk + 'G   ' + Math.round(w ? w.need.disk * 0.7 : 6) + 'G  ' + (v.disk - Math.round(w ? w.need.disk * 0.7 : 6)) + 'G  ' + Math.min(100, Math.round((w ? w.need.disk * 0.7 : 6) / v.disk * 100)) + '% /']
+          : c === 'ip a' ? ['2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500', '    inet ' + (v.net === 'plant' ? '10.40.' : '10.20.') + '8.' + (20 + v.n) + '/16 scope global eth0']
+          : c === 'uptime' ? [' 10:21:07 up 3 min,  1 user,  load average: ' + load] : c === 'top' ? ['%Cpu(s): ' + Math.round(Math.random() * 20 + 5) + '.0 us   MiB Mem: ' + v.ram * 1024 + ' total', '  PID USER     %CPU %MEM COMMAND', ' 1042 ' + (w && w.svc ? w.svc.slice(0, 8) : 'root') + '  ' + (Math.random() * 15 + 2).toFixed(1) + '  ' + (w ? Math.round(w.need.ram * 55 / v.ram) : 1) + '   ' + (w && w.svc ? w.svc : 'systemd')]
+          : /^systemctl status/.test(c) ? (w && w.svc && c.indexOf(w.svc) > 0 ? ['● ' + w.svc + '.service', '     Active: active (running) since 3 min ago'] : ['Unit ' + c.replace('systemctl status', '').trim() + '.service could not be found.'])
+          : [c.split(' ')[0] + ': command not found. Type help.'];
+      } else {
+        var cl = c.toLowerCase();
+        out = cl === 'help' ? ['Commands: hostname · systeminfo · ipconfig · Get-Service · Get-Volume · cls']
+          : cl === 'hostname' ? [v.name.toUpperCase()]
+          : cl === 'systeminfo' ? ['Host Name:          ' + v.name.toUpperCase(), 'OS Name:            Microsoft Windows Server 2022 Datacenter', 'System Model:       Virtual Machine (Hyper-V)', 'Processor(s):       ' + v.cpu + ' Processor(s) Installed.', 'Total Physical Memory: ' + (v.ram * 1024).toLocaleString() + ' MB']
+          : cl === 'ipconfig' ? ['Ethernet adapter Ethernet:', '   IPv4 Address. . . : ' + (v.net === 'plant' ? '10.40.' : '10.20.') + '8.' + (20 + v.n), '   Subnet Mask . . . : 255.255.0.0']
+          : cl === 'get-service' ? ['Status   Name', 'Running  ' + (w ? w.winSvc : 'WinRM'), 'Running  WinRM', 'Running  Dnscache']
+          : cl === 'get-volume' ? ['DriveLetter FileSystem  Size      SizeRemaining', 'C           NTFS        ' + v.disk + ' GB   ' + (v.disk - Math.round(w ? w.need.disk * 0.7 : 20)) + ' GB']
+          : ["The term '" + c.split(' ')[0] + "' is not recognized. Type help."];
+      }
+      addLog(v.id, [{ t: (lin ? 'admin@' + v.name + ':~$ ' : 'PS C:\\> ') + c, fg: '#fff' }].concat(out.map(function (t) { return { t: t, fg: '#C7D1DB' }; }))); self.setState({ cmd: '' });
+    };
+    // New VM form
+    var nv = null;
+    if (st.nv) { var f = st.nv, uh = used(f.host), room = { cpu: CAP.cpu - uh.cpu, ram: CAP.ram - uh.ram, disk: CAP.disk - uh.disk }, wk = wBy(f.work);
+      var setF = function (q) { self.setState({ nv: Object.assign({}, f, q) }); };
+      var over = f.cpu > room.cpu || f.ram > room.ram || f.disk > room.disk, osBad = wk && wk.os === 'win' && IMG[f.img].fam !== 'win', dup = vms.some(function (v) { return v.name === f.name.trim(); }), noName = !f.name.trim();
+      var guiLow = IMG[f.img].gui && f.ram < 4;
+      var why = noName ? 'Give the machine a name.' : dup ? 'A machine with that name exists.' : osBad ? wk.name + ' needs Windows Server.' : guiLow ? 'A desktop needs at least 4 GB of memory.' : over ? 'Not enough room on ' + HOSTS[f.host].name + '. Lower the settings or choose the other host.' : '';
+      nv = { name: f.name, hostName: HOSTS[f.host].name, work: f.work, host: String(f.host), net: f.net,
+        setName: function (e) { setF({ name: e.target.value.replace(/\s/g, '-').toLowerCase() }); }, setWork: function (e) { setF({ work: e.target.value }); }, setHost: function (e) { setF({ host: +e.target.value }); }, setNet: function (e) { setF({ net: e.target.value }); },
+        images: Object.keys(IMG).map(function (k) { var on = f.img === k; var off = !!IMG[k].off; return { label: IMG[k].label, sub: IMG[k].sub, mono: IMG[k].mono, color: IMG[k].color, checked: on ? 'true' : 'false', dis: off ? 'true' : 'false', cur: off ? 'not-allowed' : 'pointer', op: off ? '.6' : '1', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', bg: on ? '#F5F9FF' : (off ? '#F7F8F9' : '#fff'), pick: function () { if (!off) setF({ img: k }); } }; }),
+        works: [{ v: '', label: 'None (test machine)' }].concat(W.map(function (w) { var taken = vms.some(function (v) { return v.work === w.key; }); return { v: w.key, label: w.name + (taken ? ' (already has a VM)' : '') }; })),
+        workNote: wk ? wk.spec + ' ' + wk.hint : 'A machine with no workload is only for trying things out.', workFg: osBad ? '#AE2E24' : '#626F86',
+        sliders: [
+          { label: 'Virtual processors (vCPU)', min: '1', max: '16', step: '1', val: String(f.cpu), show: f.cpu + ' vCPU', room: room.cpu + ' of 32 free on ' + HOSTS[f.host].name, set: function (e) { setF({ cpu: +e.target.value }); } },
+          { label: 'Memory', min: '2', max: '128', step: '2', val: String(f.ram), show: f.ram + ' GB', room: room.ram + ' GB of 256 GB free', set: function (e) { setF({ ram: +e.target.value }); } },
+          { label: 'Disk', min: '40', max: '2400', step: '20', val: String(f.disk), show: GB(f.disk), room: GB(room.disk) + ' of 4 TB free', set: function (e) { setF({ disk: +e.target.value }); } }
+        ],
+        msg: why || 'The machine is created switched off. Start it from the list.', msgFg: why ? '#AE2E24' : '#626F86', blocked: why ? 'true' : 'false', btn: why ? '#8590A2' : '#0C66E4', cur: why ? 'not-allowed' : 'pointer',
+        cancel: function () { self.setState({ nv: null }); },
+        create: function () { if (why) return; var n = st.seq; self.setState({ vms: vms.concat([{ id: 'vm' + n, n: n, name: f.name.trim(), img: f.img, work: f.work, cpu: f.cpu, ram: f.ram, disk: f.disk, host: f.host, net: f.net, state: 'Off' }]), seq: n + 1, nv: null, tested: false, result: null }); } };
+    }
+    var conV = vms.filter(function (v) { return v.id === st.con; })[0];
+    // Test run: replay month-end and a host failure against the setup.
+    var missing = W.filter(function (w) { return !vms.some(function (v) { return v.work === w.key; }); });
+    var testWhy = !vms.length ? 'Create your virtual machines first.' : missing.length ? 'Still on old servers: ' + missing.map(function (w) { return w.name; }).join(', ') + '.' : vms.some(function (v) { return v.work && v.state !== 'Running'; }) ? 'Start every machine that runs a workload.' : '';
+    var runTest = function () { if (testWhy) return;
+      var peak = vms.filter(function (v) { return v.work; }).map(function (v, i) { var w = wBy(v.work), cpu = Math.round(w.need.cpu / v.cpu * 100), ramOk = v.ram >= w.need.ram, diskOk = v.disk >= w.need.disk * 1.1;
+        var what = !diskOk ? 'Disk full on day 2. Writes failed until IT added space.' : cpu > 100 ? 'Slow: queued at ' + cpu + '% of its CPU. Close took longer.' : !ramOk ? 'Ran short of memory and slowed down.' : cpu > 85 ? 'Coped, close to its limit.' : 'Coped.';
+        return { name: v.name, runs: w.name, cpu: Math.min(cpu, 100) + '%' + (cpu > 100 ? '+' : ''), cpuW: String(Math.min(cpu, 100)), cpuC: cpu > 100 ? '#E34935' : cpu > 85 ? '#E2B203' : '#1F845A', ram: (ramOk ? 'OK' : 'Short') + ' · peak ' + w.need.ram + ' of ' + v.ram + ' GB', disk: diskOk ? 'OK' : 'Full', what: what, fg: what === 'Coped.' ? '#216E4E' : /Coped, close/.test(what) ? '#7F5F01' : '#AE2E24', bg: '#fff' }; });
+      var a = vms.filter(function (v) { return v.work && v.host === 0; }).length >= vms.filter(function (v) { return v.work && v.host === 1; }).length ? 0 : 1, b = 1 - a;
+      var onA = vms.filter(function (v) { return v.host === a; }), ub = used(b), need = onA.reduce(function (s, v) { return { cpu: s.cpu + v.cpu, ram: s.ram + v.ram }; }, { cpu: 0, ram: 0 });
+      var fits = ub.ram + need.ram <= CAP.ram && ub.cpu + need.cpu <= CAP.cpu * 2;
+      var log = [{ t: '10:14:02  ' + HOSTS[a].name + ' power supply failure. Host offline.', fg: '#AE2E24' }];
+      if (!onA.length) log.push({ t: '10:14:02  No virtual machines were on ' + HOSTS[a].name + '. Nothing stopped.', fg: '#216E4E' });
+      else if (st.ha && fits) { onA.forEach(function (v, i) { log.push({ t: '10:1' + (5 + i) + ':3' + i + '  ' + v.name + ' restarted on ' + HOSTS[b].name + '.', fg: '#216E4E' }); }); log.push({ t: '10:19:40  All services back after about 5 minutes. IT replaced the power supply the next day.', fg: '#216E4E' }); }
+      else { onA.forEach(function (v) { log.push({ t: '10:14:02  ' + v.name + ' (' + (v.work ? wBy(v.work).name : 'test') + ') stopped.', fg: '#AE2E24' }); });
+        log.push({ t: st.ha ? '10:14:10  Failover tried: not enough memory free on ' + HOSTS[b].name + '.' : '10:14:10  High availability is off. Nothing restarts on its own.', fg: '#7F5F01' });
+        log.push({ t: '16:40:00  IT replaced the power supply. Services back after about 6.5 hours.', fg: '#AE2E24' }); }
+      self.setState({ result: { peak: peak, log: log, failHost: HOSTS[a].name }, tested: true }); };
+    var checks = [[!missing.length, 'Every workload has a virtual machine'], [!vms.some(function (v) { return v.work && v.state !== 'Running'; }) && vms.length > 0, 'Every workload machine is running'], [st.tested, 'Test run done since your last change']];
+    var depBlocked = st.deployed || checks.some(function (c) { return !c[0]; });
+
+    // ---- Desktop view -------------------------------------------------------
+    var deskLive = !!(conV && conV.state === 'Running' && (st.cv || 'desk') === 'desk' && IMG[conV.img].gui && st.view === 'virt');
+    var dk = null;
+    if (conV) {
+      var v0 = conV, I0 = IMG[v0.img], isWin = I0.fam === 'win', D = (st.desk || {})[v0.id] || { locked: isWin, wins: [], start: false }, tick = st.tick || 0;
+      var setD = function (q) { var all = Object.assign({}, self.state.desk || {}); all[v0.id] = Object.assign({}, D, q); self.setState({ desk: all }); };
+      var w0 = wBy(v0.work), noise = function (i) { var x = Math.sin(i * 12.9898 + v0.n * 78.233) * 43758.5453; return x - Math.floor(x); };
+      var base = w0 ? Math.min(0.9, w0.need.cpu / v0.cpu * 0.35) : 0.04, cpuAt = function (i) { return Math.max(1, Math.min(100, Math.round((base + (noise(i) - 0.5) * 0.18) * 100))); };
+      var memUsed = Math.min(v0.ram, Math.round(((w0 ? w0.need.ram * 0.55 : 1.2) + (I0.gui ? 1.8 : 0)) * 10) / 10), diskUsed = Math.round((w0 ? w0.need.disk * 0.7 : 9) + (I0.gui ? 14 : 0));
+      var now = new Date(), hh = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2), dd = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      var ip = (v0.net === 'plant' ? '10.40.' : '10.20.') + '8.' + (20 + v0.n);
+      var spark = []; for (var k = tick - 29; k <= tick; k++) spark.push(String(cpuAt(k)));
+      var cores = []; for (var c = 0; c < v0.cpu; c++) cores.push({ label: (isWin ? 'CPU ' : 'CPU') + (c + (isWin ? 0 : 1)), pct: String(Math.max(2, Math.min(100, Math.round(cpuAt(tick) * (0.6 + noise(tick * 7 + c) * 0.8))))) });
+      var row = function (k2, v2, good) { return { k: k2, v: v2, fg: good ? '#216E4E' : '#172B4D', fw: good ? '600' : '400' }; };
+      var disk = function (label) { var p = Math.round(diskUsed / v0.disk * 100); return { mono: isWin ? 'C:' : '/', label: label, pct: String(Math.min(100, p)), color: p > 90 ? '#C9372C' : '#0C66E4', text: GB(Math.max(0, v0.disk - diskUsed)) + ' free of ' + GB(v0.disk) }; };
+      var APPS = isWin ? {
+        srv: { title: 'Server Manager', mono: 'SM', color: '#0C66E4', width: 560, make: function () { return { head: 'Local Server', rows: [row('Computer name', v0.name.toUpperCase()), row('Domain', 'quellis.local'), row('Ethernet', ip + ' (' + (v0.net === 'plant' ? 'Plant network' : 'Office LAN') + ')'), row('Operating system', 'Microsoft Windows Server 2022 Datacenter'), row('Processors', v0.cpu + ' virtual processors'), row('Installed memory (RAM)', v0.ram + ' GB'), row('Total disk space', GB(v0.disk)), row('Hyper-V host', HOSTS[v0.host].name), row('Role', w0 ? w0.name + ' · ' + w0.winSvc + ' running' : 'None (test machine)', !!w0)], note: 'These are the settings you chose when you created the machine.' }; } },
+        exp: { title: 'File Explorer', mono: 'FE', color: '#B38600', width: 460, make: function () { return { head: 'This PC', bars: [disk('Local Disk (C:)')] }; } },
+        tsk: { title: 'Task Manager', mono: 'TM', color: '#1F845A', width: 540, make: function () { return { spark: spark, sparkLabel: 'CPU · % utilisation, last 45 seconds', sparkNow: cpuAt(tick) + '%', sparkC: '#117DBB', sparkBg: '#F1F8FD', cores: cores, rows: [row('Virtual processors', String(v0.cpu)), row('Memory in use', memUsed + ' GB of ' + v0.ram + ' GB'), row('Virtual machine', 'Yes'), row('Up time', '0:00:' + ('0' + Math.min(59, 3 + tick)).slice(-2))] }; } },
+        ps: { title: 'PowerShell', mono: 'PS', color: '#012456', term: true }
+      } : {
+        files: { title: 'Files', mono: 'FL', color: '#C25100', width: 460, make: function () { return { head: 'Other Locations', bars: [disk('Computer · ' + v0.name)] }; } },
+        mon: { title: 'System Monitor', mono: 'SM', color: '#6E5DC6', width: 540, make: function () { return { spark: spark, sparkLabel: 'CPU history', sparkNow: cpuAt(tick) + '%', sparkC: '#C25100', sparkBg: '#FFF4EC', cores: cores, rows: [row('Memory', memUsed + ' GiB of ' + v0.ram + ' GiB'), row('Swap', '0 bytes of 2.0 GiB')] }; } },
+        about: { title: 'Settings · About', mono: 'ST', color: '#44546F', width: 480, make: function () { return { head: 'About', rows: [row('Device name', v0.name), row('Operating system', 'Ubuntu 24.04 LTS'), row('Processor', 'Virtual CPU × ' + v0.cpu), row('Memory', v0.ram + ' GiB'), row('Disk capacity', GB(v0.disk)), row('Virtualisation', 'Microsoft Hyper-V on ' + HOSTS[v0.host].name), row('IP address', ip)] }; } },
+        term: { title: 'Terminal', mono: 'TE', color: '#2C333A', term: true }
+      };
+      var openApp = function (key) { if (APPS[key].term) { self.setState({ cv: 'term' }); return; } var ws = D.wins.filter(function (x) { return x.app !== key; }), z = D.wins.reduce(function (m, x) { return Math.max(m, x.z); }, 1) + 1; setD({ wins: ws.concat([{ app: key, z: z }]), start: false }); };
+      var keys = Object.keys(APPS);
+      var msg = '', msgSub = '', msgBtn = 'Open the terminal';
+      if (v0.state === 'Off') { msg = 'The machine is off.'; msgSub = 'Start it from the list of virtual machines.'; msgBtn = 'Show the console'; }
+      else if (v0.state === 'Starting') { msg = isWin ? 'Starting Windows…' : 'Starting…'; msgSub = 'The boot log is in the terminal view.'; msgBtn = 'Watch the boot log'; }
+      else if (!I0.gui) { msg = 'This server has no desktop.'; msgSub = I0.label + ' is a server image: like most servers, it runs without a graphical desktop to save memory and reduce what can go wrong. Administrators manage it from the command line. For a desktop, create a machine from Ubuntu Desktop or Windows Server.'; }
+      var ready = !msg && !D.locked;
+      dk = { wall: isWin ? 'linear-gradient(135deg,#071D3F 0%,#0B4AA2 55%,#3D8BFD 100%)' : 'linear-gradient(135deg,#2B1229 0%,#6B2A3E 55%,#C25100 100%)',
+        msg: msg, msgSub: msgSub, msgBtn: msgBtn, toTerm: function () { self.setState({ cv: 'term' }); },
+        locked: !msg && D.locked, unlock: function () { setD({ locked: false }); }, lockHint: 'Click to sign in as QUELLIS\\admin', time: hh, date: dd,
+        ready: ready, topbar: !isWin, tray: 'Network · Sound · Power', clock: isWin,
+        iconLeft: isWin ? '14px' : '72px', iconTop: isWin ? '14px' : '44px',
+        icons: keys.filter(function (k2) { return !APPS[k2].term; }).map(function (k2) { var A = APPS[k2]; return { label: A.title.replace('Settings · ', ''), mono: A.mono, color: A.color, open: function () { openApp(k2); } }; }),
+        wins: D.wins.map(function (x, i) { var A = APPS[x.app], body = A.make(), top = D.wins.reduce(function (m, y) { return Math.max(m, y.z); }, 0) === x.z;
+          return Object.assign({ head: '', hasSpark: false, spark: [], sparkLabel: '', sparkNow: '', sparkC: '#0C66E4', sparkBg: '#fff', hasCores: false, cores: [], bars: [], hasRows: false, rows: [], note: '' }, body, {
+            title: A.title, mono: A.mono, color: A.color, width: A.width + 'px', left: (isWin ? 120 : 150) + i * 44 + 'px', top: (isWin ? 24 : 52) + i * 36 + 'px', z: String(x.z + 1),
+            hasSpark: !!body.spark, hasCores: !!body.cores, hasRows: !!body.rows, radius: isWin ? '8px' : '12px', border: top ? '#8590A2' : '#C1C7D0',
+            barBg: isWin ? (top ? '#fff' : '#F7F8F9') : (top ? '#303030' : '#3D3D3D'), barFg: isWin ? '#172B4D' : '#fff',
+            focus: function () { if (!top) setD({ wins: D.wins.map(function (y) { return y.app === x.app ? Object.assign({}, y, { z: D.wins.reduce(function (m, q) { return Math.max(m, q.z); }, 0) + 1 }) : y; }) }); },
+            close: function (e) { if (e && e.stopPropagation) e.stopPropagation(); setD({ wins: D.wins.filter(function (y) { return y.app !== x.app; }) }); } }); }),
+        startOpen: ready && D.start, startTitle: isWin ? 'Start' : 'Show Apps', toggleStart: function () { setD({ start: !D.start }); },
+        startLeft: isWin ? '8px' : '64px', startBottom: isWin ? '56px' : 'auto', startTop: isWin ? 'auto' : '36px',
+        apps: keys.map(function (k2) { var A = APPS[k2]; return { label: A.title, mono: A.mono, color: A.color, open: function () { openApp(k2); } }; }),
+        signOut: function () { setD({ locked: isWin, wins: [], start: false }); },
+        task: keys.map(function (k2) { var A = APPS[k2], on = D.wins.some(function (x) { return x.app === k2; }); return { label: A.title, mono: A.mono, color: A.color, bg: on ? 'rgba(255,255,255,.14)' : 'transparent', dotW: on ? '16px' : '0', open: function () { openApp(k2); } }; }),
+        startBg: isWin ? '#0C66E4' : 'rgba(255,255,255,.12)', barBg: isWin ? 'rgba(20,24,30,.92)' : 'rgba(20,20,20,.88)',
+        bL: '0', bR: isWin ? '0' : 'auto', bT: isWin ? 'auto' : '28px', bB: '0', bW: isWin ? 'auto' : '56px', bH: isWin ? '48px' : 'auto' };
+    }
+    // ---- Edge lab (LB-02) -----------------------------------------------------
+    var E = st.ev || { tab: 'setup', wired: { temp: false, vib: false, cur: false }, proc: 'edge', data: 'sum', rules: { temp: { th: 90, dur: 60, act: 'alert' }, vib: { th: 7, dur: 600, act: 'alert' }, cur: { th: 28, dur: 10, act: 'alert' } }, tested: false, deployed: false, res: null, rp: { ev: 'A', step: 59, playing: false } };
+    var setE = function (q, keepTest) { var n = Object.assign({}, self.state.ev || E, q); if (!keepTest) { n.tested = false; n.res = null; } self.setState({ ev: n }); };
+    var T = st.tick || 0, nz = function (i, s) { var x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
+    var tempAt = function (i) { return 74 + 3 * Math.sin(i / 6) + (nz(i, 1) - 0.5) * 1.2; };
+    var vibAt = function (i) { return 2.3 + 0.4 * Math.sin(i / 4) + nz(i, 2) * 0.3; };
+    var curAt = function (i) { return 18 + 1.5 * Math.sin(i / 9) + (nz(i, 3) - 0.5) * 1.6; };
+    var SEN = {
+      temp: { label: 'Temperature', where: 'oven zone 3', unit: '°C', at: tempAt, fmt: function (v) { return v.toFixed(1) + ' °C'; }, x: '520px', y: '4px', min: 70, max: 100, step: 1, durMax: 300, durStep: 10, lo: 60, hi: 100, color: '#E56910', bps: 8 },
+      vib: { label: 'Vibration', where: 'drive motor', unit: 'mm/s', at: vibAt, fmt: function (v) { return v.toFixed(2) + ' mm/s'; }, x: '668px', y: '86px', min: 2, max: 10, step: 0.5, durMax: 3600, durStep: 60, lo: 0, hi: 10, color: '#6E5DC6', bps: 150000 },
+      cur: { label: 'Motor current', where: 'drive motor', unit: 'A', at: curAt, fmt: function (v) { return v.toFixed(1) + ' A'; }, x: '772px', y: '166px', min: 20, max: 40, step: 1, durMax: 120, durStep: 5, lo: 0, hi: 40, color: '#0C66E4', bps: 80 }
+    };
+    var SK = ['temp', 'vib', 'cur'], wiredKeys = SK.filter(function (k) { return E.wired[k]; });
+    var durTxt = function (s) { return s === 0 ? 'any time' : s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(s % 3600 ? 1 : 0) + ' h'; };
+    var effData = E.proc === 'cloud' ? 'raw' : E.data;
+    var bps = wiredKeys.reduce(function (a, k) { return a + (effData === 'raw' ? SEN[k].bps : effData === 'sum' ? 0.5 : 0.01); }, 0);
+    var gbMonth = bps * 2.592e6 / 1e9, linkPct = bps * 8 / 1e7 * 100, cloudCost = Math.round(gbMonth * 3 * 0.09);
+    var live = {}; SK.forEach(function (k) { live[k] = SEN[k].at(T); });
+    var trig = wiredKeys.filter(function (k) { return live[k] > E.rules[k].th; });
+    var hhmm = function (sec) { var d = new Date(Date.now() - sec * 1000); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); };
+    // Last quarter's events (sample interval dt seconds, 60 samples, failure at level F)
+    var EV = {
+      A: { name: 'Heater controller fault', date: 'Jul 14', sensor: 'temp', dt: 30, F: 95, what: 'Oven zone 3 heater stuck on; temperature climbed for 15 minutes', bad: '6 h 10 min', ok: '35 min', series: function (i) { return i < 20 ? 74 + (nz(i, 9) - 0.5) : 74 + (i - 20) * 0.75; } },
+      B: { name: 'Drive bearing wearing out', date: 'Aug 3', sensor: 'vib', dt: 4320, F: 8, what: 'Bearing wore over three days until the motor seized', bad: '9 h 30 min', ok: '1 h 20 min (planned stop)', series: function (i) { return 2.2 + 5.8 * Math.pow(Math.min(i, 52) / 52, 3) + nz(i, 8) * 0.2; } },
+      C: { name: 'Coolant pump failure', date: 'Sep 21', sensor: 'temp', dt: 3, F: 95, linkDown: true, what: 'Temperature shot up in about a minute; the plant internet link was down in a storm', bad: '7 h 45 min (oven damaged)', ok: '40 min', series: function (i) { return i < 20 ? 75 + (nz(i, 7) - 0.5) * 0.6 : 75 + (i - 20) * 1.1; } }
+    };
+    var NW = { temp: [[81, 1200], [83, 1200], [82, 1200], [84, 1200], [80, 1200], [83, 1200], [82, 1200]], vib: [[3.4, 300], [3.9, 300], [3.1, 300], [4.2, 300], [3.3, 300], [3.6, 300], [3.0, 300]], cur: [[31, 20], [33, 20], [30, 20], [32, 20], [31, 20], [34, 20], [30, 20]] };
+    var REACT = { stop: 0, slow: 60, alert: 240 }, ACT = { stop: 'line stopped automatically', slow: 'line slowed automatically', alert: 'supervisor alerted' };
+    var fmtS = function (s) { return s < 60 ? Math.round(s) + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : s < 86400 ? (s / 3600).toFixed(1) + ' h' : (s / 86400).toFixed(1) + ' days'; };
+    var evaluate = function (key) { var ev = EV[key], k = ev.sensor, r = E.rules[k], ser = []; for (var i = 0; i < 60; i++) ser.push(ev.series(i));
+      var F = ser.findIndex(function (v) { return v >= ev.F; }); if (F < 0) F = 59;
+      if (!E.wired[k]) return { ser: ser, F: F, d: -1, ok: false, out: 'No ' + SEN[k].label.toLowerCase() + ' sensor wired: nobody saw it coming' };
+      if (E.proc === 'cloud' && ev.linkDown) return { ser: ser, F: F, d: -1, ok: false, out: 'Internet link down: the cloud never got the readings' };
+      var need = Math.max(1, Math.ceil(r.dur / ev.dt)), d = -1;
+      for (var j = need - 1; j < 60; j++) { var all = true; for (var q = j - need + 1; q <= j; q++) if (ser[q] <= r.th) all = false; if (all) { d = j; break; } }
+      if (d < 0 || d >= F) return { ser: ser, F: F, d: -1, ok: false, out: 'Rule never fired before the failure' };
+      var lead = (F - d) * ev.dt - (E.proc === 'cloud' ? 0.3 : 0.01), react = k === 'vib' && r.act === 'slow' ? 3600 : REACT[r.act];
+      if (lead >= react) return { ser: ser, F: F, d: d, ok: true, out: 'Caught ' + fmtS(lead) + ' before failure · ' + ACT[r.act] };
+      return { ser: ser, F: F, d: d, ok: false, out: 'Fired ' + fmtS(lead) + ' before failure · too late for: ' + ACT[r.act] }; };
+    var normalWeek = function () { var tot = 0, lost = 0, parts = []; wiredKeys.forEach(function (k) { var r = E.rules[k], n = NW[k].filter(function (p) { return p[0] > r.th && p[1] >= r.dur; }).length; tot += n; lost += n * (r.act === 'stop' ? 40 : r.act === 'slow' ? 15 : 0); if (n) parts.push(n + ' on ' + SEN[k].label.toLowerCase()); });
+      return { n: tot, lost: lost, out: !wiredKeys.length ? 'No sensors wired' : tot ? tot + ' false alarm' + (tot > 1 ? 's' : '') + ' (' + parts.join(', ') + ')' : 'No false alarms' }; };
+    var runWhy = !wiredKeys.length ? 'Wire at least one sensor first.' : '';
+    var eRes = E.res;
+    var rpEv = E.rp.ev, rpStep = E.rp.step, rp;
+    if (rpEv === 'N') { var k0 = wiredKeys[0] || 'temp', S0 = SEN[k0], r0 = E.rules[k0], vals = []; for (var i2 = 0; i2 < 60; i2++) { var day = Math.floor(i2 / 8.6), inPeak = i2 % 9 === 4; vals.push(inPeak && NW[k0][day] ? NW[k0][day][0] : S0.at(i2 * 37)); }
+      var fa = []; vals.forEach(function (v, i3) { if (i3 % 9 === 4 && E.wired[k0] && v > r0.th && NW[k0][Math.floor(i3 / 8.6)][1] >= r0.dur && i3 <= rpStep) fa.push({ x: String(i3 / 60 * 100), c: '#B38600', t: 'False alarm' }); });
+      var nwk = normalWeek();
+      rp = { name: 'Normal week', sensor: S0.label + ' · ' + S0.where, span: '7 days', clock: 'Day ' + Math.min(7, Math.floor(rpStep / 8.6) + 1) + ' of 7', lo: S0.lo + ' ' + S0.unit, hi: S0.hi + ' ' + S0.unit,
+        bars: vals.map(function (v, i4) { return { h: i4 <= rpStep ? String(Math.max(1, (v - S0.lo) / (S0.hi - S0.lo) * 100)) : '0', c: E.wired[k0] && v > r0.th ? '#E34935' : S0.color }; }),
+        th: E.wired[k0] ? String((r0.th - S0.lo) / (S0.hi - S0.lo) * 100) : '', fail: '101', marks: fa,
+        verdict: rpStep >= 59 ? nwk.out + (nwk.lost ? ' · ' + nwk.lost + ' min of production lost to needless stops' : '') : 'Replaying…', fg: rpStep < 59 ? '#626F86' : nwk.n ? '#AE2E24' : '#216E4E' };
+    } else { var ev = EV[rpEv], S1 = SEN[ev.sensor], r1 = E.rules[ev.sensor], R = evaluate(rpEv), stopAt = R.ok ? R.d + Math.ceil((R.d >= 0 ? (ev.sensor === 'vib' && r1.act === 'slow' ? 3600 : REACT[r1.act]) : 0) / ev.dt) : -1;
+      var shown = R.ser.map(function (v, i5) { if (R.ok && i5 > stopAt) return Math.max(R.ser[0], R.ser[stopAt] - (i5 - stopAt) * (R.ser[stopAt] - R.ser[0]) / 8); if (!R.ok && i5 > R.F) return S1.lo + (S1.hi - S1.lo) * 0.02; return v; });
+      var marks = []; if (R.d >= 0 && R.d <= rpStep) marks.push({ x: String(R.d / 60 * 100), c: '#0C66E4', t: 'Rule fired' }); if (R.ok && stopAt <= rpStep) marks.push({ x: String(Math.min(stopAt, 59) / 60 * 100), c: '#1F845A', t: r1.act === 'alert' ? 'Supervisor stopped the line' : r1.act === 'slow' ? 'Line slowed' : 'Line stopped safely' }); if (!R.ok && R.F <= rpStep) marks.push({ x: String(R.F / 60 * 100), c: '#172B4D', t: 'Machine failed' });
+      rp = { name: ev.name + ' · ' + ev.date, sensor: S1.label + ' · ' + S1.where, span: fmtS(ev.dt * 60) + ' of data' + (ev.linkDown ? ' · internet link down' : ''), clock: fmtS(rpStep * ev.dt) + ' in', lo: S1.lo + ' ' + S1.unit, hi: S1.hi + ' ' + S1.unit,
+        bars: shown.map(function (v, i6) { return { h: i6 <= rpStep ? String(Math.max(1, Math.min(100, (v - S1.lo) / (S1.hi - S1.lo) * 100))) : '0', c: !R.ok && i6 > R.F ? '#B3B9C4' : E.wired[ev.sensor] && v > r1.th ? '#E34935' : S1.color }; }),
+        th: E.wired[ev.sensor] ? String((r1.th - S1.lo) / (S1.hi - S1.lo) * 100) : '', fail: String((ev.F - S1.lo) / (S1.hi - S1.lo) * 100), marks: marks,
+        verdict: rpStep >= 59 ? R.out + ' · downtime ' + (R.ok ? ev.ok : ev.bad) : 'Replaying…', fg: rpStep < 59 ? '#626F86' : R.ok ? '#216E4E' : '#AE2E24' }; }
+    var play = function (key) { setE({ rp: { ev: key, step: 0, playing: true } }, true); };
+    var eStage = E.deployed ? 'Deployed' : E.tested ? 'Tested' : wiredKeys.length ? 'In lab' : 'Pending';
+    var eChecks = [[wiredKeys.length > 0, 'At least one sensor wired to the edge box'], [E.tested, 'Test run done since your last change']];
+    var eDepBlocked = E.deployed || eChecks.some(function (c) { return !c[0]; });
+    var lat = []; for (var L2 = T - 29; L2 <= T; L2++) { var ms = E.proc === 'edge' ? 6 + nz(L2, 4) * 8 : 180 + nz(L2, 5) * 240 + (nz(L2, 6) > 0.93 ? 500 : 0); lat.push(ms); }
+    var trace = []; for (var t2 = T - 59; t2 <= T; t2++) trace.push(String(Math.max(1, (tempAt(t2) - 60) / 40 * 100)));
+    var eg = { stage: eStage, stBg: STG[eStage][0], stFg: STG[eStage][1],
+      tabs: [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']].map(function (t) { var on = E.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { setE({ tab: t[0] }, true); } }; }),
+      isSetup: E.tab === 'setup', isTest: E.tab === 'test', isDeploy: E.tab === 'deploy',
+      speed: String(42), rot: String((T * 30) % 360), belt: String(T * 14),
+      zones: [live.temp - 14, live.temp - 6, live.temp].map(function (t, i) { return { label: 'Zone ' + (i + 1), t: t.toFixed(0) + ' °C', glow: t < 66 ? '#7A3A12' : t < 76 ? '#A54800' : t < 86 ? '#E56910' : '#C9372C' }; }),
+      sensors: SK.map(function (k) { var S = SEN[k], on = E.wired[k], hot = on && live[k] > E.rules[k].th; return { label: S.label, val: S.fmt(live[k]), x: S.x, y: S.y, on: on ? 'true' : 'false', bd: hot ? '#C9372C' : on ? '#1F845A' : '#8590A2', fg: hot ? '#C9372C' : '#172B4D', wired: on ? 'Wired to edge-c2 · click to unwire' : 'Not wired · click to wire', wFg: on ? '#216E4E' : '#626F86',
+        toggle: function () { var w = Object.assign({}, E.wired); w[k] = !w[k]; setE({ wired: w }); } }; }),
+      leds: [['PWR', '#4BCE97'], ['RUN', T % 2 ? '#4BCE97' : '#1F3B2E'], ['NET', E.proc === 'cloud' || effData !== 'alerts' ? (T % 3 ? '#579DFF' : '#1C2B41') : '#579DFF'], ['ALM', trig.length ? '#F87168' : '#3D2523']].map(function (l, i) { return { k: l[0], c: l[1], x: (12 + i * 26) + 'px' }; }),
+      ports: [0, 1, 2, 3].map(function (i) { return i < wiredKeys.length ? '#4BCE97' : '#454F59'; }),
+      cpu: Math.round(6 + wiredKeys.length * 4 + (E.wired.vib && E.proc === 'edge' ? 22 : 0) + nz(T, 11) * 4) + '%', wiredN: String(wiredKeys.length),
+      log: (function () { var out = []; for (var j = 5; j >= 0; j--) { var i = T - j; if (!wiredKeys.length) { out.push({ t: hhmm(j) + '  edge-c2: waiting for sensors…', fg: '#8C9BAB' }); continue; }
+        var parts = wiredKeys.map(function (k) { return { temp: 'temp_z3=', vib: 'vib=', cur: 'i_motor=' }[k] + SEN[k].at(i).toFixed(k === 'vib' ? 2 : 1); }).join('  '), hot = wiredKeys.filter(function (k) { return SEN[k].at(i) > E.rules[k].th; });
+        out.push({ t: hhmm(j) + '  ' + parts + (hot.length ? '  RULE ' + hot.join(',') + ' > limit' : E.proc === 'cloud' ? '  → cloud' : '  ok'), fg: hot.length ? '#F87168' : '#C7D1DB' }); } return out; })(),
+      procs: [['edge', 'On the edge box', 'The box beside the machine checks every reading against your rules.'], ['cloud', 'In the cloud', 'Readings go over the internet; the cloud checks them and replies.']].map(function (p) { var on = E.proc === p[0]; return { label: p[1], sub: p[2], checked: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', bg: on ? '#F5F9FF' : '#fff', pick: function () { setE({ proc: p[0] }); } }; }),
+      lat: lat.map(function (m) { return String(Math.max(2, Math.min(100, m / 10))); }), latNow: Math.round(lat[29]) + ' ms', latC: E.proc === 'edge' ? '#1F845A' : '#B38600',
+      data: effData, setData: function (e) { setE({ data: e.target.value }); },
+      dataNote: (E.proc === 'cloud' && E.data !== 'raw' ? 'Cloud decisions need every raw reading, so everything is sent. ' : '') + (wiredKeys.length ? (gbMonth < 0.1 ? gbMonth.toFixed(3) : gbMonth.toFixed(gbMonth < 10 ? 1 : 0)) + ' GB a month · ' + (linkPct < 1 ? linkPct.toFixed(2) : linkPct.toFixed(0)) + '% of the plant’s 10 Mbps internet link · about $' + cloudCost.toLocaleString() + ' a round in cloud charges' : 'No sensors wired yet.'),
+      dataFg: E.proc === 'cloud' && E.data !== 'raw' ? '#7F5F01' : linkPct > 10 ? '#AE2E24' : '#44546F',
+      noRules: !wiredKeys.length,
+      rules: wiredKeys.map(function (k, i) { var S = SEN[k], r = E.rules[k], setR = function (q) { var rs = Object.assign({}, E.rules); rs[k] = Object.assign({}, r, q); setE({ rules: rs }); };
+        return { label: S.label, now: S.fmt(live[k]), min: String(S.min), max: String(S.max), step: String(S.step), th: String(r.th), thShow: r.th + ' ' + S.unit, dur: String(r.dur), durMax: String(S.durMax), durStep: String(S.durStep), durShow: durTxt(r.dur), act: r.act, bg: '#fff',
+          setTh: function (e) { setR({ th: +e.target.value }); }, setDur: function (e) { setR({ dur: +e.target.value }); }, setAct: function (e) { setR({ act: e.target.value }); } }; }),
+      tNow: live.temp.toFixed(1) + ' °C', trace: trace, thLine: E.wired.temp ? String((E.rules.temp.th - 60) / 40 * 100) : '',
+      run: function () { if (runWhy) return; var res = ['A', 'B', 'C'].map(function (key) { var R2 = evaluate(key); return { key: key, ok: R2.ok, out: R2.out }; }); var nw = normalWeek(); res.push({ key: 'N', ok: nw.n === 0, out: nw.out, lost: nw.lost }); setE({ res: res, tested: true, rp: { ev: 'A', step: 0, playing: true } }, true); },
+      runWhy: runWhy, runBlocked: runWhy ? 'true' : 'false', runBg: runWhy ? '#8590A2' : '#0C66E4', runCur: runWhy ? 'not-allowed' : 'pointer', runLabel: eRes ? 'Run the test again' : 'Run the test',
+      hasRes: !!eRes,
+      res: (eRes || []).map(function (x, i) { var ev = EV[x.key]; return { name: x.key === 'N' ? 'Normal week' : ev.name, date: x.key === 'N' ? 'Sep 8–14' : ev.date, what: x.key === 'N' ? 'Nothing failed. Busy days run hotter.' : ev.what, out: x.out, fg: x.ok ? '#216E4E' : x.key === 'N' ? '#B38600' : '#AE2E24', down: x.key === 'N' ? (x.lost ? x.lost + ' min lost' : '—') : x.ok ? ev.ok : ev.bad, bg: '#fff', play: function () { play(x.key); } }; }),
+      rp: rp,
+      checks: eChecks.map(function (c) { return { text: c[1], mark: c[0] ? '✓' : '✕', bg: c[0] ? '#1F845A' : '#C9372C' }; }),
+      depBlocked: eDepBlocked ? 'true' : 'false', depBg: eDepBlocked ? '#8590A2' : '#1F845A', depCur: eDepBlocked ? 'not-allowed' : 'pointer', depLabel: E.deployed ? 'Deployed' : 'Deploy',
+      depMsg: E.deployed ? 'Deployed. Line 2 runs with your rules from round 3.' : '', deploy: function () { if (!eDepBlocked) setE({ deployed: true }, true); } };
+    // ---- AI defect detection lab (LB-03) ------------------------------------------
+    var A0 = { tab: 'setup', model: 'small', hw: 'cpu', th: 0.5, labels: 0, trained: 0, busy: null, tested: false, deployed: false, res: null, touched: false,
+      log: [{ t: 'model vision-small v1 loaded on edge-c2', fg: '#C7D1DB' }, { t: 'trained on 2,000 vendor images from other factories', fg: '#8C9BAB' }, { t: '0 images from Line 2', fg: '#8C9BAB' }] };
+    var AI = st.ai || A0;
+    var setA = function (q, keepTest) { var n = Object.assign({}, self.state.ai || A0, q, { touched: true }); if (!keepTest) { n.tested = false; n.res = null; } self.setState({ ai: n }); };
+    var MOD = { small: ['Small', '4 MB · fast, less accurate', 0.55], medium: ['Medium', '40 MB · balanced', 0.75], large: ['Large', '300 MB · most accurate, heavy', 0.85] };
+    var HW = { cpu: ['Edge PC CPU', 'Intel Atom already in edge-c2 · no extra cost', 0, 15], npu: ['NPU card', 'Hailo-8 AI accelerator · +$0.006M · 5 W', 0.006, 8], gpu: ['GPU card', 'NVIDIA RTX A2000 · +$0.02M · 70 W', 0.02, 70] };
+    var SPEED = { small: { cpu: 14, npu: 120, gpu: 200 }, medium: { cpu: 4, npu: 40, gpu: 90 }, large: { cpu: 0.8, npu: 11, gpu: 30 } };
+    var LINE = 12, speed = SPEED[AI.model][AI.hw], pIns = Math.min(1, speed / LINE);
+    var DT = [['scratch', 'Scratch', 0.30, 0], ['dent', 'Dent', 0.20, 0.05], ['void', 'Coating void', 0.25, 0.05], ['speck', 'Contamination speck', 0.15, -0.2], ['tab', 'Tab misaligned', 0.10, 0.1]];
+    var dataF = 1 - Math.exp(-AI.trained / 1000), q = MOD[AI.model][2] + 0.08 * dataF, sd = 0.22 - 0.12 * q;
+    var gauss = function (i) { var u = Math.max(1e-6, nz(i, 31)), v = nz(i, 32); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    var typeOf = function (i) { var r = nz(i, 21), acc = 0; for (var j = 0; j < DT.length; j++) { acc += DT[j][2]; if (r < acc) return j; } return 0; };
+    var N = 10000, S = [];
+    for (var si = 0; si < N; si++) { var isD = si % 33 === 7, ty = isD ? typeOf(si) : -1, off = !isD ? 0 : DT[ty][0] === 'speck' ? -0.2 * (1 - 0.6 * dataF) : DT[ty][3];
+      var mean = isD ? 0.5 + 0.4 * q + off : 0.5 - 0.4 * q, sc = Math.max(0.001, Math.min(0.999, mean + sd * gauss(si))), ins = nz(si, 41) < pIns;
+      S.push({ d: isD, ty: ty, s: sc, ins: ins, rej: ins && sc > AI.th }); }
+    var cm = { tp: 0, fp: 0, fn: 0, tn: 0 }; S.forEach(function (x) { if (x.d) { if (x.rej) cm.tp++; else cm.fn++; } else { if (x.rej) cm.fp++; else cm.tn++; } });
+    var money = function (n) { return '$' + Math.round(n).toLocaleString(); };
+    var defIdx = []; S.forEach(function (x, i) { if (x.d) defIdx.push(i); });
+    var mark = function (i, ty) { if (ty < 0 || DT[ty][0] === 'tab') return null; var k = DT[ty][0], x = 34 + Math.round(nz(i, 51) * 70), y = 36 + Math.round(nz(i, 52) * 44);
+      return { scratch: { mx: x, my: y, mw: 40, mh: 2, mbg: '#3B434B', mr: '1px', rot: 20 + Math.round(nz(i, 53) * 30) }, dent: { mx: x, my: y, mw: 16, mh: 16, mbg: 'radial-gradient(circle,#5B6570,#9AA4AE)', mr: '50%', rot: 0 }, void: { mx: x, my: y, mw: 18, mh: 12, mbg: '#EEF1F4', mr: '40%', rot: 0 }, speck: { mx: x, my: y, mw: 4, mh: 4, mbg: '#111', mr: '50%', rot: 0 } }[k]; };
+    var cellView = function (i, idLabel) { var x = S[i], m = mark(i, x.ty), tabBad = x.ty >= 0 && DT[x.ty][0] === 'tab';
+      var v = Object.assign({ id: idLabel, tabX: tabBad ? 26 : 40, tabX2: 88, hasMark: !!m, mx: 0, my: 0, mw: 0, mh: 0, mbg: 'transparent', mr: '0', rot: 0, box: false, bx: 0, by: 0, bw: 0, bh: 0, boxC: '#E34935', boxT: '' }, m || {});
+      v.truth = x.d ? DT[x.ty][1] : 'Good';
+      if (!x.ins) { Object.assign(v, { verdict: 'Not checked', score: '—', pct: '0', vBg: '#454F59', vFg: '#DEE4EA', vBar: '#8590A2', op: '0.75' }); return v; }
+      v.score = x.s.toFixed(2); v.pct = String(Math.round(x.s * 100)); v.op = '1';
+      if (x.rej) { if (x.d) { Object.assign(v, { verdict: 'Reject', vBg: '#FFECEB', vFg: '#AE2E24', vBar: '#F87168', box: true, boxC: '#E34935', boxT: DT[x.ty][1].toLowerCase() + ' ' + x.s.toFixed(2) }); if (tabBad) Object.assign(v, { bx: 20, by: 6, bw: 32, bh: 24 }); else Object.assign(v, { bx: v.mx - 6, by: v.my - 6, bw: v.mw + 12, bh: Math.max(v.mh, 4) + 12 }); }
+        else Object.assign(v, { verdict: 'Reject · good cell', vBg: '#FFF7D6', vFg: '#7F5F01', vBar: '#F5CD47', box: true, boxC: '#E2B203', boxT: 'defect? ' + x.s.toFixed(2), bx: 30 + Math.round(nz(i, 61) * 70), by: 34 + Math.round(nz(i, 62) * 40), bw: 26, bh: 22 }); }
+      else if (x.d) Object.assign(v, { verdict: 'Pass · missed', vBg: '#AE2E24', vFg: '#fff', vBar: '#F87168' });
+      else Object.assign(v, { verdict: 'Pass', vBg: '#DCFFF1', vFg: '#216E4E', vBar: '#4BCE97' });
+      return v; };
+    var sT = Math.floor((st.tick || 0) / 2), stream = [];
+    for (var c6 = 5; c6 >= 0; c6--) { var cid = sT - c6 + 1000, idx = cid % 3 === 0 ? defIdx[(cid * 7) % defIdx.length] : (cid * 7919) % N; if (cid % 3 !== 0 && S[idx].d) idx = (idx + 1) % N; stream.push(cellView(idx, String(48210 + cid))); }
+    var bins = []; for (var b = 0; b < 20; b++) bins.push({ g: 0, d: 0 }); S.forEach(function (x) { var k = Math.min(19, Math.floor(x.s * 20)); if (x.d) bins[k].d++; else bins[k].g++; });
+    var gMax = Math.max.apply(null, bins.map(function (x) { return x.g; })), dMax = Math.max.apply(null, bins.map(function (x) { return x.d; }));
+    var aiStage = AI.deployed ? 'Deployed' : AI.tested ? 'Tested' : AI.touched ? 'In lab' : 'Pending';
+    var newLabels = AI.labels - AI.trained;
+    var startBusy = function (kind) { var lines = [], fin = {};
+      if (kind === 'label') { var types = ['scratch', 'speck', 'good', 'dent', 'good', 'void', 'speck', 'tab']; for (var i = 0; i < 8; i++) lines.push({ t: 'labelled img_' + (61000 + AI.labels + i * 62) + '.png → ' + types[i] + ' (+' + (i + 1) * 62 + ')', fg: '#C7D1DB' }); lines.push({ t: (AI.labels + 500) + ' images from Line 2 labelled by inspectors', fg: '#7EE2B8' }); fin = { labels: AI.labels + 500 }; }
+      else { var qn = MOD[AI.model][2] + 0.08 * (1 - Math.exp(-AI.labels / 1000)), fl = 0.62 - 0.5 * qn; for (var e = 1; e <= 10; e++) { var loss = fl + (0.9 - fl) * Math.exp(-e / 2.5); lines.push({ t: 'epoch ' + e + '/10  loss ' + loss.toFixed(3) + '  val_acc ' + (0.5 + 0.5 * qn * (1 - Math.exp(-e / 2))).toFixed(3), fg: '#C7D1DB' }); } lines.push({ t: 'model vision-' + AI.model + ' v' + (2 + Math.round(AI.labels / 500)) + ' saved · ' + (2000 + AI.labels).toLocaleString() + ' training images', fg: '#7EE2B8' }); fin = { trained: AI.labels }; }
+      setA({ busy: { kind: kind, step: 0, lines: lines, fin: fin } }); };
+    var aiChecks = [[E.deployed, 'Edge box on Line 2 (LB-02) deployed: the model runs on it'], [AI.tested, 'Test run done since your last change'], [!AI.busy, 'No labelling or training running']];
+    var aiDepBlocked = AI.deployed || aiChecks.some(function (c) { return !c[0]; });
+    var aiv = { stage: aiStage, stBg: STG[aiStage][0], stFg: STG[aiStage][1],
+      tabs: [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']].map(function (t) { var on = AI.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { setA({ tab: t[0] }, true); } }; }),
+      isSetup: AI.tab === 'setup', isTest: AI.tab === 'test', isDeploy: AI.tab === 'deploy',
+      lineRate: String(LINE), keep: Math.round(pIns * 100) + '%', keepFg: pIns < 1 ? '#AE2E24' : '#216E4E', stream: stream,
+      models: Object.keys(MOD).map(function (k) { var on = AI.model === k; return { label: MOD[k][0], sub: MOD[k][1], checked: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', bg: on ? '#F5F9FF' : '#fff', pick: function () { setA({ model: k }); } }; }),
+      hw: Object.keys(HW).map(function (k) { var on = AI.hw === k; return { label: HW[k][0], sub: HW[k][1], checked: on ? 'true' : 'false', border: on ? '2px solid #0C66E4' : '1px solid #DCDFE4', bg: on ? '#F5F9FF' : '#fff', pick: function () { setA({ hw: k }); } }; }),
+      meters: [['Speed', (speed < 1 ? speed.toFixed(1) : Math.round(speed)) + ' cells/s', '#172B4D'], ['Line needs', LINE + ' cells/s', '#172B4D'], ['Load', Math.min(100, Math.round(LINE / speed * 100)) + '%', speed < LINE ? '#AE2E24' : '#172B4D'], ['Power', HW[AI.hw][3] + ' W', '#172B4D']].map(function (m) { return { k: m[0], v: m[1], fg: m[2] }; }),
+      dataLine: (2000 + AI.trained).toLocaleString() + ' images in the current model · ' + AI.trained.toLocaleString() + ' from Line 2',
+      dataSub: newLabels > 0 ? newLabels.toLocaleString() + ' newly labelled Line 2 images are not in the model yet. Retrain to use them.' : AI.labels >= 2000 ? 'All 2,000 Line 2 images you can label this round are in the model.' : 'The vendor trained the model on other factories’ cells. Inspectors can label images from Line 2 (500 at a time).',
+      label: function () { if (!AI.busy && AI.labels < 2000) startBusy('label'); }, labelBlocked: AI.busy || AI.labels >= 2000 ? 'true' : 'false', labelCur: AI.busy || AI.labels >= 2000 ? 'not-allowed' : 'pointer', labelOp: AI.busy || AI.labels >= 2000 ? '.5' : '1',
+      retrain: function () { if (!AI.busy && newLabels > 0) startBusy('train'); }, trainBlocked: AI.busy || newLabels <= 0 ? 'true' : 'false', trainBg: AI.busy || newLabels <= 0 ? '#8590A2' : '#0C66E4', trainCur: AI.busy || newLabels <= 0 ? 'not-allowed' : 'pointer',
+      busy: !!AI.busy, busyLabel: AI.busy ? (AI.busy.kind === 'label' ? 'Inspectors labelling 500 images' : 'Training on the edge box') : '', busyPct: AI.busy ? String(Math.round(AI.busy.step / AI.busy.lines.length * 100)) : '0',
+      tlog: AI.log.slice(-6),
+      th: String(AI.th), thShow: AI.th.toFixed(2), thPct: String(AI.th * 100), setTh: function (e) { setA({ th: +e.target.value }); },
+      hist: bins.map(function (x) { return { g: String(gMax ? Math.round(x.g / gMax * 100) : 0), d: String(dMax ? Math.round(x.d / dMax * 100) : 0) }; }),
+      cm: { tp: cm.tp.toLocaleString(), fp: cm.fp.toLocaleString(), fn: cm.fn.toLocaleString(), tn: cm.tn.toLocaleString(), fpCost: money(cm.fp * 14), fnCost: money(cm.fn * 900), skip: pIns < 1 ? Math.round((1 - pIns) * 100) + '% of cells pass unchecked: the model is too slow for the line.' : 'Every cell is checked.' },
+      run: function () { var types = DT.map(function (d, j) { var n = 0, caught = 0; S.forEach(function (x) { if (x.ty === j) { n++; if (x.rej) caught++; } }); return { name: d[1], n: n, caught: caught }; });
+        var errs = []; S.forEach(function (x, i) { if (x.d && !x.rej && errs.filter(function (e) { return e.k === 'fn'; }).length < 3) errs.push({ i: i, k: 'fn' }); }); S.forEach(function (x, i) { if (!x.d && x.rej && errs.filter(function (e) { return e.k === 'fp'; }).length < 3) errs.push({ i: i, k: 'fp' }); });
+        setA({ tested: true, res: { types: types, errs: errs, cm: cm, pIns: pIns } }, true); },
+      runLabel: AI.res ? 'Run the test again' : 'Run the test', hasRes: !!AI.res,
+      res: AI.res ? { head: 'Audit of 10,000 cells: ' + AI.res.cm.tp + ' of ' + (AI.res.cm.tp + AI.res.cm.fn) + ' defects caught · ' + AI.res.cm.fp + ' good cells scrapped' + (AI.res.pIns < 1 ? ' · ' + Math.round((1 - AI.res.pIns) * 100) + '% of cells never checked' : ''),
+        types: AI.res.types.map(function (t, i) { var p = t.n ? Math.round(t.caught / t.n * 100) : 0; return { name: t.name, n: String(t.n), pct: String(p), c: p >= 90 ? '#1F845A' : p >= 70 ? '#E2B203' : '#E34935', miss: String(t.n - t.caught), mFg: t.n - t.caught ? '#AE2E24' : '#216E4E', bg: '#fff' }; }),
+        summary: 'Good cells scrapped: ' + money(AI.res.cm.fp * 14) + ' · defects that reached customers: ' + AI.res.cm.fn + ', about ' + money(AI.res.cm.fn * 900) + ' in warranty claims. The inspectors found these by hand last round.',
+        gallery: AI.res.errs.map(function (e) { var v = cellView(e.i, ''), x = S[e.i]; return Object.assign(v, e.k === 'fn' ? { kind: 'Missed defect', vBg: '#FFECEB', vFg: '#AE2E24', note: DT[x.ty][1] + (x.ins ? ' · score ' + x.s.toFixed(2) : ' · never checked') } : { kind: 'Good cell scrapped', vBg: '#FFF7D6', vFg: '#7F5F01', note: 'Score ' + x.s.toFixed(2) + ' · nothing wrong with it' }); }) } : { types: [], gallery: [] },
+      checks: aiChecks.map(function (c) { return { text: c[1], mark: c[0] ? '✓' : '✕', bg: c[0] ? '#1F845A' : '#C9372C' }; }),
+      depBlocked: aiDepBlocked ? 'true' : 'false', depBg: aiDepBlocked ? '#8590A2' : '#1F845A', depCur: aiDepBlocked ? 'not-allowed' : 'pointer', depLabel: AI.deployed ? 'Deployed' : 'Deploy',
+      depMsg: AI.deployed ? 'Deployed. The camera starts rejecting cells from round 3.' : '', deploy: function () { if (!aiDepBlocked) setA({ deployed: true }, true); } };
+    // ---- Quantum lab (LB-04): a real state-vector simulation of Grover's search ---
+    var Q0 = { tab: 'setup', n: 6, k: -1, noise: 'ideal', shots: 100, race: { step: -1, running: false }, meas: null, mseed: 1, prov: 'ibm', busy: null, jobs: [], log: [{ t: 'No jobs submitted yet.', fg: '#8C9BAB' }], deployed: false, touched: false };
+    var QM = st.qm || Q0;
+    var setQ = function (q) { self.setState({ qm: Object.assign({}, self.state.qm || Q0, q, { touched: true }) }); };
+    var qn = QM.n, QN = 1 << qn, kopt = Math.max(1, Math.floor(Math.PI / 4 * Math.sqrt(QN))), kmax = Math.min(60, 2 * kopt + 2), qk = QM.k < 0 ? kopt : Math.min(QM.k, kmax), mk = Math.floor(QN * 0.61);
+    var NOISE = { ideal: [0, 0], today: [0.006, 0.02], old: [0.02, 0.05] };
+    var grover = function (steps, eRate) { var a = new Float64Array(QN), r = 1 / Math.sqrt(QN), hist = [], f = 1 - eRate; for (var i = 0; i < QN; i++) a[i] = r;
+      hist.push(1 / QN); for (var s3 = 1; s3 <= steps; s3++) { a[mk] = -a[mk]; var sum = 0; for (var j = 0; j < QN; j++) sum += a[j]; var mean = sum / QN; for (var j2 = 0; j2 < QN; j2++) a[j2] = 2 * mean - a[j2]; var fk = Math.pow(f, s3); hist.push(fk * a[mk] * a[mk] + (1 - fk) / QN); }
+      return { amp: a, hist: hist }; };
+    var eNow = NOISE[QM.noise][0] * qn;
+    var full = grover(kmax, eNow), raceStep = QM.race.step < 0 ? qk : Math.min(QM.race.step, qk);
+    var atStep = grover(raceStep, eNow), fS = Math.pow(1 - eNow, raceStep);
+    var probs = function (g, steps, e) { var fk = Math.pow(1 - e, steps), p = new Float64Array(QN); for (var i = 0; i < QN; i++) p[i] = fk * g.amp[i] * g.amp[i] + (1 - fk) / QN; return p; };
+    var pShown = probs(atStep, raceStep, eNow);
+    var gcols = 1 << Math.ceil(qn / 2), grows = QN / gcols;
+    var sample = function (p, shots, seed, ro) { var cum = new Float64Array(QN), acc = 0; for (var i = 0; i < QN; i++) { acc += p[i]; cum[i] = acc; } var cnt = {};
+      for (var s4 = 0; s4 < shots; s4++) { var u = nz(seed * 7919 + s4, 71) * acc, lo = 0, hi = QN - 1; while (lo < hi) { var mid = (lo + hi) >> 1; if (cum[mid] < u) lo = mid + 1; else hi = mid; } var out = nz(seed * 31 + s4, 72) < ro ? Math.floor(nz(seed * 13 + s4, 73) * QN) : lo; cnt[out] = (cnt[out] || 0) + 1; }
+      var top = Object.keys(cnt).map(function (x) { return [+x, cnt[x]]; }).sort(function (a2, b2) { return b2[1] - a2[1]; }); return { top: top.slice(0, 5), hit: cnt[mk] || 0, best: top[0][0] }; };
+    var lab = function (i) { return 'Mixture #' + ('000' + i).slice(-4); };
+    var PROV = { ibm: ['IBM Quantum', 'Pay as you go, about $1.60 a second · noise: medium', 0.006, function (sh) { return 1.6 * (4 + sh * 0.002); }], braket: ['Amazon Braket', 'About $0.30 a job + $0.03 a shot · noise: lower', 0.004, function (sh) { return 0.3 + 0.03 * sh; }], azure: ['Azure Quantum', 'Credits, about $1.20 a shot · noise: lowest', 0.0025, function (sh) { return 1.2 * sh; }] };
+    var qStage = QM.deployed ? 'Deployed' : QM.jobs.length ? 'Tested' : QM.touched ? 'In lab' : 'Pending';
+    var raceDone = QM.race.step >= qk && !QM.race.running, cSteps = QM.race.step < 0 ? 0 : Math.min(QM.race.step, qk);
+    var fmtN = function (x) { return x >= 1e12 ? (x / 1e12).toLocaleString() + ' trillion' : x >= 1e9 ? (x / 1e9).toLocaleString() + ' billion' : x >= 1e6 ? (x / 1e6).toLocaleString() + ' million' : Math.round(x).toLocaleString(); };
+    var qChecks = [[QM.jobs.length > 0, 'At least one job run on cloud quantum hardware'], [!QM.busy, 'No job running']];
+    var qDepBlocked = QM.deployed || qChecks.some(function (c) { return !c[0]; });
+    var cols = [{ each: true, tall: false, label: 'H', bg: '#6E5DC6' }]; for (var ci = 0; ci < Math.min(qk, 3); ci++) { cols.push({ tall: true, each: false, label: 'Oracle', bg: '#AE2E24', w: 48 }); cols.push({ tall: true, each: false, label: 'Diffuse', bg: '#0C66E4', w: 52 }); }
+    if (qk > 3) cols.push({ tall: true, each: false, label: '… ' + qk + ' steps in all', bg: '#8590A2', w: 74 }); cols.push({ each: true, tall: false, label: 'M', bg: '#172B4D' });
+    cols = cols.map(function (c) { return Object.assign({ w: 24, h: qn * 30 - 6, wm: 'horizontal-tb' }, c); });
+    var qmv = { stage: qStage, stBg: STG[qStage][0], stFg: STG[qStage][1],
+      tabs: [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']].map(function (t) { var on = QM.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { setQ({ tab: t[0] }); } }; }),
+      isSetup: QM.tab === 'setup', isTest: QM.tab === 'test', isDeploy: QM.tab === 'deploy',
+      n: String(qn), N: QN.toLocaleString(), k: String(qk), kopt: String(kopt), kmax: String(kmax),
+      setN: function (e) { setQ({ n: +e.target.value, k: -1, race: { step: -1, running: false }, meas: null }); }, setK: function (e) { setQ({ k: +e.target.value, race: { step: -1, running: false }, meas: null }); },
+      noise: QM.noise, setNoise: function (e) { setQ({ noise: e.target.value, meas: null }); },
+      noiseNote: QM.noise === 'ideal' ? 'A perfect machine, which does not exist yet.' : QM.noise === 'today' ? 'Each step adds a little error. More qubits, more error.' : 'Errors pile up quickly with each step.',
+      wires: Array.apply(null, Array(qn)).map(function (x, i) { return 'q' + i; }), cols: cols,
+      circLine: qn + ' qubits · H puts each qubit in superposition · each step: an oracle marks the answer, diffusion boosts it · M measures',
+      race: function () { setQ({ race: { step: 0, running: true }, meas: null }); }, raceLabel: QM.race.running ? 'Racing…' : raceDone ? 'Race again' : 'Start the race',
+      cols2: String(gcols), aspect: gcols + ' / ' + grows,
+      cgrid: Array.apply(null, Array(QN)).map(function (x, i) { return i === mk && cSteps > mk ? '#1F845A' : i < cSteps ? '#B3B9C4' : i === cSteps && QM.race.running ? '#E2B203' : '#DCDFE4'; }),
+      cChecked: cSteps + ' of ' + QN.toLocaleString() + ' checked',
+      cNote: raceDone ? 'After ' + qk + ' steps the normal computer has checked ' + qk + ' of ' + QN.toLocaleString() + '. This time the answer is ' + lab(mk) + ', so it would need ' + (mk + 1).toLocaleString() + ' steps. On average: ' + (QN / 2).toLocaleString() + '.' : 'Grey: checked. It finds the answer only when it reaches it.',
+      qgrid: Array.prototype.map.call(pShown, function (p) { return String(Math.max(0.04, Math.min(1, Math.sqrt(p)))); }), qStep: 'step ' + raceStep + ' of ' + qk,
+      pNow: Math.round(full.hist[raceStep] * 1000) / 10 + '%',
+      chart: full.hist.map(function (p, i) { return { h: String(Math.max(1, p * 100)), c: i === qk ? '#5E4DB2' : '#B8ACF6', o: i <= raceStep || QM.race.step < 0 ? '1' : '.35' }; }),
+      shots: String(QM.shots), setShots: function (e) { setQ({ shots: +e.target.value, meas: null }); },
+      measure: function () { var R = sample(probs(grover(qk, eNow), qk, eNow), QM.shots, QM.mseed, NOISE[QM.noise][1]); setQ({ meas: R, mseed: QM.mseed + 1, race: { step: qk, running: false } }); },
+      hasMeas: !!QM.meas, meas: QM.meas ? QM.meas.top.map(function (t) { return { label: lab(t[0]), n: t[1] + ' shots', pct: String(Math.round(t[1] / QM.meas.top[0][1] * 100)), c: t[0] === mk ? '#1F845A' : '#B8ACF6', fw: t[0] === mk ? '700' : '400' }; }) : [],
+      measVerdict: QM.meas ? (QM.meas.best === mk ? 'Found it: ' + lab(mk) + ' came up in ' + QM.meas.hit + ' of ' + QM.shots + ' shots.' : 'Not clear: the answer came up in ' + QM.meas.hit + ' of ' + QM.shots + ' shots. Noise or the number of steps hid it.') : '', measFg: QM.meas && QM.meas.best === mk ? '#216E4E' : '#AE2E24',
+      leap: [QN, 1e6, 1e9, 1e12].map(function (x, i) { var g = Math.PI / 4 * Math.sqrt(x); return { n: fmtN(x) + (i === 0 ? ' (this lab)' : ''), c: fmtN(x / 2), q: fmtN(Math.round(g)), r: Math.round(x / 2 / g).toLocaleString() + '×', bg: '#fff' }; }),
+      provs: Object.keys(PROV).map(function (k) { var on = QM.prov === k; return { label: PROV[k][0], sub: PROV[k][1], checked: on ? 'true' : 'false', border: on ? '2px solid #6E5DC6' : '1px solid #DCDFE4', bg: on ? '#F3F0FF' : '#fff', pick: function () { setQ({ prov: k }); } }; }),
+      submit: function () { if (QM.busy) return; var P2 = PROV[QM.prov], e2 = P2[2] * qn, R = sample(probs(grover(qk, e2), qk, e2), QM.shots, QM.mseed + 100, 0.02), id = 'QJ-' + ('00' + (QM.jobs.length + 1)).slice(-3), cost = P2[3](QM.shots), depth = 1 + qk * (6 * qn);
+        var lines = [{ t: id + ' submitted to ' + P2[0], fg: '#C7D1DB' }, { t: 'transpiled: ' + qn + ' qubits, circuit depth ' + depth, fg: '#C7D1DB' }, { t: 'queued: position 9', fg: '#8C9BAB' }, { t: 'queued: position 4', fg: '#8C9BAB' }, { t: 'queued: position 1', fg: '#8C9BAB' }, { t: 'running ' + QM.shots + ' shots on a cloud quantum processor', fg: '#C7D1DB' },
+          { t: 'done · most frequent: ' + lab(R.best) + ' · answer in ' + R.hit + ' of ' + QM.shots + ' shots', fg: R.best === mk ? '#7EE2B8' : '#F87168' }];
+        var job = { id: id, prov: P2[0], n: qn, k: qk, shots: QM.shots, top: lab(R.best), hit: R.hit, found: R.best === mk, cost: cost };
+        setQ({ busy: { step: 0, lines: lines, fin: { jobs: QM.jobs.concat([job]) } }, log: [], mseed: QM.mseed + 1 }); },
+      subBlocked: QM.busy ? 'true' : 'false', subBg: QM.busy ? '#8590A2' : '#6E5DC6', subCur: QM.busy ? 'not-allowed' : 'pointer', subNote: 'About $' + Math.round(PROV[QM.prov][3](QM.shots)).toLocaleString() + ' for this job.',
+      jlog: QM.log.length ? QM.log : [{ t: 'No jobs submitted yet.', fg: '#8C9BAB' }], hasJobs: QM.jobs.length > 0,
+      jobs: QM.jobs.map(function (j, i) { return { id: j.id, prov: j.prov, n: String(j.n), k: String(j.k), shots: String(j.shots), top: j.top, hit: String(j.hit), found: j.found ? 'Yes' : 'No', fBg: j.found ? '#DCFFF1' : '#FFECEB', fFg: j.found ? '#216E4E' : '#AE2E24', cost: '$' + Math.round(j.cost).toLocaleString(), bg: '#fff' }; }),
+      checks: qChecks.map(function (c) { return { text: c[1], mark: c[0] ? '✓' : '✕', bg: c[0] ? '#1F845A' : '#C9372C' }; }),
+      depBlocked: qDepBlocked ? 'true' : 'false', depBg: qDepBlocked ? '#8590A2' : '#1F845A', depCur: qDepBlocked ? 'not-allowed' : 'pointer', depLabel: QM.deployed ? 'Deployed' : 'Deploy',
+      depMsg: QM.deployed ? 'Deployed. The pilot runs in rounds 3 and 4.' : '', deploy: function () { if (!qDepBlocked) setQ({ deployed: true }); } };
+    // One clock for everything that moves: the VM desktop, the live line, and replays.
+    var needTick = deskLive || (st.view === 'edge' && E.tab === 'setup') || (st.view === 'edge' && E.rp.playing) || (st.view === 'ai' && (AI.tab === 'setup' || !!AI.busy)) || (st.view === 'qm' && (QM.race.running || !!QM.busy));
+    if (needTick && !self.iv) self.iv = setInterval(function () { var s2 = self.state, q = { tick: (s2.tick || 0) + 1 }; if (s2.ev && s2.ev.rp.playing) { var stp = Math.min(59, s2.ev.rp.step + 2); q.ev = Object.assign({}, s2.ev, { rp: Object.assign({}, s2.ev.rp, { step: stp, playing: stp < 59 }) }); } if (s2.ai && s2.ai.busy) { var bz = s2.ai.busy, ln = bz.lines[bz.step]; var na = Object.assign({}, s2.ai, { log: s2.ai.log.concat([ln]).slice(-12), busy: Object.assign({}, bz, { step: bz.step + 1 }) }); if (bz.step + 1 >= bz.lines.length) { Object.assign(na, bz.fin); na.busy = null; } q.ai = na; }
+      if (s2.qm && s2.qm.race.running) { var kk = s2.qm.k < 0 ? Math.max(1, Math.floor(Math.PI / 4 * Math.sqrt(1 << s2.qm.n))) : s2.qm.k, ns = s2.qm.race.step + 1; q.qm = Object.assign({}, s2.qm, { race: { step: ns, running: ns < kk } }); }
+      if (s2.qm && s2.qm.busy) { var qb = s2.qm.busy, qq = Object.assign({}, q.qm || s2.qm); qq.log = (qq.log || []).concat([qb.lines[qb.step]]); qq.busy = Object.assign({}, qb, { step: qb.step + 1 }); if (qb.step + 1 >= qb.lines.length) { Object.assign(qq, qb.fin); qq.busy = null; } q.qm = qq; }
+      self.setState(q); }, 500);
+    else if (!needTick && self.iv) { clearInterval(self.iv); self.iv = null; }
+    var TABS = [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']];
+    return {
+      isList: st.view === 'list', isVirt: st.view === 'virt', isEdge: st.view === 'edge', eg: eg, isAi: st.view === 'ai', ai: aiv, isQm: st.view === 'qm', qm: qmv, goList: function () { self.setState({ view: 'list', con: '' }); },
+      life: ['Bought on IT infrastructure', 'Pending', 'In lab', 'Tested', 'Deployed: has an effect'].map(function (l, i) { var c = [['#F7F8F9', '#44546F'], STG.Pending, STG['In lab'], STG.Tested, STG.Deployed][i]; return { label: l, bg: c[0], fg: c[1], arrow: i < 4 ? '→' : '' }; }),
+      items: [
+        { id: 'LB-01', name: 'Server virtualization', tech: 'Virtualization', unit: 'TC', bought: '2', stage: stageNow, canOpen: true, note: '' },
+        { id: 'LB-02', name: 'Edge box on Line 2', tech: 'Edge computing, IoT', unit: 'OP', bought: '2', stage: eStage, canOpen: true, note: '' },
+        { id: 'LB-03', name: 'Defect detection at the edge', tech: 'AI hardware and software', unit: 'OP', bought: '2', stage: aiStage, canOpen: true, note: '' },
+        { id: 'LB-04', name: 'Quantum chemistry pilot', tech: 'Quantum computing', unit: 'TC', bought: '2', stage: qStage, canOpen: true, note: '' }
+      ].map(function (r, i) { var c = STG[r.stage] || ['#fff', '#626F86']; return Object.assign(r, { stBg: c[0], stFg: c[1], bg: '#fff', open: function () { self.setState(r.id === 'LB-02' ? { view: 'edge' } : r.id === 'LB-03' ? { view: 'ai' } : r.id === 'LB-04' ? { view: 'qm' } : { view: 'virt', tab: 'setup' }); } }); }),
+      stagePill: { label: stageNow, bg: STG[stageNow][0], fg: STG[stageNow][1] },
+      tabs: TABS.map(function (t) { var on = st.tab === t[0]; return { label: t[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ tab: t[0] }); } }; }),
+      isSetup: st.tab === 'setup', isTest: st.tab === 'test', isDeploy: st.tab === 'deploy',
+      hosts: HOSTS.map(function (h, i) { var u = used(i), n = vms.filter(function (v) { return v.host === i; }).length;
+        var M = function (label, val, cap, txt) { var p = Math.round(val / cap * 100); return { label: label, pct: String(Math.min(p, 100)), color: p > 90 ? '#E34935' : p > 70 ? '#E2B203' : '#0C66E4', text: txt }; };
+        return { name: h.name, model: h.model, vmCount: n + (n === 1 ? ' VM' : ' VMs'), meters: [M('vCPU', u.cpu, CAP.cpu, u.cpu + ' of 32'), M('Memory', u.ram, CAP.ram, u.ram + ' of 256 GB'), M('Disk', u.disk, CAP.disk, GB(u.disk) + ' of 4 TB')] }; }),
+      licence: '$' + lic.toFixed(3) + 'M',
+      newVm: function () { self.setState({ nv: { name: 'vm-' + ('0' + st.seq).slice(-2), img: 'ubu', work: '', cpu: 2, ram: 8, disk: 100, host: 0, net: 'office' } }); },
+      vmRows: vms.map(function (v, i) { var S = { Off: ['#F1F2F4', '#44546F'], Starting: ['#FFF7D6', '#7F5F01'], Running: ['#DCFFF1', '#216E4E'] }[v.state];
+        return { name: v.name, os: IMG[v.img].label, runs: v.work ? wBy(v.work).name : 'Test machine', cpu: String(v.cpu), ram: v.ram + ' GB', disk: GB(v.disk), host: HOSTS[v.host].name, state: v.state, sBg: S[0], sFg: S[1], bg: '#fff',
+          powerLabel: v.state === 'Off' ? 'Start' : 'Shut down', power: function () { power(v); if (v.state === 'Off') self.setState({ con: v.id, cmd: '', cv: 'term' }); else self.setState({ tested: false, result: null }); },
+          console: function () { self.setState({ con: v.id, cmd: '', cv: IMG[v.img].gui ? 'desk' : 'term' }); }, del: function () { self.setState({ vms: vms.filter(function (x) { return x.id !== v.id; }), tested: false, result: null, con: '' }); } }; }),
+      noVms: !vms.length,
+      workloads: W.map(function (w) { var v = vms.filter(function (x) { return x.work === w.key; })[0]; var s = !v ? ['On old server', '#F1F2F4', '#44546F'] : v.state === 'Running' ? ['Running on ' + v.name, '#DCFFF1', '#216E4E'] : ['VM ' + v.name + ' off', '#FFF7D6', '#7F5F01'];
+        return { name: w.name, from: w.from, spec: w.spec, hint: w.hint, status: s[0], bg: s[1], fg: s[2] }; }),
+      haOn: st.ha ? 'true' : 'false', haTrack: st.ha ? '#0C66E4' : '#8590A2', haKnob: st.ha ? '21px' : '3px', toggleHa: function () { self.setState({ ha: !st.ha, tested: false, result: null }); },
+      vmOpen: !!nv, nv: nv || { images: [], works: [], sliders: [] },
+      conOpen: !!conV, dk: dk || { icons: [], wins: [], apps: [], task: [] }, con: conV ? { isDesk: (st.cv || 'desk') === 'desk', isTerm: st.cv === 'term',
+        views: [['desk', 'Desktop'], ['term', 'Terminal']].map(function (t) { var on = (st.cv || 'desk') === t[0]; return { label: t[1], sel: on ? 'true' : 'false', bg: on ? '#0C66E4' : 'transparent', fg: on ? '#fff' : '#C7D1DB', go: function () { self.setState({ cv: t[0] }); } }; }),
+        title: conV.name, sub: IMG[conV.img].label + ' · ' + HOSTS[conV.host].name + ' · ' + conV.state, dot: conV.state === 'Running' ? '#4BCE97' : conV.state === 'Starting' ? '#F5CD47' : '#8C9BAB',
+        lines: (st.logs[conV.id] || []).length ? st.logs[conV.id] : [{ t: conV.state === 'Off' ? 'The machine is off. Click Start in the list.' : '', fg: '#8C9BAB' }],
+        prompt: IMG[conV.img].fam === 'lin' ? 'admin@' + conV.name + ':~$' : 'PS C:\\>', cmd: st.cmd, ph: conV.state === 'Running' ? 'type help' : '',
+        setCmd: function (e) { self.setState({ cmd: e.target.value }); }, key: function (e) { if (e.key === 'Enter') exec(conV, e.target.value); }, run: function () { exec(conV, st.cmd); },
+        close: function () { self.setState({ con: '' }); } } : { lines: [], views: [] },
+      runTest: runTest, testWhy: testWhy, testBlocked: testWhy ? 'true' : 'false', testBg: testWhy ? '#8590A2' : '#0C66E4', testCur: testWhy ? 'not-allowed' : 'pointer', testLabel: st.result ? 'Run the test again' : 'Run the test',
+      hasResult: !!st.result, res: st.result || { peak: [], log: [] },
+      checks: checks.map(function (c) { return { text: c[1], mark: c[0] ? '✓' : '✕', bg: c[0] ? '#1F845A' : '#C9372C' }; }),
+      depBlocked: depBlocked ? 'true' : 'false', depBg: depBlocked ? '#8590A2' : '#1F845A', depCur: depBlocked ? 'not-allowed' : 'pointer', depLabel: st.deployed ? 'Deployed' : 'Deploy',
+      depMsg: st.deployed ? 'Deployed. Takes effect when round 2 closes.' : '',
+      deploy: function () { if (depBlocked) return; self.setState({ deployed: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

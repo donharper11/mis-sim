@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strategy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/b6cf6665c1cd05433f0b4bfa44c83f0f') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/53beeec44a32937527bd46ec651c78ef') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+body{margin:0;background:#fff;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-feature-settings:'cv11';letter-spacing:-0.005em;color:#172B4D;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:#0C66E4}a:hover{color:#0055CC}
+:focus-visible{outline:2px solid #0C66E4;outline-offset:2px}
+input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3px!important}
+.side{flex:1 1 220px;max-width:260px;background:#F7F8F9;border-right:1px solid #DCDFE4;padding:0 0 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
+.side details{display:flex;flex-direction:column}
+.side summary{list-style:none;cursor:pointer}
+.side summary::-webkit-details-marker{display:none}
+.side summary .chev{margin-left:auto;transition:transform .15s}
+.side details[open] summary .chev{transform:rotate(90deg)}
+.nav.sub{padding-left:44px;font-size:13px}
+.nav .badge{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;padding:1px 6px;border-radius:9px;background:#0C66E4;color:#fff;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid #DCDFE4;margin-bottom:10px;box-sizing:border-box}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#172B4D;line-height:1.1}
+.brand-sub{font-size:11px;color:#5E6B81}
+.brand-tile{width:32px;height:32px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.nav-sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;padding:14px 16px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 16px;color:#2C3E5D;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0055CC;box-shadow:inset 3px 0 0 #0C66E4}
+.nav.old{color:#6B778C;font-weight:400}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:-24px -32px 0;min-height:56px;padding:8px 32px;box-sizing:border-box;background:#fff;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81}
+.topbar strong{color:#172B4D;font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#F1F2F4;color:#172B4D}
+.chip.blue{background:#E9F2FF;color:#0055CC}
+.case{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#172B4D}
+.case svg{color:#0C66E4}
+.pg-head{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2);padding:22px 24px}
+.pg-head.pg-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.pg-row{display:flex;align-items:center;gap:10px}
+.pg-tag{margin-left:auto;font-size:12px;font-weight:600;color:#5E6B81}
+.pg-icon{flex:0 0 32px;height:32px;border-radius:3px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center}
+.pg-icon svg{width:20px;height:20px}
+.pg-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;color:#172B4D}
+.pg-desc{margin:0;font-size:14px;line-height:1.5;color:#5E6B81;max-width:768px}
+.btn.primary{border:1px solid #0C66E4;background:#0C66E4;color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.primary:hover{background:#0055CC}
+.pg-sub{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#172B4D}
+.card{background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.card .card{box-shadow:none}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 14px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:24px;background:#fff;color:#172B4D;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.big:hover{background:#F7F8F9}
+.opt{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:12px 14px;background:#fff;color:#172B4D;width:100%}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:32px;padding:0 12px;border-radius:3px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;background:#F7F8F9;padding:10px 16px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 16px;height:46px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr{cursor:pointer;transition:background .1s}
+.grid tbody tr:last-child td{border-bottom:0}
+.grid tbody tr:hover{background:#F1F2F4!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#5E6B81}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:none;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" class="side">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#0C66E4"></rect><rect x="7" y="17" width="4" height="8" rx="1" fill="#fff"></rect><rect x="14" y="12" width="4" height="13" rx="1" fill="#fff"></rect><rect x="21" y="7" width="4" height="18" rx="1" fill="#fff"></rect><path d="M7 12l7-5 4 3 7-5" fill="none" stroke="#85B8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div class="brand-name">MIS-BNBU</div><div class="brand-sub">MIS simulation</div></div></div>
+<a class="nav" href="Dashboard.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Dashboard</a>
+<a class="nav" href="Inbox.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
+<a class="nav sub on" href="Strategy.dc.html" aria-current="page">Strategy</a>
+<a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
+<a class="nav sub" href="Lab.dc.html">IT Lab</a>
+<a class="nav sub" href="Applications.dc.html">Applications</a>
+<a class="nav sub" href="Training.dc.html">Training</a>
+<a class="nav sub" href="Rollout.dc.html">Rollout</a>
+<a class="nav sub" href="Powerhouse.dc.html">IT Powerhouse</a>
+</details>
+<a class="nav" href="Market.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
+<a class="nav" href="Data.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 1 of 10</span></div>
+
+<header class="pg-head pg-bar">
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span><h1 class="pg-title">Strategy</h1><span class="pg-tag">Laudon ch. 3</span></div><p class="pg-desc">Choose how Quellis competes. Each unit's priorities and the scorecard follow from it.</p></div>
+<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#5E6B81">Current</span> <strong>{{curName}}</strong></span><span><span style="color:#5E6B81">Status</span> <strong style="color:{{lockFg}}">{{lockLine}}</strong></span></div>
+</header>
+
+<ol aria-label="Strategy timeline" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px">
+<sc-for list="{{timeline}}" as="t" hint-placeholder-count="3"><li style="display:flex;align-items:center;gap:6px"><span style="padding:6px 10px;border-radius:3px;background:{{t.bg}};color:{{t.fg}};font-weight:600">{{t.label}}</span><span style="color:#8590A2" aria-hidden="true">{{t.arrow}}</span></li></sc-for>
+</ol>
+
+<section aria-label="The four strategies" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+<sc-for list="{{strats}}" as="s" hint-placeholder-count="4">
+<button type="button" role="radio" aria-checked="{{s.checked}}" onClick="{{s.pick}}" class="card" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:0;overflow:hidden;display:flex;flex-direction:column;border:{{s.border}}">
+<span style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:{{s.band}};width:100%;box-sizing:border-box"><span style="width:36px;height:36px;border-radius:4px;background:{{s.color}};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none">{{s.code}}</span><span style="flex:1"><span style="display:block;font-weight:700;font-size:15px">{{s.name}}</span><span style="display:block;font-size:12px;color:#44546F">{{s.short}}</span></span><sc-if value="{{s.isCur}}" hint-placeholder-val="{{ false }}"><span class="pill" style="background:#DCFFF1;color:#216E4E">Current</span></sc-if></span>
+<span style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5">
+<span>{{s.means}}</span>
+<span><span style="color:#5E6B81">Suits</span> <strong>{{s.suits}}</strong></span>
+<span><span style="color:#5E6B81">Teams playing it</span> <strong>{{s.teams}}</strong></span>
+</span>
+</button>
+</sc-for>
+</section>
+
+<sc-if value="{{isNiche}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><strong style="font-size:14px">Which customer group?</strong><span style="font-size:13px;color:#5E6B81">A niche strategy names one group. It counts for more with that group and a little less with the other two.</span>
+<div role="radiogroup" aria-label="Customer group" style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{g.checked}}" class="chipq" onClick="{{g.pick}}" style="border:1px solid {{g.border}};background:{{g.bg}};color:{{g.fg}}">{{g.label}}</button></sc-for></div></div>
+</sc-if>
+
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:18px;font-weight:700">What {{selName}} means for each unit</h2><span style="font-size:13px;color:#5E6B81">The lead need counts double: lead 40, other core needs 20 each, lighter needs 10 each.</span></div>
+<section class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="grid" style="min-width:900px">
+<thead><tr><th scope="col">Unit</th><th scope="col">Lead need under {{selName}}</th><th scope="col" class="num">Weight</th><th scope="col">Lead need today ({{curName}})</th><th scope="col">Change</th></tr></thead>
+<tbody><sc-for list="{{units}}" as="u" hint-placeholder-count="9"><tr style="cursor:default"><td><span class="code">{{u.code}}</span> {{u.name}}</td><td style="font-weight:600" class="clip" title="{{u.lead}}">{{u.lead}}</td><td class="num"><span class="bar" style="width:48px"><span style="width:100%;background:{{u.color}}"></span></span>40</td><td style="color:#5E6B81" class="clip" title="{{u.now}}">{{u.now}}</td><td><span class="pill" style="background:{{u.chBg}};color:{{u.chFg}}">{{u.change}}</span></td></tr></sc-for></tbody>
+</table></div></section>
+
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:stretch">
+<section class="card" style="flex:1 1 360px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Scorecard: signature KPIs</h2>
+<p style="margin:0;font-size:13px;color:#44546F">Inside each perspective, these KPIs gain 10 points of weight between them. The perspective totals stay the same.</p>
+<sc-for list="{{sig}}" as="k" hint-placeholder-count="3"><div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EBECF0;font-size:14px"><span class="code">{{k.code}}</span><span style="flex:1;font-weight:600">{{k.name}}</span><span style="font-size:12px;color:#5E6B81">{{k.persp}}</span></div></sc-for>
+</section>
+<section class="card" style="flex:2 1 520px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">What each customer group values</h2>
+<div style="overflow-x:auto"><table class="grid" style="min-width:520px">
+<thead><tr><th scope="col">Need</th><sc-for list="{{cgHead}}" as="h" hint-placeholder-count="3"><th scope="col" class="num" style="color:{{h.fg}}">{{h.label}}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{cgRows}}" as="r" hint-placeholder-count="5"><tr style="cursor:default"><td>{{r.need}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3"><td class="num"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:{{c.fw}}"><span class="bar" style="width:40px;margin:0"><span style="width:{{c.w}}%;background:{{c.color}}"></span></span>{{c.v}}</span></td></sc-for></tr></sc-for>
+<tr style="cursor:default"><td style="color:#5E6B81">Share of the market today</td><sc-for list="{{cgHead}}" as="h" hint-placeholder-count="3"><td class="num" style="font-weight:600">{{h.share}}</td></sc-for></tr>
+</tbody></table></div>
+</section>
+</div>
+
+<section class="card" style="padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;border:{{actBorder}}">
+<div style="flex:1 1 420px;display:flex;flex-direction:column;gap:4px"><strong style="font-size:15px">{{actTitle}}</strong><span style="font-size:13px;color:#44546F;line-height:1.5">{{actText}}</span></div>
+<sc-if value="{{canAct}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary" onClick="{{act}}">{{actLabel}}</button></sc-if>
+</section>
+
+<sc-if value="{{confirmOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Change strategy" class="card" style="width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden">
+<div style="padding:16px 22px;border-bottom:1px solid #DCDFE4"><div style="font-size:12px;color:#5E6B81">{{curName}} → {{selName}}</div><h2 style="margin:2px 0 0;font-size:20px;font-weight:700">Change strategy in round {{round}}</h2></div>
+<div style="flex:1 1 auto;overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.55">
+<p style="margin:0">You can change strategy once, until round 5. Changing course costs money and unsettles the firm and its customers. These are the rules that apply when the round closes:</p>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><sc-for list="{{costs}}" as="c" hint-placeholder-count="5"><li><strong>{{c.k}}</strong> {{c.v}}</li></sc-for></ul>
+<button type="button" role="checkbox" aria-checked="{{ackOn}}" onClick="{{toggleAck}}" style="font:inherit;font-size:14px;text-align:left;cursor:pointer;color:#172B4D;display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:4px;border:1px solid #F5CD47;background:#FFF7D6"><span aria-hidden="true" style="flex:none;width:16px;height:16px;margin-top:2px;border-radius:3px;border:2px solid #0C66E4;background:{{ackBox}};color:#fff;font-size:12px;line-height:14px;text-align:center;font-weight:700">{{ackMark}}</span><span>We have read the rules above and agree as a team to change strategy. This cannot be undone.</span></button>
+</div>
+<div style="display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid #DCDFE4">
+<button type="button" class="btn" onClick="{{closeConfirm}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn primary" onClick="{{doChange}}" aria-disabled="{{ackOff}}" style="opacity:{{ackOpacity}}">Change to {{selName}}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#5E6B81">Prototype · rules from spec 09 S32–S33 and design/11 §2 (first guesses to calibrate) · other teams' strategies are sample data · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cur: 'LC', sel: 'LC', group: 'C1', changed: false, confirm: false, ack: false }; }
+  renderVals() {
+    var self = this, st = this.state, round = Number(this.props.round != null ? this.props.round : 2);
+    var S = {
+      LC: ['Low-cost leadership', 'Lowest cost per kWh', 'Make cells and packs for less than anyone else, and win on price.', 'C1 energy-storage integrators', '#0C66E4', '#E9F2FF'],
+      PD: ['Product differentiation', 'The best cells', 'Win on energy density, safety and consistency, and charge for it.', 'C2 light-EV makers', '#6E5DC6', '#F3F0FF'],
+      NF: ['Focus on a market niche', 'Win one group deeply', 'Serve one customer group better than anyone, with analytics, targeted sales and tailored service.', 'The group you name', '#E56910', '#FFF3EB'],
+      CI: ['Customer & supplier intimacy', 'Closest ties', 'Bind buyers and suppliers to Quellis with portals, shared forecasts, EDI and fast service.', 'C3 home-storage installers, also C1', '#1F845A', '#DCFFF1']
+    };
+    var TEAMS = { LC: 'Volt (you), Ohm', PD: 'Amp, Joule', NF: 'Flux (home storage), Watt (light EVs)', CI: 'none yet' };
+    // unit code, name, core needs C1..C3, lead index for LC/PD/NF/CI
+    var U = [
+      ['IL', 'Inbound logistics', ['Know exact stock on hand', 'Know when supplier shipments will arrive', 'Materials planned to the production schedule (MRP)'], { LC: 2, PD: 0, NF: 2, CI: 1 }],
+      ['OP', 'Operations', ['Plan and schedule production to orders', 'Catch defects on the line (vision inspection)', 'Keep equipment running (predictive maintenance)'], { LC: 2, PD: 1, NF: 0, CI: 0 }],
+      ['OL', 'Outbound logistics', ['Pick, pack and ship on time', 'Tell customers where their order is', 'Optimise routes and loads'], { LC: 2, PD: 0, NF: 1, CI: 1 }],
+      ['SM', 'Sales & marketing', ['One view of each customer', 'Forecast demand and the pipeline', 'Know customer value and segments'], { LC: 1, PD: 0, NF: 2, CI: 0 }],
+      ['SV', 'Service', ['Resolve claims and requests fast', 'Trace a failed cell to its batch', 'Customers serve themselves (portal, chatbot)'], { LC: 2, PD: 1, NF: 0, CI: 0 }],
+      ['FI', 'Finance', ['Close the books fast on one ledger', 'Budgets and forecasts with what-if', 'Performance dashboards and the scorecard'], { LC: 0, PD: 2, NF: 2, CI: 1 }],
+      ['HR', 'Human resources', ['Payroll and one employee record', 'Train and reskill staff for new systems', 'Recruit faster'], { LC: 0, PD: 1, NF: 1, CI: 2 }],
+      ['TC', 'Technology', ['Systems stay up and supported', 'Design and test cells faster', 'Trusted data and analytics for every unit'], { LC: 0, PD: 1, NF: 2, CI: 2 }],
+      ['PR', 'Procurement', ['Purchase orders and invoices match automatically', 'Share forecasts and schedules with suppliers', 'Select and rate suppliers'], { LC: 0, PD: 2, NF: 2, CI: 1 }]
+    ];
+    var SIG = { LC: [['K3', 'Cost per kWh', 'Financial'], ['K11', 'Yield', 'Internal process'], ['K15', 'Invoice match rate', 'Internal process']], PD: [['K11', 'Yield', 'Internal process'], ['K7', 'Net promoter score', 'Customer'], ['K10', 'Warranty claim cycle', 'Customer']], NF: [['K5', 'Share in the chosen group', 'Customer'], ['K6', 'Customer churn', 'Customer'], ['K7', 'Net promoter score', 'Customer']], CI: [['K6', 'Customer churn', 'Customer'], ['K8', 'On-time delivery', 'Customer'], ['K14', 'Supply fill rate', 'Internal process']] };
+    var CG = [['C1', 'Energy-storage integrators', '50%'], ['C2', 'Light-EV makers', '30%'], ['C3', 'Home-storage installers', '20%']];
+    var CGW = [['Price', [35, 15, 20]], ['Quality and consistency', [15, 35, 15]], ['On-time delivery', [25, 20, 10]], ['Easy ordering and tracking', [15, 10, 30]], ['Service and warranty', [10, 20, 25]]];
+    var FOCUS = { LC: [0], PD: [1], NF: null, CI: [2, 0] };
+    var sel = st.sel, cur = st.cur, sc = S[sel];
+    var focus = FOCUS[sel] || [Number(st.group.slice(1)) - 1];
+    var free = round <= 2, canChange = !free && round <= 5 && !st.changed, locked = !free && !canChange;
+    var lockLine = free ? 'Free to change until round 2 closes' : st.changed ? 'Changed once: locked' : round <= 5 ? 'Locked · one change left (until round 5)' : 'Locked';
+    var differs = sel !== cur || (sel === 'NF' && cur === 'NF' && st.group !== st.curGroup);
+    var actTitle, actText, actLabel, canAct;
+    if (!differs) { actTitle = sc[0] + ' is your strategy.'; actText = free ? 'You can still pick another one until round 2 closes. After that, one change is allowed until round 5, and it costs $5M.' : locked ? 'Your strategy is locked for the rest of the game.' : 'Select another strategy above to see what changing would mean.'; canAct = false; actLabel = ''; }
+    else if (free) { actTitle = 'Switch to ' + sc[0] + '?'; actText = 'Free until round 2 closes. Lead needs and the scorecard switch when the round closes.'; actLabel = 'Make ' + sc[0] + ' our strategy'; canAct = true; }
+    else if (canChange) { actTitle = 'Change to ' + sc[0] + '?'; actText = 'This is your one change. It costs $5M and unsettles staff and customers for two rounds.'; actLabel = 'Review the change'; canAct = true; }
+    else { actTitle = 'Strategy locked'; actText = 'Your strategy can no longer change. The table shows what ' + sc[0] + ' would have meant.'; canAct = false; actLabel = ''; }
+    return {
+      round: String(round), curName: S[cur][0], selName: sc[0], lockLine: lockLine, lockFg: free ? '#216E4E' : locked ? '#AE2E24' : '#7F5F01',
+      timeline: [['Rounds 1–2: choose freely', round <= 2], ['Rounds 3–5: one change, $5M', round >= 3 && round <= 5], ['Round 6 on: locked', round >= 6]].map(function (t, i) { return { label: t[0], bg: t[1] ? '#0C66E4' : '#F1F2F4', fg: t[1] ? '#fff' : '#44546F', arrow: i < 2 ? '→' : '' }; }),
+      strats: Object.keys(S).map(function (k) { var s = S[k], on = sel === k; return { code: k, name: s[0], short: s[1], means: s[2], suits: s[3], teams: TEAMS[k], color: s[4], band: s[5], checked: on ? 'true' : 'false', isCur: cur === k, border: on ? '2px solid ' + s[4] : '1px solid #DCDFE4', pick: function () { self.setState({ sel: k }); } }; }),
+      isNiche: sel === 'NF',
+      groups: CG.map(function (g) { var on = st.group === g[0]; return { label: g[0] + ' · ' + g[1], checked: on ? 'true' : 'false', border: on ? '#0C66E4' : '#C7CCD4', bg: on ? '#0C66E4' : '#fff', fg: on ? '#fff' : '#172B4D', pick: function () { self.setState({ group: g[0] }); } }; }),
+      units: U.map(function (u) { var a = u[3][sel], b = u[3][cur], same = a === b; return { code: u[0], name: u[1], lead: u[2][a], now: u[2][b], color: sc[4], change: same ? 'Same' : 'Changes', chBg: same ? '#F1F2F4' : '#FFF7D6', chFg: same ? '#44546F' : '#7F5F01' }; }),
+      sig: SIG[sel].map(function (k) { return { code: k[0], name: k[1], persp: k[2] }; }),
+      cgHead: CG.map(function (g, i) { var f = focus.indexOf(i) >= 0; return { label: g[0] + ' ' + g[1].split(' ')[0], share: g[2], fg: f ? sc[4] : '#5E6B81' }; }),
+      cgRows: CGW.map(function (r) { return { need: r[0], cells: r[1].map(function (v, i) { var f = focus.indexOf(i) >= 0; return { v: String(v), w: String(Math.round(v / 35 * 100)), fw: f ? '700' : '400', color: f ? sc[4] : '#B3B9C4' }; }) }; }),
+      actTitle: actTitle, actText: actText, actLabel: actLabel, canAct: canAct, actBorder: canAct ? '2px solid #0C66E4' : '1px solid #DCDFE4',
+      act: function () { if (free) self.setState({ cur: sel, curGroup: st.group }); else if (canChange) self.setState({ confirm: true, ack: false }); },
+      confirmOpen: st.confirm,
+      costs: [['$5M charge', 'taken from cash when the round closes.'], ['Lead needs switch at once,', 'so applications chosen for the old strategy fit less well.'], ['Every unit’s response × 0.85', 'for two rounds while staff adjust.'], ['Every customer group’s response × 0.85', 'for two rounds (mixed messages in the market).'], ['Staff turnover +1.5 points', 'for two rounds.'], ['The scorecard tilt moves', 'to the new signature KPIs.']].map(function (c) { return { k: c[0], v: c[1] }; }),
+      ackOn: st.ack ? 'true' : 'false', ackBox: st.ack ? '#0C66E4' : '#fff', ackMark: st.ack ? '✓' : '', toggleAck: function () { self.setState({ ack: !st.ack }); }, ackOff: st.ack ? 'false' : 'true', ackOpacity: st.ack ? '1' : '.5',
+      closeConfirm: function () { self.setState({ confirm: false }); },
+      doChange: function () { if (!st.ack) return; self.setState({ cur: sel, curGroup: st.group, changed: true, confirm: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT Powerhouse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/b6cf6665c1cd05433f0b4bfa44c83f0f') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/_blob/53beeec44a32937527bd46ec651c78ef') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+body{margin:0;background:#fff;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-feature-settings:'cv11';letter-spacing:-0.005em;color:#172B4D;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:#0C66E4}a:hover{color:#0055CC}
+:focus-visible{outline:2px solid #0C66E4;outline-offset:2px}
+input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3px!important}
+.side{flex:1 1 220px;max-width:260px;background:#F7F8F9;border-right:1px solid #DCDFE4;padding:0 0 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
+.side details{display:flex;flex-direction:column}
+.side summary{list-style:none;cursor:pointer}
+.side summary::-webkit-details-marker{display:none}
+.side summary .chev{margin-left:auto;transition:transform .15s}
+.side details[open] summary .chev{transform:rotate(90deg)}
+.nav.sub{padding-left:44px;font-size:13px}
+.nav .badge{margin-left:auto;font-size:11px;font-weight:700;min-width:18px;padding:1px 6px;border-radius:9px;background:#0C66E4;color:#fff;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid #DCDFE4;margin-bottom:10px;box-sizing:border-box}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.01em;color:#172B4D;line-height:1.1}
+.brand-sub{font-size:11px;color:#5E6B81}
+.brand-tile{width:32px;height:32px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.nav-sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;padding:14px 16px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 16px;color:#2C3E5D;text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:#F1F2F4;color:#172B4D}
+.nav.on{background:#E9F2FF;color:#0055CC;box-shadow:inset 3px 0 0 #0C66E4}
+.nav.old{color:#6B778C;font-weight:400}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:-24px -32px 0;min-height:56px;padding:8px 32px;box-sizing:border-box;background:#fff;border-bottom:1px solid #DCDFE4;font-size:13px;color:#5E6B81}
+.topbar strong{color:#172B4D;font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px;background:#F1F2F4;color:#172B4D}
+.chip.blue{background:#E9F2FF;color:#0055CC}
+.case{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#172B4D}
+.case svg{color:#0C66E4}
+.pg-head{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2);padding:22px 24px}
+.pg-head.pg-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.pg-row{display:flex;align-items:center;gap:10px}
+.pg-tag{margin-left:auto;font-size:12px;font-weight:600;color:#5E6B81}
+.pg-icon{flex:0 0 32px;height:32px;border-radius:3px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center}
+.pg-icon svg{width:20px;height:20px}
+.pg-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;color:#172B4D}
+.pg-desc{margin:0;font-size:14px;line-height:1.5;color:#5E6B81;max-width:768px}
+.btn.primary{border:1px solid #0C66E4;background:#0C66E4;color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.primary:hover{background:#0055CC}
+.pg-sub{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em;color:#172B4D}
+.card{background:#fff;border:1px solid #DCDFE4;border-radius:4px;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.card .card{box-shadow:none}
+.btn{font:inherit;font-size:14px;font-weight:500;min-height:36px;padding:0 14px;border-radius:3px;cursor:pointer}
+.big{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:24px;background:#fff;color:#172B4D;box-shadow:0 1px 1px rgba(9,30,66,.13),0 0 1px rgba(9,30,66,.2)}
+.big:hover{background:#F7F8F9}
+.opt{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:12px 14px;background:#fff;color:#172B4D;width:100%}
+.tier{font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:0 10px;cursor:pointer;border:1px solid #DCDFE4;margin-left:-1px}
+.mod{font:inherit;text-align:left;cursor:pointer;border-radius:4px;padding:14px;background:#fff;color:#172B4D}
+.chipq{font:inherit;font-size:13px;font-weight:500;min-height:32px;padding:0 12px;border-radius:3px;cursor:pointer}
+.grid{width:100%;min-width:1000px;border-collapse:collapse;font-size:13px}
+.grid th{text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;background:#F7F8F9;padding:10px 16px;border-bottom:1px solid #DCDFE4;white-space:nowrap}
+.grid td{padding:0 16px;height:46px;white-space:nowrap;border-bottom:1px solid #EBECF0}
+.grid tbody tr{cursor:pointer;transition:background .1s}
+.grid tbody tr:last-child td{border-bottom:0}
+.grid tbody tr:hover{background:#F1F2F4!important}
+.grid .num{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#5E6B81}
+.clip{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:none;white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:#EBECF0;border-radius:3px;margin-right:8px;overflow:hidden}
+.bar>span{display:block;height:6px;border-radius:3px}
+.lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
+<nav aria-label="Simulation screens" class="side">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#0C66E4"></rect><rect x="7" y="17" width="4" height="8" rx="1" fill="#fff"></rect><rect x="14" y="12" width="4" height="13" rx="1" fill="#fff"></rect><rect x="21" y="7" width="4" height="18" rx="1" fill="#fff"></rect><path d="M7 12l7-5 4 3 7-5" fill="none" stroke="#85B8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div class="brand-name">MIS-BNBU</div><div class="brand-sub">MIS simulation</div></div></div>
+<a class="nav" href="Dashboard.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Dashboard</a>
+<a class="nav" href="Inbox.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
+<a class="nav sub" href="Strategy.dc.html">Strategy</a>
+<a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
+<a class="nav sub" href="Lab.dc.html">IT Lab</a>
+<a class="nav sub" href="Applications.dc.html">Applications</a>
+<a class="nav sub" href="Training.dc.html">Training</a>
+<a class="nav sub" href="Rollout.dc.html">Rollout</a>
+<a class="nav sub on" href="Powerhouse.dc.html" aria-current="page">IT Powerhouse</a>
+</details>
+<a class="nav" href="Market.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg>Marketplace</a>
+<a class="nav" href="Data.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg>Data hub</a>
+<a class="nav" href="People.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>People &amp; agents</a>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
+
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">IT Powerhouse</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div>
+<p class="pg-desc">One-off programs that help the whole firm take up change.</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
+<button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+<span style="font-size:20px;font-weight:600">View programs</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Programs you have bought, what they target, and how many rounds they have left.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{goEvents}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><circle cx="12" cy="16" r="2"></circle></svg></span>
+<span style="font-size:20px;font-weight:600">Programs on the calendar</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Each program becomes a dated event. Invite the units, read their replies, hold it, and send the follow-up.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">Round 3 · town hall and partner kick-off to plan</span>
+</button>
+<button type="button" class="big" onClick="{{goShop}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+<span style="font-size:20px;font-weight:600">Buy a program</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the eight programs, pick a target where one is needed, and buy.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{limitLine}}</span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isExisting}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Programs</h1></div><p class="pg-desc">A program bought this round can be cancelled until the round closes.</p></div>
+<button type="button" class="btn primary" onClick="{{goShop}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Buy a program</button>
+<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px">{{limitLine}}</div>
+</header>
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<table class="grid">
+<thead><tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col" title="Round it was bought">Bought</th><th scope="col" title="Rounds it works in">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<tr style="background:{{r.bg}}">
+<td class="mono">{{r.id}}</td>
+<td style="font-weight:600">{{r.name}}</td>
+<td><span class="pill" style="background:{{r.kBg}};color:{{r.kFg}}">{{r.kind}}</span></td>
+<td class="clip" style="max-width:240px" title="{{r.target}}">{{r.target}}</td>
+<td>{{r.bought}}</td>
+<td>{{r.works}}</td>
+<td class="num" style="font-weight:600">{{r.cost}}</td>
+<td><span class="pill" style="background:{{r.stBg}};color:{{r.stFg}}">{{r.status}}</span></td>
+<td><sc-if value="{{r.canCancel}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{r.cancel}}" style="color:#AE2E24">Cancel</button></sc-if></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Asset: the kind of complementary asset in Laudon's Table 1.3. Works in: the rounds the program is in effect. Buying the same program again counts for less each time.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{isShop}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Buy a program</h1></div><p class="pg-desc">Click a program to see what it involves and buy it.</p></div>
+<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span>{{limitLine}}</span><span><span style="color:#626F86">IT budget left</span> <strong>{{budgetLeft}}</strong></span></div>
+</header>
+<div role="group" aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button type="button" class="chipq" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="border:1px solid {{f.border}};background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">
+<sc-for list="{{cards}}" as="b" hint-placeholder-count="8">
+<button type="button" onClick="{{b.open}}" class="card" style="font:inherit;text-align:left;cursor:pointer;padding:0;border:0;overflow:hidden;display:flex;flex-direction:column;color:#172B4D;background:#fff">
+<span style="position:relative;display:block;width:100%;height:84px;background:{{b.color}};overflow:hidden">
+<span style="position:absolute;right:-18px;top:-22px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.18)"></span>
+<span style="position:absolute;right:38px;bottom:-30px;width:64px;height:64px;border-radius:4px;transform:rotate(18deg);background:rgba(255,255,255,.14)"></span>
+<span style="position:absolute;left:14px;bottom:12px;width:44px;height:44px;border-radius:4px;background:#fff;color:{{b.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">{{b.mono}}</span>
+<span style="position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#172B4D">{{b.kind}}</span>
+<sc-if value="{{b.owned}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#172B4D;color:#fff">{{b.owned}}</span></sc-if>
+</span>
+<span style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;width:100%;box-sizing:border-box">
+<span><span style="display:block;font-weight:600;font-size:15px">{{b.name}}</span><span style="display:block;font-size:12px;color:#626F86">{{b.book}}</span></span>
+<span style="font-size:13px;color:#44546F;line-height:1.4">{{b.what}}</span>
+<span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px;margin-top:auto">
+<span><span style="display:block;color:#626F86">Cost</span><span style="display:block;font-weight:600">{{b.cost}}</span></span>
+<span><span style="display:block;color:#626F86">Lasts</span><span style="display:block;font-weight:600">{{b.lasts}}</span></span>
+<span><span style="display:block;color:#626F86">Target</span><span style="display:block;font-weight:600">{{b.targetKind}}</span></span>
+<span><span style="display:block;color:#626F86">Program ID</span><span style="display:block;font-weight:600">{{b.id}}</span></span>
+</span>
+</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Buy program" class="card" style="width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div style="background:{{md.color}};color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
+<div style="flex:1 1 300px"><div style="font-size:12px;opacity:.9">{{md.id}} · {{md.kind}} · {{md.book}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{md.name}}</h2></div>
+<span class="pill" style="background:rgba(255,255,255,.22);color:#fff">{{md.cost}} · {{md.lasts}}</span>
+</div>
+<div style="flex:1 1 auto;overflow:auto;padding:18px 24px;display:flex;flex-direction:column;gap:14px">
+<p style="margin:0;font-size:15px;line-height:1.55">{{md.what}}</p>
+<div style="font-size:14px;line-height:1.55"><div class="sect" style="margin-bottom:6px">What it involves</div><ul style="margin:0;padding-left:20px"><sc-for list="{{md.involves}}" as="x" hint-placeholder-count="3"><li>{{x}}</li></sc-for></ul></div>
+<sc-if value="{{md.needsTarget}}" hint-placeholder-val="{{ false }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;max-width:520px">{{md.targetLabel}}
+<select value="{{md.target}}" onChange="{{md.setTarget}}" style="font:inherit;font-size:15px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px;background:#fff;color:#172B4D">
+<sc-for list="{{md.targets}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for>
+</select></label>
+</sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;background:#F5F9FF;border-radius:4px;padding:10px 14px"><span><span style="color:#626F86">Works in</span> <strong>{{md.works}}</strong></span><span><span style="color:#626F86">Cost</span> <strong>{{md.cost}}</strong></span><span><span style="color:#626F86">IT budget left after</span> <strong style="color:{{md.leftFg}}">{{md.left}}</strong></span></div>
+<sc-if value="{{md.repeat}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#7F5F01;background:#FFF7D6;border-radius:4px;padding:8px 12px">{{md.repeat}}</div></sc-if>
+</div>
+<div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
+<span style="flex:1 1 200px;font-size:13px;color:{{md.msgFg}}">{{md.msg}}</span>
+<button type="button" class="btn" onClick="{{md.close}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn" onClick="{{md.buy}}" aria-disabled="{{md.blocked}}" style="border:1px solid {{md.btnBd}};background:{{md.btnBg}};color:#fff;cursor:{{md.btnCur}}">Buy program</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isEvents}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><circle cx="12" cy="16" r="2"></circle></svg></span><h1 class="pg-title">Programs on the firm calendar</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div><p class="pg-desc">Every program you buy becomes an event: set the date, invite the units, read the replies, hold it, and send the follow-up.</p></div>
+<button type="button" class="btn primary" onClick="{{goShop}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Buy a program</button>
+</header>
+
+<div role="tablist" aria-label="Events" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
+<sc-for list="{{ev.list}}" as="e" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{e.sel}}" onClick="{{e.go}}" class="card" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:12px 14px;display:flex;flex-direction:column;gap:3px;border:{{e.bd}}"><span style="font-size:12px;color:#5E6B81"><span class="mono">{{e.id}}</span> · {{e.prog}}</span><span style="font-weight:700;font-size:14px">{{e.title}}</span><span style="font-size:13px">{{e.when}} · <strong style="color:{{e.sFg}}">{{e.stage}}</strong></span></button></sc-for>
+</div>
+
+<section class="card" aria-label="Round 3 calendar" style="padding:12px;overflow-x:auto"><div style="min-width:760px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ev.cal}}" as="w" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:70px repeat(5,1fr);gap:6px;align-items:stretch"><span style="font-size:12px;font-weight:700;color:#5E6B81;padding-top:4px">{{w.label}}</span>
+<sc-for list="{{w.days}}" as="d" hint-placeholder-count="5"><div style="min-height:44px;border:1px solid #EBECF0;border-radius:3px;padding:3px 5px;display:flex;flex-direction:column;gap:2px"><span style="font-size:10px;color:#8590A2">{{d.name}}</span><sc-for list="{{d.items}}" as="x" hint-placeholder-count="1"><span style="font-size:11px;font-weight:600;padding:1px 4px;border-radius:2px;background:{{x.bg}};color:{{x.fg}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{x.t}}</span></sc-for></div></sc-for>
+</div></sc-for>
+</div></section>
+
+<sc-if value="{{ev.has}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section class="card" style="flex:2 1 440px;min-width:0;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div><div style="font-size:12px;color:#5E6B81">{{ev.d.prog}}</div><h2 style="margin:2px 0 0;font-size:18px;font-weight:700">{{ev.d.title}}</h2><div style="font-size:13px;color:#44546F">{{ev.d.host}} · {{ev.d.place}}</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Week<select value="{{ev.d.week}}" onChange="{{ev.d.setWeek}}" aria-disabled="{{ev.d.locked}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{ev.d.weekOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Day<select value="{{ev.d.day}}" onChange="{{ev.d.setDay}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{ev.d.dayOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5E6B81">Time<select value="{{ev.d.time}}" onChange="{{ev.d.setTime}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{ev.d.timeOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:600;color:#5E6B81">Invite</span><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ev.d.units}}" as="u" hint-placeholder-count="9"><button type="button" role="checkbox" aria-checked="{{u.checked}}" class="chipq" onClick="{{u.go}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D;display:inline-flex;gap:6px;align-items:center"><span aria-hidden="true" style="width:14px;height:14px;border-radius:3px;border:2px solid #0C66E4;background:{{u.box}};color:#fff;font-size:10px;line-height:12px;text-align:center">{{u.mk}}</span>{{u.label}}</button></sc-for></div></div>
+<button type="button" role="checkbox" aria-checked="{{ev.d.twiceOn}}" onClick="{{ev.d.toggleTwice}}" style="font:inherit;font-size:13px;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:center;border:0;background:none;padding:0;color:#172B4D"><span aria-hidden="true" style="width:14px;height:14px;border-radius:3px;border:2px solid #0C66E4;background:{{ev.d.twiceBox}};color:#fff;font-size:10px;line-height:12px;text-align:center">{{ev.d.twiceMk}}</span>Run it twice, once for each shift</button>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #EBECF0;padding-top:12px">
+<sc-if value="{{ev.d.notSent}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary" onClick="{{ev.d.send}}">Send invitations</button><span style="font-size:13px;color:#5E6B81">{{ev.d.invitedN}} people invited</span></sc-if>
+<sc-if value="{{ev.d.sent}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;color:#216E4E">Invitations sent to {{ev.d.invitedN}} people</span><button type="button" class="btn" onClick="{{ev.d.unsend}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Change and resend</button></sc-if>
+</div>
+</section>
+
+<div style="flex:3 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{ev.d.sent}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:0;overflow:hidden"><div style="padding:10px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-size:15px">Replies</strong><span style="font-size:13px;color:#5E6B81">{{ev.d.accepted}} of {{ev.d.nReps}} units accepted</span></div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:600px"><thead><tr><th scope="col">Unit</th><th scope="col" class="num">People</th><th scope="col">Reply</th><th scope="col">Note</th><sc-if value="{{ev.d.held}}" hint-placeholder-val="{{ false }}"><th scope="col">Came</th></sc-if></tr></thead>
+<tbody><sc-for list="{{ev.d.reps}}" as="r" hint-placeholder-count="3"><tr style="cursor:default"><td><span class="code">{{r.code}}</span> {{r.name}}</td><td class="num">{{r.n}}</td><td style="font-weight:700;color:{{r.sFg}}">{{r.status}}</td><td style="color:#44546F;white-space:normal;line-height:1.4;padding-top:6px;padding-bottom:6px">{{r.note}}</td><sc-if value="{{ev.d.held}}" hint-placeholder-val="{{ false }}"><td><span style="display:inline-flex;align-items:center;gap:6px"><span class="bar" style="width:60px;margin:0"><span style="width:{{r.w}}%;background:#1D7AFC"></span></span>{{r.attTxt}}</span></td></sc-if></tr></sc-for></tbody></table></div>
+<div style="padding:10px 16px;border-top:1px solid #EBECF0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><sc-if value="{{ev.d.canHold}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary" onClick="{{ev.d.hold}}">Hold the event</button><span style="font-size:13px;color:#5E6B81">Happens on the date; attendance follows the replies.</span></sc-if><sc-if value="{{ev.d.held}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px"><strong>Attended: {{ev.d.cameTxt}}</strong></span></sc-if></div>
+</section>
+</sc-if>
+<sc-if value="{{ev.d.held}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><strong style="font-size:15px">Follow-up note: questions raised on the day</strong>
+<sc-if value="{{ev.d.hasQa}}" hint-placeholder-val="{{ true }}">
+<span style="font-size:13px;color:#44546F">Choose who answers each one in the follow-up.</span>
+<sc-for list="{{ev.d.qa}}" as="q" hint-placeholder-count="3"><div style="border-top:1px solid #EBECF0;padding-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="flex:1 1 300px;font-size:14px">“{{q.q}}” <span class="code">{{q.unit}}</span></span><select value="{{q.owner}}" onChange="{{q.setOwner}}" aria-label="Who answers" style="font:inherit;font-size:13px;min-height:32px;border:1px solid #C7CCD4;padding:0 6px;background:#fff;color:#172B4D"><sc-for list="{{ev.d.owners}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.label}}</option></sc-for></select><sc-if value="{{q.shown}}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 100%;font-size:13px;color:{{q.fg}}">{{q.mk}} {{q.why}}</span></sc-if></div></sc-for>
+</sc-if>
+<div style="display:flex;gap:10px;align-items:center"><sc-if value="{{ev.d.canFu}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary" onClick="{{ev.d.sendFu}}">Send the follow-up</button></sc-if><sc-if value="{{ev.d.fu}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;font-weight:600;color:#216E4E">Follow-up sent. {{ev.d.fuLine}}</span></sc-if></div>
+</section>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<p style="margin:0;font-size:12px;color:#626F86">Prototype · replies, attendance and questions are sample case material (first guesses) · sample programs and prices (first guesses) · Quellis Energy Systems is fictional.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'landing', filter: 'all', open: '', target: '', ev: { sel: '', items: {} },
+      owned: [ { id: 'BO-01', key: 'roadshow', target: 'Firm-wide', round: 1, status: 'Active' }, { id: 'BO-02', key: 'partner', target: 'SW-111 · Oracle Fusion Cloud ERP · Finance (FI)', round: 2, status: 'Planned' } ] };
+  }
+  renderVals() {
+    var self = this, st = this.state, ROUND = 2, LIMIT = 2;
+    var m = function (n) { return '$' + n.toFixed(2) + 'M'; };
+    var KIND = { org: ['Organizational', '#0C66E4', '#E9F2FF', '#0055CC'], man: ['Managerial', '#6E5DC6', '#F3F0FF', '#5E4DB2'], soc: ['Social', '#1F845A', '#DCFFF1', '#216E4E'] };
+    var UNITS = [['IL', 'Inbound logistics'], ['OP', 'Operations'], ['OL', 'Outbound logistics'], ['SM', 'Sales & marketing'], ['SV', 'Service'], ['FI', 'Firm infrastructure'], ['HR', 'Human resources'], ['TC', 'Technology development'], ['PR', 'Procurement']];
+    var GOLIVES = ['SW-111 · Oracle Fusion Cloud ERP · Finance (FI)', 'SW-111 · Oracle Fusion Cloud ERP · Procurement (PR)', 'SW-126 · Salesforce Sales Cloud · Sales (SM)', 'SW-122 · Siemens Opcenter · Manufacturing (OP)'];
+    // Programs: each tied to one Table 1.3 item. Text says what it is, not what it will achieve.
+    var B = [
+      { key: 'redesign', id: 'PB-01', mono: 'PR', kind: 'org', name: 'Process redesign sprint', book: 'Efficient business processes', cost: 0.12, lasts: 1, target: 'golive', targetLabel: 'Which go-live?',
+        what: 'Consultants work with one unit for a round to redraw its process around a new application.', involves: ['Workshops with the people who do the work', 'A new process map, roles and hand-offs', 'Changes put in place before the round closes'] },
+      { key: 'rights', id: 'PB-02', mono: 'DR', kind: 'org', name: 'Decision-rights workshop', book: 'Decentralized authority, distributed decision rights', cost: 0.03, lasts: 1, target: 'unit', targetLabel: 'Which unit?',
+        what: 'Managers and staff in one unit agree which decisions move from head office to the unit.', involves: ['A facilitated day with the unit and head office', 'A written list of decisions and limits', 'Sign-off by the unit manager and a director'] },
+      { key: 'roadshow', id: 'PB-03', mono: 'ER', kind: 'man', name: 'Executive roadshow', book: 'Senior management support for change', cost: 0.06, lasts: 2, target: 'none',
+        what: 'Senior leaders visit every unit to explain why the changes matter and to hear concerns.', involves: ['A visit to each of the nine units', 'Open question sessions with staff', 'A follow-up message from the CEO'] },
+      { key: 'bootcamp', id: 'PB-04', mono: 'PU', kind: 'man', name: 'Power-user bootcamp', book: 'Teamwork and collaborative work environments', cost: 0.08, lasts: 2, target: 'unit', targetLabel: 'Which unit?',
+        what: 'An intensive course that turns selected staff in one unit into power users who help their colleagues.', involves: ['Five days of deep training for selected staff', 'Time set aside each week to help others', 'A network of power users across the firm'] },
+      { key: 'challenge', id: 'PB-05', mono: 'IC', kind: 'man', name: 'Innovation challenge', book: 'Incentives for management innovation', cost: 0.04, lasts: 1, target: 'none',
+        what: 'Teams compete to propose the best improvement using the new systems. Winners are rewarded and their ideas tried.', involves: ['A call for ideas across the firm', 'A judging panel of managers', 'Prizes and a budget to try the winning idea'] },
+      { key: 'college', id: 'PB-06', mono: 'TC', kind: 'soc', name: 'Technical college partnership', book: 'IT-enriched education (labor force computer literacy)', cost: 0.10, lasts: 2, target: 'none',
+        what: 'Fund courses at a local technical college for your staff and for people you may hire.', involves: ['Evening courses in digital skills for staff', 'Places for local students', 'Internships at Quellis'] },
+      { key: 'partner', id: 'PB-07', mono: 'VP', kind: 'soc', name: 'Vendor implementation partner', book: 'Technology and service firms in adjacent markets', cost: 0.15, lasts: 1, target: 'golive', targetLabel: 'Which go-live?',
+        what: 'The software vendor sends its own experts to support one go-live.', involves: ['Vendor experts on site for the go-live', 'Help with setup, testing and the first weeks', 'A direct line to the vendor’s support team'] },
+      { key: 'standards', id: 'PB-08', mono: 'SG', kind: 'soc', name: 'Industry standards group', book: 'Standards (government and private sector)', cost: 0.05, lasts: 2, target: 'none',
+        what: 'Join the industry group writing the battery passport standard.', involves: ['A seat at the working-group meetings', 'Early drafts of the standard', 'Contacts at other battery makers and customers'] }
+    ];
+    var byKey = function (k) { return B.filter(function (b) { return b.key === k; })[0]; };
+    var owned = st.owned, thisRound = owned.filter(function (o) { return o.round === ROUND && o.status !== 'Cancelled'; });
+    var spentNow = thisRound.reduce(function (s, o) { return s + byKey(o.key).cost; }, 0);
+    var COMMIT = 1.40; // sample: infrastructure, applications and rollouts already committed this round
+    var left = 1.80 - COMMIT - spentNow;
+    var limitLine = 'Programs this round: ' + thisRound.length + ' of ' + LIMIT;
+    var ST = { Active: ['#DCFFF1', '#216E4E'], Planned: ['#FFF7D6', '#7F5F01'], Expired: ['#F1F2F4', '#44546F'] };
+    var rows = owned.filter(function (o) { return o.status !== 'Cancelled'; }).map(function (o, i) { var b = byKey(o.key), K = KIND[b.kind];
+      return { id: o.id, name: b.name, kind: K[0], kBg: K[2], kFg: K[3], target: o.target, bought: String(o.round), works: b.lasts === 1 ? String(o.round + (o.status === 'Planned' ? 1 : 0)) : (o.round + (o.status === 'Planned' ? 1 : 0)) + '–' + (o.round + b.lasts - (o.status === 'Planned' ? 0 : 1)),
+        cost: m(b.cost), status: o.status, stBg: ST[o.status][0], stFg: ST[o.status][1], bg: '#fff', canCancel: o.round === ROUND,
+        cancel: function () { self.setState({ owned: owned.map(function (x) { return x.id === o.id ? Object.assign({}, x, { status: 'Cancelled' }) : x; }) }); } }; });
+    var md = null;
+    if (st.open) {
+      var b = byKey(st.open), K = KIND[b.kind], times = owned.filter(function (o) { return o.key === b.key && o.status !== 'Cancelled'; });
+      var targets = b.target === 'unit' ? UNITS.map(function (u) { return { v: u[0] + ' · ' + u[1], label: u[0] + ' · ' + u[1] }; }) : b.target === 'golive' ? GOLIVES.map(function (g) { return { v: g, label: g }; }) : [];
+      var tgt = st.target || '', full = thisRound.length >= LIMIT, poor = left - b.cost < -0.0001, noT = b.target !== 'none' && !tgt;
+      var blocked = full || poor || noT;
+      md = { id: b.id, name: b.name, kind: K[0], book: b.book, color: K[1], what: b.what, involves: b.involves, cost: m(b.cost), lasts: b.lasts === 1 ? '1 round' : '2 rounds', works: b.lasts === 1 ? 'Round ' + (ROUND + 1) : 'Rounds ' + (ROUND + 1) + '–' + (ROUND + 2),
+        needsTarget: b.target !== 'none', targetLabel: b.targetLabel || '', target: tgt, targets: [{ v: '', label: 'Choose…' }].concat(targets), setTarget: function (ev) { self.setState({ target: ev.target.value }); },
+        left: m(left - b.cost), leftFg: poor ? '#C9372C' : '#1F845A',
+        repeat: times.length ? 'Bought before (round ' + times.map(function (o) { return o.round; }).join(', ') + '). Buying the same program again counts for less each time.' : '',
+        blocked: blocked ? 'true' : 'false', btnBg: blocked ? '#8590A2' : '#0C66E4', btnBd: blocked ? '#8590A2' : '#0C66E4', btnCur: blocked ? 'not-allowed' : 'pointer',
+        msg: full ? 'You have bought 2 programs this round. Cancel one on View programs to buy another.' : poor ? 'Not enough IT budget left this round.' : noT ? 'Choose a target first.' : 'Starts when the round closes. You can cancel it until then.',
+        msgFg: blocked ? '#AE2E24' : '#626F86',
+        close: function () { self.setState({ open: '', target: '' }); },
+        buy: function () { if (blocked) return; var id = 'BO-' + ('0' + (owned.length + 1)).slice(-2); self.setState({ owned: owned.concat([{ id: id, key: b.key, target: b.target === 'none' ? 'Firm-wide' : tgt, round: ROUND, status: 'Planned' }]), open: '', target: '', view: 'existing' }); } };
+    }
+    var TK = { none: 'Firm-wide', unit: 'One unit', golive: 'One go-live' };
+    return {
+      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isShop: st.view === 'shop', isEvents: st.view === 'events', ev: self.evVals(B),
+      goEvents: function () { self.setState({ view: 'events' }); },
+      goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); }, goShop: function () { self.setState({ view: 'shop' }); },
+      existingLine: rows.length + ' programs · ' + rows.filter(function (r) { return r.status === 'Active'; }).length + ' active · ' + rows.filter(function (r) { return r.status === 'Planned'; }).length + ' starting next round',
+      limitLine: limitLine, budgetLeft: m(left), rows: rows,
+      filters: [['all', 'All'], ['org', 'Organizational'], ['man', 'Managerial'], ['soc', 'Social']].map(function (f) { var on = st.filter === f[0]; return { label: f[1], pressed: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D', pick: function () { self.setState({ filter: f[0] }); } }; }),
+      cards: B.filter(function (b) { return st.filter === 'all' || b.kind === st.filter; }).map(function (b) { var K = KIND[b.kind], n = owned.filter(function (o) { return o.key === b.key && o.status !== 'Cancelled'; }).length;
+        return { id: b.id, mono: b.mono, name: b.name, book: b.book, what: b.what, kind: K[0], color: K[1], cost: m(b.cost), lasts: b.lasts === 1 ? '1 round' : '2 rounds', targetKind: TK[b.target], owned: n ? 'Bought ×' + n : '',
+          open: function () { self.setState({ open: b.key, target: '' }); } }; }),
+      modalOpen: !!md, md: md || { involves: [], targets: [] }
+    };
+  }
+  evVals(B) {
+    var self = this, st = this.state, E = st.ev;
+    var HC = { IL: ['Inbound logistics', 60], OP: ['Operations', 400], OL: ['Outbound logistics', 50], SM: ['Sales & marketing', 40], SV: ['Service', 30], FI: ['Finance', 25], HR: ['Human resources', 15], TC: ['Technology', 35], PR: ['Procurement', 20] };
+    var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    var TPL = { roadshow: ['Town hall: why Quellis is changing its systems', 'Helena Varga, chief executive', 'Canteen, head office', Object.keys(HC)], partner: ['Kick-off with the implementation partner', 'Grace Liu with Oracle’s partner team', 'Meeting room 2', ['FI', 'TC', 'PR']], bootcamp: ['Power-user bootcamp', 'Ana Petrova (HR) and IT', 'Training room', ['PR']], redesign: ['Process redesign workshop', 'Unit head with the project team', 'Meeting room 1', ['PR', 'FI']], rights: ['Decision-rights workshop', 'Unit head', 'Meeting room 1', ['OP']], challenge: ['Innovation challenge launch', 'Helena Varga', 'Canteen', Object.keys(HC)], college: ['Open day with the technical college', 'Ana Petrova (HR)', 'Plant visitor centre', ['HR', 'OP', 'TC']], standards: ['Industry standards group meeting', 'Dana Okafor', 'Online', ['TC']] };
+    var bk = {}; B.forEach(function (b) { bk[b.key] = b; });
+    var ITEMS = {};
+    st.owned.forEach(function (o, i) { var T = TPL[o.key] || ['Event', '', '', []], inv = {}, mt = /\(([A-Z]{2})\)/.exec(o.target || '');
+      (mt && T[3].length < 9 ? [mt[1]] : T[3]).forEach(function (u) { inv[u] = true; });
+      ITEMS[o.id] = Object.assign({ title: T[0], host: T[1], place: T[2], week: 0, day: i === 0 ? 1 : 3, time: '10:00', inv: inv, twice: false, sent: false, held: false, fu: false, qa: {} }, E.items[o.id] || {}); });
+    var setEv = function (id, o) { var all = Object.assign({}, self.state.ev.items); all[id] = Object.assign({}, ITEMS[id], all[id] || {}, o); self.setState({ ev: Object.assign({}, self.state.ev, { items: all }) }); };
+    E = { sel: E.sel, items: ITEMS };
+    var ids = st.owned.map(function (o) { return o.id; });
+    var cur = E.sel && E.items[E.sel] ? E.sel : ids[0];
+    var reply = function (u, it) {
+      var w = it.week, d = it.day;
+      if (u === 'FI' && w === 3) return ['Declined', 'Month-end close that week. We can send one person.', 1];
+      if (u === 'PR' && w === 1 && d >= 3) return ['Declined', 'Go-live weekend preparation. Nobody can leave the desk.', 0];
+      if (u === 'OP' && w === 2 && d === 2) return ['Declined', 'Line 2 maintenance day. All hands on the line.', 0];
+      if (u === 'OP' && !it.twice) return ['Tentative', 'Only the day shift can come. The night shift (180 people) misses it. Can you run it twice?', 0.45];
+      if (u === 'SM' && d === 0) return ['Tentative', 'Monday morning is our pipeline meeting. Half of us can come.', 0.5];
+      if (u === 'OL' && d === 4) return ['Tentative', 'Friday is our heaviest shipping day.', 0.4];
+      return ['Accepted', '', 0.8];
+    };
+    var OWN = [['', 'Who answers?'], ['helena', 'Helena Varga · CEO'], ['ana', 'Ana Petrova · HR'], ['grace', 'Grace Liu · Finance'], ['it', 'IT team · hypercare desk'], ['dana', 'Dana Okafor · Technology']];
+    var QA = [['Will the new systems cut jobs in Finance?', 'FI', ['helena', 'ana'], 'Only the chief executive or HR can speak about jobs.'], ['Who do we call on the first day if something breaks?', 'PR', ['it'], 'The hypercare desk takes first-day calls.'], ['Does the night shift get training too?', 'OP', ['ana'], 'Ana’s team runs all staff training (Inbox, M6).']];
+    var list = st.owned.map(function (o) { var it = E.items[o.id], b = bk[o.key]; if (!it) return null; var stage = it.fu ? 'Follow-up sent' : it.held ? 'Held' : it.sent ? 'Invitations sent' : 'Planning';
+      return { id: o.id, title: it.title, when: 'Week ' + (it.week + 1) + ' ' + DAYS[it.day] + ' ' + it.time, prog: b ? b.id + ' ' + b.name : '', stage: stage, sFg: it.fu ? '#216E4E' : it.held ? '#0055CC' : it.sent ? '#7F5F01' : '#5E6B81', sel: o.id === cur ? 'true' : 'false', bd: o.id === cur ? '2px solid #0C66E4' : '1px solid #DCDFE4', go: function () { self.setState({ ev: Object.assign({}, self.state.ev, { sel: o.id }) }); } }; }).filter(Boolean);
+    var FIRM = [[1, 5, 'Procurement go-live (Sat)'], [2, 2, 'Line 2 maintenance'], [3, 0, 'Month-end close (all week)']];
+    var cal = [0, 1, 2, 3].map(function (w) { return { label: 'Week ' + (w + 1), days: DAYS.map(function (dn, d) { var items = [];
+      FIRM.forEach(function (f) { if (f[0] === w && (f[1] === d || (f[1] === 5 && d === 4) || (f[2].indexOf('all week') >= 0))) items.push({ t: f[2], bg: '#F1F2F4', fg: '#44546F' }); });
+      st.owned.forEach(function (o) { var it = E.items[o.id]; if (it && it.week === w && it.day === d) items.push({ t: it.time + ' ' + it.title, bg: o.id === cur ? '#0C66E4' : '#E9F2FF', fg: o.id === cur ? '#fff' : '#0055CC' }); });
+      return { name: dn, items: items }; }) }; });
+    var it = E.items[cur], b = st.owned.filter(function (o) { return o.id === cur; })[0];
+    var d = null;
+    if (it) {
+      var inv = it.inv, reps = Object.keys(HC).filter(function (u) { return inv[u]; }).map(function (u) { var r = reply(u, it), n = HC[u][1], att = r[2] === 1 ? 1 : Math.round(n * r[2]);
+        return { code: u, name: HC[u][0], n: String(n), status: r[0], sFg: r[0] === 'Accepted' ? '#216E4E' : r[0] === 'Declined' ? '#AE2E24' : '#A54800', note: r[1], att: att, attTxt: att + ' of ' + n, w: String(Math.round(att / n * 100)) }; });
+      var invited = reps.reduce(function (a, r) { return a + Number(r.n); }, 0), came = reps.reduce(function (a, r) { return a + r.att; }, 0);
+      var qa = it.qa || {};
+      var qaRows = QA.filter(function (q) { return inv[q[1]]; }).map(function (q, i) { var o = qa[i] || '', ok = q[2].indexOf(o) >= 0;
+        return { q: q[0], unit: q[1], owner: o, shown: !!it.fu, mk: ok ? '✓' : '✗', fg: ok ? '#216E4E' : '#AE2E24', why: ok ? 'Good choice.' : q[3], setOwner: function (ev) { var a = Object.assign({}, it.qa || {}); a[i] = ev && ev.target ? ev.target.value : ev; setEv(cur, { qa: a }); } }; });
+      d = { id: cur, prog: b && bk[b.key] ? bk[b.key].id + ' ' + bk[b.key].name + ' · ' + bk[b.key].book : '', title: it.title, host: it.host, place: it.place,
+        weekOpts: [0, 1, 2, 3].map(function (w) { return { v: String(w), label: 'Week ' + (w + 1) }; }), dayOpts: DAYS.map(function (x, i) { return { v: String(i), label: x }; }), timeOpts: ['08:00', '10:00', '13:00', '15:00'].map(function (x) { return { v: x, label: x }; }),
+        week: String(it.week), day: String(it.day), time: it.time, locked: it.sent, editable: !it.sent,
+        setWeek: function (ev) { setEv(cur, { week: Number(ev && ev.target ? ev.target.value : ev) }); }, setDay: function (ev) { setEv(cur, { day: Number(ev && ev.target ? ev.target.value : ev) }); }, setTime: function (ev) { setEv(cur, { time: ev && ev.target ? ev.target.value : ev }); },
+        units: Object.keys(HC).map(function (u) { var on = !!inv[u]; return { label: HC[u][0] + ' · ' + HC[u][1], checked: on ? 'true' : 'false', box: on ? '#0C66E4' : '#fff', mk: on ? '✓' : '', go: function () { if (it.sent) return; var x = Object.assign({}, inv); x[u] = !x[u]; setEv(cur, { inv: x }); } }; }),
+        twiceOn: it.twice ? 'true' : 'false', twiceBox: it.twice ? '#0C66E4' : '#fff', twiceMk: it.twice ? '✓' : '', toggleTwice: function () { if (!it.sent) setEv(cur, { twice: !it.twice }); },
+        invitedN: String(invited), send: function () { if (Object.keys(inv).some(function (u) { return inv[u]; })) setEv(cur, { sent: true }); }, unsend: function () { setEv(cur, { sent: false, held: false, fu: false }); },
+        sent: it.sent, notSent: !it.sent, reps: reps, accepted: String(reps.filter(function (r) { return r.status === 'Accepted'; }).length), nReps: String(reps.length),
+        canHold: it.sent && !it.held, hold: function () { setEv(cur, { held: true }); }, held: it.held,
+        came: String(came), cameTxt: came + ' of ' + invited + ' (' + (invited ? Math.round(came / invited * 100) : 0) + '%)',
+        qa: qaRows, hasQa: qaRows.length > 0, owners: OWN.map(function (o) { return { v: o[0], label: o[1] }; }),
+        canFu: it.held && !it.fu, fu: it.fu, sendFu: function () { setEv(cur, { fu: true }); },
+        fuLine: it.fu ? qaRows.filter(function (r) { return r.mk === '✓'; }).length + ' of ' + qaRows.length + ' questions went to the right person.' : '' };
+    }
+    return { list: list, cal: cal, has: !!d, d: d || { units: [], reps: [], qa: [], owners: [], weekOpts: [], dayOpts: [], timeOpts: [] } };
+  }
+}
+</script>
+</body>
+</html>

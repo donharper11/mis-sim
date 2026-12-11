@@ -18,6 +18,9 @@ const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
 const LessonPage = lazy(() => import("./LessonPage.jsx"));
 const DataHubPage = lazy(() => import("./DataHubPage.jsx"));
 const MarketPage = lazy(() => import("./MarketPage.jsx"));
+const DesignScreen = lazy(() => import("../design/DesignScreen.jsx"));
+const DESIGN_VIEWS = new Set(["dashboard", "inbox", "research", "strategy", "infrastructure", "lab", "applications", "training", "rollout", "powerhouse", "market", "data"]);
+
 const viewTitles = {
   dashboard: "Dashboard",
   strategy: "Strategy",
@@ -109,10 +112,12 @@ export default function Shell({ view = "dashboard" }) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!context?.transformation?.enabled) return;
-    if (["strategy", "infrastructure", "applications", "rollout", "review", "challenges"].includes(view)) {
-      navigate("/market", { replace: true });
+    if (!context?.transformation?.enabled) {
+      if (["inbox", "lab", "training", "powerhouse"].includes(view)) navigate("/", { replace: true });
+      return;
     }
+    // The 10-round preview uses the designed screens. Lesson, review, and challenges are the old pages.
+    if (["lesson", "review", "challenges"].includes(view)) navigate("/", { replace: true });
   }, [context, navigate, view]);
 
   useEffect(() => {
@@ -168,6 +173,14 @@ export default function Shell({ view = "dashboard" }) {
     return <main className="app-shell plain-state"><div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div></main>;
   }
   const state = { ...context, ...(page.view === view ? page.data : {}) };
+
+  if (state.transformation?.enabled && DESIGN_VIEWS.has(view)) {
+    return (
+      <Suspense fallback={<main className="app-shell plain-state"><div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div></main>}>
+        <DesignScreen view={view} context={state} />
+      </Suspense>
+    );
+  }
 
   const title = viewTitles[view] || "Dashboard";
   const activePath = view === "dashboard" ? "/" : `/${view}`;
