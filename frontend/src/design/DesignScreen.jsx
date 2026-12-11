@@ -112,6 +112,30 @@ function dashboardLive(view) {
   };
 }
 
+function labelOf(rows, key) {
+  return (rows || []).find((row) => row.key === key)?.label || "";
+}
+
+function percentText(shareValue, suffix) {
+  if (shareValue === "" || shareValue == null) return "—";
+  const n = Number(shareValue);
+  if (!Number.isFinite(n)) return "—";
+  return `${Math.round(n * 1000) / 10}% ${suffix}`;
+}
+
+function rolloutLive(view) {
+  const live = mapLive(view);
+  return {
+    orders: (live.buys || []).map((buy) => ({
+      name: live.products.find((row) => row.id === buy.option)?.name || "—",
+      rollout: labelOf(live.rollouts, buy.rollout) || "—",
+      cutover: labelOf(live.cutovers, buy.cutover) || "—",
+      trained: percentText(buy.train, "trained"),
+      licensed: percentText(buy.licences, "licensed"),
+    })),
+  };
+}
+
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
@@ -228,6 +252,24 @@ export default function DesignScreen({ view, context }) {
           screenProps.live = dashboardLive(response.data);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "The dashboard could not be loaded."));
+          return;
+        }
+      }
+      if (view === "rollout") {
+        if (!instanceId) {
+          showProblem(host, "Rollout could not be loaded.");
+          return;
+        }
+        try {
+          const response = await apiClient.get(`/instances/${instanceId}/transformation`);
+          if (cancel) return;
+          if (!response.data?.enabled) {
+            showProblem(host, "This case does not include a rollout.");
+            return;
+          }
+          screenProps.live = rolloutLive(response.data);
+        } catch (error) {
+          if (!cancel) showProblem(host, errorMessage(error, "Rollout could not be loaded."));
           return;
         }
       }
