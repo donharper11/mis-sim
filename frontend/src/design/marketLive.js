@@ -1,0 +1,97 @@
+/* eslint-disable react/prop-types */
+// Maps the transformation student view onto the Marketplace prototype.
+// Prices and status come from the engine. There is no vendor-quote field.
+
+const NEED_COLOR = {
+  1: "#0055CC",
+  2: "#C9372C",
+  3: "#007A78",
+  4: "#0C66E4",
+  5: "#1D7AFC",
+  6: "#A54800",
+  7: "#0B7EA3",
+  8: "#5E4DB2",
+};
+
+function mono(key) {
+  const parts = String(key || "").split("_").filter(Boolean);
+  if (parts.length > 1) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return String(key || "").slice(0, 3).toUpperCase();
+}
+
+export function planFrom(decisions) {
+  return {
+    buys: (decisions || []).filter((row) => row.op === "model_buy").map((row) => ({
+      option: row.option, rollout: row.rollout, cutover: row.cutover, train: row.train, licences: row.licences,
+    })),
+    data: (decisions || []).filter((row) => row.op === "model_data").map((row) => ({ action: row.action, entity: row.entity })),
+    hires: (decisions || []).filter((row) => row.op === "model_hire").map((row) => ({ kind: row.kind, units: row.units })),
+  };
+}
+
+export function commandsFrom(plan) {
+  const commands = [];
+  const buys = plan?.buys || [];
+  const data = plan?.data || [];
+  const hires = plan?.hires || [];
+  for (const buy of buys) {
+    commands.push({
+      key: `buy_${buy.option}`, op: "model_buy", option: buy.option, rollout: buy.rollout,
+      train: buy.train, licences: buy.licences, cutover: buy.cutover,
+    });
+  }
+  for (const row of data) {
+    commands.push({ key: `data_${row.action}_${row.entity}`, op: "model_data", action: row.action, entity: row.entity });
+  }
+  for (const hire of hires) {
+    if (hire.units > 0) commands.push({ key: `hire_${hire.kind}`, op: "model_hire", kind: hire.kind, units: hire.units });
+  }
+  return commands;
+}
+
+export function mapLive(view) {
+  const plan = planFrom(view?.decisions);
+  const products = (view?.options || []).map((option) => {
+    const caps = option.capabilities || [];
+    const what = caps.length
+      ? caps.map((cap) => `${cap.label} (${cap.level_text})`).join(". ") + "."
+      : option.status_text;
+    return {
+      id: option.key,
+      needId: option.need,
+      cat: option.need_name,
+      type: option.kind_label,
+      name: option.label,
+      vendor: option.need_name,
+      mono: mono(option.key),
+      color: NEED_COLOR[option.need] || "#44546F",
+      units: option.units || [],
+      tags: [`${option.risk_label} risk`],
+      what,
+      needs: caps.map((cap) => `${cap.label} · ${cap.level_text}`),
+      capexText: option.capex_text,
+      perText: option.opex_text,
+      readyText: option.lead_text,
+      status: option.status,
+      statusText: option.status_text,
+      fitText: option.fit_text,
+      slip: option.slip_text || "",
+      adoption: option.adoption_text || "",
+    };
+  });
+  return {
+    products,
+    needs: view?.needs || [],
+    rollouts: view?.rollouts || [],
+    cutovers: view?.cutovers || [],
+    buys: plan.buys,
+    data: plan.data,
+    hires: plan.hires,
+    revision: view?.revision,
+    locked: Boolean(view?.locked),
+    budget: view?.budget || {},
+    round: view?.round,
+    totalRounds: view?.total_rounds,
+    platform: view?.platform?.label || "",
+  };
+}

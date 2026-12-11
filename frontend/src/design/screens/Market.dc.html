@@ -100,13 +100,15 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 1 of 10</span></div>
 
 <header class="pg-head pg-bar">
-<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg></span><h1 class="pg-title">Marketplace</h1><span class="pg-tag">Laudon ch. 5, 9</span></div><p class="pg-desc">Browse every product and service Quellis can buy, compare them, and ask vendors for quotes.</p></div>
-<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#5E6B81">Shortlist</span> <strong>{{shortN}} of 4</strong></span><span><span style="color:#5E6B81">Quotes this round</span> <strong>{{quoteN}} of 3</strong></span></div>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path></svg></span><h1 class="pg-title">Marketplace</h1><span class="pg-tag">Laudon ch. 5, 9</span></div><p class="pg-desc">{{intro}}</p></div>
+<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#5E6B81">Shortlist</span> <strong>{{shortN}} of 4</strong></span><span><span style="color:#5E6B81">{{countBLabel}}</span> <strong>{{countB}}</strong></span></div>
 </header>
 
 <div role="tablist" aria-label="Marketplace sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.bd}};margin-bottom:-2px;display:flex;gap:6px;align-items:center">{{t.label}}<sc-if value="{{t.hasN}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;background:#E9F2FF;color:#0055CC">{{t.n}}</span></sc-if></button></sc-for>
 </div>
+<sc-if value="{{dirty}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#7F5F01">{{dirtyText}}</p></sc-if>
+<sc-if value="{{pageProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:14px;color:#AE2E24">{{pageProblem}}</p></sc-if>
 
 <sc-if value="{{isCat}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
@@ -132,7 +134,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <span><span style="display:block;color:#5E6B81">Upfront</span><strong>{{v.capex}}</strong></span>
 <span><span style="display:block;color:#5E6B81">Per round</span><strong>{{v.per}}</strong></span>
 <span><span style="display:block;color:#5E6B81">Ready in</span><strong>{{v.ready}}</strong></span>
-<span><span style="display:block;color:#5E6B81">Peer reviews</span><strong>{{v.score}}</strong></span>
+<span><span style="display:block;color:#5E6B81">{{scoreLabel}}</span><strong>{{v.score}}</strong></span>
 </span>
 <span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:auto"><sc-for list="{{v.units}}" as="u" hint-placeholder-count="2"><span class="code">{{u}}</span></sc-for><sc-for list="{{v.tags}}" as="tg" hint-placeholder-count="1"><span style="font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;background:#F1F2F4;color:#44546F">{{tg}}</span></sc-for></span>
 </span>
@@ -146,27 +148,27 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{noShort}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding:28px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center"><strong style="font-size:16px">Your shortlist is empty</strong><span style="font-size:14px;color:#5E6B81">Open a product in the catalogue and add it to the shortlist. You can compare up to four.</span><button type="button" class="btn primary" onClick="{{goCat}}">Browse the catalogue</button></div></sc-if>
 <sc-if value="{{hasShort}}" hint-placeholder-val="{{ true }}">
 <section class="card" style="padding:0;overflow:hidden">
-<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:16px;font-weight:600">Side by side</h2><span style="font-size:12px;color:#5E6B81">List prices, or the vendor's quote once it arrives</span></div>
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:16px;font-weight:600">Side by side</h2><span style="font-size:12px;color:#5E6B81">{{compareNote}}</span></div>
 <div style="overflow-x:auto"><table class="grid" style="min-width:760px">
 <thead><tr><th scope="col" style="width:180px"></th><sc-for list="{{short}}" as="s" hint-placeholder-count="3"><th scope="col" style="text-transform:none;letter-spacing:0;font-size:13px;color:#172B4D"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:{{s.color}};margin-right:6px"></span>{{s.name}}</th></sc-for></tr></thead>
 <tbody><sc-for list="{{cmpRows}}" as="r" hint-placeholder-count="9"><tr style="cursor:default"><th scope="row" style="background:#fff;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:#5E6B81;border-bottom:1px solid #EBECF0">{{r.k}}</th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3"><td style="font-weight:{{c.fw}};color:{{c.fg}}">{{c.v}}</td></sc-for></tr></sc-for>
-<tr style="cursor:default"><th scope="row" style="background:#fff;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:#5E6B81"></th><sc-for list="{{short}}" as="s" hint-placeholder-count="3"><td style="height:52px"><span style="display:flex;gap:12px"><button type="button" class="lnk" onClick="{{s.open}}">Details</button><button type="button" class="lnk" onClick="{{s.quote}}" aria-disabled="{{s.qOff}}" style="color:{{s.qFg}}">{{s.qLabel}}</button><button type="button" class="lnk" onClick="{{s.remove}}" style="color:#AE2E24">Remove</button></span></td></sc-for></tr>
+<tr style="cursor:default"><th scope="row" style="background:#fff;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:#5E6B81"></th><sc-for list="{{short}}" as="s" hint-placeholder-count="3"><td style="height:52px"><span style="display:flex;gap:12px"><button type="button" class="lnk" onClick="{{s.open}}">Details</button><sc-if value="{{s.showQuote}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{s.quote}}" aria-disabled="{{s.qOff}}" style="color:{{s.qFg}}">{{s.qLabel}}</button></sc-if><button type="button" class="lnk" onClick="{{s.remove}}" style="color:#AE2E24">Remove</button></span></td></sc-for></tr>
 </tbody></table></div>
 </section>
-<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{showTco}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:16px;font-weight:600">Total cost over five rounds</h2><span style="font-size:12px;color:#5E6B81">Upfront cost in round 1, then the running cost each round. Arithmetic on the prices above, not a forecast of value.</span></div>
 <svg viewBox="0 0 640 240" role="img" aria-label="Cumulative cost by round for the shortlisted products" style="width:100%;max-width:820px;height:auto">
 <sc-for list="{{tcoGrid}}" as="g" hint-placeholder-count="5"><line x1="56" x2="620" y1="{{g.y}}" y2="{{g.y}}" stroke="#EBECF0"></line><text x="48" y="{{g.ty}}" text-anchor="end" font-size="11" fill="#5E6B81">{{g.label}}</text></sc-for>
 <sc-for list="{{tcoX}}" as="x" hint-placeholder-count="5"><text x="{{x.x}}" y="232" text-anchor="middle" font-size="11" fill="#5E6B81">{{x.label}}</text></sc-for>
 <sc-for list="{{tcoLines}}" as="l" hint-placeholder-count="3"><polyline points="{{l.pts}}" fill="none" stroke="{{l.color}}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline><text x="{{l.lx}}" y="{{l.ly}}" font-size="11" font-weight="700" fill="{{l.color}}" text-anchor="end">{{l.end}}</text></sc-for>
 </svg>
-</section>
+</section></sc-if>
 </sc-if>
 </sc-if>
 
 <sc-if value="{{isQuotes}}" hint-placeholder-val="{{ false }}">
-<p style="margin:0;font-size:14px;color:#44546F;max-width:860px">A quote is the vendor's own offer: their price, their discount and their terms. Read the terms before you buy. Each received quote is also copied to your Inbox. Vendors answer {{quoteMax}} requests a round.</p>
-<sc-if value="{{noQuotes}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding:28px;text-align:center;color:#5E6B81;font-size:14px">No quotes yet. Open a product and select <strong style="color:#172B4D">Request a quote</strong>.</div></sc-if>
+<p style="margin:0;font-size:14px;color:#44546F;max-width:860px">{{quotesIntro}}</p>
+<sc-if value="{{noQuotes}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding:28px;text-align:center;color:#5E6B81;font-size:14px">{{emptyQuotes}}</div></sc-if>
 <sc-if value="{{hasQuotes}}" hint-placeholder-val="{{ true }}">
 <section class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table class="grid" style="min-width:820px">
 <thead><tr><th scope="col">Quote</th><th scope="col">Product</th><th scope="col">Vendor</th><th scope="col" class="num">List price</th><th scope="col" class="num">Quoted</th><th scope="col" class="num">Discount</th><th scope="col">Valid until</th><th scope="col">Status</th></tr></thead>
@@ -181,12 +183,12 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div><h2 style="margin:0;font-size:18px;font-weight:600">Build, buy or hybrid?</h2><p style="margin:2px 0 0;font-size:13px;color:#44546F">Three routes to one need. Each costs money and time, and covers the need to a different level.</p></div>
 <div role="group" aria-label="Need" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{needs}}" as="n" hint-placeholder-count="2"><button type="button" class="chipq" onClick="{{n.pick}}" aria-pressed="{{n.pressed}}" style="border:1px solid {{n.border}};background:{{n.bg}};color:{{n.fg}}">{{n.label}}</button></sc-for></div>
 </div>
-<div style="padding:12px 14px;border-radius:4px;background:#F7F8F9;font-size:14px;line-height:1.5"><span class="code">{{need.unit}}</span> <strong>{{need.who}}</strong> told you: “{{need.quote}}”</div>
+<sc-if value="{{showStory}}" hint-placeholder-val="{{ false }}"><div style="padding:12px 14px;border-radius:4px;background:#F7F8F9;font-size:14px;line-height:1.5"><span class="code">{{need.unit}}</span> <strong>{{need.who}}</strong> told you: “{{need.quote}}”</div></sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
 <sc-for list="{{routes}}" as="o" hint-placeholder-count="3">
 <div style="border:1px solid #DCDFE4;border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;font-weight:700;padding:3px 8px;border-radius:3px;background:{{o.tagBg}};color:{{o.tagFg}}">{{o.route}}</span><span style="font-weight:600;font-size:14px">{{o.who}}</span></div>
-<div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums">{{o.cover}}</span><span style="font-size:12px;color:#5E6B81;line-height:1.3">need covered<br>out of 100</span><span style="flex:1;height:8px;background:#EBECF0;border-radius:4px"><span style="display:block;height:8px;border-radius:4px;width:{{o.cover}}%;background:{{o.tagFg}}"></span></span></div>
+<sc-if value="{{o.showCover}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums">{{o.cover}}</span><span style="font-size:12px;color:#5E6B81;line-height:1.3">need covered<br>out of 100</span><span style="flex:1;height:8px;background:#EBECF0;border-radius:4px"><span style="display:block;height:8px;border-radius:4px;width:{{o.cover}}%;background:{{o.tagFg}}"></span></span></div></sc-if>
 <dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px">
 <sc-for list="{{o.rows}}" as="r" hint-placeholder-count="5"><dt style="color:#5E6B81">{{r.k}}</dt><dd style="margin:0;font-weight:600;text-align:right">{{r.v}}</dd></sc-for>
 </dl>
@@ -194,7 +196,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 </sc-for>
 </div>
-<p style="margin:0;font-size:12px;color:#5E6B81">Coverage uses the add-on rules (design/11): a suite module covers a standard need at 65, a best-of-breed module at 75, a custom build at 85, before the platform boost.</p>
+<sc-if value="{{showCoverNote}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;color:#5E6B81">Coverage uses the add-on rules (design/11): a suite module covers a standard need at 65, a best-of-breed module at 75, a custom build at 85, before the platform boost.</p></sc-if>
 </section>
 </sc-if>
 
@@ -216,7 +218,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div><div class="sect" style="margin-bottom:8px">At Quellis today</div><p style="margin:0;font-size:14px;line-height:1.6">{{md.today}}</p></div>
 </div>
 <div style="flex:2 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px">
-<div class="sect">What similar firms say · {{md.score}}</div>
+<div class="sect">{{md.reviewTitle}}</div>
 <sc-for list="{{md.reviews}}" as="r" hint-placeholder-count="2">
 <div style="border:1px solid #DCDFE4;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px">
 <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><strong style="font-size:13px">{{r.firm}}</strong><span style="font-size:15px;font-weight:700;color:{{r.fg}}">{{r.s}}<span style="font-size:11px;color:#5E6B81;font-weight:400"> / 100</span></span></div>
@@ -224,14 +226,38 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div style="font-size:13px;line-height:1.5">“{{r.text}}”</div>
 </div>
 </sc-for>
-<sc-if value="{{md.noReviews}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#5E6B81">No reviews yet from firms like Quellis.</p></sc-if>
+<sc-if value="{{md.noReviews}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#5E6B81">{{md.noReviewText}}</p></sc-if>
 </div>
 </div>
+<sc-if value="{{md.live}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 22px 16px;display:flex;flex-direction:column;gap:10px">
+<div class="sect">This round</div>
+<sc-if value="{{md.lockedNote}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px">This round is locked, so the plan can no longer be changed.</p></sc-if>
+<sc-if value="{{md.chosen}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;line-height:1.5">{{md.chosenLine}}</p>
+<button type="button" class="btn" onClick="{{md.removeBuy}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D;align-self:flex-start">Remove from this round</button>
+</sc-if>
+<sc-if value="{{md.canConfigure}}" hint-placeholder-val="{{ false }}">
+<div class="sect">Rollout</div>
+<div role="group" aria-label="Rollout" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{md.rollouts}}" as="r" hint-placeholder-count="3"><button type="button" class="chipq" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" style="border:1px solid {{r.border}};background:{{r.bg}};color:{{r.fg}}">{{r.label}}</button></sc-for></div>
+<div class="sect">Cut-over</div>
+<div role="group" aria-label="Cut-over" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{md.cutovers}}" as="r" hint-placeholder-count="2"><button type="button" class="chipq" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" style="border:1px solid {{r.border}};background:{{r.bg}};color:{{r.fg}}">{{r.label}}</button></sc-for></div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5E6B81;max-width:280px">People trained, percent<input type="text" inputmode="decimal" aria-label="People trained, percent" value="{{md.train}}" onInput="{{md.setTrain}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5E6B81;max-width:280px">Licences, percent<input type="text" inputmode="decimal" aria-label="Licences, percent" value="{{md.licences}}" onInput="{{md.setLicences}}" style="font:inherit;font-size:14px;min-height:36px;border:1px solid #C7CCD4;padding:0 8px;background:#fff;color:#172B4D"></label>
+<button type="button" class="btn primary" onClick="{{md.addBuy}}" style="align-self:flex-start">Add to this round</button>
+</sc-if>
+<sc-if value="{{md.blocked}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;line-height:1.5">{{md.statusText}}</p></sc-if>
+<p style="margin:0;font-size:13px;color:#5E6B81">{{md.capitalNote}}</p>
+<sc-if value="{{md.afterLine}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#172B4D">{{md.afterLine}}</p></sc-if>
+<sc-if value="{{md.problem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:14px;color:#AE2E24">{{md.problem}}</p></sc-if>
+</div>
+</sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;padding:14px 22px;border-top:1px solid #DCDFE4;background:#fff">
 <span style="font-size:13px;color:#5E6B81;margin-right:auto">{{md.msg}}</span>
 <button type="button" class="btn" onClick="{{closeModal}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Close</button>
 <button type="button" class="btn" onClick="{{md.toggleShort}}" style="border:1px solid #0C66E4;background:#fff;color:#0055CC">{{md.shortLabel}}</button>
-<button type="button" class="btn primary" onClick="{{md.quote}}" aria-disabled="{{md.qOff}}" style="opacity:{{md.qOpacity}}">{{md.qLabel}}</button>
+<sc-if value="{{md.showQuote}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn primary" onClick="{{md.quote}}" aria-disabled="{{md.qOff}}" style="opacity:{{md.qOpacity}}">{{md.qLabel}}</button></sc-if>
+<sc-if value="{{md.live}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{md.save}}">{{md.saveLabel}}</button></sc-if>
 </div>
 </div>
 </div>
@@ -263,13 +289,25 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 </sc-if>
 
-<p style="margin:0;font-size:12px;color:#5E6B81">Prototype · sample prices, reviews and quotes (first guesses) · brand names as text only · reviewer firms and Quellis Energy Systems are fictional.</p>
+<p style="margin:0;font-size:12px;color:#5E6B81">{{foot}}</p>
 </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { tab: 'cat', cat: 'All', unit: '', q: '', open: '', short: ['SW-126', 'SW-127'], quotes: [], qopen: '', need: 'quote', msg: '' }; }
+  constructor(props) {
+    super(props);
+    var live = props && props.live;
+    var buys = live && live.buys ? live.buys.slice() : [];
+    this.state = {
+      tab: 'cat', cat: 'All', unit: '', q: '', open: '',
+      short: live ? buys.map(function (b) { return b.option; }).slice(0, 4) : ['SW-126', 'SW-127'],
+      quotes: [], qopen: '',
+      need: live && live.needs && live.needs.length ? String(live.needs[0].id) : 'quote',
+      msg: '', drafts: {}, plan: { buys: buys, data: live && live.data ? live.data.slice() : [], hires: live && live.hires ? live.hires.slice() : [] },
+      saving: false, problem: ''
+    };
+  }
   componentWillUnmount() { clearInterval(this.timer); }
   renderVals() {
     var self = this, st = this.state;
@@ -330,9 +368,19 @@ class Component extends DCLogic {
       'SW-031': [['Lumen Packs', 'Pack assembler · 300 staff · 3 years', 88, 'Moving mail off our own server removed a weekend job for IT.']]
     };
     var REPS = { 'Salesforce': 'Dana Whitfield, Account Executive', 'HubSpot': 'Marco Ruiz, Sales Lead', 'Oracle': 'Priyanka Rao, Account Director', 'SAP': 'Jonas Becker, Client Partner', 'Siemens': 'Lena Hoffmann, Digital Industries', 'Rockwell Automation': 'Tom Grady, Account Manager', 'Microsoft': 'Aisha Khan, Partner Manager', 'Amazon Web Services': 'Chris Doyle, Account Manager' };
+    var LIVE = !!(self.props && self.props.live && self.props.live.products);
+    var live = LIVE ? self.props.live : null;
+    if (LIVE) { ALL = live.products; INUSE = {}; PENDING = {}; TODAY = {}; REV = {}; }
     var byId = {}; ALL.forEach(function (p) { byId[p.id] = p; });
     var scoreOf = function (p) { var r = REV[p.id]; return r ? Math.round(r.reduce(function (s, x) { return s + x[2]; }, 0) / r.length) : null; };
-    var statusOf = function (p) { if (INUSE[p.id]) return ['In use', '#DCFFF1', '#216E4E']; if (PENDING[p.id]) return ['Pending', '#FFF7D6', '#7F5F01']; if (st.short.indexOf(p.id) >= 0) return ['Shortlisted', '#E9F2FF', '#0055CC']; return [p.cat === 'Cloud' ? 'Rent' : p.cat === 'Services' ? 'Hire' : 'Buy', 'rgba(255,255,255,.92)', '#172B4D']; };
+    var statusOf = function (p) {
+      if (p.status === 'live' || INUSE[p.id]) return ['In use', '#DCFFF1', '#216E4E'];
+      if (p.status === 'ordered' || PENDING[p.id]) return ['Pending', '#FFF7D6', '#7F5F01'];
+      if (st.short.indexOf(p.id) >= 0) return ['Shortlisted', '#E9F2FF', '#0055CC'];
+      if (p.status === 'locked') return ['Not yet', '#F1F2F4', '#44546F'];
+      if (LIVE) return ['Available', 'rgba(255,255,255,.92)', '#172B4D'];
+      return [p.cat === 'Cloud' ? 'Rent' : p.cat === 'Services' ? 'Hire' : 'Buy', 'rgba(255,255,255,.92)', '#172B4D'];
+    };
     var hash = function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997; return h; };
     var quoteOf = function (id) { return st.quotes.filter(function (q) { return q.id === id; })[0]; };
     var QMAX = 3;
@@ -347,6 +395,7 @@ class Component extends DCLogic {
       return { id: p.id, no: 'Q-' + p.mono + '-' + (2040 + hash(p.id) % 60), d: d, lines: lines, sub: sub, disc: disc, total: sub - disc, list: p.capex + p.per, terms: T[p.cat], note: N[p.cat], status: 'Requested', t0: Date.now() };
     };
     var requestQuote = function (p) {
+      if (LIVE) return;
       if (quoteOf(p.id)) { self.setState({ qopen: p.id }); return; }
       if (st.quotes.length >= QMAX) { self.setState({ msg: 'Vendors answer ' + QMAX + ' requests a round. Open an existing quote instead.' }); return; }
       var q = mkQuote(p); self.setState({ quotes: st.quotes.concat([q]), msg: 'Quote requested from ' + p.vendor + '. It arrives in a moment, and a copy goes to your Inbox.' });
@@ -354,24 +403,32 @@ class Component extends DCLogic {
       self.timer = setInterval(function () { var ch = false, qs = self.state.quotes.map(function (x) { if (x.status === 'Requested' && Date.now() - x.t0 > 2500) { ch = true; return Object.assign({}, x, { status: 'Received' }); } return x; }); if (ch) self.setState({ quotes: qs }); if (!qs.some(function (x) { return x.status === 'Requested'; })) clearInterval(self.timer); }, 500);
     };
     var toggleShort = function (id) { var s = st.short.slice(), i = s.indexOf(id); if (i >= 0) { s.splice(i, 1); self.setState({ short: s, msg: 'Removed from the shortlist.' }); } else if (s.length >= 4) self.setState({ msg: 'The shortlist holds four. Remove one on Shortlist & compare first.' }); else { s.push(id); self.setState({ short: s, msg: 'Added to the shortlist.' }); } };
-    var CATS = ['All', 'Applications', 'Platforms', 'Cloud', 'Hardware', 'Plant & edge', 'Data & AI', 'Services'];
-    var UNITS = [['', 'All units'], ['IL', 'IL · Inbound logistics'], ['OP', 'OP · Operations'], ['OL', 'OL · Outbound logistics'], ['SM', 'SM · Sales & marketing'], ['SV', 'SV · Service'], ['FI', 'FI · Finance'], ['HR', 'HR · Human resources'], ['TC', 'TC · Technology'], ['PR', 'PR · Procurement']];
+    var CATS = LIVE ? ['All'].concat(live.needs.map(function (n) { return n.name; })) : ['All', 'Applications', 'Platforms', 'Cloud', 'Hardware', 'Plant & edge', 'Data & AI', 'Services'];
+    var seenUnit = {}, unitList = [];
+    if (LIVE) ALL.forEach(function (p) { (p.units || []).forEach(function (u) { if (!seenUnit[u]) { seenUnit[u] = 1; unitList.push(u); } }); });
+    var UNITS = LIVE ? [['', 'All units']].concat(unitList.map(function (u) { return [u, u]; })) : [['', 'All units'], ['IL', 'IL · Inbound logistics'], ['OP', 'OP · Operations'], ['OL', 'OL · Outbound logistics'], ['SM', 'SM · Sales & marketing'], ['SV', 'SV · Service'], ['FI', 'FI · Finance'], ['HR', 'HR · Human resources'], ['TC', 'TC · Technology'], ['PR', 'PR · Procurement']];
     var pill = function (on) { return on ? { border: '#0C66E4', bg: '#0C66E4', fg: '#fff', pressed: 'true' } : { border: '#C7CCD4', bg: '#fff', fg: '#172B4D', pressed: 'false' }; };
     var ql = st.q.trim().toLowerCase();
     var list = ALL.filter(function (p) { return (st.cat === 'All' || p.cat === st.cat) && (!st.unit || p.units.indexOf(st.unit) >= 0) && (!ql || (p.name + ' ' + p.vendor + ' ' + p.id + ' ' + p.type).toLowerCase().indexOf(ql) >= 0); });
-    var price = function (p) { return { capex: INUSE[p.id] ? '—' : p.capex ? m(p.capex) : '$0', per: p.per ? m(p.per) : '—', ready: INUSE[p.id] ? 'Live' : p.ready + (p.ready === 1 ? ' round' : ' rounds') }; };
-    var cards = list.map(function (p) { var s = statusOf(p), pr = price(p), sc = scoreOf(p); return { id: p.id, name: p.name, vendor: p.vendor, type: p.type, mono: p.mono, color: p.color, badge: s[0], badgeBg: s[1], badgeFg: s[2], capex: pr.capex, per: pr.per, ready: pr.ready, score: sc === null ? '—' : sc + ' / 100', units: p.units.slice(0, 3), tags: p.tags.slice(0, 1), open: function () { self.setState({ open: p.id, msg: '' }); } }; });
+    var price = function (p) {
+      if (p.capexText) return { capex: p.capexText, per: p.perText, ready: p.readyText };
+      return { capex: INUSE[p.id] ? '—' : p.capex ? m(p.capex) : '$0', per: p.per ? m(p.per) : '—', ready: INUSE[p.id] ? 'Live' : p.ready + (p.ready === 1 ? ' round' : ' rounds') };
+    };
+    var cards = list.map(function (p) { var s = statusOf(p), pr = price(p), sc = scoreOf(p); return { id: p.id, name: p.name, vendor: p.vendor, type: p.type, mono: p.mono, color: p.color, badge: s[0], badgeBg: s[1], badgeFg: s[2], capex: pr.capex, per: pr.per, ready: pr.ready, score: p.capexText ? (p.fitText || '—') : (sc === null ? '—' : sc + ' / 100'), units: p.units.slice(0, 3), tags: p.tags.slice(0, 1), open: function () { self.setState({ open: p.id, msg: '' }); } }; });
     // detail modal
     var op = byId[st.open], md = { facts: [], needs: [], reviews: [] };
     if (op) { var s0 = statusOf(op), pr0 = price(op), sc0 = scoreOf(op), q0 = quoteOf(op.id), inS = st.short.indexOf(op.id) >= 0, full = !q0 && st.quotes.length >= QMAX;
       md = { id: op.id, name: op.name, type: op.type, vendor: op.vendor, mono: op.mono, color: op.color, badge: s0[0], badgeBg: s0[0] === 'Rent' || s0[0] === 'Buy' || s0[0] === 'Hire' ? '#F1F2F4' : s0[1], badgeFg: s0[2], what: op.what,
         facts: [{ k: 'Upfront', v: pr0.capex }, { k: 'Per round', v: pr0.per }, { k: 'Ready in', v: pr0.ready }, { k: 'Serves', v: op.units.join(' · ') }],
-        needs: op.needs, today: INUSE[op.id] || PENDING[op.id] || TODAY[op.id] || 'Not used at Quellis today.',
+        needs: op.needs, today: (op.statusText ? [op.statusText, op.adoption, op.slip].filter(Boolean).join(' ') : '') || INUSE[op.id] || PENDING[op.id] || TODAY[op.id] || 'Not used at Quellis today.',
         score: sc0 === null ? 'no reviews' : sc0 + ' / 100', noReviews: !REV[op.id],
         reviews: (REV[op.id] || []).map(function (r) { return { firm: r[0], who: r[1], s: String(r[2]), fg: r[2] >= 80 ? '#216E4E' : r[2] >= 70 ? '#7F5F01' : '#AE2E24', text: r[3] }; }),
+        reviewTitle: 'What similar firms say · ' + (sc0 === null ? 'no reviews' : sc0 + ' / 100'),
+        noReviewText: 'No reviews yet from firms like Quellis.',
+        live: false, showQuote: true,
         msg: st.msg, shortLabel: inS ? 'Remove from shortlist' : 'Add to shortlist', toggleShort: function () { toggleShort(op.id); },
         qLabel: q0 ? (q0.status === 'Received' ? 'Open quote ' + q0.no : 'Quote requested…') : 'Request a quote', qOff: full ? 'true' : 'false', qOpacity: full ? '.5' : '1',
-        quote: function () { if (q0 && q0.status === 'Received') self.setState({ qopen: op.id }); else if (!q0) requestQuote(op); } }; }
+        quote: function () { if (LIVE) return; if (q0 && q0.status === 'Received') self.setState({ qopen: op.id }); else if (!q0) requestQuote(op); } }; }
     // quote document
     var qq = quoteOf(st.qopen), qp = qq && byId[qq.id], qd = { lines: [], terms: [] };
     if (qq && qp) { var app = qp.cat === 'Applications'; qd = { no: qq.no, vendor: qp.vendor, color: qp.color, name: qp.name, id: qp.id, rep: REPS[qp.vendor] || 'Sales team', valid: 'round 4',
@@ -381,23 +438,37 @@ class Component extends DCLogic {
     var SH = st.short.map(function (id) { return byId[id]; }).filter(Boolean);
     var total5 = function (p) { var q = quoteOf(p.id); var cap = q && q.status === 'Received' ? q.total - p.per : p.capex; return [1, 2, 3, 4, 5].map(function (r) { return cap + p.per * r; }); };
     var C = function (v, fw, fg) { return { v: v, fw: fw || '400', fg: fg || '#172B4D' }; };
-    var cmpRows = [
-      { k: 'ID · type', cells: SH.map(function (p) { return C(p.id + ' · ' + p.type); }) },
-      { k: 'Vendor', cells: SH.map(function (p) { return C(p.vendor); }) },
-      { k: 'Upfront', cells: SH.map(function (p) { return C(price(p).capex, '600'); }) },
-      { k: 'Per round', cells: SH.map(function (p) { return C(price(p).per, '600'); }) },
-      { k: 'Ready in', cells: SH.map(function (p) { return C(price(p).ready); }) },
-      { k: 'Serves', cells: SH.map(function (p) { return C(p.units.join(' · ')); }) },
-      { k: 'Peer reviews', cells: SH.map(function (p) { var s = scoreOf(p); return C(s === null ? '—' : s + ' / 100', '600'); }) },
-      { k: 'Quote', cells: SH.map(function (p) { var q = quoteOf(p.id); return q ? (q.status === 'Received' ? C(m(q.total) + ' (−' + q.d + '%)', '700', '#216E4E') : C('Requested…', '400', '#5E6B81')) : C('Not requested', '400', '#5E6B81'); }) },
-      { k: 'Cost over 5 rounds', cells: SH.map(function (p) { return C(m(total5(p)[4]), '700'); }) }
-    ];
-    var maxT = Math.max.apply(null, SH.map(function (p) { return total5(p)[4]; }).concat([1]));
-    var step = maxT > 2000 ? 1000 : maxT > 800 ? 250 : 100, top = Math.ceil(maxT / step) * step;
-    var X = function (r) { return 56 + (r - 1) * 141; }, Y = function (v) { return 210 - v / top * 190; };
-    var tcoGrid = []; for (var g = 0; g <= top; g += step) tcoGrid.push({ y: Y(g).toFixed(1), ty: (Y(g) + 4).toFixed(1), label: m(g) });
-    var lastYs = [];
-    var tcoLines = SH.map(function (p) { var t = total5(p), ly = Y(t[4]) - 8; lastYs.forEach(function (y) { if (Math.abs(y - ly) < 13) ly = y - 13; }); lastYs.push(ly); return { color: p.color, pts: t.map(function (v, i) { return X(i + 1) + ',' + Y(v).toFixed(1); }).join(' '), end: p.mono + ' ' + m(t[4]), lx: 620, ly: ly.toFixed(1) }; });
+    var cmpRows, tcoGrid = [], tcoLines = [];
+    if (LIVE) {
+      cmpRows = [
+        { k: 'Kind', cells: SH.map(function (p) { return C(p.type); }) },
+        { k: 'Upfront', cells: SH.map(function (p) { return C(price(p).capex, '600'); }) },
+        { k: 'Per round', cells: SH.map(function (p) { return C(price(p).per, '600'); }) },
+        { k: 'Ready in', cells: SH.map(function (p) { return C(price(p).ready); }) },
+        { k: 'Serves', cells: SH.map(function (p) { return C(p.units.join(' · ')); }) },
+        { k: 'Catalog fit', cells: SH.map(function (p) { return C(p.fitText || '—', '600'); }) },
+        { k: 'Status', cells: SH.map(function (p) { return C(p.statusText || '—'); }) },
+        { k: 'This round', cells: SH.map(function (p) { var bought = (st.plan.buys || []).filter(function (b) { return b.option === p.id; })[0]; return bought ? C('Added', '700', '#216E4E') : C('Not added', '400', '#5E6B81'); }) }
+      ];
+    } else {
+      cmpRows = [
+        { k: 'ID · type', cells: SH.map(function (p) { return C(p.id + ' · ' + p.type); }) },
+        { k: 'Vendor', cells: SH.map(function (p) { return C(p.vendor); }) },
+        { k: 'Upfront', cells: SH.map(function (p) { return C(price(p).capex, '600'); }) },
+        { k: 'Per round', cells: SH.map(function (p) { return C(price(p).per, '600'); }) },
+        { k: 'Ready in', cells: SH.map(function (p) { return C(price(p).ready); }) },
+        { k: 'Serves', cells: SH.map(function (p) { return C(p.units.join(' · ')); }) },
+        { k: 'Peer reviews', cells: SH.map(function (p) { var s = scoreOf(p); return C(s === null ? '—' : s + ' / 100', '600'); }) },
+        { k: 'Quote', cells: SH.map(function (p) { var q = quoteOf(p.id); return q ? (q.status === 'Received' ? C(m(q.total) + ' (−' + q.d + '%)', '700', '#216E4E') : C('Requested…', '400', '#5E6B81')) : C('Not requested', '400', '#5E6B81'); }) },
+        { k: 'Cost over 5 rounds', cells: SH.map(function (p) { return C(m(total5(p)[4]), '700'); }) }
+      ];
+      var maxT = Math.max.apply(null, SH.map(function (p) { return total5(p)[4]; }).concat([1]));
+      var step = maxT > 2000 ? 1000 : maxT > 800 ? 250 : 100, top = Math.ceil(maxT / step) * step;
+      var X = function (r) { return 56 + (r - 1) * 141; }, Y = function (v) { return 210 - v / top * 190; };
+      for (var g = 0; g <= top; g += step) tcoGrid.push({ y: Y(g).toFixed(1), ty: (Y(g) + 4).toFixed(1), label: m(g) });
+      var lastYs = [];
+      tcoLines = SH.map(function (p) { var t = total5(p), ly = Y(t[4]) - 8; lastYs.forEach(function (y) { if (Math.abs(y - ly) < 13) ly = y - 13; }); lastYs.push(ly); return { color: p.color, pts: t.map(function (v, i) { return X(i + 1) + ',' + Y(v).toFixed(1); }).join(' '), end: p.mono + ' ' + m(t[4]), lx: 620, ly: ly.toFixed(1) }; });
+    }
     // build, buy or hybrid
     var R = function (k, v) { return { k: k, v: v }; };
     var NEEDS = {
@@ -411,30 +482,104 @@ class Component extends DCLogic {
         ['Hybrid', 'Oracle Fusion manufacturing + built tracing', 70, [R('Upfront', '$700k'), R('Per round', '$50k'), R('Ready in', '3 rounds'), R('Lock-in', 'Medium'), R('Delivery risk', 'Medium')], 'SW-111']] }
     };
     var TAG = { Buy: ['#E9F2FF', '#0055CC'], Build: ['#F3F0FF', '#5E4DB2'], Hybrid: ['#DCFFF1', '#216E4E'] };
-    var nd = NEEDS[st.need];
-    var tabs = [['cat', 'Catalogue', ''], ['cmp', 'Shortlist & compare', String(st.short.length)], ['quotes', 'Quotes', String(st.quotes.length)], ['bbh', 'Build, buy or hybrid', '']];
+    var share = function (text) { if (text === '' || text == null) return null; var value = Number(text); if (!isFinite(value) || value < 0 || value > 100) return null; return value / 100; };
+    var pct = function (shareValue) { return String(Math.round(Number(shareValue) * 1000) / 10); };
+    var labelOf = function (rows, key) { var row = (rows || []).filter(function (item) { return item.key === key; })[0]; return row ? row.label : key; };
+    var setDraft = function (id, patch) { var drafts = Object.assign({}, self.state.drafts); drafts[id] = Object.assign({ rollout: '', cutover: '', train: '', licences: '' }, drafts[id], patch); self.setState({ drafts: drafts }); };
+    var chipList = function (rows, selected, onPick) { return (rows || []).map(function (row) { var look = pill(selected === row.key); var extra = row.training_text || row.capital_text || ''; return { label: extra ? row.label + ' · ' + extra : row.label, border: look.border, bg: look.bg, fg: look.fg, pressed: look.pressed, pick: function () { onPick(row.key); } }; }); };
+    if (LIVE && op) {
+      var buy = (st.plan.buys || []).filter(function (row) { return row.option === op.id; })[0];
+      var draft = (st.drafts && st.drafts[op.id]) || { rollout: '', cutover: '', train: '', licences: '' };
+      var held = !!(live.locked || st.saving);
+      md.live = true;
+      md.showQuote = false;
+      md.reviewTitle = 'Peer reviews are not part of this case';
+      md.noReviewText = 'This case does not include peer reviews or sample quotes.';
+      md.noReviews = true;
+      md.reviews = [];
+      md.lockedNote = !!live.locked;
+      md.chosen = !!buy;
+      md.chosenLine = buy ? labelOf(live.rollouts, buy.rollout) + ', ' + labelOf(live.cutovers, buy.cutover) + ', ' + pct(buy.train) + '% trained, ' + pct(buy.licences) + '% licensed.' : '';
+      md.canConfigure = !held && !buy && op.status === 'available';
+      md.blocked = !buy && op.status !== 'available';
+      md.statusText = op.statusText || '';
+      md.rollouts = chipList(live.rollouts, draft.rollout, function (key) { setDraft(op.id, { rollout: key }); });
+      md.cutovers = chipList(live.cutovers, draft.cutover, function (key) { setDraft(op.id, { cutover: key }); });
+      md.train = draft.train || '';
+      md.licences = draft.licences || '';
+      md.setTrain = function (e) { setDraft(op.id, { train: e.target.value }); };
+      md.setLicences = function (e) { setDraft(op.id, { licences: e.target.value }); };
+      md.capitalNote = (live.budget && live.budget.capital_note) || '';
+      md.afterLine = live.budget && live.budget.after_decisions_text ? 'After the saved choices: ' + live.budget.after_decisions_text : '';
+      md.problem = st.problem || '';
+      md.saveLabel = st.saving ? 'Saving…' : 'Save';
+      md.addBuy = function () {
+        if (self.state.saving || (self.props.live && self.props.live.locked)) return;
+        var current = (self.state.drafts && self.state.drafts[op.id]) || {};
+        var train = share(current.train), licences = share(current.licences);
+        if (!current.rollout || !current.cutover || train == null || licences == null) { self.setState({ problem: 'Choose a rollout, a cut-over, the percent of people trained, and the percent of licences.' }); return; }
+        var plan = self.state.plan || { buys: [], data: [], hires: [] };
+        var buys = plan.buys.filter(function (row) { return row.option !== op.id; }).concat([{ option: op.id, rollout: current.rollout, cutover: current.cutover, train: train, licences: licences }]);
+        self.setState({ plan: { buys: buys, data: plan.data || [], hires: plan.hires || [] }, problem: '', msg: 'Added to this round. Save to keep it.' });
+      };
+      md.removeBuy = function () {
+        if (self.state.saving || (self.props.live && self.props.live.locked)) return;
+        var plan = self.state.plan || { buys: [], data: [], hires: [] };
+        self.setState({ plan: { buys: plan.buys.filter(function (row) { return row.option !== op.id; }), data: plan.data || [], hires: plan.hires || [] }, problem: '', msg: 'Removed from this round. Save to keep it.' });
+      };
+      md.save = function () {
+        if (self.state.saving || !self.props.onSave || (self.props.live && self.props.live.locked)) return;
+        var plan = self.state.plan || { buys: [], data: [], hires: [] };
+        self.setState({ saving: true, problem: '' });
+        Promise.resolve(self.props.onSave(plan)).then(function (next) {
+          if (!next || next.error) { self.setState({ saving: false, problem: (next && next.error) || 'These decisions could not be saved.' }); return; }
+          self.props.live = next;
+          var saved = next.budget && next.budget.after_decisions_text ? 'Saved for this round. After these choices: ' + next.budget.after_decisions_text + '.' : 'Saved for this round.';
+          self.setState({ saving: false, problem: '', msg: saved, plan: { buys: next.buys || [], data: next.data || [], hires: next.hires || [] } });
+        });
+      };
+    }
+    var nd = LIVE ? null : NEEDS[st.need];
+    var buyKey = function (rows) { return (rows || []).map(function (row) { return [row.option, row.rollout, row.cutover, row.train, row.licences].join(':'); }).sort().join('|'); };
+    var needsOut = LIVE ? live.needs.map(function (n) { var look = pill(String(st.need) === String(n.id)); return { label: n.name, border: look.border, bg: look.bg, fg: look.fg, pressed: look.pressed, pick: function () { self.setState({ need: String(n.id) }); } }; }) : Object.keys(NEEDS).map(function (k) { var look = pill(st.need === k); return { label: NEEDS[k].label, border: look.border, bg: look.bg, fg: look.fg, pressed: look.pressed, pick: function () { self.setState({ need: k }); } }; });
+    var routesOut = LIVE ? ALL.filter(function (p) { return String(p.needId) === String(st.need); }).map(function (p) { var tone = TAG[p.type] || TAG.Buy; return { route: p.type, who: p.name, showCover: false, cover: '', rows: [R('Upfront', p.capexText), R('Per round', p.perText), R('Ready in', p.readyText), R('Risk', (p.tags && p.tags[0]) || ''), R('Status', p.statusText || '')], tagBg: tone[0], tagFg: tone[1], actLabel: 'Open in catalogue', act: function () { self.setState({ open: p.id, msg: '' }); } }; }) : nd.routes.map(function (o) { var tone = TAG[o[0]], id = o[4]; return { route: o[0], who: o[1], showCover: true, cover: String(o[2]), rows: o[3], tagBg: tone[0], tagFg: tone[1], actLabel: id ? 'Open in catalogue' : 'Plan a build on Applications', act: function () { if (id) self.setState({ open: id, msg: '' }); else if (typeof window !== 'undefined') window.location.href = 'Applications.dc.html'; } }; });
+    var tabs = [['cat', 'Catalogue', ''], ['cmp', 'Shortlist & compare', String(st.short.length)], ['quotes', 'Quotes', LIVE ? '' : String(st.quotes.length)], ['bbh', 'Build, buy or hybrid', '']];
     return {
       tabs: tabs.map(function (t) { var on = st.tab === t[0]; return { label: t[1], n: t[2], hasN: !!t[2] && t[2] !== '0', sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ tab: t[0] }); } }; }),
       isCat: st.tab === 'cat', isCmp: st.tab === 'cmp', isQuotes: st.tab === 'quotes', isBbh: st.tab === 'bbh',
-      shortN: String(st.short.length), quoteN: String(st.quotes.length), quoteMax: String(QMAX),
+      intro: LIVE ? 'Browse the systems this case can buy, compare up to four, and record this round’s choices.' : 'Browse every product and service Quellis can buy, compare them, and ask vendors for quotes.',
+      shortN: String(st.short.length),
+      countBLabel: LIVE ? 'Saved this round' : 'Quotes this round',
+      countB: LIVE ? String((live.buys || []).length) : String(st.quotes.length) + ' of ' + QMAX,
+      scoreLabel: LIVE ? 'Catalog fit' : 'Peer reviews',
+      compareNote: LIVE ? 'Case prices. Capital is paid over the lead time, then the per-round cost starts at go-live.' : 'List prices, or the vendor’s quote once it arrives',
+      quotesIntro: LIVE ? 'This case does not ask vendors for a separate quote. The upfront cost and the per-round cost on each system are the prices the round uses.' : 'A quote is the vendor’s own offer: their price, their discount and their terms. Read the terms before you buy. Each received quote is also copied to your Inbox. Vendors answer ' + QMAX + ' requests a round.',
+      emptyQuotes: LIVE ? 'There is no quote to request. Open a system and add it to this round.' : 'No quotes yet. Open a product and select Request a quote.',
+      foot: LIVE ? ((live.budget && live.budget.capital_note) ? live.budget.capital_note + ' Prices on this page are the case prices.' : 'Prices on this page are the case prices.') : 'Prototype · sample prices, reviews and quotes (first guesses) · brand names as text only · reviewer firms and Quellis Energy Systems are fictional.',
+      showTco: !LIVE && !!SH.length,
+      showStory: !LIVE,
+      showCoverNote: !LIVE,
+      dirty: LIVE && buyKey(st.plan && st.plan.buys) !== buyKey(live.buys),
+      dirtyText: 'This round has choices that are not saved yet.',
+      pageProblem: st.problem && !op ? st.problem : '',
       q: st.q, unit: st.unit, setQ: function (e) { self.setState({ q: e.target.value }); },
       setUnit: function (e) { self.setState({ unit: e.target.value }); },
       unitOpts: UNITS.map(function (u) { return { v: u[0], label: u[1], sel: st.unit === u[0] ? 'true' : undefined }; }),
       countLine: list.length + ' of ' + ALL.length + ' products',
-      cats: CATS.map(function (c) { var p = pill(st.cat === c); return { label: c, border: p.border, bg: p.bg, fg: p.fg, pressed: p.pressed, pick: function () { self.setState({ cat: c }); } }; }),
+      cats: CATS.map(function (c) { var look = pill(st.cat === c); return { label: c, border: look.border, bg: look.bg, fg: look.fg, pressed: look.pressed, pick: function () { self.setState({ cat: c }); } }; }),
       cards: cards, noCards: !cards.length,
       noShort: !SH.length, hasShort: !!SH.length, goCat: function () { self.setState({ tab: 'cat' }); },
-      short: SH.map(function (p) { var q = quoteOf(p.id), full = !q && st.quotes.length >= QMAX; return { name: p.name, color: p.color, open: function () { self.setState({ open: p.id, msg: '' }); }, remove: function () { toggleShort(p.id); },
+      short: SH.map(function (p) { var q = quoteOf(p.id), full = !q && st.quotes.length >= QMAX; return { name: p.name, color: p.color, showQuote: !LIVE, open: function () { self.setState({ open: p.id, msg: '' }); }, remove: function () { toggleShort(p.id); },
         qLabel: q ? (q.status === 'Received' ? 'Open quote' : 'Quote requested…') : 'Request a quote', qOff: full ? 'true' : 'false', qFg: full ? '#8590A2' : '#0C66E4',
-        quote: function () { if (q && q.status === 'Received') self.setState({ qopen: p.id }); else if (!q && !full) requestQuote(p); } }; }),
-      cmpRows: cmpRows, tcoGrid: tcoGrid, tcoLines: tcoLines, tcoX: [1, 2, 3, 4, 5].map(function (r) { return { x: X(r), label: 'Round ' + (r + 1) }; }),
+        quote: function () { if (LIVE) return; if (q && q.status === 'Received') self.setState({ qopen: p.id }); else if (!q && !full) requestQuote(p); } }; }),
+      cmpRows: cmpRows, tcoGrid: tcoGrid, tcoLines: tcoLines, tcoX: LIVE ? [] : [1, 2, 3, 4, 5].map(function (r) { return { x: 56 + (r - 1) * 141, label: 'Round ' + (r + 1) }; }),
       noQuotes: !st.quotes.length, hasQuotes: !!st.quotes.length,
-      quotes: st.quotes.map(function (q) { var p = byId[q.id], got = q.status === 'Received'; return { no: q.no, name: p.name, vendor: p.vendor, list: m(q.sub), total: got ? m(q.total) : '—', disc: got ? q.d + '%' : '—', valid: got ? 'Round 4' : '—', status: got ? 'Received' : 'Requested', stBg: got ? '#DCFFF1' : '#FFF7D6', stFg: got ? '#216E4E' : '#7F5F01', open: function () { if (got) self.setState({ qopen: q.id }); else self.setState({ open: q.id }); } }; }),
-      needs: Object.keys(NEEDS).map(function (k) { var p = pill(st.need === k); return { label: NEEDS[k].label, border: p.border, bg: p.bg, fg: p.fg, pressed: p.pressed, pick: function () { self.setState({ need: k }); } }; }),
-      need: { unit: nd.unit, who: nd.who, quote: nd.quote },
-      routes: nd.routes.map(function (o) { var c = TAG[o[0]], id = o[4]; return { route: o[0], who: o[1], cover: String(o[2]), rows: o[3], tagBg: c[0], tagFg: c[1], actLabel: id ? 'Open in catalogue' : 'Plan a build on Applications', act: function () { if (id) self.setState({ open: id, msg: '' }); else if (typeof window !== 'undefined') window.location.href = 'Applications.dc.html'; } }; }),
+      quotes: st.quotes.map(function (q) { var p = byId[q.id]; if (!p) return { no: q.no, name: '', vendor: '', list: '', total: '', disc: '', valid: '', status: q.status, stBg: '#FFF7D6', stFg: '#7F5F01', open: function () {} }; var got = q.status === 'Received'; return { no: q.no, name: p.name, vendor: p.vendor, list: m(q.sub), total: got ? m(q.total) : '—', disc: got ? q.d + '%' : '—', valid: got ? 'Round 4' : '—', status: got ? 'Received' : 'Requested', stBg: got ? '#DCFFF1' : '#FFF7D6', stFg: got ? '#216E4E' : '#7F5F01', open: function () { if (got) self.setState({ qopen: q.id }); else self.setState({ open: q.id }); } }; }),
+      needs: needsOut,
+      need: LIVE ? { unit: '', who: '', quote: '' } : { unit: nd.unit, who: nd.who, quote: nd.quote },
+      routes: routesOut,
       modalOpen: !!op, md: md, closeModal: function () { self.setState({ open: '', msg: '' }); },
-      quoteOpen: !!(qq && qq.status === 'Received'), qd: qd, closeQuote: function () { self.setState({ qopen: '' }); }
+      quoteOpen: !LIVE && !!(qq && qq.status === 'Received'), qd: qd, closeQuote: function () { self.setState({ qopen: '' }); }
     };
   }
 }

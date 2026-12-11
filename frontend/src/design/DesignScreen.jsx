@@ -1,8 +1,10 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { clearAccessToken } from "../api/client.js";
+import { apiClient, clearAccessToken } from "../api/client.js";
+import { errorMessage } from "../api/errors.js";
 import { mountDesignScreen } from "./dcRuntime.js";
+import { commandsFrom, mapLive } from "./marketLive.js";
 
 const loaders = {
   dashboard: () => import("./screens/Dashboard.dc.html?raw"),
@@ -35,10 +37,35 @@ function liveFacts(context) {
   };
 }
 
+function showProblem(host, message) {
+  const shadow = host.shadowRoot || host.attachShadow({ mode: "open" });
+  shadow.replaceChildren();
+  const note = document.createElement("p");
+  note.setAttribute("role", "alert");
+  note.textContent = message;
+  shadow.append(note);
+}
+
+async function saveMarket(instanceId, props, facts, plan) {
+  try {
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: props.live.revision,
+      commands: commandsFrom(plan),
+    });
+    const next = mapLive(response.data);
+    props.live = next;
+    if (next.budget?.available_text) facts.budget = next.budget.available_text;
+    return next;
+  } catch (error) {
+    return { error: errorMessage(error, "These decisions could not be saved.") };
+  }
+}
+
 export default function DesignScreen({ view, context }) {
   const hostRef = useRef(null);
   const navigate = useNavigate();
   const facts = liveFacts(context);
+  const instanceId = context?.instance?.instance_id;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -46,11 +73,40 @@ export default function DesignScreen({ view, context }) {
     let cancel = false;
     let unmount = () => {};
     const loader = loaders[view] || loaders.dashboard;
-    loader().then((mod) => {
+
+    async function open() {
+      const screenProps = { round: facts.roundNumber };
+      if (view === "market") {
+        if (!instanceId) {
+          showProblem(host, "The marketplace could not be loaded.");
+          return;
+        }
+        try {
+          const response = await apiClient.get(`/instances/${instanceId}/transformation`);
+          if (cancel) return;
+          if (!response.data?.enabled) {
+            showProblem(host, "This case does not use the marketplace.");
+            return;
+          }
+          screenProps.live = mapLive(response.data);
+          screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
+        } catch (error) {
+          if (!cancel) showProblem(host, errorMessage(error, "The marketplace could not be loaded."));
+          return;
+        }
+      }
+      let mod;
+      try {
+        mod = await loader();
+      } catch (error) {
+        console.error(error);
+        if (!cancel) showProblem(host, "This screen could not be opened.");
+        return;
+      }
       if (cancel) return;
       unmount = mountDesignScreen(host, {
         html: mod.default,
-        props: { round: facts.roundNumber },
+        props: screenProps,
         facts,
         onNavigate: (path) => navigate(path),
         onSignOut: () => {
@@ -58,15 +114,14 @@ export default function DesignScreen({ view, context }) {
           navigate("/login", { replace: true });
         },
       });
-    }).catch((error) => {
-      console.error(error);
-      if (!cancel && host) host.textContent = "This screen could not be opened.";
-    });
+    }
+
+    open();
     return () => {
       cancel = true;
       unmount();
     };
-  }, [view, navigate, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
+  }, [view, navigate, instanceId, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
 
   return <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />;
 }
