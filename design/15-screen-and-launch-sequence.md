@@ -8,7 +8,7 @@
 
 The 10-round case runs. A student on the preview can open all twelve designed screens. Marketplace, Data hub, and Hiring save real decisions. Research, Applications, and Training show this case. Dashboard shows the round result from the same rules the round runs, or says the result appears when the round closes. Rollout lists the systems saved on the Marketplace, with their rollout, cut-over, training, and licences. Strategy shows the strategy this section was given. Inbox, IT infrastructure, IT Lab, and IT Powerhouse say this case does not include that exercise. IT infrastructure also shows the platform name the case already has. The public site still shows the old shell.
 
-- Branch `build/readiness-2026-10-06` at `f850b89`, pushed, not deployed. A1 through B4 are on that tip. B5 passed on 2026-12-12.
+- Branch `build/readiness-2026-10-06` at `1090696`, pushed, not deployed. A1 through B5 are on that tip. B6 passed on a disposable stack on 2026-12-12.
 - Public site https://mis-sim.camdani.com is `df992ff`.
 - Sections A and B are the 6-round case, round 1, demo accounts, no live students.
 - Section C is the 10-round preview. Student M2-301 sees the designed screens.
@@ -24,7 +24,7 @@ The 10-round case runs. A student on the preview can open all twelve designed sc
 | D2 | Save an audit, cleansing, or governance for a real data set | Done, `d1d2edf` |
 | D3 | Save a hire for one of the four real roles | Done, `9bfbd98` |
 
-A1 through B4 passed on a disposable stack on 2026-12-12. B5 passed on 2026-12-12. The next step is B6. Do not start the later launch steps while B6 is open.
+A1 through B4 passed on a disposable stack on 2026-12-12. B5 passed on 2026-12-12. B6 passed on a disposable stack on 2026-12-12. Finish line B is met on this branch. Recruiting is not a step in this file.
 
 ## Two finish lines
 
@@ -115,7 +115,7 @@ Write the script that points a live section at the 10-round case. Do not run it.
 
 ### B6 — Full course rehearsal
 
-Demo instructor and demo student, through the normal screens: setup, decisions, all 10 rounds, debrief, grade, and export. Record the results. This is `REHEARSAL-01`.
+Demo instructor and demo student, through the normal screens: setup, decisions, all 10 rounds, debrief, grade, and export. Record the results. This is `REHEARSAL-01`. Passed 2026-12-12. An instructor set up section R on the setup screen. Team 1, Team 2, and Team 3 played the competent, middle, and negligent decisions for all 10 rounds. The debrief read 81.7%, 49.6%, and 24.8%. Grading and the CSV export read 0.8173, 0.4958, and 0.2483. Sections A and B stayed at round 1 of 6.
 
 B6 passing is finish line B. The site is ready for a class to be recruited. Recruiting is not a step in this file.
 
