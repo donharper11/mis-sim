@@ -8,12 +8,12 @@
 
 The 10-round case runs. A student on the preview can open all twelve designed screens. Marketplace, Data hub, and Hiring save real decisions. Research, Applications, and Training show this case. Dashboard shows the round result from the same rules the round runs, or says the result appears when the round closes. Rollout lists the systems saved on the Marketplace, with their rollout, cut-over, training, and licences. Strategy shows the strategy this section was given. Inbox, IT infrastructure, IT Lab, and IT Powerhouse say this case does not include that exercise. IT infrastructure also shows the platform name the case already has. The public site still shows the old shell.
 
-- Branch `build/readiness-2026-10-06` at `dfdbd9e`, pushed, not deployed. A1 through A7 are on that tip. B1 passed on a disposable stack on 2026-12-12.
+- Branch `build/readiness-2026-10-06` at `14e3f29`, pushed, not deployed. A1 through B1 are on that tip. B2 passed on a disposable stack on 2026-12-12.
 - Public site https://mis-sim.camdani.com is `df992ff`.
 - Sections A and B are the 6-round case, round 1, demo accounts, no live students.
 - Section C is the 10-round preview. Student M2-301 sees the designed screens.
 - Engine slices S1 through S4 are a local pass. The firm score exists. Grading still reads the old scorecard.
-- Nobody has played all 10 rounds on the designed screens.
+- A disposable rehearsal has played all 10 rounds on the designed screens. Competent finished at 81.7%, Middle at 49.6%, and Negligent at 24.8%.
 - The script that would point Sections A and B at the 10-round case does not exist.
 - There is no People page. Hiring is a tab on the Marketplace.
 
@@ -24,7 +24,7 @@ The 10-round case runs. A student on the preview can open all twelve designed sc
 | D2 | Save an audit, cleansing, or governance for a real data set | Done, `d1d2edf` |
 | D3 | Save a hire for one of the four real roles | Done, `9bfbd98` |
 
-A1 through A7 passed on a disposable stack on 2026-12-12. B1 passed on a disposable stack on 2026-12-12. The next step is B2. Do not start the later launch steps while B2 is open.
+A1 through B1 passed on a disposable stack on 2026-12-12. B2 passed on a disposable stack on 2026-12-12. The next step is B3. Do not start the later launch steps while B3 is open.
 
 ## Two finish lines
 
@@ -99,7 +99,7 @@ On the designed screens, a plan that costs more than the budget is refused, the 
 
 ### B2 — Ten-round rehearsal
 
-Play all 10 rounds on the designed screens as a competent team, a middle team, and a negligent team. Record the firm score for each. The engine already has scripted games. This step is the play on the screens.
+Play all 10 rounds on the designed screens as a competent team, a middle team, and a negligent team. Record the firm score for each. The engine already has scripted games. This step is the play on the screens. Passed 2026-12-12. Firm scores: Competent 81.7%, Middle 49.6%, Negligent 24.8%.
 
 ### B3 — Grading
 
