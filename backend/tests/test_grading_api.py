@@ -510,3 +510,100 @@ def test_weights_validation(tmp_path):
 
         await engine.dispose()
     asyncio.run(run())
+
+# ---------------------------------------------------------------------------
+# A 10-round result is graded from the stored firm score, not the old scorecard.
+# ---------------------------------------------------------------------------
+
+def test_transformation_grade_reads_firm_score(tmp_path):
+    async def run():
+        from sqlalchemy import select
+        from sqlalchemy.orm.attributes import flag_modified
+
+        engine, factory, data = await _fixture(tmp_path)
+        firms = {
+            data["team_a"].id: {1: 0.50, 2: 0.60, 3: 0.70},
+            data["team_b"].id: {1: 0.20, 2: 0.30},
+        }
+        async with factory() as session:
+            rows = list((await session.scalars(select(RoundResult))).all())
+            for row in rows:
+                payload = dict(row.payload)
+                firm = firms[row.team_id][row.round]
+                payload["transformation"] = {
+                    "record": {
+                        "firm_score": firm,
+                        "perspectives": {
+                            "financial": firm,
+                            "customer": 0.11,
+                            "internal": 0.22,
+                            "learning": 0.33,
+                        },
+                    }
+                }
+                row.payload = payload
+                flag_modified(row, "payload")
+            await session.commit()
+
+        app = _app(factory)
+        headers = _headers(data["owner"])
+        iid = data["instance"].instance_id
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            resp = await client.get(f"/api/instructor/instances/{iid}/grades", headers=headers)
+            assert resp.status_code == 200
+            body = resp.json()
+            assert body["grade_source"] == "firm_score"
+            team_a = next(t for t in body["teams"] if t["team_id"] == data["team_a"].id)
+            # The old final scorecard would derive 0.6625. The stored firm score is 0.70.
+            assert team_a["derived_grade"] == 0.70
+            assert team_a["final_grade"] == 0.70
+            assert team_a["final_realised_value"] == 0.70
+            assert team_a["scorecard"]["financial"] == 0.70
+            assert team_a["scorecard"]["internal_process"] == 0.22
+            assert team_a["scorecard"]["learning_growth"] == 0.33
+            assert team_a["grade_source"] == "firm_score"
+
+            config_resp = await client.put(
+                f"/api/instructor/instances/{iid}/grades/config",
+                json={
+                    "weight_financial": 1.0,
+                    "weight_customer": 0.0,
+                    "weight_internal_process": 0.0,
+                    "weight_learning_growth": 0.0,
+                    "rounds_mode": "final",
+                },
+                headers=headers,
+            )
+            assert config_resp.status_code == 200
+            weighted = await client.get(f"/api/instructor/instances/{iid}/grades", headers=headers)
+            team_a = next(t for t in weighted.json()["teams"] if t["team_id"] == data["team_a"].id)
+            assert team_a["derived_grade"] == 0.70
+
+            average_resp = await client.put(
+                f"/api/instructor/instances/{iid}/grades/config",
+                json={
+                    "weight_financial": 0.25,
+                    "weight_customer": 0.25,
+                    "weight_internal_process": 0.25,
+                    "weight_learning_growth": 0.25,
+                    "rounds_mode": "average",
+                },
+                headers=headers,
+            )
+            assert average_resp.status_code == 200
+            averaged = await client.get(f"/api/instructor/instances/{iid}/grades", headers=headers)
+            team_a = next(t for t in averaged.json()["teams"] if t["team_id"] == data["team_a"].id)
+            assert team_a["derived_grade"] == round((0.50 + 0.60 + 0.70) / 3, 6)
+            assert team_a["final_realised_value"] == 0.70
+            assert abs(team_a["derived_grade"] - 0.70) > 0.01
+
+            export_resp = await client.get(f"/api/instructor/instances/{iid}/grades/export", headers=headers)
+            content = export_resp.content.decode("utf-8")
+            reader = csv.reader(io.StringIO(content))
+            rows_csv = list(reader)
+            alpha_row = next(r for r in rows_csv[1:] if r[0] == "Team Alpha")
+            assert alpha_row[3] == "0.6"
+            assert alpha_row[2] == "0.7"
+
+        await engine.dispose()
+    asyncio.run(run())

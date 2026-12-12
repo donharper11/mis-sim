@@ -161,6 +161,7 @@ export default function InstructorGrading() {
 
   const weightsSum = weights.weight_financial + weights.weight_customer + weights.weight_internal_process + weights.weight_learning_growth;
   const weightsValid = Math.abs(weightsSum - 1.0) <= 0.01;
+  const firmScore = state.grades?.grade_source === "firm_score";
 
   if (state.loading) return <main className="app-shell plain-state"><p>Loading grading workspace...</p></main>;
 
@@ -169,7 +170,9 @@ export default function InstructorGrading() {
       <div className="instructor-workspace">
         <header className="page-header">
           <h2>Grade derivation and CSV export</h2>
-          <p className="page-intro">View derived grades from completed rounds, configure BSC weights, set instructor overrides, and export grades as CSV.</p>
+          <p className="page-intro">{firmScore
+            ? "The grade is the firm score from the completed rounds."
+            : "View derived grades from completed rounds, configure BSC weights, set instructor overrides, and export grades as CSV."}</p>
         </header>
 
         {state.error && <p className="workspace-message workspace-message--error" role="alert">{state.error}</p>}
@@ -196,19 +199,22 @@ export default function InstructorGrading() {
           <>
             <section className="setup-card" aria-labelledby="weights-heading">
               <h3 id="weights-heading">Grade configuration</h3>
+              {firmScore && <p>Weights do not apply. The grade is the stored firm score.</p>}
               <form onSubmit={saveConfig} className="setup-inline-form" style={{ flexWrap: "wrap", gap: "0.5rem" }}>
-                <label>Financial<input type="number" step="0.01" min="0" max="1" value={weights.weight_financial} onChange={(e) => setWeights({ ...weights, weight_financial: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
-                <label>Customer<input type="number" step="0.01" min="0" max="1" value={weights.weight_customer} onChange={(e) => setWeights({ ...weights, weight_customer: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
-                <label>Internal process<input type="number" step="0.01" min="0" max="1" value={weights.weight_internal_process} onChange={(e) => setWeights({ ...weights, weight_internal_process: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
-                <label>Learning/growth<input type="number" step="0.01" min="0" max="1" value={weights.weight_learning_growth} onChange={(e) => setWeights({ ...weights, weight_learning_growth: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
+                {!firmScore && <>
+                  <label>Financial<input type="number" step="0.01" min="0" max="1" value={weights.weight_financial} onChange={(e) => setWeights({ ...weights, weight_financial: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
+                  <label>Customer<input type="number" step="0.01" min="0" max="1" value={weights.weight_customer} onChange={(e) => setWeights({ ...weights, weight_customer: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
+                  <label>Internal process<input type="number" step="0.01" min="0" max="1" value={weights.weight_internal_process} onChange={(e) => setWeights({ ...weights, weight_internal_process: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
+                  <label>Learning/growth<input type="number" step="0.01" min="0" max="1" value={weights.weight_learning_growth} onChange={(e) => setWeights({ ...weights, weight_learning_growth: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
+                </>}
                 <label>Mode
                   <select value={weights.rounds_mode} onChange={(e) => setWeights({ ...weights, rounds_mode: e.target.value })}>
                     <option value="final">Final round</option>
                     <option value="average">Average all rounds</option>
                   </select>
                 </label>
-                {!weightsValid && <span style={{ color: "var(--status-danger-text)" }}>Weights must sum to 1.0 (current: {weightsSum.toFixed(4)})</span>}
-                <button type="submit" disabled={!weightsValid}>Save weights</button>
+                {!firmScore && !weightsValid && <span style={{ color: "var(--status-danger-text)" }}>Weights must sum to 1.0 (current: {weightsSum.toFixed(4)})</span>}
+                <button type="submit" disabled={!firmScore && !weightsValid}>{firmScore ? "Save mode" : "Save weights"}</button>
               </form>
             </section>
 
@@ -227,8 +233,8 @@ export default function InstructorGrading() {
                         <th>Realised value</th>
                         <th>Financial</th>
                         <th>Customer</th>
-                        <th>Internal process</th>
-                        <th>Learning/growth</th>
+                        <th>{firmScore ? "Internal" : "Internal process"}</th>
+                        <th>{firmScore ? "Learning and growth" : "Learning/growth"}</th>
                         <th>Derived grade</th>
                         <th>Override</th>
                         <th>Final grade</th>
