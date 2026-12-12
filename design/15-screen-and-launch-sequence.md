@@ -8,13 +8,13 @@
 
 The 10-round case runs. A student on the preview can open all twelve designed screens. Marketplace, Data hub, and Hiring save real decisions. Research, Applications, and Training show this case. Dashboard shows the round result from the same rules the round runs, or says the result appears when the round closes. Rollout lists the systems saved on the Marketplace, with their rollout, cut-over, training, and licences. Strategy shows the strategy this section was given. Inbox, IT infrastructure, IT Lab, and IT Powerhouse say this case does not include that exercise. IT infrastructure also shows the platform name the case already has. The public site still shows the old shell.
 
-- Branch `build/readiness-2026-10-06` at `1090696`, pushed, not deployed. A1 through B5 are on that tip. B6 passed on a disposable stack on 2026-12-12.
+- Branch `build/readiness-2026-10-06` is deployed at `67afd44`. A1 through B6 are in that release. B6 is `13150b7`. `67afd44` clears the two warnings that blocked the release.
 - Public site https://mis-sim.camdani.com is `df992ff`.
 - Sections A and B are the 6-round case, round 1, demo accounts, no live students.
 - Section C is the 10-round preview. Student M2-301 sees the designed screens.
 - Engine slices S1 through S4 are a local pass. The firm score exists. A 10-round section's grade reads that firm score. A 6-round section still uses the scorecard.
 - A disposable rehearsal has played all 10 rounds on the designed screens. Competent finished at 81.7%, Middle at 49.6%, and Negligent at 24.8%.
-- The script that points a named live section at the 10-round case is `backend/scripts/switch_section_to_ten_round_case.py`. It has not been run. Sections A and B stay on the 6-round case.
+- The script that points a named live section at the 10-round case is `backend/scripts/switch_section_to_ten_round_case.py`. It was run on 2026-12-12 for Sections A and B. Both are on quellis_transformation 0.3.1 at round 1 of 10. Section C was already on that case and was not changed.
 - There is no People page. Hiring is a tab on the Marketplace.
 
 | Step | What a student can do | Where it stands |
@@ -111,7 +111,7 @@ Prove setup, lock, and advance on a 10-round section through the instructor scre
 
 ### B5 — Switch script
 
-Write the script that points a live section at the 10-round case. Do not run it. Sections A and B stay on the 6-round case until you say to switch. Passed 2026-12-12. The script is `backend/scripts/switch_section_to_ten_round_case.py`. It was not run.
+Write the script that points a live section at the 10-round case. Do not run it. Sections A and B stay on the 6-round case until you say to switch. Passed 2026-12-12. The script is `backend/scripts/switch_section_to_ten_round_case.py`. It was run on 2026-12-12 for Sections A and B, after `67afd44` was deployed. Both sections are on the 10-round case at round 1 of 10.
 
 ### B6 — Full course rehearsal
 
@@ -119,7 +119,7 @@ Demo instructor and demo student, through the normal screens: setup, decisions, 
 
 B6 passing is finish line B. The site is ready for a class to be recruited. Recruiting is not a step in this file.
 
-A deploy of the branch happens when you ask to look, at whatever step is then done. A deploy is not a step that unlocks the next one, and it does not switch Sections A and B.
+A deploy of the branch happens when you ask to look, at whatever step is then done. A deploy is not a step that unlocks the next one, and it does not switch Sections A and B. The branch was deployed on 2026-12-12 at `67afd44`. The switch was run after that deploy.
 
 ## Not in either finish line
 
