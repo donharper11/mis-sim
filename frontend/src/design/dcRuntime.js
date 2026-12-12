@@ -213,9 +213,8 @@ function applyFacts(root, facts) {
 function ensureChrome(root) {
   const nav = root.querySelector("nav.side");
   if (!nav || nav.querySelector(".dc-signout")) return;
-  nav.querySelectorAll('a[href="People.dc.html"]').forEach((link) => {
-    link.title = "People & agents is not one of the designed screens";
-  });
+  nav.querySelectorAll('a[href="People.dc.html"]').forEach((link) => link.remove());
+  nav.querySelectorAll("a.nav .badge").forEach((badge) => badge.remove());
   const button = document.createElement("button");
   button.type = "button";
   button.className = "nav dc-signout";

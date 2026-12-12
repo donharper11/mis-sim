@@ -112,7 +112,8 @@ export default function Shell({ view = "dashboard" }) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!context?.transformation?.enabled) {
+    if (!context) return;
+    if (!context.transformation?.enabled) {
       if (["inbox", "lab", "training", "powerhouse"].includes(view)) navigate("/", { replace: true });
       return;
     }

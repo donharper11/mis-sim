@@ -511,6 +511,10 @@ async def _team_monitoring_data(
                     isinstance(s, Mapping) and s.get("severity") == "critical" for s in open_list
                 )
 
+    if instance.pack_key == "quellis_transformation":
+        # This case uses the model budget. Its opening capital is 0.
+        capital_remaining = None
+
     team_row = MonitoringTeam(
         team_id=team.id,
         team_name=team.name,

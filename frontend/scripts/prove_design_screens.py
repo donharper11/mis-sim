@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import ast
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -80,13 +79,9 @@ def main() -> None:
         expect(top).to_contain_text("Decisions lock Open")
         expect(top).not_to_contain_text("Fri 17:00")
         for link, title in screens:
-            name = re.compile(r"^Inbox") if link == "Inbox" else link
-            page.get_by_role("navigation", name="Simulation screens").get_by_role("link", name=name, exact=link != "Inbox").click()
+            page.get_by_role("navigation", name="Simulation screens").get_by_role("link", name=link, exact=True).click()
             expect(page.get_by_role("heading", name=title, exact=True).first).to_be_visible()
-        stayed = page.url
-        page.get_by_role("link", name="People & agents").click()
-        if page.url != stayed:
-            raise SystemExit(f"People link left the designed screens: {page.url}")
+        expect(page.get_by_role("link", name="People & agents")).to_have_count(0)
         expect(page.get_by_role("heading", name="Data hub", exact=True)).to_be_visible()
         page.screenshot(path="/tmp/design-dashboard.png", full_page=False)
         page.get_by_role("link", name="Marketplace", exact=True).click()
