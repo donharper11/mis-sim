@@ -127,6 +127,7 @@ class TeamOut(BaseModel):
     instance_id: int
     name: str
     member_count: int
+    round_status: str | None = None
 
 
 class TeamRename(BaseModel):
@@ -159,7 +160,11 @@ def _error(exc: Exception) -> HTTPException:
 
 async def _team_out(session: AsyncSession, team: Team) -> TeamOut:
     count = await session.scalar(select(func.count(Enrollment.id)).where(Enrollment.team_id == team.id, Enrollment.is_active.is_(True)))
-    return TeamOut(id=team.id, section_id=team.section_id, instance_id=team.instance_id, name=team.name, member_count=count or 0)
+    run = await session.get(SimulationRunV1, (team.instance_id, team.id))
+    return TeamOut(
+        id=team.id, section_id=team.section_id, instance_id=team.instance_id,
+        name=team.name, member_count=count or 0, round_status=None if run is None else run.status,
+    )
 
 
 async def _team_summary(session: AsyncSession, team: Team) -> TeamSummary:

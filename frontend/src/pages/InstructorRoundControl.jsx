@@ -205,8 +205,8 @@ export default function InstructorRoundControl() {
                           // Try to find team status from schedule data
                           const currentScheduleRound = scheduleRounds.find((r) => r.round_number === Math.max(instance.current_round, 1));
                           const teamSchedule = currentScheduleRound?.teams?.find((t) => t.team_id === team.id);
-                          const teamLocked = teamSchedule?.locked_at != null;
-                          const teamAdvanced = teamSchedule?.advanced_at != null;
+                          const teamLocked = team.round_status ? team.round_status === "locked" : teamSchedule?.locked_at != null;
+                          const teamAdvanced = team.round_status ? team.round_status === "completed" : teamSchedule?.advanced_at != null;
                           return (
                             <tr key={team.id}>
                               <td>{team.name}<small>ID: {team.id}</small></td>
