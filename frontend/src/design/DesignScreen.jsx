@@ -355,6 +355,9 @@ export default function DesignScreen({ view, context }) {
       cancel = true;
       unmount();
     };
+    // liveFacts returns a new object every render. These fields are the values
+    // the screen reads, so the effect does not depend on that object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, navigate, instanceId, strategyName, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
 
   return <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />;

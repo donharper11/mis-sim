@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 // Maps the transformation student view onto the Marketplace prototype.
 // Prices and status come from the engine. There is no vendor-quote field.
 
