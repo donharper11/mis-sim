@@ -96,7 +96,7 @@ carries the vocabularies, costs and multipliers in `transformation.yaml`
 | Rollout | `rollout_redesign`, `rollout_rights`, `rollout_project_team`, `rollout_sponsor`, `rollout_power_users`, `rollout_incentives` (each 0–100; 0 is neutral) | Each slider charges `cost_max × percent / 100` to a `rollout assets` spend line. Governance/managerial assets lift initial adoption and Bass growth; redesign/rights lift value capture; project team adds support capacity while live. Effects are bounded so capability and adoption never exceed 1. |
 
 Validation: `CommandV1` rejects unknown tiers/formats/providers, out-of-range numbers,
-duplicate/empty list issues and optional fields on other operations; the pack's `_known`
+duplicate list keys and optional fields on other operations; the pack's `_known`
 rejects keys not present in the pack vocabularies; `check_content` validates the
 `decision_fields` block and its capability references. The student view exposes labels,
 costs and ranges only, never outcome multipliers or effect weights.
