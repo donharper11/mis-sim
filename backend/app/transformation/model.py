@@ -130,6 +130,36 @@ def _check_display(c: dict[str, Any]) -> None:
     for key in ("legacy", "cloud", "onprem", "hybrid"):
         if not str((display.get("platforms") or {}).get(key) or "").strip():
             raise ValueError(f"platform {key} needs a student name")
+    rivals = display.get("rival_companies")
+    incumbents = display.get("incumbents")
+    if not isinstance(rivals, list) or len(rivals) < 10 or any(not isinstance(name, str) or not name.strip() for name in rivals) or len(set(rivals)) != len(rivals):
+        raise ValueError("display.rival_companies must list at least ten distinct fictional company names")
+    if not isinstance(incumbents, list) or len(incumbents) != 2 or any(not isinstance(name, str) or not name.strip() for name in incumbents):
+        raise ValueError("display.incumbents must name the two non-player market leaders")
+    if set(rivals) & set(incumbents):
+        raise ValueError("a rival company cannot also be a non-player incumbent")
+    if not str(display.get("industry_label") or "").strip():
+        raise ValueError("display.industry_label is required")
+    baseline = c.get("baseline")
+    if not isinstance(baseline, dict):
+        raise ValueError("transformation content needs a baseline block for the starting estate")
+    for field in ("headline", "platform_note"):
+        if not str(baseline.get(field) or "").strip():
+            raise ValueError(f"baseline.{field} is required")
+    if not isinstance(baseline.get("summary"), list) or not baseline["summary"] or any(not isinstance(line, str) or not line.strip() for line in baseline["summary"]):
+        raise ValueError("baseline.summary must list the starting company facts")
+    assets = baseline.get("assets")
+    if not isinstance(assets, list) or not assets:
+        raise ValueError("baseline.assets must list the inherited estate")
+    for item in assets:
+        for field in ("key", "name", "category", "vendor", "used_for", "implemented", "rating"):
+            if not str(item.get(field) or "").strip():
+                raise ValueError(f"baseline asset {item.get('key') or '?'} needs {field}")
+        if "_" in item["name"]:
+            raise ValueError(f"baseline asset {item['key']} name still contains a raw key")
+    for unit, row in c["units"].items():
+        if int(row.get("headcount") or 0) < int(row.get("pool") or 0):
+            raise ValueError(f"unit {unit} needs a headcount at least as large as its system-user pool")
 
 
 @dataclass
@@ -167,8 +197,9 @@ class Team:
 
 def new_team(c: dict[str, Any], name: str) -> Team:
     m = c["market"]
+    opening_yield = c["kpis"]["rules"]["K11_yield"]["base"]
     return Team(name=name, err=dict(c["data"]["entities"]), last_demand=m["team_base_mwh"],
-                churn_prev=m["churn_base"], last_order=m["team_base_mwh"] / 0.88)
+                churn_prev=m["churn_base"], last_order=m["team_base_mwh"] / opening_yield)
 
 
 def _spend(team: Team, line: str, amount: float) -> None:

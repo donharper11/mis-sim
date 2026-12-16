@@ -25,11 +25,12 @@ from app.simulation import models as simulation
 from app.simulation.content import load_runtime_pack
 from app.simulation.service import SimulationService
 from app.services.platform import reset_instance, PlatformConflict
+from app.transformation.models import TransformationRoundV1
 from test_host_scope_migration import migrate, seed_parents
 
 PACK = Path(__file__).parents[1] / 'packs' / 'riverside_grocery'
 RUNTIME = (*scheduling.ALL_TABLES, *host_platform.ALL_TABLES, *simulation.ALL_TABLES,
-           *legacy.ALL_TABLES, grading.GradeConfig, grading.GradeOverride)
+           *legacy.ALL_TABLES, grading.GradeConfig, grading.GradeOverride, TransformationRoundV1)
 
 
 @pytest.fixture(params=['sqlite', 'postgres'])
@@ -56,6 +57,9 @@ def database(request, tmp_path):
     migrate(async_url, '20261004_0011')
     seed_parents(engine)
     migrate(async_url, '20261006_0012')
+    # The current reset path also clears the later transformation model table.
+    # These tests run on the 0012 schema so the 0013 repair can be exercised.
+    Base.metadata.create_all(engine, tables=[TransformationRoundV1.__table__])
     if engine.dialect.name == 'postgresql':
         # Historical seed uses explicit IDs; align generated IDs for CRUD tests.
         with engine.begin() as c:
@@ -218,6 +222,7 @@ def test_reset_all_runtime_preservation_rejection_and_rollback(database):
             s.add(scheduling.RoundScheduleTeam(schedule_id=sch.id,instance_id=iid,team_id=iid))
             s.add(grading.GradeConfig(instance_id=iid,updated_by=1))
             s.add(grading.GradeOverride(instance_id=iid,team_id=iid,updated_by=1,override=0.5,reason='Preserve scope'))
+            s.add(TransformationRoundV1(instance_id=iid,round=1,pack_digest='sentinel',state={},results={},state_digest='sentinel'))
         s.commit()
     original=snapshot(engine)
     identities=snapshot(engine,platform.ALL_TABLES)

@@ -1,6 +1,8 @@
-"""Open the four screens this case does not run, as M2-301.
+"""Open the three screens this case does not run, as M2-301.
 
-Does not know production ports. The password is read from the seed source and not printed.
+The screens stay out of the navigation; a direct link still shows the designed frame and
+one sentence. Does not know production ports. The password is read from the seed source and
+not printed.
 """
 from __future__ import annotations
 
@@ -15,10 +17,9 @@ BASE = os.environ["DESIGN_BASE"]
 ROOT = Path(__file__).resolve().parents[2]
 SENTENCE = "This case does not include that exercise."
 PAGES = [
-    ("Inbox", "Inbox"),
-    ("IT infrastructure", "IT infrastructure"),
-    ("IT Lab", "IT Lab"),
-    ("IT Powerhouse", "IT Powerhouse"),
+    ("Inbox", "/inbox", "Inbox"),
+    ("IT Lab", "/lab", "IT Lab"),
+    ("IT Powerhouse", "/powerhouse", "IT Powerhouse"),
 ]
 HIDDEN = [
     "Team Volt",
@@ -73,12 +74,11 @@ def main() -> None:
         page.get_by_label("Password").fill(password)
         page.get_by_role("button", name="Sign in").click()
         page.wait_for_function("() => location.pathname !== '/login'")
-        for link, heading in PAGES:
-            page.get_by_role("link", name=link).click()
+        for link, path, heading in PAGES:
+            expect(page.get_by_role("navigation", name="Simulation screens").get_by_role("link", name=link, exact=True)).to_have_count(0)
+            page.goto(f"{BASE}{path}")
             expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
             expect(page.get_by_text(SENTENCE, exact=True)).to_be_visible()
-            if heading == "IT infrastructure":
-                expect(page.get_by_role("heading", name="Legacy server room", exact=True)).to_be_visible()
             for sample in HIDDEN:
                 expect(page.get_by_text(sample)).to_have_count(0)
         page.get_by_role("button", name="Sign out").click()

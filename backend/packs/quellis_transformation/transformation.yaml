@@ -83,6 +83,7 @@ suppliers:
 units:
   inbound_logistics:
     pool: 30
+    headcount: 36
     w4p:
     - 0.35
     - 0.2
@@ -90,6 +91,7 @@ units:
     - 0.15
   operations:
     pool: 90
+    headcount: 410
     w4p:
     - 0.35
     - 0.25
@@ -97,6 +99,7 @@ units:
     - 0.15
   outbound_logistics:
     pool: 22
+    headcount: 28
     w4p:
     - 0.35
     - 0.2
@@ -104,6 +107,7 @@ units:
     - 0.15
   sales_marketing:
     pool: 30
+    headcount: 32
     w4p:
     - 0.4
     - 0.2
@@ -111,6 +115,7 @@ units:
     - 0.25
   service:
     pool: 24
+    headcount: 26
     w4p:
     - 0.4
     - 0.2
@@ -118,6 +123,7 @@ units:
     - 0.2
   finance:
     pool: 35
+    headcount: 40
     w4p:
     - 0.45
     - 0.15
@@ -125,6 +131,7 @@ units:
     - 0.25
   human_resources:
     pool: 12
+    headcount: 12
     w4p:
     - 0.4
     - 0.25
@@ -132,6 +139,7 @@ units:
     - 0.2
   technology:
     pool: 16
+    headcount: 16
     w4p:
     - 0.4
     - 0.15
@@ -139,6 +147,7 @@ units:
     - 0.15
   procurement:
     pool: 14
+    headcount: 14
     w4p:
     - 0.4
     - 0.2
@@ -879,6 +888,102 @@ display:
     DQ_index:
       name: Data quality index
       format: number
+  rival_companies:
+  - Ampfield Energy
+  - Cellmark Power
+  - Northstar Cell Works
+  - Kestrel Batteries
+  - Helio Storage
+  - Brimstone Cells
+  - Aurelia Energy
+  - Joule Foundry
+  - Cascade Storage
+  - Ironside Power
+  incumbents:
+  - Meridian Energy Group
+  - Atlas Power Cells
+  industry_label: Battery manufacturing
+baseline:
+  headline: Every rival starts from the same inherited battery company.
+  summary:
+  - 614 people across two cell plants, one pack-assembly plant and a head office.
+  - A 12-year-old customised on-premises accounting and order-entry package runs on one server room with no monitoring or
+    disaster recovery.
+  - Production planning and stock still run on paper travellers, Excel and Access, with batch stock updates.
+  - Orders to suppliers go by email and PDF; sales reps keep customer records in spreadsheets and a shared service inbox.
+  - HR lives in spreadsheets, there is no warehouse system, and nobody owns master data.
+  platform_note: One server room; no monitoring, no disaster recovery, limited capacity.
+  assets:
+  - key: server_room
+    name: Dell PowerEdge servers
+    category: Infrastructure
+    vendor: Dell
+    used_for: Run Sage 300, file shares and the stock database
+    implemented: Round 0
+    rating: Fair
+  - key: server_os
+    name: Windows Server 2019
+    category: Infrastructure
+    vendor: Microsoft
+    used_for: Server hosts in the server room
+    implemented: Round 0
+    rating: Fair
+  - key: desktops
+    name: HP EliteDesk desktop PCs
+    category: End-user
+    vendor: HP
+    used_for: Office and plant-floor work
+    implemented: Round 0
+    rating: Fair
+  - key: phones
+    name: Company Android phones
+    category: End-user
+    vendor: Android
+    used_for: Calls, email and approvals away from a desk
+    implemented: Round 0
+    rating: Fair
+  - key: plant_equipment
+    name: Automated assembly line and 2 robot cells
+    category: Plant
+    vendor: Mixed
+    used_for: Coating, stacking and pack assembly on Lines 1 and 2
+    implemented: Round 0
+    rating: Good
+  - key: firewall
+    name: Perimeter firewall
+    category: Network
+    vendor: Network appliance
+    used_for: Office and plant internet access
+    implemented: Round 0
+    rating: Fair
+  - key: email
+    name: Microsoft Exchange email
+    category: Collaboration
+    vendor: Microsoft
+    used_for: Email and the shared service inbox
+    implemented: Round 0
+    rating: Good
+  - key: spreadsheets
+    name: Microsoft Excel and Access
+    category: Applications
+    vendor: Microsoft
+    used_for: Planning, stock sheets, customer lists and AP matching
+    implemented: Round 0
+    rating: Weak
+  - key: stock_database
+    name: SQL Server 2016
+    category: Data
+    vendor: Microsoft
+    used_for: Stock database behind the planners' spreadsheets
+    implemented: Round 0
+    rating: Fair
+  - key: erp
+    name: Sage 300
+    category: Applications
+    vendor: Sage
+    used_for: Accounting, order entry and purchasing records
+    implemented: Round 0
+    rating: Weak
 use:
   support_hours_base: 2000
   support_hours_per_hire:

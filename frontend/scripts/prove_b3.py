@@ -19,7 +19,7 @@ from sqlalchemy.engine import make_url
 
 BASE = os.environ["DESIGN_BASE"]
 ROOT = Path(__file__).resolve().parents[2]
-EXPECTED = {"Competent": "81.7%", "Middle": "49.6%", "Negligent": "24.8%"}
+EXPECTED = {"Northstar Cell Works": "81.7%", "Kestrel Batteries": "49.6%", "Helio Storage": "24.8%"}
 
 
 def _literal(node: ast.AST) -> str | None:
@@ -90,7 +90,7 @@ def load_stored() -> dict:
     )]
     connection.close()
     if set(teams) != set(EXPECTED):
-        raise SystemExit("the 10-round section does not have Competent, Middle, and Negligent")
+        raise SystemExit("the 10-round section does not have the three expected rival companies")
     for name, expected in EXPECTED.items():
         shown = f"{teams[name]['firms'][-1] * 100:.1f}%"
         if shown != expected:
@@ -220,7 +220,7 @@ def main() -> None:
             raise SystemExit(f"{name} average is not the mean of the stored firm scores")
         if abs(team["final_realised_value"] - entry["firms"][-1]) > 1e-12:
             raise SystemExit(f"{name} realised value changed in average mode")
-    lines = [f"{name} {EXPECTED[name]}" for name in ("Competent", "Middle", "Negligent")]
+    lines = [f"{name} {EXPECTED[name]}" for name in ("Northstar Cell Works", "Kestrel Batteries", "Helio Storage")]
     print("b3 proof passed")
     print("; ".join(lines))
 

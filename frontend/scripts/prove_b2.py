@@ -20,9 +20,9 @@ from playwright.sync_api import expect, sync_playwright
 BASE = os.environ["DESIGN_BASE"]
 ROOT = Path(__file__).resolve().parents[2]
 ROSTER = (
-    ("M2-311", "competent", "Competent"),
-    ("M2-312", "median", "Middle"),
-    ("M2-313", "negligent", "Negligent"),
+    ("M2-311", "competent", "Northstar Cell Works"),
+    ("M2-312", "median", "Kestrel Batteries"),
+    ("M2-313", "negligent", "Helio Storage"),
 )
 DATA_ACTIONS = ("audit", "cleanse", "govern")
 ACTION_LABEL = {

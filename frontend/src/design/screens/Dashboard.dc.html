@@ -112,6 +112,39 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 </header>
 
+<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Company today" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;max-width:1240px;box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline">
+<h2 style="margin:0;font-size:18px;font-weight:600">{{companyName}} today</h2>
+<span style="font-size:13px;color:#5E6B81">{{companyLine}}</span>
+</div>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#44546F">{{baselineHeadline}}</p>
+<sc-for list="{{summaryLines}}" as="line"><p style="margin:0;font-size:13px;line-height:1.5;color:#44546F">• {{line}}</p></sc-for>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+<sc-for list="{{financials}}" as="f"><div style="border:1px solid #DCDFE4;border-radius:4px;padding:12px 14px;background:#F7F8F9"><div style="font-size:12px;color:#5E6B81">{{f.label}}</div><div style="font-size:18px;font-weight:700;margin-top:4px">{{f.text}}</div></div></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+<sc-for list="{{baselineKpis}}" as="k"><div style="border:1px solid #DCDFE4;border-radius:4px;padding:10px 12px"><div style="font-size:12px;color:#5E6B81">{{k.name}}</div><div style="font-size:16px;font-weight:700">{{k.value}}</div><div style="font-size:11px;color:#8590A2">{{k.perspective}}</div></div></sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<span class="chip">Platform: {{platformLabel}}</span>
+<span class="chip">{{assetCount}} inherited systems</span>
+<span class="chip">{{unitCount}} units · {{peopleCount}} people</span>
+<span class="chip">{{dataCount}} data areas</span>
+</div>
+<p style="margin:0;font-size:13px;color:#5E6B81">Inherited estate: {{estateLine}} <a href="Platform.dc.html" style="color:#0C66E4;font-weight:600;text-decoration:none">Open IT infrastructure</a></p>
+</section>
+
+<section aria-label="Industry board" class="card" style="padding:0;overflow:hidden;max-width:1240px">
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline">
+<h2 style="margin:0;font-size:16px;font-weight:600">Industry board</h2>
+<span style="font-size:12px;color:#5E6B81">{{industryNote}}</span>
+</div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:780px"><thead><tr><th scope="col">Rank</th><th scope="col">Company</th><th scope="col">Strategy</th><th scope="col" class="num">Market share</th><th scope="col" class="num">Revenue</th><th scope="col" class="num">Firm score</th><th scope="col">Status</th></tr></thead>
+<tbody><sc-for list="{{companies}}" as="c"><tr style="background:{{c.bg}};font-weight:{{c.fw}}"><td>{{c.rankText}}</td><td>{{c.name}}</td><td>{{c.strategy}}</td><td class="num">{{c.shareText}}</td><td class="num">{{c.revenueText}}</td><td class="num">{{c.scoreText}}</td><td>{{c.status}}</td></tr></sc-for></tbody></table></div>
+</section>
+</sc-if>
+
 <sc-if value="{{showPending}}" hint-placeholder-val="{{ false }}">
 <p role="status" style="margin:0;max-width:720px;font-size:16px;line-height:1.5;color:#172B4D">The result appears when the round closes.</p>
 </sc-if>
@@ -406,10 +439,37 @@ class Component extends DCLogic {
     var M = function (name, v, s, note) { var c = tones[s]; return { name: name, v: v, bg: s === 'ok' ? '#4BCE97' : s === 'warn' ? '#F5CD47' : '#F87168', fg: '#172B4D', note: note }; };
     var live = self.props.live || null;
     var closed = !!(live && live.closed);
+    var base = live && live.baseline ? live.baseline : null;
+    var companies = (live && live.companies) || [];
+    var baseUnits = (base && base.units) || [];
+    var baseAssets = (base && base.assets) || [];
+    var peopleCount = baseUnits.reduce(function (n, u) { return n + (u.headcount || 0); }, 0);
+    var estateLine = baseAssets.slice(0, 4).map(function (a) { return a.name + ' (' + a.category + ')'; }).join(' · ') + (baseAssets.length > 4 ? ' · …' : '');
+    var industryNote = '';
+    if (companies.length) {
+      industryNote = closed ? ('Results after round ' + live.round) : ('Round ' + (live.currentRound || 1) + ' open · every company starts from the same baseline');
+    }
     return {
       showSample: !live,
+      showLive: !!base,
       showPending: !!(live && !closed),
       showClosed: closed,
+      companyName: base ? base.company : '',
+      companyLine: base ? [base.strategy, base.platform && base.platform.label].filter(Boolean).join(' · ') : '',
+      baselineHeadline: base ? base.headline : '',
+      summaryLines: base ? base.summary : [],
+      financials: base ? base.financials : [],
+      baselineKpis: (live && live.baselineKpis) || [],
+      platformLabel: base ? base.platform.label : '',
+      assetCount: base ? base.asset_count : 0,
+      unitCount: baseUnits.length,
+      peopleCount: peopleCount,
+      dataCount: base ? base.data.length : 0,
+      estateLine: estateLine,
+      industryNote: industryNote,
+      companies: companies.map(function (c) {
+        return { rankText: c.rank_text || '—', name: c.name, strategy: c.strategy || '', shareText: c.share_text || '—', revenueText: c.revenue_text || '—', scoreText: c.firm_score_text || '—', status: c.status || '', bg: c.is_you ? '#E9F2FF' : '#fff', fw: c.is_you ? '700' : '400' };
+      }),
       pageDesc: live ? 'Firm score, revenue, and the four perspectives.' : 'How Quellis is doing: the balanced scorecard, the plant and offices right now, and the reports for each round.',
       resultRound: closed ? ('Results for round ' + live.round) : '',
       firmScore: closed ? (live.firmScore || '—') : '',

@@ -29,6 +29,7 @@ function liveFacts(context) {
   const total = instance?.total_rounds || null;
   const strategy = team?.strategy_label || "";
   return {
+    caseLabel: context?.transformation?.baseline?.industry || "",
     team: team?.name ? (strategy ? `${team.name} · ${strategy}` : team.name) : "",
     budget: context?.transformation?.budget?.available_text || "",
     lock: context?.schedule?.decisions_locked ? "Locked" : "Open",
@@ -109,12 +110,40 @@ function dashboardLive(view) {
   const history = Array.isArray(view?.history) ? view.history : [];
   const latest = history.length ? history[history.length - 1] : null;
   const revenue = (latest?.market || []).find((item) => item?.name === "Revenue");
+  const baseline = view?.baseline || null;
+  const industry = view?.industry || null;
+  const companies = [
+    ...(industry?.companies || []).map((row) => ({
+      ...row,
+      kind: row.is_you ? "You" : "Rival",
+      rank_text: row.rank ? String(row.rank) : "—",
+      firm_score_text: row.firm_score_text || "—",
+      revenue_text: row.revenue_text || "—",
+    })),
+    ...(industry?.incumbents || []).map((row) => ({
+      name: row.name,
+      is_you: false,
+      strategy: "Non-player leader",
+      kind: "Incumbent",
+      rank_text: "—",
+      share_text: row.share_text,
+      revenue_text: "—",
+      firm_score_text: "—",
+      status: row.status,
+    })),
+  ];
+  const keyKpiKeys = ["revenue", "op_margin", "K3_cost_kwh", "K11_yield", "K8_on_time", "K15_ap_match", "K16_close_days", "K18_uptime"];
+  const kpis = baseline?.kpis || [];
   return {
     closed: Boolean(latest),
     round: latest?.round ?? null,
+    currentRound: view?.round ?? null,
     firmScore: latest?.firm_score || "",
     revenue: revenue?.text || "",
     perspectives: latest?.perspectives || [],
+    baseline,
+    baselineKpis: keyKpiKeys.map((key) => kpis.find((row) => row.key === key)).filter(Boolean),
+    companies,
   };
 }
 
@@ -303,7 +332,7 @@ export default function DesignScreen({ view, context }) {
             return;
           }
           const platform = mapLive(response.data).platform || "—";
-          screenProps.live = { note: true, platform };
+          screenProps.live = { baseline: response.data.baseline || null, platform };
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "IT infrastructure could not be loaded."));
           return;

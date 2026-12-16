@@ -75,10 +75,13 @@ async def add_section() -> None:
         await session.run_sync(register)
         section = await SectionService.create(session, course.id, section_code="C", section_name="Section C")
         instance = await InstanceService.create(
-            session, section.id, pack_key="quellis_transformation", pack_version="0.3.1", total_rounds=10, settings={},
+            session, section.id, pack_key="quellis_transformation", pack_version="0.4.0", total_rounds=10, settings={},
         )
+        from app.transformation.model import load_content
+        from datetime import datetime, timezone
+        company_names = load_content(pack_dir)["display"]["rival_companies"][2:2 + len(ROSTER)]
         teams = []
-        for _student_id, _name, _email, team_name in ROSTER:
+        for (_student_id, _name, _email, _team_name), team_name in zip(ROSTER, company_names):
             teams.append(await TeamService.create(session, instance.instance_id, section.id, name=team_name))
         for (student_id, name, email, _team_name), team in zip(ROSTER, teams):
             student = User(
@@ -105,6 +108,7 @@ async def add_section() -> None:
             row = sync.get(SimulationInstance, instance_id)
             row.current_round = 1
             row.status = "active"
+            row.started_at = datetime.now(timezone.utc)
             sync.commit()
     finally:
         engine.dispose()

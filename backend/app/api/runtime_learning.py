@@ -205,14 +205,14 @@ async def read_progress(
 @router.put("/instances/{instance_id}/learning/{item}", response_model=ProgressOut)
 async def save_progress(
     item: str,
-    body: ProgressIn,
+    payload: ProgressIn,
     instance: SimulationInstance = Depends(get_current_instance),
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ) -> ProgressOut:
     if not ITEM.match(item):
         raise HTTPException(status_code=422, detail="Unknown learning item")
-    if len(json.dumps(body.state)) > MAX_STATE_BYTES:
+    if len(json.dumps(payload.state)) > MAX_STATE_BYTES:
         raise HTTPException(status_code=413, detail="Progress is too large to save")
     row = await session.scalar(select(LearningProgress).where(
         LearningProgress.user_id == current_user.id,
@@ -220,9 +220,9 @@ async def save_progress(
         LearningProgress.item == item,
     ))
     if row is None:
-        row = LearningProgress(user_id=current_user.id, instance_id=instance.instance_id, item=item, state=body.state)
+        row = LearningProgress(user_id=current_user.id, instance_id=instance.instance_id, item=item, state=payload.state)
         session.add(row)
     else:
-        row.state = body.state
+        row.state = payload.state
     await session.commit()
-    return ProgressOut(instance_id=instance.instance_id, items={item: body.state})
+    return ProgressOut(instance_id=instance.instance_id, items={item: payload.state})

@@ -6,6 +6,44 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
 
+## 2026-12-16 — rival companies, starting estate, navigation and pack calibration
+
+User premise: **each student team runs a separate competing battery company**. Build work
+recorded this day (not yet deployed):
+
+- [x] **GATE-FIXES — LOCAL PASS:** the four lifecycle fixture failures from the new
+  `transformation_round_v1` table, the `check_auth_invariants` false positive in
+  `runtime_learning.py`, and the plain-shell `DATABASE_URL` guard failures are fixed.
+- [x] **BASELINE-01 — LOCAL PASS:** `quellis_transformation` moves to **0.4.0**. Its
+  `transformation.yaml` carries the Round-0 inherited estate (10 systems from design/10 §2
+  and design/09 S37/S38), unit headcounts, 10 fictional rival company names and the two
+  non-player incumbent leaders. Both `quellis_energy` and the isolation twin stay on 0.3.1.
+  The transformation API now returns `baseline` and `industry` views.
+- [x] **NAV-01 — LOCAL PASS:** Dashboard shows the live company baseline and the shared
+  industry board (rival teams + incumbents, equal baseline shares); IT infrastructure shows
+  the inherited estate, platform, units and data areas; the top bar shows the industry label
+  and the team's rival company. Inbox, IT Lab, IT Powerhouse and People are removed from the
+  navigation (direct routes still show their designed frames). Responsive checks at
+  1440/1280/1024/720 show no horizontal overflow.
+- [x] **RIVAL-NAMES — LOCAL PASS:** cohort seed, Section C setup scripts and the ten-round
+  switch script assign the pack's fictional rival names; default Team names are replaced
+  only when switching untouched sections.
+- [x] **CALIB-01 — LOCAL PASS:** pack-level calibration only (no UI controls):
+  `app/transformation/calibrate.py` + `scripts/calibrate_transformation.py` report the
+  authored settings and check design/10 targets on the real engine. All checks pass; the
+  opening order now uses the pack's K11 base instead of an engine literal.
+- [x] **SWEEP-01 — LOCAL PASS (disposable stack):** `make check` 947 passed, 49 PostgreSQL
+  tests skipped only because URLs absent; those 49 pass on a disposable PostgreSQL container
+  (**947 + 49 = 996** with the full environment). Frontend lint/build pass. Browser proofs
+  passed: `prove_company.py`, `prove_design_screens.py`, `prove_a7.py`, and the full
+  ten-round `prove_b6.py` (firm scores 81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483).
+- [ ] **OPS-04 — OPEN before live use:** deploy the branch and run
+  `backend/scripts/switch_section_to_ten_round_case.py --section A --section B --section C --apply`
+  (pack 0.4.0 renames default teams and sets `started_at`). Existing live Section C still
+  has `started_at = NULL` and M2-301 still uses the development password; repair/rotate
+  before recruiting a class. README/BATTLECARD remain stale (DOC-02). Independent review
+  (QA-05/QA-07), cohort profiling (QA-08), AI and second-vertical work remain as below.
+
 ## 2026-12-08 — platform review, fixes, redeploy and restyle
 
 User resumed after a two-month gap. Findings: the live API container was built

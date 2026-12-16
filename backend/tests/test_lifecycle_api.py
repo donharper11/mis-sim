@@ -32,6 +32,7 @@ from app.round import models as round_models
 from app.round.models import RoundResult, TeamStateRow
 from app.services.auth import create_access_token, hash_password
 from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1
+from app.transformation.models import TransformationRoundV1
 
 
 PACK = Path(__file__).resolve().parents[1] / "packs" / "riverside_grocery"
@@ -53,7 +54,7 @@ async def _fixture(tmp_path):
         SimulationInstance.__table__, Team.__table__, Enrollment.__table__,
         Casepack.__table__, RoundSchedule.__table__, RoundScheduleTeam.__table__,
         SimulationRunV1.__table__, SimulationSheetV1.__table__,
-        SimulationCheckpointV1.__table__,
+        SimulationCheckpointV1.__table__, TransformationRoundV1.__table__,
         GradeOverride.__table__, GradeConfig.__table__,
     ] + [m.__table__ for m in (*round_models.ALL_TABLES, *host_models.ALL_TABLES)]
     async with engine.begin() as conn:
@@ -120,11 +121,19 @@ async def _fixture(tmp_path):
             instance_id=instance_a.instance_id, team_id=team_a1.id,
             override=0.85, reason="Test", updated_by=owner.id,
         ))
+        session.add(TransformationRoundV1(
+            instance_id=instance_a.instance_id, round=1, pack_digest="sha256_test",
+            state={"a0": None, "teams": {}}, results={}, state_digest="sentinel_a",
+        ))
 
         # Add runtime data to instance B (completed) for grade export testing
         session.add(RoundResult(
             instance_id=instance_b.instance_id, team_id=team_b1.id, round=1,
             payload={"scorecard": {"financial": 0.8, "customer": 0.7, "internal_process": 0.6, "learning_growth": 0.5}},
+        ))
+        session.add(TransformationRoundV1(
+            instance_id=instance_b.instance_id, round=1, pack_digest="sha256_test",
+            state={"a0": None, "teams": {}}, results={}, state_digest="sentinel_b",
         ))
 
         # Enrollment for section A
@@ -336,6 +345,7 @@ def test_reset_setup_instance(tmp_path):
             assert await session.scalar(select(func.count()).select_from(RoundResult).where(RoundResult.instance_id == iid)) == 0
             assert await session.scalar(select(func.count()).select_from(GradeConfig).where(GradeConfig.instance_id == iid)) == 0
             assert await session.scalar(select(func.count()).select_from(GradeOverride).where(GradeOverride.instance_id == iid)) == 0
+            assert await session.scalar(select(func.count()).select_from(TransformationRoundV1).where(TransformationRoundV1.instance_id == iid)) == 0
 
             # Teams are preserved
             teams = list((await session.scalars(select(Team).where(Team.instance_id == iid).order_by(Team.id))).all())
@@ -435,12 +445,15 @@ def test_cascade_isolation(tmp_path):
         iid_a = data["instance_a"].instance_id
         iid_b = data["instance_b"].instance_id
 
-        # Verify instance B has a RoundResult before the reset
+        # Verify instance B has runtime rows before the reset
         async with factory() as session:
             count_b_before = await session.scalar(
                 select(func.count()).select_from(RoundResult).where(RoundResult.instance_id == iid_b)
             )
             assert count_b_before == 1
+            assert await session.scalar(
+                select(func.count()).select_from(TransformationRoundV1).where(TransformationRoundV1.instance_id == iid_b)
+            ) == 1
 
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             resp = await client.post(
@@ -461,12 +474,18 @@ def test_cascade_isolation(tmp_path):
             assert await session.scalar(
                 select(func.count()).select_from(GradeOverride).where(GradeOverride.instance_id == iid_a)
             ) == 0
+            assert await session.scalar(
+                select(func.count()).select_from(TransformationRoundV1).where(TransformationRoundV1.instance_id == iid_a)
+            ) == 0
 
             # Instance B runtime rows still present
             count_b_after = await session.scalar(
                 select(func.count()).select_from(RoundResult).where(RoundResult.instance_id == iid_b)
             )
             assert count_b_after == 1
+            assert await session.scalar(
+                select(func.count()).select_from(TransformationRoundV1).where(TransformationRoundV1.instance_id == iid_b)
+            ) == 1
 
         await engine.dispose()
     asyncio.run(run())

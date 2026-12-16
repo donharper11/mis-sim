@@ -45,15 +45,12 @@ def main() -> None:
     password = student_password()
     screens = [
         ("Dashboard", "Dashboard"),
-        ("Inbox", "Inbox"),
         ("Research", "Research"),
         ("Strategy", "Strategy"),
         ("IT infrastructure", "IT infrastructure"),
-        ("IT Lab", "IT Lab"),
         ("Applications", "Applications"),
         ("Training", "Training"),
         ("Rollout", "Rollout"),
-        ("IT Powerhouse", "IT Powerhouse"),
         ("Marketplace", "Marketplace"),
         ("Data hub", "Data hub"),
     ]
@@ -81,7 +78,8 @@ def main() -> None:
         for link, title in screens:
             page.get_by_role("navigation", name="Simulation screens").get_by_role("link", name=link, exact=True).click()
             expect(page.get_by_role("heading", name=title, exact=True).first).to_be_visible()
-        expect(page.get_by_role("link", name="People & agents")).to_have_count(0)
+        for inactive in ("Inbox", "IT Lab", "IT Powerhouse", "People & agents"):
+            expect(page.get_by_role("navigation", name="Simulation screens").get_by_role("link", name=inactive, exact=True)).to_have_count(0)
         expect(page.get_by_role("heading", name="Data hub", exact=True)).to_be_visible()
         page.screenshot(path="/tmp/design-dashboard.png", full_page=False)
         page.get_by_role("link", name="Marketplace", exact=True).click()

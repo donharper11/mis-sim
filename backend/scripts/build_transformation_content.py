@@ -41,6 +41,67 @@ UNLOCKS = {
                    "why": "needs ERP accounts payable live"},
 }
 
+# Every student team runs a rival battery company. The rival names are case content; the
+# section seed assigns one to each team so the industry board reads like a market.
+RIVAL_COMPANIES = [
+    "Ampfield Energy",
+    "Cellmark Power",
+    "Northstar Cell Works",
+    "Kestrel Batteries",
+    "Helio Storage",
+    "Brimstone Cells",
+    "Aurelia Energy",
+    "Joule Foundry",
+    "Cascade Storage",
+    "Ironside Power",
+]
+INCUMBENTS = ["Meridian Energy Group", "Atlas Power Cells"]
+
+# design/10 §3.1: total headcount by value-chain unit (614 people). System-user pools are in
+# the model's POOL map; both are shown on the starting-estate company view.
+HEADCOUNT = {
+    "inbound_logistics": 36, "operations": 410, "outbound_logistics": 28,
+    "sales_marketing": 32, "service": 26, "finance": 40,
+    "human_resources": 12, "technology": 16, "procurement": 14,
+}
+
+# design/10 §2 and design/09 S37/S38: the inherited company estate every rival starts with.
+# Display content only; the scored baseline remains the design/10 model's starting constants.
+BASELINE = {
+    "headline": "Every rival starts from the same inherited battery company.",
+    "summary": [
+        "614 people across two cell plants, one pack-assembly plant and a head office.",
+        "A 12-year-old customised on-premises accounting and order-entry package runs on one server room with no monitoring or disaster recovery.",
+        "Production planning and stock still run on paper travellers, Excel and Access, with batch stock updates.",
+        "Orders to suppliers go by email and PDF; sales reps keep customer records in spreadsheets and a shared service inbox.",
+        "HR lives in spreadsheets, there is no warehouse system, and nobody owns master data.",
+    ],
+    "platform_note": "One server room; no monitoring, no disaster recovery, limited capacity.",
+    "assets": [
+        {"key": "server_room", "name": "Dell PowerEdge servers", "category": "Infrastructure", "vendor": "Dell",
+         "used_for": "Run Sage 300, file shares and the stock database", "implemented": "Round 0", "rating": "Fair"},
+        {"key": "server_os", "name": "Windows Server 2019", "category": "Infrastructure", "vendor": "Microsoft",
+         "used_for": "Server hosts in the server room", "implemented": "Round 0", "rating": "Fair"},
+        {"key": "desktops", "name": "HP EliteDesk desktop PCs", "category": "End-user", "vendor": "HP",
+         "used_for": "Office and plant-floor work", "implemented": "Round 0", "rating": "Fair"},
+        {"key": "phones", "name": "Company Android phones", "category": "End-user", "vendor": "Android",
+         "used_for": "Calls, email and approvals away from a desk", "implemented": "Round 0", "rating": "Fair"},
+        {"key": "plant_equipment", "name": "Automated assembly line and 2 robot cells", "category": "Plant",
+         "vendor": "Mixed", "used_for": "Coating, stacking and pack assembly on Lines 1 and 2",
+         "implemented": "Round 0", "rating": "Good"},
+        {"key": "firewall", "name": "Perimeter firewall", "category": "Network", "vendor": "Network appliance",
+         "used_for": "Office and plant internet access", "implemented": "Round 0", "rating": "Fair"},
+        {"key": "email", "name": "Microsoft Exchange email", "category": "Collaboration", "vendor": "Microsoft",
+         "used_for": "Email and the shared service inbox", "implemented": "Round 0", "rating": "Good"},
+        {"key": "spreadsheets", "name": "Microsoft Excel and Access", "category": "Applications", "vendor": "Microsoft",
+         "used_for": "Planning, stock sheets, customer lists and AP matching", "implemented": "Round 0", "rating": "Weak"},
+        {"key": "stock_database", "name": "SQL Server 2016", "category": "Data", "vendor": "Microsoft",
+         "used_for": "Stock database behind the planners' spreadsheets", "implemented": "Round 0", "rating": "Fair"},
+        {"key": "erp", "name": "Sage 300", "category": "Applications", "vendor": "Sage",
+         "used_for": "Accounting, order entry and purchasing records", "implemented": "Round 0", "rating": "Weak"},
+    ],
+}
+
 # Student words for the decision screens (design/10 §7 and §3.2). The engine does not read these.
 # content() refuses to write a pack if a catalog key has no name here.
 NEED_NAMES = {
@@ -129,6 +190,8 @@ def content() -> dict:
         raise SystemExit("rollout, cut-over, or hire names drifted from the model")
     if set(ENTITY_DISPLAY) != set(m.ENTITY_ERR0):
         raise SystemExit(f"entity names drifted: {set(ENTITY_DISPLAY) ^ set(m.ENTITY_ERR0)}")
+    if set(HEADCOUNT) != {unit(u) for u in m.POOL}:
+        raise SystemExit(f"headcount units drifted: {set(HEADCOUNT) ^ {unit(u) for u in m.POOL}}")
     options = {}
     for key, o in m.O.items():
         options[key] = {
@@ -169,7 +232,7 @@ def content() -> dict:
             "list": [{"name": name, "share": share, "weights": {"visibility": w[0], "payment": w[1], "stability": w[2]}}
                      for name, (share, w) in m.SUPPLIERS.items()],
         },
-        "units": {unit(u): {"pool": m.POOL[u], "w4p": list(m.W4P[u])} for u in m.POOL},
+        "units": {unit(u): {"pool": m.POOL[u], "headcount": HEADCOUNT[unit(u)], "w4p": list(m.W4P[u])} for u in m.POOL},
         "place": {("_default" if u == "_default" else unit(u)): dict(v) for u, v in m.PLACE.items()},
         "cutover": {k: {"name": CUTOVER_NAMES[k], "price_score": v, "capex_multiplier": 1.10 if k == "phased" else 1.0} for k, v in m.PRICE_SCORE.items()},
         "rollout": {k: {"name": ROLLOUT_NAMES[k], "promotion": v[0], "bass_p": v[1], "bass_q": v[2], "training_per_user": v[3]} for k, v in m.PROMO.items()},
@@ -194,7 +257,11 @@ def content() -> dict:
             "entities": ENTITY_DISPLAY,
             "market": ["revenue", "operating_profit", "op_margin", "demand", "sold"],
             "measures": MEASURES,
+            "rival_companies": RIVAL_COMPANIES,
+            "incumbents": INCUMBENTS,
+            "industry_label": "Battery manufacturing",
         },
+        "baseline": BASELINE,
         "use": {"support_hours_base": 2000, "support_hours_per_hire": {"support": 400, "integration": 400},
                 "support_need_new": 1.0, "support_need_settled": 0.3, "settle_rounds": 2,
                 "legacy_platform": "legacy", "legacy_throughput": 0.6,

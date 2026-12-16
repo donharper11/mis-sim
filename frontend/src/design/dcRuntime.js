@@ -204,6 +204,10 @@ function applyFacts(root, facts) {
   const bar = root.querySelector(".topbar");
   if (!bar || bar.children.length < 6) return;
   const kids = bar.children;
+  if (facts.caseLabel) {
+    const icon = kids[0].querySelector("svg");
+    kids[0].replaceChildren(...(icon ? [icon] : []), document.createTextNode(facts.caseLabel));
+  }
   if (facts.team) kids[1].textContent = facts.team;
   if (facts.budget) fillLabeled(kids[3], "IT budget", facts.budget);
   if (facts.lock) fillLabeled(kids[4], "Decisions lock", facts.lock);
@@ -213,7 +217,9 @@ function applyFacts(root, facts) {
 function ensureChrome(root) {
   const nav = root.querySelector("nav.side");
   if (!nav || nav.querySelector(".dc-signout")) return;
-  nav.querySelectorAll('a[href="People.dc.html"]').forEach((link) => link.remove());
+  // These prototype screens are not part of the 10-round case. Keep the routes for
+  // direct links, but do not advertise them in the navigation.
+  nav.querySelectorAll('a[href="People.dc.html"], a[href="Inbox.dc.html"], a[href="Lab.dc.html"], a[href="Powerhouse.dc.html"]').forEach((link) => link.remove());
   nav.querySelectorAll("a.nav .badge").forEach((badge) => badge.remove());
   const button = document.createElement("button");
   button.type = "button";

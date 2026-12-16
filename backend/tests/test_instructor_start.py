@@ -27,6 +27,7 @@ from app.simulation.models import SimulationRunV1, SimulationSheetV1, Simulation
 from app.simulation.service import SimulationService, _state_payload, _state_digest
 from app.simulation.estate import initialize_state
 from app.simulation.types import SimulationError, SheetPatchV1
+from app.transformation.models import TransformationRoundV1
 from test_host_scope_migration import migrate
 
 
@@ -187,8 +188,9 @@ def test_every_runtime_inventory_blocks_start_and_reset_recovers(database):
     expected = {m.__tablename__ for m in legacy.ALL_TABLES} | {
         'round_schedule', 'round_schedule_team', 'host_platform', 'host_platform_member',
         'simulation_run_v1', 'simulation_sheet_v1', 'simulation_checkpoint_v1', 'grade_config', 'grade_override',
+        'transformation_round_v1',
     }
-    assert len(expected) == 25 and {m.__tablename__ for m in RUNTIME_TABLES} == expected
+    assert len(expected) == 26 and {m.__tablename__ for m in RUNTIME_TABLES} == expected
     before = snapshot(db)
     async def run():
         async with db.factory() as session:
@@ -207,6 +209,8 @@ def test_every_runtime_inventory_blocks_start_and_reset_recovers(database):
                     session.add(host); await session.flush()
                     if model is HostPlatformMember:
                         session.add(HostPlatformMember(platform_id=host.id, instance_id=1, asset_key='residue', member_kind='service', assigned_round=1))
+                elif model is TransformationRoundV1:
+                    session.add(model(instance_id=1, round=1, pack_digest='residue', state={}, results={}, state_digest='residue'))
                 elif model in (GradeConfig, GradeOverride):
                     values = {'instance_id': 1, 'updated_by': 1}
                     if model is GradeOverride: values['team_id'] = 1

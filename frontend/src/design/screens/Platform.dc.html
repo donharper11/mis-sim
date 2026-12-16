@@ -100,12 +100,37 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 1 of 10</span></div>
 
 <sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
-<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span><h1 class="pg-title">IT infrastructure</h1></div>
-<p class="pg-desc">This case does not include that exercise.</p>
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span><h1 class="pg-title">IT infrastructure</h1><span class="pg-tag">Round 0 estate</span></div>
+<p class="pg-desc">{{liveDesc}}</p>
 </header>
-<section aria-label="Platform" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:8px;max-width:720px">
-<h2 style="margin:0;font-size:28px;font-weight:700">{{platformName}}</h2>
+<sc-if value="{{liveHasBaseline}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Current platform" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;max-width:1240px;box-sizing:border-box">
+<div style="font-size:12px;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">Current platform</div>
+<h2 style="margin:0;font-size:24px;font-weight:700">{{platformName}}</h2>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#44546F">{{platformNote}}</p>
 </section>
+<section aria-label="Inherited estate" class="card" style="padding:0;overflow:hidden;max-width:1240px">
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline">
+<h2 style="margin:0;font-size:16px;font-weight:600">Inherited estate</h2>
+<span style="font-size:12px;color:#5E6B81">{{assetCount}} systems · all implemented in Round 0</span>
+</div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:820px"><thead><tr><th scope="col">System</th><th scope="col">Category</th><th scope="col">Vendor</th><th scope="col">Used for</th><th scope="col">Implemented</th><th scope="col">Rating</th></tr></thead>
+<tbody><sc-for list="{{liveAssets}}" as="a"><tr><td><strong>{{a.name}}</strong></td><td>{{a.category}}</td><td>{{a.vendor}}</td><td>{{a.used_for}}</td><td>{{a.implemented}}</td><td>{{a.rating}}</td></tr></sc-for></tbody></table></div>
+</section>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;max-width:1240px">
+<section aria-label="Units and system users" class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4"><h2 style="margin:0;font-size:16px;font-weight:600">Units and system users</h2></div>
+<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Unit</th><th scope="col" class="num">People</th><th scope="col" class="num">System users</th></tr></thead>
+<tbody><sc-for list="{{liveUnits}}" as="u"><tr><td>{{u.name}}</td><td class="num">{{u.headcount}}</td><td class="num">{{u.users}}</td></tr></sc-for></tbody></table></div>
+</section>
+<section aria-label="Data areas" class="card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4"><h2 style="margin:0;font-size:16px;font-weight:600">Data areas</h2></div>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{liveData}}" as="d"><div style="padding:10px 16px;border-bottom:1px solid #EBECF0"><strong style="font-size:13px">{{d.name}}</strong><div style="font-size:12px;color:#5E6B81;margin-top:2px">{{d.symptom}}</div></div></sc-for>
+</div>
+</section>
+</div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
@@ -554,10 +579,18 @@ class Component extends DCLogic {
       return out; };
     var gate = function (i) { return i > st.maxStep; };
     var saved = self.props.live || null;
+    var base = saved && saved.baseline ? saved.baseline : null;
     return {
       showSample: !saved,
       showLive: !!saved,
-      platformName: saved ? (saved.platform || "—") : "",
+      liveHasBaseline: !!base,
+      liveDesc: base ? ('What ' + base.company + ' inherited at Round 0: its systems, platform, people and data areas.') : 'Current infrastructure.',
+      platformName: base ? base.platform.label : (saved ? (saved.platform || "—") : ""),
+      platformNote: base ? base.platform.note : "",
+      assetCount: base ? base.asset_count : 0,
+      liveAssets: base ? base.assets : [],
+      liveUnits: base ? base.units : [],
+      liveData: base ? base.data : [],
       isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isMap: st.view === 'map', mp: self.mapVals(all, setPick, MULT, m),
       goMap: function () { self.setState({ view: 'map' }); },
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); }, goWizard: function () { self.setState({ view: 'wizard', wizMsg: '', gateMsg: '' }); },

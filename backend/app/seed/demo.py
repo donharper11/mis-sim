@@ -45,6 +45,16 @@ DEMO_PACKS: tuple[tuple[str, str, str], ...] = (
 )
 
 
+def rival_company_names(count: int) -> list[str]:
+    """Seeded teams are rival battery companies named by the 10-round pack."""
+    from app.transformation.model import load_content
+    content = load_content(_BACKEND_ROOT / "packs" / "quellis_transformation")
+    names = list((content or {}).get("display", {}).get("rival_companies", []))
+    while len(names) < count:
+        names.append(f"Rival Company {len(names) + 1}")
+    return names[:count]
+
+
 def load_scenario(name: str) -> tuple[Casepack, TeamState]:
     if name not in _SCENARIOS:
         raise KeyError(f"unknown scenario {name!r}; known: {sorted(_SCENARIOS)}")
@@ -220,6 +230,8 @@ async def seed_cohort(session) -> dict:
     instances = []
     teams = []
     enrollments = []
+    company_names = rival_company_names(4)
+    team_index = 0
     for index, (code, (pack_key, pack_version)) in enumerate(zip(("A", "B"), pack_tuples), start=1):
         section = await SectionService.create(session, course.id, section_code=code, section_name=f"Section {code}")
         instance = await InstanceService.create(
@@ -228,7 +240,9 @@ async def seed_cohort(session) -> dict:
         sections.append(section)
         instances.append(instance)
         for team_number in (1, 2):
-            team = await TeamService.create(session, instance.instance_id, section.id, name=f"Section {code} Team {team_number}")
+            team_name = company_names[team_index] if team_index < len(company_names) else f"Section {code} Team {team_number}"
+            team_index += 1
+            team = await TeamService.create(session, instance.instance_id, section.id, name=team_name)
             teams.append(team)
         for student_number in range(1, 9):
             student = User(

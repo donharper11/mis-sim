@@ -11,9 +11,11 @@ from app.round import models as round_models
 from app.simulation import models as simulation_models
 from app.simulation.service import SimulationService
 from app.services.platform import PlatformConflict, PlatformNotFound, lock_setup_section, setup_instance
+from app.transformation.models import TransformationRoundV1
 
 RUNTIME_TABLES = (*scheduling.ALL_TABLES, *host_platform.ALL_TABLES,
-                 *simulation_models.ALL_TABLES, *round_models.ALL_TABLES, *grading.ALL_TABLES)
+                 *simulation_models.ALL_TABLES, *round_models.ALL_TABLES, *grading.ALL_TABLES,
+                 TransformationRoundV1)
 
 
 class InvalidStart(ValueError):

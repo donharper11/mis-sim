@@ -8,14 +8,14 @@ Usage (inside the API container, or with DATABASE_URL set):
 The first command is a dry run. Nothing is written unless --apply is present.
 Each section code is required. This file does not choose a section on its own.
 
-For a named section that is not already on quellis_transformation 0.3.1:
+For a named section that is not already on quellis_transformation 0.4.0:
 
 1. Refuse unless nothing has been played. Every team must be at round 1 with
    nothing advanced, every decision sheet empty at revision 0, and only the
    round-0 checkpoint present. A schedule, a transformation result, a hosting
    platform, or a row in the legacy round tables also refuses the switch.
 2. Delete the teams' initial run rows, return the instance to setup, bind
-   quellis_transformation 0.3.1 through InstanceService.bind_pack, set
+   quellis_transformation 0.4.0 through InstanceService.bind_pack, set
    total_rounds to 10, initialize every team at round 1 with cost_leadership,
    and reopen the instance.
 
@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -47,10 +48,11 @@ from app.services.platform import InstanceService  # noqa: E402
 from app.simulation.content import load_runtime_pack  # noqa: E402
 from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1  # noqa: E402
 from app.simulation.service import SimulationService  # noqa: E402
+from app.transformation.model import load_content  # noqa: E402
 from app.transformation.models import TransformationRoundV1  # noqa: E402
 
 PACK_KEY = "quellis_transformation"
-PACK_VERSION = "0.3.1"
+PACK_VERSION = "0.4.0"
 EXPECTED_ROUNDS = 10
 STRATEGY = "cost_leadership"  # what seed_cohort and seed_readiness_demo initialize with
 PLAYED_TABLES = (
@@ -166,6 +168,12 @@ async def _switch(apply: bool, codes: list[str]) -> list[tuple[int, str, str]]:
                 await session.execute(delete(model).where(model.instance_id == iid))
             instance.status, instance.current_round = "setup", 0
             await session.flush()
+            company_names = load_content(_pack_directory())["display"]["rival_companies"]
+            team_rows = list((await session.scalars(select(Team).where(
+                Team.instance_id == iid).order_by(Team.id))).all())
+            for team_index, team_row in enumerate(team_rows):
+                if team_row.name.startswith(f"Section {code} Team "):
+                    team_row.name = company_names[team_index % len(company_names)]
             bound = await InstanceService.bind_pack(session, iid, PACK_KEY, PACK_VERSION)
             runtime = await aresolve_runtime_pack(session, PACK_KEY, PACK_VERSION)
             rounds = runtime.casepack.metadata.rounds
@@ -205,6 +213,7 @@ def _initialize(todo: list[tuple[int, str, str]]) -> None:
                     found = None if instance is None else instance.total_rounds
                     raise SystemExit(f"REFUSED instance {iid}: total_rounds is {found}")
                 instance.status, instance.current_round = "active", 1
+                instance.started_at = datetime.now(timezone.utc)
                 session.commit()
             print(
                 f"instance {iid}: {len(team_ids)} teams initialized on {PACK_KEY}; "

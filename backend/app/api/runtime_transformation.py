@@ -19,12 +19,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_instance, get_current_user, get_session
 from app.api.runtime_platform import _runtime_pack, _team_for_user
-from app.api.words import unit_label
+from app.api.words import unit_label, word
 from app.models.platform import SimulationInstance, Team, User
 from app.round.db import make_engine
-from app.simulation.models import SimulationRunV1, SimulationSheetV1
+from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1
 from app.simulation.service import SimulationService
 from app.simulation.types import MODEL_OPS, SheetPatchV1, SimulationError
+from app.transformation.company import build_baseline, build_industry
 from app.transformation.model import DecisionError, apply_decisions, new_team
 from app.transformation.models import TransformationRoundV1
 from app.transformation.present import build_student_view, coerce_shares, student_problem
@@ -36,6 +37,16 @@ router = APIRouter(tags=["transformation"])
 class TransformationPatchIn(BaseModel):
     expected_revision: int = Field(ge=0)
     commands: list[dict[str, Any]] = Field(default_factory=list)
+
+
+async def _strategy_label(session: AsyncSession, pack: Any, instance_id: int, team_id: int) -> str:
+    run = await session.get(SimulationRunV1, (instance_id, team_id))
+    if run is None:
+        return ""
+    checkpoint = await session.get(SimulationCheckpointV1, (instance_id, team_id, run.advanced_round))
+    state = checkpoint.state if checkpoint is not None and isinstance(checkpoint.state, dict) else {}
+    key = state.get("strategy")
+    return word(pack, key, "strategies") if key else ""
 
 
 async def _view(session: AsyncSession, instance: SimulationInstance, team: Team, pack: Any) -> dict[str, Any]:
@@ -56,7 +67,8 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         for row in rows if key in row.results
     ]
     units = {unit for option in content["options"].values() for unit in option["units"]}
-    return build_student_view(
+    unit_labels = {unit: unit_label(pack, unit) or "" for unit in (set(content["units"]) | units)}
+    view = build_student_view(
         content,
         round_number=t,
         revision=sheet.revision if sheet is not None else 0,
@@ -64,8 +76,30 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         commands=commands,
         team=team_state,
         history=history,
-        unit_labels={unit: unit_label(pack, unit) or "" for unit in units},
+        unit_labels={unit: unit_labels[unit] for unit in units},
     )
+    teams = list((await session.scalars(select(Team).where(
+        Team.instance_id == instance.instance_id).order_by(Team.id))).all())
+    labels = {row.id: await _strategy_label(session, pack, instance.instance_id, row.id) for row in teams}
+    records: dict[int, dict[str, Any]] = {}
+    if rows:
+        for team_key, result in (rows[-1].results or {}).items():
+            record = result.get("record") if isinstance(result, dict) else None
+            if isinstance(record, dict):
+                records[int(team_key)] = record
+    view["baseline"] = build_baseline(
+        content,
+        company=team.name,
+        strategy=labels.get(team.id, ""),
+        unit_labels=unit_labels,
+    )
+    view["industry"] = build_industry(
+        content,
+        teams=[{"team_id": row.id, "name": row.name, "strategy": labels.get(row.id, "")} for row in teams],
+        current_team_id=team.id,
+        records=records,
+    )
+    return view
 
 
 @router.get("/instances/{instance_id}/transformation")

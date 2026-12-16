@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from datetime import datetime, timezone
 import os
 from pathlib import Path
 import subprocess
@@ -75,6 +76,7 @@ def main():
                 instance = session.get(SimulationInstance, instance_id)
                 instance.current_round = 1
                 instance.status = "active"
+                instance.started_at = datetime.now(timezone.utc)
             session.commit()
     finally:
         engine.dispose()

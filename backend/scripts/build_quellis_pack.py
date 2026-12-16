@@ -31,7 +31,9 @@ TWIN_IDENTITY = {"pack_key": "quellis_isolation_fixture", "display_name": "Quell
 # P2 (design/14): the same case running the design/10 transformation model over 10 rounds. A
 # separate pack so live sections on quellis_energy never switch engines by accident (S6 swaps).
 MODEL = ROOT / "packs" / "quellis_transformation"
-MODEL_IDENTITY = {"pack_key": "quellis_transformation", "display_name": "Quellis Energy Systems (10-round model)"}
+MODEL_PACK_VERSION = "0.4.0"  # 0.4.0: starting estate, rival companies and pack baseline
+MODEL_IDENTITY = {"pack_key": "quellis_transformation", "pack_version": MODEL_PACK_VERSION,
+                  "display_name": "Quellis Energy Systems (10-round model)"}
 MODEL_ROUNDS = 10
 # Q6: the two process walks are authored in design/11. They are copied into the pack
 # and are not part of the scored YAML, so they do not change the pack digest.

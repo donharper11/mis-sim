@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from datetime import datetime, timezone
 import sys
 from pathlib import Path
 
@@ -126,6 +127,7 @@ def _initialize(todo: list[tuple[int, str, str]]) -> None:
             with Session(engine) as session:
                 instance = session.get(SimulationInstance, iid)
                 instance.status, instance.current_round = "active", 1
+                instance.started_at = datetime.now(timezone.utc)
                 session.commit()
             print(f"instance {iid}: {len(team_ids)} teams initialized on {pack.casepack.metadata.pack_key}; round 1 open")
     finally:
