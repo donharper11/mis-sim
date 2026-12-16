@@ -903,6 +903,35 @@ display:
   - Meridian Energy Group
   - Atlas Power Cells
   industry_label: Battery manufacturing
+  strategy_notes:
+    cost_leadership:
+      summary: Win by running the lowest-cost battery operation in the industry. Every unit is judged on yield, cost per good
+        kWh and tight purchasing.
+      focus:
+      - K3_cost_kwh
+      - K11_yield
+      - K15_ap_match
+    differentiation:
+      summary: Win by offering a product and experience rivals cannot copy. Yield, customer advocacy and fast warranty resolution
+        lead the scorecard.
+      focus:
+      - K11_yield
+      - NPS
+      - K10_warranty
+    customer_supplier_intimacy:
+      summary: Win by locking customers and suppliers into the firm. Keep buyers from leaving, deliver on time and keep supply
+        flowing.
+      focus:
+      - K6_churn
+      - K8_on_time
+      - K14_supply_fill
+    focus_strategy:
+      summary: Win by serving one chosen segment better than anyone else. Market share in the segment, retention and advocacy
+        matter most.
+      focus:
+      - K5_share
+      - K6_churn
+      - NPS
 baseline:
   headline: Every rival starts from the same inherited battery company.
   summary:

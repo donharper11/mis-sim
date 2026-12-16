@@ -39,14 +39,13 @@ class TransformationPatchIn(BaseModel):
     commands: list[dict[str, Any]] = Field(default_factory=list)
 
 
-async def _strategy_label(session: AsyncSession, pack: Any, instance_id: int, team_id: int) -> str:
+async def _strategy_key(session: AsyncSession, instance_id: int, team_id: int) -> str:
     run = await session.get(SimulationRunV1, (instance_id, team_id))
     if run is None:
         return ""
     checkpoint = await session.get(SimulationCheckpointV1, (instance_id, team_id, run.advanced_round))
     state = checkpoint.state if checkpoint is not None and isinstance(checkpoint.state, dict) else {}
-    key = state.get("strategy")
-    return word(pack, key, "strategies") if key else ""
+    return str(state.get("strategy") or "")
 
 
 async def _view(session: AsyncSession, instance: SimulationInstance, team: Team, pack: Any) -> dict[str, Any]:
@@ -80,7 +79,8 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
     )
     teams = list((await session.scalars(select(Team).where(
         Team.instance_id == instance.instance_id).order_by(Team.id))).all())
-    labels = {row.id: await _strategy_label(session, pack, instance.instance_id, row.id) for row in teams}
+    keys = {row.id: await _strategy_key(session, instance.instance_id, row.id) for row in teams}
+    labels = {row.id: (word(pack, keys[row.id], "strategies") if keys[row.id] else "") for row in teams}
     records: dict[int, dict[str, Any]] = {}
     if rows:
         for team_key, result in (rows[-1].results or {}).items():
@@ -92,6 +92,8 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         company=team.name,
         strategy=labels.get(team.id, ""),
         unit_labels=unit_labels,
+        strategy_key=keys.get(team.id, ""),
+        team_count=len(teams),
     )
     view["industry"] = build_industry(
         content,

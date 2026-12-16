@@ -104,29 +104,39 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <p class="pg-desc">{{liveDesc}}</p>
 </header>
 <sc-if value="{{liveHasBaseline}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Current platform" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;max-width:1240px;box-sizing:border-box">
-<div style="font-size:12px;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">Current platform</div>
-<h2 style="margin:0;font-size:24px;font-weight:700">{{platformName}}</h2>
-<p style="margin:0;font-size:13px;line-height:1.5;color:#44546F">{{platformNote}}</p>
-</section>
-<section aria-label="Inherited estate" class="card" style="padding:0;overflow:hidden;max-width:1240px">
-<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline">
-<h2 style="margin:0;font-size:16px;font-weight:600">Inherited estate</h2>
-<span style="font-size:12px;color:#5E6B81">{{assetCount}} systems · all implemented in Round 0</span>
+<section aria-label="Current platform" class="dc-card dc-scan" style="padding:20px 22px;max-width:1240px;background:linear-gradient(135deg,#E9F2FF 0%,#FFFFFF 55%,#E6F7F5 100%);border-left:6px solid #0C66E4">
+<div class="dc-livebar" style="background:transparent;border:0;padding:0"><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Round 0 estate online</span><span>{{assetCount}} systems · {{peopleCount}} people · {{usersCount}} system users</span></div>
+<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<span class="dc-tile" style="width:48px;height:48px;background:#0C66E4;color:#fff;font-size:13px">INF</span>
+<div style="min-width:0;flex:1 1 320px"><div style="font-size:11px;color:#5E6B81;text-transform:uppercase;letter-spacing:.06em">Current platform</div><h2 style="margin:0;font-size:26px;font-weight:800">{{platformName}}</h2><p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#44546F">{{platformNote}}</p></div>
 </div>
-<div style="overflow-x:auto"><table class="grid" style="min-width:820px"><thead><tr><th scope="col">System</th><th scope="col">Category</th><th scope="col">Vendor</th><th scope="col">Used for</th><th scope="col">Implemented</th><th scope="col">Rating</th></tr></thead>
-<tbody><sc-for list="{{liveAssets}}" as="a"><tr><td><strong>{{a.name}}</strong></td><td>{{a.category}}</td><td>{{a.vendor}}</td><td>{{a.used_for}}</td><td>{{a.implemented}}</td><td>{{a.rating}}</td></tr></sc-for></tbody></table></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+<sc-for list="{{platformTiles}}" as="p"><div style="display:flex;align-items:center;gap:9px;border:1px solid #DCDFE4;border-radius:7px;padding:9px 10px;background:{{p.bg}}"><span class="dc-tile" style="width:30px;height:30px;border-radius:6px;background:#fff;color:{{p.color}};font-size:10px">{{p.code}}</span><div><div style="font-size:19px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums">{{p.value}}</div><div style="font-size:11px;color:#5E6B81">{{p.label}}</div></div></div></sc-for>
+</div>
+</section>
+<section aria-label="Inherited estate" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center">
+<div><h2 style="margin:0;font-size:17px;font-weight:700">Inherited estate</h2><div style="font-size:12px;color:#5E6B81">{{assetCount}} systems · all implemented in Round 0</div></div>
+<span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>All systems reporting</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px">
+<sc-for list="{{liveAssets}}" as="a"><div class="dc-card" style="border-left:4px solid {{a.color}}">
+<div style="display:flex;gap:10px;align-items:center"><span class="dc-tile" style="background:{{a.tint}};color:{{a.color}}">{{a.code}}</span><div style="min-width:0"><div style="font-weight:700;font-size:14px">{{a.name}}</div><div style="font-size:11px;color:#5E6B81">{{a.category}} · {{a.vendor}}</div></div></div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{a.used_for}}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><span class="dc-chip" style="background:{{a.ratingBg}};color:{{a.ratingFg}}">{{a.rating}}</span><span class="dc-chip" style="background:#F1F2F4;color:#44546F">{{a.implemented}}</span></div>
+</div></sc-for>
+</div>
 </section>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;max-width:1240px">
-<section aria-label="Units and system users" class="card" style="padding:0;overflow:hidden">
-<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4"><h2 style="margin:0;font-size:16px;font-weight:600">Units and system users</h2></div>
+<section aria-label="Units and system users" class="dc-card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:700">Units and system users</h2><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>{{unitsCount}} units</span></div>
 <div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Unit</th><th scope="col" class="num">People</th><th scope="col" class="num">System users</th></tr></thead>
-<tbody><sc-for list="{{liveUnits}}" as="u"><tr><td>{{u.name}}</td><td class="num">{{u.headcount}}</td><td class="num">{{u.users}}</td></tr></sc-for></tbody></table></div>
+<tbody><sc-for list="{{liveUnits}}" as="u"><tr><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dc-dot" style="background:{{u.color}};box-shadow:none"></span>{{u.name}}</span></td><td class="num">{{u.headcount}}</td><td class="num" style="font-weight:700;color:{{u.color}}">{{u.users}}</td></tr></sc-for></tbody></table></div>
 </section>
-<section aria-label="Data areas" class="card" style="padding:0;overflow:hidden">
-<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4"><h2 style="margin:0;font-size:16px;font-weight:600">Data areas</h2></div>
+<section aria-label="Data areas" class="dc-card" style="padding:0;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:700">Data areas</h2><span class="dc-chip" style="background:#FFF7D6;color:#7F5F01"><span class="dc-dot amber" style="width:6px;height:6px"></span>{{dataCount}} under review</span></div>
 <div style="display:flex;flex-direction:column">
-<sc-for list="{{liveData}}" as="d"><div style="padding:10px 16px;border-bottom:1px solid #EBECF0"><strong style="font-size:13px">{{d.name}}</strong><div style="font-size:12px;color:#5E6B81;margin-top:2px">{{d.symptom}}</div></div></sc-for>
+<sc-for list="{{liveData}}" as="d"><div style="display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid #EBECF0"><span class="dc-tile" style="width:28px;height:28px;border-radius:6px;background:{{d.tint}};color:{{d.color}};font-size:9px">{{d.code}}</span><div><strong style="font-size:13px">{{d.name}}</strong><div style="font-size:12px;color:#5E6B81;margin-top:2px">{{d.symptom}}</div></div></div></sc-for>
 </div>
 </section>
 </div>
@@ -580,6 +590,21 @@ class Component extends DCLogic {
     var gate = function (i) { return i > st.maxStep; };
     var saved = self.props.live || null;
     var base = saved && saved.baseline ? saved.baseline : null;
+    var CAT_TONES = { Infrastructure: ['#0C66E4', '#E9F2FF', 'INF'], 'End-user': ['#007A78', '#E6F7F5', 'END'], Plant: ['#5E4DB2', '#F3F0FF', 'PLT'], Network: ['#A54800', '#FFF3EB', 'NET'], Collaboration: ['#1F845A', '#DCFFF1', 'COL'], Applications: ['#0C66E4', '#E9F2FF', 'APP'], Data: ['#5E4DB2', '#F3F0FF', 'DAT'] };
+    var RATE_TONES = { Good: ['#DCFFF1', '#216E4E'], Fair: ['#FFF7D6', '#7F5F01'], Poor: ['#FFECEB', '#AE2E24'] };
+    var liveAssets = (base ? base.assets : []).map(function (a) { var t = CAT_TONES[a.category] || ['#5E6B81', '#F1F2F4', 'SYS']; var r = RATE_TONES[a.rating] || ['#F1F2F4', '#44546F']; return { name: a.name, category: a.category, vendor: a.vendor, used_for: a.used_for || '', implemented: a.implemented || 'Round 0', rating: a.rating || '', color: t[0], tint: t[1], code: t[2], ratingBg: r[0], ratingFg: r[1] }; });
+    var UNIT_TONES = ['#0C66E4', '#007A78', '#5E4DB2', '#A54800', '#1F845A'];
+    var liveUnits = (base ? base.units : []).map(function (u, i) { return { name: u.name, headcount: u.headcount, users: u.users, color: UNIT_TONES[i % UNIT_TONES.length] }; });
+    var DATA_TONES = [['#0C66E4', '#E9F2FF'], ['#007A78', '#E6F7F5'], ['#5E4DB2', '#F3F0FF'], ['#A54800', '#FFF3EB'], ['#1F845A', '#DCFFF1'], ['#C9372C', '#FFECEB']];
+    var liveData = (base ? base.data : []).map(function (d, i) { var t = DATA_TONES[i % DATA_TONES.length]; return { name: d.name, symptom: d.symptom || '', color: t[0], tint: t[1], code: 'DAT' }; });
+    var peopleCount = base && base.workforce ? base.workforce.people : 0;
+    var usersCount = base && base.workforce ? base.workforce.system_users : 0;
+    var platformTiles = base ? [
+      { code: 'SYS', value: base.asset_count, label: 'systems', color: '#0C66E4', bg: '#E9F2FF' },
+      { code: 'PPL', value: peopleCount, label: 'people', color: '#007A78', bg: '#E6F7F5' },
+      { code: 'USR', value: usersCount, label: 'system users', color: '#5E4DB2', bg: '#F3F0FF' },
+      { code: 'DAT', value: base.data.length, label: 'data areas', color: '#A54800', bg: '#FFF3EB' }
+    ] : [];
     return {
       showSample: !saved,
       showLive: !!saved,
@@ -588,9 +613,11 @@ class Component extends DCLogic {
       platformName: base ? base.platform.label : (saved ? (saved.platform || "—") : ""),
       platformNote: base ? base.platform.note : "",
       assetCount: base ? base.asset_count : 0,
-      liveAssets: base ? base.assets : [],
-      liveUnits: base ? base.units : [],
-      liveData: base ? base.data : [],
+      peopleCount: peopleCount, usersCount: usersCount, unitsCount: liveUnits.length, dataCount: liveData.length,
+      platformTiles: platformTiles,
+      liveAssets: liveAssets,
+      liveUnits: liveUnits,
+      liveData: liveData,
       isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isMap: st.view === 'map', mp: self.mapVals(all, setPick, MULT, m),
       goMap: function () { self.setState({ view: 'map' }); },
       goLanding: function () { self.setState({ view: 'landing' }); }, goExisting: function () { self.setState({ view: 'existing' }); }, goWizard: function () { self.setState({ view: 'wizard', wizMsg: '', gateMsg: '' }); },

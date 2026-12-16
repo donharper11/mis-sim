@@ -40,6 +40,12 @@ def test_missing_baseline_or_rivals_refuses_content():
     broken = {**content, "display": {**content["display"], "rival_companies": ["One"]}}
     with pytest.raises(ValueError, match="rival_companies"):
         check_content(broken)
+    broken = {**content, "display": {**content["display"], "strategy_notes": {"cost_leadership": {"summary": "x", "focus": ["K99_missing"]}}}}
+    with pytest.raises(ValueError, match="unknown KPI"):
+        check_content(broken)
+    broken = {**content, "display": {**content["display"], "strategy_notes": {}}}
+    with pytest.raises(ValueError, match="strategy_notes"):
+        check_content(broken)
 
 
 def test_baseline_view_uses_the_packs_starting_constants():
@@ -63,6 +69,38 @@ def test_baseline_view_uses_the_packs_starting_constants():
     assert kpis["K15_ap_match"] == "70.0%"
     assert "DQ_index" not in kpis  # stays hidden until an audit
     assert [row["name"] for row in view["data"]][:2] == ["Vendor master", "Item master"]
+    assert view["workforce"] == {
+        "people": 614, "system_users": 273, "units": 9, "trained_pct": 0.0, "trained_text": "0.0%",
+        "note": "No formal training programs yet: learning is on the job and spreadsheet-based.",
+    }
+    assert {row["name"] for row in view["applications"]} == {
+        "Microsoft Exchange email", "Microsoft Excel and Access", "SQL Server 2016", "Sage 300",
+    }
+    assert [(row["key"], row["weight_text"]) for row in view["perspectives"]] == [
+        ("financial", "25%"), ("customer", "25%"), ("internal", "25%"), ("learning", "25%"),
+    ]
+    assert any(row["key"] == "K11_yield" and row["pct"] == 92 and row["best"] == "96.0%" for row in view["kpis"])
+
+
+def test_strategy_brief_and_focus_kpis_come_from_the_pack():
+    content = load_content(PACK)
+    view = build_baseline(content, company="Ampfield Energy", strategy="Cost Leadership", unit_labels=LABELS,
+                          strategy_key="cost_leadership", team_count=2)
+    assert view["strategy_key"] == "cost_leadership"
+    assert "lowest-cost battery operation" in view["strategy_brief"]["summary"]
+    assert view["strategy_brief"]["focus"] == ["K3_cost_kwh", "K11_yield", "K15_ap_match"]
+    rows = {row["key"]: row for row in view["strategy_kpis"]}
+    assert rows["K3_cost_kwh"]["value"] == "74.7 $/kWh"
+    assert (rows["K11_yield"]["value"], rows["K11_yield"]["best"], rows["K11_yield"]["pct"]) == ("88.0%", "96.0%", 92)
+    assert rows["K15_ap_match"]["pct"] == 72
+    different = build_baseline(content, company="Ampfield Energy", strategy="Differentiation", unit_labels=LABELS,
+                               strategy_key="differentiation", team_count=2)
+    assert "cannot copy" in different["strategy_brief"]["summary"]
+    focus = build_baseline(content, company="Ampfield Energy", strategy="Focus Strategy", unit_labels=LABELS,
+                           strategy_key="focus_strategy", team_count=2)
+    assert {row["key"] for row in focus["strategy_kpis"]} == {"K5_share", "K6_churn", "NPS"}
+    share = next(row for row in focus["strategy_kpis"] if row["key"] == "K5_share")
+    assert share["value"] == "16.7%"
 
 
 def test_industry_board_starts_level_then_uses_latest_records():

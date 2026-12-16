@@ -50,7 +50,24 @@ def _financial_rows(content: dict[str, Any]) -> list[dict[str, str]]:
     ]
 
 
-def _kpi_rows(content: dict[str, Any]) -> list[dict[str, str]]:
+def _kpi_pct(spec: dict[str, Any]) -> int | None:
+    """How far the opening value already sits towards its full-marks target (0-100)."""
+    start = spec.get("start")
+    best = spec.get("best")
+    if start is None or best is None:
+        return None
+    if start == best:
+        return 100
+    if best > start:
+        if float(best) == 0:
+            return 0
+        return max(1, min(100, round(float(start) / float(best) * 100)))
+    if float(start) == 0:
+        return 100
+    return max(1, min(100, round(float(best) / float(start) * 100)))
+
+
+def _kpi_rows(content: dict[str, Any]) -> list[dict[str, Any]]:
     scoring = content["scoring"]
     measures = content["display"]["measures"]
     perspectives = content["display"]["perspectives"]
@@ -62,15 +79,52 @@ def _kpi_rows(content: dict[str, Any]) -> list[dict[str, str]]:
             "key": key,
             "name": measures[key]["name"],
             "value": format_measure(measures[key], spec["start"]),
+            "best": format_measure(measures[key], spec["best"]) if spec.get("best") is not None else None,
+            "pct": _kpi_pct(spec),
             "perspective": perspectives[spec["perspective"]],
         })
     return rows
 
 
-def build_baseline(content: dict[str, Any], *, company: str, strategy: str, unit_labels: dict[str, str]) -> dict[str, Any]:
+def _strategy_kpis(content: dict[str, Any], strategy_key: str, team_count: int) -> list[dict[str, Any]]:
+    scoring = content["scoring"]
+    measures = content["display"]["measures"]
+    perspectives = content["display"]["perspectives"]
+    note = (content["display"].get("strategy_notes") or {}).get(strategy_key) or {}
+    slots = float(content["market"]["incumbent_slots"])
+    level_share = 1.0 / max(1, team_count) / (1.0 + slots)
+    rows = []
+    for key in note.get("focus") or []:
+        spec = scoring["kpis"].get(key)
+        if spec is None:
+            continue
+        start = spec.get("start")
+        if start is None and key == "K5_share":
+            start = level_share
+        rows.append({
+            "key": key,
+            "name": measures[key]["name"],
+            "value": format_measure(measures[key], start) if start is not None else "—",
+            "best": format_measure(measures[key], spec["best"]) if spec.get("best") is not None else None,
+            "pct": _kpi_pct({**spec, "start": start}),
+            "perspective": perspectives[spec["perspective"]],
+        })
+    return rows
+
+
+def build_baseline(
+    content: dict[str, Any],
+    *,
+    company: str,
+    strategy: str,
+    unit_labels: dict[str, str],
+    strategy_key: str = "",
+    team_count: int = 1,
+) -> dict[str, Any]:
     """The inherited company every rival starts with (design/10 §2, design/09 S37/S38)."""
     baseline = content["baseline"]
     display = content["display"]
+    scoring = content["scoring"]
     platform_key = content["use"]["legacy_platform"]
     units = []
     for key, row in content["units"].items():
@@ -85,9 +139,36 @@ def build_baseline(content: dict[str, Any], *, company: str, strategy: str, unit
         shown = display["entities"][key]
         data.append({"key": key, "name": shown["name"], "symptom": shown["symptom"]})
     assets = [dict(item) for item in baseline["assets"]]
+    applications = [dict(item) for item in assets if item.get("category") in {"Applications", "Collaboration", "Data"}]
+    strategy_note = (display.get("strategy_notes") or {}).get(strategy_key) or {}
+    trained = scoring["kpis"].get("K19_trained", {}).get("start")
+    trained_value = float(trained) if trained is not None else 0.0
+    workforce = {
+        "people": sum(row["headcount"] for row in units),
+        "system_users": sum(row["users"] for row in units),
+        "units": len(units),
+        "trained_pct": round(trained_value * 100, 1),
+        "trained_text": f"{trained_value * 100:.1f}%",
+        "note": "No formal training programs yet: learning is on the job and spreadsheet-based.",
+    }
+    perspective_rows = [
+        {
+            "key": key,
+            "name": display["perspectives"][key],
+            "weight": float(weight),
+            "weight_text": f"{float(weight) * 100:.0f}%",
+        }
+        for key, weight in scoring["perspectives"].items()
+    ]
     return {
         "company": company,
         "strategy": strategy,
+        "strategy_key": strategy_key,
+        "strategy_brief": {
+            "summary": strategy_note.get("summary") or "",
+            "focus": list(strategy_note.get("focus") or []),
+        },
+        "strategy_kpis": _strategy_kpis(content, strategy_key, team_count),
         "industry": display["industry_label"],
         "headline": baseline["headline"],
         "summary": list(baseline["summary"]),
@@ -98,8 +179,11 @@ def build_baseline(content: dict[str, Any], *, company: str, strategy: str, unit
         },
         "assets": assets,
         "asset_count": len(assets),
+        "applications": applications,
         "units": units,
         "data": data,
+        "workforce": workforce,
+        "perspectives": perspective_rows,
         "financials": _financial_rows(content),
         "kpis": _kpi_rows(content),
     }

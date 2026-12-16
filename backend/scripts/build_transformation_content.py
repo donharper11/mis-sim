@@ -57,6 +57,27 @@ RIVAL_COMPANIES = [
 ]
 INCUMBENTS = ["Meridian Energy Group", "Atlas Power Cells"]
 
+# Student-facing strategy briefs for the Strategy screen. The focus keys must exist in
+# scoring.kpis; the screen shows the opening values and targets from that block.
+STRATEGY_NOTES = {
+    "cost_leadership": {
+        "summary": "Win by running the lowest-cost battery operation in the industry. Every unit is judged on yield, cost per good kWh and tight purchasing.",
+        "focus": ["K3_cost_kwh", "K11_yield", "K15_ap_match"],
+    },
+    "differentiation": {
+        "summary": "Win by offering a product and experience rivals cannot copy. Yield, customer advocacy and fast warranty resolution lead the scorecard.",
+        "focus": ["K11_yield", "NPS", "K10_warranty"],
+    },
+    "customer_supplier_intimacy": {
+        "summary": "Win by locking customers and suppliers into the firm. Keep buyers from leaving, deliver on time and keep supply flowing.",
+        "focus": ["K6_churn", "K8_on_time", "K14_supply_fill"],
+    },
+    "focus_strategy": {
+        "summary": "Win by serving one chosen segment better than anyone else. Market share in the segment, retention and advocacy matter most.",
+        "focus": ["K5_share", "K6_churn", "NPS"],
+    },
+}
+
 # design/10 §3.1: total headcount by value-chain unit (614 people). System-user pools are in
 # the model's POOL map; both are shown on the starting-estate company view.
 HEADCOUNT = {
@@ -260,6 +281,7 @@ def content() -> dict:
             "rival_companies": RIVAL_COMPANIES,
             "incumbents": INCUMBENTS,
             "industry_label": "Battery manufacturing",
+            "strategy_notes": STRATEGY_NOTES,
         },
         "baseline": BASELINE,
         "use": {"support_hours_base": 2000, "support_hours_per_hire": {"support": 400, "integration": 400},

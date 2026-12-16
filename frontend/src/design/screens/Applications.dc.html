@@ -107,13 +107,28 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 </sc-if>
 <sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
-<p style="margin:0;font-size:14px;line-height:1.5;color:#44546F">{{caseNote}}</p>
+<div class="dc-livebar" style="max-width:1240px"><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Round 0 estate</span><span>{{caseNote}}</span></div>
 </sc-if>
 
 <sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></span><h1 class="pg-title">Applications</h1><span class="pg-tag">Laudon ch. 2, 9</span></div>
 <p class="pg-desc">The systems each unit works in every day: what to buy, build or keep.</p>
 </header>
+<sc-if value="{{liveHasApps}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Applications in use today" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+<div><h2 style="margin:0;font-size:17px;font-weight:700">Systems in use today</h2><div style="font-size:12px;color:#5E6B81">{{liveAppCount}} inherited business applications and data stores are already live across the firm</div></div>
+<span class="dc-chip" style="background:#DCFFF1;color:#216E4E"><span class="dc-dot dc-pulse" style="width:6px;height:6px"></span>Live since Round 0</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px">
+<sc-for list="{{liveApps}}" as="a"><div class="dc-card" style="border-left:4px solid {{a.color}}">
+<div style="display:flex;gap:10px;align-items:center"><span class="dc-tile" style="background:{{a.tint}};color:{{a.color}}">{{a.code}}</span><div style="min-width:0"><div style="font-weight:700;font-size:15px">{{a.name}}</div><div style="font-size:11px;color:#5E6B81">{{a.category}} · {{a.vendor}}</div></div></div>
+<div style="font-size:13px;color:#44546F;line-height:1.45">{{a.used_for}}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><span class="dc-chip" style="background:#DCFFF1;color:#216E4E"><span class="dc-dot dc-pulse" style="width:6px;height:6px"></span>Live since Round 0</span><span class="dc-chip" style="background:{{a.ratingBg}};color:{{a.ratingFg}}">{{a.rating}}</span></div>
+</div></sc-for>
+</div>
+</section>
+</sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
@@ -549,8 +564,16 @@ class Component extends DCLogic {
         save: function () { var ix = st.edit - legacyRows.length; if (ix < 0) { self.setState({ edit: -1, ed: null }); return; } var n = st.added.slice(); var q2 = APROD[e.vendor]; n[ix] = Object.assign({}, r0, r0.arch === 'Custom' ? { vendor: q2[2], prodId: e.vendor } : { pid: e.vendor, app: q2[1], vendor: q2[2], prodId: e.vendor }, { tierI: e.tier, tier: TIERS[e.tier], adds: e.adds, addons: e.adds.map(function (kk) { return uu.adds.filter(function (a) { return a.key === kk; })[0].name; }), fit: fitE, cost: newCost, pending: true }); self.setState({ added: n, edit: -1, ed: null }); } };
     }
     var pfeat = ['P1', 'P2', 'P4', 'P5', 'P6'];
+    var liveBase = self.props.live && self.props.live.baseline ? self.props.live.baseline : null;
+    var APP_TONES = { Applications: ['#0C66E4', '#E9F2FF', 'APP'], Collaboration: ['#007A78', '#E6F7F5', 'COL'], Data: ['#5E4DB2', '#F3F0FF', 'DAT'] };
+    var RATING_TONES = { Good: ['#DCFFF1', '#216E4E'], Fair: ['#FFF7D6', '#7F5F01'], Poor: ['#FFECEB', '#AE2E24'] };
+    var liveApps = ((liveBase && liveBase.applications) || []).map(function (a) {
+      var t = APP_TONES[a.category] || ['#5E6B81', '#F1F2F4', 'SYS']; var r = RATING_TONES[a.rating] || ['#F1F2F4', '#44546F'];
+      return { name: a.name, category: a.category, vendor: a.vendor, used_for: a.used_for || '', rating: a.rating || '', color: t[0], tint: t[1], code: t[2], ratingBg: r[0], ratingFg: r[1] };
+    });
     return {
       platform: pfeat.map(function (p) { return { k: PN[p], v: Math.round(PR[p] * 100) + ' / 100', fg: wfg(PR[p]) }; }),
+      liveHasApps: liveApps.length > 0, liveAppCount: liveApps.length, liveApps: liveApps,
       isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isDemo: st.view === 'demo', dm: self.demoVals(U),
       showSample: !(self.props.live && self.props.live.demos && self.props.live.demos.length),
       showLive: !!(self.props.live && self.props.live.demos && self.props.live.demos.length),

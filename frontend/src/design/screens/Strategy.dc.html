@@ -101,11 +101,38 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 
 <sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span><h1 class="pg-title">Strategy</h1></div>
-<p class="pg-desc">The strategy this section was given.</p>
+<p class="pg-desc">The strategy this section was given, what it prioritises and where the firm starts.</p>
 </header>
-<section aria-label="Section strategy" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:8px;max-width:720px">
-<h2 style="margin:0;font-size:28px;font-weight:700">{{strategyName}}</h2>
-<p style="margin:0;font-size:16px;line-height:1.5">This is the strategy for this section. Choosing another one does not change the result.</p>
+<section aria-label="Section strategy" class="dc-card dc-scan" style="padding:22px;max-width:980px;background:linear-gradient(135deg,{{strategyTint}} 0%,#FFFFFF 62%);border-left:6px solid {{strategyColor}}">
+<div class="dc-livebar" style="background:transparent;border:0;padding:0"><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Strategy assigned</span><span>{{strategyContext}}</span></div>
+<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<span class="dc-tile" style="width:48px;height:48px;background:{{strategyColor}};color:#fff;font-size:14px">{{strategyGlyph}}</span>
+<div style="min-width:0;flex:1 1 320px"><h2 style="margin:0;font-size:30px;font-weight:800;color:{{strategyColor}};letter-spacing:-.01em">{{strategyName}}</h2><p style="margin:5px 0 0;font-size:15px;line-height:1.5;color:#44546F;max-width:760px">{{strategySummary}}</p></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<span class="dc-chip" style="background:{{strategyTint}};color:{{strategyColor}}">Chosen for this section</span>
+<span class="dc-chip" style="background:#fff;border:1px solid #DCDFE4;color:#44546F">4 perspectives · equal weight</span>
+<span class="dc-chip" style="background:#DCFFF1;color:#216E4E"><span class="dc-dot dc-pulse" style="width:6px;height:6px"></span>Round 0 baseline</span>
+</div>
+<p style="margin:0;font-size:12px;color:#5E6B81">This is the strategy for this section. Choosing another one does not change the result.</p>
+</section>
+
+<sc-if value="{{strategyHasKpis}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Strategy priorities" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:980px">
+<sc-for list="{{strategyKpis}}" as="k"><div class="dc-card" style="border-top:4px solid {{k.color}}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:13px;font-weight:700">{{k.name}}</div><div style="font-size:11px;color:#5E6B81">{{k.perspective}}</div></div><span class="dc-tile" style="background:{{k.tint}};color:{{k.color}}">{{k.code}}</span></div>
+<div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:26px;font-weight:800;font-variant-numeric:tabular-nums">{{k.value}}</span><span style="font-size:11px;color:#5E6B81">today</span></div>
+<div class="dc-meter"><span style="width:{{k.pct}}%;background:{{k.color}}"></span></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#5E6B81"><span>{{k.targetText}}</span><span>{{k.pctText}}</span></div>
+</div></sc-for>
+</section>
+</sc-if>
+
+<section aria-label="Scorecard perspectives" class="dc-card" style="max-width:980px">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center"><h2 style="margin:0;font-size:15px;font-weight:700">How the firm is scored</h2><span style="font-size:11px;color:#5E6B81">Every perspective counts at the end of each round</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+<sc-for list="{{strategyPerspectives}}" as="p"><div style="border:1px solid #DCDFE4;border-radius:7px;padding:12px;background:{{p.bg}};border-left:4px solid {{p.color}}"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;color:{{p.fg}}">{{p.name}}</span><span class="dc-tile" style="width:26px;height:26px;border-radius:6px;background:#fff;color:{{p.color}};font-size:9px">{{p.code}}</span></div><div style="font-size:21px;font-weight:800;margin-top:4px;color:{{p.fg}}">{{p.weight}}</div><div style="font-size:11px;color:{{p.fg}}">{{p.note}}</div></div></sc-for>
+</div>
 </section>
 </sc-if>
 
@@ -225,10 +252,30 @@ class Component extends DCLogic {
     else if (canChange) { actTitle = 'Change to ' + sc[0] + '?'; actText = 'This is your one change. It costs $5M and unsettles staff and customers for two rounds.'; actLabel = 'Review the change'; canAct = true; }
     else { actTitle = 'Strategy locked'; actText = 'Your strategy can no longer change. The table shows what ' + sc[0] + ' would have meant.'; canAct = false; actLabel = ''; }
     var saved = self.props.live || null;
+    var base = saved && saved.baseline ? saved.baseline : null;
+    var sk = base && base.strategy_key ? base.strategy_key : 'cost_leadership';
+    var SCOL = { cost_leadership: ['#007A78', '#E6F7F5', 'CL'], differentiation: ['#5E4DB2', '#F3F0FF', 'DF'], customer_supplier_intimacy: ['#0C66E4', '#E9F2FF', 'CI'], focus_strategy: ['#A54800', '#FFF3EB', 'FS'] };
+    var stratPal = SCOL[sk] || SCOL.cost_leadership;
+    var PCOL = { Financial: ['#0C66E4', '#E9F2FF'], Customer: ['#1F845A', '#DCFFF1'], Internal: ['#5E4DB2', '#F3F0FF'], 'Learning and growth': ['#A54800', '#FFF3EB'] };
+    var KCODE = { K3_cost_kwh: 'kWh', K11_yield: 'YLD', K15_ap_match: 'AP', NPS: 'NPS', K10_warranty: 'WAR', K6_churn: 'CHN', K8_on_time: 'OTD', K14_supply_fill: 'SUP', K5_share: 'SHR' };
+    var strategyKpis = ((base && base.strategy_kpis) || []).map(function (k) {
+      var c = PCOL[k.perspective] || ['#5E6B81', '#F1F2F4']; var has = typeof k.pct === 'number';
+      return { name: k.name, perspective: k.perspective, value: k.value, color: c[0], tint: c[1], code: KCODE[k.key] || 'KPI',
+        pct: has ? k.pct : 6, targetText: k.best ? ('Target ' + k.best) : 'Keep improving', pctText: has ? (k.pct + '% of target') : 'Opening level' };
+    });
+    var PCODES = { financial: ['#0C66E4', '#E9F2FF', '#0055CC', 'FIN', 'Revenue, margin and cost'], customer: ['#1F845A', '#DCFFF1', '#164B35', 'CUS', 'Churn, NPS and delivery'], internal: ['#5E4DB2', '#F3F0FF', '#352C63', 'INT', 'Yield, close days and uptime'], learning: ['#A54800', '#FFF3EB', '#533F04', 'LRN', 'Training, hiring and turnover'] };
+    var strategyPerspectives = ((base && base.perspectives) || []).map(function (p) {
+      var c = PCODES[p.key] || ['#5E6B81', '#F1F2F4', '#44546F', 'PER', ''];
+      return { name: p.name, weight: p.weight_text, color: c[0], bg: c[1], fg: c[2], code: c[3], note: c[4] };
+    });
     return {
       showSample: !saved,
       showLive: !!saved,
-      strategyName: saved ? (saved.name || '') : '',
+      strategyName: saved ? (saved.name || (base && base.strategy) || '') : '',
+      strategyColor: stratPal[0], strategyTint: stratPal[1], strategyGlyph: stratPal[2],
+      strategySummary: base && base.strategy_brief && base.strategy_brief.summary ? base.strategy_brief.summary : 'This is the strategy for this section. Choosing another one does not change the result.',
+      strategyContext: base ? [base.company, base.platform && base.platform.label, base.workforce ? (base.workforce.people + ' people') : ''].filter(Boolean).join(' · ') : '',
+      strategyHasKpis: strategyKpis.length > 0, strategyKpis: strategyKpis, strategyPerspectives: strategyPerspectives,
       round: String(round), curName: S[cur][0], selName: sc[0], lockLine: lockLine, lockFg: free ? '#216E4E' : locked ? '#AE2E24' : '#7F5F01',
       timeline: [['Rounds 1–2: choose freely', round <= 2], ['Rounds 3–5: one change, $5M', round >= 3 && round <= 5], ['Round 6 on: locked', round >= 6]].map(function (t, i) { return { label: t[0], bg: t[1] ? '#0C66E4' : '#F1F2F4', fg: t[1] ? '#fff' : '#44546F', arrow: i < 2 ? '→' : '' }; }),
       strats: Object.keys(S).map(function (k) { var s = S[k], on = sel === k; return { code: k, name: s[0], short: s[1], means: s[2], suits: s[3], teams: TEAMS[k], color: s[4], band: s[5], checked: on ? 'true' : 'false', isCur: cur === k, border: on ? '2px solid ' + s[4] : '1px solid #DCDFE4', pick: function () { self.setState({ sel: k }); } }; }),

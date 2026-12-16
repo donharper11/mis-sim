@@ -137,6 +137,35 @@ function prepare(html) {
   css = css.replace("body{", ":host{");
   css += "\n:host{display:block;min-height:100vh;background:#fff}";
   css += "\nbutton.dc-signout{margin-top:8px;border:0;border-top:1px solid #DCDFE4;background:none;width:100%;text-align:left;cursor:pointer;font:inherit;color:#2C3E5D}";
+  css += `
+.dc-livebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 13px;border-radius:7px;background:linear-gradient(90deg,#F1F7FF 0%,#F2FBF7 55%,#FFFAF0 100%);border:1px solid #DCDFE4;font-size:12px;color:#44546F}
+.dc-livebadge{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#216E4E;background:#DCFFF1;border:1px solid #B5E3CF;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.dc-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#22A06B;box-shadow:0 0 0 3px rgba(34,160,107,.16);flex:none}
+.dc-dot.blue{background:#0C66E4;box-shadow:0 0 0 3px rgba(12,102,228,.14)}
+.dc-dot.amber{background:#E2B203;box-shadow:0 0 0 3px rgba(226,178,3,.18)}
+.dc-dot.red{background:#C9372C;box-shadow:0 0 0 3px rgba(201,55,44,.15)}
+.dc-dot.slate{background:#8590A2;box-shadow:0 0 0 3px rgba(133,144,162,.16)}
+.dc-card{background:#fff;border:1px solid #DCDFE4;border-radius:7px;box-shadow:0 1px 2px rgba(9,30,66,.08);padding:16px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.dc-tile{width:38px;height:38px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:12px;letter-spacing:.02em}
+.dc-meter{height:7px;border-radius:99px;background:#EBECF0;overflow:hidden}
+.dc-meter>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0C66E4,#22A06B);transition:width .4s ease}
+.dc-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}
+.dc-scan{position:relative;overflow:hidden}
+.dc-scan::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.5) 42%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.dc-live-chip{display:inline-flex;align-items:center}
+.dc-live-chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#22A06B;margin-right:6px;flex:none}
+@media (prefers-reduced-motion: no-preference){
+  .dc-pulse{animation:dcPulse 1.9s ease-in-out infinite}
+  .dc-blink{animation:dcBlink 2.4s ease-in-out infinite}
+  .dc-scan::after{animation:dcScan 4.8s ease-in-out infinite}
+  .dc-drift{animation:dcDrift 7s ease-in-out infinite}
+  .dc-live-chip::before{animation:dcPulse 1.9s ease-in-out infinite}
+}
+@keyframes dcPulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes dcBlink{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes dcScan{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes dcDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+`;
   return { wrapper, css, Component };
 }
 
@@ -211,7 +240,10 @@ function applyFacts(root, facts) {
   if (facts.team) kids[1].textContent = facts.team;
   if (facts.budget) fillLabeled(kids[3], "IT budget", facts.budget);
   if (facts.lock) fillLabeled(kids[4], "Decisions lock", facts.lock);
-  if (facts.round) kids[5].textContent = facts.round;
+  if (facts.round) {
+    kids[5].textContent = facts.round;
+    kids[5].classList.add("dc-live-chip");
+  }
 }
 
 function ensureChrome(root) {

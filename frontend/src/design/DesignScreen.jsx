@@ -106,6 +106,16 @@ function saveLessonProgress(instanceId, id, state) {
     .catch((error) => ({ error: errorMessage(error, "This lesson could not be saved.") }));
 }
 
+function numberFrom(text) {
+  const match = String(text ?? "").replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+  return match ? Number(match[0]) : null;
+}
+
+function withBaseline(live, transformation) {
+  if (transformation?.baseline) live.baseline = transformation.baseline;
+  return live;
+}
+
 function dashboardLive(view) {
   const history = Array.isArray(view?.history) ? view.history : [];
   const latest = history.length ? history[history.length - 1] : null;
@@ -130,10 +140,15 @@ function dashboardLive(view) {
       revenue_text: "—",
       firm_score_text: "—",
       status: row.status,
+      share: row.share,
     })),
   ];
   const keyKpiKeys = ["revenue", "op_margin", "K3_cost_kwh", "K11_yield", "K8_on_time", "K15_ap_match", "K16_close_days", "K18_uptime"];
   const kpis = baseline?.kpis || [];
+  const trend = history.map((row) => {
+    const rev = (row.market || []).find((item) => item?.name === "Revenue");
+    return { round: row.round, firm: numberFrom(row.firm_score), revenue: numberFrom(rev?.text) };
+  });
   return {
     closed: Boolean(latest),
     round: latest?.round ?? null,
@@ -144,6 +159,7 @@ function dashboardLive(view) {
     baseline,
     baselineKpis: keyKpiKeys.map((key) => kpis.find((row) => row.key === key)).filter(Boolean),
     companies,
+    trend,
   };
 }
 
@@ -160,7 +176,18 @@ function percentText(shareValue, suffix) {
 
 function rolloutLive(view) {
   const live = mapLive(view);
+  const baseline = view?.baseline || null;
+  const inherited = (baseline?.assets || []).map((asset) => ({
+    name: asset.name,
+    category: asset.category,
+    vendor: asset.vendor,
+    used_for: asset.used_for,
+    implemented: asset.implemented,
+    rating: asset.rating,
+  }));
   return {
+    baseline,
+    inherited,
     orders: (live.buys || []).map((buy) => ({
       name: live.products.find((row) => row.id === buy.option)?.name || "—",
       rollout: labelOf(live.rollouts, buy.rollout) || "—",
@@ -232,12 +259,13 @@ export default function DesignScreen({ view, context }) {
           return;
         }
         try {
-          const [demos, progress] = await Promise.all([
+          const [demos, progress, transformation] = await Promise.all([
             apiClient.get(`/instances/${instanceId}/learning/demos`),
             apiClient.get(`/instances/${instanceId}/learning`),
+            apiClient.get(`/instances/${instanceId}/transformation`),
           ]);
           if (cancel) return;
-          const live = demosLive(demos.data, progress.data);
+          const live = withBaseline(demosLive(demos.data, progress.data), transformation.data);
           if (live.demos.length !== 3) {
             showProblem(host, "This case does not include the three vendor demos.");
             return;
@@ -255,12 +283,13 @@ export default function DesignScreen({ view, context }) {
           return;
         }
         try {
-          const [lessons, progress] = await Promise.all([
+          const [lessons, progress, transformation] = await Promise.all([
             apiClient.get(`/instances/${instanceId}/learning/lessons`),
             apiClient.get(`/instances/${instanceId}/learning`),
+            apiClient.get(`/instances/${instanceId}/transformation`),
           ]);
           if (cancel) return;
-          const live = lessonLive(lessons.data, progress.data);
+          const live = withBaseline(lessonLive(lessons.data, progress.data), transformation.data);
           const lesson = live.lesson;
           if (!lesson || !lesson.screens?.length || !lesson.questions?.length) {
             showProblem(host, "This case does not include a sample lesson.");
@@ -314,7 +343,18 @@ export default function DesignScreen({ view, context }) {
           showProblem(host, "This section does not have a strategy.");
           return;
         }
-        screenProps.live = { name: strategyName };
+        if (!instanceId) {
+          screenProps.live = { name: strategyName };
+        } else {
+          try {
+            const response = await apiClient.get(`/instances/${instanceId}/transformation`);
+            if (cancel) return;
+            screenProps.live = { name: strategyName, baseline: response.data?.baseline || null };
+          } catch (error) {
+            if (!cancel) showProblem(host, errorMessage(error, "The strategy could not be loaded."));
+            return;
+          }
+        }
       }
       if (view === "inbox" || view === "lab" || view === "powerhouse") {
         screenProps.live = { note: true };

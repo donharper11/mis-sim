@@ -140,6 +140,18 @@ def _check_display(c: dict[str, Any]) -> None:
         raise ValueError("a rival company cannot also be a non-player incumbent")
     if not str(display.get("industry_label") or "").strip():
         raise ValueError("display.industry_label is required")
+    notes = display.get("strategy_notes")
+    if not isinstance(notes, dict) or not notes:
+        raise ValueError("display.strategy_notes must describe each strategy for the Strategy screen")
+    for key, note in notes.items():
+        if not isinstance(note, dict) or not str(note.get("summary") or "").strip():
+            raise ValueError(f"display.strategy_notes.{key} needs a summary")
+        focus = note.get("focus")
+        if not isinstance(focus, list) or not focus:
+            raise ValueError(f"display.strategy_notes.{key} needs at least one focus KPI")
+        for kpi in focus:
+            if kpi not in c["scoring"]["kpis"]:
+                raise ValueError(f"display.strategy_notes.{key} names an unknown KPI: {kpi}")
     baseline = c.get("baseline")
     if not isinstance(baseline, dict):
         raise ValueError("transformation content needs a baseline block for the starting estate")

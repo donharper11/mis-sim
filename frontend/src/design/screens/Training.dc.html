@@ -104,7 +104,34 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <p class="pg-desc">{{pageDesc}}</p>
 </header>
 <sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
-<p style="margin:0;font-size:14px;line-height:1.5;color:#44546F">{{caseNote}}</p>
+<div class="dc-livebar" style="max-width:1240px"><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Round 0 workforce</span><span>{{caseNote}}</span></div>
+</sc-if>
+<sc-if value="{{liveHasWorkforce}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Workforce at round zero" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+<h2 style="margin:0;font-size:17px;font-weight:700">Workforce today</h2>
+<span class="dc-chip" style="background:#FFF7D6;color:#7F5F01"><span class="dc-dot amber dc-pulse" style="width:6px;height:6px"></span>No formal training yet</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+<sc-for list="{{workforceTiles}}" as="w"><div class="dc-card" style="border-top:4px solid {{w.color}}">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:12px;color:#5E6B81">{{w.label}}</div><span class="dc-tile" style="width:30px;height:30px;background:{{w.tint}};color:{{w.color}};font-size:10px">{{w.code}}</span></div>
+<div style="font-size:26px;font-weight:800;font-variant-numeric:tabular-nums">{{w.value}}</div>
+<div class="dc-meter" style="margin-top:4px"><span style="width:{{w.pct}}%;background:{{w.color}}"></span></div>
+<div style="font-size:11px;color:#5E6B81">{{w.note}}</div>
+</div></sc-for>
+</div>
+<section class="dc-card" aria-label="Training coverage">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h3 style="margin:0;font-size:14px;font-weight:700">Training coverage</h3><span style="font-size:12px;color:#5E6B81">{{trainedText}} of {{systemUsers}} system users have formal training</span></div>
+<div class="dc-meter" style="height:10px"><span style="width:{{trainedPct}}%;background:#E2B203"></span></div>
+<div style="font-size:12px;color:#5E6B81">{{workforceNote}}</div>
+</section>
+<section class="dc-card" aria-label="People and system users by unit">
+<h3 style="margin:0;font-size:14px;font-weight:700">People and system users by unit</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">
+<sc-for list="{{unitPills}}" as="u"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #EBECF0;border-radius:6px;padding:8px 10px;background:{{u.bg}}"><span style="font-size:12px;font-weight:600;color:#172B4D">{{u.name}}</span><span style="font-size:11px;color:#5E6B81;white-space:nowrap"><strong style="color:{{u.color}}">{{u.users}}</strong> users · {{u.headcount}} staff</span></div></sc-for>
+</div>
+</section>
+</section>
 </sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
@@ -468,10 +495,25 @@ class Component extends DCLogic {
       { label: '5 Review', ask: 'review', title: 'Review', ch: '', intro: 'Check the program, then save it so rollouts can use it.' }
     ];
     var liveOn = !!(self.props.live && self.props.live.lesson);
+    var liveBase = self.props.live && self.props.live.baseline ? self.props.live.baseline : null;
+    var wf = liveBase && liveBase.workforce ? liveBase.workforce : null;
+    var usersPct = wf && wf.people ? Math.round(wf.system_users / wf.people * 100) : 0;
+    var workforceTiles = wf ? [
+      { code: 'PPL', label: 'People', value: wf.people, pct: 100, color: '#0C66E4', tint: '#E9F2FF', note: 'across all units' },
+      { code: 'USR', label: 'System users', value: wf.system_users, pct: usersPct, color: '#5E4DB2', tint: '#F3F0FF', note: usersPct + '% of staff use systems' },
+      { code: 'TRN', label: 'Formal training', value: wf.trained_text, pct: wf.trained_pct, color: '#A54800', tint: '#FFF3EB', note: 'opening coverage' },
+      { code: 'UNI', label: 'Operating units', value: wf.units, pct: 100, color: '#007A78', tint: '#E6F7F5', note: 'value-chain units' }
+    ] : [];
+    var UNIT_TONES = ['#0C66E4', '#007A78', '#5E4DB2', '#A54800', '#1F845A'];
+    var unitPills = ((liveBase && liveBase.units) || []).map(function (u, i) {
+      return { name: u.name, users: u.users, headcount: u.headcount, color: UNIT_TONES[i % UNIT_TONES.length], bg: i % 2 ? '#FAFBFC' : '#fff' };
+    });
     return {
       showSample: !liveOn, showLive: liveOn, isLesson: st.view === 'lesson',
+      liveHasWorkforce: !!wf, trainedPct: wf ? wf.trained_pct : 0, trainedText: wf ? wf.trained_text : '', systemUsers: wf ? wf.system_users : 0,
+      workforceTiles: workforceTiles, unitPills: unitPills, workforceNote: wf ? wf.note : '',
       caseNote: liveOn ? 'This lesson is yours. It does not change the firm score.' : '',
-      pageDesc: liveOn ? 'Try the sample lesson for this case.' : 'Set up the training programs your rollouts use.',
+      pageDesc: liveOn ? 'The workforce you inherit, and the sample lesson for this case.' : 'Set up the training programs your rollouts use.',
       lessonBlurb: liveOn ? (self.props.live.lesson.lede || '') : '',
       lessonLine: liveOn ? ((self.props.live.lesson.id || 'Lesson') + ' · this does not change the firm score') : '',
       goLesson: function () { self.setState({ view: 'lesson', note: '' }); },

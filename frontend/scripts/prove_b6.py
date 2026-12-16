@@ -222,7 +222,7 @@ def main() -> None:
             choose(pack, "10-round model")
             instructor.get_by_role("button", name="Bind pack").click()
             expect(instructor.get_by_text("Pack bound and pinned to this setup.")).to_be_visible()
-            expect(instructor.get_by_text("quellis_transformation 0.4.0")).to_be_visible()
+            expect(instructor.get_by_text("quellis_transformation 0.4.1")).to_be_visible()
 
             for number in (1, 2, 3):
                 instructor.get_by_role("button", name="Create team").click()
@@ -246,7 +246,7 @@ def main() -> None:
             expect(instructor.get_by_text("Simulation started. Round 1 is open.")).to_be_visible()
             instructor.get_by_role("button", name="Open round controls").click()
             expect(instructor.get_by_text("1 of 10", exact=True)).to_be_visible()
-            expect(instructor.get_by_text("quellis_transformation 0.4.0")).to_be_visible()
+            expect(instructor.get_by_text("quellis_transformation 0.4.1")).to_be_visible()
 
             for player in players:
                 context = browser.new_context(viewport={"width": 1440, "height": 900})
