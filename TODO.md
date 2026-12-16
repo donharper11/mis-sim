@@ -6,43 +6,55 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
 
-## 2026-12-16 — rival companies, starting estate, navigation and pack calibration
+## 2026-12-16 — rival companies, starting estate, visual redesign and pack calibration
 
 User premise: **each student team runs a separate competing battery company**. Build work
-recorded this day (not yet deployed):
+recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8` then `bd60a80`
+(production/public/API all at `bd60a80`; live Sections A/B/C switched to 0.4.1):
 
-- [x] **GATE-FIXES — LOCAL PASS:** the four lifecycle fixture failures from the new
+- [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
   `runtime_learning.py`, and the plain-shell `DATABASE_URL` guard failures are fixed.
-- [x] **BASELINE-01 — LOCAL PASS:** `quellis_transformation` moves to **0.4.0**. Its
-  `transformation.yaml` carries the Round-0 inherited estate (10 systems from design/10 §2
-  and design/09 S37/S38), unit headcounts, 10 fictional rival company names and the two
-  non-player incumbent leaders. Both `quellis_energy` and the isolation twin stay on 0.3.1.
-  The transformation API now returns `baseline` and `industry` views.
-- [x] **NAV-01 — LOCAL PASS:** Dashboard shows the live company baseline and the shared
-  industry board (rival teams + incumbents, equal baseline shares); IT infrastructure shows
-  the inherited estate, platform, units and data areas; the top bar shows the industry label
-  and the team's rival company. Inbox, IT Lab, IT Powerhouse and People are removed from the
-  navigation (direct routes still show their designed frames). Responsive checks at
-  1440/1280/1024/720 show no horizontal overflow.
-- [x] **RIVAL-NAMES — LOCAL PASS:** cohort seed, Section C setup scripts and the ten-round
-  switch script assign the pack's fictional rival names; default Team names are replaced
-  only when switching untouched sections.
-- [x] **CALIB-01 — LOCAL PASS:** pack-level calibration only (no UI controls):
+- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.4.1** (0.4.0 added the
+  Round-0 inherited estate from design/10 §2 and design/09 S37/S38, unit headcounts, 10
+  fictional rival company names and two non-player incumbent leaders; 0.4.1 adds
+  `display.strategy_notes`). Both `quellis_energy` and the isolation twin stay on 0.3.1.
+  The transformation API returns `baseline` and `industry` views, plus strategy briefs,
+  focus KPIs with full-marks percentages, workforce totals, inherited applications and
+  perspective weights.
+- [x] **NAV-01 — DONE:** the Dashboard is tabbed — **Overview** (hero, KPI meters, company
+  snapshot, estate pulse, inherited summary), **Performance** (KPI bars, cost structure,
+  round trend chart and perspective weights) and **Industry** (market-share donut, rival
+  board, incumbents). Strategy, Applications, Training, Rollout and IT infrastructure show
+  Round-0 data with colour, icon tiles, live pulses and responsive cards; the shared
+  runtime adds pulsing status dots, a live top-bar chip and scan animation (reduced-motion
+  safe). Inbox, IT Lab, IT Powerhouse and People stay out of the navigation (direct routes
+  show their designed frames). Responsive checks at 1440/1280/1024/720 show no horizontal
+  overflow on any screen or Dashboard tab.
+- [x] **RIVAL-NAMES — DONE:** cohort seed, Section C setup scripts and the ten-round switch
+  script assign the pack's fictional rival names; live Sections A/B/C now show Ampfield
+  Energy and Cellmark Power, round 1 of 10, with `started_at` set.
+- [x] **CALIB-01 — DONE:** pack-level calibration only (no UI controls):
   `app/transformation/calibrate.py` + `scripts/calibrate_transformation.py` report the
   authored settings and check design/10 targets on the real engine. All checks pass; the
-  opening order now uses the pack's K11 base instead of an engine literal.
-- [x] **SWEEP-01 — LOCAL PASS (disposable stack):** `make check` 947 passed, 49 PostgreSQL
-  tests skipped only because URLs absent; those 49 pass on a disposable PostgreSQL container
-  (**947 + 49 = 996** with the full environment). Frontend lint/build pass. Browser proofs
-  passed: `prove_company.py`, `prove_design_screens.py`, `prove_a7.py`, and the full
-  ten-round `prove_b6.py` (firm scores 81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483).
-- [ ] **OPS-04 — OPEN before live use:** deploy the branch and run
-  `backend/scripts/switch_section_to_ten_round_case.py --section A --section B --section C --apply`
-  (pack 0.4.0 renames default teams and sets `started_at`). Existing live Section C still
-  has `started_at = NULL` and M2-301 still uses the development password; repair/rotate
-  before recruiting a class. README/BATTLECARD remain stale (DOC-02). Independent review
-  (QA-05/QA-07), cohort profiling (QA-08), AI and second-vertical work remain as below.
+  opening order uses the pack's K11 base instead of an engine literal.
+- [x] **SWEEP-01 — DONE (disposable stack + production proof):** `make check` **948 passed,
+  49 PostgreSQL tests skipped only because URLs absent**, all 13 guards green; those 49 pass
+  on a disposable PostgreSQL container (**948 + 49 = 997** with the full environment).
+  Frontend lint/build pass. Browser proofs passed: `prove_company.py` (tabbed Dashboard and
+  all Round-0 pages), `prove_dashboard.py`, `prove_strategy.py`, `prove_applications.py`,
+  `prove_training.py`, `prove_design_screens.py`, `prove_a7.py`, `prove_b1.py` (closed-round
+  result, trend and industry results) and the full ten-round `prove_b6.py` (81.7% / 49.6% /
+  24.8%; grades 0.8173 / 0.4958 / 0.2483). `prove_company.py` also passed against
+  `https://mis-sim.camdani.com`.
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`bd60a80`), `deploy/deploy.sh` backed up the
+  database and rebuilt API/frontend, and `switch_section_to_ten_round_case.py --apply`
+  registered pack 0.4.1 and moved Sections A/B/C while untouched. `deploy.sh --check` is
+  in sync.
+- [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
+  it and update the stored demo credentials before recruiting a class. README/BATTLECARD
+  remain stale (DOC-02). Independent review (QA-05/QA-07), cohort profiling (QA-08), AI and
+  second-vertical work remain as below.
 
 ## 2026-12-08 — platform review, fixes, redeploy and restyle
 
