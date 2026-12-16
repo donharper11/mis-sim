@@ -10,8 +10,8 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 
 User premise: **each student team runs a separate competing battery company**. Build work
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
-`86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809` and scope split `31733f5`
-(production/public/API all at `31733f5`; live Sections A/B/C on 0.4.2, round 1, untouched):
+`86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5` and enterprise modals `8fc4151`
+(production/public/API all at `8fc4151`; live Sections A/B/C on 0.4.2, round 1, untouched):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -56,6 +56,26 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
   with Add). IT infrastructure View Existing lists only the six inherited hardware, network,
   end-user and plant assets, excluding business applications and data stores shown on
   Applications.
+- [x] **UX-REV-05 — DONE:** each decision page has a distinct 1040px enterprise modal using only
+  real pack/database fields: Applications shows business fit (units, capability bars, catalog
+  fit), commercials/timing and a delivery plan; IT infrastructure shows the current platform,
+  infrastructure profile, commercials/capacity and deployment plan; Rollout shows rollout and
+  cut-over with the pack's training/capital context, system context and a decision record;
+  Training shows program scope, training plan (rollout + coverage only, with system cut-over
+  and licences read-only) and workforce context. Modals have a header tile/eyebrow/status,
+  metric strip, two-column body with decision-record sidebar, and footer actions. Add-wizard
+  step labels and step 2 fields are page-specific. `prove_decision_screens.py` now asserts the
+  distinct sections and that Training does not expose cut-over/licences editors.
+- [ ] **MODEL-FIELDS-01 — OPEN (design/model gap):** specs exist for richer decision fields
+  (design/09 S35 infrastructure modules/tiers, S36/S42 application architecture/tier/features,
+  S39/S40 rollout process-redesign/rights/project-team/sponsor/power-user/incentive sliders,
+  S44 training format/provider/hours/practice/coaching), but they were never added to the
+  10-round contract: `simulation_sheet_v1` `model_buy` stores only option, rollout, train,
+  licences, cutover; `transformation.yaml` options carry need, kind, risk, capex, opex, lead,
+  fit, caps and units; the old 6-round tables (`arch_node`, `platform_service`,
+  `deployment_org_state`, `decision_line`, etc.) are empty on transformation sections. We did
+  not invent fields in the UI. Promoting these needs a written field dictionary, pack/schema
+  changes, engine rules and recalibration with a pack-version bump.
 - [x] **RIVAL-NAMES — DONE:** cohort seed, Section C setup scripts and the ten-round switch
   script assign the pack's fictional rival names; live Sections A/B/C now show Ampfield
   Energy and Cellmark Power, round 1 of 10, with `started_at` set.
@@ -76,7 +96,7 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
   full ten-round `prove_b6.py` (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483).
   Responsive checks show zero horizontal overflow and modals fit 1440/1280/1024/720.
   `prove_company.py` also passed against `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED:** branch pushed (`31733f5`), `deploy/deploy.sh` backed up the
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`8fc4151`), `deploy/deploy.sh` backed up the
   database and rebuilt API/frontend; live Sections A/B/C remain on 0.4.2 round 1 untouched.
   `deploy.sh --check` is in sync.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
