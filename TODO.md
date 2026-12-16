@@ -9,28 +9,40 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 ## 2026-12-16 — rival companies, starting estate, visual redesign and pack calibration
 
 User premise: **each student team runs a separate competing battery company**. Build work
-recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8` then `bd60a80`
-(production/public/API all at `bd60a80`; live Sections A/B/C switched to 0.4.1):
+recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
+`86f66fd`, then the final UX revision `412233a` (production/public/API all at `412233a`;
+live Sections A/B/C switched to 0.4.2):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
   `runtime_learning.py`, and the plain-shell `DATABASE_URL` guard failures are fixed.
-- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.4.1** (0.4.0 added the
+- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.4.2** (0.4.0 added the
   Round-0 inherited estate from design/10 §2 and design/09 S37/S38, unit headcounts, 10
-  fictional rival company names and two non-player incumbent leaders; 0.4.1 adds
-  `display.strategy_notes`). Both `quellis_energy` and the isolation twin stay on 0.3.1.
-  The transformation API returns `baseline` and `industry` views, plus strategy briefs,
-  focus KPIs with full-marks percentages, workforce totals, inherited applications and
-  perspective weights.
-- [x] **NAV-01 — DONE:** the Dashboard is tabbed — **Overview** (hero, KPI meters, company
-  snapshot, estate pulse, inherited summary), **Performance** (KPI bars, cost structure,
-  round trend chart and perspective weights) and **Industry** (market-share donut, rival
-  board, incumbents). Strategy, Applications, Training, Rollout and IT infrastructure show
-  Round-0 data with colour, icon tiles, live pulses and responsive cards; the shared
-  runtime adds pulsing status dots, a live top-bar chip and scan animation (reduced-motion
-  safe). Inbox, IT Lab, IT Powerhouse and People stay out of the navigation (direct routes
-  show their designed frames). Responsive checks at 1440/1280/1024/720 show no horizontal
-  overflow on any screen or Dashboard tab.
+  fictional rival company names and two non-player incumbent leaders; 0.4.1 added
+  `display.strategy_notes`; 0.4.2 adds `display.kpi_units` / `display.unit_codes` for the
+  unit-grouped Performance view). Both `quellis_energy` and the isolation twin stay on 0.3.1.
+  The transformation API returns `baseline`, `industry`, `strategies`, `strategy`, and a
+  scorecard with the weighted opening index and four perspective scores.
+- [x] **UX-REV-02 — DONE:** `/` lands on the Dashboard's sparse **Scorecard** tab: one dark
+  weighted Performance index with a ring gauge, four equal perspective cards, and four
+  equal big-number KPI cards with colour meters. The Dashboard uses standard underline tabs
+  (Scorecard / Performance / Industry), the old hero/summary/estate-pulse blocks are gone,
+  and the round result/trend appears once rounds close. **Performance** groups every KPI
+  under the nine units that own it (equal-height cards). **Industry** keeps the market-share
+  donut and board. Cards measured equal within each row (Scorecard 221x216 / 280x148,
+  Performance 377x238, Strategy 278x236). Responsive overflow is zero at 1440/1280/1024/720.
+- [x] **STRATEGY-01 — DONE:** the Strategy page shows all four pack strategies with focus
+  KPIs and saves a declaration change via the existing controls endpoint (pending until the
+  round closes; verified that advancing changes the topbar to the new strategy). The four
+  scorecard perspectives stay equally weighted in this 10-round build and that is stated on
+  the page. The old "Strategy assigned" hero and duplicate scorecard block are removed.
+- [x] **DECISIONS-01 — DONE:** IT infrastructure no longer shows Units/system users or Data
+  areas; it shows the platform and inherited estate cards and links to the places where
+  decisions are saved: Marketplace (systems, rollout, training, licences, hires) and Data
+  hub (audit/cleanse/govern). Applications, Training and Rollout also link to Marketplace
+  with a short note; Strategy is the one real decision on its own screen. The original
+  prototype sample branches remain in each `.dc.html` for reference when no live data is
+  loaded.
 - [x] **RIVAL-NAMES — DONE:** cohort seed, Section C setup scripts and the ten-round switch
   script assign the pack's fictional rival names; live Sections A/B/C now show Ampfield
   Energy and Cellmark Power, round 1 of 10, with `started_at` set.
@@ -41,15 +53,16 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8` then `b
 - [x] **SWEEP-01 — DONE (disposable stack + production proof):** `make check` **948 passed,
   49 PostgreSQL tests skipped only because URLs absent**, all 13 guards green; those 49 pass
   on a disposable PostgreSQL container (**948 + 49 = 997** with the full environment).
-  Frontend lint/build pass. Browser proofs passed: `prove_company.py` (tabbed Dashboard and
-  all Round-0 pages), `prove_dashboard.py`, `prove_strategy.py`, `prove_applications.py`,
+  Frontend lint/build pass. Browser proofs passed: `prove_company.py` (sparse Scorecard,
+  unit-grouped Performance, Industry, four-strategy Strategy, decision links),
+  `prove_dashboard.py`, `prove_strategy.py` (select/save/reload), `prove_applications.py`,
   `prove_training.py`, `prove_design_screens.py`, `prove_a7.py`, `prove_b1.py` (closed-round
   result, trend and industry results) and the full ten-round `prove_b6.py` (81.7% / 49.6% /
   24.8%; grades 0.8173 / 0.4958 / 0.2483). `prove_company.py` also passed against
   `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED:** branch pushed (`bd60a80`), `deploy/deploy.sh` backed up the
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`412233a`), `deploy/deploy.sh` backed up the
   database and rebuilt API/frontend, and `switch_section_to_ten_round_case.py --apply`
-  registered pack 0.4.1 and moved Sections A/B/C while untouched. `deploy.sh --check` is
+  registered pack 0.4.2 and moved Sections A/B/C while untouched. `deploy.sh --check` is
   in sync.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
   it and update the stored demo credentials before recruiting a class. README/BATTLECARD
