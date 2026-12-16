@@ -65,16 +65,27 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planNoOptions}}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #C7CCD4;border-radius:7px;padding:14px;background:#F7F8FA;font-size:13px;color:#44546F">{{planNoOptionsText}}</div></sc-if>
 </sc-if>
 <sc-if value="{{planStepConfig}}" hint-placeholder-val="{{ false }}">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px">
+<div style="display:flex;flex-direction:column;gap:6px">
 <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Rollout approach
-<select value="{{planDraft.rollout}}" onChange="{{planSetRollout}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planRolloutOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
-<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Cut-over
-<select value="{{planDraft.cutover}}" onChange="{{planSetCutover}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planCutoverOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
-<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">People trained, percent
-<input type="number" min="0" max="100" step="5" value="{{planDraft.train}}" onInput="{{planSetTrain}}" onChange="{{planSetTrain}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;color:#172B4D"></label>
-<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Licences, percent
-<input type="number" min="0" max="100" step="5" value="{{planDraft.licences}}" onInput="{{planSetLicences}}" onChange="{{planSetLicences}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;color:#172B4D"></label>
+<select value="{{planDraft.rollout}}" onChange="{{planSetRollout}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planRolloutOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<div style="font-size:12px;color:#5E6B81;line-height:1.45">{{planRolloutHelp}}</div>
 </div>
+<sc-if value="{{planWizardShowCutover}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Cut-over
+<select value="{{planDraft.cutover}}" onChange="{{planSetCutover}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planCutoverOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+<div style="font-size:12px;color:#5E6B81;line-height:1.45">{{planCutoverHelp}}</div>
+</div>
+</sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">People trained, percent
+<input type="number" min="0" max="100" step="5" value="{{planDraft.train}}" onInput="{{planSetTrain}}" onChange="{{planSetTrain}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label>
+<sc-if value="{{planWizardShowLicences}}" hint-placeholder-val="{{ false }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Licences, percent
+<input type="number" min="0" max="100" step="5" value="{{planDraft.licences}}" onInput="{{planSetLicences}}" onChange="{{planSetLicences}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label>
+</sc-if>
+</div>
+<sc-if value="{{planWizardTrainingDefaults}}" hint-placeholder-val="{{ false }}"><div style="border:1px solid #EBECF0;border-radius:6px;padding:10px 12px;background:#F7F8FA;font-size:12px;color:#44546F;line-height:1.5">{{planWizardTrainingDefaults}}</div></sc-if>
 <p style="margin:0;font-size:12px;color:#5E6B81;line-height:1.5">{{planDraftSummary}}</p>
 </sc-if>
 <sc-if value="{{planStepReview}}" hint-placeholder-val="{{ false }}">
@@ -93,36 +104,169 @@ export const LIVE_PLAN_MARKUP = `
 </sc-if>
 
 <sc-if value="{{planModalOpen}}" hint-placeholder-val="{{ false }}">
-<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
-<div role="dialog" aria-modal="true" aria-label="{{planModal.title}}" class="card" style="width:min(960px,96vw);max-height:90vh;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;background:#fff">
-<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div style="font-size:12px;color:#5E6B81">{{planModal.meta}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:700">{{planModal.title}}</h2></div><span class="dc-chip" style="background:{{planModal.statusBg}};color:{{planModal.statusFg}}">{{planModal.status}}</span></div>
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.58);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60">
+<div role="dialog" aria-modal="true" aria-label="{{planModal.title}}" class="card" style="width:min(1040px,96vw);max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 20px 56px rgba(9,30,66,.30);border-top:4px solid {{planModal.accent}}">
+<header style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:18px 24px 14px;border-bottom:1px solid #DCDFE4">
+<div style="display:flex;gap:12px;align-items:flex-start;min-width:0">
+<span class="dc-tile" style="width:42px;height:42px;background:{{planModal.tint}};color:{{planModal.accent}};font-size:11px">{{planModal.code}}</span>
+<div style="min-width:0">
+<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E6B81">{{planModal.eyebrow}}</div>
+<h2 style="margin:2px 0 0;font-size:22px;font-weight:700;line-height:1.25;color:#172B4D">{{planModal.title}}</h2>
+<div style="font-size:13px;color:#5E6B81;margin-top:2px">{{planModal.subtitle}}</div>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:8px;flex:none">
+<span class="dc-chip" style="background:{{planModal.statusBg}};color:{{planModal.statusFg}}">{{planModal.status}}</span>
+<button type="button" aria-label="Dismiss dialog" onClick="{{planModal.close}}" style="font:inherit;border:1px solid #DCDFE4;background:#fff;color:#44546F;border-radius:4px;width:32px;height:32px;cursor:pointer;font-size:18px;line-height:1">×</button>
+</div>
+</header>
+<div style="padding:18px 24px 20px;overflow:auto;display:flex;flex-direction:column;gap:16px">
+<sc-if value="{{planModal.isInherited}}" hint-placeholder-val="{{ false }}">
 <p style="margin:0;font-size:14px;color:#44546F;line-height:1.55">{{planModal.summary}}</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
-<sc-for list="{{planModal.facts}}" as="f"><div style="border:1px solid #EBECF0;border-radius:6px;padding:10px 12px;background:#FAFBFC"><div style="font-size:11px;color:#5E6B81">{{f.k}}</div><div style="font-size:13px;font-weight:600;margin-top:2px;line-height:1.4">{{f.v}}</div></div></sc-for>
+<sc-for list="{{planModal.facts}}" as="f"><div style="border:1px solid #EBECF0;border-radius:7px;padding:11px 13px;background:#F7F8FA"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81">{{f.k}}</div><div style="font-size:13px;font-weight:600;margin-top:3px;line-height:1.4;color:#172B4D">{{f.v}}</div></div></sc-for>
 </div>
+<div role="note" style="border-left:3px solid #85B8FF;background:#F1F7FF;border-radius:0 6px 6px 0;padding:10px 12px;font-size:12px;color:#44546F;line-height:1.55">{{planModal.note}}</div>
+</sc-if>
+<sc-if value="{{planModal.hasProduct}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+<sc-for list="{{planModal.metrics}}" as="m"><div style="border:1px solid #EBECF0;border-radius:7px;padding:10px 12px;background:#F7F8FA"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81">{{m.k}}</div><div style="font-size:14px;font-weight:700;color:#172B4D;margin-top:3px;line-height:1.35">{{m.v}}</div></div></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:18px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+
+<sc-if value="{{planModal.isApplications}}" hint-placeholder-val="{{ false }}">
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0;font-size:14px;font-weight:700">Business fit</h3>
+<sc-if value="{{planModal.what}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{planModal.what}}</p></sc-if>
+<sc-if value="{{planModal.hasUnits}}" hint-placeholder-val="{{ false }}"><div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;margin-bottom:5px">Units served</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{planModal.units}}" as="u"><span class="dc-chip" style="background:#E9F2FF;color:#0055CC">{{u}}</span></sc-for></div></div></sc-if>
+<sc-if value="{{planModal.hasCaps}}" hint-placeholder-val="{{ false }}"><div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;margin-bottom:6px">Capabilities delivered</div><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{planModal.caps}}" as="c"><div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:8px;align-items:center;font-size:12px"><span>{{c.label}}</span><span class="dc-meter" style="margin:0"><span style="width:{{c.pct}}%;background:#0C66E4"></span></span><strong style="text-align:right">{{c.levelText}}</strong></div></sc-for></div></div></sc-if>
+<p style="margin:0;font-size:12px;color:#5E6B81">{{planModal.fitText}} · Delivery risk: {{planModal.risk}}</p>
+</section>
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0;font-size:14px;font-weight:700">Commercials and timing</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+<div><div style="font-size:11px;color:#5E6B81">Upfront</div><strong style="font-size:14px">{{planModal.capexText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Per round from go-live</div><strong style="font-size:14px">{{planModal.perText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Ready in</div><strong style="font-size:14px">{{planModal.readyText}}</strong></div>
+</div>
+<sc-if value="{{planModal.slipText}}" hint-placeholder-val="{{ false }}"><div role="note" style="font-size:12px;color:#A54800;background:#FFF3EB;border-radius:5px;padding:8px 10px;line-height:1.45">{{planModal.slipText}}</div></sc-if>
+<sc-if value="{{planModal.adoptionText}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#216E4E">{{planModal.adoptionText}}</div></sc-if>
+</section>
 <sc-if value="{{planModal.editable}}" hint-placeholder-val="{{ false }}">
-<div style="border-top:1px solid #DCDFE4;padding-top:14px;display:flex;flex-direction:column;gap:12px">
-<h3 style="margin:0;font-size:15px;font-weight:700">Edit for the next round</h3>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
-<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Rollout approach
-<select value="{{planModal.rollout}}" onChange="{{planModal.setRollout}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planRolloutOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
-<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Cut-over
-<select value="{{planModal.cutover}}" onChange="{{planModal.setCutover}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planCutoverOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
-<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">People trained, percent
-<input type="number" min="0" max="100" step="5" value="{{planModal.train}}" onInput="{{planModal.setTrain}}" onChange="{{planModal.setTrain}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;color:#172B4D"></label>
-<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Licences, percent
-<input type="number" min="0" max="100" step="5" value="{{planModal.licences}}" onInput="{{planModal.setLicences}}" onChange="{{planModal.setLicences}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;color:#172B4D"></label>
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:#FAFBFC">
+<h3 style="margin:0;font-size:14px;font-weight:700">Delivery plan for this round</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Rollout approach<select value="{{planModal.rollout}}" onChange="{{planModal.setRollout}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planRolloutOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">{{planModal.rolloutHelp}}</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Cut-over<select value="{{planModal.cutover}}" onChange="{{planModal.setCutover}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planCutoverOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">{{planModal.cutoverHelp}}</div></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">People trained, percent<input type="number" min="0" max="100" step="5" value="{{planModal.train}}" onInput="{{planModal.setTrain}}" onChange="{{planModal.setTrain}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Licences, percent<input type="number" min="0" max="100" step="5" value="{{planModal.licences}}" onInput="{{planModal.setLicences}}" onChange="{{planModal.setLicences}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label>
 </div>
-<p style="margin:0;font-size:12px;color:#5E6B81;line-height:1.5">{{planModal.note}}</p>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{planModal.isInfrastructure}}" hint-placeholder-val="{{ false }}">
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0;font-size:14px;font-weight:700">Infrastructure profile</h3>
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #EBECF0;border-radius:6px;padding:10px 12px;background:#F7F8FA"><div><div style="font-size:11px;color:#5E6B81">Current platform</div><strong style="font-size:14px">{{planModal.platformLabel}}</strong><div style="font-size:12px;color:#5E6B81;margin-top:2px">{{planModal.platformNote}}</div></div><div><div style="font-size:11px;color:#5E6B81">Sourcing</div><strong style="font-size:14px">{{planModal.kindLabel}}</strong></div></div>
+<sc-if value="{{planModal.hasUnits}}" hint-placeholder-val="{{ false }}"><div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;margin-bottom:5px">Units served</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{planModal.units}}" as="u"><span class="dc-chip" style="background:#E9F2FF;color:#0055CC">{{u}}</span></sc-for></div></div></sc-if>
+<sc-if value="{{planModal.hasCaps}}" hint-placeholder-val="{{ false }}"><div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;margin-bottom:6px">Platform capabilities</div><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{planModal.caps}}" as="c"><div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:8px;align-items:center;font-size:12px"><span>{{c.label}}</span><span class="dc-meter" style="margin:0"><span style="width:{{c.pct}}%;background:#0C66E4"></span></span><strong style="text-align:right">{{c.levelText}}</strong></div></sc-for></div></div></sc-if>
+<p style="margin:0;font-size:12px;color:#5E6B81">{{planModal.fitText}} · Delivery risk: {{planModal.risk}}</p>
+</section>
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0;font-size:14px;font-weight:700">Commercials and capacity</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+<div><div style="font-size:11px;color:#5E6B81">Upfront</div><strong style="font-size:14px">{{planModal.capexText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Per round from go-live</div><strong style="font-size:14px">{{planModal.perText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Lead time</div><strong style="font-size:14px">{{planModal.readyText}}</strong></div>
+</div>
+<sc-if value="{{planModal.slipText}}" hint-placeholder-val="{{ false }}"><div role="note" style="font-size:12px;color:#A54800;background:#FFF3EB;border-radius:5px;padding:8px 10px;line-height:1.45">{{planModal.slipText}}</div></sc-if>
+<sc-if value="{{planModal.adoptionText}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#216E4E">{{planModal.adoptionText}}</div></sc-if>
+</section>
+<sc-if value="{{planModal.editable}}" hint-placeholder-val="{{ false }}">
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:#FAFBFC">
+<h3 style="margin:0;font-size:14px;font-weight:700">Deployment plan for this round</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Rollout approach<select value="{{planModal.rollout}}" onChange="{{planModal.setRollout}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planRolloutOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">{{planModal.rolloutHelp}}</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Cut-over<select value="{{planModal.cutover}}" onChange="{{planModal.setCutover}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planCutoverOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">{{planModal.cutoverHelp}}</div></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">People trained, percent<input type="number" min="0" max="100" step="5" value="{{planModal.train}}" onInput="{{planModal.setTrain}}" onChange="{{planModal.setTrain}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Licences, percent<input type="number" min="0" max="100" step="5" value="{{planModal.licences}}" onInput="{{planModal.setLicences}}" onChange="{{planModal.setLicences}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label>
+</div>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{planModal.isRollout}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{planModal.editable}}" hint-placeholder-val="{{ false }}">
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:14px;background:#FAFBFC">
+<h3 style="margin:0;font-size:14px;font-weight:700">Rollout plan for this round</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Rollout approach<select value="{{planModal.rollout}}" onChange="{{planModal.setRollout}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planRolloutOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">{{planModal.rolloutHelp}}</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Cut-over<select value="{{planModal.cutover}}" onChange="{{planModal.setCutover}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planCutoverOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">{{planModal.cutoverHelp}}</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">People trained, percent<input type="number" min="0" max="100" step="5" value="{{planModal.train}}" onInput="{{planModal.setTrain}}" onChange="{{planModal.setTrain}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">Share of the unit's people trained before go-live.</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Licences, percent<input type="number" min="0" max="100" step="5" value="{{planModal.licences}}" onInput="{{planModal.setLicences}}" onChange="{{planModal.setLicences}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">Share of the unit's people licensed to use it.</div></div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{planModal.isOwned}}" hint-placeholder-val="{{ false }}">
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:14px;font-weight:700">Rollout record</h3>
+<sc-for list="{{planModal.planRows}}" as="r"><div style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="color:#5E6B81">{{r.k}}</span><strong>{{r.v}}</strong></div></sc-for>
+</section>
+</sc-if>
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0;font-size:14px;font-weight:700">System context</h3>
+<sc-if value="{{planModal.what}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{planModal.what}}</p></sc-if>
+<sc-if value="{{planModal.hasUnits}}" hint-placeholder-val="{{ false }}"><div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;margin-bottom:5px">Units served</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{planModal.units}}" as="u"><span class="dc-chip" style="background:#E9F2FF;color:#0055CC">{{u}}</span></sc-for></div></div></sc-if>
+<sc-if value="{{planModal.hasCaps}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{planModal.caps}}" as="c"><div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:8px;align-items:center;font-size:12px"><span>{{c.label}}</span><span class="dc-meter" style="margin:0"><span style="width:{{c.pct}}%;background:#0C66E4"></span></span><strong style="text-align:right">{{c.levelText}}</strong></div></sc-for></div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:12px"><div><span style="color:#5E6B81">Upfront</span><br><strong>{{planModal.capexText}}</strong></div><div><span style="color:#5E6B81">Per round</span><br><strong>{{planModal.perText}}</strong></div><div><span style="color:#5E6B81">Lead time</span><br><strong>{{planModal.readyText}}</strong></div></div>
+<sc-if value="{{planModal.slipText}}" hint-placeholder-val="{{ false }}"><div role="note" style="font-size:12px;color:#A54800;background:#FFF3EB;border-radius:5px;padding:8px 10px;line-height:1.45">{{planModal.slipText}}</div></sc-if>
+<sc-if value="{{planModal.adoptionText}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#216E4E">{{planModal.adoptionText}}</div></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{planModal.isTraining}}" hint-placeholder-val="{{ false }}">
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0;font-size:14px;font-weight:700">Program scope</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"><div><div style="font-size:11px;color:#5E6B81">Covers system</div><strong style="font-size:14px">{{planModal.productName}}</strong></div><div><div style="font-size:11px;color:#5E6B81">Category</div><strong style="font-size:14px">{{planModal.cat}}</strong></div><div><div style="font-size:11px;color:#5E6B81">Sourcing</div><strong style="font-size:14px">{{planModal.kindLabel}}</strong></div></div>
+<sc-if value="{{planModal.hasUnits}}" hint-placeholder-val="{{ false }}"><div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;margin-bottom:5px">Audience: units served by the system</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{planModal.units}}" as="u"><span class="dc-chip" style="background:#E9F2FF;color:#0055CC">{{u}}</span></sc-for></div></div></sc-if>
+</section>
+<sc-if value="{{planModal.editable}}" hint-placeholder-val="{{ false }}">
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:#FAFBFC">
+<h3 style="margin:0;font-size:14px;font-weight:700">Training plan for this round</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
+<div style="display:flex;flex-direction:column;gap:5px"><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Rollout approach<select value="{{planModal.rollout}}" onChange="{{planModal.setRollout}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planRolloutOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label><div style="font-size:11px;color:#5E6B81;line-height:1.4">Training cost: {{planModal.rolloutHelp}}</div></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">People trained, percent<input type="number" min="0" max="100" step="5" value="{{planModal.train}}" onInput="{{planModal.setTrain}}" onChange="{{planModal.setTrain}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;border-top:1px solid #EBECF0;padding-top:10px"><div><div style="font-size:11px;color:#5E6B81">System cut-over</div><strong style="font-size:13px">{{planModal.cutoverLabel}}</strong></div><div><div style="font-size:11px;color:#5E6B81">System licences</div><strong style="font-size:13px">{{planModal.licenceText}}</strong></div></div>
+<div style="font-size:11px;color:#5E6B81;line-height:1.45">System cut-over and licences are set on the system's plan and stay unchanged here.</div>
+</section>
+</sc-if>
+<section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0;font-size:14px;font-weight:700">Workforce context</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px"><div><div style="font-size:11px;color:#5E6B81">People</div><strong style="font-size:15px">{{planModal.workforcePeople}}</strong></div><div><div style="font-size:11px;color:#5E6B81">System users</div><strong style="font-size:15px">{{planModal.workforceUsers}}</strong></div><div><div style="font-size:11px;color:#5E6B81">Formal training coverage</div><strong style="font-size:15px">{{planModal.workforceTrained}}</strong></div></div>
+<div style="font-size:12px;color:#5E6B81;line-height:1.5">{{planModal.workforceNote}}</div>
+</section>
+</sc-if>
+
+</div>
+<aside style="border:1px solid #DCDFE4;border-radius:8px;background:#FAFBFC;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+<h3 style="margin:0;font-size:14px;font-weight:700">Decision record</h3>
+<sc-for list="{{planModal.atGlance}}" as="a"><div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:1.4"><span style="color:#5E6B81">{{a.k}}</span><strong style="text-align:right;color:#172B4D">{{a.v}}</strong></div></sc-for>
+<div style="border-top:1px solid #EBECF0;padding-top:9px;font-size:12px;color:#5E6B81;line-height:1.5">{{planModal.note}}</div>
+</aside>
 </div>
 </sc-if>
 <sc-if value="{{planModal.message}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{planModal.message}}</p></sc-if>
-<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid #DCDFE4;padding-top:14px">
+</div>
+<footer style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:13px 24px;border-top:1px solid #DCDFE4;background:#FAFBFC">
 <sc-if value="{{planModal.canRemove}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{planModal.remove}}" style="border:1px solid #AE2E24;color:#AE2E24;background:#fff">{{planModal.removeLabel}}</button></sc-if>
+<span style="flex:1 1 auto"></span>
 <button type="button" class="btn" onClick="{{planModal.close}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Close</button>
 <sc-if value="{{planModal.canReplace}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planModal.replace}}">Plan a replacement</button></sc-if>
 <sc-if value="{{planModal.editable}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planModal.save}}" style="opacity:{{planModal.saveOpacity}}">{{planModal.saveLabel}}</button></sc-if>
-</div>
+</footer>
 </div>
 </div>
 </sc-if>

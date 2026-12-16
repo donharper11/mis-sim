@@ -74,9 +74,9 @@ def main() -> None:
 
         main.get_by_role("button", name=re.compile(r"Add a new application")).first.click()
         expect(main.get_by_role("heading", name="Add a new application", exact=True)).to_be_visible()
-        expect(main.get_by_text("1 Choose system", exact=True)).to_be_visible()
+        expect(main.get_by_text("1 Select application", exact=True)).to_be_visible()
         main.get_by_role("button", name=re.compile(r"HubSpot")).click()
-        main.get_by_role("button", name=re.compile(r"Next: rollout and people")).click()
+        main.get_by_role("button", name=re.compile(r"Next: delivery plan")).click()
         main.get_by_label("Rollout approach").select_option(label="Basic training")
         main.get_by_label("Cut-over").select_option(label="Big bang")
         main.get_by_label("People trained, percent").fill("80")
@@ -90,6 +90,8 @@ def main() -> None:
         main.get_by_role("button", name="Save for this round").click()
         expect(main.get_by_role("status").filter(has_text="HubSpot saved for this round.")).to_be_visible()
         dialog = open_modal_card(main, "HubSpot")
+        for section in ("Business fit", "Capabilities delivered", "Commercials and timing", "Delivery plan for this round"):
+            expect(dialog.get_by_text(section, exact=True).first).to_be_visible()
         expect(dialog.get_by_text("95%", exact=False)).to_have_count(0)
         dialog.get_by_label("People trained, percent").fill("65")
         dialog.get_by_role("button", name="Save changes").click()
@@ -111,6 +113,8 @@ def main() -> None:
         expect(main.get_by_text("Basic training", exact=False).first).to_be_visible()
         expect(main.get_by_text("Big bang", exact=False).first).to_be_visible()
         dialog = open_modal_card(main, "HubSpot")
+        for section in ("Rollout plan for this round", "System context", "Decision record"):
+            expect(dialog.get_by_text(section, exact=True).first).to_be_visible()
         for text in ("Basic training", "Big bang", "65% trained", "90% licensed"):
             expect(dialog.get_by_text(text, exact=False).first).to_be_visible()
         dialog.get_by_label("Licences, percent").fill("75")
@@ -134,6 +138,10 @@ def main() -> None:
         expect(main.get_by_role("heading", name="View existing training programs", exact=True)).to_be_visible()
         expect(main.get_by_text("Training coverage 65%", exact=False).first).to_be_visible()
         dialog = open_modal_card(main, "HubSpot")
+        for section in ("Program scope", "Training plan for this round", "Workforce context"):
+            expect(dialog.get_by_text(section, exact=True).first).to_be_visible()
+        expect(dialog.get_by_label("Cut-over")).to_have_count(0)
+        expect(dialog.get_by_label("Licences, percent")).to_have_count(0)
         dialog.get_by_label("People trained, percent").fill("60")
         dialog.get_by_role("button", name="Save changes").click()
         expect(main.get_by_role("status").filter(has_text="Changes saved for this round.")).to_be_visible()
@@ -141,7 +149,7 @@ def main() -> None:
         main.get_by_role("button", name="← Back", exact=True).click()
         main.get_by_role("button", name=re.compile(r"Add a new training program")).first.click()
         expect(main.get_by_role("heading", name="Add a new training program", exact=True)).to_be_visible()
-        expect(main.get_by_text("1 Choose system", exact=True)).to_be_visible()
+        expect(main.get_by_text("1 Select system", exact=True)).to_be_visible()
         main.get_by_role("button", name="← Back", exact=True).click()
 
         # IT infrastructure: estate list, inherited modal, filtered Add wizard, edit and remove.
@@ -164,13 +172,15 @@ def main() -> None:
         expect(options.first).to_be_visible()
         assert 1 <= options.count() <= 8, "infrastructure wizard must show platform, data or AI options only"
         main.get_by_role("button", name=re.compile(r"Cloud warehouse")).first.click()
-        main.get_by_role("button", name=re.compile(r"Next: rollout and people")).click()
+        main.get_by_role("button", name=re.compile(r"Next: deployment plan")).click()
         main.get_by_label("People trained, percent").fill("70")
         main.get_by_role("button", name="Next: review").click()
         expect(main.get_by_text("Cloud warehouse", exact=False).first).to_be_visible()
         main.get_by_role("button", name="Save for this round").click()
         expect(main.get_by_role("status").filter(has_text="Cloud warehouse saved for this round.")).to_be_visible()
         dialog = open_modal_card(main, "Cloud warehouse")
+        for section in ("Infrastructure profile", "Commercials and capacity", "Deployment plan for this round"):
+            expect(dialog.get_by_text(section, exact=True).first).to_be_visible()
         dialog.get_by_label("People trained, percent").fill("50")
         dialog.get_by_role("button", name="Save changes").click()
         expect(main.get_by_role("status").filter(has_text="Changes saved for this round.")).to_be_visible()

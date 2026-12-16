@@ -81,6 +81,26 @@ function codeFor(key, fallback) {
   return fallback || String(key || "?").slice(0, 3).toUpperCase();
 }
 
+function planRolloutHelpFor(rollouts, key) {
+  const row = (rollouts || []).find((item) => item.key === key);
+  return row && row.training_text ? row.training_text : "rollout training rate";
+}
+
+function planTrainingDefaultsFor(cutovers, cutover, licences) {
+  return `System plan defaults: cut-over ${labelOf(cutovers, cutover)}, ${pctText(licences)} licences.`;
+}
+
+function capabilityBars(product) {
+  return ((product && product.needs) || []).map((item) => {
+    const text = String(item);
+    const parts = text.split(" · ");
+    const label = parts[0] || text;
+    const levelText = parts[1] || "";
+    const match = levelText.match(/(\d+)/);
+    return { label, levelText, pct: match ? Math.max(0, Math.min(100, Number(match[1]))) : 0 };
+  });
+}
+
 function inheritedItems(kind, live, cfg) {
   const base = live.baseline || {};
   if (kind === "training") {
@@ -214,6 +234,7 @@ export function planVals(self, kind, opts) {
         id: item.id, kind: item.kind, optionKey: item.optionKey || "",
         title: item.name, meta: item.meta, status: item.status,
         statusBg: item.statusBg, statusFg: item.statusFg, summary: item.modalSummary || item.summary,
+        code: item.code, color: item.color, tint: item.tint, golive: item.golive,
         facts: item.facts || [
           { k: "Need", v: item.product.cat }, { k: "Type", v: item.product.type },
           { k: "Vendor", v: item.product.vendor }, { k: "Upfront", v: item.product.capexText },
@@ -323,23 +344,143 @@ export function planVals(self, kind, opts) {
   let planModal = null;
   if (modalRaw) {
     const editable = !!modalRaw.editable && modalRaw.kind === "planned";
+    const product = productById(modalRaw.optionKey);
+    const isInherited = !product;
+    const isApplications = kind === "applications" && !isInherited;
+    const isInfrastructure = kind === "infrastructure" && !isInherited;
+    const isRollout = kind === "rollout" && !isInherited;
+    const isTraining = kind === "training" && !isInherited;
+    const caps = product ? capabilityBars(product) : [];
+    const units = product ? (product.units || []) : [];
+    const risk = product ? ((product.tags || [])[0] || "—") : "—";
     const currentBuy = editable ? buys.find((b) => b.option === modalRaw.optionKey) : null;
     const editableRollout = modalRaw.rollout || (currentBuy && currentBuy.rollout) || "";
     const editableCutover = modalRaw.cutover || (currentBuy && currentBuy.cutover) || "";
     const editableTrain = modalRaw.train != null ? modalRaw.train : "0";
     const editableLicences = modalRaw.licences != null ? modalRaw.licences : "100";
+    const rolloutRow = (rollouts || []).find((row) => row.key === editableRollout) || null;
+    const cutoverRow = (cutovers || []).find((row) => row.key === editableCutover) || null;
+    const wf = (live && live.baseline && live.baseline.workforce) || null;
+    const platformInfo = (live && live.baseline && live.baseline.platform) || null;
+    const platformLabel = (platformInfo && platformInfo.label) || (live && live.platform) || "Legacy platform";
+    const platformNote = (platformInfo && platformInfo.note) || "";
+    const unitsText = units.length ? units.join(", ") : "—";
+    const tone = product ? (TONES[Number(product.needId)] || NEUTRAL) : [modalRaw.color || NEUTRAL[0], modalRaw.tint || NEUTRAL[1]];
+    const trainText = `${pctText(editableTrain)} trained`;
+    const licenceText = `${pctText(editableLicences)} licensed`;
+    const rolloutLabel = labelOf(rollouts, editableRollout);
+    const cutoverLabel = labelOf(cutovers, editableCutover);
+    const isOwned = modalRaw.kind === "owned";
+    const roundText = live && live.round ? `Round ${live.round} of ${live.totalRounds || 10}` : "This round";
+    const deliveryRows = [
+      { k: "Rollout", v: rolloutLabel }, { k: "Cut-over", v: cutoverLabel },
+      { k: "Training", v: trainText }, { k: "Licences", v: licenceText },
+    ];
+    const metrics = [];
+    const atGlance = [];
+    if (product) {
+      if (isRollout) {
+        metrics.push({ k: "Rollout approach", v: rolloutLabel }, { k: "Cut-over", v: cutoverLabel },
+          { k: "People trained", v: pctText(editableTrain) }, { k: "Licences", v: pctText(editableLicences) });
+      } else if (isTraining) {
+        metrics.push({ k: "People trained", v: pctText(editableTrain) }, { k: "Rollout approach", v: rolloutLabel },
+          { k: "Units served", v: units.length ? String(units.length) : "—" }, { k: "Status", v: modalRaw.status });
+      } else if (isInfrastructure) {
+        metrics.push({ k: "Category", v: product.cat }, { k: "Upfront", v: product.capexText },
+          { k: "Per round", v: product.perText }, { k: "Lead time", v: product.readyText });
+      } else {
+        metrics.push({ k: "Catalog fit", v: product.fitText || "—" }, { k: "Upfront", v: product.capexText },
+          { k: "Per round", v: product.perText }, { k: "Lead time", v: product.readyText });
+      }
+      if (isRollout) {
+        atGlance.push(
+          { k: "System", v: product.name }, { k: "Need", v: product.cat }, { k: "Sourcing", v: product.type },
+          { k: "Risk", v: risk }, { k: "Units served", v: unitsText }, { k: "Upfront", v: product.capexText },
+          { k: "Per round", v: product.perText }, { k: "Lead time", v: product.readyText },
+          { k: "Status", v: modalRaw.status },
+        );
+        if (modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
+        if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
+        atGlance.push(...deliveryRows);
+      } else if (isTraining) {
+        atGlance.push(
+          { k: "Covers", v: product.name }, { k: "Need", v: product.cat }, { k: "Sourcing", v: product.type },
+          { k: "Units served", v: unitsText }, { k: "Rollout", v: rolloutLabel },
+          { k: "System cut-over", v: cutoverLabel }, { k: "System licences", v: licenceText },
+          { k: "Status", v: modalRaw.status },
+        );
+        if (wf) {
+          atGlance.push({ k: "Workforce", v: `${wf.people} people` },
+            { k: "System users", v: `${wf.system_users} users` }, { k: "Formal training", v: wf.trained_text });
+        }
+      } else if (isInfrastructure) {
+        atGlance.push(
+          { k: "Category", v: product.cat }, { k: "Sourcing", v: product.type }, { k: "Risk", v: risk },
+          { k: "Current platform", v: platformLabel }, { k: "Units served", v: unitsText },
+          { k: "Status", v: modalRaw.status }, ...deliveryRows,
+        );
+        if (isOwned && modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
+        if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
+      } else {
+        atGlance.push(
+          { k: "Need", v: product.cat }, { k: "Sourcing", v: product.type }, { k: "Risk", v: risk },
+          { k: "Catalog fit", v: product.fitText || "—" }, { k: "Units served", v: unitsText },
+          { k: "Status", v: modalRaw.status }, ...deliveryRows,
+        );
+        if (isOwned && modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
+        if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
+      }
+    }
     const updateModal = (patch) => self.setState({ liveModal: { ...modalRaw, ...patch }, liveError: "" });
+    const note = isInherited
+      ? "This item is inherited or already ordered, so it is not edited directly. Use \"Plan a replacement\" to add a new system for the next round."
+      : editable
+        ? (isTraining
+          ? `Saving updates this training program's coverage and rollout approach for ${roundText}. Cut-over and licences stay as set on the system plan.`
+          : `Saving records these choices on ${roundText}'s decision sheet. They take effect when the round closes.`)
+        : `This system was ordered in an earlier round, so its record is read-only. Use "Plan a replacement" to add a new system for the next round.`;
     planModal = {
       ...modalRaw,
       editable,
       canRemove: editable,
       canReplace: !editable && !!modalRaw.canReplace,
+      isInherited, isApplications, isInfrastructure, isRollout, isTraining, isOwned,
+      hasProduct: !!product, hasCaps: caps.length > 0, hasUnits: units.length > 0,
+      caps, units, metrics, atGlance, facts: modalRaw.facts || [],
+      eyebrow: isInherited ? `${cfg.title} · inherited record`
+        : isApplications ? "Application decision"
+        : isInfrastructure ? "Infrastructure decision"
+        : isTraining ? "Training program" : "Rollout plan",
+      title: isInherited ? modalRaw.title
+        : isRollout ? `${product.name} rollout plan`
+        : isTraining ? `${product.name} training` : product.name,
+      subtitle: isInherited ? modalRaw.meta
+        : `${product.cat} · ${product.type}${risk ? ` · ${risk}` : ""}`,
+      accent: tone[0], tint: tone[1],
+      code: product ? (product.mono || "SYS") : (modalRaw.code || "REC"),
+      productName: product ? product.name : modalRaw.title,
+      what: product ? (product.what || "") : "",
+      planRows: deliveryRows,
+      cat: product ? product.cat : "",
+      kindLabel: product ? product.type : "",
+      risk,
+      fitText: product ? (product.fitText || "—") : "",
+      capexText: product ? product.capexText : "",
+      perText: product ? product.perText : "",
+      readyText: product ? product.readyText : "",
+      slipText: product ? (product.slip || "") : "",
+      adoptionText: product ? (product.adoption || "") : "",
+      rolloutLabel, cutoverLabel, trainText, licenceText,
+      rolloutHelp: rolloutRow ? rolloutRow.training_text : "",
+      cutoverHelp: cutoverRow ? cutoverRow.capital_text : "",
+      platformLabel, platformNote,
+      workforcePeople: wf ? String(wf.people) : "—",
+      workforceUsers: wf ? String(wf.system_users) : "—",
+      workforceTrained: wf ? wf.trained_text : "—",
+      workforceNote: wf ? wf.note : "",
       rollout: editableRollout, cutover: editableCutover,
       train: String(editableTrain), licences: String(editableLicences),
-      note: editable
-        ? "Changes are saved on this round's decision sheet and take effect when the round closes. Capital and running costs follow the chosen rollout and cut-over."
-        : "This item is inherited or already ordered, so it is not edited directly. Use \"Plan a replacement\" to add a new system for the next round.",
-      message: liveError,
+      note, message: liveError,
       saveLabel: saving ? "Saving…" : "Save changes",
       saveOpacity: saving ? ".5" : "1",
       removeLabel: "Remove from plan",
@@ -364,7 +505,13 @@ export function planVals(self, kind, opts) {
     };
   }
 
-  const stepLabels = ["1 Choose system", "2 Rollout and people", "3 Review and save"];
+  const stepLabels = kind === "applications"
+    ? ["1 Select application", "2 Delivery plan", "3 Review and save"]
+    : kind === "training"
+      ? ["1 Select system", "2 Training coverage", "3 Review and save"]
+      : kind === "rollout"
+        ? ["1 Select system", "2 Rollout approach", "3 Review and save"]
+        : ["1 Select capability", "2 Deployment plan", "3 Review and save"];
   const steps = stepLabels.map((label, index) => {
     const done = index < liveStep;
     const active = index === liveStep;
@@ -378,14 +525,24 @@ export function planVals(self, kind, opts) {
   const selectedLicences = clampPct(draft.licences);
   const product = selectedProduct;
   const review = product ? [
-    { k: "System", v: product.name }, { k: "Need", v: product.cat },
-    { k: "Type", v: `${product.type} · ${product.vendor}` },
+    { k: kind === "training" ? "Covers system" : "System", v: product.name },
+    { k: "Need", v: product.cat },
+    { k: "Sourcing", v: product.type },
+    { k: "Units served", v: (product.units || []).join(", ") || "—" },
     { k: "Upfront", v: product.capexText }, { k: "Per round", v: product.perText },
     { k: "Ready in", v: product.readyText },
     { k: "Rollout", v: labelOf(rollouts, draft.rollout) },
-    { k: "Cut-over", v: labelOf(cutovers, draft.cutover) },
-    { k: "People trained", v: pctText(selectedTrain) },
-    { k: "Licences", v: pctText(selectedLicences) },
+    ...(kind === "training"
+      ? [
+          { k: "People trained", v: pctText(selectedTrain) },
+          { k: "System cut-over", v: labelOf(cutovers, draft.cutover) },
+          { k: "System licences", v: pctText(selectedLicences) },
+        ]
+      : [
+          { k: "Cut-over", v: labelOf(cutovers, draft.cutover) },
+          { k: "People trained", v: pctText(selectedTrain) },
+          { k: "Licences", v: pctText(selectedLicences) },
+        ]),
   ] : [];
   const hasPlannedOrOwned = planItems.some((item) => item.kind === "planned" || item.kind === "owned");
   const listDesc = cfg.listDesc;
@@ -420,7 +577,13 @@ export function planVals(self, kind, opts) {
         ? "Choose the system this training program will cover. Saving also plans that system for this round with the training coverage you set."
         : `Choose the ${kind === "infrastructure" ? "infrastructure option" : "system"} to add for the next round.${uniqueNeedHint ? ` Available here: ${uniqueNeedHint}.` : ""}`)
       : liveStep === 1
-        ? "Choose how it rolls out, how it cuts over, and how much training and licensing the firm buys."
+        ? (kind === "training"
+          ? "Choose the rollout approach and how many of the system's people are trained. Cut-over and licences use the system plan defaults shown below."
+          : kind === "rollout"
+            ? "Choose the rollout approach, cut-over, training share and licences for this system."
+            : kind === "applications"
+              ? "Set the delivery plan for this application: rollout, cut-over, training and licences."
+              : "Set the deployment plan: rollout, cut-over, training and licences.")
         : "Check the details. Saving records the decision for this round; it takes effect when the round closes.",
     planStepPick: liveView === "wizard" && liveStep === 0,
     planStepConfig: liveView === "wizard" && liveStep === 1,
@@ -436,8 +599,17 @@ export function planVals(self, kind, opts) {
     planSetCutover: (event) => self.setState({ liveDraft: { ...draft, cutover: event.target.value }, liveError: "" }),
     planSetTrain: (event) => self.setState({ liveDraft: { ...draft, train: String(clampPct(event.target.value)) }, liveError: "" }),
     planSetLicences: (event) => self.setState({ liveDraft: { ...draft, licences: String(clampPct(event.target.value)) }, liveError: "" }),
+    planWizardShowCutover: kind !== "training",
+    planWizardShowLicences: kind !== "training",
+    planRolloutHelp: ((rollouts || []).find((row) => row.key === draft.rollout) || {}).training_text || "",
+    planCutoverHelp: ((cutovers || []).find((row) => row.key === draft.cutover) || {}).capital_text || "",
+    planWizardTrainingDefaults: kind === "training"
+      ? `System plan defaults: cut-over ${labelOf(cutovers, draft.cutover)}, ${pctText(selectedLicences)} licences.`
+      : "",
     planDraftSummary: product
-      ? `${product.name} · ${product.cat} · rollout ${labelOf(rollouts, draft.rollout)} · cut-over ${labelOf(cutovers, draft.cutover)}. Training ${pctText(selectedTrain)}, licences ${pctText(selectedLicences)}. Training cost is charged for the unit's people at the chosen rollout rate.`
+      ? (kind === "training"
+        ? `${product.name} · rollout ${labelOf(rollouts, draft.rollout)} (${planRolloutHelpFor(rollouts, draft.rollout)}). Training ${pctText(selectedTrain)} of the unit's people. ${planTrainingDefaultsFor(cutovers, draft.cutover, selectedLicences)}`
+        : `${product.name} · ${product.cat} · rollout ${labelOf(rollouts, draft.rollout)} · cut-over ${labelOf(cutovers, draft.cutover)}. Training ${pctText(selectedTrain)}, licences ${pctText(selectedLicences)}. Training cost is charged for the unit's people at the chosen rollout rate.`)
       : "Choose a system in step 1 to see its rollout and cost summary.",
     planReview: review,
     planStepBack: liveView === "wizard" && liveStep > 0,
@@ -446,7 +618,13 @@ export function planVals(self, kind, opts) {
     planWizardPrev: () => self.setState({ liveStep: Math.max(0, liveStep - 1), liveError: "" }),
     planWizardNext: wizardNext,
     planWizardSave: wizardSave,
-    planNextLabel: liveStep === 0 ? (draft.optionKey ? "Next: rollout and people" : "Choose a system") : "Next: review",
+    planNextLabel: liveStep === 0
+      ? (draft.optionKey
+        ? (kind === "training" ? "Next: training coverage"
+          : kind === "rollout" ? "Next: rollout approach"
+            : kind === "applications" ? "Next: delivery plan" : "Next: deployment plan")
+        : "Choose a system")
+      : "Next: review",
     planNextOpacity: liveStep === 0 && !draft.optionKey ? ".55" : "1",
     planSaveLabel: saving ? "Saving…" : "Save for this round",
     planSaveOpacity: saving ? ".5" : "1",
