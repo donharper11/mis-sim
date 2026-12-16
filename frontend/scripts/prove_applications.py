@@ -52,9 +52,10 @@ def main() -> None:
         expect(page.get_by_text("Fit-gap")).to_have_count(0)
         expect(page.get_by_text("/ 100")).to_have_count(0)
         expect(page.get_by_text("Best score")).to_have_count(0)
-        expect(page.get_by_role("button", name="Add a new application")).to_have_count(0)
-        expect(page.get_by_role("button", name="View existing applications")).to_have_count(0)
-        expect(page.get_by_text("These demos do not change the firm score.")).to_be_visible()
+        main = page.locator("main").first
+        expect(main.get_by_role("button", name=re.compile(r"Add a new application")).first).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"View existing applications")).first).to_be_visible()
+        expect(main.get_by_text("These demos do not change the firm score.")).to_be_visible()
         page.get_by_role("button", name=re.compile(r"Watch a vendor demo")).click()
         expect(page.get_by_role("heading", name="Vendor demos", exact=True)).to_be_visible()
         for name in PRODUCTS:

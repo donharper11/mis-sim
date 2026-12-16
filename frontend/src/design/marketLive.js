@@ -114,6 +114,7 @@ export function mapLive(view) {
     budget: view?.budget || {},
     round: view?.round,
     totalRounds: view?.total_rounds,
+    owned: view?.owned || [],
     platform: view?.platform?.label || "",
   };
 }

@@ -106,8 +106,15 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-for list="{{platform}}" as="p" hint-placeholder-count="5"><span>{{p.k}}: <strong style="color:{{p.fg}}">{{p.v}}</strong></span></sc-for>
 </div>
 </sc-if>
-<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
-<div class="dc-livebar" style="max-width:1240px"><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Round 0 estate</span><span>{{caseNote}}</span></div>
+<sc-live-plan></sc-live-plan>
+<sc-if value="{{planVisible}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{planIsLanding}}" hint-placeholder-val="{{ false }}">
+<section class="dc-card" aria-label="Vendor demos" style="max-width:1100px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;background:#F7F8FA;box-sizing:border-box">
+<span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">DEMO</span>
+<div style="flex:1 1 320px;min-width:0"><div style="font-size:15px;font-weight:700">Vendor demos</div><div style="font-size:13px;color:#44546F;line-height:1.5">Click through the three products in this case. These demos do not change the firm score.</div></div>
+<button type="button" class="btn primary" onClick="{{goDemo}}" style="border:1px solid #0C66E4;background:#0C66E4;color:#fff">Watch a vendor demo</button>
+</section>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
@@ -578,7 +585,7 @@ class Component extends DCLogic {
     return {
       platform: pfeat.map(function (p) { return { k: PN[p], v: Math.round(PR[p] * 100) + ' / 100', fg: wfg(PR[p]) }; }),
       liveHasApps: liveApps.length > 0, liveAppCount: liveApps.length, liveApps: liveApps,
-      isLanding: st.view === 'landing', isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isDemo: st.view === 'demo', dm: self.demoVals(U),
+      isLanding: st.view === 'landing' && !(self.props.live && self.props.live.demos && self.props.live.demos.length), isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isDemo: st.view === 'demo', dm: self.demoVals(U),
       showSample: !(self.props.live && self.props.live.demos && self.props.live.demos.length),
       showLive: !!(self.props.live && self.props.live.demos && self.props.live.demos.length),
       showFit: !(self.props.live && self.props.live.demos && self.props.live.demos.length),

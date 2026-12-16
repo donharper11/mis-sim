@@ -111,10 +111,6 @@ function numberFrom(text) {
   return match ? Number(match[0]) : null;
 }
 
-function withBaseline(live, transformation) {
-  if (transformation?.baseline) live.baseline = transformation.baseline;
-  return live;
-}
 
 function dashboardLive(view) {
   const history = Array.isArray(view?.history) ? view.history : [];
@@ -191,6 +187,7 @@ function rolloutLive(view) {
     rating: asset.rating,
   }));
   return {
+    ...live,
     baseline,
     inherited,
     orders: (live.buys || []).map((buy) => ({
@@ -209,7 +206,7 @@ async function saveMarket(instanceId, props, facts, plan) {
       expected_revision: props.live.revision,
       commands: commandsFrom(plan),
     });
-    const next = mapLive(response.data);
+    const next = { ...props.live, ...mapLive(response.data) };
     props.live = next;
     if (next.budget?.available_text) facts.budget = next.budget.available_text;
     return next;
@@ -246,7 +243,7 @@ export default function DesignScreen({ view, context }) {
     const loader = loaders[view] || loaders.dashboard;
 
     async function open() {
-      const screenProps = { round: facts.roundNumber };
+      const screenProps = { round: facts.roundNumber, planKind: view };
       if (view === "research") {
         if (!instanceId) {
           showProblem(host, "Research could not be loaded.");
@@ -283,12 +280,17 @@ export default function DesignScreen({ view, context }) {
             apiClient.get(`/instances/${instanceId}/transformation`),
           ]);
           if (cancel) return;
-          const live = withBaseline(demosLive(demos.data, progress.data), transformation.data);
+          const live = {
+            ...mapLive(transformation.data),
+            ...demosLive(demos.data, progress.data),
+            baseline: transformation.data?.baseline || null,
+          };
           if (live.demos.length !== 3) {
             showProblem(host, "This case does not include the three vendor demos.");
             return;
           }
           screenProps.live = live;
+          screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
           screenProps.onProgress = (id, state) => saveDemoProgress(instanceId, id, state);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "Applications could not be loaded."));
@@ -307,13 +309,18 @@ export default function DesignScreen({ view, context }) {
             apiClient.get(`/instances/${instanceId}/transformation`),
           ]);
           if (cancel) return;
-          const live = withBaseline(lessonLive(lessons.data, progress.data), transformation.data);
+          const live = {
+            ...mapLive(transformation.data),
+            ...lessonLive(lessons.data, progress.data),
+            baseline: transformation.data?.baseline || null,
+          };
           const lesson = live.lesson;
           if (!lesson || !lesson.screens?.length || !lesson.questions?.length) {
             showProblem(host, "This case does not include a sample lesson.");
             return;
           }
           screenProps.live = live;
+          screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
           screenProps.onProgress = (id, state) => saveLessonProgress(instanceId, id, state);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "Training could not be loaded."));
@@ -351,6 +358,7 @@ export default function DesignScreen({ view, context }) {
             return;
           }
           screenProps.live = rolloutLive(response.data);
+          screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "Rollout could not be loaded."));
           return;
@@ -398,7 +406,8 @@ export default function DesignScreen({ view, context }) {
             return;
           }
           const platform = mapLive(response.data).platform || "—";
-          screenProps.live = { baseline: response.data.baseline || null, platform };
+          screenProps.live = { ...mapLive(response.data), baseline: response.data.baseline || null, platform };
+          screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "IT infrastructure could not be loaded."));
           return;

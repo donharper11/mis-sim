@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -100,41 +101,73 @@ def main() -> None:
         for removed in ("Strategy assigned", "Choosing another one does not change the result.", "How the firm is scored"):
             expect(page.locator("main").first.get_by_text(removed)).to_have_count(0)
 
-        # Applications shows the inherited business systems above the vendor demo entry
+        # Applications: dual landing cards, View Existing list, wide inherited modal and demo entry
         page.get_by_role("link", name="Applications", exact=True).click()
         expect(page.get_by_role("heading", name="Applications", exact=True)).to_be_visible()
-        for text in ("Systems in use today", "Sage 300", "Microsoft Excel and Access", "Live since Round 0",
-                     "Open Marketplace", "Watch a vendor demo"):
-            expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
+        main = page.locator("main").first
+        for text in ("View existing applications", "Add a new application", "Watch a vendor demo",
+                     "These demos do not change the firm score."):
+            expect(main.get_by_text(text, exact=False).first).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"View existing applications")).click()
+        expect(main.get_by_role("heading", name="View existing applications", exact=True)).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Add a new application")).first).to_be_visible()
+        for text in ("Sage 300", "Microsoft Excel and Access", "Inherited"):
+            expect(main.get_by_text(text, exact=False).first).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"Sage 300")).first.click()
+        dialog = page.get_by_role("dialog")
+        expect(dialog).to_be_visible()
+        assert dialog.bounding_box()["width"] >= 900, "decision modal is not wide enough to read"
+        for text in ("System", "Vendor", "Used for", "Inherited at Round 0"):
+            expect(dialog.get_by_text(text, exact=False).first).to_be_visible()
+        dialog.get_by_role("button", name="Close", exact=True).click()
 
-        # Training shows the inherited workforce and 0% formal coverage
+        # Training: dual landing cards, workforce context, sample lesson and View Existing programs
         page.get_by_role("link", name="Training", exact=True).click()
         expect(page.get_by_role("heading", name="Training", exact=True)).to_be_visible()
-        for text in ("Workforce today", "Training coverage", "People and system users by unit", "614", "273",
-                     "0.0%", "No formal training programs yet: learning is on the job and spreadsheet-based.",
-                     "Open Marketplace"):
-            expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
+        main = page.locator("main").first
+        for text in ("View existing training programs", "Add a new training program", "Workforce today",
+                     "Training coverage", "People and system users by unit", "614", "273", "0.0%",
+                     "No formal training programs yet: learning is on the job and spreadsheet-based.",
+                     "This lesson is yours. It does not change the firm score.", "Try the sample lesson"):
+            expect(main.get_by_text(text, exact=False).first).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"View existing training programs")).click()
+        expect(main.get_by_role("heading", name="View existing training programs", exact=True)).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Add a new training program")).first).to_be_visible()
+        expect(main.get_by_text("Inherited on-the-job learning", exact=False).first).to_be_visible()
 
-        # Rollout shows the systems already live since Round 0 and the empty new-rollout state
+        # Rollout: dual landing cards and View Existing inherited estate
         page.get_by_role("link", name="Rollout", exact=True).click()
         expect(page.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
-        for text in ("Live since Round 0", "10 inherited systems are already in production",
-                     "This round's rollouts", "Systems you save on the Marketplace appear here.", "Sage 300",
-                     "Open Marketplace", "Rollout approach, cut-over, training share and licences"):
-            expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
+        main = page.locator("main").first
+        for text in ("View existing rollout plans", "Add a new rollout plan"):
+            expect(main.get_by_text(text, exact=False).first).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
+        expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan")).first).to_be_visible()
+        for text in ("Dell PowerEdge servers", "Sage 300", "Inherited"):
+            expect(main.get_by_text(text, exact=False).first).to_be_visible()
 
-        # IT infrastructure shows the platform, estate cards and decision links — no unit/user/data tables
+        # IT infrastructure: dual landing cards, estate list, no unit/user/data tables
         page.get_by_role("link", name="IT infrastructure", exact=True).click()
         expect(page.get_by_role("heading", name="IT infrastructure", exact=True)).to_be_visible()
-        expect(page.get_by_text("Legacy server room", exact=True)).to_be_visible()
-        for text in ("Round 0 estate online", "Inherited estate", "Sage 300", "Dell PowerEdge servers",
-                     "Windows Server 2019", "SQL Server 2016", "Microsoft Excel and Access",
-                     "Make infrastructure decisions", "Open Marketplace", "Open Data hub"):
-            expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
+        main = page.locator("main").first
+        for text in ("View existing infrastructure", "Add a new infrastructure"):
+            expect(main.get_by_text(text, exact=False).first).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"View existing infrastructure")).click()
+        expect(main.get_by_role("heading", name="View existing infrastructure", exact=True)).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Add a new infrastructure")).first).to_be_visible()
+        for text in ("Sage 300", "Dell PowerEdge servers", "Windows Server 2019", "SQL Server 2016",
+                     "Microsoft Excel and Access"):
+            expect(main.get_by_text(text, exact=False).first).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"Dell PowerEdge servers")).first.click()
+        dialog = page.get_by_role("dialog")
+        expect(dialog).to_be_visible()
+        assert dialog.bounding_box()["width"] >= 900, "infrastructure modal is not wide enough to read"
+        dialog.get_by_role("button", name="Close", exact=True).click()
         for removed_heading in ("Units and system users", "Data areas"):
-            expect(page.locator("main").first.get_by_role("heading", name=removed_heading, exact=True)).to_have_count(0)
+            expect(main.get_by_role("heading", name=removed_heading, exact=True)).to_have_count(0)
         for removed_text in ("Inbound logistics", "Vendor master"):
-            expect(page.locator("main").first.get_by_text(removed_text)).to_have_count(0)
+            expect(main.get_by_text(removed_text)).to_have_count(0)
         expect(page.get_by_text("This case does not include that exercise.")).to_have_count(0)
         page.get_by_role("button", name="Sign out").click()
         page.wait_for_url("**/login")

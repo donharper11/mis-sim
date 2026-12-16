@@ -99,47 +99,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 1 of 10</span></div>
 
-<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
-<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 7 12 12 2 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span><h1 class="pg-title">IT infrastructure</h1><span class="pg-tag">Round 0 estate</span></div>
-<p class="pg-desc">{{liveDesc}}</p>
-</header>
-<sc-if value="{{liveHasBaseline}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Current platform" class="dc-card" style="padding:18px 20px;max-width:1240px">
-<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-<span class="dc-tile" style="width:44px;height:44px;background:#0C66E4;color:#fff;font-size:12px">INF</span>
-<div style="min-width:0;flex:1 1 320px"><div style="font-size:11px;color:#5E6B81;text-transform:uppercase;letter-spacing:.06em">Current platform</div><h2 style="margin:0;font-size:22px;font-weight:700">{{platformName}}</h2><p style="margin:3px 0 0;font-size:13px;line-height:1.5;color:#44546F">{{platformNote}}</p></div>
-<span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Round 0 estate online</span>
-</div>
-</section>
-<section aria-label="Inherited estate" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
-<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center">
-<div><h2 style="margin:0;font-size:17px;font-weight:700">Inherited estate</h2><div style="font-size:12px;color:#5E6B81">{{assetCount}} systems · all implemented in Round 0</div></div>
-</div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:stretch">
-<sc-for list="{{liveAssets}}" as="a"><div class="dc-card" style="border-left:4px solid {{a.color}};min-height:132px">
-<div style="display:flex;gap:10px;align-items:center"><span class="dc-tile" style="background:{{a.tint}};color:{{a.color}}">{{a.code}}</span><div style="min-width:0"><div style="font-weight:700;font-size:14px">{{a.name}}</div><div style="font-size:11px;color:#5E6B81">{{a.category}} · {{a.vendor}}</div></div></div>
-<div style="font-size:12px;color:#44546F;line-height:1.45">{{a.used_for}}</div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><span class="dc-chip" style="background:{{a.ratingBg}};color:{{a.ratingFg}}">{{a.rating}}</span><span class="dc-chip" style="background:#F1F2F4;color:#44546F">{{a.implemented}}</span></div>
-</div></sc-for>
-</div>
-</section>
-<section aria-label="Make infrastructure decisions" class="dc-card" style="max-width:1240px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
-<div><h2 style="margin:0;font-size:17px;font-weight:700">Make infrastructure decisions</h2><p style="margin:4px 0 0;font-size:13px;color:#44546F;line-height:1.5">This page shows the estate the company inherited. Buys and changes are saved on the Marketplace; data quality actions are saved on the Data hub.</p></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:stretch">
-<div style="border:1px solid #DCDFE4;border-radius:7px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#F7F8FA;min-height:150px">
-<div style="display:flex;gap:10px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">SYS</span><strong style="font-size:14px">Platform, systems and data options</strong></div>
-<span style="font-size:12px;color:#44546F;line-height:1.45">Buy or change platform, ERP, MES, supply chain, CRM, HR, data and AI options, with rollout, training and licences.</span>
-<a href="Market.dc.html" class="btn primary" style="align-self:flex-start;margin-top:auto;text-decoration:none">Open Marketplace</a>
-</div>
-<div style="border:1px solid #DCDFE4;border-radius:7px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#F7F8FA;min-height:150px">
-<div style="display:flex;gap:10px;align-items:center"><span class="dc-tile" style="background:#FFF7D6;color:#7F5F01">DAT</span><strong style="font-size:14px">Data quality</strong></div>
-<span style="font-size:12px;color:#44546F;line-height:1.45">Audit, cleanse or govern the six data areas before they feed the firm's systems.</span>
-<a href="Data.dc.html" class="btn" style="align-self:flex-start;margin-top:auto;border:1px solid #DCDFE4;background:#fff;color:#172B4D;text-decoration:none">Open Data hub</a>
-</div>
-</div>
-</section>
-</sc-if>
-</sc-if>
+<sc-live-plan></sc-live-plan>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">

@@ -1,8 +1,11 @@
+import { planVals } from "./planModel.js";
+import { LIVE_PLAN_MARKUP } from "./livePlanMarkup.js";
 // Renders a design-canvas screen (.dc.html) in a shadow root.
 // The prototypes are the source of the layout. This runtime evaluates their
 // template (sc-for, sc-if, {{bindings}}) and their Component class.
 
 const EVENTS = { onclick: "click", onchange: "change", oninput: "input", onkeydown: "keydown" };
+const PLAN_KINDS = new Set(["applications", "training", "rollout", "infrastructure"]);
 
 const HREF_TO_PATH = {
   "Dashboard.dc.html": "/",
@@ -31,6 +34,10 @@ class DCLogic {
     if (this._schedule) this._schedule();
   }
 }
+
+DCLogic.prototype.planVals = function planValsFor(kind, opts) {
+  return planVals(this, kind, opts);
+};
 
 function lookup(scope, path) {
   const parts = String(path).split(".");
@@ -120,6 +127,7 @@ function prepare(html) {
   const end = html.lastIndexOf("</x-dc>");
   if (start < 0 || end < 0) throw new Error("This screen has no design canvas.");
   let body = html.slice(start, end + "</x-dc>".length);
+  body = body.replace(/<sc-live-plan\s*><\/sc-live-plan>/gi, LIVE_PLAN_MARKUP);
   body = body.replace(/<sc-for\b([^>]*)>/gi, (_, attrs) => `<template data-dc="for"${attrs}>`);
   body = body.replace(/<\/sc-for>/gi, "</template>");
   body = body.replace(/<sc-if\b([^>]*)>/gi, (_, attrs) => `<template data-dc="if"${attrs}>`);
@@ -313,6 +321,9 @@ export function mountDesignScreen(host, { html, props, facts, onNavigate, onSign
     let vals;
     try {
       vals = instance.renderVals();
+      if (props.planKind && PLAN_KINDS.has(props.planKind)) {
+        vals = Object.assign({}, vals, instance.planVals(props.planKind));
+      }
     } catch (err) {
       fail(err);
       return;

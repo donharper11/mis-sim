@@ -113,6 +113,17 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         "checkpoint_key": checkpoint_key,
         "pending_key": pending_strategy,
     }
+    view["owned"] = [
+        {
+            "option": option_key,
+            "rollout": buy.get("rollout") if isinstance(buy, dict) else None,
+            "cutover": buy.get("cutover") if isinstance(buy, dict) else None,
+            "train": buy.get("train") if isinstance(buy, dict) else None,
+            "licences": buy.get("licences") if isinstance(buy, dict) else None,
+            "golive": team_state.golive.get(option_key),
+        }
+        for option_key, buy in sorted(team_state.buy.items())
+    ]
     view["baseline"] = build_baseline(
         content,
         company=team.name,
