@@ -10,19 +10,22 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 
 User premise: **each student team runs a separate competing battery company**. Build work
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
-`86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5` and enterprise modals `8fc4151`
-(production/public/API all at `8fc4151`; live Sections A/B/C on 0.4.2, round 1, untouched):
+`86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
+and rich decision fields `9d198b7` (production/public/API all at `9d198b7`; live Sections A/B/C
+on 0.5.0, round 1, untouched):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
   `runtime_learning.py`, and the plain-shell `DATABASE_URL` guard failures are fixed.
-- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.4.2** (0.4.0 added the
+- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.5.0** (0.4.0 added the
   Round-0 inherited estate from design/10 §2 and design/09 S37/S38, unit headcounts, 10
   fictional rival company names and two non-player incumbent leaders; 0.4.1 added
-  `display.strategy_notes`; 0.4.2 adds `display.kpi_units` / `display.unit_codes` for the
-  unit-grouped Performance view). Both `quellis_energy` and the isolation twin stay on 0.3.1.
-  The transformation API returns `baseline`, `industry`, `strategies`, `strategy`, and a
-  scorecard with the weighted opening index and four perspective scores.
+  `display.strategy_notes`; 0.4.2 added `display.kpi_units` / `display.unit_codes`; 0.5.0
+  adds the `decision_fields` block with tiers, application features, infrastructure modules,
+  training formats/providers/baseline/weights and rollout asset costs/effects). Both
+  `quellis_energy` and the isolation twin stay on 0.3.1. The transformation API returns
+  `baseline`, `industry`, `strategies`, `strategy`, `decision_fields` and a scorecard with
+  the weighted opening index and four perspective scores.
 - [x] **UX-REV-02 — DONE:** `/` lands on the Dashboard's sparse **Scorecard** tab: one dark
   weighted Performance index with a ring gauge, four equal perspective cards, and four
   equal big-number KPI cards with colour meters. The Dashboard uses standard underline tabs
@@ -66,16 +69,19 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
   metric strip, two-column body with decision-record sidebar, and footer actions. Add-wizard
   step labels and step 2 fields are page-specific. `prove_decision_screens.py` now asserts the
   distinct sections and that Training does not expose cut-over/licences editors.
-- [ ] **MODEL-FIELDS-01 — OPEN (design/model gap):** specs exist for richer decision fields
-  (design/09 S35 infrastructure modules/tiers, S36/S42 application architecture/tier/features,
-  S39/S40 rollout process-redesign/rights/project-team/sponsor/power-user/incentive sliders,
-  S44 training format/provider/hours/practice/coaching), but they were never added to the
-  10-round contract: `simulation_sheet_v1` `model_buy` stores only option, rollout, train,
-  licences, cutover; `transformation.yaml` options carry need, kind, risk, capex, opex, lead,
-  fit, caps and units; the old 6-round tables (`arch_node`, `platform_service`,
-  `deployment_org_state`, `decision_line`, etc.) are empty on transformation sections. We did
-  not invent fields in the UI. Promoting these needs a written field dictionary, pack/schema
-  changes, engine rules and recalibration with a pack-version bump.
+- [x] **MODEL-FIELDS-01 — DONE (pack 0.5.0):** promoted the design/09 S35/S36/S39/S40/S44
+  fields onto optional `model_buy` inputs, documented in design/14: `tier` +
+  `features` (applications), `tier` + `modules` (infrastructure), training format/provider/
+  hours/practice/coaching, and six rollout assets (redesign, rights, project team, sponsor,
+  power users, incentives). `simulation_sheet_v1` persists them through `CommandV1`
+  validation; `routes/games/consequences` payload allowlists include them; the transform view
+  exposes labels/costs/ranges only (`decision_fields`) and prior owned values; `model.py`
+  charges tiers/features/modules/training/rollout assets and applies bounded adoption,
+  value-capture and capability effects. Absent or neutral values reproduce the calibrated
+  design/10 model exactly, so golden parity and the 10-round rehearsal scores are unchanged;
+  rich values move cost and results. `calibrate.py` adds neutral/rich/extreme checks;
+  `test_transformation_fields.py` (9 tests) covers validation, parity, effects and the view.
+  The old 6-round tables remain untouched.
 - [x] **RIVAL-NAMES — DONE:** cohort seed, Section C setup scripts and the ten-round switch
   script assign the pack's fictional rival names; live Sections A/B/C now show Ampfield
   Energy and Cellmark Power, round 1 of 10, with `started_at` set.
@@ -83,22 +89,23 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
   `app/transformation/calibrate.py` + `scripts/calibrate_transformation.py` report the
   authored settings and check design/10 targets on the real engine. All checks pass; the
   opening order uses the pack's K11 base instead of an engine literal.
-- [x] **SWEEP-01 — DONE (disposable stack + production proof):** `make check` **948 passed,
+- [x] **SWEEP-01 — DONE (disposable stack + production proof):** `make check` **957 passed,
   49 PostgreSQL tests skipped only because URLs absent**, all 13 guards green; those 49 pass
-  on a disposable PostgreSQL container (**948 + 49 = 997** with the full environment).
+  on a disposable PostgreSQL container (**957 + 49 = 1006** with the full environment).
   Frontend lint/build pass. Browser proofs passed: `prove_company.py` (dual landing cards,
   View Existing lists, wide modals, sparse Scorecard, unit-grouped Performance, Industry,
-  four-strategy Strategy), `prove_decision_screens.py` (add wizard, edit modal, persistence,
-  shared Marketplace sync, remove from plan across all four decision screens),
-  `prove_dashboard.py`, `prove_strategy.py` (select/save/reload), `prove_applications.py`,
-  `prove_training.py`, `prove_rollout.py` (plan details modal), `prove_design_screens.py`,
-  `prove_a7.py`, `prove_b1.py` (closed-round result, trend and industry results) and the
-  full ten-round `prove_b6.py` (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483).
-  Responsive checks show zero horizontal overflow and modals fit 1440/1280/1024/720.
-  `prove_company.py` also passed against `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED:** branch pushed (`8fc4151`), `deploy/deploy.sh` backed up the
-  database and rebuilt API/frontend; live Sections A/B/C remain on 0.4.2 round 1 untouched.
-  `deploy.sh --check` is in sync.
+  four-strategy Strategy), `prove_decision_screens.py` (add wizard and edit modal including
+  tier/features/modules/training/rollout-asset fields, persistence across reload, shared
+  Marketplace sync, remove from plan), `prove_dashboard.py`, `prove_strategy.py`,
+  `prove_applications.py`, `prove_training.py`, `prove_rollout.py`, `prove_design_screens.py`,
+  `prove_b1.py` (closed-round result, trend and industry results) and the full ten-round
+  `prove_b6.py` (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483). Responsive checks
+  show zero horizontal overflow and modals fit 1440/1280/1024/720. `prove_company.py` and a
+  read-only rich-field wizard probe passed against `https://mis-sim.camdani.com`.
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`9d198b7`), `deploy/deploy.sh` backed up the
+  database and rebuilt API/frontend; `switch_section_to_ten_round_case.py --apply` registered
+  pack 0.5.0 and moved Sections A/B/C while untouched (round 1). `deploy.sh --check` is in
+  sync.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
   it and update the stored demo credentials before recruiting a class. README/BATTLECARD
   remain stale (DOC-02). Independent review (QA-05/QA-07), cohort profiling (QA-08), AI and
