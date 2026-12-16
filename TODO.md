@@ -10,8 +10,8 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 
 User premise: **each student team runs a separate competing battery company**. Build work
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
-`86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`
-(production/public/API all at `e5b8809`; live Sections A/B/C on 0.4.2, round 1, untouched):
+`86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809` and scope split `31733f5`
+(production/public/API all at `31733f5`; live Sections A/B/C on 0.4.2, round 1, untouched):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -51,6 +51,11 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
   a training program tied to a system plan (training coverage is the model's real train
   share), and the transformation view now exposes `owned` prior-round buys. The original
   vendor-demo and sample-lesson entries remain on the Applications and Training landings.
+  Scope split (`31733f5`): Rollout View Existing lists only rollout plans (planned/owned
+  systems; inherited Round-0 systems are already live, so Round 1 shows a clean empty state
+  with Add). IT infrastructure View Existing lists only the six inherited hardware, network,
+  end-user and plant assets, excluding business applications and data stores shown on
+  Applications.
 - [x] **RIVAL-NAMES — DONE:** cohort seed, Section C setup scripts and the ten-round switch
   script assign the pack's fictional rival names; live Sections A/B/C now show Ampfield
   Energy and Cellmark Power, round 1 of 10, with `started_at` set.
@@ -71,7 +76,7 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
   full ten-round `prove_b6.py` (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483).
   Responsive checks show zero horizontal overflow and modals fit 1440/1280/1024/720.
   `prove_company.py` also passed against `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED:** branch pushed (`e5b8809`), `deploy/deploy.sh` backed up the
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`31733f5`), `deploy/deploy.sh` backed up the
   database and rebuilt API/frontend; live Sections A/B/C remain on 0.4.2 round 1 untouched.
   `deploy.sh --check` is in sync.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
