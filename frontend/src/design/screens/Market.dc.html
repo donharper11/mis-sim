@@ -554,7 +554,7 @@ class Component extends DCLogic {
         var train = share(current.train), licences = share(current.licences);
         if (!current.rollout || !current.cutover || train == null || licences == null) { self.setState({ problem: 'Choose a rollout, a cut-over, the percent of people trained, and the percent of licences.' }); return; }
         var plan = self.state.plan || { buys: [], data: [], hires: [] };
-        var buys = plan.buys.filter(function (row) { return row.option !== op.id; }).concat([{ option: op.id, rollout: current.rollout, cutover: current.cutover, train: train, licences: licences }]);
+        var existing = plan.buys.filter(function (row) { return row.option === op.id; })[0] || {}; var next = Object.assign({}, existing, { option: op.id, rollout: current.rollout, cutover: current.cutover, train: train, licences: licences }); var buys = plan.buys.filter(function (row) { return row.option !== op.id; }).concat([next]);
         self.setState({ plan: { buys: buys, data: plan.data || [], hires: plan.hires || [] }, problem: '', msg: 'Added to this round. Save to keep it.' });
       };
       md.removeBuy = function () {

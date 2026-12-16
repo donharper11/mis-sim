@@ -34,6 +34,19 @@ COMMAND_CATEGORIES = {
 }
 MODEL_OPS = {"model_buy", "model_data", "model_hire"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
+MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
+MODEL_TRAINING_FORMATS = {"class", "online", "vendor", "job"}
+MODEL_TRAINING_PROVIDERS = {"hr", "vendor", "integrator"}
+MODEL_BUY_OPTIONAL_FIELDS = {
+    "tier", "modules", "features",
+    "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
+    "rollout_redesign", "rollout_rights", "rollout_project_team", "rollout_sponsor",
+    "rollout_power_users", "rollout_incentives",
+}
+MODEL_ROLLOUT_SCORE_FIELDS = {
+    "rollout_redesign", "rollout_rights", "rollout_project_team",
+    "rollout_sponsor", "rollout_power_users", "rollout_incentives",
+}
 COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "buy_application": ("catalog", "placement", "config", "primary_for", "tco_categories"),
     "replace_application": ("asset", "placement", "config"),
@@ -137,6 +150,20 @@ class CommandV1(StrictModel):
     licences: float | None = None
     cutover: str | None = None
     action: str | None = None
+    # P2 transformation rich decision fields (optional on model_buy; absent = calibrated default).
+    modules: list[str] | None = None
+    features: list[str] | None = None
+    training_format: str | None = None
+    training_provider: str | None = None
+    training_hours: StrictInt | None = None
+    training_practice: StrictInt | None = None
+    training_coach: StrictInt | None = None
+    rollout_redesign: StrictInt | None = None
+    rollout_rights: StrictInt | None = None
+    rollout_project_team: StrictInt | None = None
+    rollout_sponsor: StrictInt | None = None
+    rollout_power_users: StrictInt | None = None
+    rollout_incentives: StrictInt | None = None
 
     @field_validator("key")
     @classmethod
@@ -148,7 +175,8 @@ class CommandV1(StrictModel):
         if self.op not in COMMAND_CATEGORIES:
             raise ValueError("unknown command operation")
         fields = COMMAND_FIELDS[self.op]
-        unexpected = self.model_fields_set - (set(fields) | {"key", "op"})
+        extra = MODEL_BUY_OPTIONAL_FIELDS if self.op == "model_buy" else set()
+        unexpected = self.model_fields_set - (set(fields) | {"key", "op"} | extra)
         if unexpected:
             raise ValueError(f"fields not allowed for {self.op}: {sorted(unexpected)}")
         nullable = {"primary_for", "entity", "tier", "owner", "sponsor", "note"}
@@ -186,6 +214,28 @@ class CommandV1(StrictModel):
             for share in (self.train, self.licences):
                 if share is not None and (isinstance(share, bool) or not math.isfinite(share) or not 0 <= share <= 1):
                     raise ValueError("train and licences are shares between 0 and 1")
+        if self.op == "model_buy":
+            if self.tier is not None and self.tier not in MODEL_TIERS:
+                raise ValueError("tier must be basic, standard, advanced or premium")
+            if self.training_format is not None and self.training_format not in MODEL_TRAINING_FORMATS:
+                raise ValueError("training_format must be class, online, vendor or job")
+            if self.training_provider is not None and self.training_provider not in MODEL_TRAINING_PROVIDERS:
+                raise ValueError("training_provider must be hr, vendor or integrator")
+            for name in ("modules", "features"):
+                values = getattr(self, name)
+                if values is not None:
+                    if len(values) > 10 or len(set(values)) != len(values):
+                        raise ValueError(f"{name} must list up to 10 distinct keys")
+            if self.training_hours is not None and not 2 <= self.training_hours <= 40:
+                raise ValueError("training_hours must be between 2 and 40")
+            for name in ("training_practice", "training_coach"):
+                value = getattr(self, name)
+                if value is not None and not 0 <= value <= 100:
+                    raise ValueError(f"{name} must be between 0 and 100")
+            for name in MODEL_ROLLOUT_SCORE_FIELDS:
+                value = getattr(self, name)
+                if value is not None and not 0 <= value <= 100:
+                    raise ValueError(f"{name} must be between 0 and 100")
         if self.tco_categories is not None:
             if len(set(self.tco_categories)) != len(self.tco_categories):
                 raise ValueError("duplicate tco category")

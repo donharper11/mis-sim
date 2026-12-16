@@ -79,3 +79,31 @@ S5 decision screens are a local pass (2026-12-11). The order from here is design
 ## Firm score recorded 2026-12-11
 
 The four perspectives count one quarter each. That headline was not in design/10 §3.2; it was chosen for this build. Inside a perspective the T6 weights still apply. A KPI with a start and a best is indexed between them. A KPI that is already a fraction uses that fraction. Revenue, operating margin and cost per kWh have no best, so each is indexed against its opening level and cannot score above 1. K4 is an absolute amount with a zero start, so it is reported and left out of the index, and its weight is spread across the other financial KPIs. K5 is adoption share (§4.1). K19 is users trained once per unit divided by all 273 (§8.6). K22 is catalog needs that went live on the promised date, divided by all 8 needs (§8.4).
+
+## Rich decision fields — pack 0.5.0 (2026-12-16)
+
+Design/09 S35, S36, S39/S40 and S44 fields were promoted onto the existing
+`model_buy` command as **optional** fields. Absent fields, and explicit neutral values,
+reproduce the calibrated design/10 model exactly (golden parity remains 1e-12). The pack
+carries the vocabularies, costs and multipliers in `transformation.yaml`
+`decision_fields`; the engine reads them, never literals in code.
+
+| Screen | Fields on `model_buy` | Cost and scoring effect |
+|---|---|---|
+| Applications | `tier` (basic / standard / advanced / premium), `features` (analytics, mobile, portal, automation, integration, ai_copilot) | Tier multiplies capex and per-round opex and scales the option's capability effect (×0.85/0.90 basic … ×1.55/1.20 premium). Each feature adds one-off capex, per-round opex and a weighted capability bonus when the system is live. |
+| IT infrastructure | `tier`, `modules` (integration, master_data, security, plant_connectivity, analytics_ai, mobile_portal) | Same tier rule; each module adds capex/opex and a weighted capability bonus when the platform option is live. |
+| Training | `training_format` (class / online / vendor / job), `training_provider` (hr / vendor / integrator), `training_hours` (2–40), `training_practice` (0–100), `training_coach` (0–100) | Baseline (classroom, in-house HR, 12h, 40% practice, 20% coaching) is neutral. Format, provider and depth scale training cost and the effective training share used for initial adoption and capacity (clamped 0.5–1.5 effect, 0.4–4.0 cost). |
+| Rollout | `rollout_redesign`, `rollout_rights`, `rollout_project_team`, `rollout_sponsor`, `rollout_power_users`, `rollout_incentives` (each 0–100; 0 is neutral) | Each slider charges `cost_max × percent / 100` to a `rollout assets` spend line. Governance/managerial assets lift initial adoption and Bass growth; redesign/rights lift value capture; project team adds support capacity while live. Effects are bounded so capability and adoption never exceed 1. |
+
+Validation: `CommandV1` rejects unknown tiers/formats/providers, out-of-range numbers,
+duplicate/empty list issues and optional fields on other operations; the pack's `_known`
+rejects keys not present in the pack vocabularies; `check_content` validates the
+`decision_fields` block and its capability references. The student view exposes labels,
+costs and ranges only, never outcome multipliers or effect weights.
+
+Calibration and tests: `app/transformation/calibrate.py` adds three checks (neutral fields
+reproduce the calibrated model; rich fields cost more and lift adoption/capability without
+exceeding caps; extreme choices stay bounded). `tests/test_transformation_fields.py` covers
+command validation, pack validation, neutral parity, tier/feature/module/training/rollout
+effects and the student view. The old 6-round tables remain untouched and are not used by
+this model.

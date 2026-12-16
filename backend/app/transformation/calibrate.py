@@ -11,7 +11,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.transformation.model import DecisionError, run_scripts
+from app.transformation.model import (
+    DecisionError,
+    apply_decisions,
+    effective_use,
+    new_team,
+    run_scripts,
+    update_data_quality,
+)
 
 MIXES = {
     "N=2 demo": ["competent", "median"],
@@ -45,6 +52,11 @@ def calibration_settings(content: dict[str, Any]) -> dict[str, Any]:
             for key, rule in content["kpis"]["rules"].items()
         },
         "perspective_weights": dict(content["scoring"]["perspectives"]),
+        "decision_fields": {
+            "tiers": {key: row["label"] for key, row in content["decision_fields"]["tiers"].items()},
+            "training_baseline": dict(content["decision_fields"]["training"]["baseline"]),
+            "rollout_asset_costs": {key: row["cost_max"] for key, row in content["decision_fields"]["rollout_assets"].items()},
+        },
     }
 
 
@@ -55,6 +67,58 @@ def _late(team: Any, key: str, rounds: slice = slice(5, 10)) -> float:
 
 def _check(checks: list[dict[str, Any]], label: str, passed: bool, detail: str = "") -> None:
     checks.append({"label": label, "passed": bool(passed), "detail": detail})
+
+
+def _decision_field_checks(content: dict[str, Any], checks: list[dict[str, Any]]) -> None:
+    """Neutral rich fields must not move the calibrated model; chosen fields must move it safely."""
+    base = {"buy": "hubspot", "rollout": "basic", "train": 0.8, "licences": 1.0, "cutover": "phased"}
+    fields = content["decision_fields"]
+    baseline = fields["training"]["baseline"]
+    neutral = {
+        **base, "tier": "standard", "features": [], "modules": [],
+        "training_format": baseline["format"], "training_provider": baseline["provider"],
+        "training_hours": baseline["hours"], "training_practice": baseline["practice"], "training_coach": baseline["coach"],
+        "rollout_redesign": 0, "rollout_rights": 0, "rollout_project_team": 0,
+        "rollout_sponsor": 0, "rollout_power_users": 0, "rollout_incentives": 0,
+    }
+
+    def probe(decision: dict[str, Any]):
+        team = new_team(content, "calibration")
+        apply_decisions(content, team, 1, [decision])
+        update_data_quality(content, team, 2)
+        E, _fit = effective_use(content, team, 2)
+        return team, E
+
+    base_team, base_E = probe(base)
+    neutral_team, neutral_E = probe(neutral)
+    _check(checks, "neutral rich decision fields reproduce the calibrated model",
+           base_team.spend == neutral_team.spend and base_E == neutral_E,
+           f"spend {base_team.spend:.4f} vs {neutral_team.spend:.4f}")
+
+    rich = {
+        **neutral, "tier": "advanced", "features": ["analytics"], "modules": ["security"],
+        "training_format": "vendor", "training_provider": "integrator",
+        "training_hours": 24, "training_practice": 70, "training_coach": 50,
+        "rollout_redesign": 40, "rollout_rights": 40, "rollout_sponsor": 60,
+        "rollout_power_users": 60, "rollout_incentives": 40,
+    }
+    rich_team, rich_E = probe(rich)
+    _check(checks, "rich decision fields cost more and lift adoption and capability use",
+           rich_team.spend > neutral_team.spend and rich_team.adopt["hubspot"] > neutral_team.adopt["hubspot"]
+           and sum(rich_E.values()) > sum(neutral_E.values()) and rich_team.budget_left >= 0,
+           f"spend +${rich_team.spend - neutral_team.spend:.3f}M, adoption {neutral_team.adopt['hubspot']:.3f}->{rich_team.adopt['hubspot']:.3f}")
+
+    maxed = {
+        **rich, "tier": "premium", "training_format": "vendor", "training_provider": "integrator",
+        "training_hours": 40, "training_practice": 100, "training_coach": 100,
+        "rollout_redesign": 100, "rollout_rights": 100, "rollout_project_team": 100,
+        "rollout_sponsor": 100, "rollout_power_users": 100, "rollout_incentives": 100,
+    }
+    max_team, max_E = probe(maxed)
+    _check(checks, "extreme rich-field choices stay bounded",
+           all(0.0 <= value <= 1.0 for value in max_E.values()) and 0.0 <= max_team.adopt["hubspot"] <= 1.0
+           and max_team.budget_left >= 0,
+           f"adoption {max_team.adopt['hubspot']:.3f}, budget left ${max_team.budget_left:.2f}M")
 
 
 def check_calibration(content: dict[str, Any]) -> dict[str, Any]:
@@ -108,6 +172,7 @@ def check_calibration(content: dict[str, Any]) -> dict[str, Any]:
     except DecisionError as exc:
         rejected = "over budget" in str(exc)
     _check(checks, "over-budget script is refused", rejected)
+    _decision_field_checks(content, checks)
 
     results = {}
     for label, section in runs.items():

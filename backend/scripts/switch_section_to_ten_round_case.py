@@ -8,14 +8,14 @@ Usage (inside the API container, or with DATABASE_URL set):
 The first command is a dry run. Nothing is written unless --apply is present.
 Each section code is required. This file does not choose a section on its own.
 
-For a named section that is not already on quellis_transformation 0.4.2:
+For a named section that is not already on quellis_transformation 0.5.0:
 
 1. Refuse unless nothing has been played. Every team must be at round 1 with
    nothing advanced, every decision sheet empty at revision 0, and only the
    round-0 checkpoint present. A schedule, a transformation result, a hosting
    platform, or a row in the legacy round tables also refuses the switch.
 2. Delete the teams' initial run rows, return the instance to setup, bind
-   quellis_transformation 0.4.2 through InstanceService.bind_pack, set
+   quellis_transformation 0.5.0 through InstanceService.bind_pack, set
    total_rounds to 10, initialize every team at round 1 with cost_leadership,
    and reopen the instance.
 
@@ -52,7 +52,7 @@ from app.transformation.model import load_content  # noqa: E402
 from app.transformation.models import TransformationRoundV1  # noqa: E402
 
 PACK_KEY = "quellis_transformation"
-PACK_VERSION = "0.4.2"
+PACK_VERSION = "0.5.0"
 EXPECTED_ROUNDS = 10
 STRATEGY = "cost_leadership"  # what seed_cohort and seed_readiness_demo initialize with
 PLAYED_TABLES = (

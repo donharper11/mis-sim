@@ -22,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.simulation.models import SimulationRunV1, SimulationSheetV1
-from app.simulation.types import MODEL_OPS, SimulationError
+from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
 from app.transformation.models import TransformationRoundV1
 
@@ -63,20 +63,41 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
         elif op == "model_data":
             first.append({command["action"]: command["entity"]})
         elif op == "model_buy":
-            buys.append({"buy": command["option"], "rollout": command["rollout"], "train": float(command["train"]),
-                         "licences": float(command["licences"]), "cutover": command["cutover"]})
+            item = {"buy": command["option"], "rollout": command["rollout"], "train": float(command["train"]),
+                    "licences": float(command["licences"]), "cutover": command["cutover"]}
+            for field in MODEL_BUY_OPTIONAL_FIELDS:
+                if command.get(field) is not None:
+                    item[field] = command[field]
+            buys.append(item)
     return first + buys
 
 
 def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
     """Refuse choices the pack does not offer, before the rules see them."""
     entities = set(content["data"]["entities"])
+    fields = content.get("decision_fields") or {}
     for d in decisions:
         if "buy" in d:
             if d["buy"] not in content["options"]:
                 raise DecisionError(f"{d['buy']} is not an option in this case")
             if d["rollout"] not in content["rollout"] or d["cutover"] not in content["cutover"]:
                 raise DecisionError("choose a rollout approach and a cut-over from the case's list")
+            if "tier" in d and d["tier"] not in fields.get("tiers", {}):
+                raise DecisionError("choose a tier from the case's list")
+            for feature in d.get("features", []):
+                if feature not in fields.get("application_features", {}):
+                    raise DecisionError(f"{feature} is not an application feature in this case")
+            for module in d.get("modules", []):
+                if module not in fields.get("infrastructure_modules", {}):
+                    raise DecisionError(f"{module} is not an infrastructure module in this case")
+            if "training_format" in d and d["training_format"] not in fields.get("training", {}).get("formats", {}):
+                raise DecisionError("choose a training format from the case's list")
+            if "training_provider" in d and d["training_provider"] not in fields.get("training", {}).get("providers", {}):
+                raise DecisionError("choose a training provider from the case's list")
+            for name in ("rollout_redesign", "rollout_rights", "rollout_project_team",
+                         "rollout_sponsor", "rollout_power_users", "rollout_incentives"):
+                if name in d and name.removeprefix("rollout_") not in fields.get("rollout_assets", {}):
+                    raise DecisionError(f"{name} is not a rollout asset in this case")
         if "hire" in d and d["hire"] not in content["hires"]:
             raise DecisionError(f"{d['hire']} is not a role the case can hire")
         for action in ("audit", "cleanse", "govern"):

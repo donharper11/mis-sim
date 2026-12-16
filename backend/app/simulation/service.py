@@ -26,6 +26,7 @@ from .generation import UNSPECIFIED_GENERATION, require_generation
 from .models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1
 from .types import (
     COMMAND_FIELDS,
+    MODEL_BUY_OPTIONAL_FIELDS,
     CheckpointStateV1,
     CommandV1,
     PackIdentityV1,
@@ -127,7 +128,11 @@ def _command_payload(command: CommandV1) -> dict[str, Any]:
     """
     raw = command.model_dump(mode="json", exclude_none=False)
     allowed = {"key", "op", *COMMAND_FIELDS[command.op]}
-    return {key: raw[key] for key in allowed if key in raw and not (key == "note" and raw[key] is None)}
+    optional = {"note"}
+    if command.op == "model_buy":
+        allowed |= MODEL_BUY_OPTIONAL_FIELDS
+        optional |= MODEL_BUY_OPTIONAL_FIELDS
+    return {key: raw[key] for key in allowed if key in raw and not (key in optional and raw[key] is None)}
 
 
 class SimulationService:

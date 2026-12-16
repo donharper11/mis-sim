@@ -121,6 +121,11 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
             "train": buy.get("train") if isinstance(buy, dict) else None,
             "licences": buy.get("licences") if isinstance(buy, dict) else None,
             "golive": team_state.golive.get(option_key),
+            **({"tier": buy["tier"]} if isinstance(buy, dict) and buy.get("tier") else {}),
+            **({"features": buy["features"]} if isinstance(buy, dict) and buy.get("features") else {}),
+            **({"modules": buy["modules"]} if isinstance(buy, dict) and buy.get("modules") else {}),
+            **({k: buy[k] for k in ("training_format", "training_provider", "training_hours", "training_practice", "training_coach") if isinstance(buy, dict) and buy.get(k) is not None}),
+            **({k: buy[k] for k in ("rollout_redesign", "rollout_rights", "rollout_project_team", "rollout_sponsor", "rollout_power_users", "rollout_incentives") if isinstance(buy, dict) and buy.get(k) is not None}),
         }
         for option_key, buy in sorted(team_state.buy.items())
     ]

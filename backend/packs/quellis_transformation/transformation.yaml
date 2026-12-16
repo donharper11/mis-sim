@@ -1047,6 +1047,197 @@ baseline:
     used_for: Accounting, order entry and purchasing records
     implemented: Round 0
     rating: Weak
+decision_fields:
+  tiers:
+    basic:
+      label: Basic
+      cost_multiplier: 0.85
+      effect_multiplier: 0.9
+    standard:
+      label: Standard
+      cost_multiplier: 1.0
+      effect_multiplier: 1.0
+    advanced:
+      label: Advanced
+      cost_multiplier: 1.25
+      effect_multiplier: 1.1
+    premium:
+      label: Premium
+      cost_multiplier: 1.55
+      effect_multiplier: 1.2
+  application_features:
+    analytics:
+      label: Advanced analytics
+      capex: 0.05
+      opex: 0.005
+      caps:
+        reporting_olap: 0.04
+        demand_forecasting: 0.02
+    mobile:
+      label: Mobile access
+      capex: 0.04
+      opex: 0.004
+      caps:
+        customer_portal: 0.03
+        service_case_mgmt: 0.03
+    portal:
+      label: Customer and supplier portal
+      capex: 0.06
+      opex: 0.006
+      caps:
+        customer_portal: 0.05
+        supplier_collaboration: 0.05
+    automation:
+      label: Workflow automation
+      capex: 0.05
+      opex: 0.005
+      caps:
+        production_execution: 0.04
+        ap_three_way_match: 0.04
+    integration:
+      label: Open APIs and integration
+      capex: 0.05
+      opex: 0.005
+      caps:
+        data_integration: 0.05
+    ai_copilot:
+      label: AI assistant
+      capex: 0.07
+      opex: 0.007
+      caps:
+        demand_forecasting: 0.03
+        ai_invoice_matching: 0.03
+  infrastructure_modules:
+    integration:
+      label: Integration layer and APIs
+      capex: 0.06
+      opex: 0.006
+      caps:
+        data_integration: 0.05
+    master_data:
+      label: Shared data and master data
+      capex: 0.06
+      opex: 0.006
+      caps:
+        master_data_mgmt: 0.05
+    security:
+      label: Security and identity
+      capex: 0.05
+      opex: 0.005
+      caps:
+        platform_redundancy: 0.04
+        it_monitoring: 0.04
+    plant_connectivity:
+      label: Plant connectivity (sensors and IoT)
+      capex: 0.08
+      opex: 0.008
+      caps:
+        production_execution: 0.04
+        quality_spc: 0.04
+    analytics_ai:
+      label: Analytics and AI services
+      capex: 0.08
+      opex: 0.008
+      caps:
+        reporting_olap: 0.04
+        ai_vision_quality: 0.03
+    mobile_portal:
+      label: Mobile and portal access
+      capex: 0.05
+      opex: 0.005
+      caps:
+        customer_portal: 0.04
+        supplier_collaboration: 0.03
+  training:
+    formats:
+      class:
+        label: Classroom
+        cost_multiplier: 1.0
+        effect_multiplier: 1.0
+      online:
+        label: Online, self-paced
+        cost_multiplier: 0.55
+        effect_multiplier: 0.85
+      vendor:
+        label: Vendor-led
+        cost_multiplier: 1.25
+        effect_multiplier: 1.08
+      job:
+        label: On the job
+        cost_multiplier: 0.7
+        effect_multiplier: 0.9
+    providers:
+      hr:
+        label: In-house HR trainers
+        cost_multiplier: 1.0
+        effect_multiplier: 1.0
+      vendor:
+        label: The application vendor
+        cost_multiplier: 1.2
+        effect_multiplier: 1.05
+      integrator:
+        label: Accenture (integrator)
+        cost_multiplier: 1.35
+        effect_multiplier: 1.1
+    baseline:
+      format: class
+      provider: hr
+      hours: 12
+      practice: 40
+      coach: 20
+    hours_min: 2
+    hours_max: 40
+    practice_min: 0
+    practice_max: 100
+    coach_min: 0
+    coach_max: 100
+    weights:
+      hours_effect: 0.012
+      practice_effect: 0.0015
+      coach_effect: 0.0012
+      hours_cost: 0.035
+      practice_cost: 0.003
+      coach_cost: 0.0025
+    effect_min: 0.5
+    effect_cap: 1.5
+    cost_min: 0.4
+    cost_cap: 4.0
+  rollout_assets:
+    redesign:
+      label: Job and process redesign
+      cost_max: 0.2
+    rights:
+      label: Decision rights
+      cost_max: 0.03
+    project_team:
+      label: Project team (integrator-led)
+      cost_max: 0.25
+      support_hours_per_100: 80
+    sponsor:
+      label: Senior sponsorship
+      cost_max: 0.02
+    power_users:
+      label: Power users
+      cost_max: 0.06
+    incentives:
+      label: Incentives
+      cost_max: 0.05
+  rollout_effects:
+    capture_redesign: 0.2
+    capture_rights: 0.05
+    capture_cap: 1.25
+    initial_sponsor: 0.15
+    initial_power_users: 0.1
+    initial_incentives: 0.08
+    initial_cap: 1.35
+    redesign_penalty_start: 70
+    redesign_penalty: 0.05
+    bass_p_power_users: 0.02
+    bass_p_sponsor: 0.01
+    bass_q_sponsor: 0.1
+    bass_q_power_users: 0.08
+    bass_q_incentives: 0.06
+    bass_q_cap: 0.9
 use:
   support_hours_base: 2000
   support_hours_per_hire:

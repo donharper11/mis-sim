@@ -18,11 +18,22 @@ function mono(key) {
   return String(key || "").slice(0, 3).toUpperCase();
 }
 
+const OPTIONAL_BUY_FIELDS = [
+  "tier", "modules", "features",
+  "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
+  "rollout_redesign", "rollout_rights", "rollout_project_team", "rollout_sponsor",
+  "rollout_power_users", "rollout_incentives",
+];
+
 export function planFrom(decisions) {
   return {
-    buys: (decisions || []).filter((row) => row.op === "model_buy").map((row) => ({
-      option: row.option, rollout: row.rollout, cutover: row.cutover, train: row.train, licences: row.licences,
-    })),
+    buys: (decisions || []).filter((row) => row.op === "model_buy").map((row) => {
+      const buy = { option: row.option, rollout: row.rollout, cutover: row.cutover, train: row.train, licences: row.licences };
+      for (const field of OPTIONAL_BUY_FIELDS) {
+        if (row[field] !== undefined && row[field] !== null) buy[field] = row[field];
+      }
+      return buy;
+    }),
     data: (decisions || []).filter((row) => row.op === "model_data").map((row) => ({ action: row.action, entity: row.entity })),
     hires: (decisions || []).filter((row) => row.op === "model_hire").map((row) => ({ kind: row.kind, units: row.units })),
   };
@@ -34,10 +45,18 @@ export function commandsFrom(plan) {
   const data = plan?.data || [];
   const hires = plan?.hires || [];
   for (const buy of buys) {
-    commands.push({
+    const command = {
       key: `buy_${buy.option}`, op: "model_buy", option: buy.option, rollout: buy.rollout,
       train: buy.train, licences: buy.licences, cutover: buy.cutover,
-    });
+    };
+    for (const field of OPTIONAL_BUY_FIELDS) {
+      const value = buy[field];
+      if (value === undefined || value === null) continue;
+      if (Array.isArray(value) && value.length === 0) continue;
+      if (field.startsWith("rollout_") && Number(value) <= 0) continue;
+      command[field] = value;
+    }
+    commands.push(command);
   }
   for (const row of data) {
     commands.push({ key: `data_${row.action}_${row.entity}`, op: "model_data", action: row.action, entity: row.entity });
@@ -115,6 +134,7 @@ export function mapLive(view) {
     round: view?.round,
     totalRounds: view?.total_rounds,
     owned: view?.owned || [],
+    decisionFields: view?.decision_fields || {},
     platform: view?.platform?.label || "",
   };
 }

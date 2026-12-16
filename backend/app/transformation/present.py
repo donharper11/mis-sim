@@ -226,6 +226,58 @@ def build_student_view(
         raise ValueError(f"platform {team.platform} has no student name")
     available_dollars = whole_dollars(available)
     after_dollars = whole_dollars(projected) if projected is not None else None
+    fields = content.get("decision_fields") or {}
+    training_fields = fields.get("training") or {}
+
+    def _cost_text(amount: float) -> str:
+        return dollar_text(whole_dollars(amount))
+
+    decision_fields = {
+        "tiers": [
+            {
+                "key": key,
+                "label": row["label"],
+                "cost_multiplier": row["cost_multiplier"],
+                "cost_text": "Same cost" if row["cost_multiplier"] == 1 else f"Cost × {row['cost_multiplier']:g}",
+            }
+            for key, row in fields.get("tiers", {}).items()
+        ],
+        "application_features": [
+            {
+                "key": key, "label": row["label"],
+                "capex_text": _cost_text(row["capex"]),
+                "opex_text": f"{_cost_text(row['opex'])} per round",
+            }
+            for key, row in fields.get("application_features", {}).items()
+        ],
+        "infrastructure_modules": [
+            {
+                "key": key, "label": row["label"],
+                "capex_text": _cost_text(row["capex"]),
+                "opex_text": f"{_cost_text(row['opex'])} per round",
+            }
+            for key, row in fields.get("infrastructure_modules", {}).items()
+        ],
+        "training": {
+            "formats": [{"key": key, "label": row["label"]} for key, row in training_fields.get("formats", {}).items()],
+            "providers": [{"key": key, "label": row["label"]} for key, row in training_fields.get("providers", {}).items()],
+            "baseline": dict(training_fields.get("baseline", {})),
+            "hours_min": training_fields.get("hours_min", 2),
+            "hours_max": training_fields.get("hours_max", 40),
+            "practice_min": training_fields.get("practice_min", 0),
+            "practice_max": training_fields.get("practice_max", 100),
+            "coach_min": training_fields.get("coach_min", 0),
+            "coach_max": training_fields.get("coach_max", 100),
+        },
+        "rollout_assets": [
+            {
+                "key": key, "label": row["label"],
+                "cost_max": row["cost_max"],
+                "cost_max_text": _cost_text(row["cost_max"]),
+            }
+            for key, row in fields.get("rollout_assets", {}).items()
+        ],
+    }
     return {
         "enabled": True,
         "round": round_number,
@@ -284,6 +336,7 @@ def build_student_view(
         ],
         "data_actions": _data_actions(content),
         "platform": {"label": platform},
+        "decision_fields": decision_fields,
         "decisions": commands,
         "history": _history(content, history),
     }

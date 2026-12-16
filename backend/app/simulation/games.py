@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .service import SimulationService
-from .types import COMMAND_FIELDS, SheetPatchV1, SimulationError, RuntimePackV1
+from .types import COMMAND_FIELDS, MODEL_BUY_OPTIONAL_FIELDS, SheetPatchV1, SimulationError, RuntimePackV1
 
 
 ARCHETYPES = ("balanced", "all_tech_no_org", "do_nothing", "overspender")
@@ -142,9 +142,14 @@ def _command_payload(command: Any) -> dict[str, Any]:
     """Keep only the typed operation fields while retaining explicit nulls."""
     raw = command.model_dump(mode="python", exclude_none=False)
     allowed = {"key", "op", *COMMAND_FIELDS[command.op]}
+    optional = set()
+    if command.op == "model_buy":
+        allowed |= MODEL_BUY_OPTIONAL_FIELDS
+        optional |= MODEL_BUY_OPTIONAL_FIELDS
     return {
         key: value for key, value in raw.items()
-        if key in allowed and (value is not None or key in command.model_fields_set)
+        if key in allowed and not (key in optional and value is None)
+        and (value is not None or key in command.model_fields_set)
     }
 
 

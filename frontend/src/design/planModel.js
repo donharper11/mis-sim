@@ -81,6 +81,34 @@ function codeFor(key, fallback) {
   return fallback || String(key || "?").slice(0, 3).toUpperCase();
 }
 
+function buyDefaults(df) {
+  const base = (df && df.training && df.training.baseline) || {};
+  return {
+    tier: "standard", features: [], modules: [],
+    training_format: base.format || "class", training_provider: base.provider || "hr",
+    training_hours: base.hours != null ? Number(base.hours) : 12,
+    training_practice: base.practice != null ? Number(base.practice) : 40,
+    training_coach: base.coach != null ? Number(base.coach) : 20,
+    rollout_redesign: 0, rollout_rights: 0, rollout_project_team: 0,
+    rollout_sponsor: 0, rollout_power_users: 0, rollout_incentives: 0,
+  };
+}
+
+function buyWithDefaults(df, buy) {
+  return { ...buyDefaults(df), ...(buy || {}) };
+}
+
+function intInRange(value, min, max) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n)) return min;
+  return Math.max(min, Math.min(max, n));
+}
+
+function moneyText(millions) {
+  const value = Math.round(Number(millions || 0) * 1_000_000);
+  return `$${value.toLocaleString("en-US")}`;
+}
+
 function planRolloutHelpFor(rollouts, key) {
   const row = (rollouts || []).find((item) => item.key === key);
   return row && row.training_text ? row.training_text : "rollout training rate";
@@ -172,6 +200,18 @@ export function planVals(self, kind, opts) {
   const productById = (id) => products.find((p) => p.id === id) || null;
   const rolloutOpts = rollouts.map((row) => ({ v: row.key, label: row.label }));
   const cutoverOpts = cutovers.map((row) => ({ v: row.key, label: row.label }));
+  const decisionFields = (live && live.decisionFields) || {};
+  const tierOptions = Array.isArray(decisionFields.tiers) ? decisionFields.tiers : [];
+  const featureOptions = Array.isArray(decisionFields.application_features) ? decisionFields.application_features : [];
+  const moduleOptions = Array.isArray(decisionFields.infrastructure_modules) ? decisionFields.infrastructure_modules : [];
+  const trainingDef = decisionFields.training || {};
+  const trainingFormats = Array.isArray(trainingDef.formats) ? trainingDef.formats : [];
+  const trainingProviders = Array.isArray(trainingDef.providers) ? trainingDef.providers : [];
+  const rolloutAssetOptions = Array.isArray(decisionFields.rollout_assets) ? decisionFields.rollout_assets : [];
+  const defaults = buyDefaults(decisionFields);
+  const tierOpts = tierOptions.map((row) => ({ v: row.key, label: `${row.label} (${row.cost_text || "standard cost"})` }));
+  const trainingFormatOpts = trainingFormats.map((row) => ({ v: row.key, label: row.label }));
+  const trainingProviderOpts = trainingProviders.map((row) => ({ v: row.key, label: row.label }));
 
   // Build the View Existing list: inherited estate, planned buys for this round, and prior owned buys.
   const rawItems = [];
@@ -197,7 +237,7 @@ export function planVals(self, kind, opts) {
       code: product.mono || codeFor(buy.option), color: tone[0], tint: tone[1],
       status: kind === "training" ? "Planned training" : "Planned", statusBg: "#E9F2FF", statusFg: "#0055CC",
       summary, footer: "Click to edit for this round", editable: true, canReplace: false,
-      rollout: buy.rollout, cutover: buy.cutover, train: trainPct, licences: licPct, product,
+      rollout: buy.rollout, cutover: buy.cutover, train: trainPct, licences: licPct, product, buyData: buy,
     });
   }
   for (const own of owned) {
@@ -223,12 +263,13 @@ export function planVals(self, kind, opts) {
       status, statusBg: liveNow ? "#DCFFF1" : "#FFF7D6", statusFg: liveNow ? "#216E4E" : "#7F5F01",
       summary, footer: "Already in the plan · click for details", editable: false, canReplace: true,
       rollout: own.rollout, cutover: own.cutover, train: trainPct,
-      licences: Math.round(Number(own.licences || 0) * 100), golive: own.golive, product,
+      licences: Math.round(Number(own.licences || 0) * 100), golive: own.golive, product, buyData: own,
     });
   }
 
   function openModal(item) {
     const editable = item.kind === "planned";
+    const data = buyWithDefaults(decisionFields, item.buyData || {});
     self.setState({
       liveModal: {
         id: item.id, kind: item.kind, optionKey: item.optionKey || "",
@@ -248,6 +289,20 @@ export function planVals(self, kind, opts) {
         cutover: item.cutover || (cutoverOpts[0] && cutoverOpts[0].v) || "",
         train: String(item.train != null ? item.train : 80),
         licences: String(item.licences != null ? item.licences : 100),
+        tier: data.tier || "standard",
+        features: Array.isArray(data.features) ? data.features.slice() : [],
+        modules: Array.isArray(data.modules) ? data.modules.slice() : [],
+        training_format: data.training_format || defaults.training_format,
+        training_provider: data.training_provider || defaults.training_provider,
+        training_hours: String(data.training_hours != null ? data.training_hours : defaults.training_hours),
+        training_practice: String(data.training_practice != null ? data.training_practice : defaults.training_practice),
+        training_coach: String(data.training_coach != null ? data.training_coach : defaults.training_coach),
+        rollout_redesign: String(data.rollout_redesign != null ? data.rollout_redesign : 0),
+        rollout_rights: String(data.rollout_rights != null ? data.rollout_rights : 0),
+        rollout_project_team: String(data.rollout_project_team != null ? data.rollout_project_team : 0),
+        rollout_sponsor: String(data.rollout_sponsor != null ? data.rollout_sponsor : 0),
+        rollout_power_users: String(data.rollout_power_users != null ? data.rollout_power_users : 0),
+        rollout_incentives: String(data.rollout_incentives != null ? data.rollout_incentives : 0),
       },
       liveError: "", liveMsg: "",
     });
@@ -260,10 +315,48 @@ export function planVals(self, kind, opts) {
   const uniqueNeedHint = Array.from(new Set(needHint)).join(", ");
 
   const draft = st.liveDraft || {
+    ...defaults,
     optionKey: "", rollout: (rolloutOpts[0] && rolloutOpts[0].v) || "",
     cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
     train: kind === "training" ? 100 : 80, licences: 100,
   };
+  const draftFeatures = Array.isArray(draft.features) ? draft.features : [];
+  const draftModules = Array.isArray(draft.modules) ? draft.modules : [];
+  const setDraft = (patch) => self.setState({ liveDraft: { ...draft, ...patch }, liveError: "" });
+  const draftFeatureChoices = featureOptions.map((row) => {
+    const checked = draftFeatures.includes(row.key);
+    return {
+      key: row.key, label: row.label, capexText: row.capex_text, opexText: row.opex_text,
+      checked: checked ? "true" : "false", tick: checked ? "✓" : "",
+      bg: checked ? "#E9F2FF" : "#fff", border: checked ? "2px solid #0C66E4" : "1px solid #DCDFE4",
+      toggle: () => setDraft({ features: checked ? draftFeatures.filter((key) => key !== row.key) : draftFeatures.concat([row.key]) }),
+    };
+  });
+  const draftModuleChoices = moduleOptions.map((row) => {
+    const checked = draftModules.includes(row.key);
+    return {
+      key: row.key, label: row.label, capexText: row.capex_text, opexText: row.opex_text,
+      checked: checked ? "true" : "false", tick: checked ? "✓" : "",
+      bg: checked ? "#E9F2FF" : "#fff", border: checked ? "2px solid #0C66E4" : "1px solid #DCDFE4",
+      toggle: () => setDraft({ modules: checked ? draftModules.filter((key) => key !== row.key) : draftModules.concat([row.key]) }),
+    };
+  });
+  const draftTier = draft.tier || defaults.tier;
+  const draftTrainingFormat = draft.training_format || defaults.training_format;
+  const draftTrainingProvider = draft.training_provider || defaults.training_provider;
+  const draftTrainingHours = draft.training_hours != null ? draft.training_hours : defaults.training_hours;
+  const draftTrainingPractice = draft.training_practice != null ? draft.training_practice : defaults.training_practice;
+  const draftTrainingCoach = draft.training_coach != null ? draft.training_coach : defaults.training_coach;
+  const draftRolloutAssetRows = rolloutAssetOptions.map((row) => {
+    const field = `rollout_${row.key}`;
+    return {
+      key: row.key, field, label: row.label, costMaxText: row.cost_max_text || "",
+      value: String(draft[field] != null ? draft[field] : 0),
+      set: (event) => setDraft({ [field]: String(clampPct(event.target.value)) }),
+    };
+  });
+  const draftRolloutAssetCost = rolloutAssetOptions.reduce((sum, row) => sum + Number(row.cost_max || 0) * Number(draft[`rollout_${row.key}`] || 0) / 100, 0);
+  const draftRolloutAssetCostText = rolloutAssetOptions.length ? `${moneyText(draftRolloutAssetCost)} charged this round` : "";
   const selectedProduct = productById(draft.optionKey);
   const optionChoices = products.filter((product) => allowedNeed(product)
     && product.status === "available" && !seen.has(product.id)).map((product) => {
@@ -305,6 +398,7 @@ export function planVals(self, kind, opts) {
       liveView: "wizard", liveStep: 0, liveModal: null, liveError: "", liveMsg: "",
       liveWizardFrom: from,
       liveDraft: {
+        ...defaults,
         optionKey: "", rollout: (rolloutOpts[0] && rolloutOpts[0].v) || "",
         cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
         train: kind === "training" ? 100 : 80, licences: 100,
@@ -333,8 +427,23 @@ export function planVals(self, kind, opts) {
   function wizardSave() {
     if (!draft.optionKey) { self.setState({ liveError: "Choose a system before saving." }); return; }
     const buy = {
+      ...defaults,
       option: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
       train: clampPct(draft.train) / 100, licences: clampPct(draft.licences) / 100,
+      tier: draft.tier || defaults.tier,
+      features: Array.isArray(draft.features) ? draft.features : [],
+      modules: Array.isArray(draft.modules) ? draft.modules : [],
+      training_format: draft.training_format || defaults.training_format,
+      training_provider: draft.training_provider || defaults.training_provider,
+      training_hours: intInRange(draft.training_hours, 2, 40),
+      training_practice: intInRange(draft.training_practice, 0, 100),
+      training_coach: intInRange(draft.training_coach, 0, 100),
+      rollout_redesign: intInRange(draft.rollout_redesign, 0, 100),
+      rollout_rights: intInRange(draft.rollout_rights, 0, 100),
+      rollout_project_team: intInRange(draft.rollout_project_team, 0, 100),
+      rollout_sponsor: intInRange(draft.rollout_sponsor, 0, 100),
+      rollout_power_users: intInRange(draft.rollout_power_users, 0, 100),
+      rollout_incentives: intInRange(draft.rollout_incentives, 0, 100),
     };
     const nextBuys = buys.filter((row) => row.option !== draft.optionKey).concat([buy]);
     persist(nextBuys, kind === "training" ? "Training program saved for this round." : `${selectedProduct ? selectedProduct.name : "Plan"} saved for this round.`);
@@ -358,6 +467,20 @@ export function planVals(self, kind, opts) {
     const editableCutover = modalRaw.cutover || (currentBuy && currentBuy.cutover) || "";
     const editableTrain = modalRaw.train != null ? modalRaw.train : "0";
     const editableLicences = modalRaw.licences != null ? modalRaw.licences : "100";
+    const updateModal = (patch) => self.setState({ liveModal: { ...modalRaw, ...patch }, liveError: "" });
+    const editableTier = modalRaw.tier || defaults.tier;
+    const editableFeatures = Array.isArray(modalRaw.features) ? modalRaw.features : [];
+    const editableModules = Array.isArray(modalRaw.modules) ? modalRaw.modules : [];
+    const editableTrainingFormat = modalRaw.training_format || defaults.training_format;
+    const editableTrainingProvider = modalRaw.training_provider || defaults.training_provider;
+    const editableTrainingHours = modalRaw.training_hours != null ? modalRaw.training_hours : defaults.training_hours;
+    const editableTrainingPractice = modalRaw.training_practice != null ? modalRaw.training_practice : defaults.training_practice;
+    const editableTrainingCoach = modalRaw.training_coach != null ? modalRaw.training_coach : defaults.training_coach;
+    const editableRolloutAssets = {};
+    for (const asset of rolloutAssetOptions) {
+      const field = `rollout_${asset.key}`;
+      editableRolloutAssets[field] = modalRaw[field] != null ? modalRaw[field] : 0;
+    }
     const rolloutRow = (rollouts || []).find((row) => row.key === editableRollout) || null;
     const cutoverRow = (cutovers || []).find((row) => row.key === editableCutover) || null;
     const wf = (live && live.baseline && live.baseline.workforce) || null;
@@ -376,6 +499,47 @@ export function planVals(self, kind, opts) {
       { k: "Rollout", v: rolloutLabel }, { k: "Cut-over", v: cutoverLabel },
       { k: "Training", v: trainText }, { k: "Licences", v: licenceText },
     ];
+    const activeTier = tierOptions.find((row) => row.key === editableTier) || null;
+    const tierLabel = activeTier ? activeTier.label : editableTier;
+    const tierCostText = activeTier ? (activeTier.cost_text || (activeTier.cost_multiplier === 1 ? "Same cost" : `Cost × ${activeTier.cost_multiplier}`)) : "";
+    const featureNames = featureOptions.filter((row) => editableFeatures.includes(row.key)).map((row) => row.label);
+    const moduleNames = moduleOptions.filter((row) => editableModules.includes(row.key)).map((row) => row.label);
+    const featureChoices = featureOptions.map((row) => {
+      const checked = editableFeatures.includes(row.key);
+      return {
+        key: row.key, label: row.label, capexText: row.capex_text, opexText: row.opex_text,
+        checked: checked ? "true" : "false", tick: checked ? "✓" : "",
+        bg: checked ? "#E9F2FF" : "#fff", border: checked ? "2px solid #0C66E4" : "1px solid #DCDFE4",
+        toggle: () => updateModal({ features: checked ? editableFeatures.filter((key) => key !== row.key) : editableFeatures.concat([row.key]) }),
+      };
+    });
+    const moduleChoices = moduleOptions.map((row) => {
+      const checked = editableModules.includes(row.key);
+      return {
+        key: row.key, label: row.label, capexText: row.capex_text, opexText: row.opex_text,
+        checked: checked ? "true" : "false", tick: checked ? "✓" : "",
+        bg: checked ? "#E9F2FF" : "#fff", border: checked ? "2px solid #0C66E4" : "1px solid #DCDFE4",
+        toggle: () => updateModal({ modules: checked ? editableModules.filter((key) => key !== row.key) : editableModules.concat([row.key]) }),
+      };
+    });
+    const formatLabel = (trainingFormats.find((row) => row.key === editableTrainingFormat) || {}).label || editableTrainingFormat;
+    const providerLabel = (trainingProviders.find((row) => row.key === editableTrainingProvider) || {}).label || editableTrainingProvider;
+    const trainingProgramSummary = `${formatLabel} · ${providerLabel} · ${editableTrainingHours}h · ${editableTrainingPractice}% practice · ${editableTrainingCoach}% coaching`;
+    const rolloutAssetRows = rolloutAssetOptions.map((row) => {
+      const field = `rollout_${row.key}`;
+      return {
+        key: row.key, field, label: row.label, costMaxText: row.cost_max_text || "",
+        value: String(editableRolloutAssets[field]),
+        set: (event) => updateModal({ [field]: String(clampPct(event.target.value)) }),
+      };
+    });
+    const rolloutAssetCost = rolloutAssetOptions.reduce((sum, row) => {
+      const field = `rollout_${row.key}`;
+      return sum + Number(row.cost_max || 0) * Number(editableRolloutAssets[field] || 0) / 100;
+    }, 0);
+    const rolloutAssetCostText = rolloutAssetOptions.length ? `${moneyText(rolloutAssetCost)} charged this round` : "";
+    const rolloutAssetSummary = rolloutAssetOptions.filter((row) => Number(editableRolloutAssets[`rollout_${row.key}`] || 0) > 0)
+      .map((row) => `${row.label.split(" (")[0]} ${pctText(editableRolloutAssets[`rollout_${row.key}`])}`).join(", ") || "None";
     const metrics = [];
     const atGlance = [];
     if (product) {
@@ -402,13 +566,22 @@ export function planVals(self, kind, opts) {
         if (modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
         if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
         atGlance.push(...deliveryRows);
+        atGlance.push({ k: "Tier", v: `${tierLabel}${tierCostText ? ` · ${tierCostText}` : ""}` });
+        if (featureNames.length) atGlance.push({ k: "Application features", v: featureNames.join(", ") });
+        if (moduleNames.length) atGlance.push({ k: "Infrastructure modules", v: moduleNames.join(", ") });
+        atGlance.push({ k: "Training program", v: trainingProgramSummary }, { k: "Rollout assets", v: rolloutAssetSummary });
       } else if (isTraining) {
         atGlance.push(
           { k: "Covers", v: product.name }, { k: "Need", v: product.cat }, { k: "Sourcing", v: product.type },
           { k: "Units served", v: unitsText }, { k: "Rollout", v: rolloutLabel },
           { k: "System cut-over", v: cutoverLabel }, { k: "System licences", v: licenceText },
           { k: "Status", v: modalRaw.status },
+          { k: "Tier", v: tierLabel },
+          { k: "Training program", v: trainingProgramSummary },
+          { k: "Rollout assets", v: rolloutAssetSummary },
         );
+        if (featureNames.length) atGlance.push({ k: "Application features", v: featureNames.join(", ") });
+        if (moduleNames.length) atGlance.push({ k: "Infrastructure modules", v: moduleNames.join(", ") });
         if (wf) {
           atGlance.push({ k: "Workforce", v: `${wf.people} people` },
             { k: "System users", v: `${wf.system_users} users` }, { k: "Formal training", v: wf.trained_text });
@@ -418,7 +591,10 @@ export function planVals(self, kind, opts) {
           { k: "Category", v: product.cat }, { k: "Sourcing", v: product.type }, { k: "Risk", v: risk },
           { k: "Current platform", v: platformLabel }, { k: "Units served", v: unitsText },
           { k: "Status", v: modalRaw.status }, ...deliveryRows,
+          { k: "Tier", v: `${tierLabel}${tierCostText ? ` · ${tierCostText}` : ""}` },
         );
+        if (moduleNames.length) atGlance.push({ k: "Infrastructure modules", v: moduleNames.join(", ") });
+        atGlance.push({ k: "Training program", v: trainingProgramSummary }, { k: "Rollout assets", v: rolloutAssetSummary });
         if (isOwned && modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
         if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
       } else {
@@ -426,12 +602,15 @@ export function planVals(self, kind, opts) {
           { k: "Need", v: product.cat }, { k: "Sourcing", v: product.type }, { k: "Risk", v: risk },
           { k: "Catalog fit", v: product.fitText || "—" }, { k: "Units served", v: unitsText },
           { k: "Status", v: modalRaw.status }, ...deliveryRows,
+          { k: "Tier", v: `${tierLabel}${tierCostText ? ` · ${tierCostText}` : ""}` },
         );
+        if (featureNames.length) atGlance.push({ k: "Application features", v: featureNames.join(", ") });
+        if (moduleNames.length) atGlance.push({ k: "Infrastructure modules", v: moduleNames.join(", ") });
+        atGlance.push({ k: "Training program", v: trainingProgramSummary }, { k: "Rollout assets", v: rolloutAssetSummary });
         if (isOwned && modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
         if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
       }
     }
-    const updateModal = (patch) => self.setState({ liveModal: { ...modalRaw, ...patch }, liveError: "" });
     const note = isInherited
       ? "This item is inherited or already ordered, so it is not edited directly. Use \"Plan a replacement\" to add a new system for the next round."
       : editable
@@ -480,6 +659,18 @@ export function planVals(self, kind, opts) {
       workforceNote: wf ? wf.note : "",
       rollout: editableRollout, cutover: editableCutover,
       train: String(editableTrain), licences: String(editableLicences),
+      tier: editableTier, features: editableFeatures, modules: editableModules,
+      featureChoices, moduleChoices,
+      training_format: editableTrainingFormat, training_provider: editableTrainingProvider,
+      training_hours: String(editableTrainingHours), training_practice: String(editableTrainingPractice),
+      training_coach: String(editableTrainingCoach),
+      tierLabel, tierCostText, trainingProgramSummary, rolloutAssetRows, rolloutAssetCostText,
+      setTier: (event) => updateModal({ tier: event.target.value }),
+      setTrainingFormat: (event) => updateModal({ training_format: event.target.value }),
+      setTrainingProvider: (event) => updateModal({ training_provider: event.target.value }),
+      setTrainingHours: (event) => updateModal({ training_hours: String(intInRange(event.target.value, 2, 40)) }),
+      setTrainingPractice: (event) => updateModal({ training_practice: String(intInRange(event.target.value, 0, 100)) }),
+      setTrainingCoach: (event) => updateModal({ training_coach: String(intInRange(event.target.value, 0, 100)) }),
       note, message: liveError,
       saveLabel: saving ? "Saving…" : "Save changes",
       saveOpacity: saving ? ".5" : "1",
@@ -492,9 +683,20 @@ export function planVals(self, kind, opts) {
       replace: () => openWizard(),
       save: () => {
         if (!editable) return;
+        const rolloutFields = {};
+        for (const asset of rolloutAssetOptions) {
+          rolloutFields[`rollout_${asset.key}`] = intInRange(editableRolloutAssets[`rollout_${asset.key}`], 0, 100);
+        }
         const updated = {
+          ...defaults,
           option: modalRaw.optionKey, rollout: editableRollout, cutover: editableCutover,
           train: clampPct(editableTrain) / 100, licences: clampPct(editableLicences) / 100,
+          tier: editableTier, features: editableFeatures.slice(), modules: editableModules.slice(),
+          training_format: editableTrainingFormat, training_provider: editableTrainingProvider,
+          training_hours: intInRange(editableTrainingHours, 2, 40),
+          training_practice: intInRange(editableTrainingPractice, 0, 100),
+          training_coach: intInRange(editableTrainingCoach, 0, 100),
+          ...rolloutFields,
         };
         persist(buys.filter((row) => row.option !== modalRaw.optionKey).concat([updated]), "Changes saved for this round.");
       },
@@ -524,17 +726,37 @@ export function planVals(self, kind, opts) {
   const selectedTrain = clampPct(draft.train);
   const selectedLicences = clampPct(draft.licences);
   const product = selectedProduct;
+  const draftTierRow = tierOptions.find((row) => row.key === draftTier) || null;
+  const draftFeatureNames = featureOptions.filter((row) => draftFeatures.includes(row.key)).map((row) => row.label);
+  const draftModuleNames = moduleOptions.filter((row) => draftModules.includes(row.key)).map((row) => row.label);
+  const draftFormatLabel = (trainingFormats.find((row) => row.key === draftTrainingFormat) || {}).label || draftTrainingFormat;
+  const draftProviderLabel = (trainingProviders.find((row) => row.key === draftTrainingProvider) || {}).label || draftTrainingProvider;
+  const draftTrainingSummary = `${draftFormatLabel} · ${draftProviderLabel} · ${draftTrainingHours}h · ${draftTrainingPractice}% practice · ${draftTrainingCoach}% coaching`;
+  const draftRolloutAssetSummary = rolloutAssetOptions.filter((row) => Number(draft[`rollout_${row.key}`] || 0) > 0)
+    .map((row) => `${row.label.split(" (")[0]} ${pctText(draft[`rollout_${row.key}`])}`).join(", ") || "None";
   const review = product ? [
     { k: kind === "training" ? "Covers system" : "System", v: product.name },
     { k: "Need", v: product.cat },
     { k: "Sourcing", v: product.type },
     { k: "Units served", v: (product.units || []).join(", ") || "—" },
+    ...(kind === "applications"
+      ? [
+          { k: "Tier", v: draftTierRow ? `${draftTierRow.label}${draftTierRow.cost_text ? ` · ${draftTierRow.cost_text}` : ""}` : draftTier },
+          { k: "Application features", v: draftFeatureNames.length ? draftFeatureNames.join(", ") : "None" },
+        ]
+      : kind === "infrastructure"
+        ? [
+            { k: "Tier", v: draftTierRow ? `${draftTierRow.label}${draftTierRow.cost_text ? ` · ${draftTierRow.cost_text}` : ""}` : draftTier },
+            { k: "Infrastructure modules", v: draftModuleNames.length ? draftModuleNames.join(", ") : "None" },
+          ]
+        : []),
     { k: "Upfront", v: product.capexText }, { k: "Per round", v: product.perText },
     { k: "Ready in", v: product.readyText },
     { k: "Rollout", v: labelOf(rollouts, draft.rollout) },
     ...(kind === "training"
       ? [
           { k: "People trained", v: pctText(selectedTrain) },
+          { k: "Training program", v: draftTrainingSummary },
           { k: "System cut-over", v: labelOf(cutovers, draft.cutover) },
           { k: "System licences", v: pctText(selectedLicences) },
         ]
@@ -543,6 +765,7 @@ export function planVals(self, kind, opts) {
           { k: "People trained", v: pctText(selectedTrain) },
           { k: "Licences", v: pctText(selectedLicences) },
         ]),
+    ...(kind === "rollout" ? [{ k: "Complementary assets", v: `${draftRolloutAssetSummary}${draftRolloutAssetCost ? ` · ${moneyText(draftRolloutAssetCost)}` : ""}` }] : []),
   ] : [];
   const hasPlannedOrOwned = planItems.some((item) => item.kind === "planned" || item.kind === "owned");
   const listDesc = cfg.listDesc;
@@ -578,12 +801,12 @@ export function planVals(self, kind, opts) {
         : `Choose the ${kind === "infrastructure" ? "infrastructure option" : "system"} to add for the next round.${uniqueNeedHint ? ` Available here: ${uniqueNeedHint}.` : ""}`)
       : liveStep === 1
         ? (kind === "training"
-          ? "Choose the rollout approach and how many of the system's people are trained. Cut-over and licences use the system plan defaults shown below."
+          ? "Choose the rollout approach, training coverage and training-program design. Cut-over and licences use the system plan defaults shown below."
           : kind === "rollout"
-            ? "Choose the rollout approach, cut-over, training share and licences for this system."
+            ? "Choose the rollout approach, cut-over, training share, licences and complementary rollout assets."
             : kind === "applications"
-              ? "Set the delivery plan for this application: rollout, cut-over, training and licences."
-              : "Set the deployment plan: rollout, cut-over, training and licences.")
+              ? "Set the application tier and features, then the delivery plan: rollout, cut-over, training and licences."
+              : "Set the infrastructure tier and modules, then the deployment plan: rollout, cut-over, training and licences.")
         : "Check the details. Saving records the decision for this round; it takes effect when the round closes.",
     planStepPick: liveView === "wizard" && liveStep === 0,
     planStepConfig: liveView === "wizard" && liveStep === 1,
@@ -593,7 +816,31 @@ export function planVals(self, kind, opts) {
     planNoOptionsText: kind === "infrastructure"
       ? "No platform, data or AI option is available to add right now. Check Marketplace for options or wait until prerequisites go live."
       : "No new system is available to add right now. Already planned or live systems are in View Existing.",
-    planDraft: { optionKey: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover, train: String(draft.train), licences: String(draft.licences) },
+    planWizardApplications: kind === "applications",
+    planWizardInfrastructure: kind === "infrastructure",
+    planWizardRollout: kind === "rollout",
+    planWizardTraining: kind === "training",
+    planDraft: {
+      optionKey: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
+      train: String(draft.train), licences: String(draft.licences),
+      tier: draftTier, features: draftFeatures, modules: draftModules,
+      training_format: draftTrainingFormat, training_provider: draftTrainingProvider,
+      training_hours: String(draftTrainingHours), training_practice: String(draftTrainingPractice),
+      training_coach: String(draftTrainingCoach),
+    },
+    planTierOpts: tierOpts,
+    planTrainingFormatOpts: trainingFormatOpts,
+    planTrainingProviderOpts: trainingProviderOpts,
+    planDraftFeatureChoices: draftFeatureChoices,
+    planDraftModuleChoices: draftModuleChoices,
+    planDraftRolloutAssetRows: draftRolloutAssetRows,
+    planDraftRolloutAssetCostText: draftRolloutAssetCostText,
+    planSetTier: (event) => setDraft({ tier: event.target.value }),
+    planSetTrainingFormat: (event) => setDraft({ training_format: event.target.value }),
+    planSetTrainingProvider: (event) => setDraft({ training_provider: event.target.value }),
+    planSetTrainingHours: (event) => setDraft({ training_hours: String(intInRange(event.target.value, 2, 40)) }),
+    planSetTrainingPractice: (event) => setDraft({ training_practice: String(intInRange(event.target.value, 0, 100)) }),
+    planSetTrainingCoach: (event) => setDraft({ training_coach: String(intInRange(event.target.value, 0, 100)) }),
     planRolloutOpts: rolloutOpts, planCutoverOpts: cutoverOpts,
     planSetRollout: (event) => self.setState({ liveDraft: { ...draft, rollout: event.target.value }, liveError: "" }),
     planSetCutover: (event) => self.setState({ liveDraft: { ...draft, cutover: event.target.value }, liveError: "" }),

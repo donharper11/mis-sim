@@ -73,9 +73,71 @@ def check_content(c: dict[str, Any]) -> None:
         if entities != ["ALL"] and set(entities) - set(c["data"]["entities"]):
             raise ValueError(f"capability {cap} depends on an unknown data entity")
     _check_display(c)
+    _check_decision_fields(c)
 
 
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
+
+
+def _check_decision_fields(c: dict[str, Any]) -> None:
+    """Validate the optional rich decision field vocabularies (design/09 S35/S36/S40/S44)."""
+    fields = c.get("decision_fields")
+    if not isinstance(fields, dict):
+        raise ValueError("transformation content needs a decision_fields block")
+    caps = {cap for option in c["options"].values() for cap in option["caps"]}
+    for family in ("tiers", "application_features", "infrastructure_modules", "rollout_assets"):
+        rows = fields.get(family)
+        if not isinstance(rows, dict) or not rows:
+            raise ValueError(f"decision_fields.{family} must not be empty")
+        for key, row in rows.items():
+            if not isinstance(row, dict) or not str(row.get("label") or "").strip() or "_" in str(row.get("label")):
+                raise ValueError(f"decision_fields.{family}.{key} needs a student label")
+    for key, row in fields["tiers"].items():
+        if not all(isinstance(row.get(name), (int, float)) for name in ("cost_multiplier", "effect_multiplier")):
+            raise ValueError(f"decision_fields.tiers.{key} needs cost and effect multipliers")
+    for family in ("application_features", "infrastructure_modules"):
+        for key, row in fields[family].items():
+            if not all(isinstance(row.get(name), (int, float)) for name in ("capex", "opex")):
+                raise ValueError(f"decision_fields.{family}.{key} needs capex and opex")
+            for cap, value in (row.get("caps") or {}).items():
+                if cap not in caps:
+                    raise ValueError(f"decision_fields.{family}.{key} boosts unknown capability {cap}")
+                if not isinstance(value, (int, float)):
+                    raise ValueError(f"decision_fields.{family}.{key}.caps.{cap} must be numeric")
+    for key, row in fields["rollout_assets"].items():
+        if not isinstance(row.get("cost_max"), (int, float)):
+            raise ValueError(f"decision_fields.rollout_assets.{key} needs cost_max")
+    training = fields.get("training")
+    if not isinstance(training, dict):
+        raise ValueError("decision_fields.training is required")
+    for family in ("formats", "providers"):
+        rows = training.get(family)
+        if not isinstance(rows, dict) or not rows:
+            raise ValueError(f"decision_fields.training.{family} must not be empty")
+        for key, row in rows.items():
+            if not isinstance(row, dict) or not str(row.get("label") or "").strip() or "_" in str(row.get("label")):
+                raise ValueError(f"decision_fields.training.{family}.{key} needs a student label")
+            if not all(isinstance(row.get(name), (int, float)) for name in ("cost_multiplier", "effect_multiplier")):
+                raise ValueError(f"decision_fields.training.{family}.{key} needs cost and effect multipliers")
+    base = training.get("baseline")
+    if not isinstance(base, dict) or base.get("format") not in training["formats"] or base.get("provider") not in training["providers"]:
+        raise ValueError("decision_fields.training.baseline must name a valid format and provider")
+    if not all(isinstance(base.get(name), (int, float)) for name in ("hours", "practice", "coach")):
+        raise ValueError("decision_fields.training.baseline needs hours, practice and coach")
+    for name in ("hours_min", "hours_max", "practice_min", "practice_max", "coach_min", "coach_max",
+                 "effect_min", "effect_cap", "cost_min", "cost_cap"):
+        if not isinstance(training.get(name), (int, float)):
+            raise ValueError(f"decision_fields.training.{name} must be numeric")
+    weights = training.get("weights")
+    for name in ("hours_effect", "practice_effect", "coach_effect", "hours_cost", "practice_cost", "coach_cost"):
+        if not isinstance((weights or {}).get(name), (int, float)):
+            raise ValueError(f"decision_fields.training.weights.{name} must be numeric")
+    effects = fields.get("rollout_effects")
+    if not isinstance(effects, dict) or not effects:
+        raise ValueError("decision_fields.rollout_effects must not be empty")
+    for key, value in effects.items():
+        if not isinstance(value, (int, float)):
+            raise ValueError(f"decision_fields.rollout_effects.{key} must be numeric")
 
 
 def _check_display(c: dict[str, Any]) -> None:
@@ -270,6 +332,93 @@ def delivery_lead(c: dict[str, Any], key: str, hires: dict[str, int]) -> tuple[i
     return lead, lead + extra, missing
 
 
+def _decision_fields(c: dict[str, Any]) -> dict[str, Any]:
+    return c.get("decision_fields") or {}
+
+
+def _tier_row(c: dict[str, Any], decision: dict) -> dict[str, float]:
+    fields = _decision_fields(c)
+    tiers = fields.get("tiers") or {}
+    row = tiers.get(decision.get("tier") or "standard") or {}
+    return {"cost_multiplier": float(row.get("cost_multiplier", 1.0)),
+            "effect_multiplier": float(row.get("effect_multiplier", 1.0))}
+
+
+def _aux_costs(c: dict[str, Any], decision: dict) -> tuple[float, float]:
+    """Capex and per-round opex of application features and infrastructure modules."""
+    fields = _decision_fields(c)
+    capex = 0.0
+    opex = 0.0
+    for key in decision.get("features", []) or []:
+        row = (fields.get("application_features") or {}).get(key)
+        if row:
+            capex += float(row.get("capex", 0.0))
+            opex += float(row.get("opex", 0.0))
+    for key in decision.get("modules", []) or []:
+        row = (fields.get("infrastructure_modules") or {}).get(key)
+        if row:
+            capex += float(row.get("capex", 0.0))
+            opex += float(row.get("opex", 0.0))
+    return capex, opex
+
+
+def _feature_cap_bonus(c: dict[str, Any], decision: dict) -> dict[str, float]:
+    fields = _decision_fields(c)
+    bonus: dict[str, float] = {}
+    for key in decision.get("features", []) or []:
+        row = (fields.get("application_features") or {}).get(key) or {}
+        for cap, value in (row.get("caps") or {}).items():
+            bonus[cap] = bonus.get(cap, 0.0) + float(value)
+    for key in decision.get("modules", []) or []:
+        row = (fields.get("infrastructure_modules") or {}).get(key) or {}
+        for cap, value in (row.get("caps") or {}).items():
+            bonus[cap] = bonus.get(cap, 0.0) + float(value)
+    return bonus
+
+
+def _training_profile(c: dict[str, Any], decision: dict) -> tuple[float, float]:
+    """Return (cost_multiplier, effect_multiplier) for a training program; (1, 1) when absent."""
+    names = ("training_format", "training_provider", "training_hours", "training_practice", "training_coach")
+    if not any(name in decision for name in names):
+        return 1.0, 1.0
+    fields = _decision_fields(c).get("training") or {}
+    if not fields:
+        return 1.0, 1.0
+    base = fields["baseline"]
+    fmt = fields["formats"][decision.get("training_format", base["format"])]
+    provider = fields["providers"][decision.get("training_provider", base["provider"])]
+    hours = decision.get("training_hours", base["hours"])
+    practice = decision.get("training_practice", base["practice"])
+    coach = decision.get("training_coach", base["coach"])
+    weights = fields["weights"]
+    depth_effect = (1.0 + weights["hours_effect"] * (hours - base["hours"])
+                    + weights["practice_effect"] * (practice - base["practice"])
+                    + weights["coach_effect"] * (coach - base["coach"]))
+    depth_cost = (1.0 + weights["hours_cost"] * (hours - base["hours"])
+                  + weights["practice_cost"] * (practice - base["practice"])
+                  + weights["coach_cost"] * (coach - base["coach"]))
+    effect = float(fmt["effect_multiplier"]) * float(provider["effect_multiplier"]) * depth_effect
+    cost = float(fmt["cost_multiplier"]) * float(provider["cost_multiplier"]) * depth_cost
+    effect = max(fields["effect_min"], min(fields["effect_cap"], effect))
+    cost = max(fields["cost_min"], min(fields["cost_cap"], cost))
+    return cost, effect
+
+
+def _effective_train(c: dict[str, Any], decision: dict) -> float:
+    """Training share after the program's quality multiplier; raw train without fields."""
+    _cost, effect = _training_profile(c, decision)
+    return min(1.0, float(decision["train"]) * effect)
+
+
+def _rollout_asset_cost(c: dict[str, Any], decision: dict) -> float:
+    total = 0.0
+    for key, row in (_decision_fields(c).get("rollout_assets") or {}).items():
+        value = decision.get(f"rollout_{key}", 0)
+        if value:
+            total += float(row.get("cost_max", 0.0)) * float(value) / 100.0
+    return total
+
+
 def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]) -> None:
     """Step 1. `decisions` are this round's: audit/cleanse/govern (entity), hire (kind, n),
     buy (option, rollout, train, licences, cutover)."""
@@ -299,6 +448,9 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             promised, lead, _missing = delivery_lead(c, key, team.hires)
             team.promised[key] = t + promised  # the date promised before a skill slip
             capex = o["capex"] * c["cutover"][d.get("cutover")]["capex_multiplier"] if d.get("cutover") in c["cutover"] else o["capex"]
+            capex *= _tier_row(c, d)["cost_multiplier"]
+            aux_capex, _aux_opex = _aux_costs(c, d)
+            capex += aux_capex
             n = max(1, o["lead"])
             team.pending_capex.append([key, capex / n, n])
             item = team.pending_capex[-1]
@@ -310,7 +462,11 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             if o.get("platform"):
                 team.platform_pending = (o["platform"], t + lead)
             pool = _pool(c, o["units"])
-            _spend(team, "training", c["rollout"][d["rollout"]]["training_per_user"] * pool * d["train"])
+            train_cost_multiplier, _train_effect = _training_profile(c, d)
+            _spend(team, "training", c["rollout"][d["rollout"]]["training_per_user"] * pool * d["train"] * train_cost_multiplier)
+            rollout_asset_cost = _rollout_asset_cost(c, d)
+            if rollout_asset_cost:
+                _spend(team, "rollout assets", rollout_asset_cost)
     for kind, n in team.hires.items():
         _spend(team, f"staff {kind}", c["hires"][kind]["cost"] * n)
     for e in team.cleansing:
@@ -318,7 +474,9 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             _spend(team, "cleansing", data["cleanse_cost"])
     for key, g in team.golive.items():
         if g <= t:
-            _spend(team, f"opex {key}", c["options"][key]["opex"] * team.buy[key]["licences"])
+            d = team.buy[key]
+            _aux_capex, aux_opex = _aux_costs(c, d)
+            _spend(team, f"opex {key}", c["options"][key]["opex"] * d["licences"] * _tier_row(c, d)["cost_multiplier"] + aux_opex)
     if team.budget_left < -1e-9:
         raise DecisionError(f"{team.name} R{t}: over budget by ${-team.budget_left:.2f}M")
     if team.platform_pending and team.platform_pending[1] <= t:
@@ -361,11 +519,19 @@ def unit_fit(c: dict[str, Any], team: Team, key: str, unit: str) -> float:
 def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, float], float]:
     """Step 3: E per capability (max over options providing it), and average unit fit."""
     use = c["use"]
+    fields = _decision_fields(c)
+    effects = fields.get("rollout_effects") or {}
+    assets = fields.get("rollout_assets") or {}
     E: dict[str, float] = {}
     fits: list[float] = []
     support_hours = use["support_hours_base"] + sum(per * team.hires.get(kind, 0) for kind, per in use["support_hours_per_hire"].items())
     support_need = 0.0
     live = [k for k, g in team.golive.items() if g <= t]
+    # Integrator-led project teams add support capacity while their system is live.
+    for key in live:
+        team_share = team.buy[key].get("rollout_project_team", 0)
+        if team_share:
+            support_hours += float((assets.get("project_team") or {}).get("support_hours_per_100", 0.0)) * float(team_share) / 100.0
     for key in live:
         d = team.buy[key]
         units = c["options"][key]["units"]
@@ -373,11 +539,31 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
         fit = sum(unit_fit(c, team, key, u) * c["units"][u]["pool"] for u in units) / pool
         fits.append(fit)
         r = c["rollout"][d["rollout"]]
+        sponsor = float(d.get("rollout_sponsor", 0))
+        power_users = float(d.get("rollout_power_users", 0))
+        incentives = float(d.get("rollout_incentives", 0))
+        redesign = float(d.get("rollout_redesign", 0))
         if key not in team.adopt:
-            team.adopt[key] = use["initial_adoption"] * d["train"] * fit
+            init_factor = (1.0 + float(effects.get("initial_sponsor", 0.0)) * sponsor / 100.0
+                           + float(effects.get("initial_power_users", 0.0)) * power_users / 100.0
+                           + float(effects.get("initial_incentives", 0.0)) * incentives / 100.0)
+            penalty_start = float(effects.get("redesign_penalty_start", 70))
+            if redesign > penalty_start:
+                init_factor -= float(effects.get("redesign_penalty", 0.0)) * (redesign - penalty_start) / (100.0 - penalty_start)
+            if init_factor != 1.0:
+                init_factor = max(0.5, min(float(effects.get("initial_cap", 1.0)), init_factor))
+            team.adopt[key] = use["initial_adoption"] * _effective_train(c, d) * fit * init_factor
         else:
             A = team.adopt[key]
-            team.adopt[key] = A + fit * (r["bass_p"] + r["bass_q"] * A) * (1 - A)
+            p = r["bass_p"] + float(effects.get("bass_p_power_users", 0.0)) * power_users / 100.0 + float(effects.get("bass_p_sponsor", 0.0)) * sponsor / 100.0
+            q = (r["bass_q"] + float(effects.get("bass_q_sponsor", 0.0)) * sponsor / 100.0
+                 + float(effects.get("bass_q_power_users", 0.0)) * power_users / 100.0
+                 + float(effects.get("bass_q_incentives", 0.0)) * incentives / 100.0)
+            if p != r["bass_p"]:
+                p = min(1.0, p)
+            if q != r["bass_q"]:
+                q = min(float(effects.get("bass_q_cap", 1.0)), q)
+            team.adopt[key] = A + fit * (p + q * A) * (1 - A)
         rounds_live = t - team.golive[key]
         support_need += pool * team.adopt[key] * (use["support_need_new"] if rounds_live < use["settle_rounds"] else use["support_need_settled"])
     support_ratio = min(1.0, support_hours / support_need) if support_need else 1.0
@@ -385,11 +571,20 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
     for key in live:
         d = team.buy[key]
         A = team.adopt[key]
-        trained = d["train"] + (1 - d["train"]) * use["on_the_job"] * c["rollout"][d["rollout"]]["promotion"]
+        train_share = _effective_train(c, d)
+        trained = train_share + (1 - train_share) * use["on_the_job"] * c["rollout"][d["rollout"]]["promotion"]
         cap_ratio = min(1.0, d["licences"] / max(A, 1e-9), trained / max(A, 1e-9), support_ratio, throughput)
+        tier_effect = _tier_row(c, d)["effect_multiplier"]
+        capture = 1.0 + float(effects.get("capture_redesign", 0.0)) * float(d.get("rollout_redesign", 0)) / 100.0 + float(effects.get("capture_rights", 0.0)) * float(d.get("rollout_rights", 0)) / 100.0
+        if capture != 1.0:
+            capture = min(float(effects.get("capture_cap", 1.0)), capture)
         for cap, level in c["options"][key]["caps"].items():
-            e = level * A * cap_ratio * dq_factor(c, team, cap)
+            e = level * tier_effect * A * cap_ratio * dq_factor(c, team, cap) * capture
             E[cap] = min(1.0, max(E.get(cap, 0.0), e) if cap not in use["additive_caps"] else E.get(cap, 0.0) + e)
+        bonus = _feature_cap_bonus(c, d)
+        if bonus:
+            for cap, value in bonus.items():
+                E[cap] = min(1.0, E.get(cap, 0.0) + value * A)
     fit_avg = sum(fits) / len(fits) if fits else use["fit_default"]
     return E, fit_avg
 
