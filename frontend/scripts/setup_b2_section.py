@@ -75,7 +75,7 @@ async def add_section() -> None:
         await session.run_sync(register)
         section = await SectionService.create(session, course.id, section_code="C", section_name="Section C")
         instance = await InstanceService.create(
-            session, section.id, pack_key="quellis_transformation", pack_version="0.4.1", total_rounds=10, settings={},
+            session, section.id, pack_key="quellis_transformation", pack_version="0.4.2", total_rounds=10, settings={},
         )
         from app.transformation.model import load_content
         from datetime import datetime, timezone

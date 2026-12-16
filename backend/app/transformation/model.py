@@ -152,6 +152,20 @@ def _check_display(c: dict[str, Any]) -> None:
         for kpi in focus:
             if kpi not in c["scoring"]["kpis"]:
                 raise ValueError(f"display.strategy_notes.{key} names an unknown KPI: {kpi}")
+    unit_codes = display.get("unit_codes")
+    if not isinstance(unit_codes, dict) or any(key not in unit_codes for key in c["units"]):
+        raise ValueError("display.unit_codes must give a short code for every unit")
+    kpi_units = display.get("kpi_units")
+    if not isinstance(kpi_units, dict):
+        raise ValueError("display.kpi_units must map each scorecard KPI to a unit")
+    for key in c["scoring"]["kpis"]:
+        if kpi_units.get(key) not in c["units"]:
+            raise ValueError(f"display.kpi_units needs a valid unit for {key}")
+    for key, unit in kpi_units.items():
+        if key not in c["scoring"]["kpis"]:
+            raise ValueError(f"display.kpi_units names an unknown KPI: {key}")
+        if unit not in c["units"]:
+            raise ValueError(f"display.kpi_units maps {key} to an unknown unit: {unit}")
     baseline = c.get("baseline")
     if not isinstance(baseline, dict):
         raise ValueError("transformation content needs a baseline block for the starting estate")

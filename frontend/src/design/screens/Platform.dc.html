@@ -104,42 +104,40 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <p class="pg-desc">{{liveDesc}}</p>
 </header>
 <sc-if value="{{liveHasBaseline}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Current platform" class="dc-card dc-scan" style="padding:20px 22px;max-width:1240px;background:linear-gradient(135deg,#E9F2FF 0%,#FFFFFF 55%,#E6F7F5 100%);border-left:6px solid #0C66E4">
-<div class="dc-livebar" style="background:transparent;border:0;padding:0"><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Round 0 estate online</span><span>{{assetCount}} systems · {{peopleCount}} people · {{usersCount}} system users</span></div>
-<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-<span class="dc-tile" style="width:48px;height:48px;background:#0C66E4;color:#fff;font-size:13px">INF</span>
-<div style="min-width:0;flex:1 1 320px"><div style="font-size:11px;color:#5E6B81;text-transform:uppercase;letter-spacing:.06em">Current platform</div><h2 style="margin:0;font-size:26px;font-weight:800">{{platformName}}</h2><p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#44546F">{{platformNote}}</p></div>
-</div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
-<sc-for list="{{platformTiles}}" as="p"><div style="display:flex;align-items:center;gap:9px;border:1px solid #DCDFE4;border-radius:7px;padding:9px 10px;background:{{p.bg}}"><span class="dc-tile" style="width:30px;height:30px;border-radius:6px;background:#fff;color:{{p.color}};font-size:10px">{{p.code}}</span><div><div style="font-size:19px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums">{{p.value}}</div><div style="font-size:11px;color:#5E6B81">{{p.label}}</div></div></div></sc-for>
+<section aria-label="Current platform" class="dc-card" style="padding:18px 20px;max-width:1240px">
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<span class="dc-tile" style="width:44px;height:44px;background:#0C66E4;color:#fff;font-size:12px">INF</span>
+<div style="min-width:0;flex:1 1 320px"><div style="font-size:11px;color:#5E6B81;text-transform:uppercase;letter-spacing:.06em">Current platform</div><h2 style="margin:0;font-size:22px;font-weight:700">{{platformName}}</h2><p style="margin:3px 0 0;font-size:13px;line-height:1.5;color:#44546F">{{platformNote}}</p></div>
+<span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Round 0 estate online</span>
 </div>
 </section>
 <section aria-label="Inherited estate" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center">
 <div><h2 style="margin:0;font-size:17px;font-weight:700">Inherited estate</h2><div style="font-size:12px;color:#5E6B81">{{assetCount}} systems · all implemented in Round 0</div></div>
-<span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>All systems reporting</span>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px">
-<sc-for list="{{liveAssets}}" as="a"><div class="dc-card" style="border-left:4px solid {{a.color}}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:stretch">
+<sc-for list="{{liveAssets}}" as="a"><div class="dc-card" style="border-left:4px solid {{a.color}};min-height:132px">
 <div style="display:flex;gap:10px;align-items:center"><span class="dc-tile" style="background:{{a.tint}};color:{{a.color}}">{{a.code}}</span><div style="min-width:0"><div style="font-weight:700;font-size:14px">{{a.name}}</div><div style="font-size:11px;color:#5E6B81">{{a.category}} · {{a.vendor}}</div></div></div>
 <div style="font-size:12px;color:#44546F;line-height:1.45">{{a.used_for}}</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><span class="dc-chip" style="background:{{a.ratingBg}};color:{{a.ratingFg}}">{{a.rating}}</span><span class="dc-chip" style="background:#F1F2F4;color:#44546F">{{a.implemented}}</span></div>
 </div></sc-for>
 </div>
 </section>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;max-width:1240px">
-<section aria-label="Units and system users" class="dc-card" style="padding:0;overflow:hidden">
-<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:700">Units and system users</h2><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>{{unitsCount}} units</span></div>
-<div style="overflow-x:auto"><table class="grid"><thead><tr><th scope="col">Unit</th><th scope="col" class="num">People</th><th scope="col" class="num">System users</th></tr></thead>
-<tbody><sc-for list="{{liveUnits}}" as="u"><tr><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dc-dot" style="background:{{u.color}};box-shadow:none"></span>{{u.name}}</span></td><td class="num">{{u.headcount}}</td><td class="num" style="font-weight:700;color:{{u.color}}">{{u.users}}</td></tr></sc-for></tbody></table></div>
-</section>
-<section aria-label="Data areas" class="dc-card" style="padding:0;overflow:hidden">
-<div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:700">Data areas</h2><span class="dc-chip" style="background:#FFF7D6;color:#7F5F01"><span class="dc-dot amber" style="width:6px;height:6px"></span>{{dataCount}} under review</span></div>
-<div style="display:flex;flex-direction:column">
-<sc-for list="{{liveData}}" as="d"><div style="display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid #EBECF0"><span class="dc-tile" style="width:28px;height:28px;border-radius:6px;background:{{d.tint}};color:{{d.color}};font-size:9px">{{d.code}}</span><div><strong style="font-size:13px">{{d.name}}</strong><div style="font-size:12px;color:#5E6B81;margin-top:2px">{{d.symptom}}</div></div></div></sc-for>
+<section aria-label="Make infrastructure decisions" class="dc-card" style="max-width:1240px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+<div><h2 style="margin:0;font-size:17px;font-weight:700">Make infrastructure decisions</h2><p style="margin:4px 0 0;font-size:13px;color:#44546F;line-height:1.5">This page shows the estate the company inherited. Buys and changes are saved on the Marketplace; data quality actions are saved on the Data hub.</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:stretch">
+<div style="border:1px solid #DCDFE4;border-radius:7px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#F7F8FA;min-height:150px">
+<div style="display:flex;gap:10px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">SYS</span><strong style="font-size:14px">Platform, systems and data options</strong></div>
+<span style="font-size:12px;color:#44546F;line-height:1.45">Buy or change platform, ERP, MES, supply chain, CRM, HR, data and AI options, with rollout, training and licences.</span>
+<a href="Market.dc.html" class="btn primary" style="align-self:flex-start;margin-top:auto;text-decoration:none">Open Marketplace</a>
+</div>
+<div style="border:1px solid #DCDFE4;border-radius:7px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#F7F8FA;min-height:150px">
+<div style="display:flex;gap:10px;align-items:center"><span class="dc-tile" style="background:#FFF7D6;color:#7F5F01">DAT</span><strong style="font-size:14px">Data quality</strong></div>
+<span style="font-size:12px;color:#44546F;line-height:1.45">Audit, cleanse or govern the six data areas before they feed the firm's systems.</span>
+<a href="Data.dc.html" class="btn" style="align-self:flex-start;margin-top:auto;border:1px solid #DCDFE4;background:#fff;color:#172B4D;text-decoration:none">Open Data hub</a>
+</div>
 </div>
 </section>
-</div>
 </sc-if>
 </sc-if>
 

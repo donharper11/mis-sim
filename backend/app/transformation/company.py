@@ -11,6 +11,7 @@ from typing import Any
 
 from app.api.words import humanize
 from app.transformation.present import dollar_text, format_measure, whole_dollars
+from app.transformation.score import score_record
 
 # K23 (data quality index) starts hidden: Data hub shows symptoms until an audit.
 _HIDDEN_BASELINE_KPIS = {"DQ_index"}
@@ -54,7 +55,14 @@ def _kpi_pct(spec: dict[str, Any]) -> int | None:
     """How far the opening value already sits towards its full-marks target (0-100)."""
     start = spec.get("start")
     best = spec.get("best")
-    if start is None or best is None:
+    scale = spec.get("scale")
+    if start is None:
+        return None
+    if scale == "fraction":
+        return max(0, min(100, round(float(start) * 100)))
+    if best is None:
+        if scale in {"ratio_to_start", "ratio_to_start_lower"}:
+            return 100
         return None
     if start == best:
         return 100
@@ -67,23 +75,85 @@ def _kpi_pct(spec: dict[str, Any]) -> int | None:
     return max(1, min(100, round(float(best) / float(start) * 100)))
 
 
-def _kpi_rows(content: dict[str, Any]) -> list[dict[str, Any]]:
+def _baseline_kpi_rows(content: dict[str, Any], team_count: int) -> list[dict[str, Any]]:
     scoring = content["scoring"]
     measures = content["display"]["measures"]
     perspectives = content["display"]["perspectives"]
+    kpi_units = content["display"].get("kpi_units") or {}
+    slots = float(content["market"]["incumbent_slots"])
+    level_share = 1.0 / max(1, team_count) / (1.0 + slots)
     rows = []
     for key, spec in scoring["kpis"].items():
-        if key in _HIDDEN_BASELINE_KPIS or spec["start"] is None:
+        if key in _HIDDEN_BASELINE_KPIS:
+            continue
+        start = spec.get("start")
+        if start is None and key == "K5_share":
+            start = level_share
+        if start is None:
             continue
         rows.append({
             "key": key,
             "name": measures[key]["name"],
-            "value": format_measure(measures[key], spec["start"]),
+            "value": format_measure(measures[key], start),
             "best": format_measure(measures[key], spec["best"]) if spec.get("best") is not None else None,
-            "pct": _kpi_pct(spec),
+            "pct": _kpi_pct({**spec, "start": start}),
             "perspective": perspectives[spec["perspective"]],
+            "unit_key": kpi_units.get(key) or "",
         })
     return rows
+
+
+def _kpi_rows(content: dict[str, Any]) -> list[dict[str, Any]]:
+    """Compatibility wrapper: the baseline rows with two teams as the default section."""
+    return _baseline_kpi_rows(content, 2)
+
+
+def _unit_kpi_groups(content: dict[str, Any], kpi_rows: list[dict[str, Any]], unit_labels: dict[str, str]) -> list[dict[str, Any]]:
+    display = content["display"]
+    codes = display.get("unit_codes") or {}
+    groups = []
+    for key, row in content["units"].items():
+        groups.append({
+            "key": key,
+            "name": unit_labels.get(key) or humanize(key),
+            "code": codes.get(key) or humanize(key)[:2].upper(),
+            "headcount": int(row["headcount"]),
+            "users": int(row["pool"]),
+            "kpis": [kpi for kpi in kpi_rows if kpi.get("unit_key") == key],
+        })
+    return groups
+
+
+def _baseline_scorecard(content: dict[str, Any], team_count: int) -> dict[str, Any]:
+    scoring = content["scoring"]
+    display = content["display"]
+    slots = float(content["market"]["incumbent_slots"])
+    level_share = 1.0 / max(1, team_count) / (1.0 + slots)
+    record = {}
+    for key, spec in scoring["kpis"].items():
+        start = spec.get("start")
+        if start is None and key == "K5_share":
+            start = level_share
+        if start is not None:
+            record[key] = start
+    scored = score_record(content, record)
+    perspectives = []
+    for key, weight in scoring["perspectives"].items():
+        score = float(scored["perspectives"].get(key, 0.0))
+        perspectives.append({
+            "key": key,
+            "name": display["perspectives"][key],
+            "weight": float(weight),
+            "weight_text": f"{float(weight) * 100:.0f}%",
+            "score": score,
+            "score_text": f"{score * 100:.1f}%",
+        })
+    firm = float(scored["firm"])
+    return {
+        "index": firm,
+        "index_text": f"{firm * 100:.1f}%",
+        "perspectives": perspectives,
+    }
 
 
 def _strategy_kpis(content: dict[str, Any], strategy_key: str, team_count: int) -> list[dict[str, Any]]:
@@ -151,15 +221,9 @@ def build_baseline(
         "trained_text": f"{trained_value * 100:.1f}%",
         "note": "No formal training programs yet: learning is on the job and spreadsheet-based.",
     }
-    perspective_rows = [
-        {
-            "key": key,
-            "name": display["perspectives"][key],
-            "weight": float(weight),
-            "weight_text": f"{float(weight) * 100:.0f}%",
-        }
-        for key, weight in scoring["perspectives"].items()
-    ]
+    kpi_rows = _baseline_kpi_rows(content, team_count)
+    scorecard = _baseline_scorecard(content, team_count)
+    perspective_rows = scorecard["perspectives"]
     return {
         "company": company,
         "strategy": strategy,
@@ -184,8 +248,10 @@ def build_baseline(
         "data": data,
         "workforce": workforce,
         "perspectives": perspective_rows,
+        "scorecard": scorecard,
+        "unit_kpis": _unit_kpi_groups(content, kpi_rows, unit_labels),
         "financials": _financial_rows(content),
-        "kpis": _kpi_rows(content),
+        "kpis": kpi_rows,
     }
 
 

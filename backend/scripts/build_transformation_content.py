@@ -78,6 +78,24 @@ STRATEGY_NOTES = {
     },
 }
 
+# Which value-chain unit owns each scorecard KPI, so the Dashboard Performance tab can
+# group measures by the part of the operation they belong to.
+UNIT_CODES = {
+    "inbound_logistics": "IL", "operations": "OP", "outbound_logistics": "OL",
+    "sales_marketing": "SM", "service": "SV", "finance": "FI",
+    "human_resources": "HR", "technology": "TC", "procurement": "PR",
+}
+KPI_UNITS = {
+    "revenue": "finance", "op_margin": "finance", "K3_cost_kwh": "operations",
+    "K4_value": "finance", "K5_share": "sales_marketing", "K6_churn": "sales_marketing",
+    "NPS": "service", "K8_on_time": "outbound_logistics", "K9_fill": "outbound_logistics",
+    "K10_warranty": "service", "K11_yield": "operations", "K12_inv_acc": "inbound_logistics",
+    "K13_recv_err": "inbound_logistics", "K14_supply_fill": "procurement",
+    "K15_ap_match": "procurement", "K16_close_days": "finance", "K17_fc_acc": "sales_marketing",
+    "K18_uptime": "technology", "K19_trained": "human_resources", "K20_turnover": "human_resources",
+    "K21_hire_days": "human_resources", "K22_on_time": "technology", "DQ_index": "technology",
+}
+
 # design/10 §3.1: total headcount by value-chain unit (614 people). System-user pools are in
 # the model's POOL map; both are shown on the starting-estate company view.
 HEADCOUNT = {
@@ -282,6 +300,8 @@ def content() -> dict:
             "incumbents": INCUMBENTS,
             "industry_label": "Battery manufacturing",
             "strategy_notes": STRATEGY_NOTES,
+            "unit_codes": UNIT_CODES,
+            "kpi_units": KPI_UNITS,
         },
         "baseline": BASELINE,
         "use": {"support_hours_base": 2000, "support_hours_per_hire": {"support": 400, "integration": 400},

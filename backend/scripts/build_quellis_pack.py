@@ -31,7 +31,7 @@ TWIN_IDENTITY = {"pack_key": "quellis_isolation_fixture", "display_name": "Quell
 # P2 (design/14): the same case running the design/10 transformation model over 10 rounds. A
 # separate pack so live sections on quellis_energy never switch engines by accident (S6 swaps).
 MODEL = ROOT / "packs" / "quellis_transformation"
-MODEL_PACK_VERSION = "0.4.1"  # 0.4.1: strategy briefs for the live Strategy screen
+MODEL_PACK_VERSION = "0.4.2"  # 0.4.2: KPI-to-unit map for the unit-grouped Performance view
 MODEL_IDENTITY = {"pack_key": "quellis_transformation", "pack_version": MODEL_PACK_VERSION,
                   "display_name": "Quellis Energy Systems (10-round model)"}
 MODEL_ROUNDS = 10

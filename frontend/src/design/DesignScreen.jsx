@@ -149,6 +149,10 @@ function dashboardLive(view) {
     const rev = (row.market || []).find((item) => item?.name === "Revenue");
     return { round: row.round, firm: numberFrom(row.firm_score), revenue: numberFrom(rev?.text) };
   });
+  const latestValues = {};
+  for (const row of [...(latest?.market || []), ...(latest?.measures || [])]) {
+    if (row?.name) latestValues[row.name] = row.text;
+  }
   return {
     closed: Boolean(latest),
     round: latest?.round ?? null,
@@ -160,6 +164,7 @@ function dashboardLive(view) {
     baselineKpis: keyKpiKeys.map((key) => kpis.find((row) => row.key === key)).filter(Boolean),
     companies,
     trend,
+    latestValues,
   };
 }
 
@@ -210,6 +215,19 @@ async function saveMarket(instanceId, props, facts, plan) {
     return next;
   } catch (error) {
     return { error: errorMessage(error, "These decisions could not be saved.") };
+  }
+}
+
+async function saveStrategy(instanceId, key, revision) {
+  try {
+    await apiClient.patch(`/instances/${instanceId}/controls/strategy`, {
+      version: 1,
+      expected_revision: revision,
+      commands: [{ key: "strategy_declaration", op: "declare_strategy", strategy: key }],
+    });
+    return { ok: true };
+  } catch (error) {
+    return { error: errorMessage(error, "The strategy could not be saved.") };
   }
 }
 
@@ -344,12 +362,20 @@ export default function DesignScreen({ view, context }) {
           return;
         }
         if (!instanceId) {
-          screenProps.live = { name: strategyName };
+          screenProps.live = { name: strategyName, strategies: [] };
         } else {
           try {
             const response = await apiClient.get(`/instances/${instanceId}/transformation`);
             if (cancel) return;
-            screenProps.live = { name: strategyName, baseline: response.data?.baseline || null };
+            screenProps.live = {
+              name: strategyName,
+              baseline: response.data?.baseline || null,
+              strategies: response.data?.strategies || [],
+              strategy: response.data?.strategy || null,
+              revision: response.data?.revision ?? 0,
+              locked: Boolean(response.data?.locked),
+            };
+            screenProps.onSaveStrategy = (key, revision) => saveStrategy(instanceId, key, revision);
           } catch (error) {
             if (!cancel) showProblem(host, errorMessage(error, "The strategy could not be loaded."));
             return;

@@ -126,9 +126,13 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </ul>
 </sc-if>
 <sc-if value="{{noOrders}}" hint-placeholder-val="{{ false }}">
-<div class="dc-card" style="max-width:720px;border-style:dashed;background:#F7F8FA"><div style="display:flex;gap:12px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">NEW</span><p role="status" style="margin:0;font-size:15px;line-height:1.5;color:#172B4D">Systems you save on the Marketplace appear here.</p></div></div>
+<div class="dc-card" style="max-width:720px;border-style:dashed;background:#F7F8FA"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">NEW</span><p role="status" style="margin:0;font-size:15px;line-height:1.5;color:#172B4D;flex:1 1 300px">Systems you save on the Marketplace appear here.</p><a href="Market.dc.html" class="btn primary" style="text-decoration:none">Open Marketplace</a></div></div>
 </sc-if>
 </section>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:1px solid #DCDFE4;border-radius:7px;padding:12px 14px;background:#F7F8FA;max-width:1240px">
+<span style="font-size:13px;color:#44546F">Rollout approach, cut-over, training share and licences are chosen when a system is bought or changed on the Marketplace.</span>
+<a href="Market.dc.html" class="btn primary" style="text-decoration:none">Open Marketplace</a>
+</div>
 </sc-if>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">

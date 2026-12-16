@@ -118,7 +118,7 @@ def main() -> None:
             pack.select_option(value=pack.locator("option", has_text="10-round model").get_attribute("value"))
             page.get_by_role("button", name="Bind pack").click()
             expect(page.get_by_text("Pack bound and pinned to this setup.")).to_be_visible()
-            expect(page.get_by_text("quellis_transformation 0.4.1")).to_be_visible()
+            expect(page.get_by_text("quellis_transformation 0.4.2")).to_be_visible()
 
             page.get_by_role("button", name="Create team").click()
             expect(page.get_by_text("Team created.")).to_be_visible()
@@ -141,7 +141,7 @@ def main() -> None:
 
             page.get_by_role("button", name="Open round controls").click()
             expect(page.get_by_text("1 of 10", exact=True)).to_be_visible()
-            expect(page.get_by_text("quellis_transformation 0.4.1")).to_be_visible()
+            expect(page.get_by_text("quellis_transformation 0.4.2")).to_be_visible()
             page.get_by_role("button", name="Lock all").click()
             expect(page.get_by_text("All teams locked.")).to_be_visible()
             expect(page.get_by_role("row", name="Team 1")).to_contain_text("locked")

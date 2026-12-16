@@ -1,7 +1,7 @@
 """Prove the rival-company baseline screens on Section C, as M2-301.
 
-Checks the tabbed Dashboard (Overview, Performance, Industry), Strategy, Applications,
-Training, Rollout and IT infrastructure all show the inherited Round-0 company data.
+Checks the sparse tabbed Dashboard (Scorecard, Performance by unit, Industry), the
+four-strategy Strategy screen, Applications, Training, Rollout and IT infrastructure.
 Does not know production ports. The password is read from the seed source and not printed.
 """
 from __future__ import annotations
@@ -62,19 +62,27 @@ def main() -> None:
         expect(top).not_to_contain_text("Team Volt")
 
         main_body = page.locator("main").first
-        # Dashboard · Overview tab (default)
-        for text in ("Ampfield Energy today", "Company snapshot", "Estate pulse", "What we inherited",
-                     "Every rival starts from the same inherited battery company.", "$15,000,000", "5.2%",
-                     "$100 per kWh", "$50 per kWh", "Legacy server room", "10 inherited systems", "Production yield"):
+        # Dashboard · Scorecard tab (default): sparse meters and big numbers
+        expect(main_body.get_by_role("tab", name="Scorecard", exact=True)).to_have_attribute("aria-selected", "true")
+        expect(main_body.get_by_role("tab", name="Performance", exact=True)).to_be_visible()
+        expect(main_body.get_by_role("tab", name="Industry", exact=True)).to_be_visible()
+        for text in ("Performance index", "Four perspectives, weighted", "33.8", "Financial", "Customer",
+                     "Internal", "Learning and growth", "$15,000,000", "5.2%", "Production yield", "88.0%",
+                     "On-time delivery", "82.0%", "The result appears when the round closes."):
             expect(main_body.get_by_text(text).first).to_be_visible()
-        expect(main_body.get_by_role("tab", name="Overview", exact=True)).to_have_attribute("aria-selected", "true")
+        for removed in ("Ampfield Energy today", "Every rival starts from the same inherited battery company.",
+                        "Estate pulse", "Company snapshot", "What we inherited"):
+            expect(main_body.get_by_text(removed)).to_have_count(0)
 
-        # Dashboard · Performance tab: meters, cost bars and trend placeholder
+        # Dashboard · Performance tab: grouped by functional unit
         main_body.get_by_role("tab", name="Performance", exact=True).click()
-        for text in ("Where each measure starts", "Where the money goes", "Round trend", "Operating cost base",
-                     "$14.22M", "Operating profit", "$0.78M",
-                     "No closed round yet. The firm-score and revenue trend appears here after round 1 closes."):
+        for text in ("Performance by functional unit", "Round 0 opening values by unit", "Inbound logistics",
+                     "Operations", "Outbound logistics", "Sales and marketing", "Service", "Human resources",
+                     "Technology", "Procurement", "Production yield", "Accounts payable match rate",
+                     "Inventory record accuracy"):
             expect(main_body.get_by_text(text).first).to_be_visible()
+        expect(main_body.get_by_text("Where each measure starts")).to_have_count(0)
+        expect(main_body.get_by_text("Where the money goes")).to_have_count(0)
 
         # Dashboard · Industry tab: share visual and board
         main_body.get_by_role("tab", name="Industry", exact=True).click()
@@ -82,43 +90,51 @@ def main() -> None:
                      "16.7%", "33.3%", "Baseline", "your share"):
             expect(main_body.get_by_text(text).first).to_be_visible()
 
-        # Strategy shows the pack brief, focus KPI meters and scorecard weights
+        # Strategy shows all four strategies and a save action, without the old hero
         page.get_by_role("link", name="Strategy", exact=True).click()
         expect(page.get_by_role("heading", name="Strategy", exact=True)).to_be_visible()
-        for text in ("Cost Leadership", "Win by running the lowest-cost battery operation",
-                     "How the firm is scored", "Production yield", "88.0%",
-                     "Choosing another one does not change the result."):
+        for text in ("Cost Leadership", "Differentiation", "Customer and Supplier Intimacy", "Focus Strategy",
+                     "Current strategy:", "Win by running the lowest-cost battery operation",
+                     "The four scorecard perspectives stay equally weighted", "Save strategy"):
             expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
+        for removed in ("Strategy assigned", "Choosing another one does not change the result.", "How the firm is scored"):
+            expect(page.locator("main").first.get_by_text(removed)).to_have_count(0)
 
         # Applications shows the inherited business systems above the vendor demo entry
         page.get_by_role("link", name="Applications", exact=True).click()
         expect(page.get_by_role("heading", name="Applications", exact=True)).to_be_visible()
         for text in ("Systems in use today", "Sage 300", "Microsoft Excel and Access", "Live since Round 0",
-                     "Watch a vendor demo"):
+                     "Open Marketplace", "Watch a vendor demo"):
             expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
 
         # Training shows the inherited workforce and 0% formal coverage
         page.get_by_role("link", name="Training", exact=True).click()
         expect(page.get_by_role("heading", name="Training", exact=True)).to_be_visible()
         for text in ("Workforce today", "Training coverage", "People and system users by unit", "614", "273",
-                     "0.0%", "No formal training programs yet: learning is on the job and spreadsheet-based."):
+                     "0.0%", "No formal training programs yet: learning is on the job and spreadsheet-based.",
+                     "Open Marketplace"):
             expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
 
         # Rollout shows the systems already live since Round 0 and the empty new-rollout state
         page.get_by_role("link", name="Rollout", exact=True).click()
         expect(page.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
         for text in ("Live since Round 0", "10 inherited systems are already in production",
-                     "This round's rollouts", "Systems you save on the Marketplace appear here.", "Sage 300"):
+                     "This round's rollouts", "Systems you save on the Marketplace appear here.", "Sage 300",
+                     "Open Marketplace", "Rollout approach, cut-over, training share and licences"):
             expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
 
-        # IT infrastructure shows the platform and coloured estate cards
+        # IT infrastructure shows the platform, estate cards and decision links — no unit/user/data tables
         page.get_by_role("link", name="IT infrastructure", exact=True).click()
         expect(page.get_by_role("heading", name="IT infrastructure", exact=True)).to_be_visible()
         expect(page.get_by_text("Legacy server room", exact=True)).to_be_visible()
         for text in ("Round 0 estate online", "Inherited estate", "Sage 300", "Dell PowerEdge servers",
-                     "Windows Server 2019", "SQL Server 2016", "Microsoft Excel and Access", "Inbound logistics",
-                     "Vendor master"):
+                     "Windows Server 2019", "SQL Server 2016", "Microsoft Excel and Access",
+                     "Make infrastructure decisions", "Open Marketplace", "Open Data hub"):
             expect(page.locator("main").first.get_by_text(text).first).to_be_visible()
+        for removed_heading in ("Units and system users", "Data areas"):
+            expect(page.locator("main").first.get_by_role("heading", name=removed_heading, exact=True)).to_have_count(0)
+        for removed_text in ("Inbound logistics", "Vendor master"):
+            expect(page.locator("main").first.get_by_text(removed_text)).to_have_count(0)
         expect(page.get_by_text("This case does not include that exercise.")).to_have_count(0)
         page.get_by_role("button", name="Sign out").click()
         page.wait_for_url("**/login")

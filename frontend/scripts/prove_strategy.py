@@ -1,5 +1,6 @@
-"""Open Strategy as M2-301 and reject the prototype strategies.
+"""Open Strategy as M2-301, see all four strategies and save a strategy change.
 
+Runs against a disposable section; it saves a pending strategy declaration for this round.
 Does not know production ports. The password is read from the seed source and not printed.
 """
 from __future__ import annotations
@@ -54,10 +55,23 @@ def main() -> None:
         page.wait_for_function("() => location.pathname !== '/login'")
         page.get_by_role("link", name="Strategy", exact=True).click()
         expect(page.get_by_role("heading", name="Strategy", exact=True)).to_be_visible()
-        expect(page.get_by_role("heading", name="Cost Leadership", exact=True)).to_be_visible()
-        expect(page.get_by_text("Choosing another one does not change the result.")).to_be_visible()
+        for label in ("Cost Leadership", "Differentiation", "Customer and Supplier Intimacy", "Focus Strategy"):
+            expect(page.locator("main").first.get_by_text(label).first).to_be_visible()
+        expect(page.locator("main").first).to_contain_text("Current strategy:")
+        expect(page.locator("main").first).to_contain_text("Cost Leadership")
+        expect(page.get_by_text("Strategy assigned")).to_have_count(0)
+        expect(page.get_by_text("Choosing another one does not change the result.")).to_have_count(0)
         for sample in SAMPLE:
             expect(page.get_by_text(sample)).to_have_count(0)
+        page.get_by_role("radio", name="Differentiation").click()
+        expect(page.get_by_role("button", name="Save strategy change")).to_be_visible()
+        page.get_by_role("button", name="Save strategy change").click()
+        expect(page.get_by_text("Saved. It takes effect when the round closes.")).to_be_visible()
+        page.reload()
+        expect(page.get_by_role("heading", name="Strategy", exact=True)).to_be_visible()
+        expect(page.locator("main").first).to_contain_text("Current strategy:")
+        expect(page.locator("main").first).to_contain_text("Differentiation")
+        expect(page.locator("main").first).to_contain_text("Saved for this round")
         page.get_by_role("button", name="Sign out").click()
         page.wait_for_url("**/login")
         browser.close()

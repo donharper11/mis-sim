@@ -55,7 +55,10 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         raise HTTPException(status_code=409, detail="The team runtime is not initialized")
     t = run.current_round
     sheet = await session.get(SimulationSheetV1, (instance.instance_id, team.id, t))
-    commands = [c for c in (sheet.commands if sheet is not None else []) if c.get("op") in MODEL_OPS]
+    raw_commands = list(sheet.commands) if sheet is not None and isinstance(sheet.commands, list) else []
+    commands = [c for c in raw_commands if c.get("op") in MODEL_OPS]
+    pending_strategy = next((str(c.get("strategy")) for c in raw_commands
+                             if c.get("op") == "declare_strategy" and c.get("strategy")), "")
     rows = list((await session.scalars(select(TransformationRoundV1).where(
         TransformationRoundV1.instance_id == instance.instance_id).order_by(TransformationRoundV1.round))).all())
     prior = next((r for r in reversed(rows) if r.round < t), None)
@@ -81,18 +84,41 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         Team.instance_id == instance.instance_id).order_by(Team.id))).all())
     keys = {row.id: await _strategy_key(session, instance.instance_id, row.id) for row in teams}
     labels = {row.id: (word(pack, keys[row.id], "strategies") if keys[row.id] else "") for row in teams}
+    checkpoint_key = keys.get(team.id, "")
+    effective_key = pending_strategy or checkpoint_key
+    effective_label = word(pack, effective_key, "strategies") if effective_key else labels.get(team.id, "")
+    display = content["display"]
+    measures = display["measures"]
+    strategies = []
+    for strategy_key, note in (display.get("strategy_notes") or {}).items():
+        focus = [measures[key]["name"] for key in (note.get("focus") or []) if key in measures]
+        strategies.append({
+            "key": strategy_key,
+            "label": word(pack, strategy_key, "strategies") or strategy_key.replace("_", " ").title(),
+            "summary": note.get("summary") or "",
+            "focus": focus,
+            "current": strategy_key == checkpoint_key,
+            "pending": strategy_key == pending_strategy,
+        })
     records: dict[int, dict[str, Any]] = {}
     if rows:
         for team_key, result in (rows[-1].results or {}).items():
             record = result.get("record") if isinstance(result, dict) else None
             if isinstance(record, dict):
                 records[int(team_key)] = record
+    view["strategies"] = strategies
+    view["strategy"] = {
+        "key": effective_key,
+        "label": effective_label,
+        "checkpoint_key": checkpoint_key,
+        "pending_key": pending_strategy,
+    }
     view["baseline"] = build_baseline(
         content,
         company=team.name,
-        strategy=labels.get(team.id, ""),
+        strategy=effective_label,
         unit_labels=unit_labels,
-        strategy_key=keys.get(team.id, ""),
+        strategy_key=effective_key,
         team_count=len(teams),
     )
     view["industry"] = build_industry(

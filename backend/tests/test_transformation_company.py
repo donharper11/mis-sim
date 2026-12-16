@@ -46,11 +46,20 @@ def test_missing_baseline_or_rivals_refuses_content():
     broken = {**content, "display": {**content["display"], "strategy_notes": {}}}
     with pytest.raises(ValueError, match="strategy_notes"):
         check_content(broken)
+    broken = {**content, "display": {**content["display"], "kpi_units": {**content["display"]["kpi_units"], "revenue": "unknown_unit"}}}
+    with pytest.raises(ValueError, match="valid unit for revenue"):
+        check_content(broken)
+    broken = {**content, "display": {**content["display"], "kpi_units": {k: v for k, v in content["display"]["kpi_units"].items() if k != "revenue"}}}
+    with pytest.raises(ValueError, match="valid unit for revenue"):
+        check_content(broken)
+    broken = {**content, "display": {**content["display"], "kpi_units": {**content["display"]["kpi_units"], "K99_missing": "technology"}}}
+    with pytest.raises(ValueError, match="unknown KPI"):
+        check_content(broken)
 
 
 def test_baseline_view_uses_the_packs_starting_constants():
     content = load_content(PACK)
-    view = build_baseline(content, company="Ampfield Energy", strategy="Cost Leadership", unit_labels=LABELS)
+    view = build_baseline(content, company="Ampfield Energy", strategy="Cost Leadership", unit_labels=LABELS, team_count=2)
     assert view["company"] == "Ampfield Energy"
     assert view["industry"] == "Battery manufacturing"
     assert view["platform"]["label"] == "Legacy server room"
@@ -80,6 +89,21 @@ def test_baseline_view_uses_the_packs_starting_constants():
         ("financial", "25%"), ("customer", "25%"), ("internal", "25%"), ("learning", "25%"),
     ]
     assert any(row["key"] == "K11_yield" and row["pct"] == 92 and row["best"] == "96.0%" for row in view["kpis"])
+    assert kpis["K5_share"] == "16.7%"
+    assert len(view["kpis"]) == 21
+    scorecard = view["scorecard"]
+    assert scorecard["index"] == pytest.approx(0.3377450980392157)
+    assert scorecard["index_text"] == "33.8%"
+    assert [(p["name"], p["score_text"]) for p in scorecard["perspectives"]] == [
+        ("Financial", "100.0%"), ("Customer", "23.3%"), ("Internal", "11.8%"), ("Learning and growth", "0.0%"),
+    ]
+    assert len(view["unit_kpis"]) == 9
+    assert [unit["code"] for unit in view["unit_kpis"]] == ["IL", "OP", "OL", "SM", "SV", "FI", "HR", "TC", "PR"]
+    by_unit = {unit["key"]: [kpi["key"] for kpi in unit["kpis"]] for unit in view["unit_kpis"]}
+    assert by_unit["operations"] == ["K3_cost_kwh", "K11_yield"]
+    assert by_unit["finance"] == ["revenue", "op_margin", "K4_value", "K16_close_days"]
+    assert by_unit["service"] == ["NPS", "K10_warranty"]
+    assert all(kpi["unit_key"] == unit["key"] for unit in view["unit_kpis"] for kpi in unit["kpis"])
 
 
 def test_strategy_brief_and_focus_kpis_come_from_the_pack():

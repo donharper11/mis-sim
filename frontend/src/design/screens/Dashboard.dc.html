@@ -113,99 +113,83 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </header>
 
 <sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Company today" class="dc-card dc-scan" style="padding:20px 22px;max-width:1240px;background:linear-gradient(135deg,{{heroTint}} 0%,#FFFFFF 58%,#F7FBF8 100%);border-left:6px solid {{heroColor}}">
-<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
-<div style="display:flex;gap:14px;align-items:center;min-width:0">
-<span class="dc-tile" style="width:50px;height:50px;background:{{heroColor}};color:#fff;font-size:15px">{{heroGlyph}}</span>
-<div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em">{{companyName}} today</h2><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>Live</span></div>
-<div style="font-size:13px;color:#5E6B81;margin-top:2px">{{companyLine}}</div>
+<div role="tablist" aria-label="Dashboard sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4;max-width:1240px">
+<sc-for list="{{liveTabs}}" as="t"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
 </div>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="dc-chip" style="background:#fff;color:#44546F;border:1px solid #DCDFE4">{{platformLabel}}</span><span class="dc-chip" style="background:#fff;color:#44546F;border:1px solid #DCDFE4">{{assetCount}} inherited systems</span><span class="dc-chip" style="background:#fff;color:#44546F;border:1px solid #DCDFE4">{{unitCount}} units · {{peopleCount}} people</span></div>
-</div>
-<p style="margin:0;font-size:14px;line-height:1.5;color:#44546F">{{baselineHeadline}}</p>
-<div role="tablist" aria-label="Dashboard sections" style="display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid rgba(9,30,66,.08);padding-top:12px">
-<sc-for list="{{liveTabs}}" as="t"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid {{t.bd}};background:{{t.bg}};color:{{t.fg}};cursor:pointer">{{t.label}}</button></sc-for>
-</div>
-</section>
 
-<sc-if value="{{isLiveOverview}}" hint-placeholder-val="{{ true }}">
-<section aria-label="Key metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;max-width:1240px">
-<sc-for list="{{metricCards}}" as="k"><div class="dc-card" style="border-top:4px solid {{k.color}}">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:12px;color:#5E6B81">{{k.name}}</div><div style="font-size:11px;color:#8590A2">{{k.perspective}}</div></div><span class="dc-tile" style="background:{{k.tint}};color:{{k.color}}">{{k.code}}</span></div>
-<div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><span style="font-size:25px;font-weight:800;font-variant-numeric:tabular-nums">{{k.value}}</span><span style="font-size:11px;color:#5E6B81">{{k.target}}</span></div>
-<div class="dc-meter"><span style="width:{{k.pct}}%;background:{{k.color}}"></span></div>
-<div style="display:flex;justify-content:space-between;font-size:11px;color:#5E6B81"><span>{{k.pct_text}}</span><span>{{k.target_text}}</span></div>
-</div></sc-for>
-</section>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;max-width:1240px;align-items:start">
-<section class="dc-card" aria-label="Company snapshot">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:15px;font-weight:700">Company snapshot</h2><span style="font-size:11px;color:#5E6B81">Round 0 opening books</span></div>
-<sc-for list="{{snapshot}}" as="f"><div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #F1F2F4"><span class="dc-tile" style="width:30px;height:30px;border-radius:6px;background:{{f.tint}};color:{{f.color}};font-size:10px">{{f.code}}</span><span style="flex:1;font-size:13px;color:#44546F">{{f.label}}</span><strong style="font-size:14px;font-variant-numeric:tabular-nums">{{f.text}}</strong></div></sc-for>
-</section>
-<section class="dc-card" aria-label="Estate pulse">
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:15px;font-weight:700">Estate pulse</h2><span class="dc-livebadge"><span class="dc-dot dc-pulse"></span>{{assetCount}} systems online</span></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px">
-<sc-for list="{{pulseTiles}}" as="p"><div style="border:1px solid #DCDFE4;border-radius:7px;padding:10px;background:{{p.bg}}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="dc-tile" style="width:28px;height:28px;border-radius:6px;background:#fff;color:{{p.color}};font-size:10px">{{p.code}}</span><span class="dc-dot dc-pulse" style="background:{{p.color}}"></span></div><div style="font-size:21px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums">{{p.value}}</div><div style="font-size:11px;color:#5E6B81">{{p.label}}</div></div></sc-for>
+<sc-if value="{{isScorecard}}" hint-placeholder-val="{{ true }}">
+<section aria-label="{{scorecardLabel}}" style="display:flex;flex-direction:column;gap:14px;max-width:1240px">
+<sc-if value="{{showClosed}}" hint-placeholder-val="{{ false }}">
+<div style="padding:10px 14px;border:1px solid #DCDFE4;border-radius:7px;background:#F7F8FA;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline">
+<span style="font-size:13px;color:#44546F">Firm score <strong style="font-size:16px;color:#172B4D">{{firmScore}}</strong></span>
+<span style="font-size:13px;color:#44546F">Revenue <strong style="font-size:16px;color:#172B4D">{{revenue}}</strong></span>
+<sc-for list="{{perspectives}}" as="p"><span style="font-size:13px;color:#44546F">{{p.name}} <strong style="color:#172B4D">{{p.text}}</strong></span></sc-for>
 </div>
-<div style="font-size:12px;color:#5E6B81">Inherited estate: {{estateLine}} <a href="Platform.dc.html" style="color:#0C66E4;font-weight:700;text-decoration:none">Open IT infrastructure →</a></div>
-</section>
-</div>
-<section class="dc-card" aria-label="Company summary" style="max-width:1240px">
-<h2 style="margin:0;font-size:15px;font-weight:700">What we inherited</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">
-<sc-for list="{{summaryLines}}" as="line"><div style="display:flex;gap:8px;font-size:13px;color:#44546F;line-height:1.45"><span class="dc-dot blue" style="margin-top:5px"></span><span>{{line}}</span></div></sc-for>
-</div>
-</section>
 </sc-if>
-
-<sc-if value="{{isLivePerformance}}" hint-placeholder-val="{{ false }}">
-<div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:14px;max-width:1240px;align-items:start">
-<section class="dc-card" aria-label="KPI targets">
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:15px;font-weight:700">Where each measure starts</h2><span style="font-size:11px;color:#5E6B81">Bar = opening value as a share of full marks</span></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 18px">
-<sc-for list="{{kpiBars}}" as="k"><div style="padding:7px 0;border-top:1px solid #F1F2F4"><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px"><span style="font-weight:600">{{k.name}}</span><span><strong>{{k.value}}</strong> <span style="color:#8590A2;font-size:11px">{{k.target}}</span></span></div><div class="dc-meter" style="margin-top:6px"><span style="width:{{k.pct}}%;background:{{k.color}}"></span></div></div></sc-for>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:12px;align-items:stretch">
+<section class="dc-card" aria-label="Performance index" style="background:#172B4D;color:#fff;border-color:#172B4D;min-height:188px;justify-content:space-between">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+<div><div style="font-size:15px;font-weight:700">Performance index</div><div style="font-size:11px;color:#B3B9C4">Four perspectives, weighted</div></div>
+<svg width="74" height="74" viewBox="0 0 84 84" role="img" aria-label="Performance index {{indexValue}} out of 100"><circle cx="42" cy="42" r="36" fill="none" stroke="#2C3E5D" stroke-width="10"></circle><circle cx="42" cy="42" r="36" fill="none" stroke="#4BCE97" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{indexDash}}" transform="rotate(-90 42 42)"></circle></svg>
 </div>
+<div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums">{{indexValue}}</span><span style="font-size:13px;color:#B3B9C4">/ 100</span></div>
+<div style="font-size:11px;color:#B3B9C4;border-top:1px solid #2C3E5D;padding-top:8px">{{indexNote}}</div>
 </section>
-<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-<section class="dc-card" aria-label="Cost structure">
-<h2 style="margin:0;font-size:15px;font-weight:700">Where the money goes</h2>
-<sc-for list="{{financeBars}}" as="b"><div style="padding:5px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:600">{{b.label}}</span><strong>{{b.value}}</strong></div><div class="dc-meter" style="height:9px;margin-top:5px"><span style="width:{{b.pct}}%;background:{{b.color}}"></span></div></div></sc-for>
-<div style="font-size:11px;color:#5E6B81">{{financeNote}}</div>
-</section>
+<sc-for list="{{perspectiveCards}}" as="p"><section class="dc-card" style="border-top:4px solid {{p.color}};min-height:188px;justify-content:space-between">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-size:14px;font-weight:700">{{p.name}}</div><div style="font-size:11px;color:#5E6B81">Weight {{p.weight}}</div></div><span class="dc-tile" style="width:30px;height:30px;background:{{p.tint}};color:{{p.color}};font-size:10px">{{p.code}}</span></div>
+<div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums">{{p.score}}</span><span style="font-size:12px;color:#5E6B81">/ 100</span></div>
+<div><div class="dc-meter"><span style="width:{{p.pct}}%;background:{{p.color}}"></span></div><div style="font-size:11px;color:#5E6B81;margin-top:4px">{{p.note}}</div></div>
+</section></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;align-items:stretch">
+<sc-for list="{{bigNumbers}}" as="k"><section class="dc-card" style="border-top:4px solid {{k.color}};min-height:148px;justify-content:space-between">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-size:12px;color:#5E6B81;font-weight:600">{{k.name}}</div><span class="dc-tile" style="width:30px;height:30px;background:{{k.tint}};color:{{k.color}};font-size:10px">{{k.code}}</span></div>
+<div style="font-size:29px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums">{{k.value}}</div>
+<div><div class="dc-meter"><span style="width:{{k.pct}}%;background:{{k.color}}"></span></div><div style="font-size:11px;color:#5E6B81;margin-top:4px">{{k.note}}</div></div>
+</section></sc-for>
+</div>
+<sc-if value="{{showPending}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin:0;font-size:14px;color:#44546F">The result appears when the round closes.</p>
+</sc-if>
+<sc-if value="{{hasTrend}}" hint-placeholder-val="{{ false }}">
 <section class="dc-card" aria-label="Round trend">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:15px;font-weight:700">Round trend</h2><span style="font-size:11px;color:#5E6B81">{{trendNote}}</span></div>
-<sc-if value="{{hasTrend}}" hint-placeholder-val="{{ false }}">
-<svg viewBox="0 0 260 92" width="100%" height="92" role="img" aria-label="Firm score across closed rounds">
-<line x1="6" y1="80" x2="254" y2="80" stroke="#DCDFE4" stroke-width="1"></line>
+<svg viewBox="0 0 520 110" width="100%" height="110" role="img" aria-label="Firm score across closed rounds">
+<line x1="10" y1="92" x2="510" y2="92" stroke="#DCDFE4" stroke-width="1"></line>
 <polyline points="{{trendPoints}}" fill="none" stroke="#0C66E4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
-<sc-for list="{{trendDots}}" as="d"><circle cx="{{d.x}}" cy="{{d.y}}" r="4" fill="#0C66E4"></circle><text x="{{d.x}}" y="90" text-anchor="middle" font-size="9" fill="#5E6B81">{{d.label}}</text></sc-for>
+<sc-for list="{{trendDots}}" as="d"><circle cx="{{d.x}}" cy="{{d.y}}" r="4" fill="#0C66E4"></circle><text x="{{d.x}}" y="108" text-anchor="middle" font-size="10" fill="#5E6B81">{{d.label}}</text></sc-for>
 </svg>
-</sc-if>
-<sc-if value="{{noTrend}}" hint-placeholder-val="{{ false }}">
-<div style="border:1px dashed #C7CCD4;border-radius:7px;padding:14px;background:#F7F8FA;display:flex;gap:12px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">01</span><div style="font-size:13px;color:#44546F;line-height:1.45">No closed round yet. The firm-score and revenue trend appears here after round 1 closes.</div></div>
+</section>
 </sc-if>
 </section>
+</sc-if>
+
+<sc-if value="{{isPerformance}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Performance by unit" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:700">Performance by functional unit</h2><span style="font-size:12px;color:#5E6B81">{{performanceNote}}</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:stretch">
+<sc-for list="{{unitCards}}" as="u"><section class="dc-card" style="min-height:238px">
+<div style="display:flex;align-items:center;gap:10px"><span class="dc-tile" style="background:{{u.tint}};color:{{u.color}}">{{u.code}}</span><div style="min-width:0"><div style="font-size:15px;font-weight:700;line-height:1.2">{{u.name}}</div><div style="font-size:11px;color:#5E6B81">{{u.headcount}} people · {{u.users}} system users</div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{u.kpis}}" as="k"><div>
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span style="color:#44546F;font-weight:600">{{k.name}}</span><strong style="white-space:nowrap">{{k.value}}</strong></div>
+<div class="dc-meter" style="height:6px;margin-top:4px"><span style="width:{{k.pct}}%;background:{{k.color}}"></span></div>
+</div></sc-for>
 </div>
-</div>
-<section class="dc-card" aria-label="Perspective weights" style="max-width:1240px">
-<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center"><h2 style="margin:0;font-size:15px;font-weight:700">Balanced scorecard</h2><span style="font-size:11px;color:#5E6B81">Four perspectives, weighted</span></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
-<sc-for list="{{perspectiveCards}}" as="p"><div style="border:1px solid #DCDFE4;border-radius:7px;padding:12px;background:{{p.bg}};border-left:4px solid {{p.color}}"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:700;color:{{p.fg}}">{{p.name}}</span><span class="dc-tile" style="width:28px;height:28px;border-radius:6px;background:#fff;color:{{p.color}};font-size:10px">{{p.code}}</span></div><div style="font-size:22px;font-weight:800;margin-top:4px;color:{{p.fg}}">{{p.weight}}</div><div style="font-size:11px;color:{{p.fg}}">{{p.note}}</div></div></sc-for>
+</section></sc-for>
 </div>
 </section>
 </sc-if>
 
-<sc-if value="{{isLiveIndustry}}" hint-placeholder-val="{{ false }}">
-<div style="display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;max-width:1240px;align-items:start">
-<section class="dc-card" aria-label="Market share">
+<sc-if value="{{isIndustry}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;max-width:1240px;align-items:stretch">
+<section class="dc-card" aria-label="Market share" style="min-height:360px">
 <h2 style="margin:0;font-size:15px;font-weight:700">Market share</h2>
 <div style="display:flex;justify-content:center;padding:6px 0"><div style="width:176px;height:176px;border-radius:50%;background:{{shareGradient}};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #fff,0 0 0 7px #DCDFE4"><div style="width:96px;height:96px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">{{yourShare}}</span><span style="font-size:10px;color:#5E6B81">your share</span></div></div></div>
 <div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{shareLegend}}" as="l"><div style="display:flex;align-items:center;gap:8px;font-size:12px"><span class="dc-dot" style="background:{{l.color}};box-shadow:none"></span><span style="flex:1">{{l.name}}</span><strong>{{l.share}}</strong></div></sc-for></div>
-<div style="font-size:11px;color:#5E6B81">{{industryNote}}</div>
+<div style="font-size:11px;color:#5E6B81;margin-top:auto">{{industryNote}}</div>
 </section>
-<section aria-label="Industry board" class="dc-card" style="padding:0;overflow:hidden">
+<section aria-label="Industry board" class="dc-card" style="padding:0;overflow:hidden;min-height:360px">
 <div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline"><h2 style="margin:0;font-size:15px;font-weight:700">Industry board</h2><span style="font-size:11px;color:#5E6B81">{{companyCount}} companies · {{industryLabel}}</span></div>
 <div style="overflow-x:auto"><table class="grid" style="min-width:700px"><thead><tr><th scope="col">Rank</th><th scope="col">Company</th><th scope="col">Strategy</th><th scope="col" class="num">Market share</th><th scope="col" class="num">Revenue</th><th scope="col" class="num">Firm score</th><th scope="col">Status</th></tr></thead>
 <tbody><sc-for list="{{companies}}" as="c"><tr style="background:{{c.bg}};font-weight:{{c.fw}}"><td>{{c.rankText}}</td><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dc-tile" style="width:24px;height:24px;border-radius:6px;background:{{c.avatarBg}};color:{{c.avatarFg}};font-size:9px">{{c.initials}}</span>{{c.name}}</span></td><td>{{c.strategy}}</td><td class="num">{{c.shareText}}</td><td class="num">{{c.revenueText}}</td><td class="num">{{c.scoreText}}</td><td><span class="dc-chip" style="background:{{c.statusBg}};color:{{c.statusFg}}"><span class="dc-dot {{c.statusDot}}"></span>{{c.status}}</span></td></tr></sc-for></tbody></table></div>
@@ -214,20 +198,6 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 </sc-if>
 
-<sc-if value="{{showPending}}" hint-placeholder-val="{{ false }}">
-<p role="status" style="margin:0;max-width:720px;font-size:16px;line-height:1.5;color:#172B4D">The result appears when the round closes.</p>
-</sc-if>
-
-<sc-if value="{{showClosed}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Round result" class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:16px;max-width:880px;box-sizing:border-box">
-<div><div style="font-size:13px;color:#5E6B81">Firm score</div><div style="font-size:40px;font-weight:700;line-height:1.1">{{firmScore}}</div></div>
-<div><div style="font-size:13px;color:#5E6B81">Revenue</div><div style="font-size:28px;font-weight:700">{{revenue}}</div></div>
-<h2 style="margin:0;font-size:16px;font-weight:600">Four perspectives</h2>
-<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
-<sc-for list="{{perspectives}}" as="p" hint-placeholder-count="4"><li style="border:1px solid #DCDFE4;border-radius:4px;padding:12px 14px"><div style="font-size:13px;color:#44546F">{{p.name}}</div><div style="font-size:22px;font-weight:700">{{p.text}}</div></li></sc-for>
-</ul>
-</section>
-</sc-if>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
 <div role="tablist" aria-label="Dashboard sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
@@ -431,7 +401,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { tab: 'score', liveTab: 'overview', rep: 'round', picked: 'down', tick: 0, paused: false }; }
+  constructor(props) { super(props); this.state = { tab: 'score', liveTab: 'scorecard', rep: 'round', picked: 'down', tick: 0, paused: false }; }
   componentDidMount() {
     var self = this, reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) this.setState({ paused: true });
@@ -510,68 +480,62 @@ class Component extends DCLogic {
     var closed = !!(live && live.closed);
     var base = live && live.baseline ? live.baseline : null;
     var companies = (live && live.companies) || [];
-    var baseUnits = (base && base.units) || [];
-    var baseAssets = (base && base.assets) || [];
-    var peopleCount = baseUnits.reduce(function (n, u) { return n + (u.headcount || 0); }, 0);
-    var estateLine = baseAssets.slice(0, 4).map(function (a) { return a.name + ' (' + a.category + ')'; }).join(' · ') + (baseAssets.length > 4 ? ' · …' : '');
-    var industryNote = '';
-    if (companies.length) {
-      industryNote = closed ? ('Results after round ' + live.round) : ('Round ' + (live.currentRound || 1) + ' open · every company starts from the same baseline');
-    }
-    var liveTab = st.liveTab || 'overview';
-    var STRAT = { cost_leadership: ['#007A78', '#E6F7F5', 'CL'], differentiation: ['#5E4DB2', '#F3F0FF', 'DF'], customer_supplier_intimacy: ['#0C66E4', '#E9F2FF', 'CI'], focus_strategy: ['#A54800', '#FFF3EB', 'FS'] };
-    var sp = STRAT[base && base.strategy_key ? base.strategy_key : 'cost_leadership'] || STRAT.cost_leadership;
-    var pcol = { financial: ['#0C66E4', '#E9F2FF'], customer: ['#1F845A', '#DCFFF1'], internal: ['#5E4DB2', '#F3F0FF'], 'Learning and growth': ['#A54800', '#FFF3EB'], 'Learning & growth': ['#A54800', '#FFF3EB'] };
-    var kcode = function (key) { return ({ revenue: 'REV', op_margin: 'MGN', K3_cost_kwh: 'kWh', K11_yield: 'YLD', K8_on_time: 'OTD', K15_ap_match: 'AP', K16_close_days: 'CLS', K18_uptime: 'UP' })[key] || 'KPI'; };
-    var metricCards = ((live && live.baselineKpis) || []).map(function (k) {
-      var c = pcol[k.perspective] || ['#5E6B81', '#F1F2F4']; var has = typeof k.pct === 'number';
-      return { name: k.name, perspective: k.perspective, value: k.value, color: c[0], tint: c[1], code: kcode(k.key),
-        pct: has ? k.pct : 6, pct_text: has ? (k.pct + '% of target') : 'Opening level',
-        target: k.best ? ('target ' + k.best) : '', target_text: k.best ? ('Target ' + k.best) : 'No ceiling' };
-    });
-    var kpiBars = ((base && base.kpis) || []).filter(function (k) { return typeof k.pct === 'number'; }).map(function (k) {
-      var c = pcol[k.perspective] || ['#5E6B81', '#F1F2F4'];
-      return { name: k.name, value: k.value, target: k.best ? ('full marks ' + k.best) : '', pct: k.pct, color: c[0] };
-    });
-    var finRow = function (key) { return ((base && base.financials) || []).filter(function (f) { return f.key === key; })[0] || {}; };
+    var liveTab = st.liveTab || 'scorecard';
+    var liveValues = (live && live.latestValues) || {};
     var numOf = function (text) { var m = String(text || '').replace(/,/g, '').match(/-?[0-9.]+/); return m ? parseFloat(m[0]) : 0; };
-    var revM = numOf(finRow('revenue').text) / 1000000;
-    var marginPct = numOf(finRow('op_margin').text);
-    var profitM = revM * marginPct / 100;
-    var costM = revM - profitM;
-    var financeBars = revM > 0 ? [
-      { label: 'Revenue', value: '$' + revM.toFixed(2) + 'M', pct: 100, color: '#0C66E4' },
-      { label: 'Operating cost base', value: '$' + costM.toFixed(2) + 'M', pct: Math.round(costM / revM * 100), color: '#E56910' },
-      { label: 'Operating profit', value: '$' + profitM.toFixed(2) + 'M', pct: Math.max(2, Math.round(profitM / revM * 100)), color: '#22A06B' }
-    ] : [];
-    var financeNote = revM > 0 ? ('Revenue $' + revM.toFixed(2) + 'M with a ' + marginPct.toFixed(1) + '% operating margin; the rest is the operating cost base.') : '';
+    var pcol = { financial: ['#0C66E4', '#E9F2FF', '#0055CC', 'FIN'], customer: ['#1F845A', '#DCFFF1', '#164B35', 'CUS'], internal: ['#5E4DB2', '#F3F0FF', '#352C63', 'INT'], learning: ['#A54800', '#FFF3EB', '#533F04', 'LRN'] };
+    var perspByName = {};
+    ((live && live.perspectives) || []).forEach(function (p) { if (p && p.name) perspByName[p.name] = p; });
+    var sc = base && base.scorecard ? base.scorecard : { index: 0, perspectives: [] };
+    var indexNumber = closed && live.firmScore ? numOf(live.firmScore) : Number((Number(sc.index || 0) * 100).toFixed(1));
+    indexNumber = Math.max(0, Math.min(100, indexNumber));
+    var C = 2 * Math.PI * 36;
+    var dash = function (v) { return (Math.max(0, Math.min(100, v)) / 100 * C).toFixed(1) + ' ' + C.toFixed(1); };
+    var indexNote = closed ? ('After round ' + live.round + ' · from the four perspectives') : 'Opening position · four perspectives weighted';
+    var perspectiveCards = ((sc && sc.perspectives) || []).map(function (p) {
+      var pc = pcol[p.key] || ['#5E6B81', '#F1F2F4', '#44546F', 'PER'];
+      var liveP = perspByName[p.name];
+      var scoreNum = liveP && closed ? numOf(liveP.text) : Math.max(0, Math.min(100, Number((Number(p.score || 0) * 100).toFixed(1))));
+      return { name: p.name, weight: p.weight_text || '25%', score: scoreNum.toFixed(1), pct: Math.max(0, Math.min(100, scoreNum)), color: pc[0], tint: pc[1], code: pc[3], note: closed ? ('After round ' + live.round) : 'Opening index' };
+    });
+    var kpiByKey = {};
+    ((base && base.kpis) || []).forEach(function (k) { if (k && k.key) kpiByKey[k.key] = k; });
+    var BIG = [
+      ['revenue', '#0C66E4', '#E9F2FF', 'REV'],
+      ['op_margin', '#007A78', '#E6F7F5', 'MGN'],
+      ['K11_yield', '#5E4DB2', '#F3F0FF', 'YLD'],
+      ['K8_on_time', '#1F845A', '#DCFFF1', 'OTD']
+    ];
+    var bigNumbers = BIG.map(function (item) {
+      var row = kpiByKey[item[0]] || {};
+      var value = (closed && liveValues[row.name]) ? liveValues[row.name] : (row.value || '—');
+      var pct = typeof row.pct === 'number' ? row.pct : 100;
+      return { name: row.name || item[0], value: value, pct: pct, color: item[1], tint: item[2], code: item[3],
+        note: row.best ? ('Target ' + row.best + ' · ' + pct + '%') : (closed ? 'Latest round' : 'Opening baseline') };
+    });
     var trend = (live && live.trend) || [];
     var trendVals = trend.filter(function (x) { return x.firm != null; });
     var hasTrend = trendVals.length > 0;
     var trendDots = trendVals.map(function (x, i) {
-      var cx = trendVals.length === 1 ? 130 : 20 + i * (220 / (trendVals.length - 1));
-      var cy = 78 - Math.max(0, Math.min(100, x.firm)) / 100 * 60;
+      var cx = trendVals.length === 1 ? 260 : 20 + i * (480 / (trendVals.length - 1));
+      var cy = 90 - Math.max(0, Math.min(100, x.firm)) / 100 * 76;
       return { x: cx.toFixed(1), y: cy.toFixed(1), label: 'R' + x.round };
     });
     var trendPoints = trendDots.map(function (d) { return d.x + ',' + d.y; }).join(' ');
-    var trendNote = hasTrend ? (trendVals.length + (trendVals.length === 1 ? ' closed round' : ' closed rounds')) : 'Starts after round 1 closes';
-    var PCOL = { financial: ['#0C66E4', '#E9F2FF', '#0055CC', 'FIN', 'Revenue, margin and cost'], customer: ['#1F845A', '#DCFFF1', '#164B35', 'CUS', 'Churn, NPS and delivery'], internal: ['#5E4DB2', '#F3F0FF', '#352C63', 'INT', 'Yield, close days and uptime'], learning: ['#A54800', '#FFF3EB', '#533F04', 'LRN', 'Training, hiring and turnover'] };
-    var perspectiveCards = ((base && base.perspectives) || []).map(function (p) {
-      var c = PCOL[p.key] || ['#5E6B81', '#F1F2F4', '#44546F', 'PER', ''];
-      return { name: p.name, weight: p.weight_text, color: c[0], bg: c[1], fg: c[2], code: c[3], note: c[4] };
+    var trendNote = hasTrend ? (trendVals.length + (trendVals.length === 1 ? ' closed round' : ' closed rounds')) : '';
+    var UNIT_TONES = { inbound_logistics: ['#0C66E4', '#E9F2FF'], operations: ['#007A78', '#E6F7F5'], outbound_logistics: ['#5E4DB2', '#F3F0FF'], sales_marketing: ['#A54800', '#FFF3EB'], service: ['#1F845A', '#DCFFF1'], finance: ['#0055CC', '#E9F2FF'], human_resources: ['#C9372C', '#FFECEB'], technology: ['#5E4DB2', '#F3F0FF'], procurement: ['#007A78', '#E6F7F5'] };
+    var unitCards = ((base && base.unit_kpis) || []).map(function (u) {
+      var tone = UNIT_TONES[u.key] || ['#5E6B81', '#F1F2F4'];
+      var kpis = (u.kpis || []).map(function (k) {
+        var pc = pcol[(k.perspective || '').toLowerCase()] || ['#5E6B81', '#F1F2F4'];
+        var value = (closed && liveValues[k.name]) ? liveValues[k.name] : (k.value || '—');
+        return { name: k.name, value: value, pct: typeof k.pct === 'number' ? k.pct : 0, color: pc[0] };
+      });
+      return { code: u.code || '', name: u.name || '', headcount: u.headcount || 0, users: u.users || 0, color: tone[0], tint: tone[1], kpis: kpis };
     });
-    var pulseTiles = base ? [
-      { code: 'SYS', value: base.asset_count, label: 'inherited systems', color: '#0C66E4', bg: '#E9F2FF' },
-      { code: 'UNI', value: baseUnits.length, label: 'operating units', color: '#007A78', bg: '#E6F7F5' },
-      { code: 'USR', value: base.workforce ? base.workforce.system_users : 0, label: 'system users', color: '#5E4DB2', bg: '#F3F0FF' },
-      { code: 'DAT', value: base.data.length, label: 'data areas', color: '#A54800', bg: '#FFF3EB' }
-    ] : [];
-    var snapTones = [['#E9F2FF', '#0055CC'], ['#DCFFF1', '#216E4E'], ['#FFF3EB', '#A54800'], ['#F3F0FF', '#5E4DB2']];
-    var snapCodes = ['REV', 'MGN', 'kWh', 'BUD', 'CAP', 'RUN', 'PRC', 'MAT'];
-    var snapshot = ((base && base.financials) || []).map(function (f, i) { var tone = snapTones[i % snapTones.length]; return { label: f.label, text: f.text, code: snapCodes[i] || 'FIN', color: tone[1], tint: tone[0] }; });
-    var palette = ['#0C66E4', '#22A06B', '#5E4DB2', '#E56910', '#007A78', '#C9372C', '#A54800', '#1D7F8C'];
-    var initialsOf = function (name) { return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); };
+    var performanceNote = closed ? ('Latest round values by unit · round ' + live.round) : 'Round 0 opening values by unit';
     var shareTotal = companies.reduce(function (n, c) { return n + Math.max(0, Number(c.share || 0)); }, 0) || 1;
+    var palette = ['#0C66E4', '#22A06B', '#5E4DB2', '#E56910', '#007A78', '#C9372C', '#A54800', '#1D7F8C'];
     var shareLegend = []; var cursor = 0; var segments = [];
     companies.forEach(function (c, i) {
       var color = c.kind === 'Incumbent' ? (i % 2 ? '#B3B9C4' : '#8590A2') : palette[i % palette.length];
@@ -581,34 +545,24 @@ class Component extends DCLogic {
     });
     var shareGradient = segments.length ? ('conic-gradient(' + segments.join(', ') + ')') : 'conic-gradient(#DCDFE4 0 100%)';
     var yourRow = companies.filter(function (c) { return c.is_you; })[0];
-    var liveTabs = [['overview', 'Overview'], ['performance', 'Performance'], ['industry', 'Industry']].map(function (x) { var on = liveTab === x[0]; return { label: x[1], sel: on ? 'true' : 'false', bg: on ? '#0C66E4' : '#fff', fg: on ? '#fff' : '#44546F', bd: on ? '#0C66E4' : '#C7CCD4', go: function () { self.setState({ liveTab: x[0] }); } }; });
+    var industryNote = companies.length ? (closed ? ('Results after round ' + live.round) : ('Round ' + (live.currentRound || 1) + ' open · every company starts from the same baseline')) : '';
+    var initialsOf = function (name) { return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); };
+    var liveTabs = [['scorecard', 'Scorecard'], ['performance', 'Performance'], ['industry', 'Industry']].map(function (x) { var on = liveTab === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ liveTab: x[0] }); } }; });
     return {
       showSample: !live,
       showLive: !!base,
       showPending: !!(live && !closed),
       showClosed: closed,
-      companyName: base ? base.company : '',
-      companyLine: base ? [base.strategy, base.platform && base.platform.label].filter(Boolean).join(' · ') : '',
-      baselineHeadline: base ? base.headline : '',
-      summaryLines: base ? base.summary : [],
-      financials: base ? base.financials : [],
-      baselineKpis: (live && live.baselineKpis) || [],
-      platformLabel: base ? base.platform.label : '',
-      assetCount: base ? base.asset_count : 0,
-      unitCount: baseUnits.length,
-      peopleCount: peopleCount,
-      dataCount: base ? base.data.length : 0,
-      estateLine: estateLine,
-      industryNote: industryNote,
-      heroColor: sp[0], heroTint: sp[1], heroGlyph: sp[2],
       liveTabs: liveTabs,
-      isLiveOverview: liveTab === 'overview', isLivePerformance: liveTab === 'performance', isLiveIndustry: liveTab === 'industry',
-      metricCards: metricCards, kpiBars: kpiBars, financeBars: financeBars, financeNote: financeNote,
-      snapshot: snapshot, pulseTiles: pulseTiles, perspectiveCards: perspectiveCards,
-      hasTrend: hasTrend, noTrend: !hasTrend, trendPoints: trendPoints, trendDots: trendDots, trendNote: trendNote,
+      scorecardLabel: closed ? 'Round result' : 'Scorecard',
+      isScorecard: liveTab === 'scorecard', isPerformance: liveTab === 'performance', isIndustry: liveTab === 'industry',
+      indexValue: indexNumber.toFixed(1), indexDash: dash(indexNumber), indexNote: indexNote,
+      perspectiveCards: perspectiveCards, bigNumbers: bigNumbers,
+      hasTrend: hasTrend, trendPoints: trendPoints, trendDots: trendDots, trendNote: trendNote,
+      performanceNote: performanceNote, unitCards: unitCards,
       shareGradient: shareGradient, shareLegend: shareLegend, yourShare: yourRow ? yourRow.share_text : '—',
-      industryLabel: base ? base.industry : '', companyCount: companies.length,
-      companies: companies.map(function (c, i) {
+      industryLabel: base ? base.industry : '', companyCount: companies.length, industryNote: industryNote,
+      companies: companies.map(function (c) {
         var teamIdx = companies.filter(function (x) { return x.kind !== 'Incumbent'; }).indexOf(c);
         var col = teamIdx >= 0 ? palette[teamIdx % palette.length] : (c.kind === 'Incumbent' ? '#8590A2' : '#5E6B81');
         var pal = c.is_you ? ['#0C66E4', '#FFFFFF'] : [col, '#FFFFFF'];
