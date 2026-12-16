@@ -59,6 +59,17 @@ on 0.5.0, round 1, untouched):
   with Add). IT infrastructure View Existing lists only the six inherited hardware, network,
   end-user and plant assets, excluding business applications and data stores shown on
   Applications.
+- [x] **UX-REV-06 — DONE:** every View Existing decision popup is actionable, not a read-only
+  record. Inherited and previously ordered systems open their factual record above an editable
+  "Plan a replacement or addition for the next round" form with an available replacement-system
+  selector and that page's real fields — tiers/features (Applications), tiers/modules
+  (IT infrastructure), training format/provider/hours/practice/coaching (Training), and
+  rollout/cut-over/training/licences plus complementary rollout assets (Rollout). "Save plan for
+  this round" writes or updates the round's `model_buy` decision; planned cards keep the inline
+  edit modal. Rollout's empty View state keeps its direct Add action. New
+  `prove_inherited_plans.py` proves fields, save, reopen and remove for Applications, IT
+  infrastructure, Training and the Rollout empty action; all existing browser proofs and B6
+  still pass.
 - [x] **UX-REV-05 — DONE:** each decision page has a distinct 1040px enterprise modal using only
   real pack/database fields: Applications shows business fit (units, capability bars, catalog
   fit), commercials/timing and a delivery plan; IT infrastructure shows the current platform,
@@ -98,8 +109,9 @@ on 0.5.0, round 1, untouched):
   tier/features/modules/training/rollout-asset fields, persistence across reload, shared
   Marketplace sync, remove from plan), `prove_dashboard.py`, `prove_strategy.py`,
   `prove_applications.py`, `prove_training.py`, `prove_rollout.py`, `prove_design_screens.py`,
-  `prove_b1.py` (closed-round result, trend and industry results) and the full ten-round
-  `prove_b6.py` (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483). Responsive checks
+  `prove_b1.py` (closed-round result, trend and industry results), `prove_inherited_plans.py`
+  (actionable inherited/owned popups with real fields) and the full ten-round `prove_b6.py`
+  (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483). Responsive checks
   show zero horizontal overflow and modals fit 1440/1280/1024/720. `prove_company.py` and a
   read-only rich-field wizard probe passed against `https://mis-sim.camdani.com`.
 - [x] **OPS-04 — DEPLOYED:** branch pushed (`9d198b7`), `deploy/deploy.sh` backed up the

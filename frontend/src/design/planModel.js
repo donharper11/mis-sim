@@ -198,6 +198,26 @@ export function planVals(self, kind, opts) {
   const cutovers = (live && live.cutovers) || [];
   const allowedNeed = (product) => !cfg.needs || cfg.needs.includes(Number(product.needId));
   const productById = (id) => products.find((p) => p.id === id) || null;
+  const replacementsFor = (item) => {
+    if (!item) return [];
+    const available = products.filter((p) => allowedNeed(p) && p.status === "available"
+      && !buys.some((row) => row.option === p.id));
+    const text = `${item.name || ""} ${item.title || ""} ${item.meta || ""} ${item.summary || ""}`.toLowerCase();
+    let preferNeed = null;
+    if (kind === "applications") {
+      if (/stock|sql|database/.test(text)) preferNeed = 7;
+      else if (/sage|excel|access|spreadsheet|account|ledger|erp/.test(text)) preferNeed = 2;
+      else preferNeed = 2;
+    } else if (kind === "infrastructure") {
+      preferNeed = /assembly|robot|plant|line|mes|production/.test(text) ? 3 : 1;
+    }
+    return available.slice().sort((a, b) => {
+      const pa = preferNeed != null && Number(a.needId) === preferNeed ? 0 : 1;
+      const pb = preferNeed != null && Number(b.needId) === preferNeed ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return String(a.name).localeCompare(String(b.name));
+    });
+  };
   const rolloutOpts = rollouts.map((row) => ({ v: row.key, label: row.label }));
   const cutoverOpts = cutovers.map((row) => ({ v: row.key, label: row.label }));
   const decisionFields = (live && live.decisionFields) || {};
@@ -270,6 +290,7 @@ export function planVals(self, kind, opts) {
   function openModal(item) {
     const editable = item.kind === "planned";
     const data = buyWithDefaults(decisionFields, item.buyData || {});
+    const replacementOptions = replacementsFor(item);
     self.setState({
       liveModal: {
         id: item.id, kind: item.kind, optionKey: item.optionKey || "",
@@ -303,6 +324,7 @@ export function planVals(self, kind, opts) {
         rollout_sponsor: String(data.rollout_sponsor != null ? data.rollout_sponsor : 0),
         rollout_power_users: String(data.rollout_power_users != null ? data.rollout_power_users : 0),
         rollout_incentives: String(data.rollout_incentives != null ? data.rollout_incentives : 0),
+        planOption: replacementOptions.length ? replacementOptions[0].id : "",
       },
       liveError: "", liveMsg: "",
     });
@@ -459,6 +481,14 @@ export function planVals(self, kind, opts) {
     const isInfrastructure = kind === "infrastructure" && !isInherited;
     const isRollout = kind === "rollout" && !isInherited;
     const isTraining = kind === "training" && !isInherited;
+    const replacementList = !editable ? replacementsFor({ title: modalRaw.title, meta: modalRaw.meta, summary: modalRaw.summary }) : [];
+    const planOption = modalRaw.planOption && replacementList.some((row) => row.id === modalRaw.planOption)
+      ? modalRaw.planOption : (replacementList[0] ? replacementList[0].id : "");
+    const inheritedPlan = !editable && replacementList.length > 0;
+    const inheritedPlanApplications = inheritedPlan && kind === "applications";
+    const inheritedPlanInfrastructure = inheritedPlan && kind === "infrastructure";
+    const inheritedPlanTraining = inheritedPlan && kind === "training";
+    const inheritedPlanRollout = inheritedPlan && kind === "rollout";
     const caps = product ? capabilityBars(product) : [];
     const units = product ? (product.units || []) : [];
     const risk = product ? ((product.tags || [])[0] || "—") : "—";
@@ -611,19 +641,28 @@ export function planVals(self, kind, opts) {
         if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
       }
     }
-    const note = isInherited
-      ? "This item is inherited or already ordered, so it is not edited directly. Use \"Plan a replacement\" to add a new system for the next round."
-      : editable
-        ? (isTraining
-          ? `Saving updates this training program's coverage and rollout approach for ${roundText}. Cut-over and licences stay as set on the system plan.`
-          : `Saving records these choices on ${roundText}'s decision sheet. They take effect when the round closes.`)
-        : `This system was ordered in an earlier round, so its record is read-only. Use "Plan a replacement" to add a new system for the next round.`;
+    const note = inheritedPlan
+      ? (isInherited
+        ? "This record was inherited at Round 0 and stays in service. Complete the form below to plan its replacement or addition for the next round; the decision saves on this round's sheet and takes effect when the round closes."
+        : "This system was ordered in an earlier round and stays in service. Complete the form below to plan a replacement or addition for the next round; the decision saves on this round's sheet and takes effect when the round closes.")
+      : isInherited
+        ? "This item is inherited, so it is not edited directly. Use \"Plan a replacement\" to add a new system for the next round."
+        : editable
+          ? (isTraining
+            ? `Saving updates this training program's coverage and rollout approach for ${roundText}. Cut-over and licences stay as set on the system plan.`
+            : `Saving records these choices on ${roundText}'s decision sheet. They take effect when the round closes.`)
+          : `This system was ordered in an earlier round, so its record is read-only. Use "Plan a replacement" to add a new system for the next round.`;
     planModal = {
       ...modalRaw,
       editable,
       canRemove: editable,
-      canReplace: !editable && !!modalRaw.canReplace,
+      canReplace: !editable && !!modalRaw.canReplace && !inheritedPlan,
       isInherited, isApplications, isInfrastructure, isRollout, isTraining, isOwned,
+      inheritedPlan, inheritedPlanApplications, inheritedPlanInfrastructure, inheritedPlanTraining, inheritedPlanRollout,
+      inheritedPlanShowDelivery: inheritedPlan && kind !== "training",
+      planOption, planOptions: replacementList.map((row) => ({ v: row.id, label: `${row.name} · ${row.cat} · ${row.capexText}` })),
+      saveReplacementLabel: saving ? "Saving…" : "Save plan for this round",
+      saveReplacementOpacity: saving ? ".5" : "1",
       hasProduct: !!product, hasCaps: caps.length > 0, hasUnits: units.length > 0,
       caps, units, metrics, atGlance, facts: modalRaw.facts || [],
       eyebrow: isInherited ? `${cfg.title} · inherited record`
@@ -665,6 +704,7 @@ export function planVals(self, kind, opts) {
       training_hours: String(editableTrainingHours), training_practice: String(editableTrainingPractice),
       training_coach: String(editableTrainingCoach),
       tierLabel, tierCostText, trainingProgramSummary, rolloutAssetRows, rolloutAssetCostText,
+      setPlanOption: (event) => updateModal({ planOption: event.target.value }),
       setTier: (event) => updateModal({ tier: event.target.value }),
       setTrainingFormat: (event) => updateModal({ training_format: event.target.value }),
       setTrainingProvider: (event) => updateModal({ training_provider: event.target.value }),
@@ -703,6 +743,25 @@ export function planVals(self, kind, opts) {
       remove: () => {
         if (!editable) return;
         persist(buys.filter((row) => row.option !== modalRaw.optionKey), "Removed from this round's plan.");
+      },
+      saveReplacement: () => {
+        if (!inheritedPlan || !planOption) return;
+        const rolloutFields = {};
+        for (const asset of rolloutAssetOptions) {
+          rolloutFields[`rollout_${asset.key}`] = intInRange(editableRolloutAssets[`rollout_${asset.key}`], 0, 100);
+        }
+        const updated = {
+          ...defaults,
+          option: planOption, rollout: editableRollout, cutover: editableCutover,
+          train: clampPct(editableTrain) / 100, licences: clampPct(editableLicences) / 100,
+          tier: editableTier, features: editableFeatures.slice(), modules: editableModules.slice(),
+          training_format: editableTrainingFormat, training_provider: editableTrainingProvider,
+          training_hours: intInRange(editableTrainingHours, 2, 40),
+          training_practice: intInRange(editableTrainingPractice, 0, 100),
+          training_coach: intInRange(editableTrainingCoach, 0, 100),
+          ...rolloutFields,
+        };
+        persist(buys.filter((row) => row.option !== planOption).concat([updated]), "Plan saved for this round.");
       },
     };
   }

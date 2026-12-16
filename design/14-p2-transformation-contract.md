@@ -107,3 +107,18 @@ exceeding caps; extreme choices stay bounded). `tests/test_transformation_fields
 command validation, pack validation, neutral parity, tier/feature/module/training/rollout
 effects and the student view. The old 6-round tables remain untouched and are not used by
 this model.
+
+### Decision-screen popups (2026-12-16)
+
+Every View Existing decision modal is actionable rather than read-only. Round 1 existing
+records are inherited from Round 0 and later rounds show previously ordered systems; both
+open with the page's factual record above an editable "Plan a replacement or addition for
+the next round" form. The form offers an available system selector plus the real page
+fields: tier and features (Applications), tier and modules (IT infrastructure), training
+format/provider/hours/practice/coaching (Training), and rollout/cut-over/training/licences
+plus complementary rollout assets (Rollout). "Save plan for this round" writes or replaces a
+`model_buy` decision on the round sheet; the inherited/ordered record itself stays in
+service. Planned cards keep the inline edit modal. Rollout's empty View state keeps its
+direct Add action. `frontend/scripts/prove_inherited_plans.py` verifies fields, save,
+reopen and remove for Applications, IT infrastructure and Training plus the Rollout empty
+action.
