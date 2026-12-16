@@ -10,8 +10,8 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 
 User premise: **each student team runs a separate competing battery company**. Build work
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
-`86f66fd`, then the final UX revision `412233a` (production/public/API all at `412233a`;
-live Sections A/B/C switched to 0.4.2):
+`86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`
+(production/public/API all at `e5b8809`; live Sections A/B/C on 0.4.2, round 1, untouched):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -36,13 +36,21 @@ live Sections A/B/C switched to 0.4.2):
   round closes; verified that advancing changes the topbar to the new strategy). The four
   scorecard perspectives stay equally weighted in this 10-round build and that is stated on
   the page. The old "Strategy assigned" hero and duplicate scorecard block are removed.
-- [x] **DECISIONS-01 — DONE:** IT infrastructure no longer shows Units/system users or Data
-  areas; it shows the platform and inherited estate cards and links to the places where
-  decisions are saved: Marketplace (systems, rollout, training, licences, hires) and Data
-  hub (audit/cleanse/govern). Applications, Training and Rollout also link to Marketplace
-  with a short note; Strategy is the one real decision on its own screen. The original
-  prototype sample branches remain in each `.dc.html` for reference when no live data is
-  loaded.
+- [x] **DECISIONS-01 — DONE (superseded by UX-REV-03):** IT infrastructure no longer shows
+  Units/system users or Data areas; the original prototype sample branches remain in each
+  `.dc.html` for reference when no live data is loaded.
+- [x] **UX-REV-03 — DONE:** Applications, Training, Rollout and IT infrastructure each open
+  on a dual landing card set — **View existing …** and **+ Add a new …**. View Existing is a
+  clickable card list (inherited estate, systems planned this round, and previously owned
+  buys from the round state); an Add button sits top-right of the View page. Clicking a
+  planned item opens a 960px-wide editable modal (rollout, cut-over, training %, licences %)
+  that saves to the round's decision sheet; inherited/owned items open a detailed read-only
+  modal with **Plan a replacement**. Add actions open a three-step wizard (choose system,
+  rollout and people, review and save), and the same model_buy decisions are shared with
+  Marketplace across all four screens; removing a plan removes it everywhere. Training adds
+  a training program tied to a system plan (training coverage is the model's real train
+  share), and the transformation view now exposes `owned` prior-round buys. The original
+  vendor-demo and sample-lesson entries remain on the Applications and Training landings.
 - [x] **RIVAL-NAMES — DONE:** cohort seed, Section C setup scripts and the ten-round switch
   script assign the pack's fictional rival names; live Sections A/B/C now show Ampfield
   Energy and Cellmark Power, round 1 of 10, with `started_at` set.
@@ -53,17 +61,19 @@ live Sections A/B/C switched to 0.4.2):
 - [x] **SWEEP-01 — DONE (disposable stack + production proof):** `make check` **948 passed,
   49 PostgreSQL tests skipped only because URLs absent**, all 13 guards green; those 49 pass
   on a disposable PostgreSQL container (**948 + 49 = 997** with the full environment).
-  Frontend lint/build pass. Browser proofs passed: `prove_company.py` (sparse Scorecard,
-  unit-grouped Performance, Industry, four-strategy Strategy, decision links),
+  Frontend lint/build pass. Browser proofs passed: `prove_company.py` (dual landing cards,
+  View Existing lists, wide modals, sparse Scorecard, unit-grouped Performance, Industry,
+  four-strategy Strategy), `prove_decision_screens.py` (add wizard, edit modal, persistence,
+  shared Marketplace sync, remove from plan across all four decision screens),
   `prove_dashboard.py`, `prove_strategy.py` (select/save/reload), `prove_applications.py`,
-  `prove_training.py`, `prove_design_screens.py`, `prove_a7.py`, `prove_b1.py` (closed-round
-  result, trend and industry results) and the full ten-round `prove_b6.py` (81.7% / 49.6% /
-  24.8%; grades 0.8173 / 0.4958 / 0.2483). `prove_company.py` also passed against
-  `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED:** branch pushed (`412233a`), `deploy/deploy.sh` backed up the
-  database and rebuilt API/frontend, and `switch_section_to_ten_round_case.py --apply`
-  registered pack 0.4.2 and moved Sections A/B/C while untouched. `deploy.sh --check` is
-  in sync.
+  `prove_training.py`, `prove_rollout.py` (plan details modal), `prove_design_screens.py`,
+  `prove_a7.py`, `prove_b1.py` (closed-round result, trend and industry results) and the
+  full ten-round `prove_b6.py` (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483).
+  Responsive checks show zero horizontal overflow and modals fit 1440/1280/1024/720.
+  `prove_company.py` also passed against `https://mis-sim.camdani.com`.
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`e5b8809`), `deploy/deploy.sh` backed up the
+  database and rebuilt API/frontend; live Sections A/B/C remain on 0.4.2 round 1 untouched.
+  `deploy.sh --check` is in sync.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
   it and update the stored demo credentials before recruiting a class. README/BATTLECARD
   remain stale (DOC-02). Independent review (QA-05/QA-07), cohort profiling (QA-08), AI and
