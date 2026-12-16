@@ -38,11 +38,11 @@ const CONFIG = {
     title: "Rollout", tag: "Laudon ch. 1, Table 1.3",
     viewLabel: "View existing rollout plans", addLabel: "Add a new rollout plan",
     needs: null, inherited: "assets",
-    viewDesc: "Everything already live since Round 0 and every system planned for this round, with its rollout, cut-over, training and licences.",
+    viewDesc: "Systems planned for this round and systems ordered or live from earlier rounds, with their rollout, cut-over, training and licences.",
     addDesc: "Pick a system, then choose its rollout approach, cut-over, training share and licences.",
     addMeta: "3 short steps · saved for this round",
-    landingDesc: "Review what is live and planned, or add a rollout plan for a new system.",
-    listDesc: "Click an item for details. Planned rollouts can be changed for the next round; inherited systems are already live.",
+    landingDesc: "Review rollout plans for systems being added, or add a rollout plan for a new system.",
+    listDesc: "Click a plan for details. Planned rollouts can be changed for the next round. Systems inherited at Round 0 are already live and are not rollout plans.",
     emptyText: "No rollout plans yet. Add one to plan a new system rollout.",
     wizardTitle: "Add a new rollout plan",
   },
@@ -50,11 +50,11 @@ const CONFIG = {
     title: "IT infrastructure", tag: "Round 0 estate",
     viewLabel: "View existing infrastructure", addLabel: "Add a new infrastructure",
     needs: [1, 7, 8], inherited: "assets",
-    viewDesc: "The inherited estate, live systems and infrastructure or data capabilities planned for this round. Open any item for details.",
+    viewDesc: "The inherited hardware, network and platform estate, plus platform, data and AI capabilities planned for this round. Open any item for details.",
     addDesc: "Choose a platform, data or AI option and set its rollout, training and licences.",
     addMeta: "3 short steps · saved for this round",
-    landingDesc: "Review the estate the firm inherited, or add infrastructure for the next round.",
-    listDesc: "Click an item for details. Planned infrastructure can be changed for the next round; inherited systems show the starting estate.",
+    landingDesc: "Review the infrastructure the firm inherited, or add a platform, data or AI option for the next round.",
+    listDesc: "Click an item for details. Planned infrastructure can be changed for the next round; inherited items show the starting hardware and network estate.",
     emptyText: "No infrastructure plans yet. Add one to plan the next platform, data or AI decision.",
     wizardTitle: "Add a new infrastructure",
   },
@@ -103,7 +103,10 @@ function inheritedItems(kind, live, cfg) {
       modalSummary: note,
     }];
   }
-  const assets = cfg.inherited === "applications" ? (base.applications || []) : (base.assets || []);
+  if (kind === "rollout") return [];
+  const infraCategories = new Set(["Infrastructure", "Network", "End-user", "Plant"]);
+  let assets = cfg.inherited === "applications" ? (base.applications || []) : (base.assets || []);
+  if (kind === "infrastructure") assets = assets.filter((asset) => infraCategories.has(asset.category));
   return assets.map((asset, index) => {
     const category = asset.category || (kind === "applications" ? "Applications" : "Infrastructure");
     const tone = category === "Applications" || category === "Collaboration" || category === "Data" ? TONES[7] : (category === "End-user" ? ["#007A78", "#E6F7F5"] : TONES[4]);
@@ -402,7 +405,10 @@ export function planVals(self, kind, opts) {
     planIsList: liveView === "list",
     planIsWizard: liveView === "wizard",
     planItems, planHasItems: planItems.length > 0, planNoItems: planItems.length === 0,
-    planCountLine: countLine, planEmptyText: cfg.emptyText,
+    planCountLine: countLine,
+    planEmptyText: kind === "rollout"
+      ? `No rollout plans yet. The ${((live && live.baseline && live.baseline.assets) || []).length} inherited systems went live in Round 0; add a rollout plan for a new system.`
+      : cfg.emptyText,
     planMsg: liveMsg, planError: liveView === "wizard" ? liveError : "",
     planBack: back,
     planViewExisting: () => self.setState({ liveView: "list", liveError: "", liveMsg: "" }),

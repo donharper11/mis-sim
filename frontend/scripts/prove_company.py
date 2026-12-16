@@ -144,8 +144,10 @@ def main() -> None:
         main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
         expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
         expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan")).first).to_be_visible()
-        for text in ("Dell PowerEdge servers", "Sage 300", "Inherited"):
+        for text in ("No rollout plans yet.", "10 inherited systems went live in Round 0"):
             expect(main.get_by_text(text, exact=False).first).to_be_visible()
+        for inherited_card in ("Dell PowerEdge servers", "Sage 300", "Perimeter firewall"):
+            expect(main.get_by_role("button", name=re.compile(inherited_card))).to_have_count(0)
 
         # IT infrastructure: dual landing cards, estate list, no unit/user/data tables
         page.get_by_role("link", name="IT infrastructure", exact=True).click()
@@ -156,9 +158,11 @@ def main() -> None:
         main.get_by_role("button", name=re.compile(r"View existing infrastructure")).click()
         expect(main.get_by_role("heading", name="View existing infrastructure", exact=True)).to_be_visible()
         expect(main.get_by_role("button", name=re.compile(r"Add a new infrastructure")).first).to_be_visible()
-        for text in ("Sage 300", "Dell PowerEdge servers", "Windows Server 2019", "SQL Server 2016",
-                     "Microsoft Excel and Access"):
+        for text in ("Dell PowerEdge servers", "Windows Server 2019", "HP EliteDesk desktop PCs",
+                     "Company Android phones", "Automated assembly line and 2 robot cells", "Perimeter firewall"):
             expect(main.get_by_text(text, exact=False).first).to_be_visible()
+        for app_copy in ("Sage 300", "Microsoft Excel and Access", "SQL Server 2016"):
+            expect(main.get_by_text(app_copy, exact=True)).to_have_count(0)
         main.get_by_role("button", name=re.compile(r"Dell PowerEdge servers")).first.click()
         dialog = page.get_by_role("dialog")
         expect(dialog).to_be_visible()

@@ -152,7 +152,9 @@ def main() -> None:
         expect(main.get_by_role("button", name=re.compile(r"Add a new infrastructure")).first).to_be_visible()
         cards = main.locator("button.dc-card")
         expect(cards.first).to_be_visible()
-        assert cards.count() >= 10, "infrastructure should list the inherited estate"
+        assert cards.count() == 6, "infrastructure should list the six inherited hardware, network and plant items"
+        for app_copy in ("Sage 300", "Microsoft Excel and Access", "SQL Server 2016"):
+            expect(main.get_by_text(app_copy, exact=True)).to_have_count(0)
         dialog = open_modal_card(main, "Dell PowerEdge servers")
         expect(dialog.get_by_text("Inherited at Round 0", exact=False).first).to_be_visible()
         dialog.get_by_role("button", name="Close", exact=True).click()
