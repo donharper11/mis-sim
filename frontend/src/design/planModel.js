@@ -346,6 +346,7 @@ export function planVals(self, kind, opts) {
     });
   };
   const rolloutOpts = rollouts.map((row) => ({ v: row.key, label: row.label }));
+  const defaultRollout = ((rolloutOpts.find((row) => row.v === "basic") || rolloutOpts[0] || {}).v) || "";
   const cutoverOpts = cutovers.map((row) => ({ v: row.key, label: row.label }));
   const decisionFields = (live && live.decisionFields) || {};
   const tierOptions = Array.isArray(decisionFields.tiers) ? decisionFields.tiers : [];
@@ -460,7 +461,7 @@ export function planVals(self, kind, opts) {
           { k: "Status", v: item.status },
         ],
         editable, canRemove: editable, canReplace: item.canReplace || false,
-        rollout: item.rollout || (rolloutOpts[0] && rolloutOpts[0].v) || "",
+        rollout: item.rollout || defaultRollout,
         cutover: item.cutover || (cutoverOpts[0] && cutoverOpts[0].v) || "",
         train: String(item.train != null ? item.train : 80),
         licences: String(item.licences != null ? item.licences : 100),
@@ -491,7 +492,7 @@ export function planVals(self, kind, opts) {
 
   const draft = st.liveDraft || {
     ...defaults,
-    optionKey: "", rollout: (rolloutOpts[0] && rolloutOpts[0].v) || "",
+    optionKey: "", rollout: defaultRollout,
     cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
     train: kind === "training" ? 100 : 80, licences: 100,
   };
@@ -600,7 +601,7 @@ export function planVals(self, kind, opts) {
       liveWizardFrom: from,
       liveDraft: {
         ...defaults,
-        optionKey: "", rollout: (rolloutOpts[0] && rolloutOpts[0].v) || "",
+        optionKey: "", rollout: defaultRollout,
         cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
         train: kind === "training" ? 100 : 80, licences: 100,
       },
@@ -857,8 +858,10 @@ export function planVals(self, kind, opts) {
         ? "This item is inherited, so it is not edited directly. Use \"Plan a replacement\" to add a new system for the next round."
         : editable
           ? (isTraining
-            ? `Saving updates this training program's coverage and rollout approach for ${roundText}. Cut-over and licences stay as set on the system plan.`
-            : `Saving records these choices on ${roundText}'s decision sheet. They take effect when the round closes.`)
+            ? `Saving updates this training program's coverage and program design for ${roundText}. Rollout approach, cut-over and licences stay as set on the Rollout screen.`
+            : isRollout
+              ? `Saving records this rollout plan for ${roundText}. Training coverage stays as set on the Training screen.`
+              : `Saving records these choices on ${roundText}'s decision sheet. Rollout, cut-over, training and licences are managed on the Rollout and Training screens.`)
           : `This system was ordered in an earlier round, so its record is read-only. Use "Plan a replacement" to add a new system for the next round.`;
     planModal = {
       ...modalRaw,
@@ -868,7 +871,13 @@ export function planVals(self, kind, opts) {
       isInherited, isApplications, isInfrastructure, isRollout, isTraining, isOwned,
       inheritedPlan, inheritedPlanApplications, inheritedPlanInfrastructure, inheritedPlanTraining, inheritedPlanRollout,
       inheritedPlanAddons,
-      inheritedPlanShowDelivery: inheritedPlan && kind !== "training",
+      inheritedPlanShowDelivery: inheritedPlan && (kind === "training" || kind === "rollout"),
+      inheritedPlanShowRolloutFields: inheritedPlan && kind === "rollout",
+      inheritedPlanShowTrainingFields: inheritedPlan && kind === "training",
+      deliveryManagedNote: kind === "applications" || kind === "infrastructure"
+        ? "Rollout, cut-over, training and licences are managed on the Rollout and Training screens. They use the current plan values until changed there."
+        : "",
+      trainingCoverageLine: `${pctText(editableTrain)} trained — set on the Training screen.`,
       trainingHoursMin: Number(trainingDef.hours_min != null ? trainingDef.hours_min : 2),
       trainingHoursMax: Number(trainingDef.hours_max != null ? trainingDef.hours_max : 40),
       trainingPracticeMin: Number(trainingDef.practice_min != null ? trainingDef.practice_min : 0),
@@ -991,12 +1000,12 @@ export function planVals(self, kind, opts) {
   }
 
   const stepLabels = kind === "applications"
-    ? ["1 Select application", "2 Delivery plan", "3 Review and save"]
+    ? ["1 Select application", "2 Tier and add-ons", "3 Review and save"]
     : kind === "training"
       ? ["1 Select system", "2 Training coverage", "3 Review and save"]
       : kind === "rollout"
         ? ["1 Select system", "2 Rollout approach", "3 Review and save"]
-        : ["1 Select capability", "2 Deployment plan", "3 Review and save"];
+        : ["1 Select capability", "2 Tier and add-ons", "3 Review and save"];
   const steps = stepLabels.map((label, index) => {
     const done = index < liveStep;
     const active = index === liveStep;
@@ -1030,21 +1039,38 @@ export function planVals(self, kind, opts) {
     ...(kind === "training" ? [{ k: "Training cost", v: draftEstimateTexts.trainingText }] : []),
     ...(kind === "rollout" ? [{ k: "Rollout assets", v: draftEstimateTexts.assetsText }] : []),
     { k: "Ready in", v: product.readyText },
-    { k: "Rollout", v: labelOf(rollouts, draft.rollout) },
-    ...(kind === "training"
-      ? [
-          { k: "People trained", v: pctText(selectedTrain) },
-          { k: "Training program", v: draftTrainingSummary },
-          { k: "System cut-over", v: labelOf(cutovers, draft.cutover) },
-          { k: "System licences", v: pctText(selectedLicences) },
-        ]
-      : [
-          { k: "Cut-over", v: labelOf(cutovers, draft.cutover) },
-          { k: "People trained", v: pctText(selectedTrain) },
-          { k: "Licences", v: pctText(selectedLicences) },
-        ]),
+    ...(kind === "applications" || kind === "infrastructure"
+      ? [{ k: "Delivery settings", v: "Managed on Rollout and Training screens" }]
+      : kind === "training"
+        ? [
+            { k: "People trained", v: pctText(selectedTrain) },
+            { k: "Training program", v: draftTrainingSummary },
+            { k: "Rollout approach", v: `${labelOf(rollouts, draft.rollout)} · set on Rollout screen` },
+            { k: "System cut-over", v: labelOf(cutovers, draft.cutover) },
+            { k: "System licences", v: pctText(selectedLicences) },
+          ]
+        : [
+            { k: "Rollout approach", v: labelOf(rollouts, draft.rollout) },
+            { k: "Cut-over", v: labelOf(cutovers, draft.cutover) },
+            { k: "Training coverage", v: `${pctText(selectedTrain)} · set on Training screen` },
+            { k: "Licences", v: pctText(selectedLicences) },
+          ]),
     ...(kind === "rollout" ? [{ k: "Complementary assets", v: `${draftRolloutAssetSummary}${draftRolloutAssetCost ? ` · ${moneyText(draftRolloutAssetCost)}` : ""}` }] : []),
   ] : [];
+  const wizardTone = product ? (TONES[Number(product.needId)] || NEUTRAL) : NEUTRAL;
+  const wizardSelection = product ? {
+    name: product.name,
+    code: product.mono || codeFor(product.id),
+    color: wizardTone[0], tint: wizardTone[1],
+    eyebrow: kind === "training" ? "Configuring training for"
+      : kind === "rollout" ? "Configuring rollout for"
+      : kind === "infrastructure" ? "Configuring infrastructure option"
+      : "Configuring application",
+    meta: `${product.cat} · ${product.type}${product.fitText ? ` · ${product.fitText}` : ""}`,
+    capexText: product.capexText,
+    perText: product.perText,
+    readyText: `Ready in ${product.readyText}`,
+  } : null;
   const hasPlannedOrOwned = planItems.some((item) => item.kind === "planned" || item.kind === "owned");
   const listDesc = cfg.listDesc;
   const headingDesc = baseView === "landing" ? cfg.landingDesc
@@ -1072,6 +1098,8 @@ export function planVals(self, kind, opts) {
     planAdd: openWizard,
     planSteps: steps,
     planWizardTitle: cfg.wizardTitle,
+    planWizardSelection: wizardSelection,
+    planWizardHasSelection: !!wizardSelection && liveStep > 0,
     planWizardEyebrow: `${cfg.title} · new decision`,
     planWizardStepLine: `Step ${liveStep + 1} of 3`,
     planWizardClose: closeWizard,
@@ -1081,12 +1109,12 @@ export function planVals(self, kind, opts) {
         : `Choose the ${kind === "infrastructure" ? "infrastructure option" : "system"} to add for the next round.${uniqueNeedHint ? ` Available here: ${uniqueNeedHint}.` : ""}`)
       : liveStep === 1
         ? (kind === "training"
-          ? "Choose the rollout approach, training coverage and training-program design. Cut-over and licences use the system plan defaults shown below."
+          ? "Set training coverage and the training-program design. Rollout approach, cut-over and licences are set on the Rollout screen."
           : kind === "rollout"
-            ? "Choose the rollout approach, cut-over, training share, licences and complementary rollout assets."
+            ? "Choose the rollout approach, cut-over, licences and complementary rollout assets. Training coverage is set on the Training screen."
             : kind === "applications"
-              ? "Set the application tier and add-on slider levels, then the delivery plan: rollout, cut-over, training and licences."
-              : "Set the infrastructure tier and add-on slider levels, then the deployment plan: rollout, cut-over, training and licences.")
+              ? "Set the application tier and add-on slider levels. Rollout, cut-over, training and licences are configured on their own screens."
+              : "Set the infrastructure tier and add-on slider levels. Rollout, cut-over, training and licences are configured on their own screens.")
         : "Check the details. Saving records the decision for this round; it takes effect when the round closes.",
     planStepPick: liveView === "wizard" && liveStep === 0,
     planStepConfig: liveView === "wizard" && liveStep === 1,
@@ -1141,8 +1169,16 @@ export function planVals(self, kind, opts) {
     planSetCutover: (event) => self.setState({ liveDraft: { ...draft, cutover: event.target.value }, liveError: "" }),
     planSetTrain: (event) => self.setState({ liveDraft: { ...draft, train: String(clampPct(event.target.value)) }, liveError: "" }),
     planSetLicences: (event) => self.setState({ liveDraft: { ...draft, licences: String(clampPct(event.target.value)) }, liveError: "" }),
-    planWizardShowCutover: kind !== "training",
-    planWizardShowLicences: kind !== "training",
+    planWizardShowDelivery: kind === "training" || kind === "rollout",
+    planWizardShowRollout: kind === "rollout",
+    planWizardShowCutover: kind === "rollout",
+    planWizardShowLicences: kind === "rollout",
+    planWizardShowTrained: kind === "training",
+    planWizardDeliveryNote: kind === "applications" || kind === "infrastructure"
+      ? "Rollout, cut-over, training and licences are managed on the Rollout and Training screens."
+      : kind === "training"
+        ? "Rollout approach, cut-over and licences are set on the Rollout screen."
+        : "Training coverage and program design are set on the Training screen.",
     planRolloutHelp: ((rollouts || []).find((row) => row.key === draft.rollout) || {}).training_text || "",
     planCutoverHelp: ((cutovers || []).find((row) => row.key === draft.cutover) || {}).capital_text || "",
     planWizardTrainingDefaults: kind === "training"
@@ -1150,9 +1186,11 @@ export function planVals(self, kind, opts) {
       : "",
     planDraftSummary: product
       ? (kind === "training"
-        ? `${product.name} · rollout ${labelOf(rollouts, draft.rollout)} (${planRolloutHelpFor(rollouts, draft.rollout)}). Training ${pctText(selectedTrain)} of the unit's people. ${planTrainingDefaultsFor(cutovers, draft.cutover, selectedLicences)}`
-        : `${product.name} · ${product.cat} · rollout ${labelOf(rollouts, draft.rollout)} · cut-over ${labelOf(cutovers, draft.cutover)}. Training ${pctText(selectedTrain)}, licences ${pctText(selectedLicences)}. Training cost is charged for the unit's people at the chosen rollout rate.`)
-      : "Choose a system in step 1 to see its rollout and cost summary.",
+        ? `${product.name} · training ${pctText(selectedTrain)} of the unit's people · ${draftTrainingSummary}. ${planTrainingDefaultsFor(cutovers, draft.cutover, selectedLicences)} Rollout approach is set on the Rollout screen.`
+        : kind === "rollout"
+          ? `${product.name} · rollout ${labelOf(rollouts, draft.rollout)} (${planRolloutHelpFor(rollouts, draft.rollout)}) · cut-over ${labelOf(cutovers, draft.cutover)} · ${pctText(selectedLicences)} licences. Training coverage is set on the Training screen.`
+          : `${product.name} · ${product.cat} · tier ${draftTierRow ? draftTierRow.label : draftTier} · add-ons ${draftAddonSummary}. Rollout, cut-over, training and licences are managed on the Rollout and Training screens.`)
+      : "Choose a system in step 1 to see its configuration and cost summary.",
     planReview: review,
     planStepBack: liveView === "wizard" && liveStep > 0,
     planStepNext: liveView === "wizard" && liveStep < 2,
@@ -1164,7 +1202,7 @@ export function planVals(self, kind, opts) {
       ? (draft.optionKey
         ? (kind === "training" ? "Next: training coverage"
           : kind === "rollout" ? "Next: rollout approach"
-            : kind === "applications" ? "Next: delivery plan" : "Next: deployment plan")
+            : "Next: configure add-ons")
         : "Choose a system")
       : "Next: review",
     planNextOpacity: liveStep === 0 && !draft.optionKey ? ".55" : "1",

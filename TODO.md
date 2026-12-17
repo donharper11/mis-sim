@@ -74,6 +74,17 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd` and wizard modal `18172c6`
   `prove_inherited_plans.py` proves fields, save, reopen and remove for Applications, IT
   infrastructure, Training and the Rollout empty action; all existing browser proofs and B6
   still pass.
+- [x] **UX-REV-10 — DONE:** wizard context and field ownership. Wizard steps after system
+  selection show a persistent selected-system banner (code tile, name, category, sourcing,
+  fit, upfront/per-round cost, lead time). Shared delivery fields are no longer duplicated
+  on every screen: Applications and IT infrastructure edit only system, tier and add-ons;
+  Rollout owns rollout approach, cut-over, licences and rollout assets (training coverage
+  read-only); Training owns people trained and program design (rollout approach, cut-over
+  and licences read-only). Inherited replacement forms follow the same split. Backend
+  `model_buy` still carries all four delivery inputs because rollout, cut-over, training and
+  licences each affect cost and performance scoring. New plans default to Basic training,
+  Big bang, 80% trained and 100% licences until changed on their owning screen. Proofs
+  updated and all browser proofs, responsive checks and B6 pass.
 - [x] **UX-REV-09 — DONE:** the + Add / Create wizard on all four decision screens is now a
   focused modal dialog over the underlying landing/list: fixed overlay, 1040px dialog card,
   header title/step line and close control, scrollable body with step indicator, content and

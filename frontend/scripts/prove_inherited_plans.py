@@ -63,19 +63,14 @@ def main():
         for label in ("Integration and master data", "Analytics and AI", "Workflow automation",
                       "Security and monitoring", "Mobile and portal access"):
             expect(dialog.get_by_label(label)).to_be_visible()
-        expect(dialog.get_by_label("Rollout approach")).to_be_visible()
-        expect(dialog.get_by_label("Cut-over")).to_be_visible()
-        expect(dialog.get_by_label("People trained, percent")).to_be_visible()
-        expect(dialog.get_by_label("Licences, percent")).to_be_visible()
+        for not_here in ("Rollout approach", "Cut-over", "People trained, percent", "Licences, percent"):
+            expect(dialog.get_by_label(not_here)).to_have_count(0)
+        expect(dialog.get_by_text("Rollout, cut-over, training and licences are managed on the Rollout and Training screens.", exact=False).first).to_be_visible()
         dialog.get_by_label("Replacement system").select_option(value="netsuite")
         dialog.get_by_label("Tier").select_option(value="advanced")
         set_range(dialog.get_by_label("Analytics and AI"), 60)
         set_range(dialog.get_by_label("Security and monitoring"), 40)
         expect(dialog.locator(".dc-cost-strip").first).to_be_visible()
-        dialog.get_by_label("Rollout approach").select_option(label="Basic training")
-        dialog.get_by_label("Cut-over").select_option(label="Phased")
-        dialog.get_by_label("People trained, percent").fill("70")
-        dialog.get_by_label("Licences, percent").fill("90")
         dialog.get_by_role("button", name="Save plan for this round").click()
         expect(main_loc.get_by_role("status").filter(has_text="Plan saved for this round.")).to_be_visible()
         expect(main_loc.locator("button.dc-card").filter(has_text="Oracle NetSuite")).to_be_visible()
@@ -107,9 +102,10 @@ def main():
         expect(dialog.get_by_label("Mobile and portal access")).to_have_count(0)
         dialog.get_by_label("Replacement system").select_option(value="cloud")
         expect(dialog.get_by_label("Mobile and portal access")).to_have_count(0)
+        for not_here in ("Rollout approach", "Cut-over", "People trained, percent", "Licences, percent"):
+            expect(dialog.get_by_label(not_here)).to_have_count(0)
         dialog.get_by_label("Tier").select_option(value="advanced")
         set_range(dialog.get_by_label("Security and monitoring"), 70)
-        dialog.get_by_label("People trained, percent").fill("75")
         dialog.get_by_role("button", name="Save plan for this round").click()
         expect(main_loc.get_by_role("status").filter(has_text="Plan saved for this round.")).to_be_visible()
         planned = main_loc.locator("button.dc-card").filter(has_text="Planned").first
@@ -139,6 +135,7 @@ def main():
         expect(dialog.get_by_label("People trained, percent")).to_be_visible()
         expect(dialog.get_by_label("Cut-over")).to_have_count(0)
         expect(dialog.get_by_label("Licences, percent")).to_have_count(0)
+        expect(dialog.get_by_label("Rollout approach")).to_have_count(0)
         dialog.get_by_label("Replacement system").select_option(value="hubspot")
         dialog.get_by_label("Training format").select_option(value="vendor")
         dialog.get_by_label("Training provider").select_option(value="integrator")

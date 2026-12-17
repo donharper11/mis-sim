@@ -170,3 +170,32 @@ morph path, so drags and track clicks remain smooth and the dialog does not move
 `frontend/scripts/prove_wizard_modal.py` verifies the dialog role, fixed overlay,
 background page presence, slider drag stability inside the wizard, close behaviour and
 1024/720 fit.
+
+### Wizard identity and per-screen field ownership (2026-12-16)
+
+Wizard steps after system selection show a persistent selected-system banner at the top of
+the dialog body: code tile, name, category, sourcing type, fit, upfront cost, per-round cost
+and lead time. This confirms the system being configured before its tier/add-ons or
+training/rollout settings are edited.
+
+To stop asking for the same shared delivery fields on every screen, field ownership is now
+split by screen while the underlying `model_buy` contract is unchanged:
+
+- **Applications / IT infrastructure** edit only the system choice, tier and add-ons. The
+  delivery inputs (rollout approach, cut-over, training coverage, licences) are not shown;
+  new plans start with Basic training, Big bang, 80% trained and 100% licences until changed
+  on Rollout or Training. The delivery note says where those settings live.
+- **Rollout** edits rollout approach, cut-over, licences and complementary rollout assets.
+  Training coverage is shown read-only and is set on Training.
+- **Training** edits people trained coverage and training program design (format, provider,
+  hours, practice, coaching). Rollout approach, cut-over and licences are shown read-only
+  context and are set on Rollout.
+- Inherited replacement forms follow the same ownership rules.
+
+The backend still requires rollout, cut-over, training and licences on every `model_buy`
+because each is a real model input, not decoration: rollout approach changes promotion,
+Bass adoption parameters and training cost per person; cut-over changes customer price
+score and phased cut-over carries a capital multiplier; people trained plus training-program
+quality drive initial adoption and capacity; licences drive the capacity ratio and per-round
+opex. They are therefore kept in the engine and sheet contract, just edited on their owning
+screens instead of duplicated everywhere.

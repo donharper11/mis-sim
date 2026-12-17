@@ -51,7 +51,9 @@ def main():
         }"""), "wizard dialog is not inside a fixed overlay"
 
         dialog.get_by_role("button", name=re.compile("HubSpot")).click()
-        dialog.get_by_role("button", name="Next: delivery plan").click()
+        dialog.get_by_role("button", name="Next: configure add-ons").click()
+        expect(dialog.locator(".dc-wizard-selection")).to_contain_text("HubSpot")
+        expect(dialog.locator(".dc-wizard-selection")).to_contain_text("Configuring application")
         expect(dialog.locator(".dc-addon-table")).to_be_visible()
         expect(dialog.locator(".dc-addon-head")).to_contain_text("Add-on")
         expect(dialog.locator(".dc-addon-head")).to_contain_text("Cost")
@@ -94,7 +96,7 @@ def main():
         page.wait_for_timeout(200)
         dialog = page.get_by_role("dialog", name="Add a new application")
         dialog.get_by_role("button", name=re.compile("HubSpot")).click()
-        dialog.get_by_role("button", name="Next: delivery plan").click()
+        dialog.get_by_role("button", name="Next: configure add-ons").click()
         page.wait_for_timeout(200)
         for width in (1024, 720):
             page.set_viewport_size({"width": width, "height": 1000})
