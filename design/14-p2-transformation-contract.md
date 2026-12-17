@@ -140,3 +140,19 @@ command and pack validation, add-on applicability (core add-ons on platform and
 applications; mobile_portal excluded on platform), linear level cost/effect, neutral
 parity, training/rollout effects and the student view. The old 6-round tables remain
 untouched and are not used by this model.
+
+### Slider layout and interaction (2026-12-16)
+
+Add-on sliders are presented as a compact four-column grid — Add-on, Level, What this level
+offers, Cost — rather than separate cards; the same four-column table is used for rollout
+assets and a three-column table (Setting, Level, What this level offers) for training
+sliders. Rows have stable minimum heights so moving a slider does not shift the modal
+layout. Range inputs use a larger 18px thumb and reset margins.
+
+The design-canvas runtime keeps the live DOM and scroll position intact while a range input
+is active or being dragged: it patches nodes in place (DOM morph) during range interaction
+and keeps the same input node and event handler, so pointer drags follow smoothly, track
+clicks work, and the modal does not move or jump. Other state changes still use the normal
+full render. `frontend/scripts/prove_slider_ux.py` performs a real mouse drag and asserts
+node continuity, focus, unchanged modal position and unchanged scroll position, live cost
+updates and track-click behaviour.

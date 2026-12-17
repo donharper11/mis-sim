@@ -71,7 +71,7 @@ def main():
         dialog.get_by_label("Tier").select_option(value="advanced")
         set_range(dialog.get_by_label("Analytics and AI"), 60)
         set_range(dialog.get_by_label("Security and monitoring"), 40)
-        expect(dialog.get_by_text("Add-ons at these levels:", exact=False).first).to_be_visible()
+        expect(dialog.locator(".dc-cost-strip").first).to_be_visible()
         dialog.get_by_label("Rollout approach").select_option(label="Basic training")
         dialog.get_by_label("Cut-over").select_option(label="Phased")
         dialog.get_by_label("People trained, percent").fill("70")

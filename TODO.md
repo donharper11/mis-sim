@@ -74,6 +74,15 @@ round 1, untouched):
   `prove_inherited_plans.py` proves fields, save, reopen and remove for Applications, IT
   infrastructure, Training and the Rollout empty action; all existing browser proofs and B6
   still pass.
+- [x] **UX-REV-08 — DONE:** slider interaction and layout cleanup. Add-on controls are now a
+  four-column table grid (Add-on / Level / What this level offers / Cost), with the same
+  table for rollout assets and a three-column Setting / Level / Offer table for training;
+  the cost summary is a compact strip. Range sliders use a larger thumb and fixed margins.
+  The design-canvas runtime now morphs DOM nodes in place while a range is active/dragged,
+  preserving the same input node, focus, modal position and scroll position instead of
+  rebuilding the tree under the pointer. New `prove_slider_ux.py` performs a real mouse drag
+  and track click and asserts node/focus continuity, no modal movement, unchanged scroll and
+  live cost updates; all browser proofs, responsive checks and B6 still pass.
 - [x] **UX-REV-07 — DONE (pack 0.6.0):** shared add-on review and slider UX. Applications and
   infrastructure now use the same four core add-ons (Integration and master data, Analytics
   and AI, Workflow automation, Security and monitoring) at 0–100 level sliders; Mobile and
@@ -126,8 +135,10 @@ round 1, untouched):
   Frontend lint/build pass. Browser proofs passed: `prove_company.py` (dual landing cards,
   View Existing lists, wide modals, sparse Scorecard, unit-grouped Performance, Industry,
   four-strategy Strategy), `prove_decision_screens.py` (add wizard and edit modal including
-  add-on slider level bands, live add-on/component cost changes, platform add-on exclusion,
-  persistence across reload, shared Marketplace sync, remove from plan),
+  add-on table layout, slider level bands, live add-on/component cost changes, platform
+  add-on exclusion, persistence across reload, shared Marketplace sync, remove from plan),
+  `prove_slider_ux.py` (real mouse drag and track click with stable node, focus, modal
+  position, scroll and live cost),
   `prove_dashboard.py`, `prove_strategy.py`, `prove_applications.py`, `prove_training.py`,
   `prove_rollout.py`, `prove_design_screens.py`, `prove_b1.py` (closed-round result, trend
   and industry results), `prove_inherited_plans.py` (actionable inherited/owned popups with

@@ -61,6 +61,17 @@ function evalBinding(raw, scope) {
   return interpolate(raw, scope);
 }
 
+function ensureStableListener(el, type) {
+  if (!el.__dcListeners) el.__dcListeners = {};
+  if (el.__dcListeners[type]) return;
+  el.__dcListeners[type] = true;
+  el.addEventListener(type, (event) => {
+    const handlers = el.__dcHandlers || {};
+    const fn = handlers[type];
+    if (typeof fn === "function") fn(event);
+  });
+}
+
 function bindEvent(el, attrName, raw, scope) {
   const type = EVENTS[String(attrName).toLowerCase()];
   if (!type) return;
@@ -68,7 +79,9 @@ function bindEvent(el, attrName, raw, scope) {
   if (!whole) return;
   const fn = lookup(scope, whole[1]);
   if (typeof fn !== "function") return;
-  el.addEventListener(type, (event) => fn(event));
+  if (!el.__dcHandlers) el.__dcHandlers = {};
+  el.__dcHandlers[type] = fn;
+  ensureStableListener(el, type);
 }
 
 function renderNodes(nodeList, scope, parent) {
@@ -162,6 +175,35 @@ function prepare(html) {
 .dc-scan::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.5) 42%,transparent 60%);transform:translateX(-120%);pointer-events:none}
 .dc-live-chip{display:inline-flex;align-items:center}
 .dc-live-chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#22A06B;margin-right:6px;flex:none}
+.dc-addon-table,.dc-slider-table{border:1px solid #DCDFE4;border-radius:8px;overflow:hidden;background:#fff}
+.dc-addon-head,.dc-addon-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,1.55fr) minmax(108px,.85fr);gap:12px;align-items:center;padding:9px 12px}
+.dc-addon-head,.dc-slider-head{background:#F7F8FA;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5E6B81}
+.dc-addon-row{border-top:1px solid #EBECF0;min-height:64px}
+.dc-addon-name,.dc-slider-label{font-size:13px;font-weight:700;color:#172B4D;line-height:1.35}
+.dc-addon-sub,.dc-slider-desc{font-size:11px;color:#5E6B81;line-height:1.35;margin-top:2px}
+.dc-addon-slider{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dc-addon-level{font-size:11px;font-weight:700;color:#0055CC;white-space:nowrap}
+.dc-addon-offer,.dc-slider-offer{font-size:12px;color:#44546F;line-height:1.4;min-height:2.8em}
+.dc-addon-cost,.dc-slider-cost{text-align:right;font-size:12px;font-weight:700;color:#172B4D;line-height:1.4;white-space:nowrap}
+.dc-slider-head,.dc-slider-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.35fr) minmax(0,1.6fr) minmax(106px,.8fr);gap:12px;align-items:center;padding:9px 12px}
+.dc-slider-head.dc-three,.dc-slider-row.dc-three{grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.8fr)}
+.dc-slider-row{border-top:1px solid #EBECF0;min-height:60px}
+.dc-cost-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 16px;border:1px solid #DCDFE4;border-radius:8px;padding:10px 12px;background:#F7F8FA}
+.dc-cost-item{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#172B4D;line-height:1.35}
+.dc-cost-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81}
+.dc-cost-note{grid-column:1/-1;font-size:11px;color:#5E6B81;line-height:1.4}
+input[type="range"].dc-range{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:22px;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:none}
+input[type="range"].dc-range::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:#DCDFE4}
+input[type="range"].dc-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#0C66E4;border:2px solid #fff;box-shadow:0 1px 3px rgba(9,30,66,.35)}
+input[type="range"].dc-range::-moz-range-track{height:6px;border-radius:99px;background:#DCDFE4}
+input[type="range"].dc-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#0C66E4;border:2px solid #fff;box-shadow:0 1px 3px rgba(9,30,66,.35)}
+input[type="range"].dc-range:focus-visible{outline:2px solid #85B8FF;outline-offset:3px;border-radius:4px}
+@media (max-width: 760px){
+  .dc-addon-head,.dc-slider-head{display:none}
+  .dc-addon-row,.dc-slider-row,.dc-slider-row.dc-three{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px 12px;padding:10px 12px}
+  .dc-addon-row .dc-addon-offer,.dc-slider-row .dc-slider-offer{grid-column:1/-1}
+  .dc-addon-row .dc-addon-cost,.dc-slider-row .dc-slider-cost{text-align:left}
+}
 @media (prefers-reduced-motion: no-preference){
   .dc-pulse{animation:dcPulse 1.9s ease-in-out infinite}
   .dc-blink{animation:dcBlink 2.4s ease-in-out infinite}
@@ -214,18 +256,87 @@ function captureFocus(root) {
   } catch {
     start = null;
   }
-  return { path: focusPath(active, root), start, end };
+  return { el: active, path: focusPath(active, root), start, end };
 }
 
 function restoreFocus(root, saved) {
   if (!saved) return;
+  if (saved.el && saved.el.isConnected && root.contains(saved.el)) return;
   const el = findByPath(root, saved.path);
   if (!el || typeof el.focus !== "function") return;
-  el.focus();
+  try {
+    el.focus({ preventScroll: true });
+  } catch {
+    el.focus();
+  }
   try {
     if (saved.start != null && typeof el.setSelectionRange === "function") el.setSelectionRange(saved.start, saved.end);
   } catch {
     /* range inputs have no selection */
+  }
+}
+
+function morphNode(oldNode, newNode) {
+  if (oldNode.nodeType !== newNode.nodeType || oldNode.nodeName !== newNode.nodeName) {
+    if (oldNode.parentNode) oldNode.parentNode.replaceChild(newNode, oldNode);
+    return newNode;
+  }
+  if (oldNode.nodeType === Node.TEXT_NODE) {
+    if (oldNode.textContent !== newNode.textContent) oldNode.textContent = newNode.textContent;
+    return oldNode;
+  }
+  if (oldNode.nodeType !== Node.ELEMENT_NODE) return oldNode;
+
+  const formControl = oldNode.localName === "input" || oldNode.localName === "textarea" || oldNode.localName === "select";
+  for (const attr of [...oldNode.attributes]) {
+    if (formControl && attr.name === "value") continue;
+    if (!newNode.hasAttribute(attr.name)) oldNode.removeAttribute(attr.name);
+  }
+  for (const attr of newNode.attributes) {
+    if (formControl && attr.name === "value") continue;
+    if (oldNode.getAttribute(attr.name) !== attr.value) oldNode.setAttribute(attr.name, attr.value);
+  }
+
+  // Keep the same element and event listener, swapping in the freshly captured handlers.
+  oldNode.__dcHandlers = newNode.__dcHandlers ? { ...newNode.__dcHandlers } : {};
+  for (const type of Object.keys(oldNode.__dcHandlers)) ensureStableListener(oldNode, type);
+
+  const oldChildren = [...oldNode.childNodes];
+  const newChildren = [...newNode.childNodes];
+  const length = Math.max(oldChildren.length, newChildren.length);
+  for (let i = 0; i < length; i += 1) {
+    const oldChild = oldChildren[i];
+    const newChild = newChildren[i];
+    if (oldChild && newChild) morphNode(oldChild, newChild);
+    else if (newChild) oldNode.appendChild(newChild);
+    else if (oldChild) oldNode.removeChild(oldChild);
+  }
+
+  if (oldNode.localName === "input") {
+    const active = oldNode.getRootNode()?.activeElement || document.activeElement;
+    if (oldNode.type === "checkbox" || oldNode.type === "radio") {
+      oldNode.checked = newNode.checked;
+    } else if (!(oldNode === active && oldNode.type === "range") && oldNode.value !== newNode.value) {
+      oldNode.value = newNode.value;
+    }
+  } else if (oldNode.localName === "select") {
+    oldNode.value = newNode.value;
+  } else if (oldNode.localName === "textarea" && oldNode.value !== newNode.value) {
+    oldNode.value = newNode.value;
+  }
+  return oldNode;
+}
+
+function morphChildren(parent, source) {
+  const oldChildren = [...parent.childNodes];
+  const newChildren = [...source.childNodes];
+  const length = Math.max(oldChildren.length, newChildren.length);
+  for (let i = 0; i < length; i += 1) {
+    const oldChild = oldChildren[i];
+    const newChild = newChildren[i];
+    if (oldChild && newChild) morphNode(oldChild, newChild);
+    else if (newChild) parent.appendChild(newChild);
+    else if (oldChild) parent.removeChild(oldChild);
   }
 }
 
@@ -307,6 +418,7 @@ export function mountDesignScreen(host, { html, props, facts, onNavigate, onSign
   let alive = true;
   let mounted = false;
   let queued = false;
+  let rangeDragging = null;
   const restoreTimers = trackTimers();
 
   function fail(err) {
@@ -328,9 +440,19 @@ export function mountDesignScreen(host, { html, props, facts, onNavigate, onSign
       fail(err);
       return;
     }
-    mount.replaceChildren();
+    const shadowActive = shadow.activeElement;
+    const activeRange = shadowActive && shadowActive.localName === "input" && shadowActive.type === "range" && mount.contains(shadowActive);
     try {
-      renderNodes([prepared.wrapper], vals, mount);
+      if ((rangeDragging && rangeDragging.isConnected) || activeRange) {
+        // While a range slider is being dragged (or focused for keyboard changes) keep the
+        // live DOM node and scroll position instead of replacing the tree under the pointer.
+        const next = document.createElement("div");
+        renderNodes([prepared.wrapper], vals, next);
+        morphChildren(mount, next);
+      } else {
+        mount.replaceChildren();
+        renderNodes([prepared.wrapper], vals, mount);
+      }
     } catch (err) {
       fail(err);
       return;
@@ -349,6 +471,15 @@ export function mountDesignScreen(host, { html, props, facts, onNavigate, onSign
       paint();
     });
   };
+
+  const onRangeDown = (event) => {
+    const target = event.target;
+    if (target && target.localName === "input" && target.type === "range") rangeDragging = target;
+  };
+  const onRangeUp = () => { rangeDragging = null; };
+  shadow.addEventListener("pointerdown", onRangeDown, true);
+  window.addEventListener("pointerup", onRangeUp, true);
+  window.addEventListener("pointercancel", onRangeUp, true);
 
   shadow.addEventListener("click", (event) => {
     const signOut = event.target.closest && event.target.closest(".dc-signout");
@@ -395,6 +526,9 @@ export function mountDesignScreen(host, { html, props, facts, onNavigate, onSign
       }
     }
     restoreTimers();
+    shadow.removeEventListener("pointerdown", onRangeDown, true);
+    window.removeEventListener("pointerup", onRangeUp, true);
+    window.removeEventListener("pointercancel", onRangeUp, true);
     shadow.replaceChildren();
   }
   host._dcUnmount = unmount;
