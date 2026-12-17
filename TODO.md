@@ -76,6 +76,13 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   `prove_inherited_plans.py` proves fields, save, reopen and remove for Applications, IT
   infrastructure, Training and the Rollout empty action; all existing browser proofs and B6
   still pass.
+- [x] **UX-REV-12 — DONE:** cost clarity for capital vs recurring operating cost. Decision
+  page headers carry the capital/operating cost policy; picker cards, wizard banners and
+  edit modals label "Capital cost (paid over lead time)" and "Operating cost per round
+  from go-live" with the actual go-live round; API options expose capex_note/opex_note/
+  golive_round and budget exposes operating_note; Marketplace notes include both. New
+  `prove_cost_clarity.py` verifies MDM ($250,000 over 2 rounds; $30,000/round from go-live,
+  starting round 3).
 - [x] **MODEL-FIELDS-02 / UX-REV-11 — DONE (pack 0.7.0):** asset class separated from need
   domain. Every option now carries explicit `asset_class` (`infrastructure` = shared
   enterprise platforms/data/collaboration/knowledge; `application` = department operational

@@ -269,3 +269,29 @@ flow, filters, modal edits, persistence and removal; `prove_decision_screens.py`
 `prove_inherited_plans.py`, `prove_rollout.py`, `prove_company.py` and responsive checks are
 updated for asset classes, Rollout new-only and the new shared-infrastructure options.
 Backend coverage lives in `backend/tests/test_transformation_asset_classes.py`.
+
+### Cost clarity — capital vs recurring operating cost (2026-12-16)
+
+Decision pages now state the cost policy instead of relying on an assumed budget note:
+
+- Every Applications, IT infrastructure, Rollout and Training page header carries a short cost
+  policy note: capital costs are paid in equal parts over each system's lead time, starting
+  this round; operating costs per round start at go-live and are charged every round while
+  the system remains live.
+- Option picker cards show capital cost and how it is paid over the lead time, plus
+  operating cost per round from go-live with the go-live round (planning round + lead) and
+  that the charge repeats every round while live.
+- The wizard selected-system banner shows the same separation, and the wizard shows a
+  dynamic note with the selected system's exact capital, lead time, operating cost and
+  go-live round.
+- Edit modals label the figures **Capital cost (paid over lead time)** and **Operating cost
+  per round from go-live**, and repeat the policy note with the system's actual go-live
+  round.
+- The student API exposes `capex_note`, `opex_note` and `golive_round` on each option and
+  `operating_note` alongside `capital_note` on the budget; `opex_text` reads as
+  "$30,000 operating cost per round from go-live". Marketplace footers/notes include both
+  the capital and operating notes.
+
+`frontend/scripts/prove_cost_clarity.py` verifies the IT infrastructure picker card, wizard
+banner/note and edit modal for Master data management ($250,000 capital paid over 2 rounds;
+$30,000 operating cost per round from go-live, starting round 3).

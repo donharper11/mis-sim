@@ -70,6 +70,11 @@ function pctText(value) {
   return `${clampPct(value)}%`;
 }
 
+function roundsText(value) {
+  const n = Math.max(1, Number(value || 1));
+  return `${n} round${n === 1 ? "" : "s"}`;
+}
+
 function rateLine(value) {
   const amount = Number(value || 0);
   if (!amount) return "$0 per person";
@@ -370,7 +375,7 @@ export function planVals(self, kind, opts) {
       assetClass: product.assetClass || "application", assetClassLabel: product.assetClassLabel || assetClassLabelOf(product.assetClass),
       type: product.type, mono: product.mono || codeFor(buy.option),
       pool: Number(product.userPool || product.pool || 0), units: product.units || [],
-      detail: `New system planned this round · ${product.capexText} upfront · ${product.perText}`,
+      detail: `New system planned this round · ${product.capexText} capital · ${product.perText}`,
       product, buy,
     });
   }
@@ -445,11 +450,11 @@ export function planVals(self, kind, opts) {
     return total;
   };
   const estimateTexts = (est, planEst) => ({
-    addonsText: est ? `${moneyText(est.addonCapex)} upfront · ${moneyText(est.addonOpex)} per round` : "",
-    componentText: est ? `${moneyText(est.componentCapex)} upfront · ${moneyText(est.componentOpex)} per round` : "",
+    addonsText: est ? `${moneyText(est.addonCapex)} capital · ${moneyText(est.addonOpex)} operating per round from go-live` : "",
+    componentText: est ? `${moneyText(est.componentCapex)} capital · ${moneyText(est.componentOpex)} operating per round from go-live` : "",
     trainingText: est ? `${moneyText(est.trainingCost)} charged this round` : "",
     assetsText: est ? `${moneyText(est.assetCost)} charged this round` : "",
-    planText: planEst ? `${moneyText(planEst.capex)} capital · ${moneyText(planEst.thisRound)} this round · ${moneyText(planEst.opex)} per round from go-live` : "",
+    planText: planEst ? `${moneyText(planEst.capex)} capital · ${moneyText(planEst.thisRound)} this round · ${moneyText(planEst.opex)} operating per round from go-live` : "",
   });
 
   // Build the View Existing list. Rollout is new-systems-only (current-round planned buys);
@@ -471,8 +476,8 @@ export function planVals(self, kind, opts) {
       : kind === "rollout"
         ? `${assetClassLabel} · ${labelOf(rollouts, buy.rollout)} · ${labelOf(cutovers, buy.cutover)} · ${trainPct}% trained · ${licPct}% licensed`
         : kind === "infrastructure"
-          ? `${product.cat} · ${product.type} · ${product.capexText} upfront · ${labelOf(rollouts, buy.rollout)}`
-          : `${product.cat} · ${product.type} · ${product.capexText} upfront · ${product.perText}`;
+          ? `${product.cat} · ${product.type} · ${product.capexText} capital · ${labelOf(rollouts, buy.rollout)}`
+          : `${product.cat} · ${product.type} · ${product.capexText} capital · ${product.perText}`;
     rawItems.push({
       id: `planned:${buy.option}`, kind: "planned", optionKey: buy.option,
       assetClass, assetClassLabel, targetKey: `buy:${buy.option}`,
@@ -559,8 +564,8 @@ export function planVals(self, kind, opts) {
           { k: "Status", v: item.status },
         ] : [
           { k: "Need", v: item.product.cat }, { k: "Type", v: item.product.type },
-          { k: "Vendor", v: item.product.vendor }, { k: "Upfront", v: item.product.capexText },
-          { k: "Per round", v: item.product.perText }, { k: "Ready in", v: item.product.readyText },
+          { k: "Vendor", v: item.product.vendor }, { k: "Capital cost", v: item.product.capexText },
+          { k: "Operating cost/round from go-live", v: item.product.perText }, { k: "Lead time", v: item.product.readyText },
           { k: "Rollout", v: labelOf(rollouts, item.rollout) }, { k: "Cut-over", v: labelOf(cutovers, item.cutover) },
           { k: "Training", v: `${pctText(item.train)} trained` }, { k: "Licences", v: `${pctText(item.licences)} licensed` },
           { k: "Status", v: item.status },
@@ -626,7 +631,7 @@ export function planVals(self, kind, opts) {
       key: row.key, label: row.label, description: row.description || "",
       value: String(level), min: Number(addonScale.min || 0), max: Number(addonScale.max || 100), step: Number(addonScale.step || 5),
       levelLabel: band.label, bandDescription: band.description,
-      costText: level > 0 ? `${moneyText(capex)} upfront · ${moneyText(opex)} per round` : "$0 · not included",
+      costText: level > 0 ? `${moneyText(capex)} capital · ${moneyText(opex)} operating per round from go-live` : "$0 · not included",
       set: (event) => setDraftAddon(row.key, event.target.value),
     };
   });
@@ -693,7 +698,7 @@ export function planVals(self, kind, opts) {
     ? {
         addonsText: "", componentText: "",
         trainingText: `${moneyText(draftTrainingCost)} charged this round`, assetsText: "",
-        planText: `${moneyText(draftPlanEstimate.capex)} capital · ${moneyText(draftPlanEstimate.thisRound)} this round · ${moneyText(draftPlanEstimate.opex)} per round from go-live`,
+        planText: `${moneyText(draftPlanEstimate.capex)} capital · ${moneyText(draftPlanEstimate.thisRound)} this round · ${moneyText(draftPlanEstimate.opex)} operating per round from go-live`,
       }
     : estimateTexts(draftEstimate, draftPlanEstimate);
   const optionChoices = kind === "training"
@@ -731,8 +736,9 @@ export function planVals(self, kind, opts) {
       const tone = TONES[Number(product.needId)] || NEUTRAL;
       const picked = draft.optionKey === product.id;
       return {
-        id: product.id, name: product.name, meta: `${product.assetClassLabel || ""} · ${product.cat} · ${product.type} · ${product.capexText} upfront`,
-        detail: `${product.perText} · ready in ${product.readyText} · ${product.statusText || "Available"}`,
+        id: product.id, name: product.name,
+        meta: `${product.assetClassLabel || ""} · ${product.cat} · ${product.type} · ${product.capexText} capital`,
+        detail: `${product.capexNote || `capital paid over ${roundsText(product.lead)}`} · ${product.perText}${product.operatingNote ? ` (${product.operatingNote})` : ""} · ready in ${product.readyText} · ${product.statusText || "Available"}`,
         status: product.statusText || "Available", statusBg: "#DCFFF1", statusFg: "#216E4E",
         pressed: picked ? "true" : "false",
         border: picked ? `2px solid ${tone[0]}` : "1px solid #DCDFE4",
@@ -932,7 +938,7 @@ export function planVals(self, kind, opts) {
         key: row.key, label: row.label, description: row.description || "",
         value: String(level), min: Number(addonScale.min || 0), max: Number(addonScale.max || 100), step: Number(addonScale.step || 5),
         levelLabel: band.label, bandDescription: band.description,
-        costText: level > 0 ? `${moneyText(capex)} upfront · ${moneyText(opex)} per round` : "$0 · not included",
+        costText: level > 0 ? `${moneyText(capex)} capital · ${moneyText(opex)} operating per round from go-live` : "$0 · not included",
         set: (event) => updateModal({ addons: { ...editableAddons, [row.key]: addonLevel(event.target.value) } }),
       };
     });
@@ -999,7 +1005,7 @@ export function planVals(self, kind, opts) {
           addonsText: "", componentText: "",
           trainingText: `${moneyText(modalExistingCost)} charged this round`, assetsText: "",
           planText: modalPlanEstimate
-            ? `${moneyText(modalPlanEstimate.capex)} capital · ${moneyText(modalPlanEstimate.thisRound)} this round · ${moneyText(modalPlanEstimate.opex)} per round from go-live` : "",
+            ? `${moneyText(modalPlanEstimate.capex)} capital · ${moneyText(modalPlanEstimate.thisRound)} this round · ${moneyText(modalPlanEstimate.opex)} operating per round from go-live` : "",
         }
       : estimateTexts(modalEstimate, modalPlanEstimate);
     const estimateUpfrontText = modalEstimate ? moneyText(modalEstimate.componentCapex) : (product ? product.capexText : "");
@@ -1014,17 +1020,17 @@ export function planVals(self, kind, opts) {
         metrics.push({ k: "People trained", v: pctText(editableTrain) }, { k: "Rollout approach", v: rolloutLabel },
           { k: "Units served", v: units.length ? String(units.length) : "—" }, { k: "Status", v: modalRaw.status });
       } else if (isInfrastructure) {
-        metrics.push({ k: "Category", v: product.cat }, { k: "Component cost", v: estimateUpfrontText },
-          { k: "Per round", v: estimatePerRoundText }, { k: "Lead time", v: product.readyText });
+        metrics.push({ k: "Category", v: product.cat }, { k: "Capital cost", v: estimateUpfrontText },
+          { k: "Operating cost/round from go-live", v: estimatePerRoundText }, { k: "Lead time", v: product.readyText });
       } else {
-        metrics.push({ k: "Catalog fit", v: product.fitText || "—" }, { k: "Component cost", v: estimateUpfrontText },
-          { k: "Per round", v: estimatePerRoundText }, { k: "Lead time", v: product.readyText });
+        metrics.push({ k: "Catalog fit", v: product.fitText || "—" }, { k: "Capital cost", v: estimateUpfrontText },
+          { k: "Operating cost/round from go-live", v: estimatePerRoundText }, { k: "Lead time", v: product.readyText });
       }
       if (isRollout) {
         atGlance.push(
           { k: "System", v: product.name }, { k: "Need", v: product.cat }, { k: "Sourcing", v: product.type },
-          { k: "Risk", v: risk }, { k: "Units served", v: unitsText }, { k: "Upfront", v: product.capexText },
-          { k: "Per round", v: product.perText }, { k: "Lead time", v: product.readyText },
+          { k: "Risk", v: risk }, { k: "Units served", v: unitsText }, { k: "Capital cost", v: product.capexText },
+          { k: "Operating cost/round from go-live", v: product.perText }, { k: "Lead time", v: product.readyText },
           { k: "Status", v: modalRaw.status },
         );
         if (modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
@@ -1122,6 +1128,10 @@ export function planVals(self, kind, opts) {
         : (kind === "applications" || kind === "infrastructure"
           ? "Rollout, cut-over, training and licences are managed on the Rollout and Training screens. They use the current plan values until changed there."
           : ""),
+      costPolicyNote: isExistingTraining ? ""
+        : (product
+          ? `Capital cost ${product.capexText} is paid in equal parts over ${roundsText(product.lead)}, starting this round. Operating cost per round starts at go-live${product.goliveRound ? ` (round ${product.goliveRound})` : ""} and is charged every round while the system remains live.`
+          : "Capital cost is paid in equal parts over the lead time, starting this round. Operating cost per round starts at go-live and is charged every round while the system remains live."),
       isExistingTraining,
       showTrainingRolloutContext: isTraining && !isExistingTraining,
       trainingCoverageLine: `${pctText(editableTrain)} trained — set on the Training screen.`,
@@ -1306,7 +1316,7 @@ export function planVals(self, kind, opts) {
         ]
       : []),
     ...(product
-      ? [{ k: "Component cost", v: draftEstimateTexts.componentText || `${product.capexText} upfront · ${product.perText}` },
+      ? [{ k: "Capital and operating cost", v: draftEstimateTexts.componentText || `${product.capexText} capital · ${product.perText}` },
          { k: "Round plan", v: draftEstimateTexts.planText }]
       : [{ k: "Round plan", v: draftEstimateTexts.planText }]),
     ...(kind === "training" ? [{ k: "Training cost", v: draftEstimateTexts.trainingText }] : []),
@@ -1348,6 +1358,7 @@ export function planVals(self, kind, opts) {
       : "Configuring application",
     meta: `${product.assetClassLabel ? `${product.assetClassLabel} · ` : ""}${product.cat} · ${product.type}${product.fitText ? ` · ${product.fitText}` : ""}`,
     capexText: product.capexText,
+    capexNote: product.capexNote || `capital cost, paid in equal parts over ${roundsText(product.lead)}`,
     perText: product.perText,
     readyText: `Ready in ${product.readyText}`,
   } : (draftExistingTarget ? {
@@ -1357,8 +1368,9 @@ export function planVals(self, kind, opts) {
     eyebrow: "Configuring training for",
     meta: `${selectedTarget.assetClassLabel} · Existing system · ${selectedTarget.cat}`,
     capexText: "Existing system",
+    capexNote: selectedTarget.targetKind === "asset" ? "inherited at Round 0" : "owned in an earlier round",
     perText: `Training ${trainingDef.existing_per_user_text || rateLine(existingTrainingRate)} per person`,
-    readyText: selectedTarget.targetKind === "asset" ? "Inherited at Round 0" : "Owned earlier",
+    readyText: "",
   } : null);
   const hasPlannedOrOwned = planItems.some((item) => item.kind === "planned" || item.kind === "owned");
   const listDesc = cfg.listDesc;
@@ -1492,6 +1504,20 @@ export function planVals(self, kind, opts) {
           ? `${product.name} · ${product.assetClassLabel || "Application"} · rollout ${labelOf(rollouts, draft.rollout)} (${planRolloutHelpFor(rollouts, draft.rollout)}) · cut-over ${labelOf(cutovers, draft.cutover)} · ${pctText(selectedLicences)} licences. Training coverage is set on the Training screen.`
           : `${product.name} · ${product.assetClassLabel || "Application"} · ${product.cat} · tier ${draftTierRow ? draftTierRow.label : draftTier} · add-ons ${draftAddonSummary}. Rollout, cut-over, training and licences are managed on the Rollout and Training screens.`)
       : "Choose a system in step 1 to see its configuration and cost summary.",
+    planCostNote: kind === "applications" || kind === "infrastructure" || kind === "rollout"
+      ? "Capital costs are paid in equal parts over each system's lead time, starting this round. Operating costs per round start at go-live and are charged every round while the system remains live."
+      : kind === "training"
+        ? "Training costs are charged this round. System capital costs are paid over their lead time; system operating costs start at go-live."
+        : "",
+    planWizardCostNote: kind === "applications" || kind === "infrastructure" || kind === "rollout"
+      ? (product
+        ? `Capital cost ${product.capexText} is paid in equal parts over ${roundsText(product.lead)}, starting this round. Operating cost per round starts at go-live${product.goliveRound ? ` (round ${product.goliveRound})` : ""} and is charged every round while the system remains live.`
+        : "Capital cost is paid in equal parts over the lead time, starting this round. Operating cost per round starts at go-live and is charged every round while the system remains live.")
+      : kind === "training" && !draftExistingTarget
+        ? "Training cost is charged this round; system capital and operating costs follow the system plan."
+        : kind === "training"
+          ? "Training cost is charged this round for this existing system; no system capital or operating cost is added."
+          : "",
     planReview: review,
     planStepBack: liveView === "wizard" && liveStep > 0,
     planStepNext: liveView === "wizard" && liveStep < 2,

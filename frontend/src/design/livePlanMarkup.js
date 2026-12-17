@@ -7,6 +7,7 @@ export const LIVE_PLAN_MARKUP = `
 <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px">
 <div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></span><h1 class="pg-title">{{planTitle}}</h1><span class="pg-tag">{{planTag}}</span></div>
 <p class="pg-desc">{{planHeadingDesc}}</p>
+<sc-if value="{{planCostNote}}" hint-placeholder-val="{{ false }}"><p style="margin:2px 0 0;font-size:12px;color:#5E6B81;line-height:1.45">{{planCostNote}}</p></sc-if>
 </div>
 <sc-if value="{{planShowBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{planBack}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button></sc-if>
 <sc-if value="{{planIsList}}" hint-placeholder-val="{{ false }}"><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if></sc-if>
@@ -82,10 +83,11 @@ export const LIVE_PLAN_MARKUP = `
 <div style="font-size:16px;font-weight:700;color:#172B4D;line-height:1.3">{{planWizardSelection.name}}</div>
 <div style="font-size:12px;color:#5E6B81">{{planWizardSelection.meta}}</div>
 </div>
-<div style="text-align:right;font-size:12px;color:#44546F;line-height:1.5;white-space:nowrap"><strong>{{planWizardSelection.capexText}}</strong> upfront<br>{{planWizardSelection.perText}}<br>{{planWizardSelection.readyText}}</div>
+<div style="text-align:right;font-size:12px;color:#44546F;line-height:1.45;white-space:nowrap"><strong>{{planWizardSelection.capexText}}</strong><br><span style="font-size:11px;color:#5E6B81">{{planWizardSelection.capexNote}}</span><br>{{planWizardSelection.perText}}<br>{{planWizardSelection.readyText}}</div>
 </div>
 </sc-if>
 <p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{planWizardIntro}}</p>
+<sc-if value="{{planWizardCostNote}}" hint-placeholder-val="{{ false }}"><div style="border:1px solid #EBECF0;border-radius:6px;padding:8px 10px;background:#F7F8FA;font-size:12px;color:#44546F;line-height:1.45">{{planWizardCostNote}}</div></sc-if>
 <sc-if value="{{planStepPick}}" hint-placeholder-val="{{ false }}">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">
 <sc-for list="{{planOptions}}" as="o"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{o.border}};background:{{o.bg}};border-radius:7px;padding:12px;display:flex;flex-direction:column;gap:5px"><span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="font-size:14px">{{o.name}}</strong><span class="dc-chip" style="background:{{o.statusBg}};color:{{o.statusFg}}">{{o.status}}</span></span><span style="font-size:12px;color:#5E6B81">{{o.meta}}</span><span style="font-size:12px;color:#44546F;line-height:1.4">{{o.detail}}</span></button></sc-for>
@@ -126,7 +128,7 @@ export const LIVE_PLAN_MARKUP = `
 <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;max-width:360px">Tier
 <select value="{{planDraft.tier}}" onChange="{{planSetTier}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planTierOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
 <div><div class="dc-addon-table"><div class="dc-addon-head"><span>Add-on</span><span>Level</span><span>What this level offers</span><span style="text-align:right">Cost</span></div><sc-for list="{{planDraftAddonRows}}" as="a"><div class="dc-addon-row"><div><div class="dc-addon-name">{{a.label}}</div><div class="dc-addon-sub">{{a.description}}</div></div><div class="dc-addon-slider"><input type="range" class="dc-range" aria-label="{{a.label}}" min="{{a.min}}" max="{{a.max}}" step="{{a.step}}" value="{{a.value}}" onInput="{{a.set}}" onChange="{{a.set}}"><span class="dc-addon-level">{{a.levelLabel}} · {{a.value}}%</span></div><div class="dc-addon-offer">{{a.bandDescription}}</div><div class="dc-addon-cost">{{a.costText}}</div></div></sc-for></div></div>
-<div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Add-ons</span><strong>{{planDraftAddonTotalsText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">This component</span><strong>{{planDraftComponentCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planDraftPlanCostText}}</strong></div><div class="dc-cost-note">Estimate updates as sliders move; saving runs the authoritative budget check.</div></div>
+<div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Add-ons</span><strong>{{planDraftAddonTotalsText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">This component</span><strong>{{planDraftComponentCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planDraftPlanCostText}}</strong></div><div class="dc-cost-note">Estimate updates as sliders move; saving runs the authoritative budget check. Capital is paid over lead time; operating cost per round starts at go-live.</div></div>
 </div>
 </sc-if>
 <sc-if value="{{planWizardTraining}}" hint-placeholder-val="{{ false }}">
@@ -233,7 +235,7 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planModal.inheritedPlanShowRolloutFields}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81">Training coverage: {{planModal.trainingCoverageLine}}</div></sc-if>
 <sc-if value="{{planModal.inheritedPlanTraining}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81">System plan defaults: cut-over {{planModal.cutoverLabel}}, {{planModal.licenceText}}. Rollout approach is set on the Rollout screen.</div></sc-if>
 <sc-if value="{{planModal.deliveryManagedNote}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">{{planModal.deliveryManagedNote}}</div></sc-if>
-<div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Add-ons</span><strong>{{planModal.addonTotalsText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">This component</span><strong>{{planModal.componentCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planModal.planCostText}}</strong></div><div class="dc-cost-note">Estimate updates as sliders move; saving runs the authoritative budget check.</div></div>
+<div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Add-ons</span><strong>{{planModal.addonTotalsText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">This component</span><strong>{{planModal.componentCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planModal.planCostText}}</strong></div><div class="dc-cost-note">Estimate updates as sliders move; saving runs the authoritative budget check. Capital is paid over lead time; operating cost per round starts at go-live.</div></div>
 </section>
 </sc-if>
 <sc-if value="{{planModal.hasProduct}}" hint-placeholder-val="{{ false }}">
@@ -254,10 +256,11 @@ export const LIVE_PLAN_MARKUP = `
 <section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
 <h3 style="margin:0;font-size:14px;font-weight:700">Commercials and timing</h3>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
-<div><div style="font-size:11px;color:#5E6B81">Upfront</div><strong style="font-size:14px">{{planModal.capexText}}</strong></div>
-<div><div style="font-size:11px;color:#5E6B81">Per round from go-live</div><strong style="font-size:14px">{{planModal.perText}}</strong></div>
-<div><div style="font-size:11px;color:#5E6B81">Ready in</div><strong style="font-size:14px">{{planModal.readyText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Capital cost (paid over lead time)</div><strong style="font-size:14px">{{planModal.capexText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Operating cost per round from go-live</div><strong style="font-size:14px">{{planModal.perText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Lead time</div><strong style="font-size:14px">{{planModal.readyText}}</strong></div>
 </div>
+<sc-if value="{{planModal.costPolicyNote}}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#5E6B81;line-height:1.45">{{planModal.costPolicyNote}}</div></sc-if>
 <sc-if value="{{planModal.slipText}}" hint-placeholder-val="{{ false }}"><div role="note" style="font-size:12px;color:#A54800;background:#FFF3EB;border-radius:5px;padding:8px 10px;line-height:1.45">{{planModal.slipText}}</div></sc-if>
 <sc-if value="{{planModal.adoptionText}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#216E4E">{{planModal.adoptionText}}</div></sc-if>
 </section>
@@ -267,7 +270,7 @@ export const LIVE_PLAN_MARKUP = `
 <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F;max-width:340px">Tier<select value="{{planModal.tier}}" onChange="{{planModal.setTier}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planTierOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
 <div style="font-size:11px;color:#5E6B81">Cost effect: {{planModal.tierCostText}}</div>
 <div><div class="dc-addon-table"><div class="dc-addon-head"><span>Add-on</span><span>Level</span><span>What this level offers</span><span style="text-align:right">Cost</span></div><sc-for list="{{planModal.addonRows}}" as="a"><div class="dc-addon-row"><div><div class="dc-addon-name">{{a.label}}</div><div class="dc-addon-sub">{{a.description}}</div></div><div class="dc-addon-slider"><input type="range" class="dc-range" aria-label="{{a.label}}" min="{{a.min}}" max="{{a.max}}" step="{{a.step}}" value="{{a.value}}" onInput="{{a.set}}" onChange="{{a.set}}"><span class="dc-addon-level">{{a.levelLabel}} · {{a.value}}%</span></div><div class="dc-addon-offer">{{a.bandDescription}}</div><div class="dc-addon-cost">{{a.costText}}</div></div></sc-for></div></div>
-<div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Add-ons</span><strong>{{planModal.addonTotalsText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">This component</span><strong>{{planModal.componentCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planModal.planCostText}}</strong></div><div class="dc-cost-note">Estimate updates as sliders move; saving runs the authoritative budget check.</div></div>
+<div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Add-ons</span><strong>{{planModal.addonTotalsText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">This component</span><strong>{{planModal.componentCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planModal.planCostText}}</strong></div><div class="dc-cost-note">Estimate updates as sliders move; saving runs the authoritative budget check. Capital is paid over lead time; operating cost per round starts at go-live.</div></div>
 <div style="font-size:12px;color:#5E6B81;line-height:1.45">{{planModal.deliveryManagedNote}}</div>
 </section>
 </sc-if>
@@ -284,10 +287,11 @@ export const LIVE_PLAN_MARKUP = `
 <section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
 <h3 style="margin:0;font-size:14px;font-weight:700">Commercials and capacity</h3>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
-<div><div style="font-size:11px;color:#5E6B81">Upfront</div><strong style="font-size:14px">{{planModal.capexText}}</strong></div>
-<div><div style="font-size:11px;color:#5E6B81">Per round from go-live</div><strong style="font-size:14px">{{planModal.perText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Capital cost (paid over lead time)</div><strong style="font-size:14px">{{planModal.capexText}}</strong></div>
+<div><div style="font-size:11px;color:#5E6B81">Operating cost per round from go-live</div><strong style="font-size:14px">{{planModal.perText}}</strong></div>
 <div><div style="font-size:11px;color:#5E6B81">Lead time</div><strong style="font-size:14px">{{planModal.readyText}}</strong></div>
 </div>
+<sc-if value="{{planModal.costPolicyNote}}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#5E6B81;line-height:1.45">{{planModal.costPolicyNote}}</div></sc-if>
 <sc-if value="{{planModal.slipText}}" hint-placeholder-val="{{ false }}"><div role="note" style="font-size:12px;color:#A54800;background:#FFF3EB;border-radius:5px;padding:8px 10px;line-height:1.45">{{planModal.slipText}}</div></sc-if>
 <sc-if value="{{planModal.adoptionText}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#216E4E">{{planModal.adoptionText}}</div></sc-if>
 </section>
@@ -297,7 +301,7 @@ export const LIVE_PLAN_MARKUP = `
 <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F;max-width:340px">Tier<select value="{{planModal.tier}}" onChange="{{planModal.setTier}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planTierOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
 <div style="font-size:11px;color:#5E6B81">Cost effect: {{planModal.tierCostText}}</div>
 <div><div class="dc-addon-table"><div class="dc-addon-head"><span>Add-on</span><span>Level</span><span>What this level offers</span><span style="text-align:right">Cost</span></div><sc-for list="{{planModal.addonRows}}" as="a"><div class="dc-addon-row"><div><div class="dc-addon-name">{{a.label}}</div><div class="dc-addon-sub">{{a.description}}</div></div><div class="dc-addon-slider"><input type="range" class="dc-range" aria-label="{{a.label}}" min="{{a.min}}" max="{{a.max}}" step="{{a.step}}" value="{{a.value}}" onInput="{{a.set}}" onChange="{{a.set}}"><span class="dc-addon-level">{{a.levelLabel}} · {{a.value}}%</span></div><div class="dc-addon-offer">{{a.bandDescription}}</div><div class="dc-addon-cost">{{a.costText}}</div></div></sc-for></div></div>
-<div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Add-ons</span><strong>{{planModal.addonTotalsText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">This component</span><strong>{{planModal.componentCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planModal.planCostText}}</strong></div><div class="dc-cost-note">Estimate updates as sliders move; saving runs the authoritative budget check.</div></div>
+<div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Add-ons</span><strong>{{planModal.addonTotalsText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">This component</span><strong>{{planModal.componentCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planModal.planCostText}}</strong></div><div class="dc-cost-note">Estimate updates as sliders move; saving runs the authoritative budget check. Capital is paid over lead time; operating cost per round starts at go-live.</div></div>
 <div style="font-size:12px;color:#5E6B81;line-height:1.45">{{planModal.deliveryManagedNote}}</div>
 </section>
 </sc-if>
@@ -331,7 +335,7 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planModal.what}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{planModal.what}}</p></sc-if>
 <sc-if value="{{planModal.hasUnits}}" hint-placeholder-val="{{ false }}"><div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81;margin-bottom:5px">Units served</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{planModal.units}}" as="u"><span class="dc-chip" style="background:#E9F2FF;color:#0055CC">{{u}}</span></sc-for></div></div></sc-if>
 <sc-if value="{{planModal.hasCaps}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{planModal.caps}}" as="c"><div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:8px;align-items:center;font-size:12px"><span>{{c.label}}</span><span class="dc-meter" style="margin:0"><span style="width:{{c.pct}}%;background:#0C66E4"></span></span><strong style="text-align:right">{{c.levelText}}</strong></div></sc-for></div></sc-if>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:12px"><div><span style="color:#5E6B81">Upfront</span><br><strong>{{planModal.capexText}}</strong></div><div><span style="color:#5E6B81">Per round</span><br><strong>{{planModal.perText}}</strong></div><div><span style="color:#5E6B81">Lead time</span><br><strong>{{planModal.readyText}}</strong></div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:12px"><div><span style="color:#5E6B81">Capital cost</span><br><strong>{{planModal.capexText}}</strong></div><div><span style="color:#5E6B81">Operating cost/round from go-live</span><br><strong>{{planModal.perText}}</strong></div><div><span style="color:#5E6B81">Lead time</span><br><strong>{{planModal.readyText}}</strong></div></div>
 <sc-if value="{{planModal.slipText}}" hint-placeholder-val="{{ false }}"><div role="note" style="font-size:12px;color:#A54800;background:#FFF3EB;border-radius:5px;padding:8px 10px;line-height:1.45">{{planModal.slipText}}</div></sc-if>
 <sc-if value="{{planModal.adoptionText}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#216E4E">{{planModal.adoptionText}}</div></sc-if>
 </section>

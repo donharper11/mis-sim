@@ -95,7 +95,7 @@ function OptionFacts({ option }) {
   return (
     <dl className="market-facts">
       <div><dt>Capital cost</dt><dd>{option.capex_text}</dd></div>
-      <div><dt>Operating cost</dt><dd>{option.opex_text}</dd></div>
+      <div><dt>Operating cost per round from go-live</dt><dd>{option.opex_text}</dd></div>
       <div><dt>Lead time</dt><dd>{option.lead_text}</dd></div>
       <div><dt>Catalog fit</dt><dd>{option.fit_text}</dd></div>
     </dl>
@@ -313,6 +313,7 @@ export default function MarketPage({ instanceId }) {
         <p>Round {view.round} of {view.total_rounds}. Current platform: {view.platform.label}.</p>
         <p>{view.budget.per_round_text} is added this round. Available now: {view.budget.available_text}.</p>
         <p>{view.budget.capital_note}</p>
+        <p>{view.budget.operating_note}</p>
         {view.budget.after_decisions_text && <p>After the decisions below: {view.budget.after_decisions_text}.</p>}
         {view.budget.problem && <p className="components-error" role="alert">{view.budget.problem}</p>}
         {locked && <p>This round is locked, so the plan can no longer be changed.</p>}
@@ -394,7 +395,7 @@ export default function MarketPage({ instanceId }) {
                       ["Kind", (option) => option.kind_label],
                       ["Risk", (option) => `${option.risk_label} risk`],
                       ["Capital cost", (option) => option.capex_text],
-                      ["Operating cost", (option) => option.opex_text],
+                      ["Operating cost per round from go-live", (option) => option.opex_text],
                       ["Lead time", (option) => option.lead_text],
                       ["Catalog fit", (option) => option.fit_text],
                       ["Serves", (option) => option.units.join(", ")],
