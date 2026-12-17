@@ -1,10 +1,13 @@
-# Reproducing the October readiness checks
+# Readiness, rehearsal and release reproduction runbook
 
-Updated 2026-10-07. Use a disposable local database. Commands below assume the repository
-root, Python 3.12, Node 22 and PostgreSQL 16 binaries. Production host details and acceptance
-are still pending; this runbook does not claim a deployed release.
+Updated 2026-12-16. This runbook covers the current ten-round Quellis transformation
+platform (pack `quellis_transformation` 0.7.0) and the legacy compatibility packs. Use
+disposable local databases for all proofs. Production details and the current release
+boundary are in `../TODO.md`, `release-gates-2026-12-16.md` and `deploy/deploy.sh --check`.
 
 ## Dependencies and baseline checks
+
+Use the declared Python environment (Python 3.12), Node 22 and PostgreSQL 16 binaries.
 
 ```bash
 python3.12 -m venv /tmp/mis-sim-readiness-venv
@@ -16,125 +19,184 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-`make check` includes pytest, all `check_*.py` guards and validator fixtures. The explicit
-PostgreSQL checks require `M5_POSTGRES_URL`, `HOST_SCOPE_POSTGRES_URL`,
-`HOST_LIFECYCLE_POSTGRES_URL` and `INSTRUCTOR_START_POSTGRES_URL` to avoid skips. Give each
-fixture a **separate disposable database**; they drop their target schemas. Never use browser,
-restore, application or production data. Scope/lifecycle/start fixtures enforce dedicated
-`mis_sim_verify_host_scope_`, `mis_sim_verify_host_lifecycle_`, `mis_sim_verify_instructor_start_`
-database prefixes respectively.
+`make check` runs pytest, every `backend/tests/check_*.py` guard and the fixture matrix.
+The dedicated PostgreSQL checks require separate disposable databases through:
 
-## PostgreSQL and browser seed
+- `M5_POSTGRES_URL` (`postgresql+asyncpg://...`)
+- `HOST_SCOPE_POSTGRES_URL`
+- `HOST_LIFECYCLE_POSTGRES_URL`
+- `INSTRUCTOR_START_POSTGRES_URL`
+- `ARCHIVE_POSTGRES_URL`
 
-Use the isolated cluster recipe in `backend-development.md`. Keep its generated connection
-values in your local shell; do not copy real credentials into reports. Create three separate
-empty databases: `mis_sim_verify_<suffix>` for the migration/persistence verifier,
-`mis_sim_browser_<suffix>` for browser actions, and another `mis_sim_verify_<suffix>` for
-concurrency. Create a fourth empty database if rehearsing restore.
+Fixtures drop their target schemas; never give them browser, restore, application or
+production data. Scope/lifecycle/start fixtures enforce dedicated
+`mis_sim_verify_host_scope_`, `mis_sim_verify_host_lifecycle_`,
+`mis_sim_verify_instructor_start_` and `mis_sim_verify_archive_` database prefixes.
+Use one fresh database per fixture.
+
+## Disposable SQLite stack and seed
+
+The browser proofs expect a local SQLite file under `/tmp/mis_sim_browser_*`.
 
 ```bash
-# Supply the local URLs you just created. Never use the repository .env default.
-export READINESS_DATABASE_URL='postgresql+asyncpg://USER:PASSWORD@127.0.0.1:PORT/mis_sim_browser_SUFFIX'
-export SECRET_KEY='choose-a-local-rehearsal-secret'
-/tmp/mis-sim-readiness-venv/bin/python backend/scripts/seed_readiness_demo.py --database-url "$READINESS_DATABASE_URL"
+rm -f /tmp/mis_sim_browser_070.db
+cd backend
+DATABASE_URL='sqlite+aiosqlite:////tmp/mis_sim_browser_070.db' \
+SECRET_KEY='local-070-test' \
+python3 scripts/seed_readiness_demo.py \
+  --database-url 'sqlite+aiosqlite:////tmp/mis_sim_browser_070.db'
+cd ../frontend
+DATABASE_URL='sqlite+aiosqlite:////tmp/mis_sim_browser_070.db' \
+SECRET_KEY='local-070-test' \
+python3 scripts/setup_s5_section.py
 ```
 
-The seed migrates to head, refuses an existing user population, creates the two-section
-cohort and demo identities, and initializes four teams at round 1. It does not drop or
-reset data. `--schedule` on the historical demo seed advances some rounds and is not a
-substitute for this round-one browser fixture.
+`seed_readiness_demo.py` migrates to head, refuses an existing user population, creates
+Sections A and B (legacy 0.3.1 packs), and initializes four teams at round 1. It does not
+drop or reset data. `setup_s5_section.py` adds Section C on `quellis_transformation` 0.7.0
+with the local `M2-301` student, and refuses an existing Section C. Do not use `--schedule`
+as a substitute for the normal setup/start rehearsal.
 
-In one terminal:
+Start the disposable API and Vite in separate terminals (ports 8212/3004 used by the
+current proof scripts):
 
 ```bash
 cd backend
-DATABASE_URL="$READINESS_DATABASE_URL" /tmp/mis-sim-readiness-venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8211
+DATABASE_URL='sqlite+aiosqlite:////tmp/mis_sim_browser_070.db' \
+SECRET_KEY='local-070-test' PYTHONPATH=. \
+python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8212
 ```
-
-In another terminal, run `npm --prefix frontend run dev -- --host 127.0.0.1`. The current
-Vite config proxies `/api` to port 8211. Use the same `127.0.0.1:3000` origin for login and
-browser actions.
 
 ```bash
-MIS_SIM_DISPOSABLE=1 node frontend/tests/readiness-proof.mjs
-MIS_SIM_DISPOSABLE=1 node frontend/tests/host-platform-proof.mjs
-MIS_SIM_DISPOSABLE=1 node frontend/tests/controls-proof.mjs
+cd frontend
+API_TARGET='http://127.0.0.1:8212' npm run dev -- --host 127.0.0.1 --port 3004
 ```
 
-The script signs in through the browser, checks student routes at four widths, saves two
-rollout choices, verifies reload and capital, locks, visits instructor workspaces, advances
-six rounds and downloads the debrief. It writes `/tmp/mis-sim-readiness-browser/` screenshots
-and `results.json`. A nonzero exit is a failed gate. It is a technical smoke rehearsal,
-not the observed competent/negligent teaching acceptance in `pilot-rehearsal.md`. The host
-proof uses Section B and verifies create, assignment, read-only detail, cross-instance
-refusal and lock enforcement; its artifacts go to `/tmp/mis-sim-readiness-host/`. The controls
-proof uses Section B team 2 and checks five cross-panel save/reload behaviors; its artifacts
-go to `/tmp/mis-sim-readiness-controls/`. These scripts mutate the seeded teams: use a fresh
-seeded database for an independent replay.
+## Browser proofs
 
-## Instructor start rehearsal
+### Full ten-round rehearsal (REHEARSAL-01)
 
-The preinitialized seed above verifies ongoing play, not instructor onboarding. For start
-acceptance use a different empty disposable browser database, migrate it, and create only
-ordinary demo identities/cohort:
+Run against a fresh seeded SQLite database with both sections present. The script creates
+its own Section R through Instructor setup:
+
+```bash
+cd frontend
+DESIGN_BASE='http://127.0.0.1:3004' \
+DATABASE_URL='sqlite+aiosqlite:////tmp/mis_sim_browser_070.db' \
+REHEARSAL_OUT='/tmp/mis-sim-rehearsal' \
+python3 scripts/prove_b6.py
+```
+
+It covers setup/bind/roster/strategies/start, pause/resume, reopen after lock-all, ten
+rounds for competent/median/negligent teams, normal-navigation Debrief, monitoring,
+grading/override/export, clone/reset/archive, four-width overflow checks and diagnostics.
+Artifacts include `rehearsal-results.json` and screenshots. Expected persisted firm scores
+are **81.7% / 49.6% / 24.8%** with grades **0.8173 / 0.4958 / 0.2483**. This is a seeded
+technical rehearsal, not the observed human pilot in `pilot-rehearsal.md`.
+
+The proof's diagnostic filter excludes only the normal sign-in section-choice
+`409 /api/auth/login` response that the login screen deliberately receives before a student
+with multiple sections chooses one. All other page, console and HTTP errors are fatal.
+
+### Responsive and visual comparison (UX-02)
+
+Run on the disposable stack with Section C and Section A available:
+
+```bash
+cd frontend
+DESIGN_BASE='http://127.0.0.1:3004' \
+RESPONSIVE_OUT='/tmp/mis-sim-responsive' \
+python3 scripts/prove_responsive_visual.py
+```
+
+The proof checks 92 route/viewport combinations (design screens, legacy React student
+routes and instructor workspaces at 1440/1280/1024/720) for horizontal overflow, offscreen
+controls outside intentional table scroll containers, clipped labels, Inter/navy design
+system and external font requests. Evidence and screenshots go to `/tmp/mis-sim-responsive`;
+summary is in `responsive-visual-2026-12-16.md`.
+
+### Enterprise map and decision screens
+
+```bash
+cd frontend
+DESIGN_BASE='http://127.0.0.1:3004' python3 scripts/prove_enterprise_map.py
+DESIGN_BASE='http://127.0.0.1:3004' python3 scripts/prove_decision_screens.py
+DESIGN_BASE='http://127.0.0.1:3004' python3 scripts/prove_wizard_modal.py
+DESIGN_BASE='http://127.0.0.1:3004' python3 scripts/prove_slider_ux.py
+```
+
+The fresh Section C stack is needed for map/decision proofs. Other component proofs
+(`prove_company.py`, `prove_training_targets.py`, `prove_inherited_plans.py`,
+`prove_rollout.py`, `prove_design_screens.py`, `prove_b1.py`) use the seeded cohort and
+mutate disposable data; reset the database between independent replays.
+
+### Legacy Node proofs
+
+The historical `frontend/tests/readiness-proof.mjs`, `host-platform-proof.mjs`,
+`controls-proof.mjs` and `instructor-start-proof.mjs` remain applicable to the legacy React
+routes and the fresh lesson seed. They use `MIS_SIM_DISPOSABLE=1` and a loopback
+`MIS_SIM_BASE_URL`; follow the comments in each file. The instructor-start proof requires a
+fresh database seeded with `python -m app.seed.demo --cohort --users` and no preinitialized
+runs.
+
+## Dedicated PostgreSQL targets
+
+Create an isolated local cluster with `initdb`/`pg_ctl` and give each test its own empty
+database, then run:
 
 ```bash
 cd backend
-DATABASE_URL="$READINESS_DATABASE_URL" /tmp/mis-sim-readiness-venv/bin/alembic upgrade head
-DATABASE_URL="$READINESS_DATABASE_URL" /tmp/mis-sim-readiness-venv/bin/python -m app.seed.demo --cohort --users
+HOST_SCOPE_POSTGRES_URL='postgresql://USER:PASSWORD@127.0.0.1:PORT/mis_sim_verify_host_scope_gate' \
+HOST_LIFECYCLE_POSTGRES_URL='postgresql://USER:PASSWORD@127.0.0.1:PORT/mis_sim_verify_host_lifecycle_gate' \
+INSTRUCTOR_START_POSTGRES_URL='postgresql://USER:PASSWORD@127.0.0.1:PORT/mis_sim_verify_instructor_start_gate' \
+ARCHIVE_POSTGRES_URL='postgresql://USER:PASSWORD@127.0.0.1:PORT/mis_sim_verify_archive_gate' \
+M5_POSTGRES_URL='postgresql+asyncpg://USER:PASSWORD@127.0.0.1:PORT/mis_sim_verify_m5_gate' \
+SECRET_KEY=mis-sim-test-only-secret PYTHONPATH=. \
+python3 -m pytest -q tests/test_host_scope_migration.py tests/test_host_lifecycle.py \
+  tests/test_instructor_start.py tests/test_instructor_setup_api.py \
+  tests/test_archive_migration.py
 ```
 
-Do not pass `--schedule` or initialize runs. Sign in as the demo instructor, create a course/
-section, bind a case, create two teams, enroll/assign existing demo students and choose each
-team's initial strategy in Setup. Confirm start, open contextual round controls, then sign in
-as an assigned student and save/lock. Instructor advance must produce persisted debrief data.
-Replay the reusable proof after starting the API/frontend against that fresh fixture:
+The same environment variables can be supplied to `make check` so the full gate includes
+the PostgreSQL targets instead of skipping them. Stop only the cluster you created using
+its exact data directory; never stop a shared service.
+
+## Production deployment and operations
+
+Production is live at <https://mis-sim.camdani.com>: API via Docker Compose on the build
+host (port 8211 behind the relay), PostgreSQL published on loopback only, frontend built
+with Vite and copied to the relay (see `../CLAUDE.md` "Deployment"). Release commands:
 
 ```bash
-MIS_SIM_DISPOSABLE=1 MIS_SIM_BASE_URL=http://127.0.0.1:3000 node frontend/tests/instructor-start-proof.mjs
+cd ~/projects/mis-sim
+deploy/deploy.sh          # backs up DB, rebuilds/restarts API, publishes frontend
+deploy/deploy.sh --check  # verifies local/production/public revision sync
 ```
 
-Artifacts go to a unique temporary directory unless `MIS_SIM_OUT` is supplied. See [the start browser evidence](../findings/instructor-start-2026-10-07/browser-review.md)
-for pending guards, distinct strategies, errors and responsive checks.
+Operational controls already in place: pre-release database backups, TLS renewal on the
+relay, `deploy/healthcheck.sh` every five minutes (public `/api/health`, local API and
+container health, log `~/logs/mis-sim-health.log`, syslog tag `mis-sim-health`), and a
+restore rehearsal into a disposable PostgreSQL database (`OPS-02`). Restore verification
+records row counts and revision rather than trusting a dump exit code.
 
-## Database and recovery evidence
+Before recruiting a class, rotate the production `M2-301` password (OPS-05) and update the
+host credential file listed in `demo-accounts.md`. Never seed production accounts with
+`python -m app.seed.demo --users`; the Compose `db` host counts as local.
 
-Run `backend/scripts/check_postgres_runtime.py --database-url <verification URL>` against
-the empty `mis_sim_verify_` database. The verifier checks the complete 32-model migration
-inventory at head `20261006_0013` plus six historical committed results; it separately
-retains the 19-table core runtime inventory. This does not substitute for the decision-driven
-browser loop. Future migrations must update the explicit inventory.
+## Independent review evidence (historical)
 
-Use `pg_dump -Fc` on that disposable database and `pg_restore` into a different empty local
-database. Verify Alembic revision, schema inventory, six `round_result` rows spanning 1–6,
-and payload identity with the source. Retain the dump and evidence until the review ends.
-Stop only the cluster you created using its exact data directory; never stop a shared service.
-
-## Production handoff checklist
-
-Before publishing, the operator must supply a host/domain and choose a deployment window.
-Prepare the built frontend, API environment, database backup and tested migration command,
-reverse proxy/TLS, health monitoring, scheduler worker, staff accounts and rollback artifact.
-The existing Compose file supplies API and database only; it is not a complete production
-frontend/TLS deployment. Demo seeds must not be used as production account provisioning.
-
-Verify `/api/health`, real browser login on the deployed origin, scoped API reads, scheduled
-and manual advancement, error visibility, backup restoration and the running revision. Record
-host-specific commands and results in the readiness evidence before claiming production
-acceptance. No unknown destination is assumed by this runbook.
-
-## Independent review evidence
-
-The October 6 independent reviews live under `findings/readiness-2026-10-06/` (backend and
-frontend reports), with contract dispatch review under `handoffs/readiness-2026-10-06/`.
-The frontend reviewer authored separate browser probes in the `frontend-review/` evidence
-subdirectory. They use an isolated reviewer API/Vite and disposable cohort; read the report
-for ports, fixture state and expected deliberate409 diagnostics before replaying.
-Original failures are retained in `*-before.json`; the closure checker must fail with
-`--before` and pass with corrected results. These bounded acceptance probes do not replace
-the independently observed competent/negligent teaching pilot.
+The October 6 independent reviews live under `../findings/readiness-2026-10-06/` (backend
+and frontend reports), with contract dispatch review under
+`../handoffs/readiness-2026-10-06/`. The frontend reviewer authored separate browser probes
+in the `frontend-review/` evidence subdirectory. They use an isolated reviewer API/Vite and
+disposable cohort; read the report for ports, fixture state and expected deliberate 409
+diagnostics before replaying. Original failures are retained in `*-before.json`; the
+closure checker must fail with `--before` and pass with corrected results. These bounded
+acceptance probes do not replace the current independent candidate sign-off (QA-05) or the
+observed competent/negligent teaching pilot.
 
 The SQLite seed transaction regression is retained as
-`backend/tests/test_readiness_seed.py`: fresh migration/seed, all4 teams, reuse refusal and
-unchanged database dump. Existing SQLite archive CHECK migration failure remains a separate
-open platform/migrations issue; a successful seed does not certify archive.
+`backend/tests/test_readiness_seed.py`. The SQLite archive CHECK migration gap
+(READY-AUD-BE-002) is repaired by migration `20261210_0015` and covered by
+`backend/tests/test_archive_migration.py` on SQLite and disposable PostgreSQL; independent
+review of that specific migration (QA-07) remains external.

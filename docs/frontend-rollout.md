@@ -1,5 +1,19 @@
 # Frontend Rollout
 
+## Current state (2026-12-16)
+
+The live transformation **Rollout** screen is
+`frontend/src/design/screens/Rollout.dc.html` and is deliberately **for new systems only**
+(inherited/owned systems expose no rollout Add action). Training for both new and existing
+systems lives on the **Training** screen. The legacy React Rollout slider/save/reload fixes
+described below remain in the compatibility runtime and are covered by their own proofs;
+the current design screens are covered by `prove_decision_screens.py`,
+`prove_training_targets.py`, `prove_rollout.py` and `prove_responsive_visual.py`.
+
+---
+
+## Historical runtime notes
+
 M3.6 adds the Rollout route at `/rollout` and the scoped endpoint
 `GET /api/instances/{instance_id}/rollout`. The deployment table projects active catalog
 assets with their people, training coverage, process choice, communication choice, adoption,

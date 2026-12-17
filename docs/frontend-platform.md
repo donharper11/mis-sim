@@ -1,5 +1,20 @@
 # Frontend Platform
 
+## Current state (2026-12-16)
+
+The live transformation **IT infrastructure** screen is
+`frontend/src/design/screens/Platform.dc.html`. It separates shared enterprise
+infrastructure (platforms, warehouse/lake, Integration, MDM, collaboration/email,
+knowledge/content) from department applications, exposes real capital/operating costs and
+lead times, shared add-on sliders and pack unlock blockers. The legacy React
+Platform/InfrastructurePage and host-platform contracts below still serve older packs and
+compatibility proofs; host-platform mutations remain scoped and read-only when locked,
+paused or completed.
+
+---
+
+## Historical runtime notes
+
 M3.4 adds the Platform route at `/platform`. It uses the authenticated shell and reads
 `GET /api/instances/{instance_id}/platform` for the selected team. The response is a projection
 of the versioned runtime checkpoint and current decision sheet:

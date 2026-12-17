@@ -3,162 +3,164 @@
 A round-based business simulation for an undergraduate **Management Information Systems**
 course (Laudon & Laudon; ~8 chapters, emphasis on Ch 1–3, 5, 6, 12).
 
-Student teams inherit a company's existing IT estate, declare a competitive strategy, and
-run that estate across six rounds — buying and wiring infrastructure, funding training and
-change management, assigning governance, setting information policy, and responding to
-events. They are scored on **realised business value**:
+Student teams inherit Quellis Energy Systems' existing IT estate, choose a competitive
+strategy and plan that estate across **ten rounds** — deciding where to invest, what to
+train, how to roll out and adopt technology, and how to respond to operational and data
+problems. The current live engine is the ten-round transformation pack
+**`quellis_transformation` 0.7.0**. Technology creates business value only when people can
+use it and management makes coherent decisions:
 
 ```
-Realised Value  =  Technology Capability × Organisational Readiness × Management Quality
+Realised Value  =  Technology Capability  ×  Organisational Readiness  ×  Management Quality
 ```
 
-Multiplication, not addition — Laudon's complementary-assets argument made mechanical.
-Buy the ideal system, train nobody, realise almost nothing.
+**Last reconciled: 2026-12-16.** Start with [BATTLECARD.md](BATTLECARD.md) for current
+status and [TODO.md](TODO.md) for the ordered open queue. Historical audit records and
+older handoffs remain in the repository as history.
 
-**Status (2026-10-07):** A playable local platform with a decision-driven six-round
-simulation, authenticated student workflows, and substantial instructor operations.
-M0–M4 have recorded completion evidence; instructor setup/roster acceptance and browser
-proofs for round control, monitoring, grading/export, registry and lifecycle are recorded.
-Grounded persona backend support landed October 3. Full AI teaching support, roster
-onboarding, a substantive second vertical, deployment and final seeded acceptance remain open.
+## Current status
 
-**Readiness scope (2026-10-07):** finish a usable platform and verify it ourselves with seeded
-instructor/student walkthroughs. Live participant recruitment and an observed teaching pilot
-follow readiness; they are not gates for this stage.
+- **Live production:** <https://mis-sim.camdani.com>. FastAPI + PostgreSQL API via Docker
+  Compose on the build host; React + Vite production build served from the relay. Releases
+  use `deploy/deploy.sh` (database backup before backend rebuild) and are verified with
+  `deploy/deploy.sh --check`.
+- **Live case:** Quellis Energy Systems, `quellis_transformation` 0.7.0, 10 rounds. The
+  production Sections A/B/C are on 0.7.0. The older `quellis_energy` pack and isolation
+  fixture remain supported for compatibility tests and legacy proofs.
+- **Student experience (transformation pack):** design-canvas screens mounted in the
+  authenticated shell — **Dashboard, Enterprise map, Research, Strategy, IT
+  infrastructure, Applications, Training, Rollout, Marketplace, Data hub** — plus the
+  **Debrief** results page. Decisions use real engine-backed controls:
+  - four competitive strategies (Cost Leadership, Differentiation, Focus, Laggard);
+  - separate **shared enterprise infrastructure** and **department application** asset
+    classes;
+  - 28 options including public/on-premises/hybrid platforms, warehouse/lake, Integration,
+    MDM, collaboration/email, knowledge/content, ERP/MES/SCM/CRM/HR, BI/OLAP, Department
+    data mart and AI use cases;
+  - a shared add-on catalogue with 0–100 sliders whose position controls both cost and
+    effect (Integration, Analytics, Automation, Security, Mobile portal);
+  - Rollout for new systems only; Training for both new and existing systems (including
+    inherited Sage 300, Exchange, spreadsheets and SQL Server);
+  - explicit cost semantics: capital is paid in equal parts over lead time from the
+    commitment round; operating cost is charged per round from go-live;
+  - live **Enterprise map** at `/map` with estate/plan nodes, real volume labels (MWh per
+    round, users, six master entities, 23 KPI measures), dependency blockers, flow lenses,
+    animated active/planned flows and a console drawer.
+- **Instructor operations:** course/section setup, roster CSV import and manual enrollment,
+  digest-pinned pack binding, explicit strategy start-readiness, round control
+  (pause/resume, lock/reopen, advance), monitoring, grade derivation/overrides/CSV export,
+  and section clone/reset/archive lifecycle.
+- **Verification (builder/local evidence):** see
+  [release-gate report](docs/release-gates-2026-12-16.md),
+  [ten-round rehearsal](docs/rehearsal-2026-12-16.md),
+  [responsive/visual comparison](docs/responsive-visual-2026-12-16.md) and
+  [Enterprise map proof](docs/frontend-enterprise-map.md). The full backend gate runs
+  pytest, every `check_*.py` guard and the fixture matrix, with dedicated disposable
+  PostgreSQL targets when configured. Browser proofs use disposable seeded data and
+  record zero unexpected console/network diagnostics.
+- **Open boundaries:** independent sign-off for the current candidate (QA-05) and the
+  SQLite archive migration independent review (QA-07) are external to builder verification;
+  representative simulated cohort load (QA-08) is not yet profiled; the production
+  `M2-301` account still needs its password rotated before recruiting a class (OPS-05);
+  AI teaching surfaces AI-01–04, a substantive second vertical PACK-01/03/04, and the
+  observed human pilot remain after platform readiness.
 
-**Current result:** instructor setup/start is implemented and independently accepted. The final gate passes 885 tests with no skips and all guards green. [Start evidence](docs/instructor-start-2026-10-07.md) and [next-agent handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) record the exact boundary.
+## Readiness scope
 
-**Start with [BATTLECARD.md](BATTLECARD.md) and [TODO.md](TODO.md).** These supersede
-historical progress headlines in the north star and old handoffs; those files still govern
-contracts and preserve audit history. Do not interpret original packet counts as current
-product readiness. Latest pushed checkpoint: `da2ebf8` (2026-10-06); October 7 instructor-start work is additional
-working-tree work. Current verification results
-and remaining gates are recorded in the task list and [readiness report](docs/readiness-2026-10-06.md).
-The [student guide](docs/student-guide.md), [pilot acceptance script](docs/pilot-rehearsal.md)
-and [reproduction runbook](docs/readiness-runbook.md) support local rehearsal.
+Readiness means the platform is usable and technically ready to bring in live participants
+afterward: verify intended workflows ourselves with seeded demo instructor/student accounts,
+real persisted data and complete browser walkthroughs, covering competent and negligent
+decision paths, scoring/debrief evidence, authorization/isolation, operational checks and
+the planned release gates. Recruiting participants, scheduling an observed teaching pilot
+and obtaining human pedagogical acceptance are **post-readiness** activities and are not
+claimed here.
 
----
+## Documentation
 
-> The [implementation north star](design/08-implementation-north-star.md) defines delivery
-> milestones and evidence gates. Its historical progress narrative is not current status.
-> [BATTLECARD.md](BATTLECARD.md) gives current status; [TODO.md](TODO.md) owns the next actions.
-> [Recovery execution and audits](handoffs/recovery/README.md) record exact candidates and limits.
-> [Backend development](docs/backend-development.md) provides the fresh-install and disposable PostgreSQL recipe.
-
-## Read these first
-
-| Document | What it governs |
+| Document | Purpose |
 |---|---|
-| **`GOVERNANCE.md`** | Principles, the standing filter, completion standard, roles, standing laws |
-| **`QUALITY_PROTOCOL.md`** | The six-rung verification ladder, playthrough scripts, findings format, pre-merge gate |
-| **`SPEC_PROTOCOL.md`** | How specs are authored — evidence tags, pre-flight register, definition-of-done |
-| **`CONTRACTS.md`** | Cross-cutting field formats. Read before touching any field listed |
+| **`GOVERNANCE.md`** | Principles, completion standard, roles, standing laws |
+| **`QUALITY_PROTOCOL.md`** | The six-rung verification ladder and pre-merge/release gate |
+| **`SPEC_PROTOCOL.md`** | Authoring specs, evidence tags, definition-of-done |
+| **`CONTRACTS.md`** | Cross-cutting field formats |
+| **`BATTLECARD.md`** | Current product state, verification boundary and next work |
+| **`TODO.md`** | Ordered open queue, evidence and release history |
+| [`docs/student-guide.md`](docs/student-guide.md) | Current ten-round student workflow |
+| [`docs/pilot-rehearsal.md`](docs/pilot-rehearsal.md) | Instructor rehearsal/acceptance script (technical vs observed pilot) |
+| [`docs/readiness-runbook.md`](docs/readiness-runbook.md) | Reproduce local checks, seed, browser proofs and PostgreSQL gates |
+| [`docs/release-gates-2026-12-16.md`](docs/release-gates-2026-12-16.md) | Release-gate evidence table and independent-review boundary |
+| [`docs/rehearsal-2026-12-16.md`](docs/rehearsal-2026-12-16.md) | Seeded instructor/student ten-round rehearsal (competent/median/negligent) |
+| [`docs/responsive-visual-2026-12-16.md`](docs/responsive-visual-2026-12-16.md) | Four-width responsive and visual-system comparison |
+| [`docs/frontend-enterprise-map.md`](docs/frontend-enterprise-map.md) | Dedicated live enterprise map page and backend graph |
+| [`design/14-p2-transformation-contract.md`](design/14-p2-transformation-contract.md) | Ten-round transformation engine, pack, screens and map contract |
+| [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
+| [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
 
-Agents: read all four **in full** before your first action. The opening instructions for
-builder and auditor roles are in `handoffs/README.md`.
-
----
+Historical design and audit records remain in `design/`, `handoffs/`, `findings/` and
+`docs/`. Headlines in the original implementation north star and packet registry describe
+the earlier build; use this README, BATTLECARD and TODO for current status.
 
 ## Repository layout
 
 ```
-design/       settled design decisions — the thinking behind the build
-handoffs/     one folder per module: spec · playthrough · definition-of-done
-mockups/      static reference HTML; the acceptance criterion for visual specs
-findings/     audit output, stable IDs, one file per module per audit
-screenshots/  evidence attached to playthroughs
+backend/      FastAPI app, transformation engine/pack builder, migrations, tests, guards
+frontend/     React + Vite app, design-canvas screens and runtime, browser proof scripts
+design/       design decisions and contracts (including 10-round transformation + mockups)
+docs/         current guides, runbooks and evidence reports
+handoffs/     historical contracts and dispatch notes; original audits preserved
+findings/     dated audit output and regressions
+screenshots/  dated browser evidence
+deploy/       release, backup and health-check scripts/configuration
+mockups/      historical static reference HTML
 ```
 
-## Design documents
-
-| # | Document | Contents |
-|---|---|---|
-| 01 | `design/01-mis_lite-harvest.md` | What transfers from the prior `mis_lite` build — and the component-master problem |
-| 02 | `design/02-traceability-matrix.md` | Every scoring factor → UI that captures it → table that stores it. Plus the gap audit |
-| 03 | `design/03-scoring-frame-options.md` | Balanced Scorecard vs Ch 1 objectives; recommendation |
-| 04 | `design/04-decisions-g1-g6.md` | IT staffing as a load pool; stakeholder layer adopted, market layer deferred |
-| 05 | `design/05-implementation-plan.md` | Module inventory, phases, gates, risks |
-| 06 | `design/06-plan-index.md` | **The authoritative packet list** — every packet, one page |
-| 07 | `design/07-decision-consequence-map.md` | **Every decision → its stakeholder preference, scoring path and consequence.** The three-path test, and the two classes that fail it |
-| 08 | `design/08-implementation-north-star.md` | Current delivery milestones, recovery ownership, dispatch boundaries and independent audit gates |
-
----
-
-## The one rule that decides everything
+## Product guardrail
 
 Before any element ships — a screen, a decision, a metric, a label:
 
 > **What does it cost? Who does it affect? What happens if it fails?**
 
-If a student needs to know how the technology *works* to answer, it is an IT-course
-element and it comes out. The engine may be as technical as it needs to be. The interface
-speaks business.
+If a student needs to know how the technology works to answer, it is an IT-course element
+and it comes out. The engine may be technical; the interface speaks business. Decision
+fields are real persisted backend fields that drive company cost, performance and the
+balanced scorecard. No invented telemetry or cosmetic fields.
 
----
+## Local verification quickstart
 
-## External systems this project reads
+```bash
+# Backend gate (pytest + every guard + fixture matrix)
+make check
 
-Never guess at these — they are all inspectable. Full table in `GOVERNANCE.md §4.1`.
+# Optional dedicated disposable PostgreSQL targets (separate databases; fixtures drop schemas)
+cd backend && SECRET_KEY=mis-sim-test-only-secret PYTHONPATH=. python3 -m pytest -q \
+  tests/test_host_scope_migration.py tests/test_host_lifecycle.py \
+  tests/test_instructor_start.py tests/test_instructor_setup_api.py \
+  tests/test_archive_migration.py
 
-- **`mis_lite`** on `192.168.50.38` — the prior build; harvested content
-- **BECSR** and **globalstrat** on `192.168.50.5` — design system, component library,
-  Course/Section/Instance model, round scheduling
-- **aide-platform**, **aib-study**, **worklab**, **nexus**, **mis-tutor** — local
+# Frontend
+cd frontend && npm run lint && npm run build
+```
 
----
+Disposable browser rehearsal recipe (SQLite, fresh seed and Section C, API on 8212, Vite
+on 3004) is in [`docs/readiness-runbook.md`](docs/readiness-runbook.md). Browser proof
+scripts live in `frontend/scripts/`; they use seeded demo data and must not run against
+production or a populated shared database.
 
-## Open decisions
+## External systems (historical reference)
 
-| # | Decision | Notes |
-|---|---|---|
-| 1 | Casepack verticals for packs 2–5 | Candidates: hospital, community bank, logistics, light manufacturing. Needed by Phase 6 |
-| 2 | `G2` — the ±10% LLM rationale modifier | The only LLM-scored surface in the design. Cutting it remains defensible |
+Never guess at external systems — they are inspectable; full table in
+`GOVERNANCE.md §4.1`: `mis_lite`, BECSR/globalstrat, aide-platform, aib-study, worklab,
+nexus, mis-tutor. These are historical design inputs; the current live product is
+self-contained in this repository plus its deployment configuration.
 
-**Settled:** repository location (new repo, pieces ported from `mis-tutor`) ·
-stack (FastAPI + React + Ant Design + Vite) · Balanced Scorecard as the visible score ·
-stakeholder layer adopted, market layer deferred.
-
-## Remaining work and verification
-
-Follow the ordered queue in [TODO.md](TODO.md): build on the independently accepted
-fixes and host scope/lifecycle migrations, implement the accepted instructor-start contract, repair SQLite archive, and execute seeded instructor/student and
-deployment rehearsals, finish teaching support and onboarding,
-prove a second vertical, and polish the remaining visualizations/performance.
-
-Recorded evidence:
-
-- [October 6 readiness](docs/readiness-2026-10-06.md): 834 backend tests, all guards, frontend
-  lint/build, six-round browser loop, host/controls proofs, PostgreSQL migration and restore.
-  Fresh reviewers accepted the bounded backend/frontend corrections after rework; host
-  scope migration 0012 also passed [independent acceptance](docs/host-scope-2026-10-06.md).
-  Host activation/reset migration0013 also passed [independent acceptance](docs/host-lifecycle-2026-10-06.md).
-  Instructor startup, SQLite archive and operational readiness gates remain open; a live pilot follows readiness.
-
-- [M3 browser loop](docs/m3-launch-readiness-audit.md): six rounds and persisted debriefs.
-- [M4 completion](docs/m4-coverage-slice.md) and [accepted balance review](docs/m4-strategy-playthrough-audit.md).
-- [Instructor setup audit](handoffs/m5/instructor-ops-audit.md): October 2 closure; 14 setup
-  browser proofs and 20 M5.3–5.7 proofs recorded; 773 backend tests passed, one skipped then.
-- [Operational rehearsal](docs/phase7-operational-audit.md): local migration, restore and
-  cohort smoke passed; production deployment and observed pilot remain unverified.
-- [M6 portability audit](handoffs/m6/portability-seam-audit.md): synthetic isolation is not
-  a substantive second vertical.
-
-Run `make check` in the declared Python environment and `npm run lint` / `npm run build`
-in `frontend/`. Historical passes do not certify newer changes. See
-[backend development](docs/backend-development.md) for dependency setup and disposable
-PostgreSQL verification. Browser proofs must use disposable seeded data.
-
-## Delivery milestones
+## Delivery milestones (historical north-star framing; current status above)
 
 | Milestone | Current disposition |
 |---|---|
-| M0 — baseline | Recorded complete |
-| M1 — decision-driven simulation | Recorded complete |
-| M2 — platform/auth/scheduling | Recorded complete for local/cohort scope |
-| M3 — playable browser loop | October 6 six-round/cross-panel proofs and bounded independent reviews passed; pilot acceptance remains open |
-| M4 — student coverage and balance | Recorded complete; balance accepted September 18 |
-| M5 — instructor operations and teaching support | Instructor tooling implemented; full AI and onboarding remain open |
-| M6 — second vertical and pilot | Open; no substantive second vertical or observed pilot acceptance |
-
-The [original 47-packet index](design/06-plan-index.md) preserves scope, not a current
-completion percentage. The original “11 closed” count predates the working application.
+| M0 — trustworthy baseline | Recorded complete; rerun in current gate |
+| M1 — decision-driven simulation | Recorded complete; legacy pack contracts retained |
+| M2 — platform/auth/scheduling/scope | Accepted; scope/lifecycle/start migrations verified |
+| M3 — playable browser loop | Complete for legacy and transformation packs; browser proofs pass |
+| M4 — student coverage and balance | Recorded complete; transformation calibration preserved |
+| M5 — instructor operations and teaching support | Setup/start/lifecycle/grading/roster verified; AI surfaces remain open |
+| M6 — second vertical and observed pilot | Open; second vertical and human pilot follow platform readiness |

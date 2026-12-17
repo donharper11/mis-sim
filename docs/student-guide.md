@@ -1,73 +1,104 @@
 # MIS Simulation — student guide
 
-Updated 2026-10-06 for the current five-stage navigation. Your instructor supplies the
-site address, student login and round deadlines. Demo credentials are for local rehearsals
-only and are listed separately in `demo-accounts.md`.
+Updated 2026-12-16 for the current **ten-round transformation case**. Your instructor
+supplies the site address, student ID, password and round deadlines. Demo credentials for
+local rehearsals are listed separately in `demo-accounts.md`.
 
 ## Your task
 
-Manage the inherited IT estate of Quellis Energy Systems over six rounds. Quellis makes
-lithium-ion cells and battery packs (614 people, two cell plants, a pack-assembly plant and
-a head office) and runs on Sage 300, Excel and email. Technology creates
-business value only when people can use it and management makes coherent decisions.
-Your results combine Technology, Organisation and Management; buying more software alone
-does not guarantee a better result.
+Manage the inherited IT estate of **Quellis Energy Systems** over **ten rounds**. Quellis
+makes lithium-ion cells and battery packs and runs on inherited systems such as Sage 300,
+Microsoft Excel/Access, Microsoft Exchange and SQL Server. You will decide where to invest
+in shared enterprise infrastructure and department applications, what training and rollout
+support to provide, and how to respond to operational and data problems.
+
+Technology creates business value only when people can use it and management makes
+coherent decisions. Buying more software alone does not guarantee a better result.
 
 ## Start a round
 
-Sign in with **Student ID** and **Password**. If asked, select your class section.
-Confirm the team and round in the header. Open **Dashboard** and **Challenges** to read
-what happened and what needs attention. Before the first advance there are no round results.
-If your team has not been assigned or initialized, ask your instructor to prepare it.
+Sign in with **Student ID** and **Password**. If you belong to more than one section,
+choose your class section. Confirm the team, budget and round in the header (for example,
+**Round 1 of 10**). Before the instructor advances the first round there are no results.
 
-Decisions are shared by your team. Coordinate saves: another member may change the sheet
+Decisions are shared by your team. Coordinate saves: another member may change the plan
 while you are editing. If a save reports that the round changed, reload before continuing.
+
+## Navigation
+
+- **Dashboard** — company situation, results from completed rounds, scorecard and trends.
+- **Enterprise map** — live picture of systems, units, costs, flows, dependencies and
+  blockers. Click any node to open its details; click another node to switch.
+- **Research** — unit briefs and process walks for Quellis.
+- **Strategy** — the competitive strategy your team intends to follow.
+- **IT infrastructure** — shared enterprise infrastructure: platforms, data foundations,
+  Integration, MDM, collaboration/email and knowledge/content.
+- **Applications** — department applications such as ERP, MES, SCM, CRM, HR, BI/OLAP,
+  Department data mart and AI use cases.
+- **Training** — training plans for both new systems and existing systems you inherited or
+  already own.
+- **Rollout** — rollout and cut-over plans for **new systems only**.
+- **Marketplace** — the shared catalogue for options and hiring actions.
+- **Data hub** — data-quality actions and the business capabilities they unlock.
+- **Debrief** — results and explanations after rounds are advanced.
+
+## Costs and availability
+
+- **Capital cost** is paid in equal parts over the system's lead time, starting in the
+  round you commit.
+- **Operating cost** is recurring every round from go-live.
+- Sliders for shared add-ons position the level of cost and effect; they are not arbitrary
+  budget fields.
+- A system with a lead time is not available immediately. Watch its status in the plan and
+  on the Enterprise map.
+- Some options are blocked until their prerequisites are live (for example, a warehouse or
+  lake for analytics, a clean data store for forecasting, or an MES/ERP/CRM for certain AI
+  use cases). The Enterprise map shows these dependencies and blockers.
 
 ## Work through your decisions
 
-1. **Strategy:** choose the competitive approach your team intends to follow and save it.
-   The current interface locks a declared strategy after round 2. Explain your choice in
-   business terms: cost, customers, relationships or the needs of a focused segment.
-2. **IT Infrastructure:** inspect the inherited services and the infrastructure, security
-   and people controls. Host platforms group your services and applications for planning.
-   A platform container by itself does not purchase a service. Review each actual purchase's
-   setup cost, recurring cost and lead time before provisioning it.
-3. **Applications:** inspect existing applications and in-flight projects. When purchasing,
-   choose the deployment/configuration and consider additional cost categories. Check the
-   project status: an order with a lead time is not automatically available this round.
-4. **Rollout & Adoption:** open each application's tab. Choose training, process change and
-   communication, then **Save Changes**. The displayed costs belong to the selected options;
-   these are not arbitrary spending amounts. **Reset** restores the saved choices. Use
-   **Ownership** to assign the relevant owners and sponsors. Communication
-   is shared at the business-unit level, so it can affect more than one application's tab.
-5. **Review & Budget:** read the **Decision Sheet** and **Budget & Capital** tabs. Compare
-   capital and ongoing costs; inspect any warnings. A capital request follows the authored
-   limits and approval rounds; a justification is not an automatic approval.
-
-Use **Challenges** to select an available response and rationale. A decision note records
-why you acted. It is not an AI-generated score. Revisit Review after changing a choice.
+1. **Read the situation:** open Dashboard and Research, then use **Enterprise map** to see
+   what you inherited and what is missing.
+2. **Choose a strategy:** open **Strategy**, choose the approach your team intends to
+   follow, and save it. Use the strategy to guide your infrastructure, application,
+   training and rollout choices.
+3. **Plan infrastructure and applications:** open **IT infrastructure** and
+   **Applications**. Inspect existing systems, available options, blockers, capital cost,
+   operating cost and lead time. Choose the system and configure add-on sliders. The
+   whole-round estimate updates as you change sliders; saving runs the authoritative budget
+   check. Rollout is only needed for new systems; inherited systems already exist.
+4. **Plan training and rollout:** open **Training** to train users on new systems or to
+   strengthen skills on existing systems. Open **Rollout** to set rollout, training and
+   cut-over choices for newly planned systems. Check the costs shown; they come from the
+   selected options.
+5. **Use Marketplace and Data hub:** Marketplace exposes the shared catalogue and hiring
+   options. Data hub records data-quality actions on business entities; use it when data
+   quality blocks a capability or the Enterprise map shows a data dependency.
+6. **Review before the round locks:** check the budget and whole-round estimate in the
+   headers and save each screen. You can return and edit while the round is open. A warning
+   is teaching information; read it and adjust the plan if needed.
 
 ## Lock and review the outcome
 
-When the whole team agrees, click **Lock round** in Review. Editing closes until the round
-advances or the instructor reopens it. Warnings are teaching information; they do not all
-prevent you from locking. A deadline or instructor action may lock the sheet for you.
+Your instructor (or the round deadline) locks the round. When the round is locked, editing
+is closed until the instructor advances or reopens it. If you save while another member
+changed the plan, reload to see the current sheet before continuing.
 
-After advancement, open **Debrief**. Read the scorecard, changes, events, prevented events,
-financial result and capability explanations together. Separate what you bought from what
-arrived, what people adopted and what actually contributed value. **Download report** saves
-a text copy. Use the next round to respond to this evidence, not just the headline score.
+After the instructor advances the round, open **Debrief** from the navigation. Read the
+firm score, the four perspectives, market results and measures together. Then use the
+Dashboard and Enterprise map to see what changed and what still blocks progress next round.
 
 ## Discuss with your team
 
 - What business outcome were we trying to improve, and who was affected?
-- Did we provide the training, process changes and ownership needed to use the technology?
+- Did we provide the training, rollout and process support needed to use the technology?
 - What recurring commitments and delayed effects did we create?
-- Which warning did we act on or ignore? What evidence connects it to the outcome?
+- Which blocker or warning did we act on or ignore? What evidence connects it to the outcome?
 - What did the result teach us about the strategy we chose?
 
 ## Current availability
 
-The deterministic decision and debrief workflow is available for local rehearsal. Live
-stakeholder interviews, textbook coaching and narrated AI debriefs are still on the delivery
-queue. Use your instructor and the assigned course materials for conceptual support.
+The deterministic ten-round decision, progression, grading and debrief workflow is
+available for rehearsal and class use. Live stakeholder interviews, textbook coaching and
+narrated AI debriefs are still on the delivery queue. Use your instructor and the assigned
+course materials for conceptual support.

@@ -239,7 +239,7 @@ export default function InstructorGrading() {
                         <th>Override</th>
                         <th>Final grade</th>
                         <th>Reason</th>
-                        <th></th>
+                        <th className="sticky-action">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -256,7 +256,7 @@ export default function InstructorGrading() {
                           <td>{fmt(team.override)}</td>
                           <td><strong>{fmt(team.final_grade)}</strong></td>
                           <td>{team.override_reason || ""}</td>
-                          <td><button type="button" onClick={() => setEditOverride({ team_id: team.team_id, team_name: team.team_name, override: team.override, reason: team.override_reason || "" })}>Edit</button></td>
+                          <td className="sticky-action"><button type="button" onClick={() => setEditOverride({ team_id: team.team_id, team_name: team.team_name, override: team.override, reason: team.override_reason || "" })}>Edit</button></td>
                         </tr>
                       ))}
                     </tbody>

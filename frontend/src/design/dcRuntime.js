@@ -10,6 +10,7 @@ const PLAN_KINDS = new Set(["applications", "training", "rollout", "infrastructu
 const HREF_TO_PATH = {
   "Dashboard.dc.html": "/",
   "Map.dc.html": "/map",
+  "Debrief.dc.html": "/debrief",
   "Inbox.dc.html": "/inbox",
   "Research.dc.html": "/research",
   "Strategy.dc.html": "/strategy",

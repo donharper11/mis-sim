@@ -1,5 +1,18 @@
 # Frontend dashboard
 
+## Current state (2026-12-16)
+
+The live transformation Dashboard is `frontend/src/design/screens/Dashboard.dc.html`,
+rendered by `DesignScreen` from the transformation view/history. It shows the company
+situation, round results, scorecard history and trends without raw engine keys; the
+Enterprise map and Debrief are separate navigation entries. The legacy React `/dashboard`
+projection and placeholder history below describe the earlier six-round compatibility
+runtime and are retained for context.
+
+---
+
+## Historical runtime notes
+
 M3.3 replaces the M3.2 shell placeholder with the first live student read surface. The root
 route still loads the authenticated identity, instance and schedule through the shell, then
 reads `GET /api/instances/{instance_id}/dashboard` for the team view.

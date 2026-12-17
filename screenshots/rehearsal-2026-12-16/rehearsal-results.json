@@ -1,0 +1,143 @@
+{
+  "mode": "REHEARSAL-01 local seeded browser rehearsal",
+  "base": "http://127.0.0.1:3004",
+  "teams": [
+    {
+      "team": "Team 1",
+      "script": "competent",
+      "firm_score": 0.8173,
+      "percent": "81.7%",
+      "grade": 0.8173
+    },
+    {
+      "team": "Team 2",
+      "script": "median",
+      "firm_score": 0.495838,
+      "percent": "49.6%",
+      "grade": 0.4958
+    },
+    {
+      "team": "Team 3",
+      "script": "negligent",
+      "firm_score": 0.248325,
+      "percent": "24.8%",
+      "grade": 0.2483
+    }
+  ],
+  "debrief_excerpts": {
+    "Team 1": "Round 10\n\nFirm score 81.7%\n\nFinancial\n100.0%\nCustomer\n65.3%\nInternal\n81.3%\nLearning and growth\n80.4%\nMarket\nRevenue\n$24,697,483\nOperating profit\n$6,594,727\nOperating margin\n26.7%\nDemand\n295.6 MWh\nSold\n283.0 MWh\nMeasures\nCost per good kWh\n55.4 $/kWh\nNet transformation value\n$8,417,729\nCustomer adoption share\n16.7%\nCustomer churn\n3.5%\nNet Promoter Score\n40.00\nOn-time delivery\n93.2%\nOrder fill rate\n95.7%\nWarranty claim cycle\n8.5 days\nProduction yield\n93.5%\nInventory record accuracy\n93.8%\nReceiving ",
+    "Team 2": "Round 10\n\nFirm score 49.6%\n\nFinancial\n76.8%\nCustomer\n32.6%\nInternal\n48.5%\nLearning and growth\n40.5%\nMarket\nRevenue\n$13,130,829\nOperating profit\n$294,406\nOperating margin\n2.2%\nDemand\n151.5 MWh\nSold\n150.4 MWh\nMeasures\nCost per good kWh\n66.8 $/kWh\nNet transformation value\n$-14,198,360\nCustomer adoption share\n8.7%\nCustomer churn\n5.3%\nNet Promoter Score\n15.00\nOn-time delivery\n87.0%\nOrder fill rate\n99.3%\nWarranty claim cycle\n16.7 days\nProduction yield\n87.1%\nInventory record accuracy\n88.4%\nReceiving er",
+    "Team 3": "Round 10\n\nFirm score 24.8%\n\nFinancial\n49.4%\nCustomer\n20.1%\nInternal\n23.5%\nLearning and growth\n6.4%\nMarket\nRevenue\n$8,828,577\nOperating profit\n$-2,344,727\nOperating margin\n-26.6%\nDemand\n108.2 MWh\nSold\n101.1 MWh\nMeasures\nCost per good kWh\n79.1 $/kWh\nNet transformation value\n$-19,122,083\nCustomer adoption share\n6.2%\nCustomer churn\n6.0%\nNet Promoter Score\n4.00\nOn-time delivery\n71.4%\nOrder fill rate\n93.5%\nWarranty claim cycle\n20.8 days\nProduction yield\n85.3%\nInventory record accuracy\n80.7%\nReceiving "
+  },
+  "checks": [
+    "instructor pause/resume",
+    "instructor reopen team after lock-all, then re-lock and advance",
+    "student debriefs read for all three paths",
+    "instructor monitoring at completed round 10",
+    "grading derived grades and baseline CSV export",
+    "instructor override saved and exported",
+    "override cleared and derived grade restored",
+    "section clone created a setup copy",
+    "cloned setup instance reset through UI",
+    "completed instance archived through UI and removed from active setup sections"
+  ],
+  "responsive": [
+    {
+      "label": "instructor round control",
+      "route": "/instructor/round-control",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "label": "instructor round control",
+      "route": "/instructor/round-control",
+      "width": 720,
+      "overflow": 0
+    },
+    {
+      "label": "student dashboard",
+      "route": "/",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "label": "student applications",
+      "route": "/applications",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "label": "student dashboard",
+      "route": "/",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "label": "student applications",
+      "route": "/applications",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "label": "student dashboard",
+      "route": "/",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "label": "student applications",
+      "route": "/applications",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "label": "student dashboard",
+      "route": "/",
+      "width": 720,
+      "overflow": 0
+    },
+    {
+      "label": "student applications",
+      "route": "/applications",
+      "width": 720,
+      "overflow": 0
+    },
+    {
+      "label": "instructor monitoring",
+      "route": "/instructor/monitoring",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "label": "instructor monitoring",
+      "route": "/instructor/monitoring",
+      "width": 720,
+      "overflow": 0
+    },
+    {
+      "label": "instructor grading",
+      "route": "/instructor/grading",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "label": "instructor grading",
+      "route": "/instructor/grading",
+      "width": 720,
+      "overflow": 0
+    }
+  ],
+  "diagnostics": {
+    "page_errors": [],
+    "console_errors": [],
+    "http_errors": [],
+    "expected_excluded": [
+      "409 /api/auth/login while choosing a section during student sign-in"
+    ]
+  },
+  "export_teams": [
+    "Team 1",
+    "Team 2",
+    "Team 3"
+  ]
+}

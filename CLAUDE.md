@@ -21,6 +21,33 @@
 > Adoption share (segment share × Bass adoption pool) is approved in
 > `design/09-transformation-sim-spec.md` S19 but not implemented yet; do not show it as real.
 
+## Current build state (2026-12-16)
+
+- **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.7.0**, **10 rounds**;
+  production Sections A/B/C are on this pack. Legacy `quellis_energy` 0.3.1 and isolation
+  fixture remain for compatibility/tests.
+- **Student UI:** transformation views mount design-canvas screens in
+  `frontend/src/design/screens/` through `DesignScreen` + `dcRuntime` (shadow root):
+  Dashboard, Research, Strategy, IT infrastructure, Applications, Training, Rollout,
+  Marketplace, Data hub, plus the React **Enterprise map** at `/map` and **Debrief** at
+  `/debrief`. Navigation includes Enterprise map and Debrief links. Fonts/colors: locally
+  served Inter, navy `#172b4d`, blue `#0c66e4` (Atlassian-style); no external font requests.
+  The Barlow/Google Fonts/teal notes later in this file are history.
+- **Decision content:** four strategies; 28 options split into shared enterprise
+  infrastructure vs department applications; shared add-on sliders (0–100, cost and effect
+  move together); Rollout for new systems only; Training for new and existing systems;
+  explicit capital-over-lead-time and per-round operating cost semantics.
+- **Verification:** full backend gate includes pytest + all guards + fixture matrix, with
+  dedicated disposable PostgreSQL targets when env URLs are supplied; browser proofs in
+  `frontend/scripts/` include `prove_b6.py` (full ten-round rehearsal),
+  `prove_responsive_visual.py` (92 route/viewport checks),
+  `prove_enterprise_map.py`, decision/training/rollout/wizard/slider proofs. Current
+  evidence reports are linked from `README.md` / `TODO.md`.
+- **Open gates:** independent candidate sign-off (QA-05), independent archive migration
+  review (QA-07), cohort load profiling (QA-08), production `M2-301` password rotation
+  before class (OPS-05), AI-01–04, substantive second vertical PACK-01/03/04, observed
+  human pilot. Do not claim independent acceptance from builder logs.
+
 ## Project Overview
 Markstrat-style MIS simulation app. React frontend (Vite + Ant Design) with a Python backend.
 The UI is being iteratively refined to match a set of sample screenshots in `sample_screen_images/`.

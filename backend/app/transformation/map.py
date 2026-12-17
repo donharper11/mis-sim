@@ -11,6 +11,19 @@ from typing import Any
 
 from app.api.words import humanize
 
+SHORT_ASSET_LABELS = {
+    "server_room": "PowerEdge servers",
+    "server_os": "Server 2019",
+    "desktops": "EliteDesk PCs",
+    "phones": "Android phones",
+    "plant_equipment": "Assembly robots",
+    "firewall": "Firewall",
+    "email": "Exchange email",
+    "spreadsheets": "Excel / Access",
+    "stock_database": "SQL Server",
+    "erp": "Sage 300",
+}
+
 INFRA_CORE = ("integration", "mdm", "warehouse", "lake", "collab", "knowledge")
 PLATFORM_KEYS = ("cloud", "onprem", "hybrid_plat")
 ANALYTICS_KEYS = ("bi_olap", "data_mart", "ml_forecast", "ai_vision", "ai_invoice", "ai_churn")
@@ -57,7 +70,7 @@ def _option_status(content: dict[str, Any], key: str, team: Any, round_number: i
     ok, why = unlock_ok(content, key, team, round_number)
     if ok:
         return "available", "Available", ""
-    return "locked", why or "Not available yet", why or "Not available yet"
+    return "locked", "Blocked", why or "Not available yet"
 
 
 def _entity_names(content: dict[str, Any], key: str) -> list[str]:
@@ -127,7 +140,8 @@ def build_enterprise_map(
         kpis = [content["display"]["measures"][k]["name"] for k, owner in content["display"].get("kpi_units", {}).items()
                 if owner == unit_key and k in content["display"]["measures"]]
         add_node({
-            "id": f"unit:{unit_key}", "key": unit_key, "label": label, "kind": "unit",
+            "id": f"unit:{unit_key}", "key": unit_key, "label": label,
+            "short_label": label.split(" (")[0], "kind": "unit",
             "cluster": "unit", "status": "live", "status_label": "Operating unit",
             "summary": f"Value-chain unit with {int(row['headcount'])} people and {int(row['pool'])} system users.",
             "metrics": [
@@ -197,7 +211,8 @@ def build_enterprise_map(
         label = asset["name"]
         route = "/applications" if asset_class == "application" else "/infrastructure"
         add_node({
-            "id": f"asset:{key}", "key": key, "label": label, "kind": "inherited",
+            "id": f"asset:{key}", "key": key, "label": label,
+            "short_label": SHORT_ASSET_LABELS.get(key, label), "kind": "inherited",
             "cluster": "inherited", "status": "inherited", "status_label": "Inherited · Round 0",
             "summary": asset.get("used_for") or "Inherited system still in service.",
             "asset_class": asset_class,
@@ -233,7 +248,7 @@ def build_enterprise_map(
         decision_metrics.append({"label": "Opening", "value": "No closed rounds yet"})
     add_node({
         "id": "decision:hub", "key": "hub", "label": "Decision makers & scorecard", "kind": "decision",
-        "cluster": "decision", "status": "live", "status_label": "Consumes decision-ready information",
+        "cluster": "decision", "status": "live", "status_label": "Decision layer",
         "summary": "KPIs, scorecard and round decisions. Data and AI feed this hub; decisions loop back into the plan.",
         "metrics": decision_metrics, "feeds": [], "depends_on": [], "entities": [],
         "tile": "DM", "action": {"label": "Open Dashboard", "route": "/"}, "blocker": "",

@@ -345,7 +345,7 @@ export default function EnterpriseMap({ transformation }) {
                     >
                       <span className="em-node-tile">{node.tile}</span>
                       <span className="em-node-text">
-                        <span className="em-node-name">{node.label}</span>
+                        <span className="em-node-name">{node.short_label || node.label}</span>
                         <span className="em-node-status"><i />{node.status_label}</span>
                       </span>
                     </button>

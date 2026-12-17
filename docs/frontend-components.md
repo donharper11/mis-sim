@@ -1,5 +1,19 @@
 # Frontend component library and workbench
 
+## Current state (2026-12-16)
+
+The live transformation **Applications** screen is
+`frontend/src/design/screens/Applications.dc.html`. It lists department applications
+(ERP, MES, SCM, CRM, HR, BI/OLAP, Department data mart, AI use cases), inherited/planned
+assets, add/edit wizard modals and shared add-on sliders. The React `/components` route is
+now a redirect to `/applications`; the legacy React components gallery/docs below are
+historical M3 context. The Enterprise map shows dependencies between these options and the
+shared infrastructure backbone.
+
+---
+
+## Historical runtime notes
+
 Packet 3.1 exposes the reusable grammar at `/_dev/components`. It is a development gallery,
 not a student route and contains no simulation data.
 

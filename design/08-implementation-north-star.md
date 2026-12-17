@@ -1,6 +1,6 @@
 # Implementation north star
 
-> Current status and actions (2026-10-06): [../BATTLECARD.md](../BATTLECARD.md) and [../TODO.md](../TODO.md). Progress narratives below are historical; contracts and audit records remain in force.
+> **Current status and actions (2026-12-16):** [../README.md](../README.md), [../BATTLECARD.md](../BATTLECARD.md) and [../TODO.md](../TODO.md). The delivery narrative below is historical (it describes the earlier six-round platform and 47-packet baseline); contracts, packet IDs and audit records remain in force. The live case is now the ten-round Quellis transformation pack `quellis_transformation` 0.7.0 with design-canvas student screens, ten-round model contract in [14-p2-transformation-contract.md](14-p2-transformation-contract.md), and the dedicated Enterprise map.
 
 
 Date: 2026-09-14. Baseline: `952aeac`. Owner: supervising integration agent (Codex).

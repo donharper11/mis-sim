@@ -211,9 +211,10 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   pack 0.7.0 and moved Sections A/B/C from 0.6.0 while untouched (round 1, results 0,
   touched 0). `deploy.sh --check` is in sync.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
-  it and update the stored demo credentials before recruiting a class. README/BATTLECARD
-  remain stale (DOC-02). Independent review (QA-05/QA-07), cohort profiling (QA-08), AI and
-  second-vertical work remain as below.
+  it and update the stored demo credentials before recruiting a class. README/BATTLECARD and
+  current guides were reconciled (DOC-02, 2026-12-16). Independent candidate sign-off
+  (QA-05) and archive-migration review (QA-07) remain external; cohort profiling (QA-08), AI
+  and second-vertical work remain as below.
 
 ## 2026-12-08 — platform review, fixes, redeploy and restyle
 
@@ -311,11 +312,19 @@ A local pass is not independent audit or production acceptance.
 - [x] **QA-04 — LOCAL PASS (technical smoke; full competent/negligent seeded rehearsal still open):** Fresh seeded student/instructor browser rehearsal at 1440, 1280,
   1024 and 720 widths; login, all current routes, decisions, review/lock, six advances and
   persisted debrief; zero browser errors; screenshots and exact commands recorded.
-- [ ] **QA-05 — REVIEWS COMPLETED; RELEASE GATES OPEN:** Independent review of the resulting candidate before merge.
-  Builder verification alone does not close this item. Fresh backend and frontend reviewers accepted the bounded corrections after six reproduced
-  defects were fixed and independently retested (one seed defect, five UI defects). Overall
-  readiness remains open; see [backend review](findings/readiness-2026-10-06/backend-independent-review.md)
-  and [frontend review](findings/readiness-2026-10-06/frontend-independent-review.md).
+- [ ] **QA-05 — LOCAL RELEASE GATES PASSED (2026-12-16); INDEPENDENT SIGN-OFF EXTERNAL:**
+  Builder/automated release-gate evidence is recorded in
+  [release gates](docs/release-gates-2026-12-16.md): full `make check` including dedicated
+  PostgreSQL targets, ten-round seeded rehearsal, 96-check responsive visual proof,
+  Enterprise map proof, auth/isolation canary, lint/build and deploy sync. The earlier
+  fresh backend and frontend reviewers accepted bounded corrections after six reproduced
+  defects were fixed and independently retested (one seed defect, five UI defects); host
+  scope/lifecycle/instructor-start later passed separate independent audits. Independent
+  review of the current candidate and of the SQLite archive migration (QA-07) has not been
+  performed by an external reviewer in this session; builder verification does not claim
+  independent acceptance. See
+  [backend review](findings/readiness-2026-10-06/backend-independent-review.md) and
+  [frontend review](findings/readiness-2026-10-06/frontend-independent-review.md).
 
 - [x] **QA-06 — SCOPE/LIFECYCLE/START ACCEPTED:** Host scope, activation/reset and instructor start
   are closed (READY-001–003). Next repair the SQLite archive gap (QA-07), then profile slow
@@ -376,10 +385,18 @@ also passed, including restored People/Security tabs and draft preservation acro
   Results go to `~/logs/mis-sim-health.log`. A failure is also written to syslog as
   `mis-sim-health`. It does not restart anything. No mail or webhook destination is
   configured.
-- [ ] **REHEARSAL-01 — OPEN:** After remaining features land, run the complete instructor/student
-  rehearsal ourselves with seeded demo accounts through normal UI flows, including setup/start,
-  decisions, progression, debrief, grading/export and lifecycle operations. Record real persisted
-  results, competent/negligent paths, responsive behavior and browser/network diagnostics.
+- [x] **REHEARSAL-01 — LOCAL PASS (2026-12-16):** Complete seeded ten-round
+  instructor/student rehearsal on a disposable SQLite database through normal UI flows:
+  Section R created/bound/enrolled/started, pause/resume, lock/reopen, all 10 rounds for
+  competent/median/negligent teams, normal-navigation Debrief, monitoring, grading/
+  override/export, clone/reset/archive. Persisted firm scores **81.7% / 49.6% / 24.8%**,
+  grades **0.8173 / 0.4958 / 0.2483**; 10 lifecycle/operations checks, 14 responsive
+  measurements (all zero overflow), 0 unexpected page/console/HTTP diagnostics; Section R
+  archived with 10 transformation round rows, clone S reset to 0 rounds; Sections A/B/C
+  untouched by the rehearsal. Evidence:
+  [rehearsal report](docs/rehearsal-2026-12-16.md),
+  [results JSON](screenshots/rehearsal-2026-12-16/rehearsal-results.json) and screenshots.
+  This is seeded technical evidence, not the observed human pilot.
 
 ## P2 — complete M5 teaching and onboarding
 
@@ -417,14 +434,28 @@ also passed, including restored People/Security tabs and draft preservation acro
 - [x] **UX-01 — DONE (2026-12-10, f92e4ef):** Firm score and operating margin by round,
   scorecard sparklines, adoption by unit, from each round's recorded result (dashboard API
   `history`). No market-share metrics.
-- [ ] **UX-02 — OPEN:** Remaining responsive/visual comparison with supplied screenshots.
-  Four-width route/overflow rehearsal passed. The design is now the Atlassian-style look
-  (Inter, served locally; CLAUDE.md 2026-12-08), not Barlow; compare against that.
+- [x] **UX-02 — LOCAL PASS (2026-12-16):** Remaining responsive/visual comparison against
+  the supplied reference screenshots and the Atlassian-style Inter/navy system completed.
+  `prove_responsive_visual.py` passed **96** route/viewport checks across transformation
+  design screens, legacy React student routes and instructor workspaces at
+  1440/1280/1024/720: zero horizontal overflow, zero offscreen controls outside intentional
+  scrollable table wraps, zero clipped labels, Inter/navy body styling, zero external font
+  requests and zero page errors. Fixed map 720px overflow, compact map labels/statuses,
+  edge-label collisions, grading Edit action accessibility (sticky right column) and added
+  Debrief to design navigation. Evidence:
+  [responsive/visual report](docs/responsive-visual-2026-12-16.md),
+  [results JSON](screenshots/responsive-2026-12-16/responsive-results.json) and selected
+  screenshots.
 - [x] **PERF-01 — DONE (2026-12-10, 19e88e2):** Student pages load on demand, vendor chunk,
   Ant Design only with Rollout. First visit 261 -> 165 KB compressed (measured on production);
   six-round readiness proof passed on the production build with zero errors.
-- [ ] **DOC-02 — OPEN:** Reconcile older north-star/register/frontend docs incrementally as
-  each touched behavior is verified; original audit records remain historical.
+- [x] **DOC-02 — DONE (2026-12-16):** Reconciled current-facing documentation:
+  `README.md`, `BATTLECARD.md`, `docs/student-guide.md`, `docs/pilot-rehearsal.md`,
+  `docs/readiness-runbook.md`, `docs/demo-accounts.md`, all `docs/frontend-*.md` current-
+  state notes plus new `docs/frontend-enterprise-map.md`, `docs/mockup-review.md` historical
+  banner, `design/08-implementation-north-star.md` and `design/06-plan-index.md` current
+  status pointers, and `CLAUDE.md` current build-state block. Historical audits/handoffs
+  preserved as history; see [doc reconciliation](docs/doc-reconciliation-2026-12-16.md).
 
 ## After platform readiness — not launch-readiness blockers
 

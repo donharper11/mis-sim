@@ -1,0 +1,11 @@
+M2-301 own instance 3 transformation: 200
+M2-301 foreign instance 1 transformation refused: 403
+M2-301 foreign instance 1 dashboard refused: 403
+M2-301 instructor courses refused: 403
+M2-301 instructor archive refused: 403
+M2-101 own section A dashboard: 200
+M2-101 foreign Section C transformation refused: 403
+instructor A lists courses: 200
+instructor A reads own course setup: 200
+health endpoint: 200
+QA-05 auth/isolation canary passed

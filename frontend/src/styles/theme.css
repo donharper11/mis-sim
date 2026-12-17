@@ -1314,3 +1314,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, select:foc
 .product-shell__sidebar { display: flex; flex-direction: column; }
 .product-shell__sidebar > nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .product-shell__signout { margin-top: var(--space-md); width: 100%; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; }
+
+.setup-table th.sticky-action,
+.setup-table td.sticky-action {
+  position: sticky;
+  right: 0;
+  background: var(--surface-card);
+  box-shadow: -8px 0 10px -10px var(--border-strong);
+}
+.setup-table thead th.sticky-action { z-index: 2; }
+.setup-table tbody tr:nth-child(even) td.sticky-action { background: var(--surface-table-stripe); }
