@@ -344,3 +344,10 @@ volumes, locked blockers, dependencies and planned-buy appearance;
 `frontend/scripts/prove_enterprise_map.py` covers navigation, selection/neighbour/dim
 states, drawer contents, flow lenses, pulse pause/resume, switching nodes, inherited action
 navigation and Esc close.
+
+### Enterprise map release verification (2026-12-16)
+
+Public read-only verification passed on https://mis-sim.camdani.com: navigation via the
+design sidebar, all 39 Round-1 nodes, node selection and neighbour/dim states, drawer
+contents, flow lenses, pulse pause/resume, node switching, inherited action navigation and
+Esc close. Backend full gate: 969 passed, 49 PostgreSQL-only skipped, all guards green.

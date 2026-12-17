@@ -206,7 +206,7 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   show zero horizontal overflow and modals fit 1440/1280/1024/720. `prove_company.py` and
   read-only rich-field, actionable-popup, add-on-slider, real-drag, wizard-modal and
   wizard-identity/field-ownership probes passed against `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED:** branch pushed (`6707f66`), `deploy/deploy.sh` backed up the
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`b1cd6c4`), `deploy/deploy.sh` backed up the
   database and rebuilt API/frontend; `switch_section_to_ten_round_case.py --apply` registered
   pack 0.7.0 and moved Sections A/B/C from 0.6.0 while untouched (round 1, results 0,
   touched 0). `deploy.sh --check` is in sync.
