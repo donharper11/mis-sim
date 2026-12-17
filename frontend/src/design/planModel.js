@@ -1174,6 +1174,8 @@ export function planVals(self, kind, opts) {
     planWizardShowCutover: kind === "rollout",
     planWizardShowLicences: kind === "rollout",
     planWizardShowTrained: kind === "training",
+    planWizardTrainingCoverageLine: `${pctText(selectedTrain)} trained — set on the Training screen.`,
+    planWizardRolloutLine: `${labelOf(rollouts, draft.rollout)} — set on the Rollout screen`,
     planWizardDeliveryNote: kind === "applications" || kind === "infrastructure"
       ? "Rollout, cut-over, training and licences are managed on the Rollout and Training screens."
       : kind === "training"

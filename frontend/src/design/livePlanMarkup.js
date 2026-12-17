@@ -112,6 +112,8 @@ export const LIVE_PLAN_MARKUP = `
 </sc-if>
 </div>
 </sc-if>
+<sc-if value="{{planWizardShowRollout}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">Training coverage: {{planWizardTrainingCoverageLine}}</div></sc-if>
+<sc-if value="{{planWizardShowTrained}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">Rollout approach: {{planWizardRolloutLine}}. Training cost uses {{planRolloutHelp}}.</div></sc-if>
 <sc-if value="{{planWizardAddons}}" hint-placeholder-val="{{ false }}">
 <div style="border-top:1px solid #EBECF0;padding-top:12px;display:flex;flex-direction:column;gap:10px">
 <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;max-width:360px">Tier
