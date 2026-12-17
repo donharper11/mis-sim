@@ -1,7 +1,7 @@
 # Release-gate evidence — 2026-12-16 (QA-05)
 
 **Boundary:** this is a builder/automated release-gate record for the candidate on branch
-`build/readiness-2026-10-06` (release commit and production sync recorded in `TODO.md`).
+`build/readiness-2026-10-06`, deployed as release **`2759177`**.
 It is **not** an independent audit and does not self-award QA-05. Independent sign-off for
 the current candidate remains external; historical independent reviews and their limits
 are listed at the end.
@@ -15,9 +15,9 @@ are listed at the end.
 | Frontend production build | **PASS** (Vite build; initial JS ~205 kB, vendor ~295 kB, lazy chunks) | [`frontend-build.log`](../findings/release-gates-2026-12-16/frontend-build.log) |
 | Seeded ten-round instructor/student rehearsal (REHEARSAL-01) | **PASS** — 81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483; 10 lifecycle/op checks; 14 responsive checks; 0 unexpected diagnostics | [rehearsal report](rehearsal-2026-12-16.md), [`rehearsal.log`](../findings/release-gates-2026-12-16/rehearsal.log), [`rehearsal-results.json`](../screenshots/rehearsal-2026-12-16/rehearsal-results.json) |
 | Responsive/visual comparison (UX-02) | **PASS — 96 route/viewport checks**; zero overflow, zero clipping, zero offscreen controls outside scroll wraps, Inter/navy system, no external fonts | [responsive report](responsive-visual-2026-12-16.md), [`responsive-visual.log`](../findings/release-gates-2026-12-16/responsive-visual.log), [`responsive-results.json`](../screenshots/responsive-2026-12-16/responsive-results.json) |
-| Enterprise map proof | **PASS** (local run on disposable stack; public read-only proof also passed for the map release and is rechecked after deploy) | [`enterprise-map.log`](../findings/release-gates-2026-12-16/enterprise-map.log), [frontend map doc](frontend-enterprise-map.md) |
+| Enterprise map proof | **PASS** — local disposable run before deploy and public read-only proof rerun after `2759177` deploy | [`enterprise-map.log`](../findings/release-gates-2026-12-16/enterprise-map.log), [frontend map doc](frontend-enterprise-map.md) |
 | Auth and instance-isolation canary | **PASS** — own scopes return 200; foreign instance transformation/dashboard return 403; student instructor routes return 403; student archive attempt 403; own instructor course setup 200; `/api/health` 200 | [`auth-isolation-canary.log`](../findings/release-gates-2026-12-16/auth-isolation-canary.log) |
-| Deployment and live sync | Recorded in `TODO.md` after deploy; `deploy/deploy.sh --check` must report local = production = public and API 200 | `deploy/deploy.sh --check`; TODO release record |
+| Deployment and live sync | **PASS — `2759177`**, `deploy/deploy.sh --check` reports local = production = public and API 200; public read-only Enterprise map proof passed after deploy; live Sections A/B/C remain 0.7.0 round 1 results 0 | `deploy/deploy.sh --check`; TODO release record |
 
 ### PostgreSQL targets included in the full gate
 
