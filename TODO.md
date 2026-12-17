@@ -82,7 +82,9 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   from go-live" with the actual go-live round; API options expose capex_note/opex_note/
   golive_round and budget exposes operating_note; Marketplace notes include both. New
   `prove_cost_clarity.py` verifies MDM ($250,000 over 2 rounds; $30,000/round from go-live,
-  starting round 3).
+  starting round 3). Follow-up layout: wizard/edit dialogs widened to 1220px, cost strips
+  split into readable capital/operating lines, summary notes moved into a spaced panel and
+  duplicated policy text removed from the bottom strip.
 - [x] **MODEL-FIELDS-02 / UX-REV-11 — DONE (pack 0.7.0):** asset class separated from need
   domain. Every option now carries explicit `asset_class` (`infrastructure` = shared
   enterprise platforms/data/collaboration/knowledge; `application` = department operational

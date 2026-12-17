@@ -456,6 +456,14 @@ export function planVals(self, kind, opts) {
     assetsText: est ? `${moneyText(est.assetCost)} charged this round` : "",
     planText: planEst ? `${moneyText(planEst.capex)} capital · ${moneyText(planEst.thisRound)} this round · ${moneyText(planEst.opex)} operating per round from go-live` : "",
   });
+  const costBreakdown = (est, planEst) => ({
+    addonCapex: est ? `${moneyText(est.addonCapex)} capital` : "$0 capital",
+    addonOpex: est ? `${moneyText(est.addonOpex)} operating per round from go-live` : "$0 operating per round from go-live",
+    componentCapex: est ? `${moneyText(est.componentCapex)} capital` : "",
+    componentOpex: est ? `${moneyText(est.componentOpex)} operating per round from go-live` : "",
+    planCapital: planEst ? `${moneyText(planEst.capex)} capital · ${moneyText(planEst.thisRound)} this round` : "",
+    planOpex: planEst ? `${moneyText(planEst.opex)} operating per round from go-live` : "",
+  });
 
   // Build the View Existing list. Rollout is new-systems-only (current-round planned buys);
   // Training adds training-only programs for existing inherited/owned systems.
@@ -701,6 +709,7 @@ export function planVals(self, kind, opts) {
         planText: `${moneyText(draftPlanEstimate.capex)} capital · ${moneyText(draftPlanEstimate.thisRound)} this round · ${moneyText(draftPlanEstimate.opex)} operating per round from go-live`,
       }
     : estimateTexts(draftEstimate, draftPlanEstimate);
+  const draftCostBreakdown = costBreakdown(draftEstimate, draftPlanEstimate);
   const optionChoices = kind === "training"
     ? trainingTargets.map((target) => {
         const tone = target.assetClass === "application" ? TONES[7] : TONES[3];
@@ -1008,6 +1017,7 @@ export function planVals(self, kind, opts) {
             ? `${moneyText(modalPlanEstimate.capex)} capital · ${moneyText(modalPlanEstimate.thisRound)} this round · ${moneyText(modalPlanEstimate.opex)} operating per round from go-live` : "",
         }
       : estimateTexts(modalEstimate, modalPlanEstimate);
+    const modalCostBreakdown = costBreakdown(modalEstimate, modalPlanEstimate);
     const estimateUpfrontText = modalEstimate ? moneyText(modalEstimate.componentCapex) : (product ? product.capexText : "");
     const estimatePerRoundText = modalEstimate ? `${moneyText(modalEstimate.componentOpex)} per round` : (product ? product.perText : "");
     const metrics = [];
@@ -1191,6 +1201,12 @@ export function planVals(self, kind, opts) {
       planCostText: modalEstimateTexts.planText,
       trainingCostText: modalEstimateTexts.trainingText,
       assetsCostText: modalEstimateTexts.assetsText,
+      addonCapexText: modalCostBreakdown.addonCapex,
+      addonOpexText: modalCostBreakdown.addonOpex,
+      componentCapexText: modalCostBreakdown.componentCapex,
+      componentOpexText: modalCostBreakdown.componentOpex,
+      planCapitalText: modalCostBreakdown.planCapital,
+      planOpexText: modalCostBreakdown.planOpex,
       estimateUpfrontText, estimatePerRoundText,
       training_format: editableTrainingFormat, training_provider: editableTrainingProvider,
       training_hours: String(editableTrainingHours), training_practice: String(editableTrainingPractice),
@@ -1456,6 +1472,12 @@ export function planVals(self, kind, opts) {
     planDraftAddonTotalsText: draftEstimateTexts.addonsText,
     planDraftComponentCostText: draftEstimateTexts.componentText,
     planDraftPlanCostText: draftEstimateTexts.planText,
+    planDraftAddonCapexText: draftCostBreakdown.addonCapex,
+    planDraftAddonOpexText: draftCostBreakdown.addonOpex,
+    planDraftComponentCapexText: draftCostBreakdown.componentCapex,
+    planDraftComponentOpexText: draftCostBreakdown.componentOpex,
+    planDraftPlanCapitalText: draftCostBreakdown.planCapital,
+    planDraftPlanOpexText: draftCostBreakdown.planOpex,
     planDraftTrainingCostText: draftEstimateTexts.trainingText,
     planDraftAssetsCostText: draftEstimateTexts.assetsText,
     planDraftHoursBandLabel: draftHoursBand.label, planDraftHoursBandDescription: draftHoursBand.description,
@@ -1499,10 +1521,10 @@ export function planVals(self, kind, opts) {
       ? (kind === "training" && draftExistingTarget
         ? `${selectedTarget.name} · ${selectedTarget.assetClassLabel} · existing system. Training ${pctText(selectedTrain)} of ${draftTrainingPool} system users · ${draftTrainingSummary}. Cost ${moneyText(draftTrainingCost)} at ${trainingDef.existing_per_user_text || rateLine(existingTrainingRate)} per person.`
         : kind === "training"
-        ? `${product.name} · ${product.assetClassLabel || "Application"} · new system this round · training ${pctText(selectedTrain)} of the unit's people · ${draftTrainingSummary}. ${planTrainingDefaultsFor(cutovers, draft.cutover, selectedLicences)} Rollout approach is set on the Rollout screen.`
+        ? `${product.name} · ${product.assetClassLabel || "Application"} · new system this round · training ${pctText(selectedTrain)} of the unit's people · ${draftTrainingSummary}. ${planTrainingDefaultsFor(cutovers, draft.cutover, selectedLicences)}`
         : kind === "rollout"
-          ? `${product.name} · ${product.assetClassLabel || "Application"} · rollout ${labelOf(rollouts, draft.rollout)} (${planRolloutHelpFor(rollouts, draft.rollout)}) · cut-over ${labelOf(cutovers, draft.cutover)} · ${pctText(selectedLicences)} licences. Training coverage is set on the Training screen.`
-          : `${product.name} · ${product.assetClassLabel || "Application"} · ${product.cat} · tier ${draftTierRow ? draftTierRow.label : draftTier} · add-ons ${draftAddonSummary}. Rollout, cut-over, training and licences are managed on the Rollout and Training screens.`)
+          ? `${product.name} · ${product.assetClassLabel || "Application"} · rollout ${labelOf(rollouts, draft.rollout)} (${planRolloutHelpFor(rollouts, draft.rollout)}) · cut-over ${labelOf(cutovers, draft.cutover)} · ${pctText(selectedLicences)} licences.`
+          : `${product.name} · ${product.assetClassLabel || "Application"} · ${product.cat} · tier ${draftTierRow ? draftTierRow.label : draftTier} · add-ons ${draftAddonSummary}.`)
       : "Choose a system in step 1 to see its configuration and cost summary.",
     planCostNote: kind === "applications" || kind === "infrastructure" || kind === "rollout"
       ? "Capital costs are paid in equal parts over each system's lead time, starting this round. Operating costs per round start at go-live and are charged every round while the system remains live."

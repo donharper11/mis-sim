@@ -295,3 +295,11 @@ Decision pages now state the cost policy instead of relying on an assumed budget
 `frontend/scripts/prove_cost_clarity.py` verifies the IT infrastructure picker card, wizard
 banner/note and edit modal for Master data management ($250,000 capital paid over 2 rounds;
 $30,000 operating cost per round from go-live, starting round 3).
+
+The wizard and edit modal now use a **1220px** dialog so the cost information has room.
+Cost strips show each figure on two readable lines — capital first, then operating cost per
+round from go-live — at 13px/12.5px rather than wrapping long combined strings in narrow
+columns. Wizard delivery/summary notes sit in a spaced `.dc-plan-notes` panel, and the
+bottom cost-strip note only reminds that figures update live and saving runs the budget
+check; the full capital/operating policy is presented once in the wizard callout or modal
+Commercials section rather than repeated in a cramped line.
