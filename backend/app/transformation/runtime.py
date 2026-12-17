@@ -22,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.simulation.models import SimulationRunV1, SimulationSheetV1
-from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, SimulationError
+from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, MODEL_TRAINING_OPTIONAL_FIELDS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
 from app.transformation.models import TransformationRoundV1
 
@@ -62,6 +62,12 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
             first.append({"hire": command["kind"], "n": int(command["units"])})
         elif op == "model_data":
             first.append({command["action"]: command["entity"]})
+        elif op == "model_training":
+            item = {"existing_training": command["target"], "train": float(command["train"])}
+            for field in MODEL_TRAINING_OPTIONAL_FIELDS:
+                if command.get(field) is not None:
+                    item[field] = command[field]
+            first.append(item)
         elif op == "model_buy":
             item = {"buy": command["option"], "rollout": command["rollout"], "train": float(command["train"]),
                     "licences": float(command["licences"]), "cutover": command["cutover"]}
@@ -72,11 +78,30 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return first + buys
 
 
+def _check_training_choice(fields: dict[str, Any], d: dict[str, Any]) -> None:
+    training = fields.get("training", {})
+    if "training_format" in d and d["training_format"] not in training.get("formats", {}):
+        raise DecisionError("choose a training format from the case's list")
+    if "training_provider" in d and d["training_provider"] not in training.get("providers", {}):
+        raise DecisionError("choose a training provider from the case's list")
+    for name in ("training_hours", "training_practice", "training_coach"):
+        if name in d and (type(d[name]) is not int or not 0 <= d[name] <= (40 if name == "training_hours" else 100)):
+            raise DecisionError(f"{name} is out of range")
+    if "training_hours" in d and not 2 <= d["training_hours"] <= 40:
+        raise DecisionError("training_hours is out of range")
+
+
 def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
     """Refuse choices the pack does not offer, before the rules see them."""
     entities = set(content["data"]["entities"])
     fields = content.get("decision_fields") or {}
+    baseline_targets = {asset["key"] for asset in (content.get("baseline") or {}).get("assets") or []}
     for d in decisions:
+        if "existing_training" in d:
+            target = d["existing_training"]
+            if target not in content["options"] and target not in baseline_targets:
+                raise DecisionError(f"{target} is not an existing system in this case")
+            _check_training_choice(fields, d)
         if "buy" in d:
             if d["buy"] not in content["options"]:
                 raise DecisionError(f"{d['buy']} is not an option in this case")
@@ -96,10 +121,7 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
                     raise DecisionError(f"{name} is not available for {d['buy']}")
                 if type(level) is not int or not 0 <= level <= 100:
                     raise DecisionError(f"{name} level must be an integer between 0 and 100")
-            if "training_format" in d and d["training_format"] not in fields.get("training", {}).get("formats", {}):
-                raise DecisionError("choose a training format from the case's list")
-            if "training_provider" in d and d["training_provider"] not in fields.get("training", {}).get("providers", {}):
-                raise DecisionError("choose a training provider from the case's list")
+            _check_training_choice(fields, d)
             for name in ("rollout_redesign", "rollout_rights", "rollout_project_team",
                          "rollout_sponsor", "rollout_power_users", "rollout_incentives"):
                 if name in d and name.removeprefix("rollout_") not in fields.get("rollout_assets", {}):

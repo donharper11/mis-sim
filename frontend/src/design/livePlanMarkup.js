@@ -9,7 +9,7 @@ export const LIVE_PLAN_MARKUP = `
 <p class="pg-desc">{{planHeadingDesc}}</p>
 </div>
 <sc-if value="{{planShowBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{planBack}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button></sc-if>
-<sc-if value="{{planIsList}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if>
+<sc-if value="{{planIsList}}" hint-placeholder-val="{{ false }}"><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if></sc-if>
 </header>
 
 <sc-if value="{{planIsLanding}}" hint-placeholder-val="{{ false }}">
@@ -20,12 +20,14 @@ export const LIVE_PLAN_MARKUP = `
 <span style="font-size:14px;color:#44546F;line-height:1.5">{{planViewDesc}}</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{planCountLine}}</span>
 </button>
+<sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}">
 <button type="button" class="big" onClick="{{planAdd}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:230px">
 <span class="dc-tile" style="width:46px;height:46px;background:#0C66E4;color:#fff;font-size:22px">+</span>
 <span style="font-size:22px;font-weight:700">+ {{planAddLabel}}</span>
 <span style="font-size:14px;color:#44546F;line-height:1.5">{{planAddDesc}}</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{planAddMeta}}</span>
 </button>
+</sc-if>
 </div>
 <sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{planMsg}}</p></sc-if>
 </sc-if>
@@ -35,6 +37,11 @@ export const LIVE_PLAN_MARKUP = `
 <h2 style="margin:0;font-size:17px;font-weight:700">{{planViewLabel}}</h2>
 <span style="font-size:12px;color:#5E6B81">{{planCountLine}}</span>
 </div>
+<sc-if value="{{planShowFilters}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Filter by asset class" style="display:flex;flex-wrap:wrap;gap:8px;max-width:1240px">
+<sc-for list="{{planFilters}}" as="f"><button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.set}}" style="font:inherit;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #C7CCD4;border-radius:999px;padding:5px 12px;background:{{f.pressed ? '#0C66E4' : '#fff'}};color:{{f.pressed ? '#fff' : '#44546F'}}">{{f.label}}</button></sc-for>
+</div>
+</sc-if>
 <sc-if value="{{planHasItems}}" hint-placeholder-val="{{ false }}">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:stretch;max-width:1240px">
 <sc-for list="{{planItems}}" as="it">
@@ -47,7 +54,7 @@ export const LIVE_PLAN_MARKUP = `
 </div>
 </sc-if>
 <sc-if value="{{planNoItems}}" hint-placeholder-val="{{ false }}">
-<div class="dc-card" style="max-width:760px;border-style:dashed;background:#F7F8FA;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">0</span><p role="status" style="margin:0;font-size:14px;line-height:1.5;color:#172B4D;flex:1 1 300px">{{planEmptyText}}</p><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></div>
+<div class="dc-card" style="max-width:760px;border-style:dashed;background:#F7F8FA;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">0</span><p role="status" style="margin:0;font-size:14px;line-height:1.5;color:#172B4D;flex:1 1 300px">{{planEmptyText}}</p><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if></div>
 </sc-if>
 <sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{planMsg}}</p></sc-if>
 </sc-if>
@@ -113,7 +120,7 @@ export const LIVE_PLAN_MARKUP = `
 </div>
 </sc-if>
 <sc-if value="{{planWizardShowRollout}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">Training coverage: {{planWizardTrainingCoverageLine}}</div></sc-if>
-<sc-if value="{{planWizardShowTrained}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">Rollout approach: {{planWizardRolloutLine}}. Training cost uses {{planRolloutHelp}}.</div></sc-if>
+<sc-if value="{{planWizardShowTrainingRolloutLine}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">Rollout approach: {{planWizardRolloutLine}}. Training cost uses {{planRolloutHelp}}.</div></sc-if>
 <sc-if value="{{planWizardAddons}}" hint-placeholder-val="{{ false }}">
 <div style="border-top:1px solid #EBECF0;padding-top:12px;display:flex;flex-direction:column;gap:10px">
 <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;max-width:360px">Tier
@@ -341,7 +348,8 @@ export const LIVE_PLAN_MARKUP = `
 <h3 style="margin:0;font-size:14px;font-weight:700">Training plan for this round</h3>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
 <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">People trained, percent<input type="number" min="0" max="100" step="5" value="{{planModal.train}}" onInput="{{planModal.setTrain}}" onChange="{{planModal.setTrain}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;color:#172B4D"></label>
-<div style="display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:11px;color:#5E6B81;line-height:1.4"><div>Rollout approach: {{planModal.rolloutLabel}} (set on Rollout screen)</div><div>Training cost uses {{planModal.rolloutHelp}}</div></div>
+<sc-if value="{{planModal.isExistingTraining}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:11px;color:#5E6B81;line-height:1.4"><div>Existing system: rollout and cut-over do not apply.</div><div>Training cost uses {{planModal.rolloutHelp}} per person.</div></div></sc-if>
+<sc-if value="{{planModal.showTrainingRolloutContext}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:11px;color:#5E6B81;line-height:1.4"><div>Rollout approach: {{planModal.rolloutLabel}} (set on Rollout screen)</div><div>Training cost uses {{planModal.rolloutHelp}}</div></div></sc-if>
 </div>
 <div style="border-top:1px solid #EBECF0;padding-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
 <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#44546F">Training format<select value="{{planModal.training_format}}" onChange="{{planModal.setTrainingFormat}}" style="font:inherit;font-size:14px;font-weight:400;min-height:38px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{planTrainingFormatOpts}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
@@ -350,6 +358,7 @@ export const LIVE_PLAN_MARKUP = `
 <div class="dc-slider-table"><div class="dc-slider-head dc-three"><span>Setting</span><span>Level</span><span>What this level offers</span></div><div class="dc-slider-row dc-three"><div class="dc-slider-label">Hours per person</div><div class="dc-addon-slider"><input type="range" class="dc-range" aria-label="Hours per person" min="{{planModal.trainingHoursMin}}" max="{{planModal.trainingHoursMax}}" step="1" value="{{planModal.training_hours}}" onInput="{{planModal.setTrainingHours}}" onChange="{{planModal.setTrainingHours}}"><span class="dc-addon-level">{{planModal.training_hours}}h · {{planModal.hoursBandLabel}}</span></div><div class="dc-slider-offer">{{planModal.hoursBandDescription}}</div></div><div class="dc-slider-row dc-three"><div class="dc-slider-label">Hands-on practice, percent</div><div class="dc-addon-slider"><input type="range" class="dc-range" aria-label="Hands-on practice, percent" min="{{planModal.trainingPracticeMin}}" max="{{planModal.trainingPracticeMax}}" step="5" value="{{planModal.training_practice}}" onInput="{{planModal.setTrainingPractice}}" onChange="{{planModal.setTrainingPractice}}"><span class="dc-addon-level">{{planModal.training_practice}}% · {{planModal.practiceBandLabel}}</span></div><div class="dc-slider-offer">{{planModal.practiceBandDescription}}</div></div><div class="dc-slider-row dc-three"><div class="dc-slider-label">Follow-up coaching, percent</div><div class="dc-addon-slider"><input type="range" class="dc-range" aria-label="Follow-up coaching, percent" min="{{planModal.trainingCoachMin}}" max="{{planModal.trainingCoachMax}}" step="5" value="{{planModal.training_coach}}" onInput="{{planModal.setTrainingCoach}}" onChange="{{planModal.setTrainingCoach}}"><span class="dc-addon-level">{{planModal.training_coach}}% · {{planModal.coachBandLabel}}</span></div><div class="dc-slider-offer">{{planModal.coachBandDescription}}</div></div></div><div class="dc-cost-strip"><div class="dc-cost-item"><span class="dc-cost-label">Training cost at these settings</span><strong>{{planModal.trainingCostText}}</strong></div><div class="dc-cost-item"><span class="dc-cost-label">Whole-round plan estimate</span><strong>{{planModal.planCostText}}</strong></div></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;border-top:1px solid #EBECF0;padding-top:10px"><div><div style="font-size:11px;color:#5E6B81">System cut-over</div><strong style="font-size:13px">{{planModal.cutoverLabel}}</strong></div><div><div style="font-size:11px;color:#5E6B81">System licences</div><strong style="font-size:13px">{{planModal.licenceText}}</strong></div></div>
 <div style="font-size:11px;color:#5E6B81;line-height:1.45">Rollout approach, cut-over and licences are set on the Rollout screen and stay unchanged here.</div>
+<sc-if value="{{planModal.isExistingTraining}}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#5E6B81;line-height:1.45">Existing system: rollout and cut-over do not apply. Only training coverage and program design are saved.</div></sc-if>
 </section>
 </sc-if>
 <section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">

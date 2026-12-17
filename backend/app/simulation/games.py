@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .service import SimulationService
-from .types import COMMAND_FIELDS, MODEL_BUY_OPTIONAL_FIELDS, SheetPatchV1, SimulationError, RuntimePackV1
+from .types import COMMAND_FIELDS, MODEL_BUY_OPTIONAL_FIELDS, MODEL_TRAINING_OPTIONAL_FIELDS, SheetPatchV1, SimulationError, RuntimePackV1
 
 
 ARCHETYPES = ("balanced", "all_tech_no_org", "do_nothing", "overspender")
@@ -146,6 +146,9 @@ def _command_payload(command: Any) -> dict[str, Any]:
     if command.op == "model_buy":
         allowed |= MODEL_BUY_OPTIONAL_FIELDS
         optional |= MODEL_BUY_OPTIONAL_FIELDS
+    elif command.op == "model_training":
+        allowed |= MODEL_TRAINING_OPTIONAL_FIELDS
+        optional |= MODEL_TRAINING_OPTIONAL_FIELDS
     return {
         key: value for key, value in raw.items()
         if key in allowed and not (key in optional and value is None)

@@ -33,7 +33,7 @@ def set_range(locator, value):
 
 
 def remove_planned(page, main):
-    planned = main.locator("button.dc-card").filter(has_text="Planned").first
+    planned = main.locator("button.dc-card").filter(has_text="New this round").first
     expect(planned).to_be_visible()
     planned.click()
     dialog = page.get_by_role("dialog")
@@ -108,7 +108,7 @@ def main():
         set_range(dialog.get_by_label("Security and monitoring"), 70)
         dialog.get_by_role("button", name="Save plan for this round").click()
         expect(main_loc.get_by_role("status").filter(has_text="Plan saved for this round.")).to_be_visible()
-        planned = main_loc.locator("button.dc-card").filter(has_text="Planned").first
+        planned = main_loc.locator("button.dc-card").filter(has_text="New this round").first
         expect(planned).to_be_visible()
         planned.click()
         dialog = page.get_by_role("dialog")
@@ -145,7 +145,7 @@ def main():
         dialog.get_by_label("People trained, percent").fill("80")
         dialog.get_by_role("button", name="Save plan for this round").click()
         expect(main_loc.get_by_role("status").filter(has_text="Plan saved for this round.")).to_be_visible()
-        planned = main_loc.locator("button.dc-card").filter(has_text="Planned").first
+        planned = main_loc.locator("button.dc-card").filter(has_text="New this round").first
         expect(planned).to_be_visible()
         planned.click()
         dialog = page.get_by_role("dialog")
@@ -154,13 +154,14 @@ def main():
         dialog.get_by_role("button", name="Close", exact=True).click()
         remove_planned(page, main_loc)
 
-        # Rollout View is empty on Round 1, but its empty state offers an active Add action.
+        # Rollout View is empty on Round 1; rollout is for new systems and offers no Add action.
         page.get_by_role("link", name="Rollout", exact=True).click()
         page.wait_for_timeout(700)
         main_loc = page.locator("main").first
-        main_loc.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
-        expect(main_loc.get_by_role("button", name=re.compile(r"Add a new rollout plan")).first).to_be_visible()
-        expect(main_loc.get_by_text(re.compile(r"No rollout plans yet"))).to_be_visible()
+        expect(main_loc.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
+        main_loc.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
+        expect(main_loc.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
+        expect(main_loc.get_by_text(re.compile(r"No new systems are planned this round"))).to_be_visible()
 
         assert not errors, f"page errors: {errors}"
         browser.close()

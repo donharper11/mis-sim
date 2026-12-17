@@ -31,8 +31,9 @@ COMMAND_CATEGORIES = {
     "respond": "event_response", "request_capital": "capital_request",
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
+    "model_training": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
 MODEL_TRAINING_FORMATS = {"class", "online", "vendor", "job"}
@@ -42,6 +43,9 @@ MODEL_BUY_OPTIONAL_FIELDS = {
     "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
     "rollout_redesign", "rollout_rights", "rollout_project_team", "rollout_sponsor",
     "rollout_power_users", "rollout_incentives",
+}
+MODEL_TRAINING_OPTIONAL_FIELDS = {
+    "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
 }
 MODEL_ROLLOUT_SCORE_FIELDS = {
     "rollout_redesign", "rollout_rights", "rollout_project_team",
@@ -66,6 +70,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_buy": ("option", "rollout", "train", "licences", "cutover"),
     "model_data": ("action", "entity"),
     "model_hire": ("kind", "units"),
+    "model_training": ("target", "train"),
 }
 NULLABLE_COMMAND_FIELDS = {"primary_for", "entity", "tier", "owner", "sponsor", "asset", "note"}
 
@@ -145,6 +150,7 @@ class CommandV1(StrictModel):
     amount: StrictInt | None = None
     reason: str | None = None
     # P2 transformation model fields
+    target: str | None = None
     rollout: str | None = None
     train: float | None = None
     licences: float | None = None
@@ -174,7 +180,8 @@ class CommandV1(StrictModel):
         if self.op not in COMMAND_CATEGORIES:
             raise ValueError("unknown command operation")
         fields = COMMAND_FIELDS[self.op]
-        extra = MODEL_BUY_OPTIONAL_FIELDS if self.op == "model_buy" else set()
+        extra = (MODEL_BUY_OPTIONAL_FIELDS if self.op == "model_buy"
+                 else MODEL_TRAINING_OPTIONAL_FIELDS if self.op == "model_training" else set())
         unexpected = self.model_fields_set - (set(fields) | {"key", "op"} | extra)
         if unexpected:
             raise ValueError(f"fields not allowed for {self.op}: {sorted(unexpected)}")
@@ -213,13 +220,20 @@ class CommandV1(StrictModel):
             for share in (self.train, self.licences):
                 if share is not None and (isinstance(share, bool) or not math.isfinite(share) or not 0 <= share <= 1):
                     raise ValueError("train and licences are shares between 0 and 1")
-        if self.op == "model_buy":
-            if self.tier is not None and self.tier not in MODEL_TIERS:
-                raise ValueError("tier must be basic, standard, advanced or premium")
+        if self.op in {"model_buy", "model_training"}:
             if self.training_format is not None and self.training_format not in MODEL_TRAINING_FORMATS:
                 raise ValueError("training_format must be class, online, vendor or job")
             if self.training_provider is not None and self.training_provider not in MODEL_TRAINING_PROVIDERS:
                 raise ValueError("training_provider must be hr, vendor or integrator")
+            if self.training_hours is not None and not 2 <= self.training_hours <= 40:
+                raise ValueError("training_hours must be between 2 and 40")
+            for name in ("training_practice", "training_coach"):
+                value = getattr(self, name)
+                if value is not None and not 0 <= value <= 100:
+                    raise ValueError(f"{name} must be between 0 and 100")
+        if self.op == "model_buy":
+            if self.tier is not None and self.tier not in MODEL_TIERS:
+                raise ValueError("tier must be basic, standard, advanced or premium")
             if self.addons is not None:
                 if len(self.addons) > 10:
                     raise ValueError("addons must map up to 10 add-on keys")
@@ -227,12 +241,6 @@ class CommandV1(StrictModel):
                     _key(key)
                     if not 0 <= level <= 100:
                         raise ValueError("addon levels must be between 0 and 100")
-            if self.training_hours is not None and not 2 <= self.training_hours <= 40:
-                raise ValueError("training_hours must be between 2 and 40")
-            for name in ("training_practice", "training_coach"):
-                value = getattr(self, name)
-                if value is not None and not 0 <= value <= 100:
-                    raise ValueError(f"{name} must be between 0 and 100")
             for name in MODEL_ROLLOUT_SCORE_FIELDS:
                 value = getattr(self, name)
                 if value is not None and not 0 <= value <= 100:

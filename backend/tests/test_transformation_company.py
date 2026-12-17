@@ -83,8 +83,12 @@ def test_baseline_view_uses_the_packs_starting_constants():
         "note": "No formal training programs yet: learning is on the job and spreadsheet-based.",
     }
     assert {row["name"] for row in view["applications"]} == {
-        "Microsoft Exchange email", "Microsoft Excel and Access", "SQL Server 2016", "Sage 300",
+        "Microsoft Excel and Access", "Sage 300",
     }
+    classed = {row["name"]: row["asset_class"] for row in view["assets"]}
+    assert classed["Microsoft Exchange email"] == "infrastructure"
+    assert classed["SQL Server 2016"] == "infrastructure"
+    assert classed["Microsoft Excel and Access"] == "application"
     assert [(row["key"], row["weight_text"]) for row in view["perspectives"]] == [
         ("financial", "25%"), ("customer", "25%"), ("internal", "25%"), ("learning", "25%"),
     ]

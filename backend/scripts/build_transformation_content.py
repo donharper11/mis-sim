@@ -31,6 +31,8 @@ UNIT_KEYS = {"inbound": "inbound_logistics", "operations": "operations", "outbou
 UNLOCKS = {
     "bi_olap": {"requires": [["warehouse"], ["integration"]], "max_error": {},
                 "why": "needs a warehouse and integration live"},
+    "data_mart": {"requires": [["warehouse", "lake"]], "max_error": {},
+                  "why": "needs a data warehouse or data lake live"},
     "ml_forecast": {"requires": [["warehouse", "lake"], ["integration"]], "max_error": {"item": 0.05, "customer": 0.05},
                     "why": "needs a data store, integration, and item/customer error <= 5%"},
     "ai_vision": {"requires": [["hybrid_mes", "siemens_mes"]], "max_error": {"production": 0.05},
@@ -117,27 +119,36 @@ BASELINE = {
     ],
     "platform_note": "One server room; no monitoring, no disaster recovery, limited capacity.",
     "assets": [
-        {"key": "server_room", "name": "Dell PowerEdge servers", "category": "Infrastructure", "vendor": "Dell",
-         "used_for": "Run Sage 300, file shares and the stock database", "implemented": "Round 0", "rating": "Fair"},
-        {"key": "server_os", "name": "Windows Server 2019", "category": "Infrastructure", "vendor": "Microsoft",
-         "used_for": "Server hosts in the server room", "implemented": "Round 0", "rating": "Fair"},
-        {"key": "desktops", "name": "HP EliteDesk desktop PCs", "category": "End-user", "vendor": "HP",
-         "used_for": "Office and plant-floor work", "implemented": "Round 0", "rating": "Fair"},
-        {"key": "phones", "name": "Company Android phones", "category": "End-user", "vendor": "Android",
-         "used_for": "Calls, email and approvals away from a desk", "implemented": "Round 0", "rating": "Fair"},
+        {"key": "server_room", "name": "Dell PowerEdge servers", "category": "Infrastructure", "asset_class": "infrastructure",
+         "vendor": "Dell", "used_for": "Run Sage 300, file shares and the stock database", "implemented": "Round 0", "rating": "Fair",
+         "training_units": ["tech"]},
+        {"key": "server_os", "name": "Windows Server 2019", "category": "Infrastructure", "asset_class": "infrastructure",
+         "vendor": "Microsoft", "used_for": "Server hosts in the server room", "implemented": "Round 0", "rating": "Fair",
+         "training_units": ["tech"]},
+        {"key": "desktops", "name": "HP EliteDesk desktop PCs", "category": "End-user", "asset_class": "infrastructure",
+         "vendor": "HP", "used_for": "Office and plant-floor work", "implemented": "Round 0", "rating": "Fair",
+         "training_units": ["inbound", "operations", "outbound", "sales", "service", "firm", "hr", "tech", "procurement"]},
+        {"key": "phones", "name": "Company Android phones", "category": "End-user", "asset_class": "infrastructure",
+         "vendor": "Android", "used_for": "Calls, email and approvals away from a desk", "implemented": "Round 0", "rating": "Fair",
+         "training_units": ["inbound", "operations", "outbound", "sales", "service", "firm", "hr", "tech", "procurement"]},
         {"key": "plant_equipment", "name": "Automated assembly line and 2 robot cells", "category": "Plant",
-         "vendor": "Mixed", "used_for": "Coating, stacking and pack assembly on Lines 1 and 2",
-         "implemented": "Round 0", "rating": "Good"},
-        {"key": "firewall", "name": "Perimeter firewall", "category": "Network", "vendor": "Network appliance",
-         "used_for": "Office and plant internet access", "implemented": "Round 0", "rating": "Fair"},
-        {"key": "email", "name": "Microsoft Exchange email", "category": "Collaboration", "vendor": "Microsoft",
-         "used_for": "Email and the shared service inbox", "implemented": "Round 0", "rating": "Good"},
-        {"key": "spreadsheets", "name": "Microsoft Excel and Access", "category": "Applications", "vendor": "Microsoft",
-         "used_for": "Planning, stock sheets, customer lists and AP matching", "implemented": "Round 0", "rating": "Weak"},
-        {"key": "stock_database", "name": "SQL Server 2016", "category": "Data", "vendor": "Microsoft",
-         "used_for": "Stock database behind the planners' spreadsheets", "implemented": "Round 0", "rating": "Fair"},
-        {"key": "erp", "name": "Sage 300", "category": "Applications", "vendor": "Sage",
-         "used_for": "Accounting, order entry and purchasing records", "implemented": "Round 0", "rating": "Weak"},
+         "asset_class": "infrastructure", "vendor": "Mixed", "used_for": "Coating, stacking and pack assembly on Lines 1 and 2",
+         "implemented": "Round 0", "rating": "Good", "training_units": ["operations"]},
+        {"key": "firewall", "name": "Perimeter firewall", "category": "Network", "asset_class": "infrastructure",
+         "vendor": "Network appliance", "used_for": "Office and plant internet access", "implemented": "Round 0", "rating": "Fair",
+         "training_units": ["tech"]},
+        {"key": "email", "name": "Microsoft Exchange email", "category": "Collaboration", "asset_class": "infrastructure",
+         "vendor": "Microsoft", "used_for": "Email and the shared service inbox", "implemented": "Round 0", "rating": "Good",
+         "training_units": ["inbound", "operations", "outbound", "sales", "service", "firm", "hr", "tech", "procurement"]},
+        {"key": "spreadsheets", "name": "Microsoft Excel and Access", "category": "Applications", "asset_class": "application",
+         "vendor": "Microsoft", "used_for": "Planning, stock sheets, customer lists and AP matching", "implemented": "Round 0", "rating": "Weak",
+         "training_units": ["inbound", "operations", "outbound", "sales", "firm", "hr", "procurement"]},
+        {"key": "stock_database", "name": "SQL Server 2016", "category": "Data", "asset_class": "infrastructure",
+         "vendor": "Microsoft", "used_for": "Stock database behind the planners' spreadsheets", "implemented": "Round 0", "rating": "Fair",
+         "training_units": ["operations", "inbound"]},
+        {"key": "erp", "name": "Sage 300", "category": "Applications", "asset_class": "application", "vendor": "Sage",
+         "used_for": "Accounting, order entry and purchasing records", "implemented": "Round 0", "rating": "Weak",
+         "training_units": ["firm", "procurement", "inbound", "operations"]},
     ],
 }
 
@@ -158,6 +169,8 @@ OPTION_NAMES = {
     "mdm": "Master data management", "bi_olap": "BI and OLAP",
     "ml_forecast": "Forecasting", "ai_vision": "Vision inspection",
     "ai_invoice": "Invoice matching", "ai_churn": "Churn prediction",
+    "collab": "Collaboration and email suite", "knowledge": "Knowledge and content management",
+    "data_mart": "Department data mart",
 }
 ROLLOUT_NAMES = {
     "none": "None, announcement only",
@@ -318,6 +331,7 @@ DECISION_FIELDS = {
             "integrator": {"label": "Accenture (integrator)", "cost_multiplier": 1.35, "effect_multiplier": 1.10},
         },
         "baseline": {"format": "class", "provider": "hr", "hours": 12, "practice": 40, "coach": 20},
+        "existing_per_user": 0.0002,
         "hours_min": 2, "hours_max": 40, "practice_min": 0, "practice_max": 100, "coach_min": 0, "coach_max": 100,
         "weights": {
             "hours_effect": 0.012, "practice_effect": 0.0015, "coach_effect": 0.0012,
@@ -381,6 +395,45 @@ DECISION_FIELDS = {
     },
 }
 
+# Pack 0.7.0 additions. Kept as explicit pack content so the design/10 reference model and
+# golden calibration stay unchanged; these options unlock only when chosen by a team.
+EXTRA_OPTIONS = {
+    "collab": dict(capex=.30, opex=.05, lead=1, fit=None, kind="buy", risk="L",
+                   caps={"enterprise_collaboration": .85},
+                   units=["inbound", "operations", "outbound", "sales", "service", "firm", "hr", "tech", "procurement"]),
+    "knowledge": dict(capex=.20, opex=.03, lead=1, fit=None, kind="buy", risk="L",
+                      caps={"knowledge_mgmt": .85},
+                      units=["inbound", "operations", "outbound", "sales", "service", "firm", "hr", "tech", "procurement"]),
+    "data_mart": dict(capex=.12, opex=.02, lead=1, fit=None, kind="buy", risk="L",
+                      caps={"reporting_olap": .55, "data_store": .45},
+                      units=["firm", "sales", "operations"]),
+}
+EXTRA_NEEDS = {"collab": 1, "knowledge": 1, "data_mart": 7}
+EXTRA_CATEGORIES = {"collab": "Collaboration", "knowledge": "Knowledge", "data_mart": "Data mart"}
+ASSET_CLASS = {
+    # Shared Enterprise Infrastructure: firm-wide platforms, data foundations, collaboration and knowledge.
+    "cloud": "infrastructure", "onprem": "infrastructure", "hybrid_plat": "infrastructure",
+    "warehouse": "infrastructure", "lake": "infrastructure", "integration": "infrastructure",
+    "mdm": "infrastructure", "collab": "infrastructure", "knowledge": "infrastructure",
+    # Department Applications: unit-facing operational tools and use-case analytics/AI.
+    "sap": "application", "netsuite": "application", "kingdee": "application",
+    "custom_erp": "application", "hybrid_erp": "application",
+    "siemens_mes": "application", "hybrid_mes": "application",
+    "scm_suite": "application", "extranet": "application", "edi": "application",
+    "salesforce": "application", "hubspot": "application", "workday": "application",
+    "bi_olap": "application", "data_mart": "application",
+    "ml_forecast": "application", "ai_vision": "application",
+    "ai_invoice": "application", "ai_churn": "application",
+}
+EXTRA_CAP_ENTITY = {"enterprise_collaboration": "employee", "knowledge_mgmt": "employee"}
+# Additive KPI weights only matter when a team buys the new pack options; teams without them
+# keep the exact calibrated design/10 scores.
+KPI_EXTRA_WEIGHTS = {
+    "K20_turnover": {"enterprise_collaboration": .10, "knowledge_mgmt": .10},
+}
+ALL_UNITS = ["inbound", "operations", "outbound", "sales", "service", "firm", "hr", "tech", "procurement"]
+
+
 def _model():
     spec = importlib.util.spec_from_file_location("market_model", MODEL)
     module = importlib.util.module_from_spec(spec)
@@ -395,8 +448,10 @@ def _float(value):
 def content() -> dict:
     m = _model()
     unit = lambda u: UNIT_KEYS[u]  # noqa: E731
-    if set(OPTION_NAMES) != set(m.O):
-        raise SystemExit(f"option names drifted from the catalog: {set(OPTION_NAMES) ^ set(m.O)}")
+    if set(OPTION_NAMES) != set(m.O) | set(EXTRA_OPTIONS):
+        raise SystemExit(f"option names drifted from the catalog: {set(OPTION_NAMES) ^ (set(m.O) | set(EXTRA_OPTIONS))}")
+    if set(ASSET_CLASS) != set(OPTION_NAMES):
+        raise SystemExit(f"asset classes missing options: {set(OPTION_NAMES) ^ set(ASSET_CLASS)}")
     if set(NEED_NAMES) != set(m.NEED.values()):
         raise SystemExit(f"need names drifted from the catalog: {set(NEED_NAMES) ^ set(m.NEED.values())}")
     if set(ROLLOUT_NAMES) != set(m.PROMO) or set(CUTOVER_NAMES) != set(m.PRICE_SCORE) or set(HIRE_NAMES) != set(m.HIRE_COST):
@@ -406,14 +461,23 @@ def content() -> dict:
     if set(HEADCOUNT) != {unit(u) for u in m.POOL}:
         raise SystemExit(f"headcount units drifted: {set(HEADCOUNT) ^ {unit(u) for u in m.POOL}}")
     options = {}
-    for key, o in m.O.items():
+    for key, o in {**m.O, **EXTRA_OPTIONS}.items():
         options[key] = {
             "name": OPTION_NAMES[key],
             "capex": o["capex"], "opex": o["opex"], "lead": o["lead"], "fit": o["fit"], "kind": o["kind"],
             "risk": o["risk"], "caps": dict(o["caps"]), "units": [unit(u) for u in o["units"]],
-            "platform": o.get("platform"), "store": o.get("store"), "need": m.NEED[key],
+            "platform": o.get("platform"), "store": o.get("store"),
+            "need": m.NEED[key] if key in m.NEED else EXTRA_NEEDS[key],
+            "asset_class": ASSET_CLASS[key],
+            **({"category": EXTRA_CATEGORIES[key]} if key in EXTRA_CATEGORIES else {}),
         }
-    cap_entity = {cap: (list(dep) if isinstance(dep, tuple) else [dep]) for cap, dep in m.CAP_ENTITY.items()}
+    baseline = {**BASELINE, "assets": [
+        {**asset, "training_units": [unit(u) for u in asset.get("training_units") or []]}
+        for asset in BASELINE["assets"]
+    ]}
+    cap_entity = {cap: (list(dep) if isinstance(dep, tuple) else [dep]) for cap, dep in {**m.CAP_ENTITY, **EXTRA_CAP_ENTITY}.items()}
+    kpi_rules = {k: {"base": b, "best": best, "weights": {**dict(w), **KPI_EXTRA_WEIGHTS.get(k, {})}}
+                 for k, (b, best, w) in m.KPI_RULES.items()}
     scripts = {name: [{"round": r, **{k: _float(v) for k, v in d.items()}} for r, d in rows]
                for name, rows in m.SCRIPTS.items() if not name.startswith("_")}
     return {
@@ -466,6 +530,7 @@ def content() -> dict:
             "kinds": {"buy": "Buy", "build": "Build", "hybrid": "Hybrid"},
             "risks": {"L": "Low", "M": "Medium", "H": "High"},
             "perspectives": {"financial": "Financial", "customer": "Customer", "internal": "Internal", "learning": "Learning and growth"},
+            "asset_classes": {"infrastructure": "Infrastructure", "application": "Application"},
             "platforms": {"legacy": "Legacy server room", "cloud": "Public cloud", "onprem": "On premises", "hybrid": "Hybrid"},
             "entities": ENTITY_DISPLAY,
             "market": ["revenue", "operating_profit", "op_margin", "demand", "sold"],
@@ -477,7 +542,7 @@ def content() -> dict:
             "unit_codes": UNIT_CODES,
             "kpi_units": KPI_UNITS,
         },
-        "baseline": BASELINE,
+        "baseline": baseline,
         "decision_fields": DECISION_FIELDS,
         "use": {"support_hours_base": 2000, "support_hours_per_hire": {"support": 400, "integration": 400},
                 "support_need_new": 1.0, "support_need_settled": 0.3, "settle_rounds": 2,
@@ -517,7 +582,7 @@ def content() -> dict:
             },
         },
         "kpis": {
-            "rules": {k: {"base": b, "best": best, "weights": dict(w)} for k, (b, best, w) in m.KPI_RULES.items()},
+            "rules": kpi_rules,
             "order": list(m.KPI_ORDER),
             "drift": {k: {"per_round": v, "stopped_by": m.DRIFT_STOPPED_BY[k]} for k, v in m.DRIFT.items()},
             "drift_stop_level": 0.3,

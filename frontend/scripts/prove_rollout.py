@@ -64,19 +64,21 @@ def main() -> None:
         page.get_by_role("link", name="Rollout", exact=True).click()
         expect(page.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
         main = page.locator("main").first
-        expect(main.get_by_role("button", name=re.compile(r"View existing rollout plans")).first).to_be_visible()
-        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan")).first).to_be_visible()
-        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
-        expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
-        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan")).first).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).first).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
+        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
+        expect(main.get_by_role("heading", name="View new-system rollout plans", exact=True)).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
         hubspot = main.get_by_role("button", name=re.compile(r"HubSpot")).first
         expect(hubspot).to_be_visible()
         hubspot.click()
         dialog = page.get_by_role("dialog")
         expect(dialog).to_be_visible()
         assert dialog.bounding_box()["width"] >= 900, "rollout modal is not wide enough to read"
-        for text in ("HubSpot", "Basic training", "Big bang", "10% trained", "25% licensed"):
+        for text in ("HubSpot", "Basic training", "Big bang", "10% trained", "25% licensed", "Training coverage:"):
             expect(dialog.get_by_text(text, exact=False).first).to_be_visible()
+        expect(dialog.get_by_label("People trained, percent")).to_have_count(0)
+        expect(dialog.get_by_text("set on the Training screen", exact=False).first).to_be_visible()
         dialog.get_by_role("button", name="Close", exact=True).click()
         for sample in SAMPLE:
             expect(page.get_by_text(sample)).to_have_count(0)

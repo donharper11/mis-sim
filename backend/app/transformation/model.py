@@ -154,6 +154,8 @@ def _check_decision_fields(c: dict[str, Any]) -> None:
         raise ValueError("decision_fields.training.baseline must name a valid format and provider")
     if not all(isinstance(base.get(name), (int, float)) for name in ("hours", "practice", "coach")):
         raise ValueError("decision_fields.training.baseline needs hours, practice and coach")
+    if not isinstance(training.get("existing_per_user"), (int, float)):
+        raise ValueError("decision_fields.training.existing_per_user must be numeric")
     for name in ("hours_min", "hours_max", "practice_min", "practice_max", "coach_min", "coach_max",
                  "effect_min", "effect_cap", "cost_min", "cost_cap"):
         if not isinstance(training.get(name), (int, float)):
@@ -186,9 +188,16 @@ def _check_display(c: dict[str, Any]) -> None:
     named = {item["id"]: item["name"] for item in needs}
     if c["scoring"]["needs"] != len(needs):
         raise ValueError("scoring.needs must equal the number of catalog needs")
+    asset_classes = display.get("asset_classes") or {}
+    if not isinstance(asset_classes, dict) or not asset_classes:
+        raise ValueError("display.asset_classes must name the catalog asset classes")
     for key, option in c["options"].items():
         if option.get("need") not in named:
             raise ValueError(f"option {key} need is not in display.needs")
+        if option.get("asset_class") not in asset_classes:
+            raise ValueError(f"option {key} asset_class is not in display.asset_classes")
+        if option.get("category") is not None and (not isinstance(option["category"], str) or not option["category"].strip()):
+            raise ValueError(f"option {key} category must be a student label")
         name = option.get("name")
         if not isinstance(name, str) or not name.strip() or "_" in name or name == key:
             raise ValueError(f"option {key} needs a student name")
@@ -196,6 +205,12 @@ def _check_display(c: dict[str, Any]) -> None:
             raise ValueError(f"option {key} kind has no student word")
         if option["risk"] not in display.get("risks", {}):
             raise ValueError(f"option {key} risk has no student word")
+    for asset in (c.get("baseline") or {}).get("assets") or []:
+        if asset.get("asset_class") not in asset_classes:
+            raise ValueError(f"baseline asset {asset.get('key')} asset_class is not in display.asset_classes")
+        for unit in asset.get("training_units") or []:
+            if unit not in c["units"]:
+                raise ValueError(f"baseline asset {asset.get('key')} serves unknown training unit {unit}")
     for family in ("rollout", "cutover", "hires"):
         for key, row in c[family].items():
             label = row.get("name")
@@ -296,6 +311,7 @@ class Team:
     cleansing: set[str] = field(default_factory=set)
     audited: set[str] = field(default_factory=set)
     hires: dict[str, int] = field(default_factory=dict)
+    existing_training: dict[str, dict] = field(default_factory=dict)
     platform: str = "legacy"
     platform_pending: tuple[str, int] | None = None
     budget_left: float = 0.0
@@ -452,6 +468,25 @@ def _effective_train(c: dict[str, Any], decision: dict) -> float:
     return min(1.0, float(decision["train"]) * effect)
 
 
+def _existing_units(c: dict[str, Any], target: str) -> list[str]:
+    """Units served by an existing/inherited system targeted by a training-only decision."""
+    if target in c["options"]:
+        return list(c["options"][target]["units"])
+    for asset in (c.get("baseline") or {}).get("assets") or []:
+        if asset.get("key") == target:
+            return list(asset.get("training_units") or [])
+    return []
+
+
+def _existing_training_cost(c: dict[str, Any], decision: dict) -> float:
+    fields = _decision_fields(c).get("training") or {}
+    rate = float(fields.get("existing_per_user", 0.0))
+    units = _existing_units(c, decision["existing_training"])
+    if not units or not rate:
+        return 0.0
+    return rate * _pool(c, units) * float(decision.get("train", 0.0)) * _training_profile(c, decision)[0]
+
+
 def _rollout_asset_cost(c: dict[str, Any], decision: dict) -> float:
     total = 0.0
     for key, row in (_decision_fields(c).get("rollout_assets") or {}).items():
@@ -463,7 +498,10 @@ def _rollout_asset_cost(c: dict[str, Any], decision: dict) -> float:
 
 def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]) -> None:
     """Step 1. `decisions` are this round's: audit/cleanse/govern (entity), hire (kind, n),
-    buy (option, rollout, train, licences, cutover)."""
+    buy (option, rollout, train, licences, cutover), and training-only plans for existing
+    inherited or previously owned systems."""
+    prior_buys = set(team.buy)
+    baseline_keys = {asset["key"] for asset in (c.get("baseline") or {}).get("assets") or []}
     team.budget_left += c["budget_per_round"]
     for item in list(team.pending_capex):
         key, amount, left = item
@@ -482,6 +520,17 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             team.governed.add(d["govern"])
         if "hire" in d:
             team.hires[d["hire"]] = team.hires.get(d["hire"], 0) + d.get("n", 1)
+        if "existing_training" in d:
+            target = d["existing_training"]
+            if target in c["options"]:
+                if target not in prior_buys:
+                    raise DecisionError(f"{team.name} R{t}: {target} is not an existing system to train; plan it as a new purchase instead")
+            elif target not in baseline_keys:
+                raise DecisionError(f"{team.name} R{t}: {target} is not an existing system in this case")
+            if not _existing_units(c, target):
+                raise DecisionError(f"{team.name} R{t}: {target} has no training audience")
+            _spend(team, f"training existing {target}", _existing_training_cost(c, d))
+            team.existing_training[target] = dict(d)
         if "buy" in d:
             key = d["buy"]; o = c["options"][key]
             ok, why = unlock_ok(c, key, team, t)
@@ -776,6 +825,10 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
         for key, decision in s.buy.items():
             share = float(decision["train"])
             for unit in c["options"][key]["units"]:
+                best_train[unit] = max(best_train.get(unit, 0.0), share)
+        for target, decision in s.existing_training.items():
+            share = _effective_train(c, decision)
+            for unit in _existing_units(c, target):
                 best_train[unit] = max(best_train.get(unit, 0.0), share)
         users = sum(unit["pool"] for unit in c["units"].values())
         trained = sum(c["units"][unit]["pool"] * share for unit, share in best_train.items())

@@ -135,21 +135,20 @@ def main() -> None:
         expect(dialog.get_by_text("100% licensed", exact=False).first).to_be_visible()
         dialog.get_by_role("button", name="Close", exact=True).click()
 
-        # Rollout: the same saved decision appears with its rollout details; edit and reload.
+        # Rollout: new systems only; same saved decision appears with its delivery details.
         page.get_by_role("link", name="Rollout", exact=True).click()
         expect(main.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
-        main.get_by_role("button", name=re.compile(r"Add a new rollout plan")).first.click()
-        wizard = page.get_by_role("dialog", name="Add a new rollout plan")
-        expect(wizard).to_be_visible()
-        wizard.locator("button[aria-pressed]").first.click()
-        wizard.get_by_role("button", name=re.compile(r"Next: rollout approach")).click()
-        expect(wizard.get_by_label("Senior sponsorship, percent")).to_be_visible()
-        expect(wizard.get_by_text("Complementary rollout assets", exact=False).first).to_be_visible()
-        wizard.get_by_role("button", name="Close", exact=True).click()
-        expect(page.get_by_role("dialog")).to_have_count(0)
-        expect(main.get_by_role("button", name=re.compile(r"View existing rollout plans")).first).to_be_visible()
-        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
-        expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
+        expect(main.get_by_text("Rollout applies to new systems only", exact=False).first).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
+        expect(main.get_by_role("heading", name="View new-system rollout plans", exact=True)).to_be_visible()
+        filters = main.get_by_role("group", name="Filter by asset class")
+        filters.get_by_role("button", name="Applications").click()
+        expect(main.get_by_text("HubSpot", exact=False).first).to_be_visible()
+        filters.get_by_role("button", name="Infrastructure").click()
+        expect(main.get_by_text("HubSpot", exact=False)).to_have_count(0)
+        filters.get_by_role("button", name="All").click()
+        expect(main.get_by_text("Dell PowerEdge servers", exact=False)).to_have_count(0)
         expect(main.get_by_text("Basic training", exact=False).first).to_be_visible()
         expect(main.get_by_text("Big bang", exact=False).first).to_be_visible()
         dialog = open_modal_card(main, "HubSpot")
@@ -172,7 +171,7 @@ def main() -> None:
         page.get_by_role("link", name="Rollout", exact=True).click()
         page.wait_for_timeout(600)
         main = page.locator("main").first
-        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
+        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
         dialog = open_modal_card(main, "HubSpot")
         expect(dialog.get_by_label("Licences, percent")).to_have_value("75")
         expect(dialog.get_by_label("Senior sponsorship, percent")).to_have_value("40")
@@ -232,9 +231,11 @@ def main() -> None:
         expect(main.get_by_role("button", name=re.compile(r"Add a new infrastructure")).first).to_be_visible()
         cards = main.locator("button.dc-card")
         expect(cards.first).to_be_visible()
-        assert cards.count() == 6, "infrastructure should list the six inherited hardware, network and plant items"
-        for app_copy in ("Sage 300", "Microsoft Excel and Access", "SQL Server 2016"):
-            expect(main.get_by_text(app_copy, exact=True)).to_have_count(0)
+        assert cards.count() == 8, "infrastructure should list the six hardware/network/plant items plus inherited Exchange email and SQL Server"
+        for outside in ("Sage 300", "Microsoft Excel and Access"):
+            expect(main.get_by_text(outside, exact=True)).to_have_count(0)
+        expect(main.get_by_text("Microsoft Exchange email", exact=False).first).to_be_visible()
+        expect(main.get_by_text("SQL Server 2016", exact=False).first).to_be_visible()
         dialog = open_modal_card(main, "Dell PowerEdge servers")
         expect(dialog.get_by_text("Inherited at Round 0", exact=False).first).to_be_visible()
         dialog.get_by_role("button", name="Close", exact=True).click()
@@ -243,7 +244,9 @@ def main() -> None:
         expect(wizard).to_be_visible()
         options = wizard.locator("button[aria-pressed]")
         expect(options.first).to_be_visible()
-        assert 1 <= options.count() <= 8, "infrastructure wizard must show platform, data or AI options only"
+        assert 1 <= options.count() <= 10, "infrastructure wizard must show shared enterprise platform, data, AI, collaboration and knowledge options"
+        expect(wizard.get_by_role("button", name=re.compile(r"Collaboration and email suite"))).to_be_visible()
+        expect(wizard.get_by_role("button", name=re.compile(r"Knowledge and content management"))).to_be_visible()
         wizard.get_by_role("button", name=re.compile(r"Public cloud")).first.click()
         wizard.get_by_role("button", name=re.compile(r"Next: configure add-ons")).click()
         for label in ("Integration and master data", "Analytics and AI", "Workflow automation",
@@ -283,7 +286,7 @@ def main() -> None:
         page.get_by_role("link", name="Rollout", exact=True).click()
         page.wait_for_timeout(600)
         main = page.locator("main").first
-        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
+        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
         dialog = open_modal_card(main, "HubSpot")
         dialog.get_by_role("button", name="Remove from plan").click()
         expect(main.get_by_role("status").filter(has_text="Removed from this round's plan.")).to_be_visible()

@@ -199,3 +199,73 @@ score and phased cut-over carries a capital multiplier; people trained plus trai
 quality drive initial adoption and capacity; licences drive the capacity ratio and per-round
 opex. They are therefore kept in the engine and sheet contract, just edited on their owning
 screens instead of duplicated everywhere.
+
+### Pack 0.7.0 — asset classes, new shared-enterprise options and existing-system training (2026-12-16)
+
+**Asset class is separate from need.** The model's need ids (1 Platform, 2 ERP, 3 MES,
+4 Supply chain, 5 CRM, 6 HR, 7 Data, 8 AI) are business-capability domains used by
+capabilities, unlocks and scoring. They are not the catalog split. Every option now carries
+an explicit `asset_class`:
+
+- `infrastructure` — shared enterprise services: Public cloud, On-premises refresh, Hybrid
+  platform, Cloud warehouse, Data lake, Integration platform, Master data management,
+  Collaboration and email suite, Knowledge and content management.
+- `application` — department applications: ERP (enterprise-scoped: SAP, NetSuite, Kingdee,
+  Custom ERP, Hybrid ERP), MES, supply chain, CRM, HR, BI and OLAP, Department data mart,
+  and the AI use cases (forecasting, vision inspection, invoice matching, churn prediction).
+
+The Applications and IT infrastructure catalogs filter by `asset_class`, not by need.
+Inherited classification follows the same rule: Exchange email and SQL Server are
+infrastructure (collaboration and data); Excel/Access and Sage 300 are applications.
+
+New options in 0.7.0:
+
+- `collab` — Collaboration and email suite: need 1 Platform, category Collaboration,
+  infrastructure, capex $0.30M, opex $0.05M/round, lead 1, capability
+  `enterprise_collaboration` 0.85, all nine units.
+- `knowledge` — Knowledge and content management: need 1 Platform, category Knowledge,
+  infrastructure, capex $0.20M, opex $0.03M/round, lead 1, capability `knowledge_mgmt` 0.85,
+  all nine units.
+- `data_mart` — Department data mart: need 7 Data, category Data mart, application, capex
+  $0.12M, opex $0.02M/round, lead 1, capabilities `reporting_olap` 0.55 and `data_store`
+  0.45; unlocks when a warehouse or data lake is live.
+
+Collaboration and knowledge contribute additive weights to K20 staff turnover
+(`enterprise_collaboration` 0.10, `knowledge_mgmt` 0.10). Existing scripts do not buy these
+options, so the additive terms are zero and design/10 golden parity, calibration targets and
+the ten-round 81.7% / 49.6% / 24.8% outcomes are unchanged.
+
+**Training existing systems.** A new transformation command `model_training` carries
+`target` (an inherited baseline asset key such as `email`, `stock_database`, `spreadsheets`
+or `erp`, or a previously owned option key), a training share `train`, and the same optional
+training-program fields (`training_format`, `training_provider`, `training_hours`,
+`training_practice`, `training_coach`) as a buy. The runtime maps it to an
+`existing_training` decision. The engine:
+
+- rejects unknown targets and options not already owned before this round;
+- charges training at `decision_fields.training.existing_per_user` (0.0002 $M per user),
+  the target units' system-user pool, the training share and the program cost multiplier;
+- stores the plan on `Team.existing_training` and includes its effective trained share
+  (program quality multiplier applied) in K19 training coverage for the target units.
+
+Inherited baseline assets carry `training_units` (mapped to pack unit keys), and the student
+baseline payload exposes `training_unit_names` and `training_pool`.
+
+**Rollout and Training scopes.**
+
+- Rollout lists only new systems planned for the current round, across both asset classes,
+  with an Application/Infrastructure filter. It no longer shows inherited or prior-owned
+  systems and does not offer an Add action; delivery is configured on the new system's plan.
+- Training can target both new and existing systems. Its picker shows:
+  - new systems planned this round (saving edits that buy's training fields), and
+  - existing inherited assets or previously owned options (saving a training-only
+    `model_training` plan).
+- Training View Existing lists planned/owned buys, training-only existing-system programs,
+  and the inherited on-the-job baseline; both Rollout and Training expose All / Applications /
+  Infrastructure filters and asset-class badges.
+
+Proofs: `frontend/scripts/prove_training_targets.py` covers the existing/new training target
+flow, filters, modal edits, persistence and removal; `prove_decision_screens.py`,
+`prove_inherited_plans.py`, `prove_rollout.py`, `prove_company.py` and responsive checks are
+updated for asset classes, Rollout new-only and the new shared-infrastructure options.
+Backend coverage lives in `backend/tests/test_transformation_asset_classes.py`.

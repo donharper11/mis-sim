@@ -198,11 +198,15 @@ def build_student_view(
         fit = option["fit"]
         adopted = team.adopt.get(option_key, 0.0)
         lead = int(option["lead"])
+        asset_class = option.get("asset_class") or "infrastructure"
         options.append({
             "key": option_key,
             "label": option["name"],
             "need": option["need"],
             "need_name": need_names[option["need"]],
+            "category_name": option.get("category") or need_names[option["need"]],
+            "asset_class": asset_class,
+            "asset_class_label": display.get("asset_classes", {}).get(asset_class, asset_class.title()),
             "kind_label": display["kinds"][option["kind"]],
             "risk_label": display["risks"][option["risk"]],
             "capex_text": dollar_text(whole_dollars(option["capex"])),
@@ -210,6 +214,7 @@ def build_student_view(
             "capex": option["capex"],
             "opex": option["opex"],
             "pool": sum(content["units"][unit]["headcount"] for unit in option["units"]),
+            "user_pool": sum(content["units"][unit]["pool"] for unit in option["units"]),
             "lead": lead,
             "lead_text": f"{lead} round" if lead == 1 else f"{lead} rounds",
             "fit_text": "Catalog fit is not scored for this system" if fit is None else f"Catalog fit {fit:.2f}",
@@ -278,6 +283,8 @@ def build_student_view(
             "practice_max": training_fields.get("practice_max", 100),
             "coach_min": training_fields.get("coach_min", 0),
             "coach_max": training_fields.get("coach_max", 100),
+            "existing_per_user": training_fields.get("existing_per_user", 0.0),
+            "existing_per_user_text": _cost_text(training_fields.get("existing_per_user", 0.0)),
             "cost_weights": {
                 "hours": training_fields.get("weights", {}).get("hours_cost", 0.0),
                 "practice": training_fields.get("weights", {}).get("practice_cost", 0.0),

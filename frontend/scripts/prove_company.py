@@ -135,18 +135,18 @@ def main() -> None:
         expect(main.get_by_role("button", name=re.compile(r"Add a new training program")).first).to_be_visible()
         expect(main.get_by_text("Inherited on-the-job learning", exact=False).first).to_be_visible()
 
-        # Rollout: dual landing cards and View Existing inherited estate
+        # Rollout: new systems only; inherited estate is not a rollout plan and Add is not offered.
         page.get_by_role("link", name="Rollout", exact=True).click()
         expect(page.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
         main = page.locator("main").first
-        for text in ("View existing rollout plans", "Add a new rollout plan"):
+        for text in ("View new-system rollout plans", "Rollout applies to new systems only"):
             expect(main.get_by_text(text, exact=False).first).to_be_visible()
-        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
-        expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
-        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan")).first).to_be_visible()
-        for text in ("No rollout plans yet.", "10 inherited systems went live in Round 0"):
-            expect(main.get_by_text(text, exact=False).first).to_be_visible()
-        for inherited_card in ("Dell PowerEdge servers", "Sage 300", "Perimeter firewall"):
+        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
+        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
+        expect(main.get_by_role("heading", name="View new-system rollout plans", exact=True)).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
+        expect(main.get_by_text("No new systems are planned this round.", exact=False).first).to_be_visible()
+        for inherited_card in ("Dell PowerEdge servers", "Sage 300", "Perimeter firewall", "Microsoft Exchange email"):
             expect(main.get_by_role("button", name=re.compile(inherited_card))).to_have_count(0)
 
         # IT infrastructure: dual landing cards, estate list, no unit/user/data tables
@@ -159,9 +159,10 @@ def main() -> None:
         expect(main.get_by_role("heading", name="View existing infrastructure", exact=True)).to_be_visible()
         expect(main.get_by_role("button", name=re.compile(r"Add a new infrastructure")).first).to_be_visible()
         for text in ("Dell PowerEdge servers", "Windows Server 2019", "HP EliteDesk desktop PCs",
-                     "Company Android phones", "Automated assembly line and 2 robot cells", "Perimeter firewall"):
+                     "Company Android phones", "Automated assembly line and 2 robot cells", "Perimeter firewall",
+                     "Microsoft Exchange email", "SQL Server 2016"):
             expect(main.get_by_text(text, exact=False).first).to_be_visible()
-        for app_copy in ("Sage 300", "Microsoft Excel and Access", "SQL Server 2016"):
+        for app_copy in ("Sage 300", "Microsoft Excel and Access"):
             expect(main.get_by_text(app_copy, exact=True)).to_have_count(0)
         main.get_by_role("button", name=re.compile(r"Dell PowerEdge servers")).first.click()
         dialog = page.get_by_role("dialog")

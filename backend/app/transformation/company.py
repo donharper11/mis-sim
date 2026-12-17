@@ -208,8 +208,17 @@ def build_baseline(
     for key in content["data"]["entities"]:
         shown = display["entities"][key]
         data.append({"key": key, "name": shown["name"], "symptom": shown["symptom"]})
-    assets = [dict(item) for item in baseline["assets"]]
-    applications = [dict(item) for item in assets if item.get("category") in {"Applications", "Collaboration", "Data"}]
+    assets = []
+    for item in baseline["assets"]:
+        row = dict(item)
+        training_units = list(row.get("training_units") or [])
+        row["training_units"] = training_units
+        row["training_unit_names"] = [unit_labels.get(u) or humanize(u) for u in training_units]
+        row["training_pool"] = sum(int(content["units"][u]["pool"]) for u in training_units if u in content["units"])
+        row["asset_class"] = row.get("asset_class") or ("application" if row.get("category") in {"Applications"} else "infrastructure")
+        row["asset_class_label"] = display.get("asset_classes", {}).get(row["asset_class"], row["asset_class"].title())
+        assets.append(row)
+    applications = [dict(item) for item in assets if item.get("asset_class") == "application"]
     strategy_note = (display.get("strategy_notes") or {}).get(strategy_key) or {}
     trained = scoring["kpis"].get("K19_trained", {}).get("start")
     trained_value = float(trained) if trained is not None else 0.0

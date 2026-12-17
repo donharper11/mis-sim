@@ -24,6 +24,9 @@ const OPTIONAL_BUY_FIELDS = [
   "rollout_redesign", "rollout_rights", "rollout_project_team", "rollout_sponsor",
   "rollout_power_users", "rollout_incentives",
 ];
+const OPTIONAL_TRAINING_FIELDS = [
+  "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
+];
 
 export function planFrom(decisions) {
   return {
@@ -36,6 +39,13 @@ export function planFrom(decisions) {
     }),
     data: (decisions || []).filter((row) => row.op === "model_data").map((row) => ({ action: row.action, entity: row.entity })),
     hires: (decisions || []).filter((row) => row.op === "model_hire").map((row) => ({ kind: row.kind, units: row.units })),
+    training: (decisions || []).filter((row) => row.op === "model_training").map((row) => {
+      const plan = { target: row.target, train: row.train };
+      for (const field of OPTIONAL_TRAINING_FIELDS) {
+        if (row[field] !== undefined && row[field] !== null) plan[field] = row[field];
+      }
+      return plan;
+    }),
   };
 }
 
@@ -73,6 +83,15 @@ export function commandsFrom(plan) {
   for (const hire of hires) {
     if (hire.units > 0) commands.push({ key: `hire_${hire.kind}`, op: "model_hire", kind: hire.kind, units: hire.units });
   }
+  for (const row of plan?.training || []) {
+    const command = { key: `training_${row.target}`, op: "model_training", target: row.target, train: row.train };
+    for (const field of OPTIONAL_TRAINING_FIELDS) {
+      const value = row[field];
+      if (value === undefined || value === null) continue;
+      command[field] = value;
+    }
+    commands.push(command);
+  }
   return commands;
 }
 
@@ -86,7 +105,10 @@ export function mapLive(view) {
     return {
       id: option.key,
       needId: option.need,
-      cat: option.need_name,
+      cat: option.category_name || option.need_name,
+      needName: option.need_name,
+      assetClass: option.asset_class || "infrastructure",
+      assetClassLabel: option.asset_class_label || "Infrastructure",
       type: option.kind_label,
       name: option.label,
       vendor: option.need_name,
@@ -101,6 +123,7 @@ export function mapLive(view) {
       capex: Number(option.capex || 0),
       opex: Number(option.opex || 0),
       pool: Number(option.pool || 0),
+      userPool: Number(option.user_pool || option.pool || 0),
       readyText: option.lead_text,
       status: option.status,
       statusText: option.status_text,
@@ -117,6 +140,7 @@ export function mapLive(view) {
     buys: plan.buys,
     data: plan.data,
     hires: plan.hires,
+    training: plan.training,
     roles: (view?.hires || []).map((row) => ({
       key: row.key,
       label: row.label,

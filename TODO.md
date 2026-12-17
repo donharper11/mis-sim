@@ -18,7 +18,9 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
   `runtime_learning.py`, and the plain-shell `DATABASE_URL` guard failures are fixed.
-- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.6.0** (0.4.0 added the
+- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.7.0** (0.7.0 adds explicit
+  asset classes, collaboration/knowledge/data-mart options and existing-system training;
+  0.6.0 added level-based add-on sliders; 0.4.0 added the
   Round-0 inherited estate from design/10 §2 and design/09 S37/S38, unit headcounts, 10
   fictional rival company names and two non-player incumbent leaders; 0.4.1 added
   `display.strategy_notes`; 0.4.2 added `display.kpi_units` / `display.unit_codes`; 0.5.0
@@ -74,6 +76,23 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   `prove_inherited_plans.py` proves fields, save, reopen and remove for Applications, IT
   infrastructure, Training and the Rollout empty action; all existing browser proofs and B6
   still pass.
+- [x] **MODEL-FIELDS-02 / UX-REV-11 — DONE (pack 0.7.0):** asset class separated from need
+  domain. Every option now carries explicit `asset_class` (`infrastructure` = shared
+  enterprise platforms/data/collaboration/knowledge; `application` = department operational
+  tools, enterprise-scoped ERP, BI/OLAP, data mart and AI use cases). Applications and IT
+  infrastructure catalogs filter by asset class; inherited Exchange email and SQL Server are
+  infrastructure, Excel/Access and Sage 300 applications. Added `collab` (Collaboration and
+  email suite), `knowledge` (Knowledge and content management) and `data_mart` (Department
+  data mart, unlocks after warehouse/lake), with real capability effects and additive
+  K20 turnover weights; absent new options leave golden/calibration parity and 81.7/49.6/24.8
+  unchanged. Added real `model_training` command for training existing inherited/owned
+  systems (target + share + program design; cost and K19 coverage in engine). Rollout now
+  lists new systems planned this round only, with asset-class filters and no Add action.
+  Training picker exposes new planned systems and existing inherited/owned targets; training
+  View Existing lists both; saving a new target updates its buy training fields, saving an
+  existing target writes `model_training`. New `prove_training_targets.py`; all browser
+  proofs, responsive checks and B6 pass; backend tests cover asset classes, new options and
+  existing-system training.
 - [x] **UX-REV-10 — DONE:** wizard context and field ownership. Wizard steps after system
   selection show a persistent selected-system banner (code tile, name, category, sourcing,
   fit, upfront/per-round cost, lead time). Shared delivery fields are no longer duplicated

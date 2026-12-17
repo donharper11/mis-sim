@@ -26,7 +26,7 @@ from .generation import UNSPECIFIED_GENERATION, require_generation
 from .models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1
 from .types import (
     COMMAND_FIELDS,
-    MODEL_BUY_OPTIONAL_FIELDS,
+    MODEL_BUY_OPTIONAL_FIELDS, MODEL_TRAINING_OPTIONAL_FIELDS,
     CheckpointStateV1,
     CommandV1,
     PackIdentityV1,
@@ -132,6 +132,9 @@ def _command_payload(command: CommandV1) -> dict[str, Any]:
     if command.op == "model_buy":
         allowed |= MODEL_BUY_OPTIONAL_FIELDS
         optional |= MODEL_BUY_OPTIONAL_FIELDS
+    elif command.op == "model_training":
+        allowed |= MODEL_TRAINING_OPTIONAL_FIELDS
+        optional |= MODEL_TRAINING_OPTIONAL_FIELDS
     return {key: raw[key] for key in allowed if key in raw and not (key in optional and raw[key] is None)}
 
 

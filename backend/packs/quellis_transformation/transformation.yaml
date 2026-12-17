@@ -210,6 +210,7 @@ options:
     platform: cloud
     store: null
     need: 1
+    asset_class: infrastructure
   onprem:
     name: On-premises refresh
     capex: 0.9
@@ -226,6 +227,7 @@ options:
     platform: onprem
     store: null
     need: 1
+    asset_class: infrastructure
   hybrid_plat:
     name: Hybrid platform
     capex: 0.6
@@ -242,6 +244,7 @@ options:
     platform: hybrid
     store: null
     need: 1
+    asset_class: infrastructure
   sap:
     name: SAP S/4HANA Cloud
     capex: 1.8
@@ -264,6 +267,7 @@ options:
     platform: null
     store: null
     need: 2
+    asset_class: application
   netsuite:
     name: Oracle NetSuite
     capex: 1.2
@@ -286,6 +290,7 @@ options:
     platform: null
     store: null
     need: 2
+    asset_class: application
   kingdee:
     name: Kingdee Cloud
     capex: 0.9
@@ -308,6 +313,7 @@ options:
     platform: null
     store: null
     need: 2
+    asset_class: application
   custom_erp:
     name: Custom ERP
     capex: 2.6
@@ -330,6 +336,7 @@ options:
     platform: null
     store: null
     need: 2
+    asset_class: application
   hybrid_erp:
     name: Hybrid ERP
     capex: 2.1
@@ -352,6 +359,7 @@ options:
     platform: null
     store: null
     need: 2
+    asset_class: application
   siemens_mes:
     name: Siemens Opcenter
     capex: 0.9
@@ -368,6 +376,7 @@ options:
     platform: null
     store: null
     need: 3
+    asset_class: application
   hybrid_mes:
     name: Hybrid manufacturing system
     capex: 1.1
@@ -384,6 +393,7 @@ options:
     platform: null
     store: null
     need: 3
+    asset_class: application
   scm_suite:
     name: Supply chain suite
     capex: 0.7
@@ -403,6 +413,7 @@ options:
     platform: null
     store: null
     need: 4
+    asset_class: application
   extranet:
     name: Supplier extranet
     capex: 0.4
@@ -419,6 +430,7 @@ options:
     platform: null
     store: null
     need: 4
+    asset_class: application
   edi:
     name: EDI service
     capex: 0.15
@@ -437,6 +449,7 @@ options:
     platform: null
     store: null
     need: 4
+    asset_class: application
   salesforce:
     name: Salesforce
     capex: 0.4
@@ -456,6 +469,7 @@ options:
     platform: null
     store: null
     need: 5
+    asset_class: application
   hubspot:
     name: HubSpot
     capex: 0.15
@@ -475,6 +489,7 @@ options:
     platform: null
     store: null
     need: 5
+    asset_class: application
   workday:
     name: Workday
     capex: 0.35
@@ -492,6 +507,7 @@ options:
     platform: null
     store: null
     need: 6
+    asset_class: application
   warehouse:
     name: Cloud warehouse
     capex: 0.25
@@ -507,6 +523,7 @@ options:
     platform: null
     store: warehouse
     need: 7
+    asset_class: infrastructure
   lake:
     name: Data lake
     capex: 0.2
@@ -522,6 +539,7 @@ options:
     platform: null
     store: lake
     need: 7
+    asset_class: infrastructure
   integration:
     name: Integration platform
     capex: 0.2
@@ -537,6 +555,7 @@ options:
     platform: null
     store: null
     need: 7
+    asset_class: infrastructure
   mdm:
     name: Master data management
     capex: 0.25
@@ -552,6 +571,7 @@ options:
     platform: null
     store: null
     need: 7
+    asset_class: infrastructure
   bi_olap:
     name: BI and OLAP
     capex: 0.1
@@ -568,6 +588,7 @@ options:
     platform: null
     store: null
     need: 7
+    asset_class: application
   ml_forecast:
     name: Forecasting
     capex: 0.3
@@ -584,6 +605,7 @@ options:
     platform: null
     store: null
     need: 8
+    asset_class: application
   ai_vision:
     name: Vision inspection
     capex: 0.5
@@ -599,6 +621,7 @@ options:
     platform: null
     store: null
     need: 8
+    asset_class: application
   ai_invoice:
     name: Invoice matching
     capex: 0.15
@@ -614,6 +637,7 @@ options:
     platform: null
     store: null
     need: 8
+    asset_class: application
   ai_churn:
     name: Churn prediction
     capex: 0.2
@@ -629,6 +653,77 @@ options:
     platform: null
     store: null
     need: 8
+    asset_class: application
+  collab:
+    name: Collaboration and email suite
+    capex: 0.3
+    opex: 0.05
+    lead: 1
+    fit: null
+    kind: buy
+    risk: L
+    caps:
+      enterprise_collaboration: 0.85
+    units:
+    - inbound_logistics
+    - operations
+    - outbound_logistics
+    - sales_marketing
+    - service
+    - finance
+    - human_resources
+    - technology
+    - procurement
+    platform: null
+    store: null
+    need: 1
+    asset_class: infrastructure
+    category: Collaboration
+  knowledge:
+    name: Knowledge and content management
+    capex: 0.2
+    opex: 0.03
+    lead: 1
+    fit: null
+    kind: buy
+    risk: L
+    caps:
+      knowledge_mgmt: 0.85
+    units:
+    - inbound_logistics
+    - operations
+    - outbound_logistics
+    - sales_marketing
+    - service
+    - finance
+    - human_resources
+    - technology
+    - procurement
+    platform: null
+    store: null
+    need: 1
+    asset_class: infrastructure
+    category: Knowledge
+  data_mart:
+    name: Department data mart
+    capex: 0.12
+    opex: 0.02
+    lead: 1
+    fit: null
+    kind: buy
+    risk: L
+    caps:
+      reporting_olap: 0.55
+      data_store: 0.45
+    units:
+    - finance
+    - sales_marketing
+    - operations
+    platform: null
+    store: null
+    need: 7
+    asset_class: application
+    category: Data mart
 unlocks:
   bi_olap:
     requires:
@@ -636,6 +731,12 @@ unlocks:
     - - integration
     max_error: {}
     why: needs a warehouse and integration live
+  data_mart:
+    requires:
+    - - warehouse
+      - lake
+    max_error: {}
+    why: needs a data warehouse or data lake live
   ml_forecast:
     requires:
     - - warehouse
@@ -716,6 +817,10 @@ data:
     - employee
     recruiting:
     - employee
+    enterprise_collaboration:
+    - employee
+    knowledge_mgmt:
+    - employee
   audit_cost: 0.03
   cleanse_cost: 0.04
   cleanse_factor: 0.6
@@ -776,6 +881,9 @@ display:
     customer: Customer
     internal: Internal
     learning: Learning and growth
+  asset_classes:
+    infrastructure: Infrastructure
+    application: Application
   platforms:
     legacy: Legacy server room
     cloud: Public cloud
@@ -980,73 +1088,137 @@ baseline:
   - key: server_room
     name: Dell PowerEdge servers
     category: Infrastructure
+    asset_class: infrastructure
     vendor: Dell
     used_for: Run Sage 300, file shares and the stock database
     implemented: Round 0
     rating: Fair
+    training_units:
+    - technology
   - key: server_os
     name: Windows Server 2019
     category: Infrastructure
+    asset_class: infrastructure
     vendor: Microsoft
     used_for: Server hosts in the server room
     implemented: Round 0
     rating: Fair
+    training_units:
+    - technology
   - key: desktops
     name: HP EliteDesk desktop PCs
     category: End-user
+    asset_class: infrastructure
     vendor: HP
     used_for: Office and plant-floor work
     implemented: Round 0
     rating: Fair
+    training_units:
+    - inbound_logistics
+    - operations
+    - outbound_logistics
+    - sales_marketing
+    - service
+    - finance
+    - human_resources
+    - technology
+    - procurement
   - key: phones
     name: Company Android phones
     category: End-user
+    asset_class: infrastructure
     vendor: Android
     used_for: Calls, email and approvals away from a desk
     implemented: Round 0
     rating: Fair
+    training_units:
+    - inbound_logistics
+    - operations
+    - outbound_logistics
+    - sales_marketing
+    - service
+    - finance
+    - human_resources
+    - technology
+    - procurement
   - key: plant_equipment
     name: Automated assembly line and 2 robot cells
     category: Plant
+    asset_class: infrastructure
     vendor: Mixed
     used_for: Coating, stacking and pack assembly on Lines 1 and 2
     implemented: Round 0
     rating: Good
+    training_units:
+    - operations
   - key: firewall
     name: Perimeter firewall
     category: Network
+    asset_class: infrastructure
     vendor: Network appliance
     used_for: Office and plant internet access
     implemented: Round 0
     rating: Fair
+    training_units:
+    - technology
   - key: email
     name: Microsoft Exchange email
     category: Collaboration
+    asset_class: infrastructure
     vendor: Microsoft
     used_for: Email and the shared service inbox
     implemented: Round 0
     rating: Good
+    training_units:
+    - inbound_logistics
+    - operations
+    - outbound_logistics
+    - sales_marketing
+    - service
+    - finance
+    - human_resources
+    - technology
+    - procurement
   - key: spreadsheets
     name: Microsoft Excel and Access
     category: Applications
+    asset_class: application
     vendor: Microsoft
     used_for: Planning, stock sheets, customer lists and AP matching
     implemented: Round 0
     rating: Weak
+    training_units:
+    - inbound_logistics
+    - operations
+    - outbound_logistics
+    - sales_marketing
+    - finance
+    - human_resources
+    - procurement
   - key: stock_database
     name: SQL Server 2016
     category: Data
+    asset_class: infrastructure
     vendor: Microsoft
     used_for: Stock database behind the planners' spreadsheets
     implemented: Round 0
     rating: Fair
+    training_units:
+    - operations
+    - inbound_logistics
   - key: erp
     name: Sage 300
     category: Applications
+    asset_class: application
     vendor: Sage
     used_for: Accounting, order entry and purchasing records
     implemented: Round 0
     rating: Weak
+    training_units:
+    - finance
+    - procurement
+    - inbound_logistics
+    - operations
 decision_fields:
   tiers:
     basic:
@@ -1242,6 +1414,7 @@ decision_fields:
       hours: 12
       practice: 40
       coach: 20
+    existing_per_user: 0.0002
     hours_min: 2
     hours_max: 40
     practice_min: 0
@@ -1614,6 +1787,8 @@ kpis:
         learning_mgmt: 0.4
         hr_core: 0.3
         '@fit_avg': 0.3
+        enterprise_collaboration: 0.1
+        knowledge_mgmt: 0.1
     K21_hire_days:
       base: 60.0
       best: 30.0

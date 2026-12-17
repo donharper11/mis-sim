@@ -23,7 +23,7 @@ from .organisation import reduce_organisation
 from .projection import project_team_state
 from .rationale import review_rationale
 from .types import (
-    ActionEnvelopeV1, ActionRecordV1, CheckpointStateV1, CommandV1, COMMAND_FIELDS, MODEL_BUY_OPTIONAL_FIELDS, CostEntryV1,
+    ActionEnvelopeV1, ActionRecordV1, CheckpointStateV1, CommandV1, COMMAND_FIELDS, MODEL_BUY_OPTIONAL_FIELDS, MODEL_TRAINING_OPTIONAL_FIELDS, CostEntryV1,
     DebtV1, EventEvidenceV1, EventHistoryV1, PreviewV1, ResponseV1, RuntimePackV1,
     SignalV1, SimulationError, TcoV1, TransitionV1, WarningV1, PreventionEvidenceV1, SignalEpisodeV1, UnpricedSignalExposureV1,
 )
@@ -42,6 +42,9 @@ def _command_payload(raw: dict[str, Any]) -> dict[str, Any]:
     if op == "model_buy":
         allowed |= MODEL_BUY_OPTIONAL_FIELDS
         optional |= MODEL_BUY_OPTIONAL_FIELDS
+    elif op == "model_training":
+        allowed |= MODEL_TRAINING_OPTIONAL_FIELDS
+        optional |= MODEL_TRAINING_OPTIONAL_FIELDS
     return {key: raw[key] for key in allowed if key in raw and not (key in optional and raw[key] is None)}
 
 
