@@ -11,9 +11,9 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 User premise: **each student team runs a separate competing battery company**. Build work
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
-rich decision fields `9d198b7`, actionable decision popups `0bc434f` and shared add-on
-sliders `b0fe7bd` (production/public/API all at `b0fe7bd`; live Sections A/B/C on 0.6.0,
-round 1, untouched):
+rich decision fields `9d198b7`, actionable decision popups `0bc434f`, shared add-on
+sliders `b0fe7bd` and slider UX/table layout `fb49fbd` (production/public/API all at
+`fb49fbd`; live Sections A/B/C on 0.6.0, round 1, untouched):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -145,12 +145,12 @@ round 1, untouched):
   add-on and training sliders, platform exclusion, save/reopen/remove) and the full ten-round
   `prove_b6.py` (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483). Responsive checks
   show zero horizontal overflow and modals fit 1440/1280/1024/720. `prove_company.py` and
-  read-only rich-field, actionable-popup and add-on-slider probes passed against
+  read-only rich-field, actionable-popup, add-on-slider and real-drag probes passed against
   `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED:** branch pushed (`b0fe7bd`), `deploy/deploy.sh` backed up the
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`fb49fbd`), `deploy/deploy.sh` backed up the
   database and rebuilt API/frontend; `switch_section_to_ten_round_case.py --apply` registered
-  pack 0.6.0 and moved Sections A/B/C from 0.5.0 while untouched (round 1). `deploy.sh
-  --check` is in sync.
+  pack 0.6.0 and moved Sections A/B/C from 0.5.0 while untouched (round 1); later
+  frontend-only releases kept live rounds untouched. `deploy.sh --check` is in sync.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
   it and update the stored demo credentials before recruiting a class. README/BATTLECARD
   remain stale (DOC-02). Independent review (QA-05/QA-07), cohort profiling (QA-08), AI and
