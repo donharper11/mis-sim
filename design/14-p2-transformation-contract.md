@@ -156,3 +156,17 @@ clicks work, and the modal does not move or jump. Other state changes still use 
 full render. `frontend/scripts/prove_slider_ux.py` performs a real mouse drag and asserts
 node continuity, focus, unchanged modal position and unchanged scroll position, live cost
 updates and track-click behaviour.
+
+### Create wizard as a modal dialog (2026-12-16)
+
+The + Add wizard on Applications, Training, Rollout and IT infrastructure opens in the same
+fixed-overlay dialog pattern as the edit modal: a 1040px max-width card with header title
+and step line, close control in the header, scrollable body containing the step indicator,
+step content and add-on/rollout slider tables, and a sticky footer with Close, Previous,
+Next/Save actions. The underlying landing or list page stays visible and in place behind
+the overlay while the wizard is open, and closing the wizard returns to that view without
+discarding the page context. Range sliders inside the wizard use the same stable in-place
+morph path, so drags and track clicks remain smooth and the dialog does not move.
+`frontend/scripts/prove_wizard_modal.py` verifies the dialog role, fixed overlay,
+background page presence, slider drag stability inside the wizard, close behaviour and
+1024/720 fit.

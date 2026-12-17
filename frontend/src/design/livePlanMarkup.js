@@ -53,11 +53,21 @@ export const LIVE_PLAN_MARKUP = `
 </sc-if>
 
 <sc-if value="{{planIsWizard}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.58);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60">
+<div role="dialog" aria-modal="true" aria-label="{{planWizardTitle}}" class="card" style="width:min(1040px,96vw);max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 20px 56px rgba(9,30,66,.30);border-top:4px solid #0C66E4">
+<header style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:18px 24px 14px;border-bottom:1px solid #DCDFE4">
+<div style="min-width:0">
+<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E6B81">{{planWizardEyebrow}}</div>
+<h2 style="margin:2px 0 0;font-size:22px;font-weight:700;line-height:1.25;color:#172B4D">{{planWizardTitle}}</h2>
+<div style="font-size:13px;color:#5E6B81;margin-top:2px">{{planWizardStepLine}}</div>
+</div>
+<button type="button" aria-label="Close add wizard" onClick="{{planWizardClose}}" style="border:1px solid #DCDFE4;background:#fff;color:#44546F;border-radius:6px;width:32px;height:32px;font-size:18px;line-height:1;cursor:pointer;flex:none">×</button>
+</header>
+<div style="flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
 <ol aria-label="Steps" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px">
 <sc-for list="{{planSteps}}" as="s"><li><span class="dc-chip" style="background:{{s.bg}};color:{{s.fg}};font-size:12px;padding:5px 10px">{{s.label}}</span></li></sc-for>
 </ol>
-<section class="card" style="padding:20px;max-width:1100px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
-<div><h2 style="margin:0;font-size:18px;font-weight:700">{{planWizardTitle}}</h2><p style="margin:4px 0 0;font-size:13px;color:#44546F;line-height:1.5">{{planWizardIntro}}</p></div>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{planWizardIntro}}</p>
 <sc-if value="{{planStepPick}}" hint-placeholder-val="{{ false }}">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">
 <sc-for list="{{planOptions}}" as="o"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{o.border}};background:{{o.bg}};border-radius:7px;padding:12px;display:flex;flex-direction:column;gap:5px"><span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="font-size:14px">{{o.name}}</strong><span class="dc-chip" style="background:{{o.statusBg}};color:{{o.statusFg}}">{{o.status}}</span></span><span style="font-size:12px;color:#5E6B81">{{o.meta}}</span><span style="font-size:12px;color:#44546F;line-height:1.4">{{o.detail}}</span></button></sc-for>
@@ -120,13 +130,17 @@ export const LIVE_PLAN_MARKUP = `
 </div>
 </sc-if>
 <sc-if value="{{planError}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{planError}}</p></sc-if>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid #F1F2F4;padding-top:14px">
+</div>
+<footer style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:13px 24px;border-top:1px solid #DCDFE4;background:#FAFBFC">
+<sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size:13px;color:#216E4E">{{planMsg}}</span></sc-if>
+<span style="flex:1 1 auto"></span>
+<button type="button" class="btn" onClick="{{planWizardClose}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Close</button>
 <sc-if value="{{planStepBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{planWizardPrev}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Previous</button></sc-if>
 <sc-if value="{{planStepNext}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planWizardNext}}" style="opacity:{{planNextOpacity}}">{{planNextLabel}}</button></sc-if>
 <sc-if value="{{planStepSave}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planWizardSave}}" style="opacity:{{planSaveOpacity}}">{{planSaveLabel}}</button></sc-if>
-<sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#216E4E">{{planMsg}}</span></sc-if>
+</footer>
 </div>
-</section>
+</div>
 </sc-if>
 
 <sc-if value="{{planModalOpen}}" hint-placeholder-val="{{ false }}">

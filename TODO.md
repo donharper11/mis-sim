@@ -74,6 +74,15 @@ sliders `b0fe7bd` and slider UX/table layout `fb49fbd` (production/public/API al
   `prove_inherited_plans.py` proves fields, save, reopen and remove for Applications, IT
   infrastructure, Training and the Rollout empty action; all existing browser proofs and B6
   still pass.
+- [x] **UX-REV-09 — DONE:** the + Add / Create wizard on all four decision screens is now a
+  focused modal dialog over the underlying landing/list: fixed overlay, 1040px dialog card,
+  header title/step line and close control, scrollable body with step indicator, content and
+  add-on/rollout tables, and sticky footer Close / Previous / Next / Save actions. The page
+  behind stays in place and closing returns to it. Add-on sliders inside the wizard use the
+  stable DOM-morph drag path. New `prove_wizard_modal.py` verifies the dialog role and fixed
+  overlay, background page, real slider drag stability, Close behaviour, and 1024/720 fit;
+  `prove_decision_screens.py` now drives every wizard through its dialog. All browser proofs,
+  responsive checks and B6 pass.
 - [x] **UX-REV-08 — DONE:** slider interaction and layout cleanup. Add-on controls are now a
   four-column table grid (Add-on / Level / What this level offers / Cost), with the same
   table for rollout assets and a three-column Setting / Level / Offer table for training;
@@ -138,7 +147,8 @@ sliders `b0fe7bd` and slider UX/table layout `fb49fbd` (production/public/API al
   add-on table layout, slider level bands, live add-on/component cost changes, platform
   add-on exclusion, persistence across reload, shared Marketplace sync, remove from plan),
   `prove_slider_ux.py` (real mouse drag and track click with stable node, focus, modal
-  position, scroll and live cost),
+  position, scroll and live cost), `prove_wizard_modal.py` (create wizard as a fixed
+  overlay dialog with background page, wizard slider drag and close behaviour),
   `prove_dashboard.py`, `prove_strategy.py`, `prove_applications.py`, `prove_training.py`,
   `prove_rollout.py`, `prove_design_screens.py`, `prove_b1.py` (closed-round result, trend
   and industry results), `prove_inherited_plans.py` (actionable inherited/owned popups with

@@ -314,6 +314,7 @@ export function planVals(self, kind, opts) {
   const locked = !!(live && live.locked);
   const saving = !!st.liveSaving;
   const liveView = st.liveView || "landing";
+  const baseView = liveView === "wizard" ? (st.liveWizardFrom || "landing") : liveView;
   const liveStep = Math.max(0, Math.min(2, Number(st.liveStep || 0)));
   const liveError = st.liveError || "";
   const liveMsg = st.liveMsg || "";
@@ -603,6 +604,13 @@ export function planVals(self, kind, opts) {
         cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
         train: kind === "training" ? 100 : 80, licences: 100,
       },
+    });
+  }
+
+  function closeWizard() {
+    self.setState({
+      liveView: st.liveWizardFrom || "landing", liveStep: 0, liveDraft: null,
+      liveError: "", liveMsg: "",
     });
   }
 
@@ -1039,9 +1047,8 @@ export function planVals(self, kind, opts) {
   ] : [];
   const hasPlannedOrOwned = planItems.some((item) => item.kind === "planned" || item.kind === "owned");
   const listDesc = cfg.listDesc;
-  const headingDesc = liveView === "landing" ? cfg.landingDesc
-    : liveView === "list" ? listDesc
-    : liveView === "wizard" ? `${cfg.wizardTitle} · step ${liveStep + 1} of 3`
+  const headingDesc = baseView === "landing" ? cfg.landingDesc
+    : baseView === "list" ? listDesc
     : cfg.title;
 
   return {
@@ -1050,9 +1057,9 @@ export function planVals(self, kind, opts) {
     planViewLabel: cfg.viewLabel, planAddLabel: cfg.addLabel,
     planViewDesc: cfg.viewDesc, planAddDesc: cfg.addDesc, planAddMeta: cfg.addMeta,
     planHeadingDesc: headingDesc,
-    planShowBack: liveView !== "landing",
-    planIsLanding: liveView === "landing",
-    planIsList: liveView === "list",
+    planShowBack: baseView !== "landing",
+    planIsLanding: baseView === "landing",
+    planIsList: baseView === "list",
     planIsWizard: liveView === "wizard",
     planItems, planHasItems: planItems.length > 0, planNoItems: planItems.length === 0,
     planCountLine: countLine,
@@ -1065,6 +1072,9 @@ export function planVals(self, kind, opts) {
     planAdd: openWizard,
     planSteps: steps,
     planWizardTitle: cfg.wizardTitle,
+    planWizardEyebrow: `${cfg.title} · new decision`,
+    planWizardStepLine: `Step ${liveStep + 1} of 3`,
+    planWizardClose: closeWizard,
     planWizardIntro: liveStep === 0
       ? (kind === "training"
         ? "Choose the system this training program will cover. Saving also plans that system for this round with the training coverage you set."
