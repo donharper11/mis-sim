@@ -11,21 +11,25 @@ by remaining work in priority order. Preserve pre-existing changes; do not reset
 User premise: **each student team runs a separate competing battery company**. Build work
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
-rich decision fields `9d198b7` and actionable decision popups `0bc434f`
-(production/public/API all at `0bc434f`; live Sections A/B/C on 0.5.0, round 1, untouched):
+rich decision fields `9d198b7`, actionable decision popups `0bc434f` and shared add-on
+sliders `b0fe7bd` (production/public/API all at `b0fe7bd`; live Sections A/B/C on 0.6.0,
+round 1, untouched):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
   `runtime_learning.py`, and the plain-shell `DATABASE_URL` guard failures are fixed.
-- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.5.0** (0.4.0 added the
+- [x] **BASELINE-01 — DONE:** `quellis_transformation` is at **0.6.0** (0.4.0 added the
   Round-0 inherited estate from design/10 §2 and design/09 S37/S38, unit headcounts, 10
   fictional rival company names and two non-player incumbent leaders; 0.4.1 added
   `display.strategy_notes`; 0.4.2 added `display.kpi_units` / `display.unit_codes`; 0.5.0
-  adds the `decision_fields` block with tiers, application features, infrastructure modules,
-  training formats/providers/baseline/weights and rollout asset costs/effects). Both
+  added the rich `decision_fields` block; 0.6.0 replaces the binary features/modules lists
+  with one shared add-on catalogue of five 0–100 level sliders — Integration and master
+  data, Analytics and AI, Workflow automation, Security and monitoring, and Mobile and
+  portal access — with max costs, level-band descriptions and capability effects). Both
   `quellis_energy` and the isolation twin stay on 0.3.1. The transformation API returns
-  `baseline`, `industry`, `strategies`, `strategy`, `decision_fields` and a scorecard with
-  the weighted opening index and four perspective scores.
+  `baseline`, `industry`, `strategies`, `strategy`, `decision_fields` (including add-ons,
+  level bands and cost metadata) and a scorecard with the weighted opening index and four
+  perspective scores.
 - [x] **UX-REV-02 — DONE:** `/` lands on the Dashboard's sparse **Scorecard** tab: one dark
   weighted Performance index with a ring gauge, four equal perspective cards, and four
   equal big-number KPI cards with colour meters. The Dashboard uses standard underline tabs
@@ -62,14 +66,26 @@ rich decision fields `9d198b7` and actionable decision popups `0bc434f`
 - [x] **UX-REV-06 — DONE:** every View Existing decision popup is actionable, not a read-only
   record. Inherited and previously ordered systems open their factual record above an editable
   "Plan a replacement or addition for the next round" form with an available replacement-system
-  selector and that page's real fields — tiers/features (Applications), tiers/modules
-  (IT infrastructure), training format/provider/hours/practice/coaching (Training), and
-  rollout/cut-over/training/licences plus complementary rollout assets (Rollout). "Save plan for
-  this round" writes or updates the round's `model_buy` decision; planned cards keep the inline
-  edit modal. Rollout's empty View state keeps its direct Add action. New
+  selector and that page's real fields — tier and add-on sliders (Applications / IT
+  infrastructure), training format/provider plus hours/practice/coaching sliders (Training),
+  and rollout/cut-over/training/licences plus complementary rollout asset sliders (Rollout).
+  "Save plan for this round" writes or updates the round's `model_buy` decision; planned cards
+  keep the inline edit modal. Rollout's empty View state keeps its direct Add action. New
   `prove_inherited_plans.py` proves fields, save, reopen and remove for Applications, IT
   infrastructure, Training and the Rollout empty action; all existing browser proofs and B6
   still pass.
+- [x] **UX-REV-07 — DONE (pack 0.6.0):** shared add-on review and slider UX. Applications and
+  infrastructure now use the same four core add-ons (Integration and master data, Analytics
+  and AI, Workflow automation, Security and monitoring) at 0–100 level sliders; Mobile and
+  portal access is the single documented exception, hidden on platform/hardware options
+  (need 1: servers, firewalls, cloud/on-premises/hybrid platforms) by the pack's
+  `exclude_needs` and enforced in runtime validation and engine scoring. Every slider shows
+  its current level band and what that level offers; cost and capability bonus scale linearly
+  with level. The modal/wizard shows live add-on cost, component cost and whole-round plan
+  estimate as sliders move; training hours/practice/coaching and all six rollout assets are
+  sliders too. `prove_decision_screens.py` proves wizard/modal cost changes, persistence and
+  the platform exclusion; `prove_inherited_plans.py` proves the same inside inherited popups;
+  a read-only public probe verified sliders and costs on `https://mis-sim.camdani.com`.
 - [x] **UX-REV-05 — DONE:** each decision page has a distinct 1040px enterprise modal using only
   real pack/database fields: Applications shows business fit (units, capability bars, catalog
   fit), commercials/timing and a delivery plan; IT infrastructure shows the current platform,
@@ -80,19 +96,23 @@ rich decision fields `9d198b7` and actionable decision popups `0bc434f`
   metric strip, two-column body with decision-record sidebar, and footer actions. Add-wizard
   step labels and step 2 fields are page-specific. `prove_decision_screens.py` now asserts the
   distinct sections and that Training does not expose cut-over/licences editors.
-- [x] **MODEL-FIELDS-01 — DONE (pack 0.5.0):** promoted the design/09 S35/S36/S39/S40/S44
-  fields onto optional `model_buy` inputs, documented in design/14: `tier` +
-  `features` (applications), `tier` + `modules` (infrastructure), training format/provider/
-  hours/practice/coaching, and six rollout assets (redesign, rights, project team, sponsor,
-  power users, incentives). `simulation_sheet_v1` persists them through `CommandV1`
-  validation; `routes/games/consequences` payload allowlists include them; the transform view
-  exposes labels/costs/ranges only (`decision_fields`) and prior owned values; `model.py`
-  charges tiers/features/modules/training/rollout assets and applies bounded adoption,
-  value-capture and capability effects. Absent or neutral values reproduce the calibrated
-  design/10 model exactly, so golden parity and the 10-round rehearsal scores are unchanged;
-  rich values move cost and results. `calibrate.py` adds neutral/rich/extreme checks;
-  `test_transformation_fields.py` (9 tests) covers validation, parity, effects and the view.
-  The old 6-round tables remain untouched.
+- [x] **MODEL-FIELDS-01 — DONE (packs 0.5.0–0.6.0):** promoted the design/09
+  S35/S36/S39/S40/S44 fields onto optional `model_buy` inputs, documented in design/14:
+  `tier` + `addons` map (shared 0–100 add-on levels), training format/provider/hours/
+  practice/coaching, and six rollout assets. 0.6.0 removed the old binary `features`/
+  `modules` fields entirely: `CommandV1` accepts `addons` as up to 10 add-on keys with
+  integer levels 0–100 and rejects retired fields; `simulation_sheet_v1` persists the map;
+  payload allowlists and the transformation view (including `owned`) carry `addons`; the
+  view exposes labels, costs, level bands and `exclude_needs` but never capability weights
+  or effect multipliers. `model.py` charges `addon capex/opex × level/100` and adds
+  `capability bonus × level/100` for applicable add-ons, plus tiers, training and rollout
+  assets; `_known` refuses unknown add-ons and add-ons excluded for the option's need.
+  Absent/zero add-ons reproduce the calibrated design/10 model exactly, so golden parity and
+  the 10-round rehearsal scores are unchanged; chosen levels move cost and results.
+  `calibrate.py` checks neutral parity, rich uplift and bounded extremes;
+  `test_transformation_fields.py` (11 tests) covers command/pack validation, applicability,
+  linear level effects, parity, training/rollout effects and the student view. The old
+  6-round tables remain untouched.
 - [x] **RIVAL-NAMES — DONE:** cohort seed, Section C setup scripts and the ten-round switch
   script assign the pack's fictional rival names; live Sections A/B/C now show Ampfield
   Energy and Cellmark Power, round 1 of 10, with `started_at` set.
@@ -100,25 +120,26 @@ rich decision fields `9d198b7` and actionable decision popups `0bc434f`
   `app/transformation/calibrate.py` + `scripts/calibrate_transformation.py` report the
   authored settings and check design/10 targets on the real engine. All checks pass; the
   opening order uses the pack's K11 base instead of an engine literal.
-- [x] **SWEEP-01 — DONE (disposable stack + production proof):** `make check` **957 passed,
+- [x] **SWEEP-01 — DONE (disposable stack + production proof):** `make check` **959 passed,
   49 PostgreSQL tests skipped only because URLs absent**, all 13 guards green; those 49 pass
-  on a disposable PostgreSQL container (**957 + 49 = 1006** with the full environment).
+  on a disposable PostgreSQL container (**959 + 49 = 1008** with the full environment).
   Frontend lint/build pass. Browser proofs passed: `prove_company.py` (dual landing cards,
   View Existing lists, wide modals, sparse Scorecard, unit-grouped Performance, Industry,
   four-strategy Strategy), `prove_decision_screens.py` (add wizard and edit modal including
-  tier/features/modules/training/rollout-asset fields, persistence across reload, shared
-  Marketplace sync, remove from plan), `prove_dashboard.py`, `prove_strategy.py`,
-  `prove_applications.py`, `prove_training.py`, `prove_rollout.py`, `prove_design_screens.py`,
-  `prove_b1.py` (closed-round result, trend and industry results), `prove_inherited_plans.py`
-  (actionable inherited/owned popups with real fields) and the full ten-round `prove_b6.py`
-  (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483). Responsive checks
-  show zero horizontal overflow and modals fit 1440/1280/1024/720. `prove_company.py` and a
-  read-only rich-field wizard and actionable-popup probes passed against
+  add-on slider level bands, live add-on/component cost changes, platform add-on exclusion,
+  persistence across reload, shared Marketplace sync, remove from plan),
+  `prove_dashboard.py`, `prove_strategy.py`, `prove_applications.py`, `prove_training.py`,
+  `prove_rollout.py`, `prove_design_screens.py`, `prove_b1.py` (closed-round result, trend
+  and industry results), `prove_inherited_plans.py` (actionable inherited/owned popups with
+  add-on and training sliders, platform exclusion, save/reopen/remove) and the full ten-round
+  `prove_b6.py` (81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483). Responsive checks
+  show zero horizontal overflow and modals fit 1440/1280/1024/720. `prove_company.py` and
+  read-only rich-field, actionable-popup and add-on-slider probes passed against
   `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED:** branch pushed (`0bc434f`), `deploy/deploy.sh` backed up the
+- [x] **OPS-04 — DEPLOYED:** branch pushed (`b0fe7bd`), `deploy/deploy.sh` backed up the
   database and rebuilt API/frontend; `switch_section_to_ten_round_case.py --apply` registered
-  pack 0.5.0 and moved Sections A/B/C while untouched (round 1); the popup revision deployed
-  without changing live rounds. `deploy.sh --check` is in sync.
+  pack 0.6.0 and moved Sections A/B/C from 0.5.0 while untouched (round 1). `deploy.sh
+  --check` is in sync.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
   it and update the stored demo credentials before recruiting a class. README/BATTLECARD
   remain stale (DOC-02). Independent review (QA-05/QA-07), cohort profiling (QA-08), AI and
