@@ -303,3 +303,44 @@ columns. Wizard delivery/summary notes sit in a spaced `.dc-plan-notes` panel, a
 bottom cost-strip note only reminds that figures update live and saving runs the budget
 check; the full capital/operating policy is presented once in the wizard callout or modal
 Commercials section rather than repeated in a cramped line.
+
+### Enterprise map — dedicated live canvas (2026-12-16)
+
+The Enterprise Nervous System concept is now a real dedicated route, `/map`, linked from the
+AppShell sidebar and from every design-screen sidebar (`Map.dc.html` resolves to `/map`).
+It is a React page (`frontend/src/pages/EnterpriseMap.jsx`) outside the design-screen shadow
+DOM, so the live canvas can pan/scale cleanly and open a console drawer.
+
+**Backend graph.** `backend/app/transformation/map.py` builds the map from the pack content
+and the team's model state and returns it as `view["map"]`:
+
+- Node kinds: external world, value-chain units, inherited assets, option systems (shared
+  enterprise infrastructure, planned/live purchases, locked blockers), and the decision hub.
+- Node status: `live`, `planned` (current-round decision or on order), `inherited`,
+  `available` or `locked`; each option carries its real capital/operating cost strings,
+  lead time, go-live round, capabilities, units, data entities, feeds/depends and an action
+  route to the owning decision screen.
+- Edges: material value-chain flows labelled from model MWh per round; legacy manual links
+  for inherited Sage/Excel/Email/SQL; integration/MDM/warehouse/lake spine; pack unlock
+  dependencies (blocked when prerequisites are not live); analytics/AI decision inputs to
+  the scorecard hub; platform hosting edges when a platform option is planned/live.
+- Volumes are real model quantities only — MWh per round, system-user pools, six master
+  entities and 23 KPI measures — with no synthetic event counts. Blockers come from pack
+  unlock reasons.
+
+**Frontend canvas.** The 1040×620 logical board scales to fit the available canvas; the
+right console drawer opens on node click and the canvas resizes/refits so no node is
+covered. Clicking a node highlights it and its neighbours, dims unrelated nodes/edges and
+shows connected flow labels. Flow lenses (All, Material, Data, Master data, Decisions,
+Platform) filter the network; active/planned links animate small SVG packets along their
+arrow paths, with Pause/Resume and `prefers-reduced-motion` support; blocked/legacy links
+stay dashed. Edge labels are collision-placed against node rectangles so they do not cover
+nodes; the drawer also lists the selected node's connected flows with their labels and
+real volumes. Esc or the drawer close button clears selection. The footer shows the round
+timeline and real live-model quantities.
+
+Proofs: `backend/tests/test_transformation_enterprise_map.py` covers nodes, material MWh
+volumes, locked blockers, dependencies and planned-buy appearance;
+`frontend/scripts/prove_enterprise_map.py` covers navigation, selection/neighbour/dim
+states, drawer contents, flow lenses, pulse pause/resume, switching nodes, inherited action
+navigation and Esc close.

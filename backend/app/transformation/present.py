@@ -10,6 +10,7 @@ import copy
 from typing import Any
 
 from app.api.words import humanize
+from app.transformation.map import build_enterprise_map
 from app.transformation.model import DecisionError, apply_decisions, delivery_lead, unlock_ok
 from app.transformation.runtime import _known, model_decisions
 
@@ -232,6 +233,17 @@ def build_student_view(
             "adoption_text": f"In use by {adopted * 100:.1f}% of the people it serves" if adopted > 0 else None,
         })
 
+    enterprise_map = build_enterprise_map(
+        content,
+        team=trial if projected is not None else team,
+        round_number=round_number,
+        options=options,
+        history=history,
+        unit_labels=unit_labels,
+        commands=commands,
+        unlock_ok=unlock_ok,
+    )
+
     platform = display["platforms"].get(team.platform)
     if not platform:
         raise ValueError(f"platform {team.platform} has no student name")
@@ -376,6 +388,7 @@ def build_student_view(
         "data_actions": _data_actions(content),
         "platform": {"label": platform},
         "decision_fields": decision_fields,
+        "map": enterprise_map,
         "decisions": commands,
         "history": _history(content, history),
     }

@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
-import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints, BookOpen, Library, Store } from "lucide-react";
+import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints, BookOpen, Library, Store, Network } from "lucide-react";
 import AppShell from "../components/AppShell.jsx";
 import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import { errorMessage } from "../api/errors.js";
@@ -18,6 +18,7 @@ const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
 const LessonPage = lazy(() => import("./LessonPage.jsx"));
 const DataHubPage = lazy(() => import("./DataHubPage.jsx"));
 const MarketPage = lazy(() => import("./MarketPage.jsx"));
+const EnterpriseMap = lazy(() => import("./EnterpriseMap.jsx"));
 const DesignScreen = lazy(() => import("../design/DesignScreen.jsx"));
 const DESIGN_VIEWS = new Set(["dashboard", "inbox", "research", "strategy", "infrastructure", "lab", "applications", "training", "rollout", "powerhouse", "market", "data"]);
 
@@ -26,6 +27,7 @@ const viewTitles = {
   strategy: "Strategy",
   infrastructure: "IT Infrastructure",
   applications: "Applications",
+  map: "Enterprise map",
   rollout: "Rollout & Adoption",
   review: "Review & Budget",
   debrief: "Debrief",
@@ -41,6 +43,7 @@ const viewIcons = {
   strategy: Compass,
   infrastructure: Server,
   applications: AppWindow,
+  map: Network,
   rollout: Rocket,
   review: BarChart3,
   debrief: ClipboardCheck,
@@ -194,6 +197,8 @@ export default function Shell({ view = "dashboard" }) {
         return <InfrastructurePage platformData={state.platform} controlsData={state.controls} instanceId={state.instance?.instance_id} hostPlatforms={state.hostPlatforms} />;
       case "applications":
         return <ApplicationsPage data={state.components} instanceId={state.instance?.instance_id} hostPlatforms={state.hostPlatforms} />;
+      case "map":
+        return <EnterpriseMap transformation={state.transformation} />;
       case "rollout":
         return <Rollout data={state.rollout} platformData={state.platform} controlsData={state.controls} instanceId={state.instance?.instance_id} hostPlatforms={state.hostPlatforms} />;
       case "review":

@@ -113,6 +113,9 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         "checkpoint_key": checkpoint_key,
         "pending_key": pending_strategy,
     }
+    if isinstance(view.get("map"), dict):
+        view["map"]["strategy_label"] = effective_label
+        view["map"]["company"] = team.name
     view["owned"] = [
         {
             "option": option_key,

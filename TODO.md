@@ -76,6 +76,16 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   `prove_inherited_plans.py` proves fields, save, reopen and remove for Applications, IT
   infrastructure, Training and the Rollout empty action; all existing browser proofs and B6
   still pass.
+- [x] **UX-REV-13 — DONE:** Enterprise map dedicated live canvas at `/map`, linked from the
+  AppShell and all design-screen sidebars. Backend `app/transformation/map.py` derives
+  nodes/edges from pack content and team state (estate, plan, shared backbone, locked
+  blockers, material MWh flows, legacy manual links, unlock dependencies, KPI decision
+  hub) with real quantities and no synthetic event counts. React canvas scales to fit,
+  highlights selected nodes/neighbours, dims unrelated items, animates active/planned flow
+  packets, provides flow lenses and pause/resume, and opens a right console drawer with
+  costs, status, blocker, connected flows, feeds/depends, entities and action navigation;
+  edge labels are collision-placed so they do not cover nodes. New `prove_enterprise_map.py`
+  and backend `test_transformation_enterprise_map.py`; browser proof suite passes.
 - [x] **UX-REV-12 — DONE:** cost clarity for capital vs recurring operating cost. Decision
   page headers carry the capital/operating cost policy; picker cards, wizard banners and
   edit modals label "Capital cost (paid over lead time)" and "Operating cost per round

@@ -32,6 +32,7 @@ export default function App() {
         <Route path="/strategy" element={<Shell view="strategy" />} />
         <Route path="/infrastructure" element={<Shell view="infrastructure" />} />
         <Route path="/applications" element={<Shell view="applications" />} />
+        <Route path="/map" element={<Shell view="map" />} />
         <Route path="/rollout" element={<Shell view="rollout" />} />
         <Route path="/review" element={<Shell view="review" />} />
         <Route path="/debrief" element={<Shell view="debrief" />} />
