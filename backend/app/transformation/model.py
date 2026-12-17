@@ -79,13 +79,33 @@ def check_content(c: dict[str, Any]) -> None:
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
 
 
+def _check_bands(label: str, bands: Any, low: int, high: int) -> None:
+    if not isinstance(bands, list) or not bands:
+        raise ValueError(f"decision_fields.{label} needs level bands")
+    previous_max = None
+    for band in bands:
+        if not isinstance(band, dict):
+            raise ValueError(f"decision_fields.{label} bands must be objects")
+        lo, hi = band.get("min"), band.get("max")
+        if not isinstance(lo, int) or not isinstance(hi, int) or lo > hi:
+            raise ValueError(f"decision_fields.{label} band bounds must be integers with min <= max")
+        if not str(band.get("label") or "").strip() or not str(band.get("description") or "").strip():
+            raise ValueError(f"decision_fields.{label} bands need a label and description")
+        if previous_max is not None and lo != previous_max + 1:
+            raise ValueError(f"decision_fields.{label} bands must cover the range without gaps")
+        previous_max = hi
+    if bands[0]["min"] > low or bands[-1]["max"] < high:
+        raise ValueError(f"decision_fields.{label} bands must cover {low} to {high}")
+
+
 def _check_decision_fields(c: dict[str, Any]) -> None:
     """Validate the optional rich decision field vocabularies (design/09 S35/S36/S40/S44)."""
     fields = c.get("decision_fields")
     if not isinstance(fields, dict):
         raise ValueError("transformation content needs a decision_fields block")
     caps = {cap for option in c["options"].values() for cap in option["caps"]}
-    for family in ("tiers", "application_features", "infrastructure_modules", "rollout_assets"):
+    needs = {need["id"] for need in c.get("display", {}).get("needs", [])}
+    for family in ("tiers", "addons", "rollout_assets"):
         rows = fields.get(family)
         if not isinstance(rows, dict) or not rows:
             raise ValueError(f"decision_fields.{family} must not be empty")
@@ -95,15 +115,25 @@ def _check_decision_fields(c: dict[str, Any]) -> None:
     for key, row in fields["tiers"].items():
         if not all(isinstance(row.get(name), (int, float)) for name in ("cost_multiplier", "effect_multiplier")):
             raise ValueError(f"decision_fields.tiers.{key} needs cost and effect multipliers")
-    for family in ("application_features", "infrastructure_modules"):
-        for key, row in fields[family].items():
-            if not all(isinstance(row.get(name), (int, float)) for name in ("capex", "opex")):
-                raise ValueError(f"decision_fields.{family}.{key} needs capex and opex")
-            for cap, value in (row.get("caps") or {}).items():
-                if cap not in caps:
-                    raise ValueError(f"decision_fields.{family}.{key} boosts unknown capability {cap}")
-                if not isinstance(value, (int, float)):
-                    raise ValueError(f"decision_fields.{family}.{key}.caps.{cap} must be numeric")
+    scale = fields.get("addon_scale") or {}
+    if not all(isinstance(scale.get(name), int) for name in ("min", "max", "step")) or scale["min"] != 0 or scale["max"] <= 0 or scale["step"] <= 0:
+        raise ValueError("decision_fields.addon_scale needs numeric min=0, max and step")
+    for key, row in fields["addons"].items():
+        if not str(row.get("description") or "").strip():
+            raise ValueError(f"decision_fields.addons.{key} needs a description")
+        if not all(isinstance(row.get(name), (int, float)) for name in ("capex", "opex")):
+            raise ValueError(f"decision_fields.addons.{key} needs capex and opex")
+        if not isinstance(row.get("caps"), dict) or not row["caps"]:
+            raise ValueError(f"decision_fields.addons.{key} needs capability effects")
+        for cap, value in row["caps"].items():
+            if cap not in caps:
+                raise ValueError(f"decision_fields.addons.{key} boosts unknown capability {cap}")
+            if not isinstance(value, (int, float)):
+                raise ValueError(f"decision_fields.addons.{key}.caps.{cap} must be numeric")
+        excluded = row.get("exclude_needs", [])
+        if not isinstance(excluded, list) or any(need not in needs for need in excluded):
+            raise ValueError(f"decision_fields.addons.{key}.exclude_needs must list catalog needs")
+        _check_bands(f"addons.{key}.levels", row.get("levels"), scale["min"] + 1, scale["max"])
     for key, row in fields["rollout_assets"].items():
         if not isinstance(row.get("cost_max"), (int, float)):
             raise ValueError(f"decision_fields.rollout_assets.{key} needs cost_max")
@@ -132,13 +162,15 @@ def _check_decision_fields(c: dict[str, Any]) -> None:
     for name in ("hours_effect", "practice_effect", "coach_effect", "hours_cost", "practice_cost", "coach_cost"):
         if not isinstance((weights or {}).get(name), (int, float)):
             raise ValueError(f"decision_fields.training.weights.{name} must be numeric")
+    levels = training.get("levels") or {}
+    for axis in ("hours", "practice", "coach"):
+        _check_bands(f"training.levels.{axis}", levels.get(axis), int(training[f"{axis}_min"]), int(training[f"{axis}_max"]))
     effects = fields.get("rollout_effects")
     if not isinstance(effects, dict) or not effects:
         raise ValueError("decision_fields.rollout_effects must not be empty")
     for key, value in effects.items():
         if not isinstance(value, (int, float)):
             raise ValueError(f"decision_fields.rollout_effects.{key} must be numeric")
-
 
 def _check_display(c: dict[str, Any]) -> None:
     """The decision screens print the pack's words. Refuse a pack that would show a raw key."""
@@ -344,35 +376,45 @@ def _tier_row(c: dict[str, Any], decision: dict) -> dict[str, float]:
             "effect_multiplier": float(row.get("effect_multiplier", 1.0))}
 
 
-def _aux_costs(c: dict[str, Any], decision: dict) -> tuple[float, float]:
-    """Capex and per-round opex of application features and infrastructure modules."""
+def _addon_rows(c: dict[str, Any], decision: dict):
+    """Yield (addon row, level share 0..1) for the component's applicable add-ons."""
     fields = _decision_fields(c)
+    selected = decision.get("addons") or {}
+    if not isinstance(selected, dict):
+        return
+    option_key = decision.get("buy") or decision.get("option") or ""
+    option = (c.get("options") or {}).get(option_key) or {}
+    need = option.get("need")
+    for key, level in selected.items():
+        row = (fields.get("addons") or {}).get(key)
+        if not row:
+            continue
+        if need in (row.get("exclude_needs") or []):
+            continue
+        try:
+            value = float(level)
+        except (TypeError, ValueError):
+            continue
+        share = max(0.0, min(100.0, value)) / 100.0
+        if share > 0:
+            yield row, share
+
+
+def _aux_costs(c: dict[str, Any], decision: dict) -> tuple[float, float]:
+    """Capex and per-round opex of the selected add-ons at their slider levels."""
     capex = 0.0
     opex = 0.0
-    for key in decision.get("features", []) or []:
-        row = (fields.get("application_features") or {}).get(key)
-        if row:
-            capex += float(row.get("capex", 0.0))
-            opex += float(row.get("opex", 0.0))
-    for key in decision.get("modules", []) or []:
-        row = (fields.get("infrastructure_modules") or {}).get(key)
-        if row:
-            capex += float(row.get("capex", 0.0))
-            opex += float(row.get("opex", 0.0))
+    for row, share in _addon_rows(c, decision):
+        capex += float(row.get("capex", 0.0)) * share
+        opex += float(row.get("opex", 0.0)) * share
     return capex, opex
 
 
-def _feature_cap_bonus(c: dict[str, Any], decision: dict) -> dict[str, float]:
-    fields = _decision_fields(c)
+def _addon_cap_bonus(c: dict[str, Any], decision: dict) -> dict[str, float]:
     bonus: dict[str, float] = {}
-    for key in decision.get("features", []) or []:
-        row = (fields.get("application_features") or {}).get(key) or {}
+    for row, share in _addon_rows(c, decision):
         for cap, value in (row.get("caps") or {}).items():
-            bonus[cap] = bonus.get(cap, 0.0) + float(value)
-    for key in decision.get("modules", []) or []:
-        row = (fields.get("infrastructure_modules") or {}).get(key) or {}
-        for cap, value in (row.get("caps") or {}).items():
-            bonus[cap] = bonus.get(cap, 0.0) + float(value)
+            bonus[cap] = bonus.get(cap, 0.0) + float(value) * share
     return bonus
 
 
@@ -581,7 +623,7 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
         for cap, level in c["options"][key]["caps"].items():
             e = level * tier_effect * A * cap_ratio * dq_factor(c, team, cap) * capture
             E[cap] = min(1.0, max(E.get(cap, 0.0), e) if cap not in use["additive_caps"] else E.get(cap, 0.0) + e)
-        bonus = _feature_cap_bonus(c, d)
+        bonus = _addon_cap_bonus(c, d)
         if bonus:
             for cap, value in bonus.items():
                 E[cap] = min(1.0, E.get(cap, 0.0) + value * A)

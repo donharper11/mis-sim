@@ -67,7 +67,7 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "licences": float(command["licences"]), "cutover": command["cutover"]}
             for field in MODEL_BUY_OPTIONAL_FIELDS:
                 if command.get(field) is not None:
-                    item[field] = command[field]
+                    item[field] = dict(command[field]) if field == "addons" else command[field]
             buys.append(item)
     return first + buys
 
@@ -84,12 +84,18 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
                 raise DecisionError("choose a rollout approach and a cut-over from the case's list")
             if "tier" in d and d["tier"] not in fields.get("tiers", {}):
                 raise DecisionError("choose a tier from the case's list")
-            for feature in d.get("features", []):
-                if feature not in fields.get("application_features", {}):
-                    raise DecisionError(f"{feature} is not an application feature in this case")
-            for module in d.get("modules", []):
-                if module not in fields.get("infrastructure_modules", {}):
-                    raise DecisionError(f"{module} is not an infrastructure module in this case")
+            addons = d.get("addons") or {}
+            if not isinstance(addons, dict):
+                raise DecisionError("addons must map add-on keys to levels between 0 and 100")
+            option = content["options"][d["buy"]]
+            for name, level in addons.items():
+                row = fields.get("addons", {}).get(name)
+                if row is None:
+                    raise DecisionError(f"{name} is not an add-on in this case")
+                if option.get("need") in (row.get("exclude_needs") or []):
+                    raise DecisionError(f"{name} is not available for {d['buy']}")
+                if type(level) is not int or not 0 <= level <= 100:
+                    raise DecisionError(f"{name} level must be an integer between 0 and 100")
             if "training_format" in d and d["training_format"] not in fields.get("training", {}).get("formats", {}):
                 raise DecisionError("choose a training format from the case's list")
             if "training_provider" in d and d["training_provider"] not in fields.get("training", {}).get("providers", {}):

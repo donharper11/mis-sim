@@ -19,7 +19,7 @@ function mono(key) {
 }
 
 const OPTIONAL_BUY_FIELDS = [
-  "tier", "modules", "features",
+  "tier", "addons",
   "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
   "rollout_redesign", "rollout_rights", "rollout_project_team", "rollout_sponsor",
   "rollout_power_users", "rollout_incentives",
@@ -52,6 +52,15 @@ export function commandsFrom(plan) {
     for (const field of OPTIONAL_BUY_FIELDS) {
       const value = buy[field];
       if (value === undefined || value === null) continue;
+      if (field === "addons") {
+        const levels = {};
+        for (const [name, level] of Object.entries(value || {})) {
+          const n = Math.round(Number(level));
+          if (Number.isFinite(n) && n > 0) levels[name] = Math.max(0, Math.min(100, n));
+        }
+        if (Object.keys(levels).length) command.addons = levels;
+        continue;
+      }
       if (Array.isArray(value) && value.length === 0) continue;
       if (field.startsWith("rollout_") && Number(value) <= 0) continue;
       command[field] = value;
@@ -89,6 +98,9 @@ export function mapLive(view) {
       needs: caps.map((cap) => `${cap.label} · ${cap.level_text}`),
       capexText: option.capex_text,
       perText: option.opex_text,
+      capex: Number(option.capex || 0),
+      opex: Number(option.opex || 0),
+      pool: Number(option.pool || 0),
       readyText: option.lead_text,
       status: option.status,
       statusText: option.status_text,
@@ -100,8 +112,8 @@ export function mapLive(view) {
   return {
     products,
     needs: view?.needs || [],
-    rollouts: view?.rollouts || [],
-    cutovers: view?.cutovers || [],
+    rollouts: (view?.rollouts || []).map((row) => ({ ...row, trainingPerUser: Number(row.training_per_user || 0) })),
+    cutovers: (view?.cutovers || []).map((row) => ({ ...row, capexMultiplier: Number(row.capex_multiplier || 1) })),
     buys: plan.buys,
     data: plan.data,
     hires: plan.hires,

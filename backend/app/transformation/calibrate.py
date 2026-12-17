@@ -75,7 +75,7 @@ def _decision_field_checks(content: dict[str, Any], checks: list[dict[str, Any]]
     fields = content["decision_fields"]
     baseline = fields["training"]["baseline"]
     neutral = {
-        **base, "tier": "standard", "features": [], "modules": [],
+        **base, "tier": "standard", "addons": {},
         "training_format": baseline["format"], "training_provider": baseline["provider"],
         "training_hours": baseline["hours"], "training_practice": baseline["practice"], "training_coach": baseline["coach"],
         "rollout_redesign": 0, "rollout_rights": 0, "rollout_project_team": 0,
@@ -96,7 +96,8 @@ def _decision_field_checks(content: dict[str, Any], checks: list[dict[str, Any]]
            f"spend {base_team.spend:.4f} vs {neutral_team.spend:.4f}")
 
     rich = {
-        **neutral, "tier": "advanced", "features": ["analytics"], "modules": ["security"],
+        **neutral, "tier": "advanced",
+        "addons": {"integration": 60, "analytics": 60, "automation": 50, "security": 60, "mobile_portal": 50},
         "training_format": "vendor", "training_provider": "integrator",
         "training_hours": 24, "training_practice": 70, "training_coach": 50,
         "rollout_redesign": 40, "rollout_rights": 40, "rollout_sponsor": 60,
@@ -109,7 +110,9 @@ def _decision_field_checks(content: dict[str, Any], checks: list[dict[str, Any]]
            f"spend +${rich_team.spend - neutral_team.spend:.3f}M, adoption {neutral_team.adopt['hubspot']:.3f}->{rich_team.adopt['hubspot']:.3f}")
 
     maxed = {
-        **rich, "tier": "premium", "training_format": "vendor", "training_provider": "integrator",
+        **rich, "tier": "premium",
+        "addons": {"integration": 100, "analytics": 100, "automation": 100, "security": 100, "mobile_portal": 100},
+        "training_format": "vendor", "training_provider": "integrator",
         "training_hours": 40, "training_practice": 100, "training_coach": 100,
         "rollout_redesign": 100, "rollout_rights": 100, "rollout_project_team": 100,
         "rollout_sponsor": 100, "rollout_power_users": 100, "rollout_incentives": 100,

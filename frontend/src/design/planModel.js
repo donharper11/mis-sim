@@ -84,7 +84,7 @@ function codeFor(key, fallback) {
 function buyDefaults(df) {
   const base = (df && df.training && df.training.baseline) || {};
   return {
-    tier: "standard", features: [], modules: [],
+    tier: "standard", addons: {},
     training_format: base.format || "class", training_provider: base.provider || "hr",
     training_hours: base.hours != null ? Number(base.hours) : 12,
     training_practice: base.practice != null ? Number(base.practice) : 40,
@@ -107,6 +107,132 @@ function intInRange(value, min, max) {
 function moneyText(millions) {
   const value = Math.round(Number(millions || 0) * 1_000_000);
   return `$${value.toLocaleString("en-US")}`;
+}
+
+function addonLevel(value) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(100, n));
+}
+
+function normalizeAddons(raw) {
+  const out = {};
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    for (const [key, value] of Object.entries(raw)) {
+      const level = addonLevel(value);
+      if (level > 0) out[key] = level;
+    }
+  }
+  return out;
+}
+
+function addonDefsFor(df, product) {
+  const rows = Array.isArray(df && df.addons) ? df.addons : [];
+  const need = product ? Number(product.needId) : null;
+  return rows.filter((row) => need == null || !(row.exclude_needs || []).map(Number).includes(need));
+}
+
+function sanitizeAddons(df, addons, product) {
+  const clean = normalizeAddons(addons);
+  const allowed = new Set(addonDefsFor(df, product).map((row) => row.key));
+  const out = {};
+  for (const [key, level] of Object.entries(clean)) {
+    if (allowed.has(key)) out[key] = level;
+  }
+  return out;
+}
+
+function addonBand(row, level) {
+  if (!level) return { label: "Not included", description: "Move the slider to add this capability." };
+  const bands = row.levels || [];
+  return bands.find((band) => level >= Number(band.min) && level <= Number(band.max))
+    || bands[bands.length - 1]
+    || { label: "Selected", description: row.description || "" };
+}
+
+function addonCosts(df, addons, product) {
+  let capex = 0;
+  let opex = 0;
+  const clean = normalizeAddons(addons);
+  for (const row of addonDefsFor(df, product)) {
+    const level = clean[row.key] || 0;
+    if (!level) continue;
+    capex += Number(row.capex || 0) * level / 100;
+    opex += Number(row.opex || 0) * level / 100;
+  }
+  return { capex, opex };
+}
+
+function addonSummary(df, addons, product) {
+  const clean = normalizeAddons(addons);
+  const rows = addonDefsFor(df, product).filter((row) => clean[row.key] > 0);
+  if (!rows.length) return "None";
+  return rows.map((row) => `${row.label} ${clean[row.key]}%`).join(", ");
+}
+
+function tierMultiplier(df, tier) {
+  const row = ((df && df.tiers) || []).find((item) => item.key === (tier || "standard"));
+  return Number((row && row.cost_multiplier) || 1);
+}
+
+function trainingCostMultiplier(df, data) {
+  const training = (df && df.training) || {};
+  const base = training.baseline || {};
+  const formats = training.formats || [];
+  const providers = training.providers || [];
+  const fmt = formats.find((row) => row.key === (data.training_format || base.format)) || {};
+  const prov = providers.find((row) => row.key === (data.training_provider || base.provider)) || {};
+  const weights = training.cost_weights || {};
+  const baseHours = Number(base.hours != null ? base.hours : 12);
+  const basePractice = Number(base.practice != null ? base.practice : 40);
+  const baseCoach = Number(base.coach != null ? base.coach : 20);
+  const hours = Number(data.training_hours != null ? data.training_hours : baseHours);
+  const practice = Number(data.training_practice != null ? data.training_practice : basePractice);
+  const coach = Number(data.training_coach != null ? data.training_coach : baseCoach);
+  const depth = 1 + Number(weights.hours || 0) * (hours - baseHours)
+    + Number(weights.practice || 0) * (practice - basePractice)
+    + Number(weights.coach || 0) * (coach - baseCoach);
+  const cost = Number(fmt.cost_multiplier || 1) * Number(prov.cost_multiplier || 1) * depth;
+  return Math.max(Number(training.cost_min || 0.4), Math.min(Number(training.cost_cap || 4), cost));
+}
+
+function estimateBuy(df, product, buy, cutoverRow, rolloutRow) {
+  const addon = addonCosts(df, buy && buy.addons, product);
+  const tierMult = tierMultiplier(df, buy && buy.tier);
+  const cutoverMult = Number((cutoverRow && cutoverRow.capexMultiplier) || 1);
+  const licences = clampPct((buy && buy.licences != null ? buy.licences : 1) * 100) / 100;
+  const baseCapex = Number((product && product.capex) || 0) * cutoverMult * tierMult;
+  const baseOpex = Number((product && product.opex) || 0) * licences * tierMult;
+  const trainShare = Number(buy && buy.train != null ? buy.train : 0);
+  const trainingCost = Number((rolloutRow && rolloutRow.trainingPerUser) || 0)
+    * Number((product && product.pool) || 0) * trainShare * trainingCostMultiplier(df, buy || {});
+  const assetCost = ((df && df.rollout_assets) || []).reduce((sum, row) => {
+    const field = `rollout_${row.key}`;
+    return sum + Number(row.cost_max || 0) * Number((buy && buy[field]) || 0) / 100;
+  }, 0);
+  return {
+    componentCapex: baseCapex + addon.capex,
+    componentOpex: baseOpex + addon.opex,
+    addonCapex: addon.capex, addonOpex: addon.opex,
+    trainingCost, assetCost,
+    capex: baseCapex + addon.capex,
+    opex: baseOpex + addon.opex,
+    thisRound: trainingCost + assetCost,
+  };
+}
+
+function sliderBand(bands, value) {
+  const list = bands || [];
+  const pct = Number(value || 0);
+  if (list.length) {
+    const hit = list.find((band) => pct >= Number(band.min) && pct <= Number(band.max));
+    return hit ? { label: hit.label, description: hit.description || "" } : { label: "Selected", description: "" };
+  }
+  if (pct <= 0) return { label: "Not included", description: "Move the slider to add this capability." };
+  if (pct <= 25) return { label: "Basic", description: "Limited, focused coverage." };
+  if (pct <= 50) return { label: "Standard", description: "Working coverage for the rollout." };
+  if (pct <= 75) return { label: "Advanced", description: "Broad coverage with active reinforcement." };
+  return { label: "Leading", description: "Full-strength, organisation-wide coverage." };
 }
 
 function planRolloutHelpFor(rollouts, key) {
@@ -222,8 +348,7 @@ export function planVals(self, kind, opts) {
   const cutoverOpts = cutovers.map((row) => ({ v: row.key, label: row.label }));
   const decisionFields = (live && live.decisionFields) || {};
   const tierOptions = Array.isArray(decisionFields.tiers) ? decisionFields.tiers : [];
-  const featureOptions = Array.isArray(decisionFields.application_features) ? decisionFields.application_features : [];
-  const moduleOptions = Array.isArray(decisionFields.infrastructure_modules) ? decisionFields.infrastructure_modules : [];
+  const addonScale = decisionFields.addon_scale || { min: 0, max: 100, step: 5 };
   const trainingDef = decisionFields.training || {};
   const trainingFormats = Array.isArray(trainingDef.formats) ? trainingDef.formats : [];
   const trainingProviders = Array.isArray(trainingDef.providers) ? trainingDef.providers : [];
@@ -232,6 +357,34 @@ export function planVals(self, kind, opts) {
   const tierOpts = tierOptions.map((row) => ({ v: row.key, label: `${row.label} (${row.cost_text || "standard cost"})` }));
   const trainingFormatOpts = trainingFormats.map((row) => ({ v: row.key, label: row.label }));
   const trainingProviderOpts = trainingProviders.map((row) => ({ v: row.key, label: row.label }));
+  const cutoverByKey = (key) => cutovers.find((row) => row.key === key) || null;
+  const rolloutByKey = (key) => rollouts.find((row) => row.key === key) || null;
+  const planEstimate = (skipOption, candidate) => {
+    const total = { capex: 0, opex: 0, thisRound: 0 };
+    for (const row of buys) {
+      if (skipOption && row.option === skipOption) continue;
+      if (candidate && row.option === candidate.option) continue;
+      const rowProduct = productById(row.option);
+      if (!rowProduct) continue;
+      const est = estimateBuy(decisionFields, rowProduct, buyWithDefaults(decisionFields, row), cutoverByKey(row.cutover), rolloutByKey(row.rollout));
+      total.capex += est.capex; total.opex += est.opex; total.thisRound += est.thisRound;
+    }
+    if (candidate) {
+      const candidateProduct = productById(candidate.option);
+      if (candidateProduct) {
+        const est = estimateBuy(decisionFields, candidateProduct, candidate, cutoverByKey(candidate.cutover), rolloutByKey(candidate.rollout));
+        total.capex += est.capex; total.opex += est.opex; total.thisRound += est.thisRound;
+      }
+    }
+    return total;
+  };
+  const estimateTexts = (est, planEst) => ({
+    addonsText: est ? `${moneyText(est.addonCapex)} upfront · ${moneyText(est.addonOpex)} per round` : "",
+    componentText: est ? `${moneyText(est.componentCapex)} upfront · ${moneyText(est.componentOpex)} per round` : "",
+    trainingText: est ? `${moneyText(est.trainingCost)} charged this round` : "",
+    assetsText: est ? `${moneyText(est.assetCost)} charged this round` : "",
+    planText: planEst ? `${moneyText(planEst.capex)} capital · ${moneyText(planEst.thisRound)} this round · ${moneyText(planEst.opex)} per round from go-live` : "",
+  });
 
   // Build the View Existing list: inherited estate, planned buys for this round, and prior owned buys.
   const rawItems = [];
@@ -311,8 +464,7 @@ export function planVals(self, kind, opts) {
         train: String(item.train != null ? item.train : 80),
         licences: String(item.licences != null ? item.licences : 100),
         tier: data.tier || "standard",
-        features: Array.isArray(data.features) ? data.features.slice() : [],
-        modules: Array.isArray(data.modules) ? data.modules.slice() : [],
+        addons: normalizeAddons(data.addons),
         training_format: data.training_format || defaults.training_format,
         training_provider: data.training_provider || defaults.training_provider,
         training_hours: String(data.training_hours != null ? data.training_hours : defaults.training_hours),
@@ -342,25 +494,21 @@ export function planVals(self, kind, opts) {
     cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
     train: kind === "training" ? 100 : 80, licences: 100,
   };
-  const draftFeatures = Array.isArray(draft.features) ? draft.features : [];
-  const draftModules = Array.isArray(draft.modules) ? draft.modules : [];
+  const selectedProduct = productById(draft.optionKey);
+  const draftAddons = sanitizeAddons(decisionFields, draft.addons, selectedProduct);
   const setDraft = (patch) => self.setState({ liveDraft: { ...draft, ...patch }, liveError: "" });
-  const draftFeatureChoices = featureOptions.map((row) => {
-    const checked = draftFeatures.includes(row.key);
+  const setDraftAddon = (key, value) => setDraft({ addons: { ...draftAddons, [key]: addonLevel(value) } });
+  const draftAddonRows = addonDefsFor(decisionFields, selectedProduct).map((row) => {
+    const level = draftAddons[row.key] || 0;
+    const band = addonBand(row, level);
+    const capex = Number(row.capex || 0) * level / 100;
+    const opex = Number(row.opex || 0) * level / 100;
     return {
-      key: row.key, label: row.label, capexText: row.capex_text, opexText: row.opex_text,
-      checked: checked ? "true" : "false", tick: checked ? "✓" : "",
-      bg: checked ? "#E9F2FF" : "#fff", border: checked ? "2px solid #0C66E4" : "1px solid #DCDFE4",
-      toggle: () => setDraft({ features: checked ? draftFeatures.filter((key) => key !== row.key) : draftFeatures.concat([row.key]) }),
-    };
-  });
-  const draftModuleChoices = moduleOptions.map((row) => {
-    const checked = draftModules.includes(row.key);
-    return {
-      key: row.key, label: row.label, capexText: row.capex_text, opexText: row.opex_text,
-      checked: checked ? "true" : "false", tick: checked ? "✓" : "",
-      bg: checked ? "#E9F2FF" : "#fff", border: checked ? "2px solid #0C66E4" : "1px solid #DCDFE4",
-      toggle: () => setDraft({ modules: checked ? draftModules.filter((key) => key !== row.key) : draftModules.concat([row.key]) }),
+      key: row.key, label: row.label, description: row.description || "",
+      value: String(level), min: Number(addonScale.min || 0), max: Number(addonScale.max || 100), step: Number(addonScale.step || 5),
+      levelLabel: band.label, bandDescription: band.description,
+      costText: level > 0 ? `${moneyText(capex)} upfront · ${moneyText(opex)} per round` : "$0 · not included",
+      set: (event) => setDraftAddon(row.key, event.target.value),
     };
   });
   const draftTier = draft.tier || defaults.tier;
@@ -369,17 +517,47 @@ export function planVals(self, kind, opts) {
   const draftTrainingHours = draft.training_hours != null ? draft.training_hours : defaults.training_hours;
   const draftTrainingPractice = draft.training_practice != null ? draft.training_practice : defaults.training_practice;
   const draftTrainingCoach = draft.training_coach != null ? draft.training_coach : defaults.training_coach;
+  const draftTrainingLevels = trainingDef.levels || {};
+  const draftHoursBand = sliderBand(draftTrainingLevels.hours, Number(draftTrainingHours));
+  const draftPracticeBand = sliderBand(draftTrainingLevels.practice, Number(draftTrainingPractice));
+  const draftCoachBand = sliderBand(draftTrainingLevels.coach, Number(draftTrainingCoach));
   const draftRolloutAssetRows = rolloutAssetOptions.map((row) => {
     const field = `rollout_${row.key}`;
+    const level = clampPct(draft[field] != null ? draft[field] : 0);
+    const band = sliderBand([], level);
+    const cost = Number(row.cost_max || 0) * level / 100;
     return {
-      key: row.key, field, label: row.label, costMaxText: row.cost_max_text || "",
-      value: String(draft[field] != null ? draft[field] : 0),
+      key: row.key, field, label: row.label, description: row.description || "", costMaxText: row.cost_max_text || "",
+      value: String(level), levelLabel: band.label,
+      bandDescription: level > 0 ? `${level}% · ${band.label}: ${band.description}` : band.description,
+      costText: level > 0 ? `${moneyText(cost)} charged this round` : "$0 · not included",
       set: (event) => setDraft({ [field]: String(clampPct(event.target.value)) }),
     };
   });
   const draftRolloutAssetCost = rolloutAssetOptions.reduce((sum, row) => sum + Number(row.cost_max || 0) * Number(draft[`rollout_${row.key}`] || 0) / 100, 0);
   const draftRolloutAssetCostText = rolloutAssetOptions.length ? `${moneyText(draftRolloutAssetCost)} charged this round` : "";
-  const selectedProduct = productById(draft.optionKey);
+  const draftTierRow = tierOptions.find((row) => row.key === draftTier) || null;
+  const draftAddonSummary = addonSummary(decisionFields, draftAddons, selectedProduct);
+  const draftCandidate = selectedProduct ? {
+    ...defaults,
+    option: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
+    train: clampPct(draft.train) / 100, licences: clampPct(draft.licences) / 100,
+    tier: draftTier, addons: draftAddons,
+    training_format: draftTrainingFormat, training_provider: draftTrainingProvider,
+    training_hours: intInRange(draftTrainingHours, 2, 40),
+    training_practice: intInRange(draftTrainingPractice, 0, 100),
+    training_coach: intInRange(draftTrainingCoach, 0, 100),
+    rollout_redesign: intInRange(draft.rollout_redesign, 0, 100),
+    rollout_rights: intInRange(draft.rollout_rights, 0, 100),
+    rollout_project_team: intInRange(draft.rollout_project_team, 0, 100),
+    rollout_sponsor: intInRange(draft.rollout_sponsor, 0, 100),
+    rollout_power_users: intInRange(draft.rollout_power_users, 0, 100),
+    rollout_incentives: intInRange(draft.rollout_incentives, 0, 100),
+  } : null;
+  const draftEstimate = draftCandidate
+    ? estimateBuy(decisionFields, selectedProduct, draftCandidate, cutoverByKey(draft.cutover), rolloutByKey(draft.rollout)) : null;
+  const draftPlanEstimate = draftCandidate ? planEstimate(draft.optionKey, draftCandidate) : planEstimate(null, null);
+  const draftEstimateTexts = estimateTexts(draftEstimate, draftPlanEstimate);
   const optionChoices = products.filter((product) => allowedNeed(product)
     && product.status === "available" && !seen.has(product.id)).map((product) => {
     const tone = TONES[Number(product.needId)] || NEUTRAL;
@@ -453,8 +631,7 @@ export function planVals(self, kind, opts) {
       option: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
       train: clampPct(draft.train) / 100, licences: clampPct(draft.licences) / 100,
       tier: draft.tier || defaults.tier,
-      features: Array.isArray(draft.features) ? draft.features : [],
-      modules: Array.isArray(draft.modules) ? draft.modules : [],
+      addons: sanitizeAddons(decisionFields, draft.addons, selectedProduct),
       training_format: draft.training_format || defaults.training_format,
       training_provider: draft.training_provider || defaults.training_provider,
       training_hours: intInRange(draft.training_hours, 2, 40),
@@ -489,6 +666,7 @@ export function planVals(self, kind, opts) {
     const inheritedPlanInfrastructure = inheritedPlan && kind === "infrastructure";
     const inheritedPlanTraining = inheritedPlan && kind === "training";
     const inheritedPlanRollout = inheritedPlan && kind === "rollout";
+    const inheritedPlanAddons = inheritedPlan && (kind === "applications" || kind === "infrastructure");
     const caps = product ? capabilityBars(product) : [];
     const units = product ? (product.units || []) : [];
     const risk = product ? ((product.tags || [])[0] || "—") : "—";
@@ -499,8 +677,8 @@ export function planVals(self, kind, opts) {
     const editableLicences = modalRaw.licences != null ? modalRaw.licences : "100";
     const updateModal = (patch) => self.setState({ liveModal: { ...modalRaw, ...patch }, liveError: "" });
     const editableTier = modalRaw.tier || defaults.tier;
-    const editableFeatures = Array.isArray(modalRaw.features) ? modalRaw.features : [];
-    const editableModules = Array.isArray(modalRaw.modules) ? modalRaw.modules : [];
+    const editableAddonLevels = normalizeAddons(modalRaw.addons);
+    const targetProduct = product || (planOption ? productById(planOption) : null);
     const editableTrainingFormat = modalRaw.training_format || defaults.training_format;
     const editableTrainingProvider = modalRaw.training_provider || defaults.training_provider;
     const editableTrainingHours = modalRaw.training_hours != null ? modalRaw.training_hours : defaults.training_hours;
@@ -532,34 +710,34 @@ export function planVals(self, kind, opts) {
     const activeTier = tierOptions.find((row) => row.key === editableTier) || null;
     const tierLabel = activeTier ? activeTier.label : editableTier;
     const tierCostText = activeTier ? (activeTier.cost_text || (activeTier.cost_multiplier === 1 ? "Same cost" : `Cost × ${activeTier.cost_multiplier}`)) : "";
-    const featureNames = featureOptions.filter((row) => editableFeatures.includes(row.key)).map((row) => row.label);
-    const moduleNames = moduleOptions.filter((row) => editableModules.includes(row.key)).map((row) => row.label);
-    const featureChoices = featureOptions.map((row) => {
-      const checked = editableFeatures.includes(row.key);
+    const editableAddons = sanitizeAddons(decisionFields, editableAddonLevels, targetProduct);
+    const addonRows = addonDefsFor(decisionFields, targetProduct).map((row) => {
+      const level = editableAddons[row.key] || 0;
+      const band = addonBand(row, level);
+      const capex = Number(row.capex || 0) * level / 100;
+      const opex = Number(row.opex || 0) * level / 100;
       return {
-        key: row.key, label: row.label, capexText: row.capex_text, opexText: row.opex_text,
-        checked: checked ? "true" : "false", tick: checked ? "✓" : "",
-        bg: checked ? "#E9F2FF" : "#fff", border: checked ? "2px solid #0C66E4" : "1px solid #DCDFE4",
-        toggle: () => updateModal({ features: checked ? editableFeatures.filter((key) => key !== row.key) : editableFeatures.concat([row.key]) }),
+        key: row.key, label: row.label, description: row.description || "",
+        value: String(level), min: Number(addonScale.min || 0), max: Number(addonScale.max || 100), step: Number(addonScale.step || 5),
+        levelLabel: band.label, bandDescription: band.description,
+        costText: level > 0 ? `${moneyText(capex)} upfront · ${moneyText(opex)} per round` : "$0 · not included",
+        set: (event) => updateModal({ addons: { ...editableAddons, [row.key]: addonLevel(event.target.value) } }),
       };
     });
-    const moduleChoices = moduleOptions.map((row) => {
-      const checked = editableModules.includes(row.key);
-      return {
-        key: row.key, label: row.label, capexText: row.capex_text, opexText: row.opex_text,
-        checked: checked ? "true" : "false", tick: checked ? "✓" : "",
-        bg: checked ? "#E9F2FF" : "#fff", border: checked ? "2px solid #0C66E4" : "1px solid #DCDFE4",
-        toggle: () => updateModal({ modules: checked ? editableModules.filter((key) => key !== row.key) : editableModules.concat([row.key]) }),
-      };
-    });
+    const addonSummaryText = addonSummary(decisionFields, editableAddons, targetProduct);
     const formatLabel = (trainingFormats.find((row) => row.key === editableTrainingFormat) || {}).label || editableTrainingFormat;
     const providerLabel = (trainingProviders.find((row) => row.key === editableTrainingProvider) || {}).label || editableTrainingProvider;
     const trainingProgramSummary = `${formatLabel} · ${providerLabel} · ${editableTrainingHours}h · ${editableTrainingPractice}% practice · ${editableTrainingCoach}% coaching`;
     const rolloutAssetRows = rolloutAssetOptions.map((row) => {
       const field = `rollout_${row.key}`;
+      const level = clampPct(editableRolloutAssets[field]);
+      const band = sliderBand([], level);
+      const cost = Number(row.cost_max || 0) * level / 100;
       return {
-        key: row.key, field, label: row.label, costMaxText: row.cost_max_text || "",
-        value: String(editableRolloutAssets[field]),
+        key: row.key, field, label: row.label, description: row.description || "", costMaxText: row.cost_max_text || "",
+        value: String(level), levelLabel: band.label,
+        bandDescription: level > 0 ? `${level}% · ${band.label}: ${band.description}` : band.description,
+        costText: level > 0 ? `${moneyText(cost)} charged this round` : "$0 · not included",
         set: (event) => updateModal({ [field]: String(clampPct(event.target.value)) }),
       };
     });
@@ -570,6 +748,33 @@ export function planVals(self, kind, opts) {
     const rolloutAssetCostText = rolloutAssetOptions.length ? `${moneyText(rolloutAssetCost)} charged this round` : "";
     const rolloutAssetSummary = rolloutAssetOptions.filter((row) => Number(editableRolloutAssets[`rollout_${row.key}`] || 0) > 0)
       .map((row) => `${row.label.split(" (")[0]} ${pctText(editableRolloutAssets[`rollout_${row.key}`])}`).join(", ") || "None";
+    const trainingLevels = trainingDef.levels || {};
+    const editableHoursBand = sliderBand(trainingLevels.hours, Number(editableTrainingHours));
+    const editablePracticeBand = sliderBand(trainingLevels.practice, Number(editableTrainingPractice));
+    const editableCoachBand = sliderBand(trainingLevels.coach, Number(editableTrainingCoach));
+    const modalRolloutFields = {};
+    for (const row of rolloutAssetOptions) {
+      modalRolloutFields[`rollout_${row.key}`] = intInRange(editableRolloutAssets[`rollout_${row.key}`], 0, 100);
+    }
+    const modalCandidate = targetProduct ? {
+      ...defaults,
+      option: product ? modalRaw.optionKey : planOption,
+      rollout: editableRollout, cutover: editableCutover,
+      train: clampPct(editableTrain) / 100, licences: clampPct(editableLicences) / 100,
+      tier: editableTier, addons: editableAddons,
+      training_format: editableTrainingFormat, training_provider: editableTrainingProvider,
+      training_hours: intInRange(editableTrainingHours, 2, 40),
+      training_practice: intInRange(editableTrainingPractice, 0, 100),
+      training_coach: intInRange(editableTrainingCoach, 0, 100),
+      ...modalRolloutFields,
+    } : null;
+    const modalEstimate = modalCandidate && targetProduct
+      ? estimateBuy(decisionFields, targetProduct, modalCandidate, cutoverRow, rolloutRow) : null;
+    const modalPlanEstimate = modalCandidate && targetProduct && (editable || inheritedPlan)
+      ? planEstimate(product ? modalRaw.optionKey : planOption, modalCandidate) : null;
+    const modalEstimateTexts = estimateTexts(modalEstimate, modalPlanEstimate);
+    const estimateUpfrontText = modalEstimate ? moneyText(modalEstimate.componentCapex) : (product ? product.capexText : "");
+    const estimatePerRoundText = modalEstimate ? `${moneyText(modalEstimate.componentOpex)} per round` : (product ? product.perText : "");
     const metrics = [];
     const atGlance = [];
     if (product) {
@@ -580,11 +785,11 @@ export function planVals(self, kind, opts) {
         metrics.push({ k: "People trained", v: pctText(editableTrain) }, { k: "Rollout approach", v: rolloutLabel },
           { k: "Units served", v: units.length ? String(units.length) : "—" }, { k: "Status", v: modalRaw.status });
       } else if (isInfrastructure) {
-        metrics.push({ k: "Category", v: product.cat }, { k: "Upfront", v: product.capexText },
-          { k: "Per round", v: product.perText }, { k: "Lead time", v: product.readyText });
+        metrics.push({ k: "Category", v: product.cat }, { k: "Component cost", v: estimateUpfrontText },
+          { k: "Per round", v: estimatePerRoundText }, { k: "Lead time", v: product.readyText });
       } else {
-        metrics.push({ k: "Catalog fit", v: product.fitText || "—" }, { k: "Upfront", v: product.capexText },
-          { k: "Per round", v: product.perText }, { k: "Lead time", v: product.readyText });
+        metrics.push({ k: "Catalog fit", v: product.fitText || "—" }, { k: "Component cost", v: estimateUpfrontText },
+          { k: "Per round", v: estimatePerRoundText }, { k: "Lead time", v: product.readyText });
       }
       if (isRollout) {
         atGlance.push(
@@ -597,8 +802,7 @@ export function planVals(self, kind, opts) {
         if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
         atGlance.push(...deliveryRows);
         atGlance.push({ k: "Tier", v: `${tierLabel}${tierCostText ? ` · ${tierCostText}` : ""}` });
-        if (featureNames.length) atGlance.push({ k: "Application features", v: featureNames.join(", ") });
-        if (moduleNames.length) atGlance.push({ k: "Infrastructure modules", v: moduleNames.join(", ") });
+        if (addonSummaryText !== "None") atGlance.push({ k: "Add-ons", v: addonSummaryText });
         atGlance.push({ k: "Training program", v: trainingProgramSummary }, { k: "Rollout assets", v: rolloutAssetSummary });
       } else if (isTraining) {
         atGlance.push(
@@ -610,8 +814,7 @@ export function planVals(self, kind, opts) {
           { k: "Training program", v: trainingProgramSummary },
           { k: "Rollout assets", v: rolloutAssetSummary },
         );
-        if (featureNames.length) atGlance.push({ k: "Application features", v: featureNames.join(", ") });
-        if (moduleNames.length) atGlance.push({ k: "Infrastructure modules", v: moduleNames.join(", ") });
+        if (addonSummaryText !== "None") atGlance.push({ k: "Add-ons", v: addonSummaryText });
         if (wf) {
           atGlance.push({ k: "Workforce", v: `${wf.people} people` },
             { k: "System users", v: `${wf.system_users} users` }, { k: "Formal training", v: wf.trained_text });
@@ -623,8 +826,7 @@ export function planVals(self, kind, opts) {
           { k: "Status", v: modalRaw.status }, ...deliveryRows,
           { k: "Tier", v: `${tierLabel}${tierCostText ? ` · ${tierCostText}` : ""}` },
         );
-        if (moduleNames.length) atGlance.push({ k: "Infrastructure modules", v: moduleNames.join(", ") });
-        atGlance.push({ k: "Training program", v: trainingProgramSummary }, { k: "Rollout assets", v: rolloutAssetSummary });
+        atGlance.push({ k: "Add-ons", v: addonSummaryText }, { k: "Training program", v: trainingProgramSummary }, { k: "Rollout assets", v: rolloutAssetSummary });
         if (isOwned && modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
         if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
       } else {
@@ -634,9 +836,7 @@ export function planVals(self, kind, opts) {
           { k: "Status", v: modalRaw.status }, ...deliveryRows,
           { k: "Tier", v: `${tierLabel}${tierCostText ? ` · ${tierCostText}` : ""}` },
         );
-        if (featureNames.length) atGlance.push({ k: "Application features", v: featureNames.join(", ") });
-        if (moduleNames.length) atGlance.push({ k: "Infrastructure modules", v: moduleNames.join(", ") });
-        atGlance.push({ k: "Training program", v: trainingProgramSummary }, { k: "Rollout assets", v: rolloutAssetSummary });
+        atGlance.push({ k: "Add-ons", v: addonSummaryText }, { k: "Training program", v: trainingProgramSummary }, { k: "Rollout assets", v: rolloutAssetSummary });
         if (isOwned && modalRaw.golive != null) atGlance.push({ k: "Go-live", v: `Round ${modalRaw.golive}` });
         if (product.adoption) atGlance.push({ k: "Adoption", v: product.adoption });
       }
@@ -659,7 +859,14 @@ export function planVals(self, kind, opts) {
       canReplace: !editable && !!modalRaw.canReplace && !inheritedPlan,
       isInherited, isApplications, isInfrastructure, isRollout, isTraining, isOwned,
       inheritedPlan, inheritedPlanApplications, inheritedPlanInfrastructure, inheritedPlanTraining, inheritedPlanRollout,
+      inheritedPlanAddons,
       inheritedPlanShowDelivery: inheritedPlan && kind !== "training",
+      trainingHoursMin: Number(trainingDef.hours_min != null ? trainingDef.hours_min : 2),
+      trainingHoursMax: Number(trainingDef.hours_max != null ? trainingDef.hours_max : 40),
+      trainingPracticeMin: Number(trainingDef.practice_min != null ? trainingDef.practice_min : 0),
+      trainingPracticeMax: Number(trainingDef.practice_max != null ? trainingDef.practice_max : 100),
+      trainingCoachMin: Number(trainingDef.coach_min != null ? trainingDef.coach_min : 0),
+      trainingCoachMax: Number(trainingDef.coach_max != null ? trainingDef.coach_max : 100),
       planOption, planOptions: replacementList.map((row) => ({ v: row.id, label: `${row.name} · ${row.cat} · ${row.capexText}` })),
       saveReplacementLabel: saving ? "Saving…" : "Save plan for this round",
       saveReplacementOpacity: saving ? ".5" : "1",
@@ -698,11 +905,20 @@ export function planVals(self, kind, opts) {
       workforceNote: wf ? wf.note : "",
       rollout: editableRollout, cutover: editableCutover,
       train: String(editableTrain), licences: String(editableLicences),
-      tier: editableTier, features: editableFeatures, modules: editableModules,
-      featureChoices, moduleChoices,
+      tier: editableTier, addons: editableAddons,
+      addonRows, addonSummaryText,
+      addonTotalsText: modalEstimateTexts.addonsText,
+      componentCostText: modalEstimateTexts.componentText,
+      planCostText: modalEstimateTexts.planText,
+      trainingCostText: modalEstimateTexts.trainingText,
+      assetsCostText: modalEstimateTexts.assetsText,
+      estimateUpfrontText, estimatePerRoundText,
       training_format: editableTrainingFormat, training_provider: editableTrainingProvider,
       training_hours: String(editableTrainingHours), training_practice: String(editableTrainingPractice),
       training_coach: String(editableTrainingCoach),
+      hoursBandLabel: editableHoursBand.label, hoursBandDescription: editableHoursBand.description,
+      practiceBandLabel: editablePracticeBand.label, practiceBandDescription: editablePracticeBand.description,
+      coachBandLabel: editableCoachBand.label, coachBandDescription: editableCoachBand.description,
       tierLabel, tierCostText, trainingProgramSummary, rolloutAssetRows, rolloutAssetCostText,
       setPlanOption: (event) => updateModal({ planOption: event.target.value }),
       setTier: (event) => updateModal({ tier: event.target.value }),
@@ -731,7 +947,7 @@ export function planVals(self, kind, opts) {
           ...defaults,
           option: modalRaw.optionKey, rollout: editableRollout, cutover: editableCutover,
           train: clampPct(editableTrain) / 100, licences: clampPct(editableLicences) / 100,
-          tier: editableTier, features: editableFeatures.slice(), modules: editableModules.slice(),
+          tier: editableTier, addons: editableAddons,
           training_format: editableTrainingFormat, training_provider: editableTrainingProvider,
           training_hours: intInRange(editableTrainingHours, 2, 40),
           training_practice: intInRange(editableTrainingPractice, 0, 100),
@@ -754,7 +970,7 @@ export function planVals(self, kind, opts) {
           ...defaults,
           option: planOption, rollout: editableRollout, cutover: editableCutover,
           train: clampPct(editableTrain) / 100, licences: clampPct(editableLicences) / 100,
-          tier: editableTier, features: editableFeatures.slice(), modules: editableModules.slice(),
+          tier: editableTier, addons: editableAddons,
           training_format: editableTrainingFormat, training_provider: editableTrainingProvider,
           training_hours: intInRange(editableTrainingHours, 2, 40),
           training_practice: intInRange(editableTrainingPractice, 0, 100),
@@ -785,9 +1001,6 @@ export function planVals(self, kind, opts) {
   const selectedTrain = clampPct(draft.train);
   const selectedLicences = clampPct(draft.licences);
   const product = selectedProduct;
-  const draftTierRow = tierOptions.find((row) => row.key === draftTier) || null;
-  const draftFeatureNames = featureOptions.filter((row) => draftFeatures.includes(row.key)).map((row) => row.label);
-  const draftModuleNames = moduleOptions.filter((row) => draftModules.includes(row.key)).map((row) => row.label);
   const draftFormatLabel = (trainingFormats.find((row) => row.key === draftTrainingFormat) || {}).label || draftTrainingFormat;
   const draftProviderLabel = (trainingProviders.find((row) => row.key === draftTrainingProvider) || {}).label || draftTrainingProvider;
   const draftTrainingSummary = `${draftFormatLabel} · ${draftProviderLabel} · ${draftTrainingHours}h · ${draftTrainingPractice}% practice · ${draftTrainingCoach}% coaching`;
@@ -798,18 +1011,16 @@ export function planVals(self, kind, opts) {
     { k: "Need", v: product.cat },
     { k: "Sourcing", v: product.type },
     { k: "Units served", v: (product.units || []).join(", ") || "—" },
-    ...(kind === "applications"
+    ...(kind === "applications" || kind === "infrastructure"
       ? [
           { k: "Tier", v: draftTierRow ? `${draftTierRow.label}${draftTierRow.cost_text ? ` · ${draftTierRow.cost_text}` : ""}` : draftTier },
-          { k: "Application features", v: draftFeatureNames.length ? draftFeatureNames.join(", ") : "None" },
+          { k: "Add-ons", v: draftAddonSummary },
         ]
-      : kind === "infrastructure"
-        ? [
-            { k: "Tier", v: draftTierRow ? `${draftTierRow.label}${draftTierRow.cost_text ? ` · ${draftTierRow.cost_text}` : ""}` : draftTier },
-            { k: "Infrastructure modules", v: draftModuleNames.length ? draftModuleNames.join(", ") : "None" },
-          ]
-        : []),
-    { k: "Upfront", v: product.capexText }, { k: "Per round", v: product.perText },
+      : []),
+    { k: "Component cost", v: draftEstimateTexts.componentText || `${product.capexText} upfront · ${product.perText}` },
+    { k: "Round plan", v: draftEstimateTexts.planText },
+    ...(kind === "training" ? [{ k: "Training cost", v: draftEstimateTexts.trainingText }] : []),
+    ...(kind === "rollout" ? [{ k: "Rollout assets", v: draftEstimateTexts.assetsText }] : []),
     { k: "Ready in", v: product.readyText },
     { k: "Rollout", v: labelOf(rollouts, draft.rollout) },
     ...(kind === "training"
@@ -864,8 +1075,8 @@ export function planVals(self, kind, opts) {
           : kind === "rollout"
             ? "Choose the rollout approach, cut-over, training share, licences and complementary rollout assets."
             : kind === "applications"
-              ? "Set the application tier and features, then the delivery plan: rollout, cut-over, training and licences."
-              : "Set the infrastructure tier and modules, then the deployment plan: rollout, cut-over, training and licences.")
+              ? "Set the application tier and add-on slider levels, then the delivery plan: rollout, cut-over, training and licences."
+              : "Set the infrastructure tier and add-on slider levels, then the deployment plan: rollout, cut-over, training and licences.")
         : "Check the details. Saving records the decision for this round; it takes effect when the round closes.",
     planStepPick: liveView === "wizard" && liveStep === 0,
     planStepConfig: liveView === "wizard" && liveStep === 1,
@@ -877,12 +1088,19 @@ export function planVals(self, kind, opts) {
       : "No new system is available to add right now. Already planned or live systems are in View Existing.",
     planWizardApplications: kind === "applications",
     planWizardInfrastructure: kind === "infrastructure",
+    planWizardAddons: kind === "applications" || kind === "infrastructure",
     planWizardRollout: kind === "rollout",
     planWizardTraining: kind === "training",
+    planTrainingHoursMin: Number(trainingDef.hours_min != null ? trainingDef.hours_min : 2),
+    planTrainingHoursMax: Number(trainingDef.hours_max != null ? trainingDef.hours_max : 40),
+    planTrainingPracticeMin: Number(trainingDef.practice_min != null ? trainingDef.practice_min : 0),
+    planTrainingPracticeMax: Number(trainingDef.practice_max != null ? trainingDef.practice_max : 100),
+    planTrainingCoachMin: Number(trainingDef.coach_min != null ? trainingDef.coach_min : 0),
+    planTrainingCoachMax: Number(trainingDef.coach_max != null ? trainingDef.coach_max : 100),
     planDraft: {
       optionKey: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
       train: String(draft.train), licences: String(draft.licences),
-      tier: draftTier, features: draftFeatures, modules: draftModules,
+      tier: draftTier, addons: draftAddons,
       training_format: draftTrainingFormat, training_provider: draftTrainingProvider,
       training_hours: String(draftTrainingHours), training_practice: String(draftTrainingPractice),
       training_coach: String(draftTrainingCoach),
@@ -890,8 +1108,16 @@ export function planVals(self, kind, opts) {
     planTierOpts: tierOpts,
     planTrainingFormatOpts: trainingFormatOpts,
     planTrainingProviderOpts: trainingProviderOpts,
-    planDraftFeatureChoices: draftFeatureChoices,
-    planDraftModuleChoices: draftModuleChoices,
+    planDraftAddonRows: draftAddonRows,
+    planDraftAddonSummary: draftAddonSummary,
+    planDraftAddonTotalsText: draftEstimateTexts.addonsText,
+    planDraftComponentCostText: draftEstimateTexts.componentText,
+    planDraftPlanCostText: draftEstimateTexts.planText,
+    planDraftTrainingCostText: draftEstimateTexts.trainingText,
+    planDraftAssetsCostText: draftEstimateTexts.assetsText,
+    planDraftHoursBandLabel: draftHoursBand.label, planDraftHoursBandDescription: draftHoursBand.description,
+    planDraftPracticeBandLabel: draftPracticeBand.label, planDraftPracticeBandDescription: draftPracticeBand.description,
+    planDraftCoachBandLabel: draftCoachBand.label, planDraftCoachBandDescription: draftCoachBand.description,
     planDraftRolloutAssetRows: draftRolloutAssetRows,
     planDraftRolloutAssetCostText: draftRolloutAssetCostText,
     planSetTier: (event) => setDraft({ tier: event.target.value }),

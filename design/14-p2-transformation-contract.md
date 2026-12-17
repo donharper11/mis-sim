@@ -80,45 +80,63 @@ S5 decision screens are a local pass (2026-12-11). The order from here is design
 
 The four perspectives count one quarter each. That headline was not in design/10 §3.2; it was chosen for this build. Inside a perspective the T6 weights still apply. A KPI with a start and a best is indexed between them. A KPI that is already a fraction uses that fraction. Revenue, operating margin and cost per kWh have no best, so each is indexed against its opening level and cannot score above 1. K4 is an absolute amount with a zero start, so it is reported and left out of the index, and its weight is spread across the other financial KPIs. K5 is adoption share (§4.1). K19 is users trained once per unit divided by all 273 (§8.6). K22 is catalog needs that went live on the promised date, divided by all 8 needs (§8.4).
 
-## Rich decision fields — pack 0.5.0 (2026-12-16)
+## Rich decision fields — packs 0.5.0–0.6.0 (2026-12-16)
 
-Design/09 S35, S36, S39/S40 and S44 fields were promoted onto the existing
-`model_buy` command as **optional** fields. Absent fields, and explicit neutral values,
-reproduce the calibrated design/10 model exactly (golden parity remains 1e-12). The pack
-carries the vocabularies, costs and multipliers in `transformation.yaml`
-`decision_fields`; the engine reads them, never literals in code.
+Design/09 S35, S36, S39/S40 and S44 fields were promoted onto the existing `model_buy`
+command as optional fields. Absent fields, and explicit neutral values, reproduce the
+calibrated design/10 model exactly (golden parity remains 1e-12). The pack carries the
+vocabularies, costs, levels and multipliers in `transformation.yaml` `decision_fields`;
+the engine reads them, never literals in code.
 
-| Screen | Fields on `model_buy` | Cost and scoring effect |
-|---|---|---|
-| Applications | `tier` (basic / standard / advanced / premium), `features` (analytics, mobile, portal, automation, integration, ai_copilot) | Tier multiplies capex and per-round opex and scales the option's capability effect (×0.85/0.90 basic … ×1.55/1.20 premium). Each feature adds one-off capex, per-round opex and a weighted capability bonus when the system is live. |
-| IT infrastructure | `tier`, `modules` (integration, master_data, security, plant_connectivity, analytics_ai, mobile_portal) | Same tier rule; each module adds capex/opex and a weighted capability bonus when the platform option is live. |
-| Training | `training_format` (class / online / vendor / job), `training_provider` (hr / vendor / integrator), `training_hours` (2–40), `training_practice` (0–100), `training_coach` (0–100) | Baseline (classroom, in-house HR, 12h, 40% practice, 20% coaching) is neutral. Format, provider and depth scale training cost and the effective training share used for initial adoption and capacity (clamped 0.5–1.5 effect, 0.4–4.0 cost). |
-| Rollout | `rollout_redesign`, `rollout_rights`, `rollout_project_team`, `rollout_sponsor`, `rollout_power_users`, `rollout_incentives` (each 0–100; 0 is neutral) | Each slider charges `cost_max × percent / 100` to a `rollout assets` spend line. Governance/managerial assets lift initial adoption and Bass growth; redesign/rights lift value capture; project team adds support capacity while live. Effects are bounded so capability and adoption never exceed 1. |
+### 0.5.0 to 0.6.0: one shared set of add-on sliders
 
-Validation: `CommandV1` rejects unknown tiers/formats/providers, out-of-range numbers,
-duplicate list keys and optional fields on other operations; the pack's `_known`
-rejects keys not present in the pack vocabularies; `check_content` validates the
-`decision_fields` block and its capability references. The student view exposes labels,
-costs and ranges only, never outcome multipliers or effect weights.
+The binary `features` / `modules` list fields from 0.5.0 are replaced by one `addons`
+field: a map of add-on key to integer level 0–100 (UI step 5). There is one shared core
+catalogue; the UI and validation hide an add-on when it does not make sense for the
+option's component need.
 
-Calibration and tests: `app/transformation/calibrate.py` adds three checks (neutral fields
-reproduce the calibrated model; rich fields cost more and lift adoption/capability without
-exceeding caps; extreme choices stay bounded). `tests/test_transformation_fields.py` covers
-command validation, pack validation, neutral parity, tier/feature/module/training/rollout
-effects and the student view. The old 6-round tables remain untouched and are not used by
-this model.
+| Add-on | Applies to | Level 0–100 bands (cost and effect scale linearly) | Max capex / per-round opex |
+|---|---|---|---|
+| `integration` — Integration and master data | All applications and infrastructure | Basic 1–25 batch exchange · Standard 26–50 scheduled interfaces · Advanced 51–75 real-time APIs and master data · Leading 76–100 event-driven governed integration | $60k / $6k |
+| `analytics` — Analytics and AI | All applications and infrastructure | Basic reports · Standard cross-system forecasting · Advanced AI forecasting/matching/vision · Leading predictive planning | $80k / $8k |
+| `automation` — Workflow automation | All applications and infrastructure | Basic alerts/manual routing · Standard approvals/documents · Advanced rules-driven production and supplier exceptions · Leading adaptive end-to-end workflows | $50k / $5k |
+| `security` — Security and monitoring | All applications and infrastructure | Basic SSO/roles · Standard monitoring and backups · Advanced failover and identity governance · Leading zero-trust and tested resilience | $60k / $6k |
+| `mobile_portal` — Mobile and portal access | Business, data and AI options (needs 2–8); **excluded** on platform/hardware options (need 1: servers, firewalls, cloud/on-premises/hybrid platform) | Basic mobile view · Standard customer/supplier portal · Advanced mobile transactions and cases · Leading omnichannel partner integration | $50k / $5k |
 
-### Decision-screen popups (2026-12-16)
+At level `L` the add-on charges `max_capex × L/100` and `max_opex × L/100` and adds
+`cap_bonus × L/100` to each capability when the system is live. Level 0 and an absent key
+are neutral. The old infrastructure-only module effects (integration/master data, AI
+quality, monitoring, plant execution/SPC, customer/supplier portals) are covered by these
+five add-ons, so no new add-on choices were introduced and no capability is orphaned.
 
-Every View Existing decision modal is actionable rather than read-only. Round 1 existing
-records are inherited from Round 0 and later rounds show previously ordered systems; both
-open with the page's factual record above an editable "Plan a replacement or addition for
-the next round" form. The form offers an available system selector plus the real page
-fields: tier and features (Applications), tier and modules (IT infrastructure), training
-format/provider/hours/practice/coaching (Training), and rollout/cut-over/training/licences
-plus complementary rollout assets (Rollout). "Save plan for this round" writes or replaces a
-`model_buy` decision on the round sheet; the inherited/ordered record itself stays in
-service. Planned cards keep the inline edit modal. Rollout's empty View state keeps its
-direct Add action. `frontend/scripts/prove_inherited_plans.py` verifies fields, save,
-reopen and remove for Applications, IT infrastructure and Training plus the Rollout empty
-action.
+The student view exposes the add-on label, description, max cost, level bands and
+`exclude_needs` so the UI can hide inapplicable add-ons and show the cost/offer as the
+slider moves; it never exposes capability weights or effect multipliers. The client shows
+live add-on cost, component cost (base option × tier × cut-over + add-ons) and whole-round
+plan estimate; the budget check on save remains authoritative.
+
+### Training and rollout design
+
+Training keeps its program fields (`training_format`, `training_provider`,
+`training_hours`, `training_practice`, `training_coach`) with the same calibrated scoring;
+hours, practice and coaching are now range sliders with pack-defined level bands and a
+live training-cost estimate. Rollout keeps the six complementary assets
+(`rollout_redesign`, `rollout_rights`, `rollout_project_team`, `rollout_sponsor`,
+`rollout_power_users`, `rollout_incentives`), each a 0–100 slider with a level band,
+description and cost; `cost_max × percent / 100` is charged to `rollout assets` and the
+same bounded adoption/value-capture/support effects apply.
+
+Validation: `CommandV1` accepts `addons` as a map of up to 10 keys with integer levels
+0–100 and rejects unknown fields, including the retired `features`/`modules`; the pack's
+`_known` rejects keys not in the pack catalogue, levels outside 0–100, and add-ons listed
+in the option's `exclude_needs`; `check_content` validates the add-on catalogue, cost
+fields, level bands (contiguous coverage of 1–100), capability references and exclusion
+needs. The student view never exposes outcome multipliers or effect weights.
+
+Calibration and tests: `app/transformation/calibrate.py` checks neutral fields reproduce
+the calibrated model, rich fields cost more and lift adoption/capability without exceeding
+caps, and extreme choices stay bounded. `tests/test_transformation_fields.py` covers
+command and pack validation, add-on applicability (core add-ons on platform and
+applications; mobile_portal excluded on platform), linear level cost/effect, neutral
+parity, training/rollout effects and the student view. The old 6-round tables remain
+untouched and are not used by this model.

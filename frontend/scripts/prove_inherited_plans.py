@@ -25,6 +25,13 @@ def open_view(page, main, view_re):
     expect(main.locator("button.dc-card").first).to_be_visible()
 
 
+def set_range(locator, value):
+    locator.evaluate(
+        "(el, v) => { el.value = String(v); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }",
+        value,
+    )
+
+
 def remove_planned(page, main):
     planned = main.locator("button.dc-card").filter(has_text="Planned").first
     expect(planned).to_be_visible()
@@ -53,14 +60,18 @@ def main():
         expect(dialog.get_by_text(REPLACEMENT_HEADING, exact=True)).to_be_visible()
         expect(dialog.get_by_label("Replacement system")).to_be_visible()
         expect(dialog.get_by_label("Tier")).to_be_visible()
-        expect(dialog.get_by_role("button", name=re.compile(r"Advanced analytics"))).to_be_visible()
+        for label in ("Integration and master data", "Analytics and AI", "Workflow automation",
+                      "Security and monitoring", "Mobile and portal access"):
+            expect(dialog.get_by_label(label)).to_be_visible()
         expect(dialog.get_by_label("Rollout approach")).to_be_visible()
         expect(dialog.get_by_label("Cut-over")).to_be_visible()
         expect(dialog.get_by_label("People trained, percent")).to_be_visible()
         expect(dialog.get_by_label("Licences, percent")).to_be_visible()
         dialog.get_by_label("Replacement system").select_option(value="netsuite")
         dialog.get_by_label("Tier").select_option(value="advanced")
-        dialog.get_by_role("button", name=re.compile(r"Advanced analytics")).click()
+        set_range(dialog.get_by_label("Analytics and AI"), 60)
+        set_range(dialog.get_by_label("Security and monitoring"), 40)
+        expect(dialog.get_by_text("Add-ons at these levels:", exact=False).first).to_be_visible()
         dialog.get_by_label("Rollout approach").select_option(label="Basic training")
         dialog.get_by_label("Cut-over").select_option(label="Phased")
         dialog.get_by_label("People trained, percent").fill("70")
@@ -73,7 +84,8 @@ def main():
         main_loc.locator("button.dc-card").filter(has_text="Oracle NetSuite").first.click()
         dialog = page.get_by_role("dialog")
         expect(dialog.get_by_label("Tier")).to_have_value("advanced")
-        expect(dialog.get_by_role("button", name=re.compile(r"Advanced analytics"))).to_have_attribute("aria-pressed", "true")
+        expect(dialog.get_by_label("Analytics and AI")).to_have_value("60")
+        expect(dialog.get_by_label("Security and monitoring")).to_have_value("40")
         dialog.get_by_role("button", name="Close", exact=True).click()
         remove_planned(page, main_loc)
 
@@ -87,10 +99,16 @@ def main():
         expect(dialog.get_by_text(REPLACEMENT_HEADING, exact=True)).to_be_visible()
         expect(dialog.get_by_label("Replacement system")).to_be_visible()
         expect(dialog.get_by_label("Tier")).to_be_visible()
-        expect(dialog.get_by_role("button", name=re.compile(r"Security and identity"))).to_be_visible()
+        for label in ("Integration and master data", "Analytics and AI", "Workflow automation",
+                      "Security and monitoring"):
+            expect(dialog.get_by_label(label)).to_be_visible()
+        # A platform replacement (Dell server / firewall / cloud platform, need 1) must not
+        # offer customer/supplier mobile and portal access.
+        expect(dialog.get_by_label("Mobile and portal access")).to_have_count(0)
         dialog.get_by_label("Replacement system").select_option(value="cloud")
+        expect(dialog.get_by_label("Mobile and portal access")).to_have_count(0)
         dialog.get_by_label("Tier").select_option(value="advanced")
-        dialog.get_by_role("button", name=re.compile(r"Security and identity")).click()
+        set_range(dialog.get_by_label("Security and monitoring"), 70)
         dialog.get_by_label("People trained, percent").fill("75")
         dialog.get_by_role("button", name="Save plan for this round").click()
         expect(main_loc.get_by_role("status").filter(has_text="Plan saved for this round.")).to_be_visible()
@@ -99,7 +117,8 @@ def main():
         planned.click()
         dialog = page.get_by_role("dialog")
         expect(dialog.get_by_label("Tier")).to_have_value("advanced")
-        expect(dialog.get_by_role("button", name=re.compile(r"Security and identity"))).to_have_attribute("aria-pressed", "true")
+        expect(dialog.get_by_label("Security and monitoring")).to_have_value("70")
+        expect(dialog.get_by_label("Mobile and portal access")).to_have_count(0)
         dialog.get_by_role("button", name="Close", exact=True).click()
         remove_planned(page, main_loc)
 
@@ -123,9 +142,9 @@ def main():
         dialog.get_by_label("Replacement system").select_option(value="hubspot")
         dialog.get_by_label("Training format").select_option(value="vendor")
         dialog.get_by_label("Training provider").select_option(value="integrator")
-        dialog.get_by_label("Hours per person").fill("20")
-        dialog.get_by_label("Hands-on practice, percent").fill("65")
-        dialog.get_by_label("Follow-up coaching, percent").fill("35")
+        set_range(dialog.get_by_label("Hours per person"), 20)
+        set_range(dialog.get_by_label("Hands-on practice, percent"), 65)
+        set_range(dialog.get_by_label("Follow-up coaching, percent"), 35)
         dialog.get_by_label("People trained, percent").fill("80")
         dialog.get_by_role("button", name="Save plan for this round").click()
         expect(main_loc.get_by_role("status").filter(has_text="Plan saved for this round.")).to_be_visible()

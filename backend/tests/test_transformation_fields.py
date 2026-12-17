@@ -1,8 +1,9 @@
 """Rich optional decision fields from design/09 S35/S36/S40/S44.
 
-These fields are optional on model_buy. Absent or neutral values reproduce the calibrated
-design/10 model exactly; choosing different values moves cost, adoption, capability use and
-therefore the KPIs and balanced scorecard.
+Add-ons are a shared set of component add-on sliders (0-100) plus training program design
+and rollout assets. These fields are optional on model_buy. Absent or neutral values
+reproduce the calibrated design/10 model exactly; chosen values move cost, adoption,
+capability use and therefore the KPIs and balanced scorecard.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from app.transformation.present import build_student_view
 from app.transformation.runtime import _known, model_decisions
 
 PACK = Path(__file__).resolve().parents[1] / "packs" / "quellis_transformation"
+CORE_ADDONS = {"integration", "analytics", "automation", "security"}
 
 
 def _content():
@@ -45,7 +47,7 @@ def _buy(**extra):
 
 def _neutral():
     return {
-        "tier": "standard", "features": [], "modules": [],
+        "tier": "standard", "addons": {},
         "training_format": "class", "training_provider": "hr", "training_hours": 12,
         "training_practice": 40, "training_coach": 20,
         "rollout_redesign": 0, "rollout_rights": 0, "rollout_project_team": 0,
@@ -64,7 +66,8 @@ def _probe(option="hubspot", **extra):
 
 
 def test_model_buy_accepts_rich_fields_and_rejects_bad_values():
-    command = CommandV1.model_validate(_buy(**_neutral()))
+    command = CommandV1.model_validate(_buy(**{**_neutral(), "addons": {"analytics": 60, "security": 40}}))
+    assert command.addons == {"analytics": 60, "security": 40}
     assert command.tier == "standard"
     assert command.training_hours == 12
     assert command.rollout_sponsor == 0
@@ -78,8 +81,11 @@ def test_model_buy_accepts_rich_fields_and_rejects_bad_values():
         ({"training_coach": -1}, "training_coach"),
         ({"rollout_sponsor": 101}, "rollout_sponsor"),
         ({"rollout_redesign": -1}, "rollout_redesign"),
-        ({"features": ["analytics", "analytics"]}, "features"),
-        ({"modules": ["security"] * 2}, "modules"),
+        ({"addons": {"analytics": -1}}, "addon levels"),
+        ({"addons": {"analytics": 101}}, "addon levels"),
+        ({"addons": {"analytics": 3.5}}, "integer"),
+        ({"addons": {f"addon_{i}": 10 for i in range(11)}}, "up to 10"),
+        ({"features": ["analytics"]}, "Extra inputs"),
         ({"not_a_model_field": 3}, "Extra inputs"),
     ):
         with pytest.raises(ValueError, match=message):
@@ -88,27 +94,47 @@ def test_model_buy_accepts_rich_fields_and_rejects_bad_values():
         CommandV1.model_validate({"key": "audit_vendor", "op": "model_data", "action": "audit", "entity": "vendor", "tier": "advanced"})
 
 
-def test_model_decisions_carries_fields_and_pack_refuses_unknown_keys():
+def test_model_decisions_carries_fields_and_pack_refuses_unknown_or_inapplicable_addons():
     content = _content()
-    raw = _buy(**{**_neutral(), "tier": "advanced", "features": ["analytics"], "modules": ["security"],
+    raw = _buy(**{**_neutral(), "tier": "advanced", "addons": {"analytics": 60, "security": 40},
                   "rollout_sponsor": 40, "training_format": "vendor"})
     decisions = model_decisions([raw])
     assert decisions[0]["tier"] == "advanced"
-    assert decisions[0]["features"] == ["analytics"]
-    assert decisions[0]["modules"] == ["security"]
+    assert decisions[0]["addons"] == {"analytics": 60, "security": 40}
     assert decisions[0]["rollout_sponsor"] == 40
     assert decisions[0]["training_format"] == "vendor"
     _known(content, decisions)
-    with pytest.raises(ValueError, match="not an application feature"):
-        _known(content, [{**decisions[0], "features": ["unknown_feature"]}])
-    with pytest.raises(ValueError, match="not an infrastructure module"):
-        _known(content, [{**decisions[0], "modules": ["unknown_module"]}])
+    with pytest.raises(ValueError, match="not an add-on"):
+        _known(content, [{**decisions[0], "addons": {"unknown_addon": 50}}])
+    with pytest.raises(ValueError, match="not available"):
+        _known(content, [{**decisions[0], "buy": "cloud", "addons": {"mobile_portal": 50}}])
+    with pytest.raises(ValueError, match="between 0 and 100"):
+        _known(content, [{**decisions[0], "addons": {"analytics": 150}}])
     with pytest.raises(ValueError, match="tier"):
         _known(content, [{**decisions[0], "tier": "gold"}])
     with pytest.raises(ValueError, match="training format"):
         _known(content, [{**decisions[0], "training_format": "podcast"}])
     with pytest.raises(ValueError, match="training provider"):
         _known(content, [{**decisions[0], "training_provider": "agency"}])
+
+
+def test_addon_catalog_is_shared_and_only_mobile_portal_is_excluded_on_platform():
+    content = _content()
+    addons = content["decision_fields"]["addons"]
+    assert set(addons) == CORE_ADDONS | {"mobile_portal"}
+    for key in CORE_ADDONS:
+        assert addons[key]["exclude_needs"] == []
+    assert addons["mobile_portal"]["exclude_needs"] == [1]
+    for key, row in addons.items():
+        assert row["description"].strip()
+        assert row["levels"][0]["min"] == 1 and row["levels"][-1]["max"] == 100
+        assert all(band["label"] and band["description"] for band in row["levels"])
+    # A cloud platform (need 1: servers/firewalls/platform) accepts every core addon and
+    # refuses mobile_portal; a CRM application accepts all five.
+    cloud = model_decisions([_buy(option="cloud", addons={k: 50 for k in CORE_ADDONS})])
+    _known(content, cloud)
+    hubspot = model_decisions([_buy(addons={"mobile_portal": 50})])
+    _known(content, hubspot)
 
 
 def _play(extra=None):
@@ -144,17 +170,34 @@ def test_tiers_change_cost_and_capability_effect():
     assert all(0.0 <= value <= 1.0 for e in (e_basic, e_std, e_adv, e_prem) for value in e.values())
 
 
-def test_application_features_and_infrastructure_modules_add_cost_and_capability_bonus():
+def test_addon_slider_levels_change_cost_and_capability_linearly():
     base, e_base, _ = _probe(**_neutral())
-    featured, e_feat, _ = _probe(**{**_neutral(), "tier": "standard", "features": ["analytics"]})
-    assert featured.spend > base.spend
-    assert e_feat["reporting_olap"] > 0
-    assert e_feat.get("reporting_olap", 0) > e_base.get("reporting_olap", 0)
-    cloud, e_cloud, _ = _probe(option="cloud", **{**_neutral(), "tier": "standard"})
-    moduled, e_mod, _ = _probe(option="cloud", **{**_neutral(), "tier": "standard", "modules": ["security"]})
-    assert moduled.spend > cloud.spend
-    assert e_mod["platform_redundancy"] > e_cloud.get("platform_redundancy", 0)
-    assert e_mod["it_monitoring"] > e_cloud.get("it_monitoring", 0)
+    zero, e_zero, _ = _probe(**{**_neutral(), "addons": {"analytics": 0}})
+    assert zero.spend == base.spend and e_zero == e_base
+    low, e_low, _ = _probe(**{**_neutral(), "addons": {"analytics": 30}})
+    high, e_high, _ = _probe(**{**_neutral(), "addons": {"analytics": 70}})
+    maxed, e_max, _ = _probe(**{**_neutral(), "addons": {"analytics": 100}})
+    spends = [base.spend, low.spend, high.spend, maxed.spend]
+    assert spends == sorted(spends) and spends[0] < spends[1] < spends[2] < spends[3]
+    assert e_base.get("reporting_olap", 0) < e_low.get("reporting_olap", 0) < e_high.get("reporting_olap", 0) < e_max.get("reporting_olap", 0)
+    assert (low.spend - base.spend) < (high.spend - base.spend) < (maxed.spend - base.spend)
+    assert all(0.0 <= value <= 1.0 for e in (e_low, e_high, e_max) for value in e.values())
+
+
+def test_core_addons_apply_to_platform_and_applications_and_capabilities_stay_bounded():
+    content = _content()
+    plain, e_plain, _ = _probe(option="cloud", **_neutral())
+    cloud, e_cloud, _ = _probe(option="cloud", **{**_neutral(), "addons": {k: 100 for k in CORE_ADDONS}})
+    assert cloud.spend > plain.spend
+    assert e_cloud["platform_redundancy"] > 0 and e_cloud["it_monitoring"] > 0
+    assert e_cloud["data_integration"] > 0 and e_cloud["reporting_olap"] > 0
+    ignored, e_ignored, _ = _probe(option="cloud", **{**_neutral(), "addons": {"mobile_portal": 100}})
+    assert ignored.spend == plain.spend
+    assert e_ignored.get("customer_portal", 0) == e_plain.get("customer_portal", 0)
+    maxed, e_max, _ = _probe(**{**_neutral(), "addons": {k: 100 for k in content["decision_fields"]["addons"]}})
+    assert maxed.spend > plain.spend
+    assert all(0.0 <= value <= 1.0 for value in e_max.values())
+    assert 0.0 <= maxed.adopt["hubspot"] <= 1.0
 
 
 def test_training_program_fields_change_cost_and_adoption():
@@ -188,27 +231,37 @@ def test_rollout_complementary_assets_cost_and_improve_adoption_and_capture():
     assert 0.0 <= maxed.adopt["hubspot"] <= 1.0
 
 
-def test_student_view_exposes_decision_fields_and_counts_rich_costs():
+def test_student_view_exposes_addon_levels_costs_and_no_effect_weights():
     pack = load_runtime_pack(PACK)
     content = pack.transformation
     labels = {unit: unit_label(pack, unit) for unit in content["units"]}
     team = new_team(content, "view")
     base = _buy()
-    rich = _buy(**{**_neutral(), "tier": "advanced", "features": ["analytics"], "modules": ["security"],
+    rich = _buy(**{**_neutral(), "tier": "advanced", "addons": {"analytics": 60, "security": 40},
                    "training_format": "vendor", "training_hours": 20, "rollout_sponsor": 40})
     plain_view = build_student_view(content, round_number=1, revision=0, locked=False, commands=[base], team=team, history=[], unit_labels=labels)
     rich_view = build_student_view(content, round_number=1, revision=0, locked=False, commands=[rich], team=team, history=[], unit_labels=labels)
     fields = rich_view["decision_fields"]
     assert {row["key"] for row in fields["tiers"]} == {"basic", "standard", "advanced", "premium"}
-    assert any(row["key"] == "analytics" for row in fields["application_features"])
-    assert any(row["key"] == "security" for row in fields["infrastructure_modules"])
+    assert {row["key"] for row in fields["addons"]} == CORE_ADDONS | {"mobile_portal"}
+    assert "application_features" not in fields and "infrastructure_modules" not in fields
+    analytics = next(row for row in fields["addons"] if row["key"] == "analytics")
+    assert analytics["capex"] > 0 and analytics["opex"] > 0
+    assert analytics["levels"][0]["min"] == 1 and analytics["levels"][-1]["max"] == 100
+    assert all("description" in band for band in analytics["levels"])
+    assert "caps" not in analytics and "effect_multiplier" not in analytics
+    mobile = next(row for row in fields["addons"] if row["key"] == "mobile_portal")
+    assert mobile["exclude_needs"] == [1]
     assert {row["key"] for row in fields["training"]["formats"]} == {"class", "online", "vendor", "job"}
     assert fields["training"]["baseline"]["hours"] == 12
+    assert "effect_multiplier" not in fields["training"]["formats"][0]
+    assert "cost_multiplier" in fields["training"]["formats"][0]
+    assert set(fields["training"]["levels"]) == {"hours", "practice", "coach"}
     assert {row["key"] for row in fields["rollout_assets"]} == {"redesign", "rights", "project_team", "sponsor", "power_users", "incentives"}
     assert rich_view["budget"]["problem"] is None
     assert rich_view["budget"]["after_decisions"] < plain_view["budget"]["after_decisions"]
     assert rich_view["decisions"][0]["tier"] == "advanced"
-    assert rich_view["decisions"][0]["features"] == ["analytics"]
+    assert rich_view["decisions"][0]["addons"] == {"analytics": 60, "security": 40}
 
 
 def test_pack_validation_refuses_bad_decision_fields():
@@ -216,12 +269,26 @@ def test_pack_validation_refuses_bad_decision_fields():
     broken = {**content, "decision_fields": {**content["decision_fields"], "tiers": {}}}
     with pytest.raises(ValueError, match="tiers"):
         check_content(broken)
-    bad_feature = {**content, "decision_fields": {**content["decision_fields"], "application_features": {
-        **content["decision_fields"]["application_features"],
-        "analytics": {**content["decision_fields"]["application_features"]["analytics"], "caps": {"ghost_cap": 0.1}},
+    bad_addon = {**content, "decision_fields": {**content["decision_fields"], "addons": {
+        **content["decision_fields"]["addons"],
+        "analytics": {**content["decision_fields"]["addons"]["analytics"], "caps": {"ghost_cap": 0.1}},
     }}}
     with pytest.raises(ValueError, match="unknown capability"):
-        check_content(bad_feature)
+        check_content(bad_addon)
+    bad_bands = {**content, "decision_fields": {**content["decision_fields"], "addons": {
+        **content["decision_fields"]["addons"],
+        "analytics": {**content["decision_fields"]["addons"]["analytics"],
+                      "levels": [{"min": 1, "max": 50, "label": "Basic", "description": "x"},
+                                 {"min": 60, "max": 100, "label": "High", "description": "y"}]},
+    }}}
+    with pytest.raises(ValueError, match="without gaps"):
+        check_content(bad_bands)
+    bad_exclusion = {**content, "decision_fields": {**content["decision_fields"], "addons": {
+        **content["decision_fields"]["addons"],
+        "analytics": {**content["decision_fields"]["addons"]["analytics"], "exclude_needs": [99]},
+    }}}
+    with pytest.raises(ValueError, match="exclude_needs"):
+        check_content(bad_exclusion)
     bad_training = {**content, "decision_fields": {**content["decision_fields"], "training": {
         **content["decision_fields"]["training"], "baseline": {"format": "podcast", "provider": "hr", "hours": 12, "practice": 40, "coach": 20},
     }}}

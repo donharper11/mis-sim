@@ -207,6 +207,9 @@ def build_student_view(
             "risk_label": display["risks"][option["risk"]],
             "capex_text": dollar_text(whole_dollars(option["capex"])),
             "opex_text": f"{dollar_text(whole_dollars(option['opex']))} per round from go-live",
+            "capex": option["capex"],
+            "opex": option["opex"],
+            "pool": sum(content["units"][unit]["headcount"] for unit in option["units"]),
             "lead": lead,
             "lead_text": f"{lead} round" if lead == 1 else f"{lead} rounds",
             "fit_text": "Catalog fit is not scored for this system" if fit is None else f"Catalog fit {fit:.2f}",
@@ -242,25 +245,32 @@ def build_student_view(
             }
             for key, row in fields.get("tiers", {}).items()
         ],
-        "application_features": [
+        "addon_scale": dict(fields.get("addon_scale") or {"min": 0, "max": 100, "step": 5}),
+        "addons": [
             {
                 "key": key, "label": row["label"],
+                "description": row.get("description", ""),
+                "capex": row["capex"], "opex": row["opex"],
                 "capex_text": _cost_text(row["capex"]),
                 "opex_text": f"{_cost_text(row['opex'])} per round",
+                "exclude_needs": list(row.get("exclude_needs") or []),
+                "levels": [
+                    {"min": int(band["min"]), "max": int(band["max"]),
+                     "label": band["label"], "description": band["description"]}
+                    for band in row.get("levels", [])
+                ],
             }
-            for key, row in fields.get("application_features", {}).items()
-        ],
-        "infrastructure_modules": [
-            {
-                "key": key, "label": row["label"],
-                "capex_text": _cost_text(row["capex"]),
-                "opex_text": f"{_cost_text(row['opex'])} per round",
-            }
-            for key, row in fields.get("infrastructure_modules", {}).items()
+            for key, row in fields.get("addons", {}).items()
         ],
         "training": {
-            "formats": [{"key": key, "label": row["label"]} for key, row in training_fields.get("formats", {}).items()],
-            "providers": [{"key": key, "label": row["label"]} for key, row in training_fields.get("providers", {}).items()],
+            "formats": [
+                {"key": key, "label": row["label"], "cost_multiplier": row["cost_multiplier"]}
+                for key, row in training_fields.get("formats", {}).items()
+            ],
+            "providers": [
+                {"key": key, "label": row["label"], "cost_multiplier": row["cost_multiplier"]}
+                for key, row in training_fields.get("providers", {}).items()
+            ],
             "baseline": dict(training_fields.get("baseline", {})),
             "hours_min": training_fields.get("hours_min", 2),
             "hours_max": training_fields.get("hours_max", 40),
@@ -268,10 +278,26 @@ def build_student_view(
             "practice_max": training_fields.get("practice_max", 100),
             "coach_min": training_fields.get("coach_min", 0),
             "coach_max": training_fields.get("coach_max", 100),
+            "cost_weights": {
+                "hours": training_fields.get("weights", {}).get("hours_cost", 0.0),
+                "practice": training_fields.get("weights", {}).get("practice_cost", 0.0),
+                "coach": training_fields.get("weights", {}).get("coach_cost", 0.0),
+            },
+            "cost_min": training_fields.get("cost_min", 0.4),
+            "cost_cap": training_fields.get("cost_cap", 4.0),
+            "levels": {
+                axis: [
+                    {"min": int(band["min"]), "max": int(band["max"]),
+                     "label": band["label"], "description": band["description"]}
+                    for band in bands
+                ]
+                for axis, bands in (training_fields.get("levels") or {}).items()
+            },
         },
         "rollout_assets": [
             {
                 "key": key, "label": row["label"],
+                "description": row.get("description", ""),
                 "cost_max": row["cost_max"],
                 "cost_max_text": _cost_text(row["cost_max"]),
             }
@@ -301,6 +327,7 @@ def build_student_view(
                 "label": row["name"],
                 "training_text": "No training cost" if row["training_per_user"] == 0
                 else f"{dollar_text(whole_dollars(row['training_per_user']))} per person",
+                "training_per_user": row["training_per_user"],
             }
             for key, row in content["rollout"].items()
         ],
@@ -309,6 +336,7 @@ def build_student_view(
                 "key": key,
                 "label": row["name"],
                 "capital_text": "Same capital cost" if row["capex_multiplier"] == 1 else f"Capital cost × {row['capex_multiplier']:g}",
+                "capex_multiplier": row["capex_multiplier"],
             }
             for key, row in content["cutover"].items()
         ],

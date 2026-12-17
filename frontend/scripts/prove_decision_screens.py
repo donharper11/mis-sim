@@ -34,6 +34,13 @@ def student_password() -> str:
     raise SystemExit("student password literal was not found")
 
 
+def set_range(locator, value):
+    locator.evaluate(
+        "(el, v) => { el.value = String(v); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }",
+        value,
+    )
+
+
 def open_modal_card(main, name: str):
     card = main.get_by_role("button", name=re.compile(re.escape(name))).first
     expect(card).to_be_visible()
@@ -77,8 +84,17 @@ def main() -> None:
         expect(main.get_by_text("1 Select application", exact=True)).to_be_visible()
         main.get_by_role("button", name=re.compile(r"HubSpot")).click()
         main.get_by_role("button", name=re.compile(r"Next: delivery plan")).click()
+        for label in ("Integration and master data", "Analytics and AI", "Workflow automation",
+                      "Security and monitoring", "Mobile and portal access"):
+            expect(main.get_by_label(label)).to_be_visible()
         main.get_by_label("Tier").select_option(value="advanced")
-        main.get_by_role("button", name=re.compile(r"Advanced analytics")).click()
+        set_range(main.get_by_label("Analytics and AI"), 60)
+        set_range(main.get_by_label("Security and monitoring"), 40)
+        expect(main.get_by_text("Advanced · 60%", exact=False).first).to_be_visible()
+        before_wizard = main.get_by_text("Add-ons at these levels:", exact=False).first.inner_text()
+        set_range(main.get_by_label("Workflow automation"), 50)
+        expect(main.get_by_text("Add-ons at these levels:", exact=False).first).not_to_have_text(before_wizard)
+        set_range(main.get_by_label("Workflow automation"), 0)
         main.get_by_label("Rollout approach").select_option(label="Basic training")
         main.get_by_label("Cut-over").select_option(label="Big bang")
         main.get_by_label("People trained, percent").fill("80")
@@ -89,14 +105,23 @@ def main() -> None:
         expect(review.get_by_text("80%", exact=True)).to_be_visible()
         expect(review.get_by_text("Licences", exact=True)).to_be_visible()
         expect(review.get_by_text("90%", exact=True)).to_be_visible()
-        expect(review.get_by_text("Advanced analytics", exact=False).first).to_be_visible()
+        expect(review.get_by_text("Analytics and AI 60%", exact=False).first).to_be_visible()
         main.get_by_role("button", name="Save for this round").click()
         expect(main.get_by_role("status").filter(has_text="HubSpot saved for this round.")).to_be_visible()
         dialog = open_modal_card(main, "HubSpot")
-        for section in ("Business fit", "Capabilities delivered", "Commercials and timing", "Tier and application features", "Delivery plan for this round"):
+        for section in ("Business fit", "Capabilities delivered", "Commercials and timing", "Tier and add-ons", "Delivery plan for this round"):
             expect(dialog.get_by_text(section, exact=True).first).to_be_visible()
         expect(dialog.get_by_label("Tier")).to_have_value("advanced")
-        expect(dialog.get_by_role("button", name=re.compile(r"Advanced analytics"))).to_have_attribute("aria-pressed", "true")
+        expect(dialog.get_by_label("Analytics and AI")).to_have_value("60")
+        expect(dialog.get_by_label("Security and monitoring")).to_have_value("40")
+        before_addons = dialog.get_by_text("Add-ons at these levels:", exact=False).first.inner_text()
+        before_component = dialog.get_by_text("This component (with tier and cut-over):", exact=False).first.inner_text()
+        set_range(dialog.get_by_label("Analytics and AI"), 80)
+        after_addons = dialog.get_by_text("Add-ons at these levels:", exact=False).first.inner_text()
+        after_component = dialog.get_by_text("This component (with tier and cut-over):", exact=False).first.inner_text()
+        assert before_addons != after_addons, "moving an add-on slider must change add-on cost"
+        assert before_component != after_component, "moving an add-on slider must change component cost"
+        expect(dialog.get_by_text("Leading · 80%", exact=False).first).to_be_visible()
         expect(dialog.get_by_text("95%", exact=False)).to_have_count(0)
         dialog.get_by_label("Tier").select_option(value="premium")
         dialog.get_by_label("People trained, percent").fill("65")
@@ -105,7 +130,8 @@ def main() -> None:
         dialog = open_modal_card(main, "HubSpot")
         expect(dialog.get_by_label("People trained, percent")).to_have_value("65")
         expect(dialog.get_by_label("Tier")).to_have_value("premium")
-        expect(dialog.get_by_role("button", name=re.compile(r"Advanced analytics"))).to_have_attribute("aria-pressed", "true")
+        expect(dialog.get_by_label("Analytics and AI")).to_have_value("80")
+        expect(dialog.get_by_label("Security and monitoring")).to_have_value("40")
         expect(dialog.get_by_text("90% licensed", exact=False).first).to_be_visible()
         dialog.get_by_role("button", name="Close", exact=True).click()
 
@@ -117,7 +143,7 @@ def main() -> None:
         main.locator("section.card button[aria-pressed]").first.click()
         main.get_by_role("button", name=re.compile(r"Next: rollout approach")).click()
         expect(main.get_by_label("Senior sponsorship, percent")).to_be_visible()
-        expect(main.get_by_text("Complementary rollout assets, percent", exact=False).first).to_be_visible()
+        expect(main.get_by_text("Complementary rollout assets", exact=False).first).to_be_visible()
         main.get_by_role("button", name="← Back", exact=True).click()
         main.get_by_role("button", name="← Back", exact=True).click()
         expect(main.get_by_role("button", name=re.compile(r"View existing rollout plans")).first).to_be_visible()
@@ -131,10 +157,10 @@ def main() -> None:
         for text in ("Basic training", "Big bang", "65% trained", "90% licensed"):
             expect(dialog.get_by_text(text, exact=False).first).to_be_visible()
         dialog.get_by_label("Licences, percent").fill("75")
-        dialog.get_by_label("Job and process redesign, percent").fill("20")
-        dialog.get_by_label("Senior sponsorship, percent").fill("40")
-        dialog.get_by_label("Power users, percent").fill("30")
-        dialog.get_by_label("Incentives, percent").fill("20")
+        set_range(dialog.get_by_label("Job and process redesign, percent"), 20)
+        set_range(dialog.get_by_label("Senior sponsorship, percent"), 40)
+        set_range(dialog.get_by_label("Power users, percent"), 30)
+        set_range(dialog.get_by_label("Incentives, percent"), 20)
         expect(dialog.get_by_text("charged this round", exact=False).first).to_be_visible()
         dialog.get_by_role("button", name="Save changes").click()
         expect(main.get_by_role("status").filter(has_text="Changes saved for this round.")).to_be_visible()
@@ -164,9 +190,9 @@ def main() -> None:
         expect(dialog.get_by_label("Licences, percent")).to_have_count(0)
         dialog.get_by_label("Training format").select_option(value="vendor")
         dialog.get_by_label("Training provider").select_option(value="integrator")
-        dialog.get_by_label("Hours per person").fill("16")
-        dialog.get_by_label("Hands-on practice, percent").fill("60")
-        dialog.get_by_label("Follow-up coaching, percent").fill("30")
+        set_range(dialog.get_by_label("Hours per person"), 16)
+        set_range(dialog.get_by_label("Hands-on practice, percent"), 60)
+        set_range(dialog.get_by_label("Follow-up coaching, percent"), 30)
         dialog.get_by_label("People trained, percent").fill("60")
         dialog.get_by_role("button", name="Save changes").click()
         expect(main.get_by_role("status").filter(has_text="Changes saved for this round.")).to_be_visible()
@@ -211,28 +237,34 @@ def main() -> None:
         options = main.locator("section.card button[aria-pressed]")
         expect(options.first).to_be_visible()
         assert 1 <= options.count() <= 8, "infrastructure wizard must show platform, data or AI options only"
-        main.get_by_role("button", name=re.compile(r"Cloud warehouse")).first.click()
+        main.get_by_role("button", name=re.compile(r"Public cloud")).first.click()
         main.get_by_role("button", name=re.compile(r"Next: deployment plan")).click()
+        for label in ("Integration and master data", "Analytics and AI", "Workflow automation",
+                      "Security and monitoring"):
+            expect(main.get_by_label(label)).to_be_visible()
+        expect(main.get_by_label("Mobile and portal access")).to_have_count(0)
         main.get_by_label("Tier").select_option(value="advanced")
-        main.get_by_role("button", name=re.compile(r"Security and identity")).click()
+        set_range(main.get_by_label("Security and monitoring"), 70)
+        set_range(main.get_by_label("Analytics and AI"), 40)
         main.get_by_label("People trained, percent").fill("70")
         main.get_by_role("button", name="Next: review").click()
-        expect(main.get_by_text("Cloud warehouse", exact=False).first).to_be_visible()
+        expect(main.get_by_text("Public cloud", exact=False).first).to_be_visible()
         main.get_by_role("button", name="Save for this round").click()
-        expect(main.get_by_role("status").filter(has_text="Cloud warehouse saved for this round.")).to_be_visible()
-        dialog = open_modal_card(main, "Cloud warehouse")
-        for section in ("Infrastructure profile", "Commercials and capacity", "Tier and infrastructure modules", "Deployment plan for this round"):
+        expect(main.get_by_role("status").filter(has_text="Public cloud saved for this round.")).to_be_visible()
+        dialog = open_modal_card(main, "Public cloud")
+        for section in ("Infrastructure profile", "Commercials and capacity", "Tier and add-ons", "Deployment plan for this round"):
             expect(dialog.get_by_text(section, exact=True).first).to_be_visible()
         expect(dialog.get_by_label("Tier")).to_have_value("advanced")
-        expect(dialog.get_by_role("button", name=re.compile(r"Security and identity"))).to_have_attribute("aria-pressed", "true")
+        expect(dialog.get_by_label("Security and monitoring")).to_have_value("70")
+        expect(dialog.get_by_label("Analytics and AI")).to_have_value("40")
         dialog.get_by_label("People trained, percent").fill("50")
         dialog.get_by_role("button", name="Save changes").click()
         expect(main.get_by_role("status").filter(has_text="Changes saved for this round.")).to_be_visible()
-        dialog = open_modal_card(main, "Cloud warehouse")
+        dialog = open_modal_card(main, "Public cloud")
         expect(dialog.get_by_label("People trained, percent")).to_have_value("50")
         dialog.get_by_role("button", name="Remove from plan").click()
         expect(main.get_by_role("status").filter(has_text="Removed from this round's plan.")).to_be_visible()
-        expect(main.get_by_role("button", name=re.compile(r"Cloud warehouse"))).to_have_count(0)
+        expect(main.get_by_role("button", name=re.compile(r"Public cloud"))).to_have_count(0)
 
         # Clean up the shared HubSpot plan and prove it disappears from every view.
         page.get_by_role("link", name="Rollout", exact=True).click()

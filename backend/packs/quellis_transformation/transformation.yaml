@@ -1065,89 +1065,146 @@ decision_fields:
       label: Premium
       cost_multiplier: 1.55
       effect_multiplier: 1.2
-  application_features:
-    analytics:
-      label: Advanced analytics
-      capex: 0.05
-      opex: 0.005
-      caps:
-        reporting_olap: 0.04
-        demand_forecasting: 0.02
-    mobile:
-      label: Mobile access
-      capex: 0.04
-      opex: 0.004
-      caps:
-        customer_portal: 0.03
-        service_case_mgmt: 0.03
-    portal:
-      label: Customer and supplier portal
+  addon_scale:
+    min: 0
+    max: 100
+    step: 5
+  addons:
+    integration:
+      label: Integration and master data
+      description: Connect this component to other systems and keep shared records consistent.
       capex: 0.06
       opex: 0.006
+      exclude_needs: []
       caps:
-        customer_portal: 0.05
-        supplier_collaboration: 0.05
+        data_integration: 0.06
+        master_data_mgmt: 0.05
+      levels:
+      - min: 1
+        max: 25
+        label: Basic
+        description: Batch file exchange with one key system.
+      - min: 26
+        max: 50
+        label: Standard
+        description: Scheduled two-way interfaces for orders, finance and shared records.
+      - min: 51
+        max: 75
+        label: Advanced
+        description: Near real-time APIs and governed master data for key entities.
+      - min: 76
+        max: 100
+        label: Leading
+        description: Event-driven integration across the estate with master-data governance.
+    analytics:
+      label: Analytics and AI
+      description: Reporting, forecasting and AI-assisted decisions on this component's data.
+      capex: 0.08
+      opex: 0.008
+      exclude_needs: []
+      caps:
+        reporting_olap: 0.04
+        demand_forecasting: 0.03
+        ai_invoice_matching: 0.025
+        ai_vision_quality: 0.025
+      levels:
+      - min: 1
+        max: 25
+        label: Basic
+        description: Standard operational reports and dashboards.
+      - min: 26
+        max: 50
+        label: Standard
+        description: Cross-system reporting with demand and cost forecasts.
+      - min: 51
+        max: 75
+        label: Advanced
+        description: AI-assisted forecasting, invoice matching and quality inspection.
+      - min: 76
+        max: 100
+        label: Leading
+        description: Predictive planning and continuous AI decision support across units.
     automation:
       label: Workflow automation
+      description: Automate approvals, documents and exception handling around this component.
       capex: 0.05
       opex: 0.005
+      exclude_needs: []
       caps:
         production_execution: 0.04
         ap_three_way_match: 0.04
-    integration:
-      label: Open APIs and integration
-      capex: 0.05
-      opex: 0.005
-      caps:
-        data_integration: 0.05
-    ai_copilot:
-      label: AI assistant
-      capex: 0.07
-      opex: 0.007
-      caps:
-        demand_forecasting: 0.03
-        ai_invoice_matching: 0.03
-  infrastructure_modules:
-    integration:
-      label: Integration layer and APIs
-      capex: 0.06
-      opex: 0.006
-      caps:
-        data_integration: 0.05
-    master_data:
-      label: Shared data and master data
-      capex: 0.06
-      opex: 0.006
-      caps:
-        master_data_mgmt: 0.05
+        quality_spc: 0.03
+      levels:
+      - min: 1
+        max: 25
+        label: Basic
+        description: Alerts and simple manual approval routing.
+      - min: 26
+        max: 50
+        label: Standard
+        description: Automated approvals and document workflows.
+      - min: 51
+        max: 75
+        label: Advanced
+        description: Rules-driven production and supplier exception handling.
+      - min: 76
+        max: 100
+        label: Leading
+        description: End-to-end automated workflows with adaptive exception control.
     security:
-      label: Security and identity
-      capex: 0.05
-      opex: 0.005
+      label: Security and monitoring
+      description: Identity, access control, monitoring and resilience for this component.
+      capex: 0.06
+      opex: 0.006
+      exclude_needs: []
       caps:
         platform_redundancy: 0.04
         it_monitoring: 0.04
-    plant_connectivity:
-      label: Plant connectivity (sensors and IoT)
-      capex: 0.08
-      opex: 0.008
-      caps:
-        production_execution: 0.04
-        quality_spc: 0.04
-    analytics_ai:
-      label: Analytics and AI services
-      capex: 0.08
-      opex: 0.008
-      caps:
-        reporting_olap: 0.04
-        ai_vision_quality: 0.03
+      levels:
+      - min: 1
+        max: 25
+        label: Basic
+        description: Single sign-on and role-based access.
+      - min: 26
+        max: 50
+        label: Standard
+        description: Access monitoring, backups and recovery procedures.
+      - min: 51
+        max: 75
+        label: Advanced
+        description: Continuous monitoring, failover and identity governance.
+      - min: 76
+        max: 100
+        label: Leading
+        description: Zero-trust access, automated response and tested resilience.
     mobile_portal:
       label: Mobile and portal access
+      description: Self-service mobile and portal channels for customers, suppliers and staff.
       capex: 0.05
       opex: 0.005
+      exclude_needs:
+      - 1
       caps:
         customer_portal: 0.04
-        supplier_collaboration: 0.03
+        supplier_collaboration: 0.04
+        service_case_mgmt: 0.03
+      levels:
+      - min: 1
+        max: 25
+        label: Basic
+        description: Mobile view of core records.
+      - min: 26
+        max: 50
+        label: Standard
+        description: Customer and supplier self-service portal.
+      - min: 51
+        max: 75
+        label: Advanced
+        description: Mobile transactions and service case management.
+      - min: 76
+        max: 100
+        label: Leading
+        description: Omnichannel self-service with partner integration and real-time tracking.
   training:
     formats:
       class:
@@ -1202,26 +1259,84 @@ decision_fields:
     effect_cap: 1.5
     cost_min: 0.4
     cost_cap: 4.0
+    levels:
+      hours:
+      - min: 2
+        max: 8
+        label: Awareness
+        description: Short refresher on key transactions.
+      - min: 9
+        max: 18
+        label: Working
+        description: Enough depth for everyday use.
+      - min: 19
+        max: 30
+        label: Advanced
+        description: Deep hands-on work and exception handling.
+      - min: 31
+        max: 40
+        label: Leading
+        description: Expert and super-user depth.
+      practice:
+      - min: 0
+        max: 20
+        label: Basic
+        description: Demonstration only, little hands-on work.
+      - min: 21
+        max: 40
+        label: Standard
+        description: Guided exercises in a safe training environment.
+      - min: 41
+        max: 70
+        label: Advanced
+        description: Supervised practice on real work.
+      - min: 71
+        max: 100
+        label: Leading
+        description: Full simulation and certification before go-live.
+      coach:
+      - min: 0
+        max: 20
+        label: Basic
+        description: Few or no structured follow-up sessions.
+      - min: 21
+        max: 40
+        label: Standard
+        description: Scheduled check-ins after training.
+      - min: 41
+        max: 70
+        label: Advanced
+        description: Structured coaching and peer mentoring.
+      - min: 71
+        max: 100
+        label: Leading
+        description: Embedded coaching and champion support.
   rollout_assets:
     redesign:
       label: Job and process redesign
       cost_max: 0.2
+      description: Redesign jobs and processes around the new system.
     rights:
       label: Decision rights
       cost_max: 0.03
+      description: Move decision rights to the people who run the new process.
     project_team:
       label: Project team (integrator-led)
       cost_max: 0.25
       support_hours_per_100: 80
+      description: Integrator-led project team adds support capacity while live.
     sponsor:
       label: Senior sponsorship
       cost_max: 0.02
+      description: Visible senior sponsorship drives adoption.
     power_users:
       label: Power users
       cost_max: 0.06
+      description: Power users support colleagues and spread adoption.
     incentives:
       label: Incentives
       cost_max: 0.05
+      description: Incentives reward adoption and new ways of working.
   rollout_effects:
     capture_redesign: 0.2
     capture_rights: 0.05

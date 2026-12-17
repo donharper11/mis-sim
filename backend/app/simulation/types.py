@@ -38,7 +38,7 @@ MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
 MODEL_TRAINING_FORMATS = {"class", "online", "vendor", "job"}
 MODEL_TRAINING_PROVIDERS = {"hr", "vendor", "integrator"}
 MODEL_BUY_OPTIONAL_FIELDS = {
-    "tier", "modules", "features",
+    "tier", "addons",
     "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
     "rollout_redesign", "rollout_rights", "rollout_project_team", "rollout_sponsor",
     "rollout_power_users", "rollout_incentives",
@@ -151,8 +151,7 @@ class CommandV1(StrictModel):
     cutover: str | None = None
     action: str | None = None
     # P2 transformation rich decision fields (optional on model_buy; absent = calibrated default).
-    modules: list[str] | None = None
-    features: list[str] | None = None
+    addons: dict[str, StrictInt] | None = None
     training_format: str | None = None
     training_provider: str | None = None
     training_hours: StrictInt | None = None
@@ -221,11 +220,13 @@ class CommandV1(StrictModel):
                 raise ValueError("training_format must be class, online, vendor or job")
             if self.training_provider is not None and self.training_provider not in MODEL_TRAINING_PROVIDERS:
                 raise ValueError("training_provider must be hr, vendor or integrator")
-            for name in ("modules", "features"):
-                values = getattr(self, name)
-                if values is not None:
-                    if len(values) > 10 or len(set(values)) != len(values):
-                        raise ValueError(f"{name} must list up to 10 distinct keys")
+            if self.addons is not None:
+                if len(self.addons) > 10:
+                    raise ValueError("addons must map up to 10 add-on keys")
+                for key, level in self.addons.items():
+                    _key(key)
+                    if not 0 <= level <= 100:
+                        raise ValueError("addon levels must be between 0 and 100")
             if self.training_hours is not None and not 2 <= self.training_hours <= 40:
                 raise ValueError("training_hours must be between 2 and 40")
             for name in ("training_practice", "training_coach"):
