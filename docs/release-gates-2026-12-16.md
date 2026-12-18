@@ -82,8 +82,9 @@ Fresh independent auditor report:
 | DOC-02 | **Partial** — open-boundary language careful, but three docs said 92 checks and release notes said `--check` reported 2759177 (`AUD-003`, `AUD-004`). |
 
 Audit findings and local fixes are tracked in
-[`docs/audit-response-2026-12-16.md`](audit-response-2026-12-16.md). Fixes await
-independent re-test; QA-05 remains open.
+[`docs/audit-response-2026-12-16.md`](audit-response-2026-12-16.md). Fixes were deployed
+as code release `1e73147` (`deploy.sh --check` in sync, public health 200, version.json
+`1e73147`) and await independent re-test; QA-05 remains open.
 
 ## Independent-review boundary
 

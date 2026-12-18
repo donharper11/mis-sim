@@ -1,8 +1,9 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-16. Checkpoint branch `build/readiness-2026-10-06`; latest audited
-production/public/API release **`503007d`** (status/docs commit over code release `2759177`;
-see release history and the current deployment record below). User resumed
+Updated 2026-12-16. Checkpoint branch `build/readiness-2026-10-06`; latest independently
+audited candidate **`503007d`** (status/docs commit over code release `2759177`). Audit-fix
+follow-up code release **`1e73147`** is deployed; run `deploy/deploy.sh --check` for the
+exact current HEAD/status commit (the final docs/status commit follows the code commit). User resumed
 implementation on 2026-10-07; READY-003 instructor start and later readiness items are
 recorded below. Preserve pre-existing changes; do not reset the tree.
 
@@ -15,8 +16,8 @@ User premise: **each student team runs a separate competing battery company**. B
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
 rich decision fields `9d198b7`, actionable decision popups `0bc434f`, shared add-on
-sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` and readiness rehearsal/responsive/release gates `2759177` (status/docs commit `503007d`).
-(production/public/API were at `503007d` for the independent audit; live Sections A/B/C on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped):
+sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` readiness rehearsal/responsive/release gates `2759177` (audited status/docs commit `503007d`) and audit-fix release `1e73147`.
+(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed in sync; live Sections A/B/C on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -215,7 +216,9 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   Sections A/B/C from 0.6.0 while untouched. At the independent audit, `deploy.sh --check`
   reported local = production = public = `503007d` (code `2759177`); live Sections A/B/C on
   0.7.0, round 1, results 0 (one Section C planned Collaboration sheet preserved). Audit
-  follow-up fixes are recorded in `docs/audit-response-2026-12-16.md`.
+  follow-up fixes are recorded in `docs/audit-response-2026-12-16.md`; code release
+  `1e73147` deployed with local = production = public and API 200 in sync (final docs/status
+  commit follows; run `deploy.sh --check` for current HEAD).
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
   it and update the stored demo credentials before recruiting a class. README/BATTLECARD and
   current guides were reconciled (DOC-02, 2026-12-16). QA-07 independently passed on

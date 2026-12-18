@@ -47,6 +47,15 @@ production `/map`.
 - Updated evidence: `screenshots/rehearsal-2026-12-16/`,
   `screenshots/responsive-2026-12-16/`, `findings/release-gates-2026-12-16/`.
 
+## Audit-fix deployment
+
+- Code release **`1e73147`** committed/pushed and deployed; `deploy/deploy.sh --check`
+  reported `HEAD=1e73147 local=1e73147 production=1e73147` **in sync**; public
+  `/api/health` returned 200; public `/version.json` reported commit `1e73147`, built
+  `2026-12-19T06:49:40+08:00`. The final docs/status commit follows this code commit; use
+  `deploy/deploy.sh --check` for the exact current HEAD.
+- Live Sections A/B/C remain on 0.7.0, round 1, results 0.
+
 ## Status after fixes
 
 - **QA-07:** closed — independent pass.
