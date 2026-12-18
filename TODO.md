@@ -351,12 +351,13 @@ A local pass is not independent audit or production acceptance.
   `192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261216/findings/audit-2026-12-16/REPORT.md`
   (audited candidate `503007d`, code `2759177`). Auditor reproduced the full gate:
   **1018 passed, 0 skipped, 344 warnings, 13 guards green**, frontend lint/build green;
-  QA-07 passed; REHEARSAL-01 passed. UX-02 and DOC-02 were **partial** with five findings
-  (`AUD-2026-12-16-001`..`005`); fixes are recorded in
-  [audit response](docs/audit-response-2026-12-16.md) and await independent re-test.
-  QA-05 remains open and production acceptance is not awarded until re-test; see
-  [backend review](findings/readiness-2026-10-06/backend-independent-review.md) and
-  [frontend review](findings/readiness-2026-10-06/frontend-independent-review.md).
+  QA-07 passed; REHEARSAL-01 passed. Re-audit report:
+  `192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261219/findings/reaudit-2026-12-19/REPORT.md`
+  on candidate `70ea3d1` (code `1e73147`): **AUD-2026-12-16-001..005 all closed**;
+  proofs/lint/build exited 0; rehearsal unchanged. The sole new report note
+  (`AUD-2026-12-19-001`, a stale version stamp in the release-gate doc) is fixed in the
+  follow-up; see [audit response](docs/audit-response-2026-12-16.md). **QA-05 final
+  acceptance remains with the independent reviewer/user and is not self-awarded.**
 
 - [x] **QA-06 — SCOPE/LIFECYCLE/START ACCEPTED:** Host scope, activation/reset and instructor start
   are closed (READY-001–003). Next repair the SQLite archive gap (QA-07), then profile slow
@@ -431,6 +432,8 @@ also passed, including restored People/Security tabs and draft preservation acro
   Section S setup round 0, override NULL; the rehearsal's only HTTP 409s were
   `POST /api/auth/login`. The audit's `AUD-2026-12-16-005` script diagnostic-filter note
   was fixed in the follow-up (`prove_b6.py` now reconciles expected login 409 counts).
+  **Re-audit (2026-12-19): passed** — expected login 409s 3, console 409s 3, unmatched 0,
+  all other diagnostics empty; proofs/lint/build green.
 
 ## P2 — complete M5 teaching and onboarding
 
@@ -468,13 +471,11 @@ also passed, including restored People/Security tabs and draft preservation acro
 - [x] **UX-01 — DONE (2026-12-10, f92e4ef):** Firm score and operating margin by round,
   scorecard sparklines, adoption by unit, from each round's recorded result (dashboard API
   `history`). No market-share metrics.
-- [ ] **UX-02 — AUDIT FIXES APPLIED (2026-12-16); INDEPENDENT RE-TEST PENDING:**
-  Independent audit reproduced the 96-check script, zero overflow, Inter/navy and no external
-  fonts, but reported two visual defects (`AUD-001` map edge-label over nodes; `AUD-002`
-  sticky grading Action covering headers). Both are fixed locally (conservative strict
-  collision placement with finer offsets; Team column sticky-left carrying Edit and no
-  sticky-right Action) and the responsive proof now detects label/node and table
-  header/cell overlaps. Re-run passes; independent re-test pending. Earlier local pass: remaining responsive/visual comparison against
+- [x] **UX-02 — INDEPENDENT RE-TEST PASS (2026-12-19):**
+  Independent re-audit closed `AUD-2026-12-16-001` (4 material labels, 0 node intersections
+  at 1440/1024/720) and `AUD-2026-12-16-002` (0 header/cell overlaps, Edit visible).
+  The 96-check responsive proof recorded zero overflow, clipping, map/header/cell overlaps;
+  fixes were strict collision placement and sticky-left Team carrying Edit. Earlier local pass: remaining responsive/visual comparison against
   the supplied reference screenshots and the Atlassian-style Inter/navy system completed.
   `prove_responsive_visual.py` passed **96** route/viewport checks across transformation
   design screens, legacy React student routes and instructor workspaces at
@@ -490,11 +491,13 @@ also passed, including restored People/Security tabs and draft preservation acro
 - [x] **PERF-01 — DONE (2026-12-10, 19e88e2):** Student pages load on demand, vendor chunk,
   Ant Design only with Rollout. First visit 261 -> 165 KB compressed (measured on production);
   six-round readiness proof passed on the production build with zero errors.
-- [ ] **DOC-02 — AUDIT FIXES APPLIED (2026-12-16); INDEPENDENT RE-TEST PENDING:**
-  Independent audit found stale “92 checks” in three docs and stale `2759177` stamps in
-  TODO/release-gate notes (`AUD-003`/`AUD-004`); fixed in the follow-up (96 checks;
-  audited status `503007d` over code `2759177`) and recorded in
-  [audit response](docs/audit-response-2026-12-16.md). Earlier reconciliation:
+- [x] **DOC-02 — COMPLETE (2026-12-19):**
+  Re-audit closed `AUD-2026-12-16-003` (96 checks in all three docs) and
+  `AUD-2026-12-16-004` (audited `503007d`/code `2759177` distinguished from audit-fix code
+  `1e73147`). The final report-only note `AUD-2026-12-19-001` (release-gate doc said
+  published `version.json` was still `1e73147`) is corrected to reference
+  `deploy/deploy.sh --check` / `/version.json` for the current status stamp; no product or
+  spec behavior changed. See [audit response](docs/audit-response-2026-12-16.md). Earlier reconciliation:
   `README.md`, `BATTLECARD.md`, `docs/student-guide.md`, `docs/pilot-rehearsal.md`,
   `docs/readiness-runbook.md`, `docs/demo-accounts.md`, all `docs/frontend-*.md` current-
   state notes plus new `docs/frontend-enterprise-map.md`, `docs/mockup-review.md` historical

@@ -63,10 +63,11 @@ Marketplace and Data hub, with Debrief available after advancement.
   and auth/isolation canaries passed on a disposable seeded database.
 - **Independent audit boundary (2026-12-16):** fresh auditor report on candidate `503007d`
   reproduced the full gate (1018 passed, 0 skipped, 13 guards green); **QA-07 passed**;
-  **REHEARSAL-01 passed**; **UX-02 and DOC-02 partial** with five findings (`AUD-001..005`)
-  fixed locally in the follow-up and awaiting independent re-test. QA-05 remains open;
-  production acceptance is not awarded. See
-  [audit response](docs/audit-response-2026-12-16.md).
+  **REHEARSAL-01 passed**; `AUD-001..005` were fixed and the **2026-12-19 re-audit closed
+  all five** on candidate `70ea3d1` (code `1e73147`); proofs/lint/build passed. The sole
+  report-only stamp note (`AUD-2026-12-19-001`) is corrected in the release-gate note.
+  QA-05 final acceptance remains with the reviewer/user; production acceptance is not
+  self-awarded. See [audit response](docs/audit-response-2026-12-16.md).
 
 ## Next work, in order
 

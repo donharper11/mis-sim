@@ -61,8 +61,10 @@ older handoffs remain in the repository as history.
 - **Open boundaries:** QA-07 (SQLite archive migration) independently **passed** on
   2026-12-16. The independent candidate audit reproduced the full gate and passed
   REHEARSAL-01, but UX-02/DOC-02 were partial with five findings (`AUD-001..005`); local
-  fixes are recorded in [audit response](docs/audit-response-2026-12-16.md) and await
-  independent re-test before QA-05 closes. Representative simulated cohort load (QA-08) is
+  fixes are recorded in [audit response](docs/audit-response-2026-12-16.md). The
+  2026-12-19 re-audit closed `AUD-001..005`; the sole report-only stamp note
+  (`AUD-2026-12-19-001`) is corrected to reference `deploy/deploy.sh --check` for the
+  current status stamp. QA-05 final acceptance remains with the reviewer/user. Representative simulated cohort load (QA-08) is
   not yet profiled; the production `M2-301` account still needs its password rotated before
   recruiting a class (OPS-05); AI teaching surfaces AI-01–04, a substantive second vertical
   PACK-01/03/04, and the observed human pilot remain after platform readiness.

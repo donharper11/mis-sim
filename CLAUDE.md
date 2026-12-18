@@ -43,8 +43,9 @@
   `prove_responsive_visual.py` (96 route/viewport checks),
   `prove_enterprise_map.py`, decision/training/rollout/wizard/slider proofs. Current
   evidence reports are linked from `README.md` / `TODO.md`.
-- **Open gates:** independent re-test/sign-off of audit fixes (QA-05; QA-07 passed
-  2026-12-16), cohort load profiling (QA-08), production `M2-301` password rotation
+- **Open gates:** QA-05 final acceptance decision (audit/re-audit findings all closed or
+  report note fixed; QA-07 passed 2026-12-16), cohort load profiling (QA-08), production
+  `M2-301` password rotation
   before class (OPS-05), AI-01–04, substantive second vertical PACK-01/03/04, observed
   human pilot. Do not claim independent acceptance from builder logs.
 

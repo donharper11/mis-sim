@@ -49,22 +49,43 @@ production `/map`.
 
 ## Audit-fix deployment
 
-- Code release **`1e73147`** committed/pushed and deployed; `deploy/deploy.sh --check`
-  reported `HEAD=1e73147 local=1e73147 production=1e73147` **in sync**; public
-  `/api/health` returned 200; public `/version.json` reported commit `1e73147`, built
-  `2026-12-19T06:49:40+08:00`. The final docs/status commit follows this code commit; use
-  `deploy/deploy.sh --check` for the exact current HEAD.
+- Code release **`1e73147`** committed/pushed and deployed.
+- The 2026-12-19 re-audit observed `HEAD=local=production=public=70ea3d1` (docs-only
+  status commit over `1e73147`), public `/api/health` 200, and public `/version.json`
+  `{"commit":"70ea3d1","built_at":"2026-12-19T06:50:07+08:00"}`. Later docs-only commits
+  may advance the stamp; use `deploy/deploy.sh --check` / `/version.json` for current HEAD.
 - Live Sections A/B/C remain on 0.7.0, round 1, results 0.
 
-## Status after fixes
+## Re-audit (2026-12-19)
 
-- **QA-07:** closed — independent pass.
-- **REHEARSAL-01:** closed — independent pass; script diagnostic filter corrected per
-  AUD-005.
-- **UX-02 / DOC-02:** fixes applied locally; **independent re-test pending** before
-  reclassification from partial.
-- **QA-05:** remains open; independent audit reproduced gates but did not award acceptance,
-  and the two visual/report findings need re-test.
+Independent re-audit report:
+`192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261219/findings/reaudit-2026-12-19/REPORT.md`
+(candidate `70ea3d1`, code `1e73147`).
+
+- **AUD-2026-12-16-001:** closed — 4 material labels at 1440/1024/720, no label/node
+  intersections, nearest gap 3.4px at 720.
+- **AUD-2026-12-16-002:** closed — no header/cell overlaps; Edit visible; Learning/growth
+  intact with horizontal scrolling.
+- **AUD-2026-12-16-003 / 004:** closed — 96-check docs; audited `503007d`/code `2759177`
+  distinguished from audit-fix code `1e73147`.
+- **AUD-2026-12-16-005:** closed — expected login 409s 3, console 409s 3, unmatched 0,
+  all other diagnostics empty.
+- `prove_enterprise_map.py`, `prove_responsive_visual.py`, `prove_b6.py`, lint and build
+  all exited 0; rehearsal again 81.7% / 49.6% / 24.8%, grades 0.8173 / 0.4958 / 0.2483.
+  Backend was not re-run because no `backend/` file changed since the 1018-test gate.
+- **AUD-2026-12-19-001 (report-only, fixed):** `docs/release-gates-2026-12-16.md` said
+  published `version.json` was still `1e73147`; corrected to point to
+  `deploy/deploy.sh --check` / `/version.json` for current status stamp.
+
+## Status after re-audit
+
+- **QA-07:** closed — independent pass (2026-12-16).
+- **REHEARSAL-01:** closed — independent pass; diagnostic filter corrected and re-audited.
+- **UX-02:** independent re-test pass — AUD-001/002 closed (2026-12-19).
+- **DOC-02:** prior findings AUD-003/004 closed; final report-only AUD-2026-12-19-001
+  corrected in release-gate note. No product/spec behavior changed.
+- **QA-05:** all audit/re-audit findings closed or the report-only note fixed; final
+  acceptance remains with the independent reviewer/user and is not self-awarded.
 - **Curriculum spec queued:** `design/16-laudon-alignment-expansion.md` with
   `CURRIC-01`–`CURRIC-09` in `TODO.md` (next pack 0.8.0; not implemented).
 

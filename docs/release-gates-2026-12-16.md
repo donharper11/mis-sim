@@ -83,8 +83,28 @@ Fresh independent auditor report:
 
 Audit findings and local fixes are tracked in
 [`docs/audit-response-2026-12-16.md`](audit-response-2026-12-16.md). Fixes were deployed
-as code release `1e73147` (`deploy.sh --check` in sync, public health 200, version.json
-`1e73147`) and await independent re-test; QA-05 remains open.
+as code release `1e73147`. The published status/docs stamp is reported by
+`deploy/deploy.sh --check` and `/version.json` (the 2026-12-19 re-audit observed
+`70ea3d1`; later docs-only commits advance the stamp). QA-05 acceptance remains with the
+independent reviewer/user and is not self-awarded here.
+
+### Re-audit (2026-12-19)
+
+Independent re-audit report: `192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261219/findings/reaudit-2026-12-19/REPORT.md`
+(candidate `70ea3d1`, code `1e73147`).
+
+- **AUD-2026-12-16-001..005: all closed.** Map labels: 4 material labels at 1440/1024/720,
+  zero node/intersections (nearest gap 3.4px at 720). Grading: no header/cell overlaps;
+  Edit stays visible. Docs: 96 checks; audited `503007d`/code `2759177` distinguished from
+  audit-fix code `1e73147`. Diagnostics: 3 expected login 409s / 3 console 409s / 0 unmatched.
+- `prove_enterprise_map.py`, `prove_responsive_visual.py`, `prove_b6.py`, frontend lint
+  and build all exited 0; rehearsal again 81.7% / 49.6% / 24.8%, grades
+  0.8173 / 0.4958 / 0.2483. Backend gate was not re-run because no `backend/` file changed
+  since the independently reproduced 1018-test gate.
+- **AUD-2026-12-19-001** (report-only): this document incorrectly stated the published
+  `version.json` was still `1e73147`; corrected to point at `deploy/deploy.sh --check` /
+  `/version.json` for the current status/docs stamp rather than repeating a code-commit
+  stamp as live.
 
 ## Independent-review boundary
 
@@ -93,10 +113,9 @@ as code release `1e73147` (`deploy.sh --check` in sync, public health 200, versi
   host-lifecycle and instructor-start packets received separate independent backend/browser
   audits; see `findings/readiness-2026-10-06/`, `docs/host-scope-2026-10-06.md`,
   `docs/host-lifecycle-2026-10-06.md` and `docs/instructor-start-2026-10-07.md`.
-- **Still external/open:** independent review of the current candidate (QA-05) and
-  independent review of the SQLite archive migration (QA-07). A fresh reviewer should
-  inspect the current diff, rerun the gates/rehearsal against a disposable database and
-  record findings with stable IDs. No independent acceptance is claimed here.
+- **Still external/open:** QA-07 is independently passed (2026-12-16). QA-05 audit and
+  re-audit findings are all closed/fixed; final acceptance remains with the independent
+  reviewer/user and is not self-awarded here.
 - **Not covered by this gate:** representative simulated cohort load (QA-08), production
   `M2-301` password rotation before recruiting a class (OPS-05), AI teaching surfaces
   (AI-01–04), substantive second vertical (PACK-01/03/04), and the observed human teaching
