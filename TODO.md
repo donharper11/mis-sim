@@ -1,9 +1,10 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-16. Checkpoint branch `build/readiness-2026-10-06`; latest independently
+Updated 2026-12-19. Checkpoint branch `build/readiness-2026-10-06`; latest independently
 audited candidate **`503007d`** (status/docs commit over code release `2759177`). Audit-fix
-follow-up code release **`1e73147`** is deployed; run `deploy/deploy.sh --check` for the
-exact current HEAD/status commit (the final docs/status commit follows the code commit). User resumed
+code release `1e73147` and CURRIC-01/02 pack **0.8.0** code release **`5206c3f`** are
+deployed; run `deploy/deploy.sh --check` for the exact current HEAD/status commit (the
+final docs/status commit follows each code commit). User resumed
 implementation on 2026-10-07; READY-003 instructor start and later readiness items are
 recorded below. Preserve pre-existing changes; do not reset the tree.
 
@@ -16,8 +17,8 @@ User premise: **each student team runs a separate competing battery company**. B
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
 rich decision fields `9d198b7`, actionable decision popups `0bc434f`, shared add-on
-sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` readiness rehearsal/responsive/release gates `2759177` (audited status/docs commit `503007d`) and audit-fix release `1e73147`.
-(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed in sync; live Sections A/B/C on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped):
+sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` readiness rehearsal/responsive/release gates `2759177` (audited status/docs commit `503007d`), audit-fix release `1e73147`, and Laudon Ch 1 objectives pack 0.8.0 `5206c3f`.
+(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; the 2026-12-19 local gate passed 980 tests with 49 Postgres-env skips and all guards green):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -229,8 +230,10 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
 
 Captured 2026-12-16 from the user's curriculum review. Full specification:
 [design/16-laudon-alignment-expansion.md](design/16-laudon-alignment-expansion.md).
-**Queued design/engine expansion; not implemented and not part of the audited 503007d
-candidate.** Do not start ahead of readiness/re-audit priority unless authorized.
+**CURRIC-01/CURRIC-02 implemented on pack 0.8.0 (code release `5206c3f`, registered in
+production as `quellis_transformation@0.8.0` digest `3ecc00703233...` for new sections);
+existing live Sections A/B/C stay on 0.7.0.** Remaining slices are queued below; do not
+rebind live sections without an explicit decision.
 
 - [x] **CURRIC-01 — DONE (2026-12-19):** 0.8.0 schema/neutrality gate and pack versioning.
   `quellis_transformation` 0.8.0 lives in `backend/packs/quellis_transformation_080`; 0.7.0

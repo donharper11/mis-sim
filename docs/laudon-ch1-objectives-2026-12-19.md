@@ -100,6 +100,16 @@ No new top-level navigation was added. The work lives where a student already lo
 - `npm run lint` and `npm run build` passed; pack build validates all four packs with
   exit 0. Evidence logs are in [`findings/laudon-ch1-2026-12-19/`](../findings/laudon-ch1-2026-12-19/).
 
+## Deployment
+
+- Code release **`5206c3f`** committed, pushed and deployed; `deploy/deploy.sh --check`
+  reported local = production = public = `5206c3f`, API 200.
+- The container registration CLI registered **`quellis_transformation@0.8.0`** in the
+  production registry (digest `3ecc007032333686cf9ff3a33fb90dac9cc59c9bf987002049b9ac91cb8bbb80`)
+  without rebinding any section. Live Sections A/B/C remain `0.7.0`, round 1, results 0.
+- The final docs/status commit follows the code commit; use `deploy/deploy.sh --check`
+  for the exact current HEAD.
+
 ## Boundaries and next slices
 
 - Existing live sections A/B/C remain pinned to `0.7.0`; 0.8.0 is for new sections only
