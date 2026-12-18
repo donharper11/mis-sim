@@ -228,7 +228,7 @@ export default function InstructorGrading() {
                   <table className="setup-table">
                     <thead>
                       <tr>
-                        <th>Team</th>
+                        <th className="sticky-team">Team</th>
                         <th>Strategy</th>
                         <th>Realised value</th>
                         <th>Financial</th>
@@ -239,13 +239,21 @@ export default function InstructorGrading() {
                         <th>Override</th>
                         <th>Final grade</th>
                         <th>Reason</th>
-                        <th className="sticky-action">Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {state.grades.teams.map((team) => (
                         <tr key={team.team_id}>
-                          <td>{team.team_name}</td>
+                          <td className="sticky-team">
+                            <span>{team.team_name}</span>
+                            <button
+                              type="button"
+                              className="sticky-team__edit"
+                              onClick={() => setEditOverride({ team_id: team.team_id, team_name: team.team_name, override: team.override, reason: team.override_reason || "" })}
+                            >
+                              Edit
+                            </button>
+                          </td>
                           <td>{team.strategy || "\u2014"}</td>
                           <td>{fmt(team.final_realised_value)}</td>
                           <td>{fmt(team.scorecard?.financial)}</td>
@@ -256,7 +264,6 @@ export default function InstructorGrading() {
                           <td>{fmt(team.override)}</td>
                           <td><strong>{fmt(team.final_grade)}</strong></td>
                           <td>{team.override_reason || ""}</td>
-                          <td className="sticky-action"><button type="button" onClick={() => setEditOverride({ team_id: team.team_id, team_name: team.team_name, override: team.override, reason: team.override_reason || "" })}>Edit</button></td>
                         </tr>
                       ))}
                     </tbody>

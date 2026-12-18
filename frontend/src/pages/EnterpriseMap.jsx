@@ -190,21 +190,24 @@ export default function EnterpriseMap({ transformation }) {
       return edge.lens === "material";
     }).slice(0, 12);
     const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    // Conservative rectangles: node heights grow with wrapped labels and CSS
+    // padding, so leave a clear margin around every node. A candidate is only
+    // accepted when it overlaps neither a node nor an already placed label.
     const nodeRects = nodes.map((node) => {
       const pos = positions[node.id];
       if (!pos) return null;
-      const w = node.kind === "external" ? 112 : node.kind === "unit" ? 108 : node.kind === "inherited" ? 94 : node.kind === "decision" ? 140 : 126;
-      const h = node.kind === "unit" || node.kind === "inherited" || node.kind === "external" ? 30 : 40;
+      const w = node.kind === "external" ? 128 : node.kind === "unit" ? 122 : node.kind === "inherited" ? 106 : node.kind === "decision" ? 150 : 138;
+      const h = node.kind === "unit" ? 46 : node.kind === "inherited" ? 38 : node.kind === "external" ? 38 : 52;
       return { x: pos.x - w / 2, y: pos.y - h / 2, w, h };
     }).filter(Boolean);
     const placed = [];
     const placedRects = [];
     for (const edge of candidates) {
       const text = `${edge.label}${edge.volume_label ? ` · ${edge.volume_label}` : ""}`;
-      const w = Math.min(196, Math.max(58, text.length * 4.75 + 14));
-      const h = 18;
+      const w = Math.min(214, Math.max(62, text.length * 5.0 + 20));
+      const h = 22;
       const choices = [];
-      for (const t of [0.5, 0.36, 0.64, 0.25, 0.75, 0.15, 0.85]) {
+      for (const t of [0.5, 0.38, 0.62, 0.28, 0.72, 0.18, 0.82, 0.1, 0.9]) {
         const mt = 1 - t;
         const px = mt * mt * edge.sx + 2 * mt * t * edge.cx + t * t * edge.tx;
         const py = mt * mt * edge.sy + 2 * mt * t * edge.cy + t * t * edge.ty;
@@ -213,7 +216,7 @@ export default function EnterpriseMap({ transformation }) {
         const len = Math.hypot(dx, dy) || 1;
         const nx = -dy / len;
         const ny = dx / len;
-        for (const offset of [0, -24, 24, -42, 42, -60, 60, -78, 78]) {
+        for (let offset = -132; offset <= 132; offset += 6) {
           choices.push({ x: px + nx * offset, y: py + ny * offset });
         }
       }
@@ -227,7 +230,7 @@ export default function EnterpriseMap({ transformation }) {
         if (!best || score < best.score) best = { score, x: point.x, y: point.y, rect };
         if (score === 0) break;
       }
-      if (best && best.score < 100) {
+      if (best && best.score === 0) {
         placedRects.push(best.rect);
         placed.push({ ...edge, mx: best.x, my: best.y, labelText: text });
       }

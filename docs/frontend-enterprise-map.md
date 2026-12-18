@@ -38,8 +38,10 @@ team's model state:
 - Flow lenses: All flows, Material, Data, Master data, Decisions, Platform.
 - Active/planned links animate small SVG packets along the arrow paths; blocked/legacy
   links stay dashed. Pause/Resume and `prefers-reduced-motion` are supported.
-- Edge labels are collision-placed against node rectangles and each other; the drawer also
-  lists connected flows with labels and volumes.
+- Edge labels are collision-placed against conservative node rectangles and already placed
+  labels using a fine perpendicular offset grid; a label is only drawn when it has strict
+  zero overlap (otherwise the drawer's connected-flow list still shows its label/volume).
+  The responsive proof asserts zero label-vs-node intersections at supported widths.
 - Responsive: at narrow widths the header controls wrap, the canvas stacks above the
   drawer, and the page avoids negative-margin overflow. Compact nodes have wrapping names
   and short labels where appropriate.

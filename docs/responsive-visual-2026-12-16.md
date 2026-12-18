@@ -53,13 +53,17 @@ Selected screenshots at 1440/1024/720 are in the same directory.
      in the drawer;
    - two-line wrapping on compact map nodes.
 3. **Map edge labels overlapped nodes and each other.** Added collision-aware label
-   placement in `EnterpriseMap.jsx` (tests points along each curved path and perpendicular
-   offsets against node and label rectangles) and added a **Connected flows** list with
-   labels and real volumes to the console drawer.
+   placement in `EnterpriseMap.jsx` and a **Connected flows** list with labels and real
+   volumes to the console drawer. Independent audit follow-up: conservative node/label
+   rectangles, finer perpendicular offsets (`-132..132` step 6), strict zero-overlap
+   acceptance, and a responsive-proof assertion for label-vs-node intersections.
 4. **Instructor grading table action offscreen at 1024/720.** The 12-column table scrolls
-   horizontally by design; the Edit action is now a sticky right-hand column
-   (`InstructorGrading.jsx`, `.setup-table .sticky-action` in `theme.css`) with matched
-   header/stripe backgrounds, so Edit remains reachable at tablet and narrow widths.
+   horizontally by design. Independent audit follow-up: the initial sticky right Action
+   column covered the Learning/growth header at 1024/720, so it was removed; the Edit
+   action now lives inside a **sticky-left Team column** (`.sticky-team`), keeping Edit
+   horizontally visible without overlaying right-hand headers/cells at initial scroll.
+   The responsive proof now detects header/header and row cell/cell overlaps and checks
+   Edit visibility.
 5. **Debrief was not reachable from the transformation sidebar.** Added a **Debrief** link
    to every design-screen sidebar and mapped `Debrief.dc.html` → `/debrief` in
    `dcRuntime.js`; the rehearsal and responsive proof now exercise it through normal
@@ -89,5 +93,10 @@ Selected screenshots at 1440/1024/720 are in the same directory.
   not human aesthetic acceptance; the observed human pilot remains post-readiness.
 - Tables with many columns intentionally scroll inside `.setup-table-wrap`; controls inside
   those scroll containers are excluded from the offscreen-control assertion only when the
-  container is genuinely horizontally scrollable. The grading Edit action was additionally
-  made sticky.
+  container is genuinely horizontally scrollable. The grading Edit action is inside the
+  sticky-left Team column and is checked separately for horizontal visibility.
+- **Independent audit follow-up (2026-12-16):** `AUD-001` (map labels over nodes) and
+  `AUD-002` (sticky Action over headers) were fixed as above; the 96-check proof was
+  extended with `mapLabelOverlaps`, `headerOverlaps`, `rowCellOverlaps` and
+  `editHorizontallyVisible` assertions and passed. Awaiting independent re-test; see
+  [`audit-response-2026-12-16.md`](audit-response-2026-12-16.md).

@@ -58,12 +58,14 @@ older handoffs remain in the repository as history.
   pytest, every `check_*.py` guard and the fixture matrix, with dedicated disposable
   PostgreSQL targets when configured. Browser proofs use disposable seeded data and
   record zero unexpected console/network diagnostics.
-- **Open boundaries:** independent sign-off for the current candidate (QA-05) and the
-  SQLite archive migration independent review (QA-07) are external to builder verification;
-  representative simulated cohort load (QA-08) is not yet profiled; the production
-  `M2-301` account still needs its password rotated before recruiting a class (OPS-05);
-  AI teaching surfaces AI-01–04, a substantive second vertical PACK-01/03/04, and the
-  observed human pilot remain after platform readiness.
+- **Open boundaries:** QA-07 (SQLite archive migration) independently **passed** on
+  2026-12-16. The independent candidate audit reproduced the full gate and passed
+  REHEARSAL-01, but UX-02/DOC-02 were partial with five findings (`AUD-001..005`); local
+  fixes are recorded in [audit response](docs/audit-response-2026-12-16.md) and await
+  independent re-test before QA-05 closes. Representative simulated cohort load (QA-08) is
+  not yet profiled; the production `M2-301` account still needs its password rotated before
+  recruiting a class (OPS-05); AI teaching surfaces AI-01–04, a substantive second vertical
+  PACK-01/03/04, and the observed human pilot remain after platform readiness.
 
 ## Readiness scope
 
@@ -93,6 +95,8 @@ claimed here.
 | [`docs/responsive-visual-2026-12-16.md`](docs/responsive-visual-2026-12-16.md) | Four-width responsive and visual-system comparison |
 | [`docs/frontend-enterprise-map.md`](docs/frontend-enterprise-map.md) | Dedicated live enterprise map page and backend graph |
 | [`design/14-p2-transformation-contract.md`](design/14-p2-transformation-contract.md) | Ten-round transformation engine, pack, screens and map contract |
+| [`design/16-laudon-alignment-expansion.md`](design/16-laudon-alignment-expansion.md) | Queued Laudon alignment expansion (next pack 0.8.0; spec only) |
+| [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
 

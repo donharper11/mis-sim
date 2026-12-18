@@ -55,22 +55,24 @@ Marketplace and Data hub, with Debrief available after advancement.
   an override, exports CSV, clones/resets a setup copy, archives the completed instance, and
   checks four widths plus diagnostics. Persisted firm scores: **81.7% / 49.6% / 24.8%**;
   grades **0.8173 / 0.4958 / 0.2483**.
-- Responsive visual proof (`prove_responsive_visual.py`) checks 92 route/viewport
+- Responsive visual proof (`prove_responsive_visual.py`) checks 96 route/viewport
   combinations across design screens, legacy React student routes and instructor workspaces
   at 1440/1280/1024/720: zero overflow, zero offscreen controls outside table scroll wraps,
   zero clipped labels, Inter/navy system and no external font requests.
 - Enterprise map proof passed locally and against public production; ten-round rehearsal
   and auth/isolation canaries passed on a disposable seeded database.
-- **Independent review boundary:** October backend/frontend reviews accepted bounded
-  corrections and closed their reproduced findings; host scope/lifecycle/instructor-start
-  received separate independent acceptance. Independent review of the current candidate
-  (QA-05) and the SQLite archive migration (QA-07) has not been performed by an external
-  reviewer in this session; builder checks do not claim independent acceptance.
+- **Independent audit boundary (2026-12-16):** fresh auditor report on candidate `503007d`
+  reproduced the full gate (1018 passed, 0 skipped, 13 guards green); **QA-07 passed**;
+  **REHEARSAL-01 passed**; **UX-02 and DOC-02 partial** with five findings (`AUD-001..005`)
+  fixed locally in the follow-up and awaiting independent re-test. QA-05 remains open;
+  production acceptance is not awarded. See
+  [audit response](docs/audit-response-2026-12-16.md).
 
 ## Next work, in order
 
-1. **Independent sign-off** on the current candidate (QA-05) and archive migration (QA-07)
-   by a fresh reviewer; the release-gate evidence table is ready for review.
+1. **Independent re-test/sign-off** of the audit fixes and current candidate (QA-05) by the
+   fresh auditor; QA-07 archive migration independently passed on 2026-12-16. Evidence:
+   [audit response](docs/audit-response-2026-12-16.md).
 2. **OPS-05** — rotate the production `M2-301` password and update stored demo credentials
    before recruiting a class.
 3. **QA-08** — profile repair-inclusive reads/advance and representative simulated cohort

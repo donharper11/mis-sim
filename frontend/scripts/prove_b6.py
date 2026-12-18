@@ -156,26 +156,28 @@ def close_round(page, round_number: int) -> None:
     expect(page.locator(".setup-facts").get_by_text("completed", exact=True)).to_be_visible()
 
 
-def watch(page, label: str, page_errors: list[str], console_errors: list[str], http_errors: list[str]) -> None:
+def watch(page, label: str, diag: dict) -> None:
     def on_console(message):
         if message.type != "error":
             return
-        # The login screen intentionally probes /auth/login without a section and
-        # receives 409 before the student chooses a section; the browser logs that
-        # expected response as a resource error. Other console errors stay fatal.
+        # Chromium logs a resource error for a 409 response without a URL. Keep
+        # these messages separately and reconcile them at the end: only 409
+        # messages up to the number of observed expected /auth/login 409
+        # responses are tolerated. Any extra 409 console error is fatal.
         if "status of 409 (Conflict)" in message.text:
+            diag["console_409"].append(f"{label}: {message.text}")
             return
-        console_errors.append(f"{label}: {message.text}")
+        diag["console_errors"].append(f"{label}: {message.text}")
 
     def on_response(response):
         if response.status < 400:
             return
-        # Expected section-choice 409 from the normal login flow.
         if response.status == 409 and response.url.endswith("/api/auth/login"):
+            diag["expected_auth_409"] += 1
             return
-        http_errors.append(f"{label}: {response.status} {response.url}")
+        diag["http_errors"].append(f"{label}: {response.status} {response.url}")
 
-    page.on("pageerror", lambda err: page_errors.append(f"{label}: {err}"))
+    page.on("pageerror", lambda err: diag["page_errors"].append(f"{label}: {err}"))
     page.on("console", on_console)
     page.on("response", on_response)
 
@@ -254,9 +256,10 @@ def main() -> None:
     expect.set_options(timeout=30_000)
     student_password = _password("student")
     OUT.mkdir(parents=True, exist_ok=True)
-    errors: list[str] = []
-    console_errors: list[str] = []
-    http_errors: list[str] = []
+    diag = {
+        "page_errors": [], "console_errors": [], "console_409": [],
+        "http_errors": [], "expected_auth_409": 0, "unmatched_console_409": 0,
+    }
     checks: list[str] = []
     responsive: list[dict] = []
     debrief_text: dict[str, str] = {}
@@ -264,7 +267,7 @@ def main() -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         instructor = browser.new_page(viewport={"width": 1440, "height": 900})
-        watch(instructor, "instructor", errors, console_errors, http_errors)
+        watch(instructor, "instructor", diag)
         try:
             login_staff(instructor, _password("instructor"))
             instructor.get_by_role("link", name="Round control").click()
@@ -327,7 +330,7 @@ def main() -> None:
                 context = browser.new_context(viewport={"width": 1440, "height": 900})
                 page = context.new_page()
                 page.set_default_timeout(30_000)
-                watch(page, player["team"], errors, console_errors, http_errors)
+                watch(page, player["team"], diag)
                 login_student(page, player["student_id"], student_password, player["team"])
                 pages.append((page, player))
 
@@ -553,7 +556,12 @@ def main() -> None:
         finally:
             browser.close()
     check_stored({name: float(expected_grade[name]) for _script, name in TEAMS}, section_r_status="archived")
-    diagnostics = errors + console_errors + http_errors
+    expected_auth_409 = diag["expected_auth_409"]
+    console_409 = diag["console_409"]
+    extra_console_409 = console_409[expected_auth_409:]
+    diag["unmatched_console_409"] = len(extra_console_409)
+    diag["console_errors"].extend(extra_console_409)
+    diagnostics = diag["page_errors"] + diag["console_errors"] + diag["http_errors"]
     evidence = {
         "mode": "REHEARSAL-01 local seeded browser rehearsal",
         "base": BASE,
@@ -566,8 +574,14 @@ def main() -> None:
         "checks": checks,
         "responsive": responsive,
         "diagnostics": {
-            "page_errors": errors, "console_errors": console_errors, "http_errors": http_errors,
-            "expected_excluded": ["409 /api/auth/login while choosing a section during student sign-in"],
+            "page_errors": diag["page_errors"], "console_errors": diag["console_errors"],
+            "http_errors": diag["http_errors"],
+            "expected_auth_409": expected_auth_409,
+            "matching_console_409": len(console_409),
+            "unmatched_console_409": len(extra_console_409),
+            "expected_excluded": [
+                "409 /api/auth/login while choosing a section during student sign-in; console 409 messages are tolerated only up to the observed expected login 409 count"
+            ],
         },
         "export_teams": sorted(by_name),
     }

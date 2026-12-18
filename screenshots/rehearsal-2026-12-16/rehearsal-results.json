@@ -131,8 +131,11 @@
     "page_errors": [],
     "console_errors": [],
     "http_errors": [],
+    "expected_auth_409": 3,
+    "matching_console_409": 3,
+    "unmatched_console_409": 0,
     "expected_excluded": [
-      "409 /api/auth/login while choosing a section during student sign-in"
+      "409 /api/auth/login while choosing a section during student sign-in; console 409 messages are tolerated only up to the observed expected login 409 count"
     ]
   },
   "export_teams": [

@@ -1,7 +1,8 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-16. Checkpoint branch `build/readiness-2026-10-06`; current
-production/public/API release **`2759177`** (see release history below). User resumed
+Updated 2026-12-16. Checkpoint branch `build/readiness-2026-10-06`; latest audited
+production/public/API release **`503007d`** (status/docs commit over code release `2759177`;
+see release history and the current deployment record below). User resumed
 implementation on 2026-10-07; READY-003 instructor start and later readiness items are
 recorded below. Preserve pre-existing changes; do not reset the tree.
 
@@ -14,8 +15,8 @@ User premise: **each student team runs a separate competing battery company**. B
 recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a80`,
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
 rich decision fields `9d198b7`, actionable decision popups `0bc434f`, shared add-on
-sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` and readiness rehearsal/responsive/release gates `2759177`.
-(production/public/API all at `2759177`; live Sections A/B/C on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped):
+sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` and readiness rehearsal/responsive/release gates `2759177` (status/docs commit `503007d`).
+(production/public/API were at `503007d` for the independent audit; live Sections A/B/C on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -208,16 +209,43 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   show zero horizontal overflow and modals fit 1440/1280/1024/720. `prove_company.py` and
   read-only rich-field, actionable-popup, add-on-slider, real-drag, wizard-modal and
   wizard-identity/field-ownership probes passed against `https://mis-sim.camdani.com`.
-- [x] **OPS-04 — DEPLOYED (updated 2026-12-16):** branch pushed (`2759177`), `deploy/deploy.sh`
-  backed up the database and rebuilt API/frontend; `switch_section_to_ten_round_case.py --apply`
-  registered pack 0.7.0 and moved Sections A/B/C from 0.6.0 while untouched. Latest
-  `deploy.sh --check` reports local = production = public = `2759177`; live Sections A/B/C on
-  0.7.0, round 1, results 0 (one Section C planned Collaboration sheet preserved).
+- [x] **OPS-04 — DEPLOYED (updated 2026-12-16):** branch pushed (`2759177`; status/docs
+  commit `503007d` at audit), `deploy/deploy.sh` backed up the database and rebuilt
+  API/frontend; `switch_section_to_ten_round_case.py --apply` registered pack 0.7.0 and moved
+  Sections A/B/C from 0.6.0 while untouched. At the independent audit, `deploy.sh --check`
+  reported local = production = public = `503007d` (code `2759177`); live Sections A/B/C on
+  0.7.0, round 1, results 0 (one Section C planned Collaboration sheet preserved). Audit
+  follow-up fixes are recorded in `docs/audit-response-2026-12-16.md`.
 - [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
   it and update the stored demo credentials before recruiting a class. README/BATTLECARD and
-  current guides were reconciled (DOC-02, 2026-12-16). Independent candidate sign-off
-  (QA-05) and archive-migration review (QA-07) remain external; cohort profiling (QA-08), AI
-  and second-vertical work remain as below.
+  current guides were reconciled (DOC-02, 2026-12-16). QA-07 independently passed on
+  2026-12-16; QA-05 independent audit is complete with fixes awaiting re-test; cohort
+  profiling (QA-08), AI and second-vertical work remain as below.
+
+## Queued — Laudon curriculum alignment expansion (next pack 0.8.0; SPEC ONLY)
+
+Captured 2026-12-16 from the user's curriculum review. Full specification:
+[design/16-laudon-alignment-expansion.md](design/16-laudon-alignment-expansion.md).
+**Queued design/engine expansion; not implemented and not part of the audited 503007d
+candidate.** Do not start ahead of readiness/re-audit priority unless authorized.
+
+- [ ] **CURRIC-01 — QUEUED:** 0.8.0 schema/neutrality gate, pack versioning and calibration plan.
+- [ ] **CURRIC-02 — QUEUED:** Ch 1 IS Strategic Objectives (max 3 of 4; competitive advantage
+  derived; survival baseline; hard gates; specialized catalogue; alignment effects; Strategy UI).
+- [ ] **CURRIC-03 — QUEUED:** Ch 6 compact governance policy + recurring deterministic
+  data-quality audit, file-silo diagnostics, NoSQL/Hadoop/data-mining options.
+- [ ] **CURRIC-04 — QUEUED:** Ch 9 supporting Bullwhip Index (turnover/supplier reliability/
+  forecast accuracy), operational vs analytical CRM, SCM/ERP/MES/CRM outcome wiring.
+- [ ] **CURRIC-05 — QUEUED:** Ch 2 TPS/MIS/DSS/ESS system roles, DSS/ESS derivation from
+  data/AI/portal configuration, named Power BI/Tableau products.
+- [ ] **CURRIC-06 — QUEUED:** Ch 2 management-level AI personas and restored Inbox requests
+  (grounded, deterministic responses; AI narration only).
+- [ ] **CURRIC-07 — QUEUED:** Ch 5 IT Powerhouse revival (8 programs; `model_program`;
+  budget/effects/diminishing returns; restored `/powerhouse` UI).
+- [ ] **CURRIC-08 — QUEUED:** Ch 5 IT Lab revival LB-01–LB-04 (virtualization, Edge box,
+  edge defect detection, Quantum pilot; Pending→In lab→Tested→Deployed; restored `/lab` UI).
+- [ ] **CURRIC-09 — QUEUED:** Ch 4 ethics/social challenge bank + challenge engine covering
+  all moral dimensions; per-slice proofs/calibration/review/deploy plan in design/16.
 
 ## 2026-12-08 — platform review, fixes, redeploy and restyle
 
@@ -315,17 +343,15 @@ A local pass is not independent audit or production acceptance.
 - [x] **QA-04 — LOCAL PASS (technical smoke; full competent/negligent seeded rehearsal still open):** Fresh seeded student/instructor browser rehearsal at 1440, 1280,
   1024 and 720 widths; login, all current routes, decisions, review/lock, six advances and
   persisted debrief; zero browser errors; screenshots and exact commands recorded.
-- [ ] **QA-05 — LOCAL RELEASE GATES PASSED (2026-12-16); INDEPENDENT SIGN-OFF EXTERNAL:**
-  Builder/automated release-gate evidence is recorded in
-  [release gates](docs/release-gates-2026-12-16.md): full `make check` including dedicated
-  PostgreSQL targets, ten-round seeded rehearsal, 96-check responsive visual proof,
-  Enterprise map proof, auth/isolation canary, lint/build and deploy sync. The earlier
-  fresh backend and frontend reviewers accepted bounded corrections after six reproduced
-  defects were fixed and independently retested (one seed defect, five UI defects); host
-  scope/lifecycle/instructor-start later passed separate independent audits. Independent
-  review of the current candidate and of the SQLite archive migration (QA-07) has not been
-  performed by an external reviewer in this session; builder verification does not claim
-  independent acceptance. See
+- [ ] **QA-05 — INDEPENDENT AUDIT COMPLETED; FIXES AWAITING RE-TEST:**
+  Independent auditor report:
+  `192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261216/findings/audit-2026-12-16/REPORT.md`
+  (audited candidate `503007d`, code `2759177`). Auditor reproduced the full gate:
+  **1018 passed, 0 skipped, 344 warnings, 13 guards green**, frontend lint/build green;
+  QA-07 passed; REHEARSAL-01 passed. UX-02 and DOC-02 were **partial** with five findings
+  (`AUD-2026-12-16-001`..`005`); fixes are recorded in
+  [audit response](docs/audit-response-2026-12-16.md) and await independent re-test.
+  QA-05 remains open and production acceptance is not awarded until re-test; see
   [backend review](findings/readiness-2026-10-06/backend-independent-review.md) and
   [frontend review](findings/readiness-2026-10-06/frontend-independent-review.md).
 
@@ -344,14 +370,12 @@ A local pass is not independent audit or production acceptance.
   in-flight writes across restart. New requests from stale tabs still need separately owned
   client generation tokens (READY-START-CLIENT).
 
-- [ ] **QA-07 — LOCAL PASS (2026-12-10):** SQLite databases migrated through 0010 kept the
-  four-status check and rejected `archived`. Revision `20261210_0015` reads the live table
-  and widens only `ck_simulation_instance_status`. PostgreSQL already had the five-value
-  check and is not rewritten. Downgrade is a no-op, so archived rows stay archived.
-  `tests/test_archive_migration.py` migrates real SQLite and disposable Postgres databases.
-  [Preflight](handoffs/readiness-2026-10-06/sqlite-archive-preflight-review.md),
-  [contract](handoffs/readiness-2026-10-06/sqlite-archive-contract.md). Independent review
-  is still open.
+- [x] **QA-07 — INDEPENDENT PASS (2026-12-16):** Independent audit report
+  (`192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261216/findings/audit-2026-12-16/REPORT.md`)
+  confirms: pre-repair SQLite rejects archived; populated upgrade, the real archive route,
+  and downgrade keep the row archived; PostgreSQL already has the five-value check at 0014;
+  archive tests **7 passed**. Implementation: revision `20261210_0015` widens only
+  `ck_simulation_instance_status`; downgrade is a no-op.
 
 - [ ] **QA-08 — OPEN:** Profile repair-inclusive reads/advance (READY-004), then measure
   representative simulated cohort load before making performance readiness claims.
@@ -399,7 +423,11 @@ also passed, including restored People/Security tabs and draft preservation acro
   untouched by the rehearsal. Evidence:
   [rehearsal report](docs/rehearsal-2026-12-16.md),
   [results JSON](screenshots/rehearsal-2026-12-16/rehearsal-results.json) and screenshots.
-  This is seeded technical evidence, not the observed human pilot.
+  This is seeded technical evidence, not the observed human pilot. **Independent audit
+  (2026-12-16): Pass** — Section R archived at round 10 with 0.8173/0.4958/0.2483,
+  Section S setup round 0, override NULL; the rehearsal's only HTTP 409s were
+  `POST /api/auth/login`. The audit's `AUD-2026-12-16-005` script diagnostic-filter note
+  was fixed in the follow-up (`prove_b6.py` now reconciles expected login 409 counts).
 
 ## P2 — complete M5 teaching and onboarding
 
@@ -437,22 +465,33 @@ also passed, including restored People/Security tabs and draft preservation acro
 - [x] **UX-01 — DONE (2026-12-10, f92e4ef):** Firm score and operating margin by round,
   scorecard sparklines, adoption by unit, from each round's recorded result (dashboard API
   `history`). No market-share metrics.
-- [x] **UX-02 — LOCAL PASS (2026-12-16):** Remaining responsive/visual comparison against
+- [ ] **UX-02 — AUDIT FIXES APPLIED (2026-12-16); INDEPENDENT RE-TEST PENDING:**
+  Independent audit reproduced the 96-check script, zero overflow, Inter/navy and no external
+  fonts, but reported two visual defects (`AUD-001` map edge-label over nodes; `AUD-002`
+  sticky grading Action covering headers). Both are fixed locally (conservative strict
+  collision placement with finer offsets; Team column sticky-left carrying Edit and no
+  sticky-right Action) and the responsive proof now detects label/node and table
+  header/cell overlaps. Re-run passes; independent re-test pending. Earlier local pass: remaining responsive/visual comparison against
   the supplied reference screenshots and the Atlassian-style Inter/navy system completed.
   `prove_responsive_visual.py` passed **96** route/viewport checks across transformation
   design screens, legacy React student routes and instructor workspaces at
   1440/1280/1024/720: zero horizontal overflow, zero offscreen controls outside intentional
   scrollable table wraps, zero clipped labels, Inter/navy body styling, zero external font
   requests and zero page errors. Fixed map 720px overflow, compact map labels/statuses,
-  edge-label collisions, grading Edit action accessibility (sticky right column) and added
-  Debrief to design navigation. Evidence:
+  edge-label collisions, grading Edit action accessibility and added Debrief to design
+  navigation. The later audit follow-up replaced the sticky-right Action with a sticky-left
+  Team + Edit column and made map label placement strict. Evidence:
   [responsive/visual report](docs/responsive-visual-2026-12-16.md),
   [results JSON](screenshots/responsive-2026-12-16/responsive-results.json) and selected
   screenshots.
 - [x] **PERF-01 — DONE (2026-12-10, 19e88e2):** Student pages load on demand, vendor chunk,
   Ant Design only with Rollout. First visit 261 -> 165 KB compressed (measured on production);
   six-round readiness proof passed on the production build with zero errors.
-- [x] **DOC-02 — DONE (2026-12-16):** Reconciled current-facing documentation:
+- [ ] **DOC-02 — AUDIT FIXES APPLIED (2026-12-16); INDEPENDENT RE-TEST PENDING:**
+  Independent audit found stale “92 checks” in three docs and stale `2759177` stamps in
+  TODO/release-gate notes (`AUD-003`/`AUD-004`); fixed in the follow-up (96 checks;
+  audited status `503007d` over code `2759177`) and recorded in
+  [audit response](docs/audit-response-2026-12-16.md). Earlier reconciliation:
   `README.md`, `BATTLECARD.md`, `docs/student-guide.md`, `docs/pilot-rehearsal.md`,
   `docs/readiness-runbook.md`, `docs/demo-accounts.md`, all `docs/frontend-*.md` current-
   state notes plus new `docs/frontend-enterprise-map.md`, `docs/mockup-review.md` historical

@@ -1315,12 +1315,20 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, select:foc
 .product-shell__sidebar > nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .product-shell__signout { margin-top: var(--space-md); width: 100%; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; }
 
-.setup-table th.sticky-action,
-.setup-table td.sticky-action {
+/* Keep the grading row action reachable without overlaying the right-hand
+   headers/cells at narrow widths. The Team column stays fixed on the left. */
+.setup-table th.sticky-team,
+.setup-table td.sticky-team {
   position: sticky;
-  right: 0;
+  left: 0;
   background: var(--surface-card);
-  box-shadow: -8px 0 10px -10px var(--border-strong);
+  box-shadow: 10px 0 10px -12px var(--border-strong);
 }
-.setup-table thead th.sticky-action { z-index: 2; }
-.setup-table tbody tr:nth-child(even) td.sticky-action { background: var(--surface-table-stripe); }
+.setup-table thead th.sticky-team { z-index: 2; }
+.setup-table tbody tr:nth-child(even) td.sticky-team { background: var(--surface-table-stripe); }
+.setup-table td.sticky-team { min-width: 132px; }
+.setup-table td.sticky-team .sticky-team__edit {
+  display: block;
+  margin-top: var(--space-xs);
+  font-size: 12px;
+}

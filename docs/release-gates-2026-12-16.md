@@ -1,7 +1,8 @@
 # Release-gate evidence — 2026-12-16 (QA-05)
 
 **Boundary:** this is a builder/automated release-gate record for the candidate on branch
-`build/readiness-2026-10-06`, deployed as release **`2759177`**.
+`build/readiness-2026-10-06`, deployed as code release **`2759177`** with docs/status commit
+**`503007d`** (the audited candidate).
 It is **not** an independent audit and does not self-award QA-05. Independent sign-off for
 the current candidate remains external; historical independent reviews and their limits
 are listed at the end.
@@ -15,9 +16,9 @@ are listed at the end.
 | Frontend production build | **PASS** (Vite build; initial JS ~205 kB, vendor ~295 kB, lazy chunks) | [`frontend-build.log`](../findings/release-gates-2026-12-16/frontend-build.log) |
 | Seeded ten-round instructor/student rehearsal (REHEARSAL-01) | **PASS** — 81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483; 10 lifecycle/op checks; 14 responsive checks; 0 unexpected diagnostics | [rehearsal report](rehearsal-2026-12-16.md), [`rehearsal.log`](../findings/release-gates-2026-12-16/rehearsal.log), [`rehearsal-results.json`](../screenshots/rehearsal-2026-12-16/rehearsal-results.json) |
 | Responsive/visual comparison (UX-02) | **PASS — 96 route/viewport checks**; zero overflow, zero clipping, zero offscreen controls outside scroll wraps, Inter/navy system, no external fonts | [responsive report](responsive-visual-2026-12-16.md), [`responsive-visual.log`](../findings/release-gates-2026-12-16/responsive-visual.log), [`responsive-results.json`](../screenshots/responsive-2026-12-16/responsive-results.json) |
-| Enterprise map proof | **PASS** — local disposable run before deploy and public read-only proof rerun after `2759177` deploy | [`enterprise-map.log`](../findings/release-gates-2026-12-16/enterprise-map.log), [frontend map doc](frontend-enterprise-map.md) |
+| Enterprise map proof | **PASS** — local disposable run before deploy and public read-only proof rerun after the readiness deploy (`2759177`, status `503007d`) | [`enterprise-map.log`](../findings/release-gates-2026-12-16/enterprise-map.log), [frontend map doc](frontend-enterprise-map.md) |
 | Auth and instance-isolation canary | **PASS** — own scopes return 200; foreign instance transformation/dashboard return 403; student instructor routes return 403; student archive attempt 403; own instructor course setup 200; `/api/health` 200 | [`auth-isolation-canary.log`](../findings/release-gates-2026-12-16/auth-isolation-canary.log) |
-| Deployment and live sync | **PASS — `2759177`**, `deploy/deploy.sh --check` reports local = production = public and API 200; public read-only Enterprise map proof passed after deploy; live Sections A/B/C remain 0.7.0 round 1 results 0 | `deploy/deploy.sh --check`; TODO release record |
+| Deployment and live sync | **PASS — audited candidate `503007d` (code `2759177`)**; audit report records `deploy/deploy.sh --check`: HEAD=local=production=public=503007d, API 200; public version.json 503007d; live Sections A/B/C remain 0.7.0 round 1 results 0 | `deploy/deploy.sh --check`; `192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261216/findings/audit-2026-12-16/REPORT.md` |
 
 ### PostgreSQL targets included in the full gate
 
@@ -66,6 +67,23 @@ The run executed pytest plus every guard picked up by `Makefile`:
 | Design-system canary / no external fonts | Responsive proof asserts Inter/navy and zero external font requests |
 | Behaviour ripple / docs updated | DOC-02 reconciliation report; README/BATTLECARD/guides/runbook/frontend docs/design pointers updated |
 | Independent review | **External/open** — see below; builder checks do not close this item |
+
+## Independent audit (2026-12-16)
+
+Fresh independent auditor report:
+`192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261216/findings/audit-2026-12-16/REPORT.md`.
+
+| Item | Independent verdict |
+|---|---|
+| QA-05 | Gate commands reproduced: 1018 passed, 0 skipped, 344 warnings, 13 guards green, exit 0; pytest 749.11s, wall 773.36s; frontend lint/build exit 0. Does not close QA-05 or award production acceptance. |
+| QA-07 | **Pass** — pre-repair SQLite rejects archived; populated upgrade, real archive route and downgrade keep row archived; PostgreSQL five-value check at 0014; archive tests 7 passed. |
+| REHEARSAL-01 | **Pass** — Section R archived at round 10 with 0.8173/0.4958/0.2483; Section S setup round 0 no runtime rows; override NULL; only HTTP 409s were `POST /api/auth/login`. |
+| UX-02 | **Partial** — 96-check script, zero document overflow, Inter/navy and no external font requests reproduced; two visual defects (`AUD-001`, `AUD-002`) falsified an unqualified zero-clipping claim. |
+| DOC-02 | **Partial** — open-boundary language careful, but three docs said 92 checks and release notes said `--check` reported 2759177 (`AUD-003`, `AUD-004`). |
+
+Audit findings and local fixes are tracked in
+[`docs/audit-response-2026-12-16.md`](audit-response-2026-12-16.md). Fixes await
+independent re-test; QA-05 remains open.
 
 ## Independent-review boundary
 

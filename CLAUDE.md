@@ -40,11 +40,11 @@
 - **Verification:** full backend gate includes pytest + all guards + fixture matrix, with
   dedicated disposable PostgreSQL targets when env URLs are supplied; browser proofs in
   `frontend/scripts/` include `prove_b6.py` (full ten-round rehearsal),
-  `prove_responsive_visual.py` (92 route/viewport checks),
+  `prove_responsive_visual.py` (96 route/viewport checks),
   `prove_enterprise_map.py`, decision/training/rollout/wizard/slider proofs. Current
   evidence reports are linked from `README.md` / `TODO.md`.
-- **Open gates:** independent candidate sign-off (QA-05), independent archive migration
-  review (QA-07), cohort load profiling (QA-08), production `M2-301` password rotation
+- **Open gates:** independent re-test/sign-off of audit fixes (QA-05; QA-07 passed
+  2026-12-16), cohort load profiling (QA-08), production `M2-301` password rotation
   before class (OPS-05), AI-01–04, substantive second vertical PACK-01/03/04, observed
   human pilot. Do not claim independent acceptance from builder logs.
 

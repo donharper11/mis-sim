@@ -37,3 +37,13 @@ historical records. They describe the earlier candidate and audits and are not c
 status claims. `design/13-quellis-swap-plan.md`, `design/14-p2-transformation-contract.md`
 and `design/15-screen-and-launch-sequence.md` retain their contract/sequence detail; current
 status lives in README/BATTLECARD/TODO.
+
+## Independent audit follow-up (2026-12-16)
+
+`AUD-2026-12-16-003` said three docs still said 92 checks; `BATTLECARD.md`, `CLAUDE.md`
+and `docs/readiness-runbook.md` now say 96. `AUD-2026-12-16-004` said release notes used
+code release `2759177` where `--check` reported status commit `503007d`; TODO and
+`docs/release-gates-2026-12-16.md` now distinguish audited status `503007d` from code
+release `2759177`, with later deployment recorded in TODO. Detailed verdicts/fixes:
+[`audit-response-2026-12-16.md`](audit-response-2026-12-16.md). The queued curriculum spec
+was added as `design/16-laudon-alignment-expansion.md` with CURRIC entries in TODO.

@@ -64,6 +64,50 @@ MEASURE = r"""() => {
     .slice(0, 10);
   const sidebar = document.querySelector('nav[aria-label="Simulation screens"], .product-shell__sidebar');
   const bodyStyle = getComputedStyle(document.body);
+  const intersects = (a, b, tolerance = 1) => (
+    Math.min(a.right, b.right) - Math.max(a.left, b.left) > tolerance
+    && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > tolerance
+  );
+  const rectOf = (el) => el.getBoundingClientRect();
+  const mapLabels = [...document.querySelectorAll('.em-edge-label')].filter(vis);
+  const mapNodes = [...document.querySelectorAll('.em-node')].filter(vis);
+  const mapLabelOverlaps = [];
+  for (const label of mapLabels) {
+    for (const node of mapNodes) {
+      if (intersects(rectOf(label), rectOf(node))) {
+        mapLabelOverlaps.push({
+          label: label.innerText.trim().slice(0, 60),
+          node: (node.querySelector('.em-node-name')?.innerText || '').trim().slice(0, 60),
+        });
+      }
+    }
+  }
+  const headerOverlaps = [];
+  const rowCellOverlaps = [];
+  for (const table of document.querySelectorAll('table')) {
+    const headers = [...table.querySelectorAll('thead th')].filter(vis);
+    for (let i = 0; i < headers.length; i += 1) {
+      for (let j = i + 1; j < headers.length; j += 1) {
+        if (intersects(rectOf(headers[i]), rectOf(headers[j]))) {
+          headerOverlaps.push([headers[i].innerText.trim(), headers[j].innerText.trim()]);
+        }
+      }
+    }
+    for (const row of table.querySelectorAll('tbody tr')) {
+      const cells = [...row.querySelectorAll('td')].filter(vis);
+      for (let i = 0; i < cells.length; i += 1) {
+        for (let j = i + 1; j < cells.length; j += 1) {
+          if (intersects(rectOf(cells[i]), rectOf(cells[j]))) {
+            rowCellOverlaps.push([cells[i].innerText.trim().slice(0, 40), cells[j].innerText.trim().slice(0, 40)]);
+          }
+        }
+      }
+    }
+  }
+  const editButtons = [...document.querySelectorAll('button')].filter((el) => vis(el) && el.innerText.trim() === 'Edit');
+  const editHorizontallyVisible = editButtons.length === 0
+    ? null
+    : editButtons.every((el) => { const r = rectOf(el); return r.left >= -1 && r.right <= innerWidth + 1; });
   return {
     url: location.pathname,
     title: document.title,
@@ -71,6 +115,10 @@ MEASURE = r"""() => {
     bodyOverflow: document.body.scrollWidth - innerWidth,
     offscreen,
     clipped,
+    mapLabelOverlaps,
+    headerOverlaps,
+    rowCellOverlaps,
+    editHorizontallyVisible,
     headings: [...document.querySelectorAll('h1,h2')].filter(vis).map((h) => h.innerText.trim()).filter(Boolean).slice(0, 5),
     navMode: sidebar ? (sidebar.getAttribute('aria-label') || 'product-shell') : 'none',
     fontFamily: bodyStyle.fontFamily,
@@ -136,6 +184,14 @@ def audit_page(page, key: str, width: int, path: str, results: list[dict], error
         problems.append(f"offscreen controls {info['offscreen'][:3]}")
     if info["clipped"]:
         problems.append(f"clipped text {info['clipped'][:3]}")
+    if info["mapLabelOverlaps"]:
+        problems.append(f"map labels overlap nodes {info['mapLabelOverlaps'][:3]}")
+    if info["headerOverlaps"]:
+        problems.append(f"table headers overlap {info['headerOverlaps'][:3]}")
+    if info["rowCellOverlaps"]:
+        problems.append(f"table cells overlap {info['rowCellOverlaps'][:3]}")
+    if path == "/instructor/grading" and info.get("editHorizontallyVisible") is False:
+        problems.append("Edit action is horizontally outside the viewport")
     if "Inter" not in info["fontFamily"]:
         problems.append(f"body font is not Inter: {info['fontFamily']}")
     if info["bodyColor"] != "rgb(23, 43, 77)":
@@ -145,6 +201,9 @@ def audit_page(page, key: str, width: int, path: str, results: list[dict], error
     record = {
         "key": key, "width": width, "path": path, "screenshot": str(screenshot),
         "overflow": info["overflow"], "offscreen": info["offscreen"], "clipped": info["clipped"],
+        "mapLabelOverlaps": info["mapLabelOverlaps"], "headerOverlaps": info["headerOverlaps"],
+        "rowCellOverlaps": info["rowCellOverlaps"],
+        "editHorizontallyVisible": info.get("editHorizontallyVisible"),
         "fontFamily": info["fontFamily"], "bodyColor": info["bodyColor"],
         "headings": info["headings"], "navMode": info["navMode"],
         "interactiveCount": info["interactiveCount"], "problems": problems,

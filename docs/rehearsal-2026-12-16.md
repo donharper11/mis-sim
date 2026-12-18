@@ -97,9 +97,9 @@ path.
    Applications at 1440, 1280, 1024 and 720; instructor Round control at 1024/720;
    Monitoring at 1024/720; Grading at 1024/720. All had **0** horizontal overflow.
 10. **Diagnostics:** **0 page errors, 0 unexpected console errors, 0 unexpected HTTP
-    errors.** The only excluded diagnostic is the intentional `409 /api/auth/login`
-    section-choice response the login screen receives before a student with multiple
-    sections chooses one; the sign-in flow then succeeds.
+    errors.** The intentional `409 /api/auth/login` section-choice responses are counted
+    explicitly (`expected_auth_409=3`, `matching_console_409=3`, `unmatched_console_409=0`
+    after the audit follow-up); any extra console 409 or any non-login HTTP 409 fails.
 
 ## Evidence files
 
@@ -119,3 +119,12 @@ path.
   performed through the UI.
 - Independent candidate sign-off (QA-05), representative simulated cohort load (QA-08) and
   the observed human pilot remain separate; this report does not claim them.
+
+## Independent audit follow-up (2026-12-16)
+
+The independent audit passed REHEARSAL-01 (Section R archived round 10 with
+0.8173/0.4958/0.2483; Section S setup round 0; override NULL; only login HTTP 409s) and
+raised `AUD-2026-12-16-005` against the script's console diagnostic filter. `prove_b6.py`
+now counts expected login 409 responses and reconciles console 409 messages strictly
+against that count; the re-run passed with expected=3, matching=3, unmatched=0. See
+[`audit-response-2026-12-16.md`](audit-response-2026-12-16.md).

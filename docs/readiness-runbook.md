@@ -109,7 +109,7 @@ RESPONSIVE_OUT='/tmp/mis-sim-responsive' \
 python3 scripts/prove_responsive_visual.py
 ```
 
-The proof checks 92 route/viewport combinations (design screens, legacy React student
+The proof checks 96 route/viewport combinations (design screens, legacy React student
 routes and instructor workspaces at 1440/1280/1024/720) for horizontal overflow, offscreen
 controls outside intentional table scroll containers, clipped labels, Inter/navy design
 system and external font requests. Evidence and screenshots go to `/tmp/mis-sim-responsive`;
