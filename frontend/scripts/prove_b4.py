@@ -115,7 +115,7 @@ def main() -> None:
             section.select_option(value=section.locator("option", has_text="Section D").get_attribute("value"))
             pack = page.locator("select[aria-label='Registered pack']")
             expect(pack).to_be_visible()
-            pack.select_option(value=pack.locator("option", has_text="10-round model").get_attribute("value"))
+            pack.select_option(value="quellis_transformation@0.7.0")
             page.get_by_role("button", name="Bind pack").click()
             expect(page.get_by_text("Pack bound and pinned to this setup.")).to_be_visible()
             expect(page.get_by_text("quellis_transformation 0.7.0")).to_be_visible()

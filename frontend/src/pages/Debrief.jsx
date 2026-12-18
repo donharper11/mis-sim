@@ -20,6 +20,8 @@ export default function Debrief({ data, instanceId, transformation }) {
   useEffect(() => setView(data), [data]);
   if (transformation?.enabled) {
     const history = [...(transformation.history || [])].reverse();
+    const objectives = transformation.objectives || {};
+    const advantage = objectives.competitive_advantage || null;
     return (
       <div className="debrief-page">
         <section className="components-context">
@@ -28,6 +30,22 @@ export default function Debrief({ data, instanceId, transformation }) {
             <p className="components-muted">Firm score and the four perspectives, from the transformation model.</p>
           </div>
         </section>
+        {advantage && (
+          <section className="debrief-score" aria-label="Competitive advantage">
+            <div><p className="eyebrow">Competitive advantage</p><strong>{advantage.label}</strong></div>
+            <div><span>Derived measure</span><strong>{advantage.score_text}</strong></div>
+            <div><span>Measured after round</span><strong>{advantage.round}</strong></div>
+            {(advantage.components || []).map((item) => <div key={item.key}><span>{item.label}</span><strong>{item.value_text}</strong></div>)}
+          </section>
+        )}
+        {objectives.selected && objectives.selected.length > 0 && (
+          <section className="components-context">
+            <div>
+              <p className="eyebrow">IS strategic objectives</p>
+              <p className="components-muted">{(objectives.catalog || []).filter((item) => objectives.selected.includes(item.key)).map((item) => item.label).join(" · ")}</p>
+            </div>
+          </section>
+        )}
         <ModelResults history={history} />
       </div>
     );

@@ -12,6 +12,14 @@ from typing import Any
 from app.api.words import humanize
 from app.transformation.map import build_enterprise_map
 from app.transformation.model import DecisionError, apply_decisions, delivery_lead, unlock_ok
+from app.transformation.objectives import (
+    build_view as build_objectives_view,
+    gate_ok,
+    gate_why,
+    label_for,
+    option_gate,
+    pending_selection,
+)
 from app.transformation.runtime import _known, model_decisions
 
 
@@ -47,6 +55,13 @@ def student_problem(message: str, budget_left: float) -> str:
     if "over budget" in message:
         short = whole_dollars(max(0.0, -budget_left))
         return f"These decisions cost {dollar_text(short)} more than the transformation budget."
+    if "not available yet:" in message and "IS objective" in message:
+        reason = message.split("not available yet:", 1)[1].strip().rstrip(".")
+        return f"{reason}. Choose it in Strategy first."
+    if "IS objective" in message or "IS objectives" in message:
+        reason = message.split(": ", 1)[1] if ": " in message else message
+        reason = reason.strip().rstrip(".")
+        return (reason[:1].upper() + reason[1:] + ".") if reason else "Check the IS objectives choice."
     if "not available yet:" in message:
         why = message.split("not available yet:", 1)[1].strip()
         if why:
@@ -133,13 +148,16 @@ def _history(content: dict[str, Any], history: list[tuple[int, dict[str, Any]]])
                 "name": display["perspectives"][key],
                 "text": format_measure({"format": "percent"}, stored[key]),
             })
-        rows.append({
+        row = {
             "round": round_number,
             "firm_score": format_measure({"format": "percent"}, firm) if firm is not None else None,
             "perspectives": perspectives,
             "market": [item for item in (line(record, key) for key in market_keys) if item is not None],
             "measures": [item for item in (line(record, key) for key in other_keys) if item is not None],
-        })
+        }
+        if isinstance(record.get("competitive_advantage"), dict):
+            row["competitive_advantage"] = record["competitive_advantage"]
+        rows.append(row)
     return rows
 
 
@@ -169,10 +187,14 @@ def build_student_view(
         problem = student_problem(str(exc), trial.budget_left)
     staff = trial.hires if projected is not None else team.hires
     need_names = {item["id"]: item["name"] for item in display["needs"]}
+    pending_objectives = pending_selection(content, commands)
+    gate_team = copy.deepcopy(team)
+    if pending_objectives is not None:
+        gate_team.objectives = list(pending_objectives)
 
     options = []
     for option_key, option in content["options"].items():
-        ok, why = unlock_ok(content, option_key, team, round_number)
+        ok, why = unlock_ok(content, option_key, gate_team, round_number)
         live_round = team.golive.get(option_key)
         if live_round is not None and live_round <= round_number - 1:
             status = "live"
@@ -189,7 +211,15 @@ def build_student_view(
         elif status == "available":
             status_text = "Available"
         else:
-            status_text = why or "Not available yet"
+            gate = option_gate(content, option_key)
+            gate_text = gate_why(content, gate) if gate else ""
+            if gate_text and not gate_ok(gate, gate_team.objectives):
+                status_text = f"{gate_text}. Choose it in Strategy."
+            else:
+                status_text = why or "Not available yet"
+        gate = option_gate(content, option_key)
+        gate_text = gate_why(content, gate) if gate else ""
+        gate_keys = list((gate.get("all_of") or []) + (gate.get("any_of") or [])) if gate else []
         units = []
         for unit in option["units"]:
             label = unit_labels.get(unit)
@@ -229,6 +259,9 @@ def build_student_view(
             "units": units,
             "status": status,
             "status_text": status_text,
+            "objective_gate": gate_text or None,
+            "objective_gate_keys": gate_keys,
+            "requires_objectives": [label_for(content, key) for key in gate_keys],
             "slip_text": _slip_text(content, option_key, staff) if status == "available" else None,
             "adoption_text": f"In use by {adopted * 100:.1f}% of the people it serves" if adopted > 0 else None,
         })
@@ -388,6 +421,9 @@ def build_student_view(
         "data_actions": _data_actions(content),
         "platform": {"label": platform},
         "decision_fields": decision_fields,
+        **({"objectives": objectives_view} if (objectives_view := build_objectives_view(
+            content, team, round_number, history, pending=pending_objectives,
+        )) is not None else {}),
         "map": enterprise_map,
         "decisions": commands,
         "history": _history(content, history),

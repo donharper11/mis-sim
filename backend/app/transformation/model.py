@@ -27,6 +27,20 @@ from typing import Any
 
 import yaml
 
+from app.transformation.objectives import (
+    ObjectiveError,
+    alignment_multiplier,
+    apply_selection as apply_objective_selection,
+    assign_competitive_advantage,
+    gate_ok,
+    gate_why,
+    label_for,
+    option_gate,
+    rules as objective_rules,
+    selectable as objective_selectable,
+    validate_selection as validate_objective_selection,
+)
+
 CONTENT_FILE = "transformation.yaml"
 
 
@@ -74,6 +88,7 @@ def check_content(c: dict[str, Any]) -> None:
             raise ValueError(f"capability {cap} depends on an unknown data entity")
     _check_display(c)
     _check_decision_fields(c)
+    _check_objectives(c)
 
 
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
@@ -173,6 +188,92 @@ def _check_decision_fields(c: dict[str, Any]) -> None:
     for key, value in effects.items():
         if not isinstance(value, (int, float)):
             raise ValueError(f"decision_fields.rollout_effects.{key} must be numeric")
+
+def _check_objectives(c: dict[str, Any]) -> None:
+    """Validate the optional pack 0.8.0 IS objectives layer and option gates."""
+    block = c.get("objectives")
+    options = c.get("options") or {}
+    if block is None:
+        for key, option in options.items():
+            if option.get("objective_gate") or option.get("objective_fit"):
+                raise ValueError(f"option {key} has objective rules but the pack has no objectives block")
+        return
+    if not isinstance(block, dict):
+        raise ValueError("objectives must be an object")
+    rows = block.get("selectable")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("objectives.selectable must not be empty")
+    keys: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("objectives.selectable entries must be objects")
+        key = row.get("key")
+        if not isinstance(key, str) or not key or "_" in str(row.get("label") or ""):
+            raise ValueError("each selectable objective needs a key and a student label")
+        for field in ("label", "textbook", "why", "focus"):
+            if not str(row.get(field) or "").strip():
+                raise ValueError(f"objective {key} needs {field}")
+        keys.append(key)
+    if len(keys) != len(set(keys)):
+        raise ValueError("objective keys must be unique")
+    if not str(block.get("intro") or "").strip():
+        raise ValueError("objectives.intro is required")
+    rules = block.get("rules")
+    if not isinstance(rules, dict):
+        raise ValueError("objectives.rules is required")
+    for name in ("min_selected", "max_selected", "free_until_round", "change_until_round", "lock_round", "disruption_rounds"):
+        if type(rules.get(name)) is not int:
+            raise ValueError(f"objectives.rules.{name} must be an integer")
+    for name in ("change_cost", "alignment_bonus", "alignment_cap", "leader_at", "contender_at", "solo_margin_target"):
+        if isinstance(rules.get(name), bool) or not isinstance(rules.get(name), (int, float)):
+            raise ValueError(f"objectives.rules.{name} must be numeric")
+    if rules["min_selected"] < 1 or rules["max_selected"] < rules["min_selected"]:
+        raise ValueError("objectives.rules selection bounds are invalid")
+    if not 0 <= rules["free_until_round"] < rules["change_until_round"] < rules["lock_round"]:
+        raise ValueError("objectives.rules round windows must increase")
+    if rules["change_cost"] < 0 or rules["alignment_bonus"] < 0 or rules["alignment_cap"] < 0 or rules["disruption_rounds"] < 1:
+        raise ValueError("objectives.rules numeric settings are out of range")
+    if not 0 <= rules["contender_at"] <= rules["leader_at"] <= 1:
+        raise ValueError("objectives.rules percentile thresholds are out of range")
+    survival = block.get("survival")
+    if not isinstance(survival, dict) or not str(survival.get("label") or "").strip() or not str(survival.get("summary") or "").strip():
+        raise ValueError("objectives.survival needs a label and summary")
+    if not isinstance(survival.get("obligations"), list) or not survival["obligations"] or any(not str(x).strip() for x in survival["obligations"]):
+        raise ValueError("objectives.survival.obligations must be a non-empty list")
+    derived = block.get("competitive_advantage")
+    if not isinstance(derived, dict):
+        raise ValueError("objectives.competitive_advantage is required")
+    for field in ("label", "textbook", "summary", "question", "no_result_text"):
+        if not str(derived.get(field) or "").strip():
+            raise ValueError(f"objectives.competitive_advantage.{field} is required")
+    if not isinstance(derived.get("summary_text"), dict) or not all(str(derived["summary_text"].get(basis) or "").strip() for basis in ("peers", "solo")):
+        raise ValueError("objectives.competitive_advantage.summary_text needs peers and solo")
+    if not isinstance(derived.get("levels"), dict) or not all(str(derived["levels"].get(level) or "").strip() for level in ("leader", "contender", "follower")):
+        raise ValueError("objectives.competitive_advantage.levels needs leader, contender and follower")
+    known = set(keys)
+    seen_gate: set[str] = set()
+    for key, option in options.items():
+        gate = option.get("objective_gate")
+        if gate is not None:
+            if not isinstance(gate, dict) or not any(isinstance(gate.get(k), list) and gate.get(k) for k in ("any_of", "all_of")):
+                raise ValueError(f"option {key} objective_gate needs any_of or all_of")
+            for family in ("any_of", "all_of"):
+                group = gate.get(family) or []
+                if not isinstance(group, list) or any(item not in known for item in group):
+                    raise ValueError(f"option {key} objective_gate.{family} names an unknown objective")
+                seen_gate.update(group)
+        fit = option.get("objective_fit")
+        if fit is not None:
+            if not isinstance(fit, dict) or not fit:
+                raise ValueError(f"option {key} objective_fit must be a non-empty mapping")
+            for objective_key, value in fit.items():
+                if objective_key not in known:
+                    raise ValueError(f"option {key} objective_fit names unknown objective {objective_key}")
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+                    raise ValueError(f"option {key} objective_fit.{objective_key} must be between 0 and 1")
+    if seen_gate != known:
+        raise ValueError(f"every selectable objective needs at least one gated specialized system; missing {sorted(known - seen_gate)}")
+
 
 def _check_display(c: dict[str, Any]) -> None:
     """The decision screens print the pack's words. Refuse a pack that would show a raw key."""
@@ -329,6 +430,9 @@ class Team:
     rows: list[tuple] = field(default_factory=list)
     kpi_hist: list[dict] = field(default_factory=list)
     E: dict[str, float] = field(default_factory=dict)
+    objectives: list[str] = field(default_factory=list)
+    objective_changes: int = 0
+    objective_disruption_until: int = 0
 
 
 def new_team(c: dict[str, Any], name: str) -> Team:
@@ -345,6 +449,9 @@ def _spend(team: Team, line: str, amount: float) -> None:
 
 
 def unlock_ok(c: dict[str, Any], key: str, team: Team, t: int) -> tuple[bool, str]:
+    gate = option_gate(c, key)
+    if gate is not None and not gate_ok(gate, getattr(team, "objectives", []) or []):
+        return False, gate_why(c, gate)
     rule = c["unlocks"].get(key)
     if rule is None:
         return True, ""
@@ -511,7 +618,19 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
         else:
             item[2] = left - 1
     data = c["data"]
+    objective_decisions = [d for d in decisions if "objectives" in d]
+    if len(objective_decisions) > 1:
+        raise DecisionError(f"{team.name} R{t}: save only one IS objectives choice each round")
+    if objective_decisions:
+        try:
+            objective_cost = apply_objective_selection(c, team, t, objective_decisions[0]["objectives"])
+        except ObjectiveError as exc:
+            raise DecisionError(f"{team.name} R{t}: {exc}") from exc
+        if objective_cost:
+            _spend(team, "objective change", objective_cost)
     for d in decisions:
+        if "objectives" in d:
+            continue
         if "audit" in d:
             team.audited.add(d["audit"]); _spend(team, "audits", data["audit_cost"])
         if "cleanse" in d:
@@ -669,8 +788,11 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
         capture = 1.0 + float(effects.get("capture_redesign", 0.0)) * float(d.get("rollout_redesign", 0)) / 100.0 + float(effects.get("capture_rights", 0.0)) * float(d.get("rollout_rights", 0)) / 100.0
         if capture != 1.0:
             capture = min(float(effects.get("capture_cap", 1.0)), capture)
+        align = alignment_multiplier(c, team, key, t)
         for cap, level in c["options"][key]["caps"].items():
             e = level * tier_effect * A * cap_ratio * dq_factor(c, team, cap) * capture
+            if align != 1.0:
+                e *= align
             E[cap] = min(1.0, max(E.get(cap, 0.0), e) if cap not in use["additive_caps"] else E.get(cap, 0.0) + e)
         bonus = _addon_cap_bonus(c, d)
         if bonus:
@@ -863,6 +985,12 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
                        round(m["K11_yield"], 3), round(m["K8_on_time"], 3),
                        round(m["forecast_q"], 2), round(m["K15_ap_match"], 3),
                        round(m["K17_fc_acc"], 3), round(s.budget_left, 2)))
+    if c.get("objectives"):
+        derived = assign_competitive_advantage(c, ks)
+        for index, (team_state, record) in enumerate(zip(st, ks)):
+            record["objectives_selected"] = list(getattr(team_state, "objectives", []) or [])
+            if derived[index] is not None:
+                record["competitive_advantage"] = derived[index]
     return ks
 
 

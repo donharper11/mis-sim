@@ -1,0 +1,185 @@
+{
+  "lede": "Where Quellis's data lives, and the symptoms you can see before an audit. This is the case at the start. It is not your team's measured result, and nothing on this page changes the score.",
+  "entities": [
+    {
+      "id": "supplier",
+      "unit": "PR",
+      "name": "Supplier master",
+      "where": "Oracle Fusion + old ERP copy + Excel",
+      "symptom": "Some suppliers were copied from the old ERP and now appear twice."
+    },
+    {
+      "id": "item",
+      "unit": "IL",
+      "name": "Material master",
+      "where": "SQL Server 2016 stock database",
+      "symptom": "Stock counts differ from the system 1 time in 8. Planners keep their own Excel list."
+    },
+    {
+      "id": "customer",
+      "unit": "SM",
+      "name": "Customer master",
+      "where": "CRM-less: Excel per sales rep + Access",
+      "symptom": "Two reps quoted the same integrator different prices last round."
+    },
+    {
+      "id": "batch",
+      "unit": "OP",
+      "name": "Cell batch records",
+      "where": "Line PLC logs + paper travellers",
+      "symptom": "Service cannot trace 3 in 10 failed cells back to their batch."
+    },
+    {
+      "id": "employee",
+      "unit": "HR",
+      "name": "Employee records",
+      "where": "Payroll bureau + HR spreadsheets",
+      "symptom": "Training records are missing for night-shift staff."
+    },
+    {
+      "id": "gl",
+      "unit": "FI",
+      "name": "Chart of accounts",
+      "where": "Oracle Fusion general ledger",
+      "symptom": "Close takes 6 days; the old ledger codes are mapped by hand."
+    }
+  ],
+  "stores": [
+    {
+      "name": "Operational databases",
+      "glyph": "OLTP",
+      "color": "#626F86",
+      "tone": "live",
+      "status": "Live · 6 systems",
+      "note": "Oracle Fusion for Finance; SQL Server 2016 for stock; Access and Excel elsewhere. Good for transactions, poor for reports across units."
+    },
+    {
+      "name": "Spreadsheets",
+      "glyph": "XLS",
+      "color": "#1F845A",
+      "tone": "warn",
+      "status": "41 files in daily use",
+      "note": "Planners, sales reps and HR keep their own copies. Nobody knows which one is right."
+    },
+    {
+      "name": "Data warehouse",
+      "glyph": "DW",
+      "color": "#1D7AFC",
+      "tone": "idle",
+      "status": "Not built",
+      "note": "Clean, integrated history for reports and OLAP (Snowflake, Redshift, Oracle ADW in the Marketplace)."
+    },
+    {
+      "name": "Data mart",
+      "glyph": "DM",
+      "color": "#6E5DC6",
+      "tone": "idle",
+      "status": "Not built",
+      "note": "A slice of the warehouse for one group, such as Sales. Needs the warehouse first."
+    },
+    {
+      "name": "Data lake",
+      "glyph": "LAKE",
+      "color": "#1D7F8C",
+      "tone": "idle",
+      "status": "Not built",
+      "note": "Cheap storage for raw line sensor data and vision images. Needed for predictive maintenance and defect AI."
+    }
+  ],
+  "unlocks": [
+    {
+      "name": "Monthly finance pack",
+      "need": "Ready now from the Oracle Fusion ledger",
+      "state": "Ready",
+      "tone": "ready"
+    },
+    {
+      "name": "Margin by customer group (OLAP)",
+      "need": "Needs a warehouse with sales and cost loaded",
+      "state": "Locked",
+      "tone": "locked"
+    },
+    {
+      "name": "Analytical CRM: churn and segments",
+      "need": "Needs a warehouse or lake, and customer data that the firm can trust",
+      "state": "Locked",
+      "tone": "locked"
+    },
+    {
+      "name": "Cell-to-batch tracing",
+      "need": "Needs batch records that name every cell",
+      "state": "At risk",
+      "tone": "risk"
+    },
+    {
+      "name": "Predictive maintenance AI",
+      "need": "Needs the data lake and sensor history",
+      "state": "Locked",
+      "tone": "locked"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Oracle Fusion → nightly finance extract",
+      "status": "Running",
+      "tone": "run",
+      "note": "Ledger and payables · nightly"
+    },
+    {
+      "name": "Supplier de-duplication",
+      "status": "Waiting",
+      "tone": "warn",
+      "note": "6 likely duplicates are waiting for a person to decide. The weekly review is a later choice."
+    },
+    {
+      "name": "Stock database → Excel planning file",
+      "status": "Slow",
+      "tone": "warn",
+      "note": "Copied by hand each morning; 1 day behind"
+    },
+    {
+      "name": "Line 2 PLC logs → batch records",
+      "status": "Failed",
+      "tone": "bad",
+      "note": "Batch ID field blank since the firmware update on Line 2"
+    },
+    {
+      "name": "Payroll bureau file → HR sheet",
+      "status": "Running",
+      "tone": "run",
+      "note": "Weekly"
+    }
+  ],
+  "rules": [
+    {
+      "id": "block",
+      "name": "Block invoices from suppliers not in the master",
+      "effect": "Fewer bad payments; more invoices on hold until supplier data is clean.",
+      "cost": "Payables workload +8%"
+    },
+    {
+      "id": "merge",
+      "name": "Review duplicate suppliers weekly",
+      "effect": "A person compares likely duplicates and approves merges. Uniqueness rises when the reviews are right.",
+      "cost": "2 hours a week"
+    },
+    {
+      "id": "retain",
+      "name": "Keep financial records 7 years",
+      "effect": "Meets audit rules.",
+      "cost": "Storage +$4k a round"
+    },
+    {
+      "id": "access",
+      "name": "Restrict customer data to Sales and Service",
+      "effect": "Protects customer privacy; Marketing loses some reports.",
+      "cost": "No cost"
+    },
+    {
+      "id": "trace",
+      "name": "No batch leaves the line without a batch ID",
+      "effect": "Batch records name every cell; the line stops when the label printer fails.",
+      "cost": "Output −1% on Line 2"
+    }
+  ]
+}

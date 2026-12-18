@@ -151,6 +151,7 @@ function dashboardLive(view) {
   }
   return {
     closed: Boolean(latest),
+    competitiveAdvantage: view?.objectives?.competitive_advantage || null,
     round: latest?.round ?? null,
     currentRound: view?.round ?? null,
     firmScore: latest?.firm_score || "",
@@ -202,9 +203,17 @@ function rolloutLive(view) {
 
 async function saveMarket(instanceId, props, facts, plan) {
   try {
+    const commands = commandsFrom(plan);
+    const selectedObjectives = props.live?.objectives?.selected || [];
+    if (selectedObjectives.length) {
+      const withoutOld = commands.filter((command) => command.op !== "model_objectives");
+      withoutOld.push({ key: "objectives_current", op: "model_objectives", objectives: selectedObjectives });
+      commands.length = 0;
+      commands.push(...withoutOld);
+    }
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
       expected_revision: props.live.revision,
-      commands: commandsFrom(plan),
+      commands,
     });
     const next = { ...props.live, ...mapLive(response.data) };
     props.live = next;
@@ -212,6 +221,28 @@ async function saveMarket(instanceId, props, facts, plan) {
     return next;
   } catch (error) {
     return { error: errorMessage(error, "These decisions could not be saved.") };
+  }
+}
+
+async function saveObjectives(instanceId, props, facts, selected, revision) {
+  try {
+    const base = (props.live?.decisions || []).filter((command) => command && command.op !== "model_objectives");
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: revision != null ? revision : props.live.revision,
+      commands: [...base, { key: "objectives_current", op: "model_objectives", objectives: selected }],
+    });
+    const view = response.data;
+    props.live = {
+      ...props.live,
+      revision: view.revision,
+      objectives: view.objectives || null,
+      budget: view.budget || props.live.budget,
+      decisions: view.decisions || [],
+    };
+    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    return { ok: true, data: view };
+  } catch (error) {
+    return { error: errorMessage(error, "The IS objectives could not be saved.") };
   }
 }
 
@@ -380,10 +411,14 @@ export default function DesignScreen({ view, context }) {
               baseline: response.data?.baseline || null,
               strategies: response.data?.strategies || [],
               strategy: response.data?.strategy || null,
+              objectives: response.data?.objectives || null,
+              decisions: response.data?.decisions || [],
+              budget: response.data?.budget || null,
               revision: response.data?.revision ?? 0,
               locked: Boolean(response.data?.locked),
             };
             screenProps.onSaveStrategy = (key, revision) => saveStrategy(instanceId, key, revision);
+            screenProps.onSaveObjectives = (keys, revision) => saveObjectives(instanceId, screenProps, facts, keys, revision);
           } catch (error) {
             if (!cancel) showProblem(host, errorMessage(error, "The strategy could not be loaded."));
             return;

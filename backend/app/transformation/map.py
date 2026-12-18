@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.api.words import humanize
+from app.transformation.objectives import gate_ok, gate_why, option_gate
 
 SHORT_ASSET_LABELS = {
     "server_room": "PowerEdge servers",
@@ -67,9 +68,13 @@ def _option_status(content: dict[str, Any], key: str, team: Any, round_number: i
         if golive <= round_number - 1:
             return "live", f"Live since round {golive}", ""
         return "planned", f"On order · goes live round {golive}", ""
+    gate = option_gate(content, key)
+    gate_blocked = gate is not None and not gate_ok(gate, getattr(team, "objectives", []) or [])
     ok, why = unlock_ok(content, key, team, round_number)
     if ok:
         return "available", "Available", ""
+    if gate_blocked:
+        return "locked", "Blocked", (gate_why(content, gate) + ". Choose it in Strategy.")
     return "locked", "Blocked", why or "Not available yet"
 
 
@@ -172,8 +177,14 @@ def build_enterprise_map(
         lead = int(raw["lead"])
         golive_round = round_number + lead if (key in current_buys or key not in team.golive) else team.golive.get(key)
         cap_labels = [cap["label"] + " · " + cap["level_text"] for cap in present.get("capabilities", [])]
-        action_route = "/infrastructure" if raw.get("asset_class") == "infrastructure" else "/applications"
-        action_label = "Open in IT infrastructure" if raw.get("asset_class") == "infrastructure" else "Open in Applications"
+        gate = option_gate(content, key)
+        gate_blocked = gate is not None and not gate_ok(gate, getattr(team, "objectives", []) or [])
+        if gate_blocked:
+            action_route = "/strategy"
+            action_label = "Choose IS objective in Strategy"
+        else:
+            action_route = "/infrastructure" if raw.get("asset_class") == "infrastructure" else "/applications"
+            action_label = "Open in IT infrastructure" if raw.get("asset_class") == "infrastructure" else "Open in Applications"
         add_node({
             "id": f"opt:{key}", "key": key, "label": raw["name"], "kind": "option",
             "cluster": _option_cluster(content, key),
@@ -202,6 +213,8 @@ def build_enterprise_map(
             "tile": _node_tile(key, raw["name"]),
             "action": {"label": action_label, "route": action_route},
             "blocker": blocker,
+            "objective_gate": gate_why(content, gate) if gate else "",
+            "gate_blocked": gate_blocked,
         })
 
     # Inherited estate assets (always present in the map, compact legacy lane).

@@ -13,6 +13,13 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planIsList}}" hint-placeholder-val="{{ false }}"><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if></sc-if>
 </header>
 
+<sc-if value="{{planHasGated}}" hint-placeholder-val="{{ false }}">
+<div class="dc-card" style="max-width:1240px;border-left:4px solid #5E4DB2;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;box-sizing:border-box">
+<div style="flex:1 1 320px;min-width:0"><div style="font-size:14px;font-weight:700;color:#172B4D">Strategic objectives unlock specialized systems</div><div style="font-size:12px;color:#44546F;line-height:1.45">Choose up to three IS objectives in Strategy. Systems marked <strong>Needs objective</strong> become available once their objective is selected.</div></div>
+<a href="Strategy.dc.html" class="btn" style="border:1px solid #5E4DB2;background:#fff;color:#5E4DB2;text-decoration:none;display:inline-flex;align-items:center">Open Strategy</a>
+</div>
+</sc-if>
+
 <sc-if value="{{planIsLanding}}" hint-placeholder-val="{{ false }}">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;max-width:1100px;align-items:stretch">
 <button type="button" class="big" onClick="{{planViewExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:230px">

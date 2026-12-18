@@ -1,0 +1,710 @@
+{
+ "lede": "Quellis has nine business units. Start here: what each unit does, who runs it, how many people use its systems, what it is judged on, and where it acts in the four processes. Then walk the processes.",
+ "source": "Figures from the Quellis case file. Measures show starting values and the best case, not your team's results.",
+ "units": [
+  {
+   "code": "IL",
+   "unit": "inbound_logistics",
+   "name": "Inbound logistics",
+   "chain": "primary",
+   "head": "Marco Reyes, Inbound logistics manager",
+   "headcount": 36,
+   "system_users": 30,
+   "work": "Receive, store and issue materials",
+   "systems": [
+    "Paper delivery notes",
+    "SQL Server 2016 stock database",
+    "Excel stock sheet for planners"
+   ],
+   "judged": [
+    "Stock accuracy",
+    "Dock-to-stock time"
+   ],
+   "processes": [
+    {
+     "id": "P2P",
+     "name": "Procure-to-pay",
+     "walk": "p2p",
+     "role": "Receives goods at the dock, stores them and keeps the stock count.",
+     "in": [
+      "Deliveries",
+      "Purchase orders"
+     ],
+     "out": [
+      "Goods receipts",
+      "Stock levels"
+     ],
+     "steps": [
+      {
+       "n": 4,
+       "label": "Goods arrive at the dock",
+       "who": "Jun Park, receiving clerk"
+      },
+      {
+       "n": 6,
+       "label": "Stock updated",
+       "who": "Jun Park, receiving clerk"
+      }
+     ]
+    }
+   ],
+   "kpis": [
+    {
+     "id": "K12",
+     "name": "Inventory record accuracy",
+     "start": "85%",
+     "best": "99%",
+     "perspective": "Internal process"
+    },
+    {
+     "id": "K13",
+     "name": "Receiving error rate",
+     "start": "6%",
+     "best": "1%",
+     "perspective": "Internal process"
+    }
+   ]
+  },
+  {
+   "code": "OP",
+   "unit": "operations",
+   "name": "Operations",
+   "chain": "primary",
+   "head": "Priya Nair, Operations director",
+   "headcount": 410,
+   "system_users": 90,
+   "work": "Cells, packs, quality",
+   "systems": [
+    "Excel planning file",
+    "Email",
+    "Paper QC forms",
+    "Excel plan",
+    "Paper works order",
+    "Line 2 PLC",
+    "Paper QC binder",
+    "Excel line schedule",
+    "Paper shift reports",
+    "Paper shift log"
+   ],
+   "judged": [
+    "Yield",
+    "On-time production",
+    "Cost per kWh",
+    "Cost per pack",
+    "Trace to batch"
+   ],
+   "processes": [
+    {
+     "id": "P2P",
+     "name": "Procure-to-pay",
+     "walk": "p2p",
+     "role": "Plans and makes cells and packs. In this process it raises the need and checks incoming material.",
+     "in": [
+      "Customer orders",
+      "Stock levels"
+     ],
+     "out": [
+      "Material requests",
+      "QC results"
+     ],
+     "steps": [
+      {
+       "n": 1,
+       "label": "Material need raised",
+       "who": "Kofi Mensah, production planner"
+      },
+      {
+       "n": 5,
+       "label": "Quality check",
+       "who": "Lena Novak, quality technician"
+      }
+     ]
+    },
+    {
+     "id": "PTP",
+     "name": "Plan-to-produce",
+     "walk": "ptp",
+     "role": "Plans Line 2 and builds the cells. In this process it releases the batch and records what the line actually made.",
+     "in": [
+      "The week's pack plan",
+      "Cathode already in the plant"
+     ],
+     "out": [
+      "Cells that passed",
+      "A batch name on the cells"
+     ],
+     "steps": [
+      {
+       "n": 1,
+       "label": "Batch plan released",
+       "who": "Kofi Mensah, production planner"
+      },
+      {
+       "n": 3,
+       "label": "Line started",
+       "who": "Ravi Kumar, Line 2 supervisor"
+      },
+      {
+       "n": 4,
+       "label": "Scrap written down",
+       "who": "D. Cole, night shift"
+      },
+      {
+       "n": 5,
+       "label": "Failed cells held",
+       "who": "Lena Novak, quality technician"
+      },
+      {
+       "n": 6,
+       "label": "Plan closed",
+       "who": "Kofi Mensah, production planner"
+      }
+     ]
+    },
+    {
+     "id": "O2C",
+     "name": "Order-to-cash",
+     "walk": "o2c",
+     "role": "Plans Line 2 and builds the packs. In this process it promises the date and makes the order.",
+     "in": [
+      "Sales orders",
+      "Cells from stores"
+     ],
+     "out": [
+      "Finished packs",
+      "Promise dates"
+     ],
+     "steps": [
+      {
+       "n": 4,
+       "label": "Date promised",
+       "who": "Kofi Mensah, production planner"
+      },
+      {
+       "n": 5,
+       "label": "Packs built",
+       "who": "Ravi Kumar, Line 2 supervisor"
+      }
+     ]
+    },
+    {
+     "id": "I2R",
+     "name": "Issue-to-resolve",
+     "walk": "i2r",
+     "role": "Built the pack. In this process it is asked which batch serial P-4419 came from.",
+     "in": [
+      "A serial number from Service"
+     ],
+     "out": [
+      "The batch",
+      "The works order",
+      "The cells that went into the pack"
+     ],
+     "steps": [
+      {
+       "n": 4,
+       "label": "Line record checked",
+       "who": "Ravi Kumar, Line 2 supervisor"
+      },
+      {
+       "n": 5,
+       "label": "Quality binder checked",
+       "who": "Lena Novak, quality technician"
+      }
+     ]
+    }
+   ],
+   "kpis": [
+    {
+     "id": "K3",
+     "name": "Cost per good kWh",
+     "start": "$74.7",
+     "best": "—",
+     "perspective": "Financial"
+    },
+    {
+     "id": "K11",
+     "name": "Production yield",
+     "start": "88%",
+     "best": "96%",
+     "perspective": "Internal process"
+    }
+   ]
+  },
+  {
+   "code": "OL",
+   "unit": "outbound_logistics",
+   "name": "Outbound logistics",
+   "chain": "primary",
+   "head": "Tom Becker, Outbound logistics manager",
+   "headcount": 28,
+   "system_users": 22,
+   "work": "Pick, ship, track",
+   "systems": [
+    "Pick lists printed from Sage 300",
+    "Excel bin sheet",
+    "Paper dangerous-goods forms",
+    "Carrier booked by phone"
+   ],
+   "judged": [
+    "On-time delivery",
+    "Shipping cost",
+    "Damage and returns"
+   ],
+   "processes": [
+    {
+     "id": "O2C",
+     "name": "Order-to-cash",
+     "walk": "o2c",
+     "role": "Stores finished packs, then picks, packs and ships them.",
+     "in": [
+      "Finished packs",
+      "Pick lists"
+     ],
+     "out": [
+      "Shipments",
+      "Shipping notes"
+     ],
+     "steps": [
+      {
+       "n": 6,
+       "label": "Picked and packed",
+       "who": "Luis Gomez, warehouse picker"
+      },
+      {
+       "n": 7,
+       "label": "Shipped",
+       "who": "Aisha Bello, shipping clerk"
+      }
+     ]
+    }
+   ],
+   "kpis": [
+    {
+     "id": "K8",
+     "name": "On-time delivery",
+     "start": "82%",
+     "best": "98%",
+     "perspective": "Customer"
+    },
+    {
+     "id": "K9",
+     "name": "Order fill rate",
+     "start": "100%",
+     "best": "100%",
+     "perspective": "Customer"
+    }
+   ]
+  },
+  {
+   "code": "SM",
+   "unit": "sales_marketing",
+   "name": "Sales and marketing",
+   "chain": "primary",
+   "head": "Leila Haddad, Sales and marketing director",
+   "headcount": 32,
+   "system_users": 30,
+   "work": "Accounts, quotes, campaigns",
+   "systems": [
+    "Personal Excel quote sheets",
+    "Microsoft Outlook",
+    "Sage 300 sales orders"
+   ],
+   "judged": [
+    "Revenue",
+    "Win rate",
+    "Margin"
+   ],
+   "processes": [
+    {
+     "id": "O2C",
+     "name": "Order-to-cash",
+     "walk": "o2c",
+     "role": "Finds customers, quotes prices and takes orders.",
+     "in": [
+      "Customer enquiries",
+      "Price list"
+     ],
+     "out": [
+      "Quotes",
+      "Sales orders"
+     ],
+     "steps": [
+      {
+       "n": 1,
+       "label": "Quote sent",
+       "who": "Sam Lee, sales rep"
+      },
+      {
+       "n": 3,
+       "label": "Order keyed",
+       "who": "Nina Park, order desk"
+      }
+     ]
+    }
+   ],
+   "kpis": [
+    {
+     "id": "K1",
+     "name": "Revenue per round",
+     "start": "$15.0M",
+     "best": "—",
+     "perspective": "Financial"
+    },
+    {
+     "id": "K5",
+     "name": "Customer adoption share",
+     "start": "1 in 3 per competitor",
+     "best": "—",
+     "perspective": "Customer"
+    },
+    {
+     "id": "K6",
+     "name": "Customer churn per round",
+     "start": "6%",
+     "best": "2%",
+     "perspective": "Customer"
+    }
+   ]
+  },
+  {
+   "code": "SV",
+   "unit": "service",
+   "name": "Service",
+   "chain": "primary",
+   "head": "Noor Rahman, Service manager",
+   "headcount": 26,
+   "system_users": 24,
+   "work": "Claims, field service, support",
+   "systems": [
+    "Excel claim log",
+    "Email"
+   ],
+   "judged": [
+    "Warranty claim cycle",
+    "Claims with an owner",
+    "An answer that names the batch"
+   ],
+   "processes": [
+    {
+     "id": "I2R",
+     "name": "Issue-to-resolve",
+     "walk": "i2r",
+     "role": "Takes warranty claims and answers customers. There is no claims system. In this process it opens the claim and sends the reply.",
+     "in": [
+      "A customer report of a pack that failed in the field"
+     ],
+     "out": [
+      "An answer the customer can use",
+      "A named owner and a batch"
+     ],
+     "steps": [
+      {
+       "n": 1,
+       "label": "Claim opened",
+       "who": "Noor Rahman, Service manager"
+      },
+      {
+       "n": 3,
+       "label": "Mail filed",
+       "who": "Noor Rahman, Service manager"
+      },
+      {
+       "n": 6,
+       "label": "Reply sent",
+       "who": "Noor Rahman, Service manager"
+      }
+     ]
+    }
+   ],
+   "kpis": [
+    {
+     "id": "K7",
+     "name": "Net Promoter Score",
+     "start": "+12",
+     "best": "+48",
+     "perspective": "Customer"
+    },
+    {
+     "id": "K10",
+     "name": "Warranty claim cycle",
+     "start": "21 days",
+     "best": "5 days",
+     "perspective": "Internal process"
+    }
+   ]
+  },
+  {
+   "code": "PR",
+   "unit": "procurement",
+   "name": "Procurement",
+   "chain": "support",
+   "head": "Mei Lin, Procurement manager",
+   "headcount": 14,
+   "system_users": 14,
+   "work": "Suppliers, purchase orders",
+   "systems": [
+    "Old ERP purchasing module",
+    "Supplier list in Excel",
+    "Email approvals"
+   ],
+   "judged": [
+    "Purchase price",
+    "Supplier on-time delivery",
+    "Order cycle time"
+   ],
+   "processes": [
+    {
+     "id": "P2P",
+     "name": "Procure-to-pay",
+     "walk": "p2p",
+     "role": "Chooses suppliers and places purchase orders.",
+     "in": [
+      "Material requests",
+      "Supplier list"
+     ],
+     "out": [
+      "Purchase orders"
+     ],
+     "steps": [
+      {
+       "n": 2,
+       "label": "Purchase order placed",
+       "who": "Tomás Reyes, buyer"
+      }
+     ]
+    }
+   ],
+   "kpis": [
+    {
+     "id": "K14",
+     "name": "Supply fill rate",
+     "start": "100%",
+     "best": "100%",
+     "perspective": "Internal process"
+    },
+    {
+     "id": "K15",
+     "name": "AP three-way match rate",
+     "start": "70%",
+     "best": "97%",
+     "perspective": "Internal process"
+    }
+   ]
+  },
+  {
+   "code": "TC",
+   "unit": "technology",
+   "name": "Technology",
+   "chain": "support",
+   "head": "Dana Okafor, Technology development manager",
+   "headcount": 16,
+   "system_users": 16,
+   "work": "IT operations and projects",
+   "systems": [
+    "Excel recipe file",
+    "Line 2 PLC"
+   ],
+   "judged": [
+    "Uptime",
+    "Projects on time",
+    "A batch name on every tray"
+   ],
+   "processes": [
+    {
+     "id": "PTP",
+     "name": "Plan-to-produce",
+     "walk": "ptp",
+     "role": "Keeps the line systems and the process recipe. In this process it issues the mix Line 2 is supposed to run.",
+     "in": [
+      "The batch plan from Operations"
+     ],
+     "out": [
+      "The recipe the line will run",
+      "A batch field the PLC can store"
+     ],
+     "steps": [
+      {
+       "n": 2,
+       "label": "Recipe issued",
+       "who": "Sofia Berg, process engineer"
+      }
+     ]
+    }
+   ],
+   "kpis": [
+    {
+     "id": "K18",
+     "name": "Critical system uptime",
+     "start": "93%",
+     "best": "99.5%",
+     "perspective": "Internal process"
+    },
+    {
+     "id": "K22",
+     "name": "Projects live on time (of 8 needs)",
+     "start": "0",
+     "best": "8",
+     "perspective": "Learning and growth"
+    },
+    {
+     "id": "K23",
+     "name": "Data quality index",
+     "start": "0.72",
+     "best": "1.0",
+     "perspective": "Learning and growth"
+    }
+   ]
+  },
+  {
+   "code": "HR",
+   "unit": "human_resources",
+   "name": "Human resources",
+   "chain": "support",
+   "head": null,
+   "headcount": 12,
+   "system_users": 12,
+   "work": "Hiring, records, training",
+   "systems": [
+    "Excel staff and training spreadsheets"
+   ],
+   "judged": [],
+   "processes": [],
+   "kpis": [
+    {
+     "id": "K19",
+     "name": "Training coverage (trained ÷ all 273 system users)",
+     "start": "0%",
+     "best": "100%",
+     "perspective": "Learning and growth"
+    },
+    {
+     "id": "K20",
+     "name": "Staff turnover per round",
+     "start": "4.5%",
+     "best": "2.0%",
+     "perspective": "Learning and growth"
+    },
+    {
+     "id": "K21",
+     "name": "Time to hire",
+     "start": "60 days",
+     "best": "30 days",
+     "perspective": "Learning and growth"
+    }
+   ]
+  },
+  {
+   "code": "FI",
+   "unit": "finance",
+   "name": "Firm infrastructure (finance)",
+   "chain": "support",
+   "head": "Grace Liu, Finance director",
+   "headcount": 40,
+   "system_users": 35,
+   "work": "Finance, accounts payable, management",
+   "systems": [
+    "Oracle Fusion ledger (since round 2)",
+    "Excel matching sheet",
+    "Payment run",
+    "Sage 300 invoicing",
+    "Oracle Fusion receivables (since round 2)",
+    "Excel ageing report"
+   ],
+   "judged": [
+    "Days to close",
+    "Payment accuracy",
+    "Invoice backlog",
+    "Days sales outstanding",
+    "Bad debt"
+   ],
+   "processes": [
+    {
+     "id": "P2P",
+     "name": "Procure-to-pay",
+     "walk": "p2p",
+     "role": "Matches supplier invoices to orders and receipts, and pays.",
+     "in": [
+      "Supplier invoices",
+      "Purchase orders",
+      "Goods receipts"
+     ],
+     "out": [
+      "Payments",
+      "Ledger entries"
+     ],
+     "steps": [
+      {
+       "n": 7,
+       "label": "Invoice matched",
+       "who": "Wen Zhao, payables clerk"
+      },
+      {
+       "n": 8,
+       "label": "Supplier paid",
+       "who": "Grace Liu's payables team"
+      }
+     ]
+    },
+    {
+     "id": "O2C",
+     "name": "Order-to-cash",
+     "walk": "o2c",
+     "role": "Invoices customers and collects the cash.",
+     "in": [
+      "Shipping notes",
+      "Sales orders",
+      "Customer payments"
+     ],
+     "out": [
+      "Invoices",
+      "Cash applied",
+      "Ageing report"
+     ],
+     "steps": [
+      {
+       "n": 8,
+       "label": "Invoiced",
+       "who": "Ana Torres, receivables clerk"
+      },
+      {
+       "n": 9,
+       "label": "Cash collected",
+       "who": "Ana Torres, receivables clerk"
+      }
+     ]
+    }
+   ],
+   "kpis": [
+    {
+     "id": "K2",
+     "name": "Operating margin",
+     "start": "5.2%",
+     "best": "—",
+     "perspective": "Financial"
+    },
+    {
+     "id": "K4",
+     "name": "Net transformation value (cumulative)",
+     "start": "$0",
+     "best": "—",
+     "perspective": "Financial"
+    },
+    {
+     "id": "K16",
+     "name": "Days to close",
+     "start": "12",
+     "best": "4",
+     "perspective": "Internal process"
+    },
+    {
+     "id": "K17",
+     "name": "Forecast accuracy",
+     "start": "about 99%, falling with the seasons",
+     "best": "100%",
+     "perspective": "Internal process"
+    }
+   ]
+  }
+ ]
+}

@@ -334,6 +334,7 @@ export function planVals(self, kind, opts) {
   const buys = Array.isArray(live && live.buys) ? live.buys : [];
   const owned = Array.isArray(live && live.owned) ? live.owned : [];
   const products = Array.isArray(live && live.products) ? live.products : [];
+  const planHasGated = products.some((product) => !!product.gateText);
   const rollouts = (live && live.rollouts) || [];
   const cutovers = (live && live.cutovers) || [];
   const allowedNeed = (product) => !cfg.assetClass || product.assetClass === cfg.assetClass;
@@ -741,18 +742,29 @@ export function planVals(self, kind, opts) {
         };
       })
     : products.filter((product) => allowedNeed(product)
-      && product.status === "available" && !seen.has(product.id)).map((product) => {
+      && !seen.has(product.id)
+      && (product.status === "available" || !!product.gateText)).map((product) => {
       const tone = TONES[Number(product.needId)] || NEUTRAL;
       const picked = draft.optionKey === product.id;
+      const gated = product.status !== "available" && !!product.gateText;
       return {
         id: product.id, name: product.name,
         meta: `${product.assetClassLabel || ""} · ${product.cat} · ${product.type} · ${product.capexText} capital`,
-        detail: `${product.capexNote || `capital paid over ${roundsText(product.lead)}`} · ${product.perText}${product.operatingNote ? ` (${product.operatingNote})` : ""} · ready in ${product.readyText} · ${product.statusText || "Available"}`,
-        status: product.statusText || "Available", statusBg: "#DCFFF1", statusFg: "#216E4E",
+        detail: gated
+          ? `${product.gateText}. Choose it in Strategy first, then come back to add this system.`
+          : `${product.capexNote || `capital paid over ${roundsText(product.lead)}`} · ${product.perText}${product.operatingNote ? ` (${product.operatingNote})` : ""} · ready in ${product.readyText} · ${product.statusText || "Available"}`,
+        status: gated ? "Needs objective" : (product.statusText || "Available"),
+        statusBg: gated ? "#FFF7D6" : "#DCFFF1", statusFg: gated ? "#7F5F01" : "#216E4E",
         pressed: picked ? "true" : "false",
-        border: picked ? `2px solid ${tone[0]}` : "1px solid #DCDFE4",
-        bg: picked ? tone[1] : "#fff",
-        pick: () => self.setState({ liveDraft: { ...draft, optionKey: product.id }, liveError: "" }),
+        border: picked ? `2px solid ${tone[0]}` : gated ? "1px dashed #C7CCD4" : "1px solid #DCDFE4",
+        bg: picked ? tone[1] : gated ? "#F7F8FA" : "#fff",
+        pick: () => {
+          if (gated) {
+            self.setState({ liveError: `${product.gateText}. Choose it in Strategy first.` });
+            return;
+          }
+          self.setState({ liveDraft: { ...draft, optionKey: product.id }, liveError: "" });
+        },
       };
     });
 
@@ -1441,6 +1453,7 @@ export function planVals(self, kind, opts) {
     planStepConfig: liveView === "wizard" && liveStep === 1,
     planStepReview: liveView === "wizard" && liveStep === 2,
     planOptions: optionChoices,
+    planHasGated: planHasGated,
     planNoOptions: optionChoices.length === 0,
     planNoOptionsText: kind === "infrastructure"
       ? "No platform, data or AI option is available to add right now. Check Marketplace for options or wait until prerequisites go live."

@@ -283,7 +283,7 @@ def main() -> None:
             choose(section, "Rehearsal")
             pack = instructor.locator("select[aria-label='Registered pack']")
             expect(pack).to_be_visible()
-            choose(pack, "10-round model")
+            pack.select_option(value="quellis_transformation@0.7.0")
             instructor.get_by_role("button", name="Bind pack").click()
             expect(instructor.get_by_text("Pack bound and pinned to this setup.")).to_be_visible()
             expect(instructor.get_by_text("quellis_transformation 0.7.0")).to_be_visible()

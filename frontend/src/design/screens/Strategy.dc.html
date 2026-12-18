@@ -125,6 +125,48 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 <p style="margin:0;font-size:12px;color:#5E6B81;max-width:1240px">{{liveNote}}</p>
 </sc-if>
+<sc-if value="{{liveHasObjectives}}" hint-placeholder-val="{{ false }}">
+<section aria-label="IS Strategic Objectives" style="display:flex;flex-direction:column;gap:10px;max-width:1240px;margin-top:4px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px;font-weight:700">IS Strategic Objectives</h2><span class="pg-tag">Laudon ch. 1</span></div>
+<span class="chip" style="background:{{objCounterBg}};color:{{objCounterFg}}">{{objCounterText}}</span>
+</div>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5;max-width:920px">{{objIntro}}</p>
+<div role="group" aria-label="IS Strategic Objectives" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;align-items:stretch">
+<sc-for list="{{objCards}}" as="o">
+<button type="button" role="checkbox" aria-checked="{{o.checked}}" aria-disabled="{{o.disabled}}" onClick="{{o.pick}}" class="dc-card" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{o.border}};background:{{o.bg}};border-top:4px solid {{o.color}};display:flex;flex-direction:column;gap:7px;min-height:214px;opacity:{{o.opacity}}">
+<span style="display:flex;gap:9px;align-items:center"><span class="dc-tile" style="background:{{o.tint}};color:{{o.color}}">{{o.code}}</span><span style="min-width:0;flex:1"><span style="display:block;font-size:15px;font-weight:700;line-height:1.25">{{o.label}}</span><span style="display:block;font-size:11px;color:#5E6B81">{{o.textbook}}</span></span><span class="pill" style="background:{{o.badgeBg}};color:{{o.badgeFg}}">{{o.badge}}</span></span>
+<span style="font-size:12px;color:#44546F;line-height:1.45">{{o.why}}</span>
+<span style="font-size:11px;color:#5E6B81;line-height:1.45"><strong>Focus:</strong> {{o.focus}}</span>
+<span style="font-size:11px;color:#5E6B81;line-height:1.45;margin-top:auto"><strong>Unlocks:</strong> {{o.unlocksText}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<button type="button" class="btn primary" onClick="{{saveObjectives}}" aria-disabled="{{objSaveOff}}" style="opacity:{{objSaveOpacity}}">{{objSaveLabel}}</button>
+<a class="btn" href="Market.dc.html" style="border:1px solid #5E4DB2;background:#fff;color:#5E4DB2;text-decoration:none;display:inline-flex;align-items:center">See systems unlocked in Marketplace</a>
+<span role="status" style="font-size:13px;color:#216E4E">{{objMsg}}</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#5E6B81"><span><strong style="color:#44546F">Timing:</strong> {{objStateText}}</span><span>{{objRuleLine}}</span></div>
+</section>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;max-width:1240px;align-items:stretch">
+<section class="dc-card" aria-label="Competitive Advantage" style="display:flex;flex-direction:column;gap:8px;border-left:4px solid #5E4DB2">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><div style="font-size:11px;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">Derived · not selected</div><h3 style="margin:2px 0 0;font-size:16px;font-weight:700">{{caLabel}}</h3></div><span class="pill" style="background:{{caBadgeBg}};color:{{caBadgeFg}}">{{caBadge}}</span></div>
+<p style="margin:0;font-size:12px;color:#44546F;line-height:1.45">{{caSummary}}</p>
+<sc-if value="{{caHasResult}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13px;color:#172B4D"><strong>{{caLevel}}</strong> · {{caScoreText}} <span style="color:#5E6B81">· after round {{caRound}}</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><sc-for list="{{caComponents}}" as="c"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;border-top:1px solid #EBECF0;padding-top:4px"><span>{{c.label}}</span><span style="color:#44546F">{{c.valueText}} · {{c.measureText}}</span></div></sc-for></div>
+<div style="font-size:12px;color:#5E6B81"><strong>What produced it?</strong> {{caBasisText}}</div>
+</sc-if>
+<sc-if value="{{caNoResult}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:12px;color:#5E6B81;line-height:1.45">{{caNoResultText}}</p></sc-if>
+</section>
+<section class="dc-card" aria-label="Survival baseline" style="display:flex;flex-direction:column;gap:8px;border-left:4px solid #0C66E4">
+<div><div style="font-size:11px;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">Baseline obligation · not selected</div><h3 style="margin:2px 0 0;font-size:16px;font-weight:700">{{survivalLabel}}</h3></div>
+<p style="margin:0;font-size:12px;color:#44546F;line-height:1.45">{{survivalSummary}}</p>
+<ul style="margin:0;padding-left:18px;font-size:12px;color:#44546F;line-height:1.55"><sc-for list="{{survivalObligations}}" as="s"><li>{{s}}</li></sc-for></ul>
+</section>
+</div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
@@ -206,7 +248,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { cur: 'LC', sel: 'LC', group: 'C1', changed: false, confirm: false, ack: false, liveSel: '', savedKey: '', liveMsg: '', liveSaving: false }; }
+  constructor(props) { super(props); this.state = { cur: 'LC', sel: 'LC', group: 'C1', changed: false, confirm: false, ack: false, liveSel: '', savedKey: '', liveMsg: '', liveSaving: false, objSel: null, liveObjSaving: false, liveObjMsg: '', liveObjSaved: null, liveObjRevision: null }; }
   renderVals() {
     var self = this, st = this.state, round = Number(this.props.round != null ? this.props.round : 2);
     var S = {
@@ -261,6 +303,110 @@ class Component extends DCLogic {
     var currentLabel = (strategiesRaw.filter(function (s) { return s.key === effectiveKey; })[0] || {}).label || (saved && saved.name) || '';
     var liveStatusNote = roundLocked ? 'This round is locked.' : (pendingKey && pendingKey !== currentKey ? 'Saved for this round · takes effect when it closes' : 'Changes take effect when the round closes');
     var liveNote = 'The four scorecard perspectives stay equally weighted in this 10-round case. The declared strategy sets the focus brief and how the firm is described in the market.';
+    var savedObj = st.liveObjSaved || (saved && saved.objectives) || null;
+    var objCatalogRaw = (savedObj && savedObj.catalog) || [];
+    var liveHasObjectives = objCatalogRaw.length > 0;
+    var objSavedSelected = (savedObj && savedObj.selected) || [];
+    var objCurrent = (savedObj && savedObj.current) || [];
+    var objSelected = st.objSel !== null ? st.objSel.slice() : objSavedSelected.slice();
+    var objMax = Number((savedObj && savedObj.max_selected) || 3);
+    var objMin = Number((savedObj && savedObj.min_selected) || 1);
+    var objCanChange = !!(savedObj && savedObj.can_change) && !roundLocked;
+    var objSame = objSelected.length === objSavedSelected.length && objSelected.every(function (k) { return objSavedSelected.indexOf(k) >= 0; });
+    var objStateText = roundLocked ? 'This round is locked.' : ((savedObj && savedObj.state_text) || '');
+    var objFree = Number((savedObj && savedObj.free_until_round) || 2);
+    var objChange = Number((savedObj && savedObj.change_until_round) || 5);
+    var objLock = Number((savedObj && savedObj.lock_round) || 6);
+    var objCostText = (savedObj && savedObj.change_cost_text) || '';
+    var objRuleLine = savedObj ? ('Free through round ' + objFree + ' · one change in rounds ' + (objFree + 1) + '–' + objChange + ' (' + objCostText + ') · locked from round ' + objLock) : '';
+    var objColors = {
+      operational_excellence: ['#007A78', '#E6F7F5', 'OE'],
+      innovation: ['#5E4DB2', '#F3F0FF', 'IN'],
+      customer_supplier_intimacy: ['#0C66E4', '#E9F2FF', 'CS'],
+      improved_decision_making: ['#A54800', '#FFF3EB', 'DM']
+    };
+    var objCards = objCatalogRaw.map(function (o) {
+      var chosen = objSelected.indexOf(o.key) >= 0;
+      var maxed = !chosen && objSelected.length >= objMax;
+      var disabled = !objCanChange;
+      var col = objColors[o.key] || ['#5E6B81', '#F1F2F4', String(o.label || '').slice(0, 2).toUpperCase()];
+      var assets = o.assets || [];
+      return {
+        key: o.key, label: o.label, textbook: o.textbook, why: o.why, focus: o.focus,
+        code: col[2], color: col[0], tint: col[1],
+        checked: chosen ? 'true' : 'false', disabled: disabled ? 'true' : 'false',
+        border: chosen ? '2px solid ' + col[0] : '1px solid #DCDFE4',
+        bg: chosen ? col[1] : '#fff', opacity: (disabled || maxed) && !chosen ? '.55' : '1',
+        badge: chosen ? 'Selected' : (maxed ? 'Limit ' + objMax : 'Add'),
+        badgeBg: chosen ? '#DCFFF1' : (maxed ? '#F1F2F4' : '#E9F2FF'),
+        badgeFg: chosen ? '#216E4E' : (maxed ? '#5E6B81' : '#0055CC'),
+        unlocksText: assets.length ? assets.join(' · ') : 'No specialized systems',
+        pick: function () {
+          if (!objCanChange) { self.setState({ liveObjMsg: objStateText || 'Objectives are locked for this round.' }); return; }
+          if (chosen) {
+            self.setState({ objSel: objSelected.filter(function (k) { return k !== o.key; }), liveObjMsg: '' });
+            return;
+          }
+          if (objSelected.length >= objMax) {
+            self.setState({ liveObjMsg: 'Choose up to ' + objMax + ' objectives. Remove one before adding another.' });
+            return;
+          }
+          self.setState({ objSel: objSelected.concat([o.key]), liveObjMsg: '' });
+        }
+      };
+    });
+    var caInfo = (savedObj && savedObj.competitive_advantage_info) || {};
+    var ca = (savedObj && savedObj.competitive_advantage) || null;
+    var caColors = { leader: ['#DCFFF1', '#216E4E'], contender: ['#E9F2FF', '#0055CC'], follower: ['#F1F2F4', '#44546F'] };
+    var caCol = caColors[ca && ca.key ? ca.key : 'follower'] || caColors.follower;
+    var caLabel = caInfo.label || 'Competitive Advantage';
+    var caSummary = caInfo.summary || '';
+    var caBadge = ca ? ca.label : 'Derived';
+    var caHasResult = !!ca;
+    var caNoResult = !ca;
+    var caLevel = ca ? ca.label : '';
+    var caScoreText = ca ? (ca.score_text || '') : '';
+    var caRound = ca ? String(ca.round != null ? ca.round : '') : '';
+    var caBasisText = ca ? (ca.basis_text || '') : '';
+    var caComponents = (ca && ca.components ? ca.components : []).map(function (c) {
+      return { label: c.label, valueText: c.value_text || '', measureText: c.measure_text || '' };
+    });
+    var caNoResultText = caInfo.no_result_text || 'Competitive advantage is derived after the first round closes.';
+    var survival = (savedObj && savedObj.survival) || {};
+    var survivalLabel = survival.label || 'Survival';
+    var survivalSummary = survival.summary || '';
+    var survivalObligations = survival.obligations || [];
+    var objCounterText = objSelected.length ? (objSelected.length + ' of ' + objMax + ' selected') : ('0 of ' + objMax + ' selected · neutral plan');
+    var objMsg = st.liveObjMsg || '';
+    if (!objMsg && savedObj) {
+      if (!objSavedSelected.length) objMsg = 'No objectives selected. The neutral plan stays available.';
+      else if (objSavedSelected.join('|') !== objCurrent.join('|')) objMsg = 'Saved for this round · takes effect when it closes.';
+      else if (!objCanChange) objMsg = objStateText;
+    }
+    var objSaveDisabled = !objCanChange || objSame || objSelected.length < objMin || !!st.liveObjSaving;
+    var saveObjectives = function () {
+      if (!savedObj || !objCanChange) { self.setState({ liveObjMsg: objStateText || 'Objectives cannot be changed for this round.' }); return; }
+      if (st.liveObjSaving) return;
+      var keys = objSelected.slice();
+      if (keys.length < objMin) { self.setState({ liveObjMsg: 'Choose at least one objective to save.' }); return; }
+      if (objSame) {
+        self.setState({ liveObjMsg: keys.length ? 'Those objectives are already saved for this round.' : 'No objectives selected: the neutral plan stays in place.' });
+        return;
+      }
+      if (!self.props.onSaveObjectives) { self.setState({ liveObjMsg: 'Saving is not available.' }); return; }
+      self.setState({ liveObjSaving: true, liveObjMsg: 'Saving…' });
+      var rev = st.liveObjRevision != null ? st.liveObjRevision : saved.revision;
+      Promise.resolve(self.props.onSaveObjectives(keys, rev)).then(function (res) {
+        if (!res || res.error) { self.setState({ liveObjSaving: false, liveObjMsg: (res && res.error) || 'The IS objectives could not be saved.' }); return; }
+        var nextObj = res.data && res.data.objectives ? res.data.objectives : null;
+        self.setState({
+          liveObjSaving: false, liveObjSaved: nextObj,
+          objSel: nextObj ? nextObj.selected : keys,
+          liveObjRevision: res.data ? res.data.revision : rev,
+          liveObjMsg: 'Saved. It takes effect when the round closes.'
+        });
+      }).catch(function () { self.setState({ liveObjSaving: false, liveObjMsg: 'The IS objectives could not be saved.' }); });
+    };
     var saveStrategy = function () {
       if (!saved || roundLocked) { self.setState({ liveMsg: roundLocked ? 'This round is locked.' : 'Saving is not available.' }); return; }
       if (st.liveSaving) return;
@@ -281,6 +427,15 @@ class Component extends DCLogic {
       liveHasStrategies: liveStrategies.length > 0, liveStrategies: liveStrategies,
       liveCurrentLabel: currentLabel, liveStatusNote: liveStatusNote, liveNote: liveNote,
       liveMsg: st.liveMsg || '', saveLabel: saveLabel, saveOpacity: (roundLocked || st.liveSaving) ? '.5' : '1', saveStrategy: saveStrategy,
+      liveHasObjectives: liveHasObjectives, objIntro: (savedObj && savedObj.intro) || '',
+      objCounterText: objCounterText, objCounterBg: objSelected.length ? '#E9F2FF' : '#F1F2F4', objCounterFg: objSelected.length ? '#0055CC' : '#44546F',
+      objCards: objCards, objStateText: objStateText, objRuleLine: objRuleLine,
+      objSaveLabel: st.liveObjSaving ? 'Saving…' : 'Save IS objectives', objSaveOpacity: objSaveDisabled ? '.5' : '1',
+      objSaveOff: objSaveDisabled ? 'true' : 'false', saveObjectives: saveObjectives, objMsg: objMsg,
+      caLabel: caLabel, caSummary: caSummary, caBadge: caBadge, caBadgeBg: caCol[0], caBadgeFg: caCol[1],
+      caHasResult: caHasResult, caNoResult: caNoResult, caNoResultText: caNoResultText,
+      caLevel: caLevel, caScoreText: caScoreText, caRound: caRound, caBasisText: caBasisText, caComponents: caComponents,
+      survivalLabel: survivalLabel, survivalSummary: survivalSummary, survivalObligations: survivalObligations,
       round: String(round), curName: S[cur][0], selName: sc[0], lockLine: lockLine, lockFg: free ? '#216E4E' : locked ? '#AE2E24' : '#7F5F01',
       timeline: [['Rounds 1–2: choose freely', round <= 2], ['Rounds 3–5: one change, $5M', round >= 3 && round <= 5], ['Round 6 on: locked', round >= 6]].map(function (t, i) { return { label: t[0], bg: t[1] ? '#0C66E4' : '#F1F2F4', fg: t[1] ? '#fff' : '#44546F', arrow: i < 2 ? '→' : '' }; }),
       strats: Object.keys(S).map(function (k) { var s = S[k], on = sel === k; return { code: k, name: s[0], short: s[1], means: s[2], suits: s[3], teams: TEAMS[k], color: s[4], band: s[5], checked: on ? 'true' : 'false', isCur: cur === k, border: on ? '2px solid ' + s[4] : '1px solid #DCDFE4', pick: function () { self.setState({ sel: k }); } }; }),

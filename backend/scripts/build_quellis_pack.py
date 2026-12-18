@@ -34,6 +34,11 @@ MODEL = ROOT / "packs" / "quellis_transformation"
 MODEL_PACK_VERSION = "0.7.0"  # 0.7.0: explicit asset classes, collaboration/knowledge/data mart, existing-system training
 MODEL_IDENTITY = {"pack_key": "quellis_transformation", "pack_version": MODEL_PACK_VERSION,
                   "display_name": "Quellis Energy Systems (10-round model)"}
+# Pack 0.8.0 is a separate directory so live 0.7.0 sections keep resolving their pinned pack.
+MODEL_080 = ROOT / "packs" / "quellis_transformation_080"
+MODEL_PACK_VERSION_080 = "0.8.0"
+MODEL_IDENTITY_080 = {"pack_key": "quellis_transformation", "pack_version": MODEL_PACK_VERSION_080,
+                      "display_name": "Quellis Energy Systems (10-round model, IS objectives)"}
 MODEL_ROUNDS = 10
 # Q6: the two process walks are authored in design/11. They are copied into the pack
 # and are not part of the scored YAML, so they do not change the pack digest.
@@ -499,7 +504,7 @@ def _extend_rounds(data: dict, rounds: int) -> None:
                 registry.setdefault(f"{base}{i}", registry[pointer])
 
 
-def _install_transformation(out: Path) -> None:
+def _install_transformation(out: Path, version: str = "0.7.0") -> None:
     """P2: the design/10 transformation model content (design/14).
 
     Installed only on the opt-in model pack. When the file is present, load_runtime_pack
@@ -509,7 +514,7 @@ def _install_transformation(out: Path) -> None:
     spec = importlib.util.spec_from_file_location("build_transformation_content", Path(__file__).with_name("build_transformation_content.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.write(out)
+    module.write(out, version=version)
 
 
 def _install_learning(out: Path) -> None:
@@ -535,7 +540,8 @@ def _install_learning(out: Path) -> None:
     shutil.copyfile(BRIEFS_SRC, dest / "unit-briefs.json")
 
 
-def build(out: Path = OUT, facts: bool = True, identity: dict | None = None, rounds: int | None = None, model: bool = False) -> Path:
+def build(out: Path = OUT, facts: bool = True, identity: dict | None = None, rounds: int | None = None, model: bool = False,
+          model_version: str = "0.7.0") -> Path:
     """Write the pack to `out`. facts=False writes the renamed Riverside skeleton only
     (names and wording, no Quellis numbers); tests replay it against Riverside exactly."""
     if out.exists():
@@ -657,7 +663,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None, rou
     if facts:
         _install_learning(out)
         if model:
-            _install_transformation(out)
+            _install_transformation(out, version=model_version)
     # Headless-game decision fixture (Riverside's six-round decision plans under Quellis names).
     if out != OUT:
         return out
@@ -676,10 +682,11 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None, rou
 if __name__ == "__main__":
     build()
     build(TWIN, identity=TWIN_IDENTITY)
-    build(MODEL, identity=MODEL_IDENTITY, rounds=MODEL_ROUNDS, model=True)
+    build(MODEL, identity=MODEL_IDENTITY, rounds=MODEL_ROUNDS, model=True, model_version="0.7.0")
+    build(MODEL_080, identity=MODEL_IDENTITY_080, rounds=MODEL_ROUNDS, model=True, model_version="0.8.0")
     sys.path.insert(0, str(ROOT))
     from app.casepack.validate import validate_pack_dir
-    for target in (OUT, TWIN, MODEL):
+    for target in (OUT, TWIN, MODEL, MODEL_080):
         report = validate_pack_dir(target)
         for finding in getattr(report, "findings", []):
             print(finding)

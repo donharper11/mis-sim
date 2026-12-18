@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from app.simulation.models import SimulationRunV1, SimulationSheetV1
 from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, MODEL_TRAINING_OPTIONAL_FIELDS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
+from app.transformation.objectives import ObjectiveError, validate_selection as validate_objective_selection
 from app.transformation.models import TransformationRoundV1
 
 _SETS = {"governed", "cleansing", "audited"}
@@ -68,6 +69,8 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 if command.get(field) is not None:
                     item[field] = command[field]
             first.append(item)
+        elif op == "model_objectives":
+            first.append({"objectives": list(command.get("objectives") or [])})
         elif op == "model_buy":
             item = {"buy": command["option"], "rollout": command["rollout"], "train": float(command["train"]),
                     "licences": float(command["licences"]), "cutover": command["cutover"]}
@@ -96,6 +99,14 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
     entities = set(content["data"]["entities"])
     fields = content.get("decision_fields") or {}
     baseline_targets = {asset["key"] for asset in (content.get("baseline") or {}).get("assets") or []}
+    objective_decisions = [d for d in decisions if "objectives" in d]
+    if len(objective_decisions) > 1:
+        raise DecisionError("save only one IS objectives choice each round")
+    for d in objective_decisions:
+        try:
+            validate_objective_selection(content, d["objectives"])
+        except ObjectiveError as exc:
+            raise DecisionError(str(exc)) from exc
     for d in decisions:
         if "existing_training" in d:
             target = d["existing_training"]

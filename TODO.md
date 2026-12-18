@@ -232,9 +232,19 @@ Captured 2026-12-16 from the user's curriculum review. Full specification:
 **Queued design/engine expansion; not implemented and not part of the audited 503007d
 candidate.** Do not start ahead of readiness/re-audit priority unless authorized.
 
-- [ ] **CURRIC-01 — QUEUED:** 0.8.0 schema/neutrality gate, pack versioning and calibration plan.
-- [ ] **CURRIC-02 — QUEUED:** Ch 1 IS Strategic Objectives (max 3 of 4; competitive advantage
-  derived; survival baseline; hard gates; specialized catalogue; alignment effects; Strategy UI).
+- [x] **CURRIC-01 — DONE (2026-12-19):** 0.8.0 schema/neutrality gate and pack versioning.
+  `quellis_transformation` 0.8.0 lives in `backend/packs/quellis_transformation_080`; 0.7.0
+  stays byte-identical and registered sections resolve by `(pack_key, pack_version)`. No
+  objectives reproduces 0.7.0 outputs exactly; registration CLI adds 0.8.0 without rebinding
+  live sections.
+- [x] **CURRIC-02 — DONE (2026-12-19):** Ch 1 IS Strategic Objectives — 4 selectable
+  objectives (max 3), Survival baseline, derived Competitive Advantage, hard-gated
+  specialized catalogue, bounded alignment, change window/cost/disruption/lock, Strategy
+  selector, gate guidance in Applications/Infrastructure/Marketplace/Map, Dashboard/Debrief
+  display. Evidence:
+  [Laudon Ch 1 report](docs/laudon-ch1-objectives-2026-12-19.md);
+  `test_transformation_objectives.py` (11 passed), `prove_objectives.py` (9 checks, clean
+  diagnostics), existing 0.7.0 proofs passed. **Next queued slice:** CURRIC-03 (Ch 6).
 - [ ] **CURRIC-03 — QUEUED:** Ch 6 compact governance policy + recurring deterministic
   data-quality audit, file-silo diagnostics, NoSQL/Hadoop/data-mining options.
 - [ ] **CURRIC-04 — QUEUED:** Ch 9 supporting Bullwhip Index (turnover/supplier reliability/

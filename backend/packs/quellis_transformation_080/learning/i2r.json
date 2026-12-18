@@ -1,0 +1,722 @@
+{
+  "id": "I2R",
+  "name": "Issue-to-resolve",
+  "version": 1,
+  "laudon": "ch. 2 (service sits on the same process), ch. 9 (a customer record the firm can actually open)",
+  "summary": "From a pack that failed in the field to an answer the customer can trust. One claim traced: CL-118, Voltway pack P-4419, voltage drop in its third week.",
+  "trigger": "Ines Moreau at Voltway writes that pack P-4419 has lost voltage.",
+  "outcome": "The customer is told which batch the pack came from, and who owns the claim.",
+  "note": "Shared case data for the 2D walk. Quellis has no claims system, so this claim lives in a spreadsheet and an inbox. The count of problems you spot is yours. It does not change the team result.",
+  "units": [
+    {
+      "code": "SV",
+      "name": "Service",
+      "head": "Noor Rahman, Service manager",
+      "staff": 26,
+      "role": "Takes warranty claims and answers customers. There is no claims system. In this process it opens the claim and sends the reply.",
+      "in": [
+        "A customer report of a pack that failed in the field"
+      ],
+      "out": [
+        "An answer the customer can use",
+        "A named owner and a batch"
+      ],
+      "systems": [
+        "Excel claim log",
+        "Email"
+      ],
+      "judged": [
+        "Warranty claim cycle",
+        "Claims with an owner",
+        "An answer that names the batch"
+      ]
+    },
+    {
+      "code": "OP",
+      "name": "Operations",
+      "head": "Priya Nair, Operations director",
+      "staff": 410,
+      "role": "Built the pack. In this process it is asked which batch serial P-4419 came from.",
+      "in": [
+        "A serial number from Service"
+      ],
+      "out": [
+        "The batch",
+        "The works order",
+        "The cells that went into the pack"
+      ],
+      "systems": [
+        "Line 2 PLC",
+        "Paper shift log",
+        "Paper QC binder"
+      ],
+      "judged": [
+        "Trace to batch",
+        "Yield",
+        "On-time production"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "desk",
+      "label": "Service office",
+      "unit": "SV",
+      "x": 3,
+      "y": 8,
+      "w": 22,
+      "h": 30
+    },
+    {
+      "id": "queue",
+      "label": "Claims desk",
+      "unit": "SV",
+      "x": 28,
+      "y": 8,
+      "w": 22,
+      "h": 30
+    },
+    {
+      "id": "cust",
+      "label": "Customer · Voltway",
+      "unit": "",
+      "x": 78,
+      "y": 8,
+      "w": 19,
+      "h": 30,
+      "outside": true
+    },
+    {
+      "id": "line",
+      "label": "Line 2",
+      "unit": "OP",
+      "x": 3,
+      "y": 52,
+      "w": 33,
+      "h": 40,
+      "door": 18
+    },
+    {
+      "id": "qual",
+      "label": "Quality office",
+      "unit": "OP",
+      "x": 40,
+      "y": 52,
+      "w": 28,
+      "h": 40,
+      "door": 52
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "id": "open",
+      "label": "Claim opened",
+      "unit": "SV",
+      "who": "Noor Rahman, Service manager",
+      "zone": "desk",
+      "x": 12,
+      "y": 22,
+      "system": "Email, then the claim spreadsheet",
+      "days": 1,
+      "artefact": {
+        "kind": "email",
+        "title": "Email · From: Ines Moreau · Re: pack P-4419",
+        "lines": [
+          {
+            "t": "Voltway pack P-4419 lost voltage in week 3. Ines Moreau, 18 April.",
+            "spot": "s1a"
+          },
+          {
+            "t": "Logged as CL-118 in Claim_log.xlsx. The owner cell is blank.",
+            "spot": "s1b"
+          },
+          {
+            "t": "No sales order and no shipment number on the row.",
+            "spot": "s1c"
+          },
+          {
+            "t": "The sheet's target cycle says 21 days, which is the firm's current figure.",
+            "spot": "s1d"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s1a",
+          "real": false,
+          "why": "The customer names the pack, the fault and the date."
+        },
+        {
+          "id": "s1b",
+          "real": true,
+          "why": "A claim with no owner waits on whoever next opens the spreadsheet.",
+          "need": "SV · Every claim has an owner",
+          "ask": "SV"
+        },
+        {
+          "id": "s1c",
+          "real": true,
+          "why": "Service cannot see which shipment this pack came from. There is no claims system to open it in.",
+          "need": "SV · Tie the claim to the order that shipped",
+          "ask": "SV"
+        },
+        {
+          "id": "s1d",
+          "real": false,
+          "why": "21 days is the cycle the firm is on today. Writing it down is not the fault."
+        }
+      ],
+      "carrier": "email",
+      "caption": "Noor logs CL-118 in a spreadsheet and leaves the owner blank.",
+      "ipos": {
+        "input": "Voltway's mail and a photo of the label",
+        "processing": "Noor adds a row to Claim_log.xlsx",
+        "storage": "Excel claim log on the service drive",
+        "output": "CL-118, owner blank"
+      },
+      "systems": [
+        "outlook",
+        "excel"
+      ],
+      "stores": "excel",
+      "records": [
+        {
+          "sys": "excel",
+          "lines": [
+            "CL-118",
+            "owner: (blank)",
+            "no shipment number"
+          ],
+          "warn": [
+            1,
+            2
+          ]
+        },
+        {
+          "sys": "outlook",
+          "lines": [
+            "From: Ines Moreau",
+            "P-4419 voltage drop"
+          ],
+          "warn": []
+        }
+      ],
+      "inDoc": "Customer mail"
+    },
+    {
+      "n": 2,
+      "id": "chase",
+      "label": "Customer chases",
+      "unit": "",
+      "who": "Ines Moreau, purchasing manager, Voltway",
+      "zone": "cust",
+      "x": 88,
+      "y": 25,
+      "system": "Email and a photo",
+      "days": 4,
+      "artefact": {
+        "kind": "pdf",
+        "title": "Email · From: Voltway · Re: CL-118",
+        "lines": [
+          {
+            "t": "Please replace P-4419. The photo of the label is attached.",
+            "spot": "s2a"
+          },
+          {
+            "t": "Your quote of 14 March is the price we ordered at.",
+            "spot": "s2b"
+          },
+          {
+            "t": "We still have no name for who is handling this.",
+            "spot": "s2c"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s2a",
+          "real": false,
+          "why": "Asking for a replacement, with the label, is what the customer should send."
+        },
+        {
+          "id": "s2b",
+          "real": false,
+          "why": "The quote date is Voltway's reference for the price. That price belongs to the order-to-cash walk, not to this claim."
+        },
+        {
+          "id": "s2c",
+          "real": true,
+          "why": "Four days on, the customer still cannot name the person who owns the claim.",
+          "need": "SV · The customer knows who owns the claim",
+          "ask": "SV"
+        }
+      ],
+      "carrier": "pdf",
+      "caption": "Voltway writes again. The claim still has no name on it.",
+      "ipos": {
+        "input": "A second mail and the label photo",
+        "processing": "No one at Quellis has replied yet",
+        "storage": "The service inbox",
+        "output": "A chase with no owner to answer it"
+      },
+      "systems": [
+        "outlook"
+      ],
+      "stores": "outlook",
+      "records": [
+        {
+          "sys": "outlook",
+          "lines": [
+            "From: Voltway",
+            "no name on the claim",
+            "photo attached"
+          ],
+          "warn": [
+            1
+          ]
+        }
+      ],
+      "inDoc": "Chase mail",
+      "handoff": "The chase lands in the service inbox"
+    },
+    {
+      "n": 3,
+      "id": "file",
+      "label": "Mail filed",
+      "unit": "SV",
+      "who": "Noor Rahman, Service manager",
+      "zone": "queue",
+      "x": 39,
+      "y": 25,
+      "system": "Noor's own inbox",
+      "days": 1,
+      "artefact": {
+        "kind": "email",
+        "title": "Inbox · folder Voltway",
+        "lines": [
+          {
+            "t": "Thread filed under Voltway in Noor's inbox.",
+            "spot": "s3a"
+          },
+          {
+            "t": "There is no shared queue. If Noor is out, nobody sees CL-118.",
+            "spot": "s3b"
+          },
+          {
+            "t": "The spreadsheet is on a drive the whole desk can open.",
+            "spot": "s3c"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s3a",
+          "real": false,
+          "why": "Filing the thread is reasonable once a queue exists."
+        },
+        {
+          "id": "s3b",
+          "real": true,
+          "why": "The live conversation sits in one person's mailbox.",
+          "need": "SV · A claim lives in a queue the team shares",
+          "ask": "SV"
+        },
+        {
+          "id": "s3c",
+          "real": false,
+          "why": "A spreadsheet the desk can open is a start. It is not a queue, and this line is not the fault."
+        }
+      ],
+      "carrier": "email",
+      "caption": "Noor keeps the thread in her own mailbox.",
+      "ipos": {
+        "input": "The Voltway thread",
+        "processing": "Noor files it in her own folder",
+        "storage": "One mailbox",
+        "output": "A claim the rest of Service cannot see"
+      },
+      "systems": [
+        "outlook",
+        "excel"
+      ],
+      "stores": "outlook",
+      "records": [
+        {
+          "sys": "outlook",
+          "lines": [
+            "folder: Voltway",
+            "only Noor's mailbox"
+          ],
+          "warn": [
+            1
+          ]
+        },
+        {
+          "sys": "excel",
+          "lines": [
+            "CL-118 still unowned"
+          ],
+          "warn": [
+            0
+          ]
+        }
+      ],
+      "inDoc": "Filed thread",
+      "handoff": "Noor files the thread and does not move it to a desk queue"
+    },
+    {
+      "n": 4,
+      "id": "line",
+      "label": "Line record checked",
+      "unit": "OP",
+      "who": "Ravi Kumar, Line 2 supervisor",
+      "zone": "line",
+      "x": 18,
+      "y": 72,
+      "system": "Line 2 PLC and the paper shift log",
+      "days": 2,
+      "artefact": {
+        "kind": "paper",
+        "title": "Shift log · April build",
+        "lines": [
+          {
+            "t": "PLC history for the April build: the batch ID field is blank.",
+            "spot": "s4a"
+          },
+          {
+            "t": "The paper log lists batch B-2054 for that day. It does not list serial P-4419.",
+            "spot": "s4b"
+          },
+          {
+            "t": "The log names the day-shift supervisor, Ravi Kumar.",
+            "spot": "s4c"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s4a",
+          "real": true,
+          "why": "The field has been blank since the firmware update, so Service cannot start from the line system.",
+          "need": "OP · The line stores a batch ID Service can read",
+          "ask": "OP"
+        },
+        {
+          "id": "s4b",
+          "real": true,
+          "why": "The batch is on the log and the serial is not, so the pack cannot be tied to B-2054.",
+          "need": "OP · Serials are written against the batch",
+          "ask": "OP"
+        },
+        {
+          "id": "s4c",
+          "real": false,
+          "why": "Naming the supervisor is what the log already does."
+        }
+      ],
+      "carrier": "sheet",
+      "caption": "Ravi finds the batch on paper and a blank field on the PLC.",
+      "ipos": {
+        "input": "Serial P-4419 from the claim",
+        "processing": "Ravi checks the PLC, then the paper log",
+        "storage": "PLC history and the shift log",
+        "output": "B-2054 on paper; no serial; blank batch field"
+      },
+      "systems": [
+        "plc",
+        "paper",
+        "outlook"
+      ],
+      "stores": "paper",
+      "records": [
+        {
+          "sys": "plc",
+          "lines": [
+            "April build",
+            "batch ID: (blank)"
+          ],
+          "warn": [
+            1
+          ]
+        },
+        {
+          "sys": "paper",
+          "lines": [
+            "B-2054 that day",
+            "P-4419 not listed"
+          ],
+          "warn": [
+            1
+          ]
+        }
+      ],
+      "inDoc": "Shift log",
+      "handoff": "Service asks the line supervisor by email"
+    },
+    {
+      "n": 5,
+      "id": "binder",
+      "label": "Quality binder checked",
+      "unit": "OP",
+      "who": "Lena Novak, quality technician",
+      "zone": "qual",
+      "x": 52,
+      "y": 72,
+      "system": "Paper QC binder",
+      "days": 1,
+      "artefact": {
+        "kind": "form",
+        "title": "QC binder · tray B-2054",
+        "lines": [
+          {
+            "t": "Pass stamp for tray B-2054. No serial numbers in the row.",
+            "spot": "s5a"
+          },
+          {
+            "t": "Three cells in the hold tray still have no batch on the tag.",
+            "spot": "s5b"
+          },
+          {
+            "t": "The binder is in date order.",
+            "spot": "s5c"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s5a",
+          "real": true,
+          "why": "A pass with no serials cannot say whether P-4419 was in the tray.",
+          "need": "OP · A pass record names the serials in the tray",
+          "ask": "OP"
+        },
+        {
+          "id": "s5b",
+          "real": true,
+          "why": "About 3 in 10 failed cells cannot be traced. The hold tray is that gap, still open.",
+          "need": "OP · A failed cell can be traced to its batch",
+          "ask": "OP"
+        },
+        {
+          "id": "s5c",
+          "real": false,
+          "why": "Date order makes the binder usable. It does not add the missing serial."
+        }
+      ],
+      "carrier": "sheet",
+      "caption": "Lena can show a pass for the tray and cannot show the pack.",
+      "ipos": {
+        "input": "Batch B-2054 from the paper log",
+        "processing": "Lena looks for serial P-4419 in the binder",
+        "storage": "Paper QC binder",
+        "output": "A pass with no serials"
+      },
+      "systems": [
+        "paper"
+      ],
+      "stores": "paper",
+      "records": [
+        {
+          "sys": "paper",
+          "lines": [
+            "tray B-2054 pass",
+            "no serials",
+            "hold tray: 3 cells, no batch"
+          ],
+          "warn": [
+            1,
+            2
+          ]
+        }
+      ],
+      "inDoc": "QC binder",
+      "handoff": "The supervisor walks Service's question to Quality"
+    },
+    {
+      "n": 6,
+      "id": "reply",
+      "label": "Reply sent",
+      "unit": "SV",
+      "who": "Noor Rahman, Service manager",
+      "zone": "desk",
+      "x": 12,
+      "y": 33,
+      "system": "Email, claim spreadsheet unchanged",
+      "days": 6,
+      "artefact": {
+        "kind": "email",
+        "title": "Email · To: Voltway · Re: CL-118",
+        "lines": [
+          {
+            "t": "We will replace the pack. No batch is named, and no date is given.",
+            "spot": "s6a"
+          },
+          {
+            "t": "CL-118 still has a blank owner. This is day 15 of the 21-day cycle.",
+            "spot": "s6b"
+          },
+          {
+            "t": "The photo of the label is still attached to the row.",
+            "spot": "s6c"
+          }
+        ]
+      },
+      "spots": [
+        {
+          "id": "s6a",
+          "real": true,
+          "why": "The customer is promised a replacement the firm cannot yet tie to a batch or a date.",
+          "need": "SV · The answer names the batch and a date",
+          "ask": "SV"
+        },
+        {
+          "id": "s6b",
+          "real": true,
+          "why": "Fifteen days in, the row still has no owner, so the cycle keeps running with nobody accountable.",
+          "need": "SV · Someone owns the claim through to the answer",
+          "ask": "SV"
+        },
+        {
+          "id": "s6c",
+          "real": false,
+          "why": "Keeping the photo is useful. It is not the gap."
+        }
+      ],
+      "carrier": "email",
+      "caption": "Noor promises a replacement and still cannot name the batch.",
+      "ipos": {
+        "input": "A batch on paper, a serial nowhere, a blank owner",
+        "processing": "Noor writes the reply from the spreadsheet",
+        "storage": "Claim_log.xlsx, owner still blank",
+        "output": "Mail: we will replace it"
+      },
+      "systems": [
+        "outlook",
+        "excel"
+      ],
+      "stores": "excel",
+      "records": [
+        {
+          "sys": "excel",
+          "lines": [
+            "CL-118",
+            "owner: (blank)",
+            "day 15 of 21"
+          ],
+          "warn": [
+            1,
+            2
+          ]
+        },
+        {
+          "sys": "outlook",
+          "lines": [
+            "To: Voltway",
+            "replacement, no batch, no date"
+          ],
+          "warn": [
+            1
+          ]
+        }
+      ],
+      "inDoc": "Reply",
+      "handoff": "Reply by email"
+    }
+  ],
+  "chain": [
+    {
+      "from": "s1b",
+      "to": "s6b",
+      "text": "A blank owner on day 1 is still blank when the reply goes out."
+    },
+    {
+      "from": "s1c",
+      "to": "s6a",
+      "text": "With no shipment on the claim, the reply cannot say which packs were sent."
+    },
+    {
+      "from": "s2c",
+      "to": "s6b",
+      "text": "The customer asked for a name on day 4. The reply on day 15 still has no owner."
+    },
+    {
+      "from": "s3b",
+      "to": "s6a",
+      "text": "The thread never left one mailbox, so nobody else checked the batch before a replacement was promised."
+    },
+    {
+      "from": "s4a",
+      "to": "s5b",
+      "text": "A blank batch field on the line is why the held cells, and this pack, have no batch."
+    },
+    {
+      "from": "s4b",
+      "to": "s5a",
+      "text": "The serial was never on the shift log, so the pass record cannot include P-4419."
+    }
+  ],
+  "systems": [
+    {
+      "id": "outlook",
+      "name": "Microsoft Outlook / Exchange",
+      "pid": "",
+      "kind": "email",
+      "holds": "The customer thread and the reply",
+      "short": "Outlook"
+    },
+    {
+      "id": "excel",
+      "name": "Microsoft Excel files",
+      "pid": "",
+      "kind": "sheet",
+      "holds": "Claim_log.xlsx, one row per claim",
+      "short": "Excel"
+    },
+    {
+      "id": "sage",
+      "name": "Sage 300 (old ERP)",
+      "pid": "",
+      "kind": "app",
+      "holds": "The sales order and the shipment, if Service can find them",
+      "short": "Sage 300"
+    },
+    {
+      "id": "plc",
+      "name": "Line 2 PLC",
+      "pid": "",
+      "kind": "app",
+      "holds": "Batch history for the April build",
+      "short": "Line 2 PLC"
+    },
+    {
+      "id": "paper",
+      "name": "Paper and phone",
+      "pid": "",
+      "kind": "paper",
+      "holds": "The shift log and the QC binder",
+      "short": "Paper"
+    },
+    {
+      "id": "sql",
+      "name": "SQL Server 2016 stock database",
+      "pid": "",
+      "kind": "db",
+      "holds": "Serials, if the warehouse ever stored them",
+      "short": "Stock DB"
+    }
+  ],
+  "stage": {
+    "init": {
+      "truck": null,
+      "doors": 0,
+      "lifts": {},
+      "goods": {}
+    },
+    "goods": {},
+    "lifts": {},
+    "travel": {},
+    "acts": {}
+  },
+  "outside": "Customer"
+}

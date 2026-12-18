@@ -1,9 +1,10 @@
 # Design 16 — Laudon & Laudon curriculum alignment expansion (DRAFT)
 
-**Status:** queued for the **next pack expansion** (`quellis_transformation` **0.8.0**) —
-specification only, not implemented. Captured 2026-12-16 from the user's curriculum review
-and tracked in `TODO.md` as `CURRIC-01`–`CURRIC-09`. Do not start implementation ahead of
-the readiness/re-audit priority unless the user authorizes it.
+**Status:** queued expansion in `quellis_transformation` **0.8.0**. Captured 2026-12-16
+from the user's curriculum review and tracked in `TODO.md` as `CURRIC-01`–`CURRIC-09`.
+**C16-0 (0.8.0 schema/versioning) and C16-1 (Ch 1 IS Strategic Objectives) are implemented
+on 2026-12-19** — see [`docs/laudon-ch1-objectives-2026-12-19.md`](../docs/laudon-ch1-objectives-2026-12-19.md).
+The remaining slices stay queued; existing live sections remain on 0.7.0.
 
 **Audience:** engine, pack-content and UI builders; independent reviewer.
 

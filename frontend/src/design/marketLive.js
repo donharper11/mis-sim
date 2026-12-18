@@ -131,6 +131,9 @@ export function mapLive(view) {
       readyText: option.lead_text,
       status: option.status,
       statusText: option.status_text,
+      gateText: option.objective_gate || "",
+      gateKeys: option.objective_gate_keys || [],
+      requiresObjectives: option.requires_objectives || [],
       fitText: option.fit_text,
       slip: option.slip_text || "",
       adoption: option.adoption_text || "",
@@ -176,5 +179,6 @@ export function mapLive(view) {
     owned: view?.owned || [],
     decisionFields: view?.decision_fields || {},
     platform: view?.platform?.label || "",
+    objectives: view?.objectives || null,
   };
 }

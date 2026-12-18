@@ -264,6 +264,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <button type="button" class="btn primary" onClick="{{md.addBuy}}" style="align-self:flex-start">Add to this round</button>
 </sc-if>
 <sc-if value="{{md.blocked}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;line-height:1.5">{{md.statusText}}</p></sc-if>
+<sc-if value="{{md.gateBlocked}}" hint-placeholder-val="{{ false }}"><a href="Strategy.dc.html" class="btn" style="border:1px solid #0C66E4;background:#fff;color:#0055CC;text-decoration:none;display:inline-flex;align-items:center;align-self:flex-start">Open Strategy to choose an objective</a></sc-if>
 <p style="margin:0;font-size:13px;color:#5E6B81">{{md.capitalNote}}</p>
 <sc-if value="{{md.afterLine}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:#172B4D">{{md.afterLine}}</p></sc-if>
 <sc-if value="{{md.problem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:14px;color:#AE2E24">{{md.problem}}</p></sc-if>
@@ -394,6 +395,7 @@ class Component extends DCLogic {
       if (p.status === 'live' || INUSE[p.id]) return ['In use', '#DCFFF1', '#216E4E'];
       if (p.status === 'ordered' || PENDING[p.id]) return ['Pending', '#FFF7D6', '#7F5F01'];
       if (st.short.indexOf(p.id) >= 0) return ['Shortlisted', '#E9F2FF', '#0055CC'];
+      if (p.status === 'locked' && p.gateText) return ['Needs objective', '#FFF7D6', '#7F5F01'];
       if (p.status === 'locked') return ['Not yet', '#F1F2F4', '#44546F'];
       if (LIVE) return ['Available', 'rgba(255,255,255,.92)', '#172B4D'];
       return [p.cat === 'Cloud' ? 'Rent' : p.cat === 'Services' ? 'Hire' : 'Buy', 'rgba(255,255,255,.92)', '#172B4D'];
@@ -539,6 +541,7 @@ class Component extends DCLogic {
       md.chosenLine = buy ? labelOf(live.rollouts, buy.rollout) + ', ' + labelOf(live.cutovers, buy.cutover) + ', ' + pct(buy.train) + '% trained, ' + pct(buy.licences) + '% licensed.' : '';
       md.canConfigure = !held && !buy && op.status === 'available';
       md.blocked = !buy && op.status !== 'available';
+      md.gateBlocked = md.blocked && !!op.gateText;
       md.statusText = op.statusText || '';
       md.rollouts = chipList(live.rollouts, draft.rollout, function (key) { setDraft(op.id, { rollout: key }); });
       md.cutovers = chipList(live.cutovers, draft.cutover, function (key) { setDraft(op.id, { cutover: key }); });

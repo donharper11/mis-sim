@@ -31,9 +31,9 @@ COMMAND_CATEGORIES = {
     "respond": "event_response", "request_capital": "capital_request",
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
-    "model_training": "transformation",
+    "model_training": "transformation", "model_objectives": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
 MODEL_TRAINING_FORMATS = {"class", "online", "vendor", "job"}
@@ -71,6 +71,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_data": ("action", "entity"),
     "model_hire": ("kind", "units"),
     "model_training": ("target", "train"),
+    "model_objectives": ("objectives",),
 }
 NULLABLE_COMMAND_FIELDS = {"primary_for", "entity", "tier", "owner", "sponsor", "asset", "note"}
 
@@ -156,6 +157,7 @@ class CommandV1(StrictModel):
     licences: float | None = None
     cutover: str | None = None
     action: str | None = None
+    objectives: list[StrictStr] | None = None
     # P2 transformation rich decision fields (optional on model_buy; absent = calibrated default).
     addons: dict[str, StrictInt] | None = None
     training_format: str | None = None
@@ -217,6 +219,11 @@ class CommandV1(StrictModel):
         if self.op in MODEL_OPS:
             if self.op == "model_data" and (self.entity is None or self.action not in MODEL_DATA_ACTIONS):
                 raise ValueError("model_data needs an entity and an action of audit, cleanse or govern")
+            if self.op == "model_objectives":
+                if self.objectives is None or not 1 <= len(self.objectives) <= 3:
+                    raise ValueError("model_objectives must select between 1 and 3 objectives")
+                if len(set(self.objectives)) != len(self.objectives):
+                    raise ValueError("model_objectives cannot repeat an objective")
             for share in (self.train, self.licences):
                 if share is not None and (isinstance(share, bool) or not math.isfinite(share) or not 0 <= share <= 1):
                     raise ValueError("train and licences are shares between 0 and 1")

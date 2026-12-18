@@ -20,7 +20,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT.parent / "design" / "10-battery-case" / "market_model.py"
-PACKS = (ROOT / "packs" / "quellis_transformation",)
+PACKS = (ROOT / "packs" / "quellis_transformation", ROOT / "packs" / "quellis_transformation_080")
 
 UNIT_KEYS = {"inbound": "inbound_logistics", "operations": "operations", "outbound": "outbound_logistics",
              "sales": "sales_marketing", "service": "service", "firm": "finance", "hr": "human_resources",
@@ -433,6 +433,203 @@ KPI_EXTRA_WEIGHTS = {
 }
 ALL_UNITS = ["inbound", "operations", "outbound", "sales", "service", "firm", "hr", "tech", "procurement"]
 
+# Pack 0.8.0 (design/16 C16-1): Laudon chapter 1 strategic IS objectives. The 0.7.0
+# generator path above stays byte-identical; these constants only enter quellis_transformation
+# 0.8.0, where no selected objective reproduces the 0.7.0 calculations exactly.
+OBJECTIVES = [
+    {
+        "key": "operational_excellence",
+        "label": "Operational Excellence",
+        "textbook": "Operational excellence",
+        "why": "Use information systems to make everyday work faster, cheaper and more consistent — from the plant floor to delivery.",
+        "focus": "Cost, throughput, quality and process automation",
+    },
+    {
+        "key": "innovation",
+        "label": "New Products, Services & Business Models",
+        "textbook": "New products, services, and business models",
+        "why": "Use information systems to design new products, digital services and new ways of earning revenue.",
+        "focus": "Innovation, R&D, digital twin and product-service models",
+    },
+    {
+        "key": "customer_supplier_intimacy",
+        "label": "Customer & Supplier Intimacy",
+        "textbook": "Customer and supplier intimacy",
+        "why": "Use information systems to know customers and suppliers better and work with them more closely.",
+        "focus": "Customer insight, supplier collaboration, portals and analytical CRM",
+    },
+    {
+        "key": "improved_decision_making",
+        "label": "Improved Decision Making",
+        "textbook": "Improved decision making",
+        "why": "Use information systems to give managers timely, trustworthy information and decision support.",
+        "focus": "DSS, forecasting, analytics, AI decision support and executive reporting",
+    },
+]
+OBJECTIVE_RULES = {
+    "min_selected": 1,
+    "max_selected": 3,
+    "free_until_round": 2,
+    "change_until_round": 5,
+    "lock_round": 6,
+    "change_cost": 0.25,
+    "disruption_rounds": 2,
+    "alignment_bonus": 0.10,
+    "alignment_cap": 0.18,
+    "leader_at": 0.67,
+    "contender_at": 0.33,
+    "solo_margin_target": 0.15,
+}
+SURVIVAL = {
+    "label": "Survival",
+    "textbook": "Survival",
+    "summary": "Survival is the baseline obligation every firm must meet: protect the business, its data and its obligations. It is not a selectable objective.",
+    "obligations": [
+        "Keep critical systems running and recover from disruption.",
+        "Protect data privacy, access and security.",
+        "Meet safety, environmental and reporting obligations.",
+        "Keep the records and controls auditors and regulators require.",
+    ],
+}
+COMPETITIVE_ADVANTAGE = {
+    "label": "Competitive Advantage",
+    "textbook": "Competitive advantage",
+    "summary": "Competitive advantage is derived, not selected: it appears when the firm performs better than its rivals. It is not a separate scorecard weight.",
+    "question": "What produced it?",
+    "no_result_text": "Competitive advantage is derived after round 1 closes from firm score, market share and operating margin.",
+    "levels": {"leader": "Leader", "contender": "Contender", "follower": "Follower"},
+    "summary_text": {
+        "peers": "Compared with the other teams in this section on firm score, market share and operating margin.",
+        "solo": "Solo-section fallback: compared with the opening position on firm score, share and margin.",
+    },
+}
+OBJECTIVE_OPTIONS = {
+    "process_automation_kit": dict(
+        capex=.30, opex=.035, lead=1, fit=.70, kind="buy", risk="L",
+        caps={"process_automation": .85, "quality_spc": .40},
+        units=["operations", "inbound", "outbound"],
+        objective_gate={"any_of": ["operational_excellence"]},
+        objective_fit={"operational_excellence": 1.0},
+    ),
+    "quality_control_tower": dict(
+        capex=.26, opex=.030, lead=1, fit=.70, kind="buy", risk="L",
+        caps={"quality_spc": .80, "production_execution": .40},
+        units=["operations", "procurement"],
+        objective_gate={"any_of": ["operational_excellence"]},
+        objective_fit={"operational_excellence": 1.0},
+    ),
+    "innovation_lab": dict(
+        capex=.40, opex=.045, lead=2, fit=.70, kind="buy", risk="L",
+        caps={"digital_twin": .80, "innovation_pipeline": .65},
+        units=["tech", "operations", "firm"],
+        objective_gate={"any_of": ["innovation"]},
+        objective_fit={"innovation": 1.0},
+    ),
+    "servitization_platform": dict(
+        capex=.34, opex=.040, lead=1, fit=.70, kind="buy", risk="L",
+        caps={"servitization": .80, "customer_portal": .45},
+        units=["sales", "tech", "service"],
+        objective_gate={"any_of": ["innovation"]},
+        objective_fit={"innovation": 1.0},
+    ),
+    "supplier_exchange": dict(
+        capex=.28, opex=.035, lead=1, fit=.70, kind="buy", risk="L",
+        caps={"supplier_collaboration": .90, "supplier_visibility": .75},
+        units=["procurement", "inbound", "outbound"],
+        objective_gate={"any_of": ["customer_supplier_intimacy"]},
+        objective_fit={"customer_supplier_intimacy": 1.0},
+    ),
+    "customer_value_platform": dict(
+        capex=.30, opex=.035, lead=1, fit=.70, kind="buy", risk="L",
+        caps={"customer_analytics": .80, "customer_360": .45},
+        units=["sales", "service"],
+        objective_gate={"any_of": ["customer_supplier_intimacy"]},
+        objective_fit={"customer_supplier_intimacy": 1.0},
+    ),
+    "decision_modeler": dict(
+        capex=.28, opex=.035, lead=1, fit=.70, kind="buy", risk="L",
+        caps={"dss_decision_support": .85, "demand_forecasting": .45},
+        units=["firm", "operations", "sales"],
+        objective_gate={"any_of": ["improved_decision_making"]},
+        objective_fit={"improved_decision_making": 1.0},
+    ),
+    "executive_cockpit": dict(
+        capex=.36, opex=.045, lead=1, fit=.70, kind="buy", risk="L",
+        caps={"ess_executive": .85, "reporting_olap": .45},
+        units=["firm", "sales", "operations"],
+        objective_gate={"any_of": ["improved_decision_making"]},
+        objective_fit={"improved_decision_making": 1.0},
+    ),
+}
+OBJECTIVE_OPTION_NAMES = {
+    "process_automation_kit": "Process automation kit",
+    "quality_control_tower": "Quality control tower",
+    "innovation_lab": "Innovation lab & digital twin",
+    "servitization_platform": "Product-service platform",
+    "supplier_exchange": "Supplier collaboration exchange",
+    "customer_value_platform": "Customer value & co-creation platform",
+    "decision_modeler": "Decision modelling suite (DSS)",
+    "executive_cockpit": "Executive strategy cockpit (ESS)",
+}
+OBJECTIVE_NEEDS = {
+    "process_automation_kit": 3, "quality_control_tower": 3,
+    "innovation_lab": 8, "servitization_platform": 5,
+    "supplier_exchange": 4, "customer_value_platform": 5,
+    "decision_modeler": 7, "executive_cockpit": 7,
+}
+OBJECTIVE_CATEGORIES = {
+    "process_automation_kit": "Process automation",
+    "quality_control_tower": "Quality",
+    "innovation_lab": "Innovation",
+    "servitization_platform": "Product-service",
+    "supplier_exchange": "Supplier collaboration",
+    "customer_value_platform": "Customer value",
+    "decision_modeler": "Decision support",
+    "executive_cockpit": "Executive reporting",
+}
+OBJECTIVE_ASSET_CLASS = {
+    "process_automation_kit": "application", "quality_control_tower": "application",
+    "innovation_lab": "application", "servitization_platform": "application",
+    "supplier_exchange": "infrastructure", "customer_value_platform": "application",
+    "decision_modeler": "application", "executive_cockpit": "application",
+}
+# Existing options carry modest objective fit (<= 0.18) so a coherent portfolio aligns;
+# specialized options above carry full fit for their gated objective.
+OBJECTIVE_FIT_CORE = {
+    "siemens_mes": {"operational_excellence": 0.14},
+    "hybrid_mes": {"operational_excellence": 0.14},
+    "scm_suite": {"operational_excellence": 0.10},
+    "warehouse": {"operational_excellence": 0.08, "improved_decision_making": 0.10},
+    "integration": {"operational_excellence": 0.08, "improved_decision_making": 0.08},
+    "lake": {"innovation": 0.12, "improved_decision_making": 0.10},
+    "ml_forecast": {"innovation": 0.12, "improved_decision_making": 0.14},
+    "ai_vision": {"innovation": 0.12, "operational_excellence": 0.08},
+    "cloud": {"innovation": 0.08, "operational_excellence": 0.06},
+    "bi_olap": {"operational_excellence": 0.06, "improved_decision_making": 0.14},
+    "data_mart": {"customer_supplier_intimacy": 0.08, "improved_decision_making": 0.12},
+    "salesforce": {"customer_supplier_intimacy": 0.14},
+    "hubspot": {"customer_supplier_intimacy": 0.14},
+    "extranet": {"customer_supplier_intimacy": 0.14},
+    "edi": {"customer_supplier_intimacy": 0.12},
+    "ai_churn": {"customer_supplier_intimacy": 0.10, "improved_decision_making": 0.08},
+    "ai_invoice": {"operational_excellence": 0.10, "improved_decision_making": 0.08},
+    "collab": {"customer_supplier_intimacy": 0.08, "innovation": 0.04},
+    "knowledge": {"customer_supplier_intimacy": 0.06, "innovation": 0.06},
+}
+OBJECTIVE_KPI_WEIGHTS = {
+    "K11_yield": {"process_automation": .08, "digital_twin": .08},
+    "K8_on_time": {"process_automation": .08, "digital_twin": .05},
+    "forecast_q": {"dss_decision_support": .15, "ess_executive": .05, "innovation_pipeline": .08},
+    "K12_inv_acc": {"dss_decision_support": .10},
+    "K16_close_days": {"ess_executive": .08},
+    "K10_warranty": {"servitization": .12, "customer_analytics": .05},
+    "service": {"servitization": .08, "customer_analytics": .05},
+    "K6_churn": {"innovation_pipeline": .05, "customer_analytics": .10},
+    "visibility": {"supplier_visibility": .20},
+    "K13_recv_err": {"supplier_visibility": .05},
+}
+OBJECTIVE_CAPS = sorted({cap for option in OBJECTIVE_OPTIONS.values() for cap in option["caps"]})
+
 
 def _model():
     spec = importlib.util.spec_from_file_location("market_model", MODEL)
@@ -445,13 +642,26 @@ def _float(value):
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else value
 
 
-def content() -> dict:
+def content(version: str = "0.7.0") -> dict:
+    features = version == "0.8.0"
     m = _model()
     unit = lambda u: UNIT_KEYS[u]  # noqa: E731
-    if set(OPTION_NAMES) != set(m.O) | set(EXTRA_OPTIONS):
-        raise SystemExit(f"option names drifted from the catalog: {set(OPTION_NAMES) ^ (set(m.O) | set(EXTRA_OPTIONS))}")
-    if set(ASSET_CLASS) != set(OPTION_NAMES):
-        raise SystemExit(f"asset classes missing options: {set(OPTION_NAMES) ^ set(ASSET_CLASS)}")
+    option_specs = {**m.O, **EXTRA_OPTIONS}
+    names = dict(OPTION_NAMES)
+    asset_classes = dict(ASSET_CLASS)
+    needs_map = dict(EXTRA_NEEDS)
+    categories = dict(EXTRA_CATEGORIES)
+    if features:
+        option_specs.update({key: {k: v for k, v in row.items() if k not in ("objective_gate", "objective_fit")}
+                             for key, row in OBJECTIVE_OPTIONS.items()})
+        names.update(OBJECTIVE_OPTION_NAMES)
+        asset_classes.update(OBJECTIVE_ASSET_CLASS)
+        needs_map.update(OBJECTIVE_NEEDS)
+        categories.update(OBJECTIVE_CATEGORIES)
+    if set(names) != set(option_specs):
+        raise SystemExit(f"option names drifted from the catalog: {set(names) ^ set(option_specs)}")
+    if set(asset_classes) != set(names):
+        raise SystemExit(f"asset classes missing options: {set(names) ^ set(asset_classes)}")
     if set(NEED_NAMES) != set(m.NEED.values()):
         raise SystemExit(f"need names drifted from the catalog: {set(NEED_NAMES) ^ set(m.NEED.values())}")
     if set(ROLLOUT_NAMES) != set(m.PROMO) or set(CUTOVER_NAMES) != set(m.PRICE_SCORE) or set(HIRE_NAMES) != set(m.HIRE_COST):
@@ -461,22 +671,32 @@ def content() -> dict:
     if set(HEADCOUNT) != {unit(u) for u in m.POOL}:
         raise SystemExit(f"headcount units drifted: {set(HEADCOUNT) ^ {unit(u) for u in m.POOL}}")
     options = {}
-    for key, o in {**m.O, **EXTRA_OPTIONS}.items():
-        options[key] = {
-            "name": OPTION_NAMES[key],
+    for key, o in option_specs.items():
+        row = {
+            "name": names[key],
             "capex": o["capex"], "opex": o["opex"], "lead": o["lead"], "fit": o["fit"], "kind": o["kind"],
             "risk": o["risk"], "caps": dict(o["caps"]), "units": [unit(u) for u in o["units"]],
             "platform": o.get("platform"), "store": o.get("store"),
-            "need": m.NEED[key] if key in m.NEED else EXTRA_NEEDS[key],
-            "asset_class": ASSET_CLASS[key],
-            **({"category": EXTRA_CATEGORIES[key]} if key in EXTRA_CATEGORIES else {}),
+            "need": m.NEED[key] if key in m.NEED else needs_map[key],
+            "asset_class": asset_classes[key],
+            **({"category": categories[key]} if key in categories else {}),
         }
+        if features and key in OBJECTIVE_OPTIONS:
+            row["objective_gate"] = dict(OBJECTIVE_OPTIONS[key]["objective_gate"])
+            row["objective_fit"] = dict(OBJECTIVE_OPTIONS[key]["objective_fit"])
+        elif features and key in OBJECTIVE_FIT_CORE:
+            row["objective_fit"] = dict(OBJECTIVE_FIT_CORE[key])
+        options[key] = row
     baseline = {**BASELINE, "assets": [
         {**asset, "training_units": [unit(u) for u in asset.get("training_units") or []]}
         for asset in BASELINE["assets"]
     ]}
     cap_entity = {cap: (list(dep) if isinstance(dep, tuple) else [dep]) for cap, dep in {**m.CAP_ENTITY, **EXTRA_CAP_ENTITY}.items()}
-    kpi_rules = {k: {"base": b, "best": best, "weights": {**dict(w), **KPI_EXTRA_WEIGHTS.get(k, {})}}
+    extra_weights = {key: dict(values) for key, values in KPI_EXTRA_WEIGHTS.items()}
+    if features:
+        for key, values in OBJECTIVE_KPI_WEIGHTS.items():
+            extra_weights.setdefault(key, {}).update(values)
+    kpi_rules = {k: {"base": b, "best": best, "weights": {**dict(w), **extra_weights.get(k, {})}}
                  for k, (b, best, w) in m.KPI_RULES.items()}
     scripts = {name: [{"round": r, **{k: _float(v) for k, v in d.items()}} for r, d in rows]
                for name, rows in m.SCRIPTS.items() if not name.startswith("_")}
@@ -591,13 +811,20 @@ def content() -> dict:
                          "factor": 2.0, "adoption_option": "ai_invoice"}],
             "nps": {"from": "service", "scale": 80, "offset": -24},
         },
+        **({"objectives": {
+            "intro": "Choose up to three IS strategic objectives. They steer which specialized systems you can buy and how well your portfolio fits your strategy.",
+            "selectable": OBJECTIVES,
+            "rules": OBJECTIVE_RULES,
+            "survival": SURVIVAL,
+            "competitive_advantage": COMPETITIVE_ADVANTAGE,
+        }} if features else {}),
         "scripts": scripts,
     }
 
 
-def write(pack: Path) -> dict:
+def write(pack: Path, version: str = "0.7.0") -> dict:
     """Write transformation.yaml into one pack directory (also called by build_quellis_pack)."""
-    data = content()
+    data = content(version=version)
     text = ("# GENERATED by backend/scripts/build_transformation_content.py from design/10-battery-case/market_model.py.\n"
             "# P2 transformation model content (design/14). Do not edit by hand.\n"
             + yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=120))
@@ -606,9 +833,10 @@ def write(pack: Path) -> dict:
 
 
 def main() -> None:
-    for pack in PACKS:
-        data = write(pack)
-        print(f"wrote {pack.name}/transformation.yaml: {len(data['options'])} options, {len(data['kpis']['rules'])} KPI rules")
+    for pack, version in zip(PACKS, ("0.7.0", "0.8.0")):
+        pack.mkdir(parents=True, exist_ok=True)
+        data = write(pack, version=version)
+        print(f"wrote {pack.name}/transformation.yaml ({version}): {len(data['options'])} options, {len(data['kpis']['rules'])} KPI rules")
 
 
 if __name__ == "__main__":
