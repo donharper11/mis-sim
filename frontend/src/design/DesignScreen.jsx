@@ -155,6 +155,7 @@ function dashboardLive(view) {
     latestAudit: latest?.audit_report || null,
     bullwhip: latest?.bullwhip || view?.supply_chain?.bullwhip || null,
     crm: latest?.crm || view?.supply_chain?.crm || null,
+    challenges: view?.challenges || null,
     round: latest?.round ?? null,
     currentRound: view?.round ?? null,
     firmScore: latest?.firm_score || "",
@@ -346,6 +347,34 @@ async function saveInboxResponse(instanceId, props, facts, requestKey, choice, n
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The response could not be saved.") };
+  }
+}
+
+async function saveChallengeResponse(instanceId, props, facts, challengeId, choice, note, revision) {
+  try {
+    const base = (props.live?.decisions || []).filter(
+      (command) => !(command && command.op === "model_challenge_response" && command.challenge === challengeId),
+    );
+    const challenge = { key: `challenge_${challengeId}`.slice(0, 48), op: "model_challenge_response", challenge: challengeId, choice };
+    if (note && String(note).trim()) {
+      const limit = props.live?.challenges?.note_max || 400;
+      challenge.note = String(note).trim().slice(0, limit);
+    }
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: revision != null ? revision : props.live.revision,
+      commands: [...base, challenge],
+    });
+    const view = response.data;
+    props.live = {
+      ...props.live,
+      ...mapLive(view),
+      inbox: view.inbox || props.live.inbox,
+      challenges: view.challenges || props.live.challenges,
+    };
+    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    return { ok: true, data: view };
+  } catch (error) {
+    return { error: errorMessage(error, "The challenge response could not be saved.") };
   }
 }
 
@@ -599,9 +628,16 @@ export default function DesignScreen({ view, context }) {
             const response = await apiClient.get(`/instances/${instanceId}/transformation`);
             if (cancel) return;
             if (response.data?.enabled && response.data?.inbox) {
-              screenProps.live = { ...mapLive(response.data), inbox: response.data.inbox };
+              screenProps.live = {
+                ...mapLive(response.data),
+                inbox: response.data.inbox,
+                challenges: response.data.challenges || null,
+              };
               screenProps.onSaveResponse = (requestKey, choice, note, revision) => (
                 saveInboxResponse(instanceId, screenProps, facts, requestKey, choice, note, revision)
+              );
+              screenProps.onSaveChallengeResponse = (challengeId, choice, note, revision) => (
+                saveChallengeResponse(instanceId, screenProps, facts, challengeId, choice, note, revision)
               );
               screenProps.onPersonaTurn = (personaKey) => askInboxPersona(instanceId, personaKey);
             } else {

@@ -188,6 +188,7 @@ export function mapLive(view) {
     inbox: view?.inbox || null,
     programs: view?.programs || null,
     lab: view?.lab || null,
+    challenges: view?.challenges || null,
     decisions: Array.isArray(view?.decisions) ? view.decisions : [],
   };
 }

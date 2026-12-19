@@ -1,0 +1,12 @@
+challenges proof passed
+10 checks, 6 responsive measurements, clean diagnostics
+· dashboard: Open challenges linked card with live count and next challenge
+· inbox: ethics challenge card with chapter, dimension, level, tradeoffs and no sample data
+· inbox: challenge response saved with optional non-scoring note
+· inbox: pending challenge response survives reload
+· instructor closed round 1
+· round close: challenge outcome applied (cost, NPS +3, turnover, note) and answered
+· instructor closed round 2
+· round close: second challenge outcome applied with bias/trust/turnover tradeoff
+· debrief: chapter and dimension tagged challenge outcomes with non-scoring note
+· inbox: round 3 arrives four challenges; answered sorted after open

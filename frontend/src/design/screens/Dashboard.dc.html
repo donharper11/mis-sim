@@ -156,6 +156,13 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <span class="pill" style="background:{{crmAnBg}};color:{{crmAnFg}}">Analytical CRM: {{crmAnStatus}}</span>
 </div>
 </sc-if>
+<sc-if value="{{challengeHas}}" hint-placeholder-val="{{ false }}">
+<a href="Inbox.dc.html" aria-label="Open challenges" class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:5px;text-decoration:none;color:#172B4D;border:1px solid #DCDFE4;background:#fff">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:12px;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">Open challenges</span><span class="pill" style="background:{{challengeBadgeBg}};color:{{challengeBadgeFg}}">{{challengeBadge}}</span><span class="pill" style="background:#F3F0FF;color:#5E4DB2">Laudon ch. 4</span><span style="margin-left:auto;font-size:13px;font-weight:600;color:#0C66E4">Open in Inbox →</span></div>
+<div style="font-size:13px;color:#44546F;line-height:1.5">{{challengeSummary}}</div>
+<div style="font-size:12px;color:#626F86;line-height:1.45">{{challengeLine}}</div>
+</a>
+</sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:12px;align-items:stretch">
 <section class="dc-card" aria-label="Performance index" style="background:#172B4D;color:#fff;border-color:#172B4D;min-height:188px;justify-content:space-between">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
@@ -588,6 +595,21 @@ class Component extends DCLogic {
     var crm = live && live.crm ? live.crm : null;
     var crmOp = crm && crm.operational ? crm.operational : null;
     var crmAn = crm && crm.analytical ? crm.analytical : null;
+    var ch = live && live.challenges ? live.challenges : null;
+    var chOpen = ch ? Number(ch.open_count || 0) : 0;
+    var chPending = ch ? Number(ch.pending_count || 0) : 0;
+    var chAnswered = ch ? Number(ch.answered_count || 0) : 0;
+    var chRows = ch && Array.isArray(ch.challenges) ? ch.challenges : [];
+    var chWaiting = chRows.filter(function (row) { return row.status === 'open' || row.status === 'pending'; });
+    var chNext = chWaiting.length ? chWaiting[0] : null;
+    var challengeHas = !!(ch && Number(ch.total_count || 0) > 0);
+    var challengeBadge = chWaiting.length ? (chOpen + ' open' + (chPending ? ' · ' + chPending + ' saved' : '')) : 'All answered';
+    var challengeBadgeBg = chWaiting.length ? '#FFF7D6' : '#DCFFF1';
+    var challengeBadgeFg = chWaiting.length ? '#7F5F01' : '#216E4E';
+    var challengeSummary = chWaiting.length
+      ? ('Ethics and social choices are waiting for a response in your Inbox. ' + (ch.summary_line || '') + '.')
+      : ('All arrived ethics challenges are answered (' + chAnswered + '). Outcomes are in the round results and Debrief.');
+    var challengeLine = chNext ? ('Next: ' + chNext.title + ' · ' + chNext.dimension_label + ' · ' + chNext.chapter) : 'Review answered challenges and chapter-tagged outcomes in the Inbox and Debrief.';
     return {
       showSample: !live,
       showLive: !!base,
@@ -603,6 +625,8 @@ class Component extends DCLogic {
       bwExplanation: bw ? bw.explanation : '',
       crmHas: !!(crmOp || crmAn),
       crmOpStatus: crmOp ? crmOp.status_text : '', crmOpBg: crmOp && crmOp.enabled ? '#DCFFF1' : '#F1F2F4',
+      challengeHas: challengeHas, challengeBadge: challengeBadge, challengeBadgeBg: challengeBadgeBg, challengeBadgeFg: challengeBadgeFg,
+      challengeSummary: challengeSummary, challengeLine: challengeLine,
       crmOpFg: crmOp && crmOp.enabled ? '#216E4E' : '#44546F',
       crmAnStatus: crmAn ? crmAn.status_text : '', crmAnBg: crmAn && crmAn.enabled ? '#DCFFF1' : '#FFF7D6',
       crmAnFg: crmAn && crmAn.enabled ? '#216E4E' : '#7F5F01',

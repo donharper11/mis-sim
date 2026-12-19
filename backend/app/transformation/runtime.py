@@ -25,7 +25,7 @@ from app.simulation.models import SimulationRunV1, SimulationSheetV1
 from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, MODEL_TRAINING_OPTIONAL_FIELDS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
 from app.transformation.ch9 import Ch9Error, validate_policy as validate_supply_chain_policy
-from app.transformation import inbox, lab, programs
+from app.transformation import challenges, inbox, lab, programs
 from app.transformation.governance import GovernanceError, validate_policy as validate_governance_policy
 from app.transformation.objectives import ObjectiveError, validate_selection as validate_objective_selection
 from app.transformation.models import TransformationRoundV1
@@ -104,6 +104,11 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if command.get("lab_config") is not None:
                 item["config"] = dict(command["lab_config"])
             first.append({"lab": item})
+        elif op == "model_challenge_response":
+            item = {"challenge": command.get("challenge"), "choice": command.get("choice")}
+            if command.get("note"):
+                item["note"] = command.get("note")
+            first.append({"challenge_response": item})
     return first + buys + program_plan
 
 
@@ -188,6 +193,24 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
             lab.normalize_config(content, str(item["module"]), item.get("config") or {})
         except LabError as exc:
             raise DecisionError(str(exc)) from exc
+    challenge_decisions = [d for d in decisions if "challenge_response" in d]
+    if challenge_decisions and challenges.block(content) is None:
+        raise DecisionError("this case does not include ethics and social challenges")
+    seen_challenges: set[str] = set()
+    for d in challenge_decisions:
+        item = d["challenge_response"]
+        cid = str(item.get("challenge") or "")
+        if cid in seen_challenges:
+            raise DecisionError("save only one response per challenge each round")
+        seen_challenges.add(cid)
+        challenge = challenges.find_challenge(content, cid)
+        if challenge is None:
+            raise DecisionError(f"challenge '{cid}' is not in this case's challenge bank")
+        if challenges.find_response(challenge, str(item.get("choice") or "")) is None:
+            raise DecisionError(f"choose one of the offered responses for '{challenge['title']}'")
+        note_max = int((challenges.block(content) or {}).get("note_max") or 400)
+        if len(str(item.get("note") or "")) > note_max:
+            raise DecisionError(f"the optional note must be at most {note_max} characters")
     request_decisions = [d for d in decisions if "request_response" in d]
     if request_decisions and inbox.block(content) is None:
         raise DecisionError("this case does not include Inbox requests")

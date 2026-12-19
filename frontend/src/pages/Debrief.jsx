@@ -29,6 +29,9 @@ export default function Debrief({ data, instanceId, transformation }) {
     const inboxResponses = (transformation.history || []).flatMap((row) => (row.request_responses || []).map((item) => ({ ...item, closed_round: row.round })));
     const latestPrograms = [...(transformation.history || [])].reverse().find((row) => Array.isArray(row.programs) && row.programs.length)?.programs || [];
     const latestLab = [...(transformation.history || [])].reverse().find((row) => Array.isArray(row.lab) && row.lab.length)?.lab || [];
+    const challengeHistory = (transformation.history || []).flatMap((row) => (
+      (Array.isArray(row.challenges) ? row.challenges : []).map((item) => ({ ...item, round: row.round ?? item.round }))
+    ));
     return (
       <div className="debrief-page">
         <section className="components-context">
@@ -186,6 +189,29 @@ export default function Debrief({ data, instanceId, transformation }) {
                   <p><span className="dc-chip">{row.status_label}</span> {row.config_text}</p>
                   {row.replay?.summary ? <p>Replay: {row.replay.summary}</p> : null}
                   <p>{row.effect_note}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+        {challengeHistory.length > 0 && (
+          <section className="debrief-causal" aria-label="Ethics and social challenges">
+            <div className="components-panel-heading">
+              <div>
+                <h2>Ethics and social challenges</h2>
+                <p className="components-muted">Answers apply deterministic costs, delays, trust, adoption, data-risk and KPI effects at round close. Optional notes are narration only and never scored.</p>
+              </div>
+              <span className="components-muted">{challengeHistory.length} response{challengeHistory.length === 1 ? "" : "s"}</span>
+            </div>
+            <div className="debrief-grid">
+              {challengeHistory.map((row) => (
+                <article key={`${row.round}-${row.id}`}>
+                  <h3>{row.chapter} · {row.title}</h3>
+                  <p><span className="dc-chip">{row.dimension_label}</span> · {row.level_label} · Round {row.round}</p>
+                  <p><strong>{row.response_label}</strong></p>
+                  <p>{row.tradeoff}</p>
+                  <p>{row.effect_text}</p>
+                  {row.note ? <p className="components-muted">Note (non-scoring): {row.note}</p> : null}
                 </article>
               ))}
             </div>

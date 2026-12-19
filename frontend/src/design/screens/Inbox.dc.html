@@ -196,6 +196,56 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{noCurrentRequest}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#626F86">Choose a request on the left to read it and respond.</p></sc-if>
 </div>
 </section>
+<sc-if value="{{challengeHas}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Ethics and social challenges" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
+<header class="card" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:3px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:700">Ethics &amp; social challenges</h2><span class="pill" style="background:#F3F0FF;color:#5E4DB2">Laudon ch. 4</span></div><p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{challengeIntro}}</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="chip">Open {{challengeOpen}}</span><span class="chip">Saved {{challengePending}}</span><span class="chip">Answered {{challengeAnswered}}</span></div>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
+<sc-for list="{{challengeCards}}" as="c">
+<article class="card" aria-label="{{c.title}}" style="padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="pill" style="background:#E9F2FF;color:#0055CC">{{c.chapter}}</span><span class="pill" style="background:#F3F0FF;color:#5E4DB2">{{c.dimensionLabel}}</span><span class="pill" style="background:#F1F2F4;color:#44546F">{{c.levelLabel}}</span><span class="pill" style="margin-left:auto;background:{{c.statusBg}};color:{{c.statusFg}}">{{c.statusLabel}}</span></div>
+<h3 style="margin:0;font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere">{{c.title}}</h3>
+<div style="font-size:12px;color:#626F86">Round {{c.round}} · {{c.linkedChapter}}</div>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.55">{{c.prompt}}</p>
+<sc-if value="{{c.hasFacts}}" hint-placeholder-val="{{ false }}"><ul style="margin:0;padding-left:18px;font-size:12px;color:#5E6B81;line-height:1.5"><sc-for list="{{c.facts}}" as="f"><li>{{f}}</li></sc-for></ul></sc-if>
+<sc-if value="{{c.hasSavedResponse}}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid #DCDFE4;border-radius:4px;padding:10px 12px;background:#F7F8F9;display:flex;flex-direction:column;gap:4px;min-width:0">
+<div style="font-size:11px;font-weight:700;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">{{c.savedHeader}}</div>
+<div style="font-size:13px;font-weight:600;overflow-wrap:anywhere">{{c.savedChoice}}</div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{c.savedEffect}}</div>
+<div style="font-size:12px;color:#5E6B81;line-height:1.45">{{c.savedTradeoff}}</div>
+<sc-if value="{{c.savedNote}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;overflow-wrap:anywhere">{{c.savedNote}}</div></sc-if>
+<div style="font-size:12px;color:#5E6B81">{{c.savedStatus}}</div>
+</div>
+</sc-if>
+<sc-if value="{{c.canAnswer}}" hint-placeholder-val="{{ false }}">
+<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:13px;font-weight:600;padding:0;margin-bottom:6px">Choose a response</legend>
+<div role="radiogroup" aria-label="Responses for {{c.title}}" style="display:flex;flex-direction:column;gap:7px">
+<sc-for list="{{c.choices}}" as="o">
+<button type="button" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:1px solid {{o.border}};border-radius:4px;background:{{o.bg}};color:#172B4D;padding:10px 11px;display:flex;flex-direction:column;gap:3px;min-width:0;white-space:normal">
+<span style="font-weight:600;font-size:13px;overflow-wrap:anywhere">{{o.label}}</span>
+<span style="font-size:12px;color:#44546F;line-height:1.45">{{o.detail}}</span>
+<span style="font-size:12px;color:#7F5F01;line-height:1.45"><strong>Tradeoff:</strong> {{o.tradeoff}}</span>
+<span style="font-size:12px;color:#5E6B81;line-height:1.45">{{o.costLine}} · {{o.effectText}}</span>
+</button>
+</sc-for>
+</div></fieldset>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#172B4D">Optional note (non-scoring)
+<textarea aria-label="Challenge note for {{c.title}}" rows="2" value="{{c.noteVal}}" onInput="{{c.noteInput}}" maxlength="{{c.noteMax}}" placeholder="Add a short note for yourself. It is saved with the response and never changes the score." style="font:inherit;font-size:12px;font-weight:400;border:1px solid #C7CCD4;border-radius:3px;padding:7px;line-height:1.45;resize:vertical;width:100%;box-sizing:border-box"></textarea></label>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<button type="button" class="btn primary" onClick="{{c.save}}" aria-disabled="{{c.saveDisabled}}" style="opacity:{{c.saveOpacity}};font-size:13px;min-height:34px">{{c.saveLabel}}</button>
+<span role="status" style="font-size:12px;color:#216E4E">{{c.msg}}</span>
+</div>
+<sc-if value="{{c.problem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:12px;color:#AE2E24">{{c.problem}}</p></sc-if>
+</sc-if>
+</article>
+</sc-for>
+</div>
+<p style="margin:0;font-size:12px;color:#626F86;line-height:1.5">{{inboxChallengeNote}}</p>
+</section>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
@@ -347,6 +397,7 @@ class Component extends DCLogic {
     this.state = { view: 'inbox', filter: 'all', sel: 'M1', prof: '', iv: { unit: '', qs: [] }, ivMsg: '',
       inboxFilter: 'all', inboxSel: '', inboxChoice: '', inboxNote: '', inboxNoteDirty: false,
       inboxMsg: '', inboxProblem: '', personaText: '', personaMeta: '', personaError: '', personaLoading: false,
+      challengeDrafts: {}, challengeNotes: {}, challengeMsgs: {}, challengeProblems: {},
       read: { M1: true },
       asked: [ { unit: 'FI', q: 'Q2', round: 1 }, { unit: 'FI', q: 'Q1', round: 1 } ],
       replies: [ { id: 'M7', unit: 'FI', qs: ['Q1', 'Q2'], round: 1 } ] };
@@ -555,6 +606,92 @@ class Component extends DCLogic {
       }
       var saveDisabled = (!chosen || !self.props.onSaveResponse) ? 'true' : 'false';
       var askDisabled = (st.personaLoading || !self.props.onPersonaTurn) ? 'true' : 'false';
+      var liveChallenges = saved && saved.challenges ? saved.challenges : null;
+      var chRows = liveChallenges && Array.isArray(liveChallenges.challenges) ? liveChallenges.challenges : [];
+      var chOpen = liveChallenges ? Number(liveChallenges.open_count || 0) : 0;
+      var chPending = liveChallenges ? Number(liveChallenges.pending_count || 0) : 0;
+      var chAnswered = liveChallenges ? Number(liveChallenges.answered_count || 0) : 0;
+      var challengeCards = chRows.map(function (ch) {
+        var resp = ch.response || null;
+        var answered = ch.status === 'answered';
+        var pending = ch.status === 'pending';
+        var hasDraft = Object.prototype.hasOwnProperty.call(self.state.challengeDrafts || {}, ch.id);
+        var draftChoice = hasDraft ? self.state.challengeDrafts[ch.id] : (pending && resp ? resp.choice : '');
+        var hasNote = Object.prototype.hasOwnProperty.call(self.state.challengeNotes || {}, ch.id);
+        var draftNote = hasNote ? self.state.challengeNotes[ch.id] : (pending && resp ? (resp.note || '') : '');
+        var stStyle = answered ? ['#DCFFF1', '#216E4E'] : (pending ? ['#FFF7D6', '#7F5F01'] : ['#F1F2F4', '#44546F']);
+        var statusLabel = answered ? 'Answered' : (pending ? 'Saved for round' : 'Open');
+        var choices = (ch.responses || []).map(function (o) {
+          var on = o.key === draftChoice;
+          return { key: o.key, label: o.label, detail: o.detail, tradeoff: o.tradeoff, costLine: o.cost_text, effectText: o.effect_text,
+            checked: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#F5F9FF' : '#fff',
+            pick: function () {
+              var d = Object.assign({}, self.state.challengeDrafts || {});
+              d[ch.id] = o.key;
+              var p = Object.assign({}, self.state.challengeProblems || {}); p[ch.id] = '';
+              var m = Object.assign({}, self.state.challengeMsgs || {}); m[ch.id] = '';
+              self.setState({ challengeDrafts: d, challengeProblems: p, challengeMsgs: m });
+            } };
+        });
+        var noteInput = function (ev) {
+          var n = Object.assign({}, self.state.challengeNotes || {});
+          n[ch.id] = ev && ev.target ? ev.target.value : '';
+          var p = Object.assign({}, self.state.challengeProblems || {}); p[ch.id] = '';
+          self.setState({ challengeNotes: n, challengeProblems: p });
+        };
+        var saveChallenge = function () {
+          var d = Object.assign({}, self.state.challengeDrafts || {});
+          var choice = Object.prototype.hasOwnProperty.call(d, ch.id) ? d[ch.id] : (pending && resp ? resp.choice : '');
+          var n = Object.assign({}, self.state.challengeNotes || {});
+          var note = Object.prototype.hasOwnProperty.call(n, ch.id) ? n[ch.id] : (pending && resp ? (resp.note || '') : '');
+          if (!choice) {
+            var p0 = Object.assign({}, self.state.challengeProblems || {}); p0[ch.id] = 'Choose one response before saving.';
+            self.setState({ challengeProblems: p0 });
+            return;
+          }
+          if (!self.props.onSaveChallengeResponse) {
+            var p1 = Object.assign({}, self.state.challengeProblems || {}); p1[ch.id] = 'This challenge response cannot be saved right now.';
+            self.setState({ challengeProblems: p1 });
+            return;
+          }
+          var m0 = Object.assign({}, self.state.challengeMsgs || {}); m0[ch.id] = 'Saving…';
+          self.setState({ challengeMsgs: m0 });
+          Promise.resolve(self.props.onSaveChallengeResponse(ch.id, choice, note, self.props.live.revision)).then(function (res) {
+            if (res && res.error) {
+              var p2 = Object.assign({}, self.state.challengeProblems || {}); p2[ch.id] = res.error;
+              var m2 = Object.assign({}, self.state.challengeMsgs || {}); m2[ch.id] = '';
+              self.setState({ challengeProblems: p2, challengeMsgs: m2 });
+              return;
+            }
+            var d2 = Object.assign({}, self.state.challengeDrafts || {}); delete d2[ch.id];
+            var n2 = Object.assign({}, self.state.challengeNotes || {}); delete n2[ch.id];
+            var m3 = Object.assign({}, self.state.challengeMsgs || {}); m3[ch.id] = 'Saved for round ' + ch.round + '. Effects apply when the round closes.';
+            var p3 = Object.assign({}, self.state.challengeProblems || {}); p3[ch.id] = '';
+            self.setState({ challengeDrafts: d2, challengeNotes: n2, challengeMsgs: m3, challengeProblems: p3 });
+          }).catch(function () {
+            var p4 = Object.assign({}, self.state.challengeProblems || {}); p4[ch.id] = 'That response could not be saved. Try again.';
+            var m4 = Object.assign({}, self.state.challengeMsgs || {}); m4[ch.id] = '';
+            self.setState({ challengeProblems: p4, challengeMsgs: m4 });
+          });
+        };
+        var msg = (st.challengeMsgs || {})[ch.id] || '';
+        var prob = (st.challengeProblems || {})[ch.id] || '';
+        var saveBlocked = answered || (!draftChoice && !pending) || !self.props.onSaveChallengeResponse;
+        return {
+          id: ch.id, title: ch.title, prompt: ch.prompt, chapter: ch.chapter, linkedChapter: ch.linked_chapter || '',
+          dimensionLabel: ch.dimension_label, levelLabel: ch.level_label, round: String(ch.round),
+          statusLabel: statusLabel, statusBg: stStyle[0], statusFg: stStyle[1],
+          facts: ch.facts || [], hasFacts: (ch.facts || []).length > 0,
+          canAnswer: !answered, hasSavedResponse: !!resp,
+          savedHeader: pending ? 'Saved response' : 'Your answered response',
+          savedChoice: resp ? resp.choice_label : '', savedEffect: resp ? resp.effect_text : '',
+          savedTradeoff: resp ? resp.tradeoff : '', savedNote: resp && resp.note ? ('Your note: ' + resp.note) : '',
+          savedStatus: resp ? resp.status_text : '',
+          choices: choices, noteVal: draftNote, noteInput: noteInput, noteMax: String((liveChallenges && liveChallenges.note_max) || 400),
+          save: saveChallenge, saveDisabled: saveBlocked ? 'true' : 'false', saveOpacity: saveBlocked ? '0.5' : '1',
+          saveLabel: pending ? 'Update challenge response' : 'Save challenge response', msg: msg, problem: prob,
+        };
+      });
       liveVals = {
         showLiveNoInbox: false, liveInbox: true,
         inboxIntro: liveInbox.intro || '', inboxNote: liveInbox.note || '',
@@ -569,6 +706,11 @@ class Component extends DCLogic {
         askPersona: askPersona, askDisabled: askDisabled, askOpacity: askDisabled === 'true' ? '0.5' : '1',
         askLabel: st.personaLoading ? 'Loading…' : ('Ask ' + (selectedReq ? String(selectedReq.persona_name || '').split(' ')[0] : 'the persona') + ' for context'),
         personaText: st.personaText || '', personaMetaLine: st.personaMeta || '', personaError: st.personaError || '',
+        challengeHas: !!(liveChallenges && chRows.length),
+        challengeIntro: liveChallenges ? (liveChallenges.intro || '') : '',
+        inboxChallengeNote: liveChallenges ? (liveChallenges.note || '') : '',
+        challengeOpen: String(chOpen), challengePending: String(chPending), challengeAnswered: String(chAnswered),
+        challengeCards: challengeCards,
       };
     }
     var out = {

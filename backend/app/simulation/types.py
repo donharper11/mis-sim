@@ -34,9 +34,9 @@ COMMAND_CATEGORIES = {
     "model_training": "transformation", "model_objectives": "transformation",
     "model_governance": "transformation", "model_supply_chain": "transformation",
     "model_request_response": "transformation", "model_program": "transformation",
-    "model_lab": "transformation",
+    "model_lab": "transformation", "model_challenge_response": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_governance", "model_supply_chain", "model_request_response", "model_program", "model_lab"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_governance", "model_supply_chain", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
 MODEL_LAB_ACTIONS = {"buy", "configure", "test", "deploy"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
@@ -91,6 +91,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_request_response": ("request", "choice", "note"),
     "model_program": ("program",),
     "model_lab": ("module", "action"),
+    "model_challenge_response": ("challenge", "choice", "note"),
 }
 NULLABLE_COMMAND_FIELDS = {"primary_for", "entity", "tier", "owner", "sponsor", "asset", "note"}
 
@@ -188,6 +189,7 @@ class CommandV1(StrictModel):
     module: str | None = None
     action: str | None = None
     lab_config: dict[str, Any] | None = None
+    challenge: str | None = None
     # P2 transformation rich decision fields (optional on model_buy; absent = calibrated default).
     addons: dict[str, StrictInt] | None = None
     training_format: str | None = None
@@ -279,6 +281,9 @@ class CommandV1(StrictModel):
                     raise ValueError("model_lab lab_config must be an object")
                 if self.lab_config is not None and len(self.lab_config) > 20:
                     raise ValueError("model_lab lab_config has too many fields")
+            if self.op == "model_challenge_response":
+                if self.challenge is None or self.choice is None:
+                    raise ValueError("model_challenge_response needs a challenge and a choice")
             for share in (self.train, self.licences):
                 if share is not None and (isinstance(share, bool) or not math.isfinite(share) or not 0 <= share <= 1):
                     raise ValueError("train and licences are shares between 0 and 1")
