@@ -23,6 +23,8 @@ export default function Debrief({ data, instanceId, transformation }) {
     const objectives = transformation.objectives || {};
     const advantage = objectives.competitive_advantage || null;
     const latestAudit = [...(transformation.history || [])].reverse().find((row) => row.audit_report)?.audit_report || null;
+    const latestBullwhip = [...(transformation.history || [])].reverse().find((row) => row.bullwhip)?.bullwhip || null;
+    const latestCrm = [...(transformation.history || [])].reverse().find((row) => row.crm)?.crm || null;
     return (
       <div className="debrief-page">
         <section className="components-context">
@@ -60,6 +62,38 @@ export default function Debrief({ data, instanceId, transformation }) {
               <article><h3>Coverage</h3><p>{latestAudit.coverage_label}</p><p>Confidence {Math.round((latestAudit.confidence || 0) * 100)}%</p></article>
               <article><h3>Issues found</h3><p>{latestAudit.issues_count} of {latestAudit.checked_count} checked data areas</p><p>Average error {latestAudit.average_error_text}</p></article>
               <article><h3>Remediation</h3><p>{(latestAudit.entities || []).filter((entry) => entry.checked && entry.issue).slice(0, 3).map((entry) => `${entry.name}: ${entry.remediation}`).join(" · ") || "No material issues in the checked areas."}</p></article>
+            </div>
+          </section>
+        )}
+        {latestBullwhip && (
+          <section className="debrief-causal" aria-label="Bullwhip diagnostic">
+            <div className="components-panel-heading">
+              <div>
+                <h2>Bullwhip diagnostic</h2>
+                <p className="components-muted">{latestBullwhip.explanation}</p>
+              </div>
+              <span className="components-muted">Round {latestBullwhip.round} · {latestBullwhip.policy_label}</span>
+            </div>
+            <div className="debrief-grid">
+              <article><h3>Bullwhip Index</h3><p>{latestBullwhip.value_text}</p><p>Raw {latestBullwhip.raw_text} · damp {latestBullwhip.damp_text}</p></article>
+              <article><h3>What drives it</h3><p>{(latestBullwhip.components || []).slice(1, 5).map((row) => `${row.label}: ${row.value_text}`).join(" · ")}</p></article>
+              <article><h3>Link to operations</h3><p>{(latestBullwhip.effects_used && latestBullwhip.effects_used.effects_enabled) ? `Prior ${Number(latestBullwhip.effects_used.prior || 0).toFixed(2)} · forecast penalty ${Math.round((latestBullwhip.effects_used.forecast_penalty || 0) * 100)}% · supplier stability penalty ${Number(latestBullwhip.effects_used.supplier_stability_penalty || 0).toFixed(2)} · safety stock ${Math.round((latestBullwhip.effects_used.buffer_share || 0) * 100)}%` : "Diagnostic only; no supply-chain signal-sharing effects this round."}</p></article>
+            </div>
+          </section>
+        )}
+        {latestCrm && (
+          <section className="debrief-causal" aria-label="CRM roles">
+            <div className="components-panel-heading">
+              <div>
+                <h2>CRM capabilities</h2>
+                <p className="components-muted">{latestCrm.intro}</p>
+              </div>
+              <span className="components-muted">Operational {latestCrm.operational.status_text} · Analytical {latestCrm.analytical.status_text}</span>
+            </div>
+            <div className="debrief-grid">
+              <article><h3>Operational CRM</h3><p>{latestCrm.operational.status_text}</p><p>{latestCrm.operational.note}</p><p>{latestCrm.operational.sources_text}</p></article>
+              <article><h3>Analytical CRM</h3><p>{latestCrm.analytical.status_text}</p><p>{latestCrm.analytical.note}</p><p>{(latestCrm.analytical.prerequisites || []).map((row) => `${row.label}: ${row.actual_text}`).join(" · ")}</p></article>
+              <article><h3>Effects and data dependencies</h3><p>{(latestCrm.analytical.contributions || []).map((row) => `${row.kpi_label}: ${row.capability_label} ${row.weight_text}`).join(" · ") || latestCrm.analytical.no_double_count_note}</p><p>{latestCrm.analytical.no_double_count_note}</p></article>
             </div>
           </section>
         )}

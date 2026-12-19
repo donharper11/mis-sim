@@ -109,6 +109,43 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 </sc-if>
 <sc-live-plan></sc-live-plan>
+<sc-if value="{{ch9Visible}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;max-width:1240px;align-items:start">
+<section aria-label="Bullwhip Index" class="dc-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><div><h2 style="margin:0;font-size:16px;font-weight:700">Bullwhip Index</h2><div style="font-size:12px;color:#5E6B81">Supporting diagnostic · not in the firm score</div></div><span class="dc-chip" style="background:{{bwBadgeBg}};color:{{bwBadgeFg}}">{{bwValue}}</span></div>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{bwExplanation}}</p>
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{bwComponents}}" as="c"><div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #EBECF0;padding-top:6px;font-size:12px;flex-wrap:wrap"><span style="font-weight:600;color:#172B4D">{{c.label}}</span><span style="color:#44546F">{{c.valueText}} · {{c.detailText}}</span></div></sc-for>
+</div>
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#172B4D">Supply-chain demand signals
+<select aria-label="Supply-chain demand signals" value="{{scSelected}}" onChange="{{scSet}}" style="font:inherit;font-size:13px;font-weight:400;min-height:36px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{scOptions}}" as="o"><option value="{{o.key}}">{{o.label}}</option></sc-for></select></label>
+<p style="margin:0;font-size:12px;color:#5E6B81;line-height:1.45">{{scCostText}} · {{scSelectedDesc}}</p>
+<sc-if value="{{scRequires}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;font-weight:600;color:#7F5F01;line-height:1.45">{{scRequires}}</p></sc-if>
+<p style="margin:0;font-size:12px;color:#44546F;line-height:1.45">{{bwEffectPreview}}</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button type="button" class="btn primary" onClick="{{scSave}}" aria-disabled="{{scSaveOff}}" style="opacity:{{scSaveOpacity}}">{{scSaveLabel}}</button>
+<span role="status" style="font-size:13px;color:#216E4E">{{scMsg}}</span>
+</div>
+<sc-if value="{{scProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{scProblem}}</p></sc-if>
+</section>
+<section aria-label="CRM capabilities" class="dc-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box">
+<h2 style="margin:0;font-size:16px;font-weight:700">CRM capabilities</h2>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{crmIntro}}</p>
+<div style="border-top:1px solid #EBECF0;padding-top:8px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong style="font-size:13px">Operational CRM</strong><span class="dc-chip" style="background:{{crmOpBg}};color:{{crmOpFg}}">{{crmOpStatus}}</span></div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{crmOpNote}}</div>
+<sc-if value="{{crmOpEffects}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">{{crmOpEffects}}</div></sc-if>
+</div>
+<div style="border-top:1px solid #EBECF0;padding-top:8px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong style="font-size:13px">Analytical CRM</strong><span class="dc-chip" style="background:{{crmAnBg}};color:{{crmAnFg}}">{{crmAnStatus}}</span></div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{crmAnNote}}</div>
+<sc-for list="{{crmPrereqs}}" as="p"><div style="font-size:12px;color:{{p.fg}};line-height:1.4">{{p.mark}} {{p.label}} — {{p.actual}}</div></sc-for>
+<sc-if value="{{crmContributions}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">{{crmContributions}}</div></sc-if>
+<div style="font-size:12px;color:#5E6B81;line-height:1.45">{{crmNote}}</div>
+</div>
+</section>
+</div>
+</sc-if>
 <sc-if value="{{planVisible}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{planIsLanding}}" hint-placeholder-val="{{ false }}">
 <section class="dc-card" aria-label="Vendor demos" style="max-width:1100px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;background:#F7F8FA;box-sizing:border-box">
@@ -426,7 +463,7 @@ class Component extends DCLogic {
     var demos = props.live && props.live.demos;
     var first = demos && demos.length ? demos[0].id : 'D1';
     var saved = demos && demos.length ? ((props.live.progress || {})['demo.' + String(first).toLowerCase()] || {}) : {};
-    this.state = { view: 'landing', step: 0, maxStep: 0, gateMsg: '', unit: 8, arch: 'suite', vendor: '', tier: 1, custom: [], build: [0, 1, 2], adds: [], q: -1, wizMsg: '', added: [{ unit: 5, pid: 'SW-111', prodId: 'SW-111', app: 'Oracle Fusion Cloud ERP', module: 'Finance', used: 'Ledger, close, budgets and reporting', arch: 'Suite module', vendor: 'Oracle', tier: 'Standard', tierI: 1, adds: [], addons: [], custom: [], build: [], fit: 0.29, baseOp: 0.045, cost: 0.045, created: '2', pending: false }], uSel: 8, edit: -1, ed: null, demo: first, dstep: Number.isInteger(saved.step) ? saved.step : 0, fg: {}, fgShown: {}, demoFrom: 'landing', demoNote: '' };
+    this.state = { view: 'landing', step: 0, maxStep: 0, gateMsg: '', unit: 8, arch: 'suite', vendor: '', tier: 1, custom: [], build: [0, 1, 2], adds: [], q: -1, wizMsg: '', added: [{ unit: 5, pid: 'SW-111', prodId: 'SW-111', app: 'Oracle Fusion Cloud ERP', module: 'Finance', used: 'Ledger, close, budgets and reporting', arch: 'Suite module', vendor: 'Oracle', tier: 'Standard', tierI: 1, adds: [], addons: [], custom: [], build: [], fit: 0.29, baseOp: 0.045, cost: 0.045, created: '2', pending: false }], uSel: 8, edit: -1, ed: null, demo: first, dstep: Number.isInteger(saved.step) ? saved.step : 0, fg: {}, fgShown: {}, demoFrom: 'landing', demoNote: '', scSel: null, scSaved: null, scSaving: false, scMsg: '', scProblem: '' };
   }
   renderVals() {
     var APROD = {"SW-040": ["Spreadsheet", "Microsoft Excel", "Microsoft"], "SW-035": ["Email client", "Microsoft Outlook", "Microsoft"], "SW-100": ["Accounting system", "Sage 300", "Sage"], "SW-101": ["Design (CAD)", "Autodesk AutoCAD", "Autodesk"], "SW-110": ["ERP suite", "SAP S/4HANA", "SAP"], "SW-111": ["ERP suite", "Oracle Fusion Cloud ERP", "Oracle"], "SW-112": ["ERP suite", "Microsoft Dynamics 365", "Microsoft"], "SW-113": ["ERP suite", "Kingdee Cloud", "Kingdee"], "SW-120": ["Warehouse management", "Manhattan WMS", "Manhattan Associates"], "SW-121": ["Warehouse management", "Blue Yonder WMS", "Blue Yonder"], "SW-122": ["Manufacturing execution (MES)", "Siemens Opcenter", "Siemens"], "SW-123": ["Manufacturing execution (MES)", "Rockwell Plex", "Rockwell Automation"], "SW-124": ["Transport management", "Oracle Transportation Management", "Oracle"], "SW-125": ["Transport management", "Blue Yonder TMS", "Blue Yonder"], "SW-126": ["CRM", "Salesforce Sales Cloud", "Salesforce"], "SW-127": ["CRM", "HubSpot Sales Hub", "HubSpot"], "SW-128": ["CRM", "Salesforce Service Cloud", "Salesforce"], "SW-129": ["CRM", "ServiceNow Customer Service", "ServiceNow"], "SW-130": ["Financials", "Oracle NetSuite", "Oracle"], "SW-131": ["Financials", "Workday Financials", "Workday"], "SW-132": ["Human capital management", "Workday HCM", "Workday"], "SW-133": ["Human capital management", "SAP SuccessFactors", "SAP"], "SW-134": ["IT service management", "ServiceNow ITSM", "ServiceNow"], "SW-135": ["IT service management", "Jira Service Management", "Atlassian"], "SW-136": ["Procurement", "SAP Ariba", "SAP"], "SW-137": ["Procurement", "Coupa", "Coupa"], "SV-001": ["IT services", "In-house IT team", "Quellis (in-house)"], "SV-002": ["IT services", "Accenture", "Accenture"]};
@@ -584,7 +621,80 @@ class Component extends DCLogic {
       var t = APP_TONES[a.category] || ['#5E6B81', '#F1F2F4', 'SYS']; var r = RATING_TONES[a.rating] || ['#F1F2F4', '#44546F'];
       return { name: a.name, category: a.category, vendor: a.vendor, used_for: a.used_for || '', rating: a.rating || '', color: t[0], tint: t[1], code: t[2], ratingBg: r[0], ratingFg: r[1] };
     });
+    var ch9 = (self.props.live && self.props.live.supplyChain) || st.scSaved || null;
+    var ch9Policy = ch9 && ch9.policy ? ch9.policy : null;
+    var scSelected = st.scSel || (ch9Policy && ch9Policy.selected) || 'none';
+    var scOptions = ch9Policy ? (ch9Policy.options || []).map(function (o) {
+      var cost = o.cost_text && o.cost_text !== 'No extra cost' && o.cost_text !== 'No additional cost' ? ' · ' + o.cost_text : '';
+      var req = o.requires_text && !o.available ? ' (' + o.requires_text + ')' : '';
+      return { key: o.key, label: o.label + cost + req };
+    }) : [];
+    var scChosen = ch9Policy ? ((ch9Policy.options || []).filter(function (o) { return o.key === scSelected; })[0] || {}) : {};
+    var scLocked = !!(self.props.live && self.props.live.locked);
+    var scSame = !!(ch9Policy && String(scSelected) === String(ch9Policy.selected));
+    var scSaveDisabled = !ch9Policy || scLocked || scSame || !!st.scSaving;
+    var scMsg = st.scMsg || '';
+    if (!scMsg && ch9Policy && String(ch9Policy.selected) !== String(ch9Policy.current)) {
+      scMsg = 'Saved for this round · takes effect when the round closes.';
+    }
+    var bw = ch9 && ch9.bullwhip ? ch9.bullwhip : null;
+    var bwValue = bw ? bw.value_text : '';
+    var bwHot = !!(bw && Number(bw.value) > 1.1);
+    var bwComponents = bw ? (bw.components || []).map(function (c) { return { label: c.label, valueText: c.value_text, detailText: c.detail_text }; }) : [];
+    var crm = ch9 && ch9.crm ? ch9.crm : null;
+    var crmOp = crm && crm.operational ? crm.operational : null;
+    var crmAn = crm && crm.analytical ? crm.analytical : null;
+    var crmPrereqs = crmAn ? (crmAn.prerequisites || []).map(function (p) {
+      return { label: p.label, actual: p.actual_text, mark: p.passed ? '✓' : '○', fg: p.passed ? '#216E4E' : '#7F5F01' };
+    }) : [];
+    var crmContributions = crmAn && crmAn.contributions && crmAn.contributions.length
+      ? crmAn.contributions.map(function (c) { return c.kpi_label + ': ' + c.capability_label + ' ' + c.weight_text; }).join(' · ')
+      : '';
+    var scSave = function () {
+      if (!ch9Policy || scLocked || st.scSaving) return;
+      if (scSame) { self.setState({ scMsg: 'This supply-chain choice is already saved for this round.' }); return; }
+      if (!self.props.onSaveSupplyChain) { self.setState({ scProblem: 'Saving is not available.', scMsg: '' }); return; }
+      self.setState({ scSaving: true, scMsg: 'Saving…', scProblem: '' });
+      var rev = self.props.live && self.props.live.revision != null ? self.props.live.revision : 0;
+      Promise.resolve(self.props.onSaveSupplyChain(scSelected, rev)).then(function (res) {
+        if (!res || res.error) {
+          self.setState({ scSaving: false, scMsg: '', scProblem: (res && res.error) || 'The supply-chain choice could not be saved.' });
+          return;
+        }
+        var next = res.data && res.data.supply_chain ? res.data.supply_chain : null;
+        self.props.live = Object.assign({}, self.props.live, {
+          supplyChain: next,
+          revision: res.data ? res.data.revision : (self.props.live && self.props.live.revision),
+          budget: res.data && res.data.budget ? res.data.budget : (self.props.live && self.props.live.budget),
+          decisions: res.data && res.data.decisions ? res.data.decisions : (self.props.live && self.props.live.decisions)
+        });
+        self.setState({
+          scSaving: false, scSaved: next, scSel: next && next.policy ? next.policy.selected : scSelected,
+          scProblem: '', scMsg: 'Saved. It takes effect when the round closes.'
+        });
+      }).catch(function () { self.setState({ scSaving: false, scMsg: '', scProblem: 'The supply-chain choice could not be saved.' }); });
+    };
     return {
+      ch9Visible: !!ch9Policy,
+      bwValue: bwValue, bwBadgeBg: bwHot ? '#FFF7D6' : '#F1F2F4', bwBadgeFg: bwHot ? '#7F5F01' : '#44546F',
+      bwExplanation: bw ? bw.explanation : '', bwComponents: bwComponents,
+      bwEffectPreview: scChosen.effect_preview || (bw ? bw.effect_preview : ''),
+      scSelected: scSelected, scOptions: scOptions,
+      scSet: function (ev) { self.setState({ scSel: ev && ev.target ? ev.target.value : ev, scMsg: '', scProblem: '' }); },
+      scCostText: scChosen.cost_text || (ch9Policy ? ch9Policy.cost_text : ''),
+      scSelectedDesc: scChosen.description || '',
+      scRequires: scChosen.available === false ? (scChosen.requires_text || '') : '', scSave: scSave,
+      scSaveLabel: st.scSaving ? 'Saving…' : 'Save supply-chain signals',
+      scSaveOff: scSaveDisabled ? 'true' : 'false', scSaveOpacity: scSaveDisabled ? '.5' : '1',
+      scMsg: scMsg, scProblem: st.scProblem || '',
+      crmIntro: crm ? crm.intro : '',
+      crmOpStatus: crmOp ? crmOp.status_text : '', crmOpBg: crmOp && crmOp.enabled ? '#DCFFF1' : '#F1F2F4',
+      crmOpFg: crmOp && crmOp.enabled ? '#216E4E' : '#44546F', crmOpNote: crmOp ? crmOp.note : '',
+      crmOpEffects: crmOp ? (crmOp.effects || []).join(' · ') : '',
+      crmAnStatus: crmAn ? crmAn.status_text : '', crmAnBg: crmAn && crmAn.enabled ? '#DCFFF1' : '#FFF7D6',
+      crmAnFg: crmAn && crmAn.enabled ? '#216E4E' : '#7F5F01', crmAnNote: crmAn ? crmAn.note : '',
+      crmPrereqs: crmPrereqs, crmContributions: crmContributions,
+      crmNote: crmAn ? crmAn.no_double_count_note : '',
       platform: pfeat.map(function (p) { return { k: PN[p], v: Math.round(PR[p] * 100) + ' / 100', fg: wfg(PR[p]) }; }),
       liveHasApps: liveApps.length > 0, liveAppCount: liveApps.length, liveApps: liveApps,
       isLanding: st.view === 'landing' && !(self.props.live && self.props.live.demos && self.props.live.demos.length), isExisting: st.view === 'existing', isWizard: st.view === 'wizard', isDemo: st.view === 'demo', dm: self.demoVals(U),

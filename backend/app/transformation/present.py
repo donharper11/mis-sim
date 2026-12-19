@@ -10,12 +10,13 @@ import copy
 from typing import Any
 
 from app.api.words import humanize
+from app.transformation import ch9
 from app.transformation.map import build_enterprise_map
 from app.transformation.governance import (
     build_view as build_governance_view,
     pending_policy,
 )
-from app.transformation.model import DecisionError, apply_decisions, delivery_lead, unlock_ok
+from app.transformation.model import DecisionError, apply_decisions, delivery_lead, effective_use, unlock_ok
 from app.transformation.objectives import (
     build_view as build_objectives_view,
     gate_ok,
@@ -78,6 +79,13 @@ def student_problem(message: str, budget_left: float) -> str:
         reason = message.split(": ", 1)[1] if ": " in message else message
         reason = reason.strip().rstrip(".")
         return (reason[:1].upper() + reason[1:] + ".") if reason else "Check the governance policy."
+    if any(token in message.lower() for token in (
+        "supply-chain", "signal sharing", "collaboration channel", "collaborative planning",
+        "share demand forecasts", "supply-chain demand signals",
+    )):
+        reason = message.split(": ", 1)[1] if ": " in message else message
+        reason = reason.strip().rstrip(".")
+        return (reason[:1].upper() + reason[1:] + ".") if reason else "Check the supply-chain demand-signal choice."
     if "not available yet:" in message:
         why = message.split("not available yet:", 1)[1].strip()
         if why:
@@ -177,6 +185,10 @@ def _history(content: dict[str, Any], history: list[tuple[int, dict[str, Any]]])
             row["audit_report"] = record["audit_report"]
         if isinstance(record.get("governance_policy"), dict):
             row["governance_policy"] = record["governance_policy"]
+        if isinstance(record.get("bullwhip"), dict):
+            row["bullwhip"] = record["bullwhip"]
+        if isinstance(record.get("crm"), dict):
+            row["crm"] = record["crm"]
         rows.append(row)
     return rows
 
@@ -209,6 +221,7 @@ def build_student_view(
     need_names = {item["id"]: item["name"] for item in display["needs"]}
     pending_objectives = pending_selection(content, commands)
     pending_governance = pending_policy(content, commands)
+    pending_supply_chain = ch9.pending_policy(content, commands)
     gate_team = copy.deepcopy(team)
     if pending_objectives is not None:
         gate_team.objectives = list(pending_objectives)
@@ -251,6 +264,7 @@ def build_student_view(
         adopted = team.adopt.get(option_key, 0.0)
         lead = int(option["lead"])
         asset_class = option.get("asset_class") or "infrastructure"
+        role_tags = list(((content.get("crm") or {}).get("role_tags") or {}).get(option_key, []))
         options.append({
             "key": option_key,
             "label": option["name"],
@@ -282,6 +296,7 @@ def build_student_view(
             "status_text": status_text,
             "objective_gate": gate_text or None,
             "objective_gate_keys": gate_keys,
+            "role_tags": role_tags,
             "requires_objectives": [label_for(content, key) for key in gate_keys],
             "slip_text": _slip_text(content, option_key, staff) if status == "available" else None,
             "adoption_text": f"In use by {adopted * 100:.1f}% of the people it serves" if adopted > 0 else None,
@@ -297,6 +312,18 @@ def build_student_view(
         commands=commands,
         unlock_ok=unlock_ok,
     )
+    supply_chain_view = None
+    if ch9.block(content) is not None:
+        probe_team = copy.deepcopy(trial if projected is not None else team)
+        probe_E, _probe_fit = effective_use(content, probe_team, round_number)
+        supply_chain_view = ch9.build_view(
+            content, team, round_number, probe_E, pending=pending_supply_chain,
+        )
+        if supply_chain_view is not None:
+            enterprise_map["diagnostics"] = {
+                "bullwhip": supply_chain_view["bullwhip"],
+                "crm": supply_chain_view["crm"],
+            }
 
     platform = display["platforms"].get(team.platform)
     if not platform:
@@ -449,6 +476,7 @@ def build_student_view(
             content, team, round_number, pending=pending_governance,
             estate_team=trial if projected is not None else team,
         )) is not None else {}),
+        **({"supply_chain": supply_chain_view} if supply_chain_view is not None else {}),
         "map": enterprise_map,
         "decisions": commands,
         "history": _history(content, history),

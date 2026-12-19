@@ -32,9 +32,9 @@ COMMAND_CATEGORIES = {
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
     "model_training": "transformation", "model_objectives": "transformation",
-    "model_governance": "transformation",
+    "model_governance": "transformation", "model_supply_chain": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_governance"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_governance", "model_supply_chain"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
 MODEL_TRAINING_FORMATS = {"class", "online", "vendor", "job"}
@@ -47,6 +47,9 @@ MODEL_BUY_OPTIONAL_FIELDS = {
 }
 MODEL_TRAINING_OPTIONAL_FIELDS = {
     "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
+}
+MODEL_SUPPLY_CHAIN_VALUES = {
+    "signal_sharing": {"none", "forecast", "collaborative"},
 }
 MODEL_GOVERNANCE_VALUES = {
     "ownership": {"none", "assigned"},
@@ -81,6 +84,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_training": ("target", "train"),
     "model_objectives": ("objectives",),
     "model_governance": ("ownership", "access", "quality_gate", "retention", "audit_cadence"),
+    "model_supply_chain": ("signal_sharing",),
 }
 NULLABLE_COMMAND_FIELDS = {"primary_for", "entity", "tier", "owner", "sponsor", "asset", "note"}
 
@@ -172,6 +176,7 @@ class CommandV1(StrictModel):
     quality_gate: str | None = None
     retention: str | None = None
     audit_cadence: str | None = None
+    signal_sharing: str | None = None
     # P2 transformation rich decision fields (optional on model_buy; absent = calibrated default).
     addons: dict[str, StrictInt] | None = None
     training_format: str | None = None
@@ -240,6 +245,11 @@ class CommandV1(StrictModel):
                     raise ValueError("model_objectives cannot repeat an objective")
             if self.op == "model_governance":
                 for field, allowed in MODEL_GOVERNANCE_VALUES.items():
+                    value = getattr(self, field)
+                    if value not in allowed:
+                        raise ValueError(f"{field} must be one of {', '.join(sorted(allowed))}")
+            if self.op == "model_supply_chain":
+                for field, allowed in MODEL_SUPPLY_CHAIN_VALUES.items():
                     value = getattr(self, field)
                     if value not in allowed:
                         raise ValueError(f"{field} must be one of {', '.join(sorted(allowed))}")

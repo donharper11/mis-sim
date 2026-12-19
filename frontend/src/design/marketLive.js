@@ -137,6 +137,7 @@ export function mapLive(view) {
       fitText: option.fit_text,
       slip: option.slip_text || "",
       adoption: option.adoption_text || "",
+      roleTags: Array.isArray(option.role_tags) ? option.role_tags : [],
     };
   });
   return {
@@ -181,6 +182,7 @@ export function mapLive(view) {
     platform: view?.platform?.label || "",
     objectives: view?.objectives || null,
     governance: view?.governance || null,
+    supplyChain: view?.supply_chain || null,
     decisions: Array.isArray(view?.decisions) ? view.decisions : [],
   };
 }

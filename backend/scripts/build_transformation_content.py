@@ -664,6 +664,137 @@ DATA_KPI_WEIGHTS = {
     "K12_inv_acc": {"nosql_store": .06, "big_data_processing": .08},
     "K6_churn": {"data_mining": .10},
 }
+# Pack 0.8.0 (design/16 C16-3): Chapter 9 Bullwhip Index and CRM roles.
+# Causal effects are explicitly activated by a supply-chain signal-sharing decision so
+# that 0.8.0 with no Ch 9 decisions still reproduces the 0.7.0 calibration exactly.
+BULLWHIP = {
+    "enabled": True,
+    "kpi": "K23_bullwhip",
+    "label": "Bullwhip Index",
+    "baseline": 1.0,
+    "raw_cap": 10.0,
+    "damp_cap": 0.8,
+    "damp_weights": {
+        "supplier_collaboration": 0.35,
+        "supplier_visibility": 0.18,
+        "edi_customer": 0.10,
+        "demand_forecasting": 0.22,
+        "forecast_accuracy": 0.15,
+    },
+    "policy": {
+        "label": "Supply-chain demand signals",
+        "intro": "The Bullwhip Index compares how much orders swing against how much demand swings. It is measured every round. Choose how the firm shares demand signals so the index affects supplier reliability, inventory and forecast accuracy.",
+        "default": "none",
+        "options": {
+            "none": {
+                "label": "Separate forecasts",
+                "description": "No shared demand signals. Bullwhip is measured as a warning but does not yet affect supplier allocation, safety stock or forecasting.",
+                "cost": 0.0,
+                "damp_bonus": 0.0,
+                "effects_enabled": False,
+                "visibility_bonus": 0.0,
+                "supplier_collaboration_bonus": 0.0,
+                "requires_any_live": [],
+                "requires_all_live": [],
+                "requires_text": "",
+            },
+            "forecast": {
+                "label": "Share demand forecasts",
+                "description": "Send regular demand forecasts to suppliers. The index now drives supplier stability, safety stock and forecast planning.",
+                "cost": 0.015,
+                "damp_bonus": 0.10,
+                "effects_enabled": True,
+                "visibility_bonus": 0.04,
+                "supplier_collaboration_bonus": 0.04,
+                "requires_any_live": ["scm_suite", "extranet", "edi", "supplier_exchange"],
+                "requires_all_live": [],
+                "requires_text": "Needs a supplier collaboration channel live: supply chain suite, supplier extranet, EDI service or supplier collaboration exchange.",
+            },
+            "collaborative": {
+                "label": "Collaborative planning with suppliers",
+                "description": "Plan demand and supply together with suppliers every round. Strongest dampening; the index drives supplier stability, safety stock and forecasting.",
+                "cost": 0.035,
+                "damp_bonus": 0.20,
+                "effects_enabled": True,
+                "visibility_bonus": 0.08,
+                "supplier_collaboration_bonus": 0.06,
+                "requires_any_live": ["scm_suite", "extranet", "edi", "supplier_exchange"],
+                "requires_all_live": ["integration"],
+                "requires_text": "Needs a supplier collaboration channel and integration live.",
+            },
+        },
+    },
+    "effects": {
+        "threshold": 1.05,
+        "scale": 1.5,
+        "supplier_stability_penalty": 0.08,
+        "supplier_floor": 0.02,
+        "forecast_penalty": 0.20,
+        "buffer_share": 0.08,
+        "buffer_cap": 0.15,
+        "staff_turnover_coefficient": 0.0,
+    },
+    "components": {
+        "raw": "Order vs demand swing",
+        "damp": "Signal sharing dampening",
+        "supplier_collaboration": "Supply-chain collaboration",
+        "supplier_visibility": "Supplier visibility",
+        "edi_customer": "EDI links",
+        "demand_forecasting": "Demand forecasting",
+        "forecast_accuracy": "Forecast accuracy",
+        "policy": "Signal-sharing policy",
+    },
+    "texts": {
+        "baseline_note": "Round 1 is the baseline. The index is measured at each round close and used one round later.",
+        "no_effect_note": "The index is a warning only. Choose Share demand forecasts or Collaborative planning to make it affect supplier reliability, inventory and forecast accuracy.",
+        "effect_note": "Prior-round Bullwhip Index {prior} is above {threshold}. Forecast accuracy is reduced by up to {forecast}; supplier stability is reduced by {supplier}; extra safety stock is {buffer} of forecast.",
+        "ok_note": "Prior-round Bullwhip Index {prior} is at or below {threshold}; no penalty this round.",
+    },
+}
+CRM = {
+    "intro": "Operational CRM runs the daily sales and service process. Analytical CRM turns clean customer data and analytics into churn and segment insight.",
+    "operational": {
+        "label": "Operational CRM",
+        "caps": {
+            "sales_pipeline": "Sales pipeline",
+            "service_case_mgmt": "Service case management",
+            "customer_360": "Customer 360",
+            "customer_portal": "Customer portal",
+        },
+        "pass_level": 0.05,
+        "active_note": "Operational CRM is active through {sources}.",
+        "inactive_note": "No operational CRM capability is live yet. Buy Salesforce or HubSpot on Applications.",
+        "effects": [
+            "Quotes and orders use one customer record",
+            "Service cases resolve faster",
+            "Customer 360 gives sales and service the full relationship",
+        ],
+    },
+    "analytical": {
+        "label": "Analytical CRM",
+        "max_customer_error": 0.05,
+        "pass_level": 0.05,
+        "data_stores": ["warehouse", "lake", "nosql_store"],
+        "analytics_caps": ["reporting_olap", "demand_forecasting", "data_mining"],
+        "insight_caps": ["ai_churn_prediction", "customer_analytics"],
+        "prerequisites": [
+            {"key": "customer_data", "label": "Clean customer data", "detail": "Customer master error must be 5% or lower."},
+            {"key": "data_store", "label": "Data store live", "detail": "A data warehouse, lake or NoSQL store must be live."},
+            {"key": "analytics", "label": "Analytics live", "detail": "BI/OLAP, forecasting, analytics add-on or data-mining workbench."},
+            {"key": "insight", "label": "Customer insight live", "detail": "Churn prediction or customer analytics capability."},
+        ],
+        "active_note": "Analytical CRM is enabled by clean customer data, a live data store, analytics and {insights}.",
+        "locked_note": "Analytical CRM is locked until every prerequisite is met.",
+        "no_double_count_note": "Existing capability weights already count these effects; Analytical CRM does not add a second score.",
+    },
+    "role_tags": {
+        "salesforce": ["Operational CRM"],
+        "hubspot": ["Operational CRM"],
+        "customer_value_platform": ["Operational CRM", "Analytical CRM"],
+        "ai_churn": ["Analytical CRM"],
+        "data_mining_workbench": ["Analytics for CRM"],
+    },
+}
 GOVERNANCE = {
     "intro": "Set simple firm-wide rules for who owns data, who can see it, how new records are checked, how long records are kept, and how often data quality is audited.",
     "defaults": {
@@ -846,6 +977,8 @@ def content(version: str = "0.7.0") -> dict:
         for asset in BASELINE["assets"]
     ]}
     cap_entity = {cap: (list(dep) if isinstance(dep, tuple) else [dep]) for cap, dep in {**m.CAP_ENTITY, **EXTRA_CAP_ENTITY}.items()}
+    if features:
+        cap_entity["customer_analytics"] = ["customer"]
     extra_weights = {key: dict(values) for key, values in KPI_EXTRA_WEIGHTS.items()}
     if features:
         for key, values in OBJECTIVE_KPI_WEIGHTS.items():
@@ -910,7 +1043,8 @@ def content(version: str = "0.7.0") -> dict:
             "platforms": {"legacy": "Legacy server room", "cloud": "Public cloud", "onprem": "On premises", "hybrid": "Hybrid"},
             "entities": ENTITY_DISPLAY,
             "market": ["revenue", "operating_profit", "op_margin", "demand", "sold"],
-            "measures": MEASURES,
+            "measures": ({**MEASURES, "K23_bullwhip": {"name": "Bullwhip Index", "format": "number"}}
+                         if features else MEASURES),
             "rival_companies": RIVAL_COMPANIES,
             "incumbents": INCUMBENTS,
             "industry_label": "Battery manufacturing",
@@ -973,7 +1107,7 @@ def content(version: str = "0.7.0") -> dict:
             "rules": OBJECTIVE_RULES,
             "survival": SURVIVAL,
             "competitive_advantage": COMPETITIVE_ADVANTAGE,
-        }, "governance": GOVERNANCE} if features else {}),
+        }, "governance": GOVERNANCE, "bullwhip": BULLWHIP, "crm": CRM} if features else {}),
         "scripts": scripts,
     }
 

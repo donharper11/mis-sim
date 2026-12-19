@@ -258,8 +258,17 @@ rebind live sections without an explicit decision.
   `test_transformation_governance.py` (9 passed), `prove_governance.py` (10 checks, clean
   diagnostics), objectives and 0.7.0 proofs passed. Deployed in code release `4713375`;
   0.8.0 registry refreshed while unbound. **Next queued slice:** CURRIC-04 (Ch 9).
-- [ ] **CURRIC-04 — QUEUED:** Ch 9 supporting Bullwhip Index (turnover/supplier reliability/
-  forecast accuracy), operational vs analytical CRM, SCM/ERP/MES/CRM outcome wiring.
+- [x] **CURRIC-04 — DONE (2026-12-19):** Ch 9 supporting Bullwhip Index and supply-chain
+  signal-sharing decision (`model_supply_chain`), deterministic lagged forecast/supplier/
+  safety-stock effects, SCM visibility dampening, operational vs analytical CRM derivation
+  with data prerequisites and `customer_analytics`, no duplicate counting, Application card/
+  chart, Dashboard/Enterprise-map/Debrief diagnostics and Marketplace role tags. Neutral
+  0.8.0 parity and B6 calibration remain exact; effects activate only from explicit
+  signal-sharing decisions. Evidence:
+  [Laudon Ch 9 report](docs/laudon-ch9-bullwhip-crm-2026-12-19.md);
+  `test_transformation_ch9.py` (11 passed), `prove_ch9.py` (13 checks, clean diagnostics),
+  objectives and governance proofs plus 0.7.0 regressions passed. **Next queued slice:**
+  CURRIC-05 (Ch 2 system roles + Power BI/Tableau).
 - [ ] **CURRIC-05 — QUEUED:** Ch 2 TPS/MIS/DSS/ESS system roles, DSS/ESS derivation from
   data/AI/portal configuration, named Power BI/Tableau products.
 - [ ] **CURRIC-06 — QUEUED:** Ch 2 management-level AI personas and restored Inbox requests

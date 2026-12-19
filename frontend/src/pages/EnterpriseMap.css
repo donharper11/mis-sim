@@ -160,3 +160,6 @@
 .em-flow-row.is-blocked { border-color: #f0d491; background: #fffbf2; }
 .em-flow-row.is-blocked strong { color: #7f5f01; }
 .em-flow-row.is-legacy { border-style: dashed; }
+.em-diagnostics { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 7px 12px; border: 1px solid #dcdfe4; border-radius: 7px; background: #fff; font-size: 12px; color: #44546f; line-height: 1.45; }
+.em-diagnostics strong { color: #172b4d; margin-right: 4px; }
+.em-diagnostics em { color: #5e6b81; font-style: normal; }

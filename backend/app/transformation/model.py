@@ -27,6 +27,8 @@ from typing import Any
 
 import yaml
 
+from app.transformation import ch9
+from app.transformation.ch9 import Ch9Error
 from app.transformation.governance import (
     GovernanceError,
     apply_policy as apply_governance_policy,
@@ -100,6 +102,7 @@ def check_content(c: dict[str, Any]) -> None:
     _check_decision_fields(c)
     _check_objectives(c)
     _check_governance(c)
+    _check_ch9(c)
 
 
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
@@ -199,6 +202,119 @@ def _check_decision_fields(c: dict[str, Any]) -> None:
     for key, value in effects.items():
         if not isinstance(value, (int, float)):
             raise ValueError(f"decision_fields.rollout_effects.{key} must be numeric")
+
+def _check_ch9(c: dict[str, Any]) -> None:
+    """Validate optional pack 0.8.0 Bullwhip Index and CRM role content."""
+    bull = c.get("bullwhip")
+    crm = c.get("crm")
+    if bull is None and crm is None:
+        return
+    options = c.get("options") or {}
+    if bull is not None:
+        if not isinstance(bull, dict):
+            raise ValueError("bullwhip must be an object")
+        kpi = bull.get("kpi")
+        if not isinstance(kpi, str) or not kpi.strip():
+            raise ValueError("bullwhip.kpi is required")
+        if kpi in (c.get("scoring") or {}).get("kpis", {}) or kpi in (c.get("kpis") or {}).get("rules", {}):
+            raise ValueError("bullwhip KPI must be a supporting diagnostic, not a balanced-scorecard KPI")
+        for field in ("baseline", "raw_cap", "damp_cap"):
+            value = bull.get(field)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"bullwhip.{field} must be numeric")
+        if bull["raw_cap"] <= 0 or not 0 <= bull["damp_cap"] <= 1:
+            raise ValueError("bullwhip raw_cap must be positive and damp_cap must be between 0 and 1")
+        weights = bull.get("damp_weights")
+        if not isinstance(weights, dict) or not weights or any(
+            isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 for value in weights.values()
+        ):
+            raise ValueError("bullwhip.damp_weights must map components to non-negative numbers")
+        policy = bull.get("policy")
+        if not isinstance(policy, dict) or not str(policy.get("label") or "").strip() or not str(policy.get("intro") or "").strip():
+            raise ValueError("bullwhip.policy needs a label and intro")
+        rows = policy.get("options")
+        if not isinstance(rows, dict) or not rows:
+            raise ValueError("bullwhip.policy.options must not be empty")
+        if policy.get("default") not in rows:
+            raise ValueError("bullwhip.policy.default must be an option")
+        for key, row in rows.items():
+            if not isinstance(row, dict) or not str(row.get("label") or "").strip() or not str(row.get("description") or "").strip():
+                raise ValueError(f"bullwhip policy option {key} needs a label and description")
+            if isinstance(row.get("cost"), bool) or not isinstance(row.get("cost"), (int, float)) or row["cost"] < 0:
+                raise ValueError(f"bullwhip policy option {key} cost must be non-negative")
+            if not isinstance(row.get("effects_enabled"), bool):
+                raise ValueError(f"bullwhip policy option {key} effects_enabled must be true or false")
+            for numeric in ("damp_bonus", "visibility_bonus", "supplier_collaboration_bonus"):
+                value = row.get(numeric, 0.0)
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                    raise ValueError(f"bullwhip policy option {key} {numeric} must be non-negative")
+            for list_field in ("requires_any_live", "requires_all_live"):
+                names = row.get(list_field, [])
+                if not isinstance(names, list) or any(name not in options for name in names):
+                    raise ValueError(f"bullwhip policy option {key} {list_field} must name options")
+                if names and not str(row.get("requires_text") or "").strip():
+                    raise ValueError(f"bullwhip policy option {key} needs requires_text")
+        effects = bull.get("effects")
+        if not isinstance(effects, dict):
+            raise ValueError("bullwhip.effects is required")
+        threshold = effects.get("threshold")
+        scale = effects.get("scale")
+        if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) or threshold < 0:
+            raise ValueError("bullwhip.effects.threshold must be non-negative")
+        if isinstance(scale, bool) or not isinstance(scale, (int, float)) or scale <= 0:
+            raise ValueError("bullwhip.effects.scale must be positive")
+        for field in ("supplier_stability_penalty", "supplier_floor", "forecast_penalty", "buffer_share", "buffer_cap", "staff_turnover_coefficient"):
+            value = effects.get(field)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                raise ValueError(f"bullwhip.effects.{field} must be non-negative")
+        for field in ("components", "texts"):
+            block_value = bull.get(field)
+            if not isinstance(block_value, dict) or not block_value or any(not str(v).strip() for v in block_value.values()):
+                raise ValueError(f"bullwhip.{field} must be a non-empty string map")
+        if bull.get("kpi") != "K23_bullwhip":
+            raise ValueError("bullwhip.kpi must be K23_bullwhip")
+        if (c.get("display") or {}).get("measures", {}).get("K23_bullwhip") is None:
+            raise ValueError("display.measures.K23_bullwhip is required with bullwhip")
+    if crm is not None:
+        if not isinstance(crm, dict) or not str(crm.get("intro") or "").strip():
+            raise ValueError("crm.intro is required")
+        op = crm.get("operational")
+        if not isinstance(op, dict) or not str(op.get("label") or "").strip() or not isinstance(op.get("caps"), dict) or not op["caps"]:
+            raise ValueError("crm.operational needs a label and capability map")
+        for field in ("active_note", "inactive_note"):
+            if not str(op.get(field) or "").strip():
+                raise ValueError(f"crm.operational.{field} is required")
+        if not isinstance(op.get("pass_level"), (int, float)) or not 0 <= op["pass_level"] <= 1:
+            raise ValueError("crm.operational.pass_level must be between 0 and 1")
+        if not isinstance(op.get("effects"), list) or not op["effects"]:
+            raise ValueError("crm.operational.effects must not be empty")
+        an = crm.get("analytical")
+        if not isinstance(an, dict) or not str(an.get("label") or "").strip():
+            raise ValueError("crm.analytical needs a label")
+        for field in ("max_customer_error", "pass_level"):
+            if isinstance(an.get(field), bool) or not isinstance(an.get(field), (int, float)) or not 0 <= an[field] <= 1:
+                raise ValueError(f"crm.analytical.{field} must be between 0 and 1")
+        for field in ("data_stores", "analytics_caps", "insight_caps", "prerequisites"):
+            if not isinstance(an.get(field), list) or not an[field]:
+                raise ValueError(f"crm.analytical.{field} must not be empty")
+        if any(name not in options for name in an["data_stores"]):
+            raise ValueError("crm.analytical.data_stores must name options")
+        prereq_keys = {row.get("key") for row in an["prerequisites"] if isinstance(row, dict)}
+        if not {"customer_data", "data_store", "analytics", "insight"} <= prereq_keys:
+            raise ValueError("crm.analytical.prerequisites must cover customer_data, data_store, analytics and insight")
+        for row in an["prerequisites"]:
+            if not isinstance(row, dict) or not str(row.get("label") or "").strip() or not str(row.get("detail") or "").strip():
+                raise ValueError("crm.analytical prerequisite needs a label and detail")
+        for field in ("active_note", "locked_note", "no_double_count_note"):
+            if not str(an.get(field) or "").strip():
+                raise ValueError(f"crm.analytical.{field} is required")
+        tags = crm.get("role_tags")
+        if not isinstance(tags, dict) or any(key not in options for key in tags) or any(
+            not isinstance(values, list) or not values or any(not str(value).strip() for value in values)
+            for values in tags.values()
+        ):
+            raise ValueError("crm.role_tags must map known options to label lists")
+
 
 def _check_governance(c: dict[str, Any]) -> None:
     """Validate the optional pack 0.8.0 governance policy, audit and file-silo content."""
@@ -533,6 +649,10 @@ class Team:
     objective_disruption_until: int = 0
     governance: dict[str, str] = field(default_factory=dict)
     audit_history: list[dict] = field(default_factory=list)
+    supply_chain_policy: str = "none"
+    bullwhip_prev: float = 1.0
+    demand_history: list[float] = field(default_factory=list)
+    order_history: list[float] = field(default_factory=list)
 
 
 def new_team(c: dict[str, Any], name: str) -> Team:
@@ -736,8 +856,16 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             apply_governance_policy(c, team, t, governance_decisions[0]["governance"])
         except GovernanceError as exc:
             raise DecisionError(f"{team.name} R{t}: {exc}") from exc
+    supply_decisions = [d for d in decisions if "supply_chain" in d]
+    if len(supply_decisions) > 1:
+        raise DecisionError(f"{team.name} R{t}: save only one supply-chain demand-signal choice each round")
+    if supply_decisions:
+        try:
+            ch9.apply_policy(c, team, t, supply_decisions[0]["supply_chain"])
+        except Ch9Error as exc:
+            raise DecisionError(f"{team.name} R{t}: {exc}") from exc
     for d in decisions:
-        if "objectives" in d or "governance" in d:
+        if "objectives" in d or "governance" in d or "supply_chain" in d:
             continue
         if "audit" in d:
             team.audited.add(d["audit"]); _spend(team, "audits", data["audit_cost"])
@@ -788,6 +916,9 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
     governance_cost = governance_policy_cost(c, governance_policy_for_team(c, team))
     if governance_cost:
         _spend(team, "governance", governance_cost)
+    supply_chain_cost = ch9.policy_cost(c, ch9.policy_for_team(c, team))
+    if supply_chain_cost:
+        _spend(team, "supply-chain signals", supply_chain_cost)
     for kind, n in team.hires.items():
         _spend(team, f"staff {kind}", c["hires"][kind]["cost"] * n)
     for e in team.cleansing:
@@ -912,6 +1043,13 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
         if bonus:
             for cap, value in bonus.items():
                 E[cap] = min(1.0, E.get(cap, 0.0) + value * A)
+    if ch9.block(c):
+        bonus = ch9.capability_bonus(c, team, t)
+        for cap, value in bonus.items():
+            if value:
+                E[cap] = min(1.0, E.get(cap, 0.0) + value)
+        if "customer_analytics" in E and not ch9.analytical_ready(c, team, t, E):
+            E["customer_analytics"] = 0.0
     fit_avg = sum(fits) / len(fits) if fits else use["fit_default"]
     return E, fit_avg
 
@@ -974,6 +1112,7 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
     season = mk["season"][(t - 1) % len(mk["season"])]
     market = n * mk["team_base_mwh"] * (1 + mk["incumbent_slots"]) * (1 + mk["volume_growth"]) ** (t - 1) * season
     ks = []
+    Es: list[dict[str, float]] = []
     for s, dec in zip(st, decisions):
         apply_decisions(c, s, t, dec)
         update_data_quality(c, s, t)
@@ -984,6 +1123,7 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
                 s.audit_history.append(audit_report)
         E, fit_avg = effective_use(c, s, t)
         s.E = E
+        Es.append(E)
         record = kpis(c, s, t, E, fit_avg)
         if governance_block(c) is not None:
             record["governance_policy"] = governance_policy_for_team(c, s) or {}
@@ -991,6 +1131,17 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
             record["audit_report"] = audit_report
         record["why"] = explain_step4(c, s, t, E, fit_avg)
         ks.append(record)
+    effect_states: list[dict[str, Any]] = []
+    for s, m in zip(st, ks):
+        state = ch9.effect_state(c, s) if ch9.block(c) else {}
+        effect_states.append(state)
+        if state.get("forecast_penalty", 0.0) > 0:
+            m["forecast_q"] = max(0.0, m["forecast_q"] - state["forecast_penalty"])
+            m["why"]["forecast_q"]["value"] = m["forecast_q"]
+            m["why"]["forecast_q"]["bullwhip_penalty"] = {
+                "prior": state["prior"], "threshold": state["threshold"],
+                "penalty": state["forecast_penalty"], "policy": state["policy"],
+            }
     at = mk["attractiveness"]
     A = []
     for s, m in zip(st, ks):
@@ -1005,7 +1156,17 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
     demand = [market * share * (1 + mk["churn_base"] - s.churn_prev) for share, s in zip(shares, st)]
     forecast = [d if perfect_forecast else m["forecast_q"] * d + (1 - m["forecast_q"]) * s.last_demand
                 for s, m, d in zip(st, ks, demand)]
-    plan = [max(0.0, f - s.inv) for f, s in zip(forecast, st)]
+    plan = []
+    buffer_amounts = []
+    for f, s, state in zip(forecast, st, effect_states):
+        share = state.get("buffer_share", 0.0) if state else 0.0
+        if share > 0:
+            buffer_amount = f * share
+            plan.append(max(0.0, f + buffer_amount - s.inv))
+            buffer_amounts.append(buffer_amount)
+        else:
+            plan.append(max(0.0, f - s.inv))
+            buffer_amounts.append(0.0)
     order = [p / m["K11_yield"] for p, m in zip(plan, ks)]
     sup = c["suppliers"]
     pay = sup["payment"]
@@ -1013,8 +1174,16 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
     for supplier in sup["list"]:
         cap_share, w = supplier["share"], supplier["weights"]
         base_cap = n * sup["base_per_team"] * (1 + sup["growth"]) ** (t - 1) * cap_share
-        B = [w["visibility"] * m["visibility"] + w["payment"] * (m[pay["kpi"]] - pay["floor"]) / pay["span"] + w["stability"] * m["forecast_q"]
-             for m in ks]
+        B = []
+        for m, state in zip(ks, effect_states):
+            value = (w["visibility"] * m["visibility"]
+                     + w["payment"] * (m[pay["kpi"]] - pay["floor"]) / pay["span"]
+                     + w["stability"] * m["forecast_q"])
+            penalty = state.get("supplier_stability_penalty", 0.0) if state else 0.0
+            if penalty > 0:
+                floor = float((ch9.block(c) or {}).get("effects", {}).get("supplier_floor", 0.02))
+                value = max(floor, value - penalty)
+            B.append(value)
         bsum = sum(b ** sup["k"] for b in B)
         want = [o * cap_share for o in order]
         dedicated = [sup["commit"] * m["visibility"] * s.last_order * cap_share for s, m in zip(st, ks)]
@@ -1056,6 +1225,32 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
         s.churn_prev = m["K6_churn"]
         s.last_demand = demand[i]
         s.last_order = order[i]
+        if ch9.block(c):
+            s.demand_history.append(demand[i])
+            s.order_history.append(order[i])
+            policy_key = ch9.policy_for_team(c, s)
+            state = effect_states[i] or {}
+            team_E = Es[i]
+            bullwhip = ch9.compute_current(c, s, t, m, team_E, {
+                **state,
+                "threshold": state.get("threshold", 1.05),
+            } if state else None, policy_key)
+            m["K23_bullwhip"] = bullwhip["value"]
+            m["bullwhip"] = bullwhip
+            m["why"]["K23_bullwhip"] = {
+                "value": bullwhip["value"],
+                "inputs": [
+                    {"name": "raw", "level": bullwhip["raw"]},
+                    {"name": "damp", "level": bullwhip["damp"]},
+                    {"name": "prior", "level": (state or {}).get("prior", bullwhip["value"])},
+                ],
+            }
+            s.bullwhip_prev = bullwhip["value"]
+            crm = ch9.crm_state(c, s, t, team_E)
+            if crm is not None:
+                m["crm"] = crm
+                m["why"]["crm"] = {"value": 1.0 if crm["analytical"]["enabled"] else 0.0,
+                                   "inputs": crm["analytical"]["prerequisites"]}
         m["why"].update(explain_outcomes(
             revenue=rev, sold=sold, price=price, operating_profit=op,
             materials=materials, conversion=conversion, demand=demand[i], forecast=forecast[i],

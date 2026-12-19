@@ -153,6 +153,8 @@ function dashboardLive(view) {
     closed: Boolean(latest),
     competitiveAdvantage: view?.objectives?.competitive_advantage || null,
     latestAudit: latest?.audit_report || null,
+    bullwhip: latest?.bullwhip || view?.supply_chain?.bullwhip || null,
+    crm: latest?.crm || view?.supply_chain?.crm || null,
     round: latest?.round ?? null,
     currentRound: view?.round ?? null,
     firmScore: latest?.firm_score || "",
@@ -219,6 +221,13 @@ async function saveMarket(instanceId, props, facts, plan) {
       commands.length = 0;
       commands.push(...withoutOld);
     }
+    const selectedSupply = props.live?.supplyChain?.policy?.selected;
+    if (selectedSupply) {
+      const withoutOld = commands.filter((command) => command.op !== "model_supply_chain");
+      withoutOld.push({ key: "supply_chain_current", op: "model_supply_chain", signal_sharing: selectedSupply });
+      commands.length = 0;
+      commands.push(...withoutOld);
+    }
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
       expected_revision: props.live.revision,
       commands,
@@ -273,6 +282,28 @@ async function saveGovernance(instanceId, props, facts, selected, revision) {
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The governance policy could not be saved.") };
+  }
+}
+
+async function saveSupplyChain(instanceId, props, facts, selectedKey, revision) {
+  try {
+    const base = (props.live?.decisions || []).filter((command) => command && command.op !== "model_supply_chain");
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: revision != null ? revision : props.live.revision,
+      commands: [...base, { key: "supply_chain_current", op: "model_supply_chain", signal_sharing: selectedKey }],
+    });
+    const view = response.data;
+    props.live = {
+      ...props.live,
+      revision: view.revision,
+      supplyChain: mapLive(view).supplyChain,
+      budget: view.budget || props.live.budget,
+      decisions: view.decisions || [],
+    };
+    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    return { ok: true, data: view };
+  } catch (error) {
+    return { error: errorMessage(error, "The supply-chain choice could not be saved.") };
   }
 }
 
@@ -352,6 +383,7 @@ export default function DesignScreen({ view, context }) {
           }
           screenProps.live = live;
           screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
+          screenProps.onSaveSupplyChain = (selected, revision) => saveSupplyChain(instanceId, screenProps, facts, selected, revision);
           screenProps.onProgress = (id, state) => saveDemoProgress(instanceId, id, state);
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "Applications could not be loaded."));

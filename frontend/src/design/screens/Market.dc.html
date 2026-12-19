@@ -131,7 +131,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <span style="position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:{{v.badgeBg}};color:{{v.badgeFg}}">{{v.badge}}</span>
 </span>
 <span style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;width:100%;box-sizing:border-box">
-<span><span style="display:block;font-weight:600;font-size:15px">{{v.name}}</span><span style="display:block;font-size:12px;color:#5E6B81">{{v.vendor}} · {{v.type}} · {{v.id}}</span></span>
+<span><span style="display:block;font-weight:600;font-size:15px">{{v.name}}</span><span style="display:block;font-size:12px;color:#5E6B81">{{v.vendor}} · {{v.type}} · {{v.id}}</span><sc-if value="{{v.roles}}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:11px;font-weight:600;color:#5E4DB2">{{v.roles}}</span></sc-if></span>
 <span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px">
 <span><span style="display:block;color:#5E6B81">Upfront</span><strong>{{v.capex}}</strong></span>
 <span><span style="display:block;color:#5E6B81">Per round</span><strong>{{v.per}}</strong></span>
@@ -433,7 +433,7 @@ class Component extends DCLogic {
       if (p.capexText) return { capex: p.capexText, per: p.perText, ready: p.readyText };
       return { capex: INUSE[p.id] ? '—' : p.capex ? m(p.capex) : '$0', per: p.per ? m(p.per) : '—', ready: INUSE[p.id] ? 'Live' : p.ready + (p.ready === 1 ? ' round' : ' rounds') };
     };
-    var cards = list.map(function (p) { var s = statusOf(p), pr = price(p), sc = scoreOf(p); return { id: p.id, name: p.name, vendor: p.vendor, type: p.type, mono: p.mono, color: p.color, badge: s[0], badgeBg: s[1], badgeFg: s[2], capex: pr.capex, per: pr.per, ready: pr.ready, score: p.capexText ? (p.fitText || '—') : (sc === null ? '—' : sc + ' / 100'), units: p.units.slice(0, 3), tags: p.tags.slice(0, 1), open: function () { self.setState({ open: p.id, msg: '' }); } }; });
+    var cards = list.map(function (p) { var s = statusOf(p), pr = price(p), sc = scoreOf(p); return { id: p.id, name: p.name, vendor: p.vendor, type: p.type, mono: p.mono, color: p.color, roles: (p.roleTags || []).join(' · '), badge: s[0], badgeBg: s[1], badgeFg: s[2], capex: pr.capex, per: pr.per, ready: pr.ready, score: p.capexText ? (p.fitText || '—') : (sc === null ? '—' : sc + ' / 100'), units: p.units.slice(0, 3), tags: p.tags.slice(0, 1), open: function () { self.setState({ open: p.id, msg: '' }); } }; });
     // detail modal
     var op = byId[st.open], md = { facts: [], needs: [], reviews: [] };
     if (op) { var s0 = statusOf(op), pr0 = price(op), sc0 = scoreOf(op), q0 = quoteOf(op.id), inS = st.short.indexOf(op.id) >= 0, full = !q0 && st.quotes.length >= QMAX;

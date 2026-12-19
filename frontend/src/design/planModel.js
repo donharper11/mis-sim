@@ -491,6 +491,7 @@ export function planVals(self, kind, opts) {
       id: `planned:${buy.option}`, kind: "planned", optionKey: buy.option,
       assetClass, assetClassLabel, targetKey: `buy:${buy.option}`,
       name: product.name, meta: `${assetClassLabel} · ${product.cat} · ${product.type}`,
+      roleTags: product.roleTags || [], roleText: (product.roleTags || []).join(" · "),
       code: product.mono || codeFor(buy.option), color: tone[0], tint: tone[1],
       status: "New this round", statusBg: "#E9F2FF", statusFg: "#0055CC",
       summary, footer: "Click to edit for this round", editable: true, canReplace: false,
@@ -518,6 +519,7 @@ export function planVals(self, kind, opts) {
         id: `owned:${own.option}`, kind: "owned", optionKey: own.option,
         assetClass, assetClassLabel, targetKey: `owned:${own.option}`,
         name: product.name, meta: `${assetClassLabel} · ${product.cat} · ${product.type}`,
+        roleTags: product.roleTags || [], roleText: (product.roleTags || []).join(" · "),
         code: product.mono || codeFor(own.option), color: tone[0], tint: tone[1],
         status, statusBg: liveNow ? "#DCFFF1" : "#FFF7D6", statusFg: liveNow ? "#216E4E" : "#7F5F01",
         summary, footer: "Already in the plan · click for details", editable: false, canReplace: true,
@@ -749,6 +751,7 @@ export function planVals(self, kind, opts) {
       const gated = product.status !== "available" && !!product.gateText;
       return {
         id: product.id, name: product.name,
+        roleTags: product.roleTags || [], roleText: (product.roleTags || []).join(" · "),
         meta: `${product.assetClassLabel || ""} · ${product.cat} · ${product.type} · ${product.capexText} capital`,
         detail: gated
           ? `${product.gateText}. Choose it in Strategy first, then come back to add this system.`
