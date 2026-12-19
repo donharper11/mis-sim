@@ -128,7 +128,23 @@ two responses, or challenges lacking both a paid/delayed and a cost-free alterna
   slice). Evidence logs are in
   [`findings/laudon-ch4-challenges-2026-12-19/`](../findings/laudon-ch4-challenges-2026-12-19/).
 
-## Deployment record
+## Deployment record (2026-12-19)
 
-- Pending: code release, local/production sync check, unbound 0.8.0 registry refresh and
-  production verification are recorded here after `deploy/deploy.sh`.
+- Code release **`4092bba`** was deployed with `deploy/deploy.sh`; the backend changed since
+  `59a5c97`, so the script backed up the database and rebuilt the API container, then
+  published the frontend. The release log ended
+  `live: local=4092bba production=4092bba public=4092bba api=200`.
+- Public `/api/health` returned `{"status":"ok"}` and `/version.json` reported commit
+  `4092bba` built `2026-12-19T17:43:27+08:00`.
+- No section is bound to `quellis_transformation@0.8.0`, so the unbound registry row was
+  refreshed from the Ch 1 + 2 + 5 Powerhouse + 5 IT Lab + 6 + 9 digest `81cb89bea9e3…` to
+  the combined Ch 1 + 2 + 4 + 5 Powerhouse/Lab + 6 + 9 digest
+  `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1`
+  (`refresh unbound quellis_transformation@0.8.0: 81cb89bea9e3 -> 2949fd8e36ca`).
+- `quellis_transformation@0.7.0` stayed at
+  `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`.
+- Production Sections A/B/C remain on 0.7.0, round 1, active, transformation results 0.
+  Evidence: [`findings/laudon-ch4-challenges-2026-12-19/production-verify.log`](../findings/laudon-ch4-challenges-2026-12-19/production-verify.log)
+  and [`deploy.log`](../findings/laudon-ch4-challenges-2026-12-19/deploy.log).
+- The subsequent documentation/evidence commit is republished with
+  `deploy/deploy.sh --if-changed` so repository HEAD and production stamps stay in sync.
