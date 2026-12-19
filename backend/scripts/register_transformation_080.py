@@ -67,7 +67,7 @@ async def register(apply: bool) -> None:
             )
             if not apply:
                 return
-            session.delete(existing)
+            await session.delete(existing)
             await session.flush()
             row = await session.run_sync(lambda sync: register_casepack(sync, PACK_DIR))
             await session.commit()
