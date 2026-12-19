@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -29,15 +30,29 @@ def _password() -> str:
 
 
 def main() -> None:
-    diag = {"page_errors": [], "console_errors": [], "http_errors": []}
+    diag = {"page_errors": [], "console_errors": [], "http_errors": [], "expected_auth_409": 0, "console_409": 0}
     checks: list[str] = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
         page.set_default_timeout(20_000)
         page.on("pageerror", lambda err: diag["page_errors"].append(str(err)))
-        page.on("console", lambda m: diag["console_errors"].append(m.text) if m.type == "error" else None)
-        page.on("response", lambda r: diag["http_errors"].append(f"{r.status} {r.url}") if r.status >= 400 else None)
+        def on_console(m):
+            if m.type != "error":
+                return
+            if "status of 409 (Conflict)" in m.text:
+                diag["console_409"] += 1
+            else:
+                diag["console_errors"].append(m.text)
+        def on_response(r):
+            if r.status < 400:
+                return
+            if r.status == 409 and r.url.endswith("/api/auth/login"):
+                diag["expected_auth_409"] += 1
+            else:
+                diag["http_errors"].append(f"{r.status} {r.url}")
+        page.on("console", on_console)
+        page.on("response", on_response)
         cdp = page.context.new_cdp_session(page)
         cdp.send("Network.enable")
 
@@ -70,6 +85,12 @@ def main() -> None:
             page.get_by_label("Student ID").fill(STUDENT_ID)
             page.get_by_label("Password").fill(_password())
             page.get_by_role("button", name="Sign in").click()
+            page.wait_for_timeout(900)
+            if page.url.rstrip("/").endswith("/login"):
+                choices = page.locator(".section-choices button")
+                expect(choices.first).to_be_visible(timeout=5_000)
+                preferred = choices.filter(has_text=re.compile(r"^Section C\b"))
+                (preferred.first if preferred.count() else choices.first).click()
             page.wait_for_function("() => location.pathname !== '/login'")
             expect(page.get_by_role("link", name="Dashboard", exact=True)).to_be_visible()
             expect(page.get_by_role("link", name="Research", exact=True)).to_be_visible()
@@ -125,6 +146,8 @@ def main() -> None:
         finally:
             browser.close()
 
+    if diag["console_409"] > diag["expected_auth_409"]:
+        diag["console_errors"].append(f"unmatched console 409s: {diag['console_409']} vs {diag['expected_auth_409']}")
     problems = diag["page_errors"] + diag["console_errors"] + diag["http_errors"]
     if problems:
         raise SystemExit("browser diagnostics were not clean: " + repr(problems[:5]))
