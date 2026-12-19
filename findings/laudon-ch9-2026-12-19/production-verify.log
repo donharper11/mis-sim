@@ -1,0 +1,27 @@
+== deploy --check ==
+HEAD=8d7e047 local=8d7e047 production=8d7e047
+in sync
+== public health ==
+{"status":"ok"}
+== public version ==
+{"commit":"8d7e047","built_at":"2026-12-19T10:12:42+08:00"}
+
+== registry/sections ==
+ pack_version |                           pack_digest                            
+--------------+------------------------------------------------------------------
+ 0.7.0        | 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+ 0.8.0        | 85bda8f38686518f104a2a201f00c2d7dbe39d235ec5bf4f9d94de36f62dccf9
+(2 rows)
+
+ section_code | pack_version | current_round | status 
+--------------+--------------+---------------+--------
+ A            | 0.7.0        |             1 | active
+ B            | 0.7.0        |             1 | active
+ C            | 0.7.0        |             1 | active
+(3 rows)
+
+ results 
+---------
+       0
+(1 row)
+
