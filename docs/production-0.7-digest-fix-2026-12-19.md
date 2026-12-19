@@ -75,7 +75,27 @@ each release was published with matching `version.json` and healthy API response
   [local hashes](../findings/production-0.7-digest-fix-2026-12-19/local-component-hashes-before.log),
   [container hashes](../findings/production-0.7-digest-fix-2026-12-19/container-component-hashes-before.log).
 
-## Deployment record
+## Deployment record (2026-12-19)
 
-- Pending: code release, production sync, endpoint check and public design-shell check are
-  recorded here after `deploy/deploy.sh`.
+- Code release **`afba8c4`** was deployed with `deploy/deploy.sh`; the backend changed since
+  `ac0390b`, so the script backed up the database and rebuilt the API container, then
+  published the frontend. Release log:
+  `live: local=afba8c4 production=afba8c4 public=afba8c4 api=200`.
+- After the rebuild, the production container (Pydantic 2.10.4) computed the same digests as
+  the registry:
+  - 0.7.0 `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`
+  - 0.8.0 `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1`
+- Public `GET /api/instances/3/transformation` for `M2-301` (Section C, 0.7.0) returns
+  HTTP 200 with `enabled: true`, round 1, budget `$1,500,000`, and `map` present (no 0.8-only
+  blocks on this 0.7.0 section).
+- The public design canvas is restored: the browser shows the design-canvas navigation
+  (`Dashboard`, `Enterprise map`, `Debrief`, `Research`, `Strategy`, `IT infrastructure`,
+  `Applications`, `Training`, `Rollout`, `Marketplace`, `Data hub`) and the public proof
+  `prove_enterprise_map.py` against `https://mis-sim.camdani.com` passes
+  (`enterprise map proof passed`).
+- Public `/api/health` returns `{"status":"ok"}` and `/version.json` matches the release.
+- Registry digests and production Sections A/B/C remain unchanged (0.7.0, round 1, active,
+  transformation results 0). Evidence:
+  [`findings/production-0.7-digest-fix-2026-12-19/production-verify.log`](../findings/production-0.7-digest-fix-2026-12-19/production-verify.log).
+- The subsequent documentation/evidence commit is republished with
+  `deploy/deploy.sh --if-changed` so repository HEAD and production stamps stay in sync.

@@ -1,0 +1,13 @@
+{
+  "instance_id": 3,
+  "status": 200,
+  "enabled": true,
+  "round": 1,
+  "total_rounds": 10,
+  "budget_available_text": "$1,500,000",
+  "has_map": true,
+  "has_inbox": false,
+  "has_lab": false,
+  "has_challenges": false,
+  "design_links": []
+}

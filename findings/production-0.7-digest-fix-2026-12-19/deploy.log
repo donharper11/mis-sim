@@ -1,0 +1,7 @@
+2026-12-19T18:12:39+08:00 releasing afba8c4 (local was ac0390b, production was ac0390b)
+backend changed since ac0390b: backing up database, rebuilding API from HEAD
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+2026-12-19T18:12:59+08:00 live: local=afba8c4 production=afba8c4 public=afba8c4 api=200

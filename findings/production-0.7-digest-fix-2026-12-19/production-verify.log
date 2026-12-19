@@ -1,0 +1,57 @@
+== deploy --check ==
+HEAD=afba8c4 local=afba8c4 production=afba8c4
+in sync
+== public health ==
+{"status":"ok"}
+== public version ==
+{"commit":"afba8c4","built_at":"2026-12-19T18:12:44+08:00"}
+
+
+== production container pack digests (pydantic 2.10.4) ==
+digest 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+digest 2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+== public transformation endpoint (M2-301 / Section C) ==
+{
+  "instance_id": 3,
+  "status": 200,
+  "enabled": true,
+  "round": 1,
+  "total_rounds": 10,
+  "budget_available_text": "$1,500,000",
+  "has_map": true,
+  "has_inbox": false,
+  "has_lab": false,
+  "has_challenges": false,
+  "design_links": []
+}
+
+== public design canvas proof ==
+enterprise map proof passed
+
+== public design nav links (from probe) ==
+LINKS [['Dashboard.dc.html', 'Dashboard'], ['Map.dc.html', 'Enterprise map'], ['Debrief.dc.html', 'Debrief'], ['Research.dc.html', 'Research'], ['Strategy.dc.html', 'Strategy'], ['Platform.dc.html', 'IT infrastructure'], ['Applications.dc.html', 'Applications'], ['Training.dc.html', 'Training'], ['Rollout.dc.html', 'Rollout'], ['Market.dc.html', 'Marketplace'], ['Data.dc.html', 'Data hub']]
+== registry/sections ==
+ pack_version |                           pack_digest                            
+--------------+------------------------------------------------------------------
+ 0.3.1        | 56fbafcbd7cb5c03c248fcd90976bffcbae2ac60bc9cba1d185e4791f01df5da
+ 0.4.0        | c78631ae0b34734bb91925a076cbf95358349b6f6792b26346eaeaebabd15466
+ 0.4.1        | e6bcd5956645e7065a208387a892893dc9bf020e0fc86219f704f29b62fbf62f
+ 0.4.2        | b72b56a7fd68f89fbc796a9a28f2754edd15817169efafef220aa2d0a4ce8cc9
+ 0.5.0        | ed5b9a98582d7d9caa8b85b64397640fdef8e4300049c23627e5cd3a2a3f79e5
+ 0.6.0        | 10a2ac958c7e8b04c58126a0c3270666ea192f2dc691eed59962782e09142ede
+ 0.7.0        | 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+ 0.8.0        | 2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+(8 rows)
+
+ section_code | pack_version | current_round | status 
+--------------+--------------+---------------+--------
+ A            | 0.7.0        |             1 | active
+ B            | 0.7.0        |             1 | active
+ C            | 0.7.0        |             1 | active
+(3 rows)
+
+ results 
+---------
+       0
+(1 row)
+
