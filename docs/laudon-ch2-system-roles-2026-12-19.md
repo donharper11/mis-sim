@@ -128,9 +128,20 @@ No new top-level navigation.
   disposable Postgres URLs; no schema/migration changed in this work. Evidence logs are in
   [`findings/laudon-ch2-2026-12-19/`](../findings/laudon-ch2-2026-12-19/).
 
-## Deployment record
+## Deployment record (2026-12-19)
 
-Pending deployment after the final gate.
+- Code release **`a416b85`** was deployed with `deploy/deploy.sh`; `deploy/deploy.sh
+  --check` reported local/production/public in sync and public `/api/health` returned
+  `{"status":"ok"}`. Live stamps are verified with `deploy/deploy.sh --check` and
+  `/version.json` rather than hard-coded here.
+- Because no section is bound to `quellis_transformation@0.8.0`, the unbound registry row
+  was refreshed from the Ch 1 + 2 + 6 + 9 digest `85bda8f38686…` to the Ch 1 + 2 + 6 + 9
+  digest `b7b78f9db42a…` (full digest
+  `b7b78f9db42afbdfbf3c926ab1906418201435613f0633d0eec2ca16439dc7a3`).
+  `quellis_transformation@0.7.0` stayed at
+  `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`.
+- Production Sections A/B/C remain on 0.7.0, round 1, active, transformation results 0.
+  Evidence: [`findings/laudon-ch2-2026-12-19/production-verify.log`](../findings/laudon-ch2-2026-12-19/production-verify.log).
 
 ## Boundaries and next slices
 
