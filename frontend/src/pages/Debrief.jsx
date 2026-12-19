@@ -26,6 +26,7 @@ export default function Debrief({ data, instanceId, transformation }) {
     const latestBullwhip = [...(transformation.history || [])].reverse().find((row) => row.bullwhip)?.bullwhip || null;
     const latestCrm = [...(transformation.history || [])].reverse().find((row) => row.crm)?.crm || null;
     const latestSystem = [...(transformation.history || [])].reverse().find((row) => row.system_types)?.system_types || null;
+    const inboxResponses = (transformation.history || []).flatMap((row) => (row.request_responses || []).map((item) => ({ ...item, closed_round: row.round })));
     return (
       <div className="debrief-page">
         <section className="components-context">
@@ -122,6 +123,30 @@ export default function Debrief({ data, instanceId, transformation }) {
             </div>
           </section>
         )}
+        <section className="debrief-causal" aria-label="Inbox responses">
+          <div className="components-panel-heading">
+            <div>
+              <h2>Inbox responses</h2>
+              <p className="components-muted">Structured responses are applied to real state and measures when a round closes. Notes and persona replies are narration only.</p>
+            </div>
+            <span className="components-muted">{inboxResponses.length} answered</span>
+          </div>
+          {inboxResponses.length === 0 ? (
+            <p className="components-muted">No Inbox requests have been answered in the rounds closed so far.</p>
+          ) : (
+            <div className="debrief-grid">
+              {inboxResponses.map((item) => (
+                <article key={`${item.closed_round}-${item.request}`}>
+                  <h3>Round {item.closed_round} · {item.title}</h3>
+                  <p><span className="dc-chip">{item.level_label || item.level} · {item.system_role}</span> {item.persona_name} — {item.persona_role}</p>
+                  <p><strong>{item.choice_label}</strong></p>
+                  <p>{item.effect_text}</p>
+                  {item.note ? <p><em>Note (non-scoring): {item.note}</em></p> : null}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
         <ModelResults history={history} />
       </div>
     );

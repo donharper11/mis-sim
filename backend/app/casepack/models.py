@@ -530,6 +530,15 @@ class PersonaContentV1(StrictModel):
     stance: str = Field(min_length=1, max_length=2000)
     safe_fallback: str = Field(min_length=1, max_length=2000)
     allowed_topics: list[SnakeKey] = Field(default_factory=list)
+    # Pack 0.8.0 Chapter 2 roster metadata. Fields stay excluded from model dumps when
+    # absent, so 0.7.0 packs keep their exact canonical digest and old behaviour.
+    management_level: Literal["operational", "tactical", "strategic"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    unit: str | None = Field(default=None, min_length=1, max_length=120, exclude_if=lambda value: value is None)
+    function: str | None = Field(default=None, min_length=1, max_length=120, exclude_if=lambda value: value is None)
+    communication_style: str | None = Field(default=None, min_length=1, max_length=500, exclude_if=lambda value: value is None)
+    ground_facts: list[str] | None = Field(default=None, exclude_if=lambda value: value is None)
     provenance: Provenance
 
 

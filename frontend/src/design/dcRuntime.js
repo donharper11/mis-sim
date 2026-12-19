@@ -370,13 +370,31 @@ function applyFacts(root, facts) {
   }
 }
 
-function ensureChrome(root) {
+function ensureChrome(root, props = {}) {
   const nav = root.querySelector("nav.side");
   if (!nav || nav.querySelector(".dc-signout")) return;
-  // These prototype screens are not part of the 10-round case. Keep the routes for
-  // direct links, but do not advertise them in the navigation.
-  nav.querySelectorAll('a[href="People.dc.html"], a[href="Inbox.dc.html"], a[href="Lab.dc.html"], a[href="Powerhouse.dc.html"]').forEach((link) => link.remove());
-  nav.querySelectorAll("a.nav .badge").forEach((badge) => badge.remove());
+  const liveInbox = props?.live?.inbox || null;
+  const inboxEnabled = Boolean(liveInbox || props?.inboxChrome);
+  const openCount = Number(liveInbox?.open_count ?? props?.inboxChrome?.open_count ?? 0);
+  // Prototype-only destinations stay hidden. Inbox is restored for pack 0.8.0 sections.
+  const hidden = ['a[href="People.dc.html"]', 'a[href="Lab.dc.html"]', 'a[href="Powerhouse.dc.html"]'];
+  if (!inboxEnabled) hidden.push('a[href="Inbox.dc.html"]');
+  nav.querySelectorAll(hidden.join(", ")).forEach((link) => link.remove());
+  const inboxLink = nav.querySelector('a[href="Inbox.dc.html"]');
+  if (inboxEnabled && inboxLink) {
+    const badge = inboxLink.querySelector(".badge");
+    if (badge) {
+      if (openCount > 0) {
+        badge.textContent = String(openCount);
+        badge.setAttribute("aria-label", `${openCount} open Inbox request${openCount === 1 ? "" : "s"}`);
+      } else {
+        badge.remove();
+      }
+    }
+  }
+  nav.querySelectorAll("a.nav .badge").forEach((badge) => {
+    if (!inboxEnabled || !badge.closest('a[href="Inbox.dc.html"]')) badge.remove();
+  });
   const button = document.createElement("button");
   button.type = "button";
   button.className = "nav dc-signout";
@@ -405,8 +423,9 @@ function trackTimers() {
   };
 }
 
-export function mountDesignScreen(host, { html, props, facts, onNavigate, onSignOut }) {
+export function mountDesignScreen(host, { html, props, facts, inboxChrome = null, onNavigate, onSignOut }) {
   if (typeof host._dcUnmount === "function") host._dcUnmount();
+  if (props) props.inboxChrome = inboxChrome;
   const prepared = prepare(html);
   const shadow = host.shadowRoot || host.attachShadow({ mode: "open" });
   shadow.replaceChildren();
@@ -463,7 +482,7 @@ export function mountDesignScreen(host, { html, props, facts, onNavigate, onSign
       return;
     }
     applyFacts(mount, facts);
-    ensureChrome(mount);
+    ensureChrome(mount, props);
     restoreFocus(mount, saved);
     error.hidden = true;
   }

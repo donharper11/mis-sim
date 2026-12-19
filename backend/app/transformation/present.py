@@ -10,7 +10,7 @@ import copy
 from typing import Any
 
 from app.api.words import humanize
-from app.transformation import ch2, ch9
+from app.transformation import ch2, ch9, inbox
 from app.transformation.map import build_enterprise_map
 from app.transformation.governance import (
     build_view as build_governance_view,
@@ -191,6 +191,8 @@ def _history(content: dict[str, Any], history: list[tuple[int, dict[str, Any]]])
             row["crm"] = record["crm"]
         if isinstance(record.get("system_types"), dict):
             row["system_types"] = record["system_types"]
+        if isinstance(record.get("request_responses"), list):
+            row["request_responses"] = record["request_responses"]
         rows.append(row)
     return rows
 
@@ -232,6 +234,7 @@ def build_student_view(
         probe_team = copy.deepcopy(trial if projected is not None else team)
         probe_E, _probe_fit = effective_use(content, probe_team, round_number)
     system_types_view = ch2.role_state(content, team, round_number, probe_E) if ch2.block(content) is not None else None
+    inbox_view = inbox.build_view(content, team, round_number, commands) if inbox.block(content) is not None else None
 
     options = []
     for option_key, option in content["options"].items():
@@ -496,6 +499,7 @@ def build_student_view(
         )) is not None else {}),
         **({"supply_chain": supply_chain_view} if supply_chain_view is not None else {}),
         **({"system_types": system_types_view} if system_types_view is not None else {}),
+        **({"inbox": inbox_view} if inbox_view is not None else {}),
         "map": enterprise_map,
         "decisions": commands,
         "history": _history(content, history),

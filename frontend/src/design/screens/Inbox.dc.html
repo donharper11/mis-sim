@@ -102,10 +102,100 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
 
-<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{showLiveNoInbox}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg></span><h1 class="pg-title">Inbox</h1></div>
 <p class="pg-desc">This case does not include that exercise.</p>
 </header>
+</sc-if>
+
+<sc-if value="{{liveInbox}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg></span><h1 class="pg-title">Inbox</h1><span class="pg-tag">Laudon ch. 2</span></div>
+<p class="pg-desc">{{inboxIntro}}</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip">Open {{inboxOpen}}</span><span class="chip">Answered {{inboxAnswered}}</span></div>
+</header>
+<div aria-label="Management levels" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+<sc-for list="{{inboxLevels}}" as="l">
+<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong style="font-size:14px">{{l.label}}</strong><span class="pill" style="background:#F3F0FF;color:#5E4DB2">{{l.systemRole}}</span></div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{l.description}}</div>
+<div style="font-size:12px;color:#5E6B81">{{l.countLine}}</div>
+</div>
+</sc-for>
+</div>
+<div role="group" aria-label="Inbox filters" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{inboxFilters}}" as="f"><button type="button" class="chipq" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="border:1px solid {{f.border}};background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></sc-for>
+</div>
+<section class="card" aria-label="Inbox requests" style="padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(270px,380px) minmax(0,1fr);min-height:540px">
+<div style="border-right:1px solid #DCDFE4;overflow:auto;max-height:720px">
+<sc-if value="{{inboxListEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:18px;font-size:13px;color:#5E6B81;line-height:1.5">{{inboxEmptyText}}</div></sc-if>
+<sc-for list="{{inboxList}}" as="r">
+<button type="button" onClick="{{r.open}}" aria-current="{{r.current}}" style="font:inherit;width:100%;text-align:left;cursor:pointer;border:0;border-bottom:1px solid #F1F2F4;border-left:3px solid {{r.edge}};background:{{r.bg}};padding:11px 14px;display:flex;flex-direction:column;gap:4px;color:#172B4D">
+<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pill" style="background:{{r.levelBg}};color:{{r.levelFg}}">{{r.levelLabel}}</span><span class="pill" style="background:{{r.statusBg}};color:{{r.statusFg}}">{{r.statusLabel}}</span><span style="margin-left:auto;font-size:12px;color:#626F86">Round {{r.round}}</span></span>
+<span style="font-size:13px;font-weight:{{r.weight}}">{{r.title}}</span>
+<span style="font-size:12px;color:#626F86">{{r.personaName}} · {{r.personaRole}}</span>
+</button>
+</sc-for>
+</div>
+<div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;overflow:auto;max-height:720px">
+<sc-if value="{{currentRequest}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<span style="width:40px;height:40px;border-radius:50%;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">{{currentRequest.initials}}</span>
+<div style="flex:1 1 220px"><div style="font-weight:600;font-size:15px">{{currentRequest.personaName}}</div><div style="font-size:13px;color:#626F86">{{currentRequest.personaRole}} · {{currentRequest.personaUnit}} · Round {{currentRequest.round}}</div></div>
+<span class="pill" style="background:{{currentRequest.levelBg}};color:{{currentRequest.levelFg}}">{{currentRequest.levelLabel}} · {{currentRequest.systemRole}}</span>
+<span class="pill" style="background:{{currentRequest.statusBg}};color:{{currentRequest.statusFg}}">{{currentRequest.statusLabel}}</span>
+</div>
+<h2 style="margin:0;font-size:20px;font-weight:600">{{currentRequest.title}}</h2>
+<p style="margin:0;font-size:15px;line-height:1.6">{{currentRequest.prompt}}</p>
+<sc-if value="{{currentRequest.hasFacts}}" hint-placeholder-val="{{ false }}">
+<ul style="margin:0;padding-left:20px;font-size:13px;color:#44546F;line-height:1.55"><sc-for list="{{currentRequest.facts}}" as="f"><li>{{f}}</li></sc-for></ul>
+</sc-if>
+<sc-if value="{{currentRequest.hasResponse}}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid #DCDFE4;border-radius:4px;padding:12px 14px;background:#F7F8F9;display:flex;flex-direction:column;gap:4px">
+<div style="font-size:12px;font-weight:700;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">Your saved response</div>
+<div style="font-size:14px;font-weight:600">{{currentRequest.responseChoice}}</div>
+<div style="font-size:13px;color:#44546F;line-height:1.5">{{currentRequest.responseEffect}}</div>
+<sc-if value="{{currentRequest.responseNoteLine}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81">{{currentRequest.responseNoteLine}}</div></sc-if>
+<div style="font-size:12px;color:#5E6B81">{{currentRequest.statusText}}</div>
+</div>
+</sc-if>
+<sc-if value="{{currentRequest.canRespond}}" hint-placeholder-val="{{ false }}">
+<fieldset style="border:0;margin:0;padding:0"><legend style="font-size:14px;font-weight:600;padding:0;margin-bottom:8px">Choose a response</legend>
+<div role="radiogroup" aria-label="Response choices" style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{currentRequest.choiceCards}}" as="c">
+<button type="button" role="radio" aria-checked="{{c.checked}}" onClick="{{c.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:1px solid {{c.border}};border-radius:4px;background:{{c.bg}};color:#172B4D;padding:11px 13px;display:flex;flex-direction:column;gap:4px">
+<span style="font-weight:600;font-size:14px">{{c.label}}</span>
+<span style="font-size:13px;color:#44546F;line-height:1.45">{{c.detail}}</span>
+<span style="font-size:12px;color:#5E6B81;line-height:1.45">{{c.costLine}} · {{c.effectText}}</span>
+</button>
+</sc-for>
+</div></fieldset>
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#172B4D">Optional note (non-scoring narration)
+<textarea aria-label="Optional note" rows="3" value="{{noteVal}}" onInput="{{noteInput}}" maxlength="{{noteMax}}" placeholder="Add a short note for yourself. It is saved with the response and never changes the score." style="font:inherit;font-size:13px;font-weight:400;border:1px solid #C7CCD4;border-radius:3px;padding:8px;line-height:1.45;resize:vertical"></textarea></label>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button type="button" class="btn primary" onClick="{{saveResponse}}" aria-disabled="{{saveDisabled}}" style="opacity:{{saveOpacity}}">{{saveLabel}}</button>
+<span role="status" style="font-size:13px;color:#216E4E">{{saveMsg}}</span>
+</div>
+<sc-if value="{{saveProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{saveProblem}}</p></sc-if>
+</sc-if>
+<div style="border-top:1px solid #F1F2F4;padding-top:12px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button type="button" class="btn" onClick="{{askPersona}}" aria-disabled="{{askDisabled}}" style="border:1px solid #0C66E4;background:#fff;color:#0C66E4;opacity:{{askOpacity}}">{{askLabel}}</button>
+<span style="font-size:12px;color:#626F86;line-height:1.4;flex:1 1 220px">{{inboxNote}}</span>
+</div>
+<sc-if value="{{personaText}}" hint-placeholder-val="{{ false }}">
+<div role="region" aria-label="Persona reply" style="border:1px solid #DCDFE4;border-radius:4px;padding:12px 14px;background:#F7F8F9">
+<div style="font-size:12px;font-weight:700;color:#5E4DB2">Grounded persona reply · narration only</div>
+<p style="margin:6px 0 0;font-size:14px;line-height:1.55">{{personaText}}</p>
+<div style="font-size:12px;color:#626F86;margin-top:6px">{{personaMetaLine}}</div>
+</div>
+</sc-if>
+<sc-if value="{{personaError}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{personaError}}</p></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{noCurrentRequest}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#626F86">Choose a request on the left to read it and respond.</p></sc-if>
+</div>
+</section>
 </sc-if>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
@@ -255,6 +345,8 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { view: 'inbox', filter: 'all', sel: 'M1', prof: '', iv: { unit: '', qs: [] }, ivMsg: '',
+      inboxFilter: 'all', inboxSel: '', inboxChoice: '', inboxNote: '', inboxNoteDirty: false,
+      inboxMsg: '', inboxProblem: '', personaText: '', personaMeta: '', personaError: '', personaLoading: false,
       read: { M1: true },
       asked: [ { unit: 'FI', q: 'Q2', round: 1 }, { unit: 'FI', q: 'Q1', round: 1 } ],
       replies: [ { id: 'M7', unit: 'FI', qs: ['Q1', 'Q2'], round: 1 } ] };
@@ -377,7 +469,109 @@ class Component extends DCLogic {
     var iv = st.iv, ivU = iv.unit ? byCode(iv.unit) : null;
     var blockedWhy = ivLeft <= 0 ? 'You have used all ' + LIMIT + ' interviews this round.' : !iv.unit ? 'Choose a manager.' : !iv.qs.length ? 'Choose at least one question.' : '';
     var saved = self.props.live || null;
-    return {
+    var liveInbox = saved && saved.inbox ? saved.inbox : null;
+    var liveVals = {};
+    if (liveInbox) {
+      var reqs = liveInbox.requests || [];
+      var iFilter = st.inboxFilter || 'all';
+      var selectedReq = reqs.filter(function (r) { return r.key === st.inboxSel; })[0] || reqs.filter(function (r) { return r.status === 'open'; })[0] || reqs[0] || null;
+      var curKey = selectedReq ? selectedReq.key : '';
+      var curResp = selectedReq && selectedReq.response ? selectedReq.response : null;
+      var chosen = st.inboxChoice || (curResp && curResp.pending ? curResp.choice : '');
+      var noteVal = st.inboxNoteDirty ? (st.inboxNote || '') : ((curResp && curResp.pending ? (curResp.note || '') : (st.inboxNote || '')));
+      var LEVEL_STYLE = { operational: ['#E9F2FF', '#0055CC'], tactical: ['#F3F0FF', '#5E4DB2'], strategic: ['#FFF7D6', '#7F5F01'] };
+      var initialsOf = function (n) { return String(n || '').split(' ').filter(function (x) { return x; }).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase(); };
+      var selectRequest = function (key) {
+        self.setState({ inboxSel: key, inboxChoice: '', inboxNote: '', inboxNoteDirty: false, inboxMsg: '', inboxProblem: '',
+          personaText: '', personaMeta: '', personaError: '', personaLoading: false });
+      };
+      var filtered = reqs.filter(function (r) {
+        if (iFilter === 'all') return true;
+        if (iFilter === 'open') return r.status === 'open' || r.status === 'pending';
+        if (iFilter === 'answered') return r.status === 'answered';
+        return r.level === iFilter;
+      });
+      var statusLabelOf = function (r) { return r.status === 'answered' ? 'Answered' : (r.status === 'pending' ? 'Saved for round' : 'Open'); };
+      var statusStyleOf = function (r) { return r.status === 'answered' ? ['#DCFFF1', '#216E4E'] : (r.status === 'pending' ? ['#FFF7D6', '#7F5F01'] : ['#F1F2F4', '#44546F']); };
+      var liveLevels = (liveInbox.levels || []).map(function (l) {
+        return { key: l.key, label: l.label, systemRole: l.system_role, description: l.description,
+          countLine: l.open_count + ' open · ' + l.pending_count + ' saved · ' + l.answered_count + ' answered' };
+      });
+      var liveFilters = [['all', 'All'], ['open', 'Open / saved'], ['operational', 'Operational'], ['tactical', 'Tactical'], ['strategic', 'Strategic'], ['answered', 'Answered']].map(function (f) {
+        var on = iFilter === f[0];
+        return { label: f[1], pressed: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D',
+          pick: function () { self.setState({ inboxFilter: f[0] }); } };
+      });
+      var liveList = filtered.map(function (r) {
+        var on = r.key === curKey, ls = LEVEL_STYLE[r.level] || ['#F1F2F4', '#44546F'], ss = statusStyleOf(r);
+        return { key: r.key, title: r.title, levelLabel: r.level_label, statusLabel: statusLabelOf(r), personaName: r.persona_name, personaRole: r.persona_role,
+          round: String(r.round), current: on ? 'true' : 'false', bg: on ? '#E9F2FF' : '#fff', edge: on ? '#0C66E4' : 'transparent',
+          levelBg: ls[0], levelFg: ls[1], statusBg: ss[0], statusFg: ss[1], weight: r.status === 'open' ? '700' : '500',
+          open: function () { selectRequest(r.key); } };
+      });
+      var saveResponse = function () {
+        if (!selectedReq) return;
+        if (!chosen) { self.setState({ inboxProblem: 'Choose one response before saving.' }); return; }
+        if (!self.props.onSaveResponse) { self.setState({ inboxProblem: 'This response cannot be saved right now.' }); return; }
+        self.setState({ inboxMsg: 'Saving…', inboxProblem: '' });
+        Promise.resolve(self.props.onSaveResponse(selectedReq.key, chosen, noteVal, self.props.live.revision)).then(function (res) {
+          if (res && res.error) { self.setState({ inboxMsg: '', inboxProblem: res.error }); return; }
+          self.setState({ inboxMsg: 'Response saved for round ' + selectedReq.round + '. It applies when the round closes.', inboxProblem: '', inboxChoice: '', inboxNote: '', inboxNoteDirty: false });
+        }).catch(function () { self.setState({ inboxMsg: '', inboxProblem: 'That response could not be saved. Try again.' }); });
+      };
+      var noteInput = function (ev) {
+        self.setState({ inboxNote: ev && ev.target ? ev.target.value : '', inboxNoteDirty: true, inboxProblem: '' });
+      };
+      var askPersona = function () {
+        if (!selectedReq || !self.props.onPersonaTurn || st.personaLoading) return;
+        self.setState({ personaLoading: true, personaText: '', personaMeta: '', personaError: '' });
+        Promise.resolve(self.props.onPersonaTurn(selectedReq.persona)).then(function (res) {
+          if (res && res.error) { self.setState({ personaLoading: false, personaError: res.error }); return; }
+          var d = res.data || {};
+          self.setState({ personaLoading: false, personaText: d.text || '',
+            personaMeta: (d.persona_name || '') + ' · ' + (d.level_label || '') + (d.deterministic_fallback ? ' · authored fallback (AI off)' : ' · AI narration (non-scoring)'),
+            personaError: '' });
+        }).catch(function () { self.setState({ personaLoading: false, personaError: 'The persona reply could not be loaded.' }); });
+      };
+      var curRequest = null;
+      if (selectedReq) {
+        var cls = LEVEL_STYLE[selectedReq.level] || ['#F1F2F4', '#44546F'], css = statusStyleOf(selectedReq);
+        var canRespond = selectedReq.status === 'open' || selectedReq.status === 'pending';
+        var resp = selectedReq.response || null;
+        var choiceCards = (selectedReq.choices || []).map(function (c) {
+          var on = c.key === chosen;
+          return { key: c.key, label: c.label, detail: c.detail, effectText: c.effect_text, costLine: c.cost_text, checked: on ? 'true' : 'false',
+            border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#F5F9FF' : '#fff',
+            pick: function () { self.setState({ inboxChoice: c.key, inboxProblem: '' }); } };
+        });
+        curRequest = { key: selectedReq.key, title: selectedReq.title, prompt: selectedReq.prompt, facts: selectedReq.facts || [], hasFacts: (selectedReq.facts || []).length > 0,
+          personaName: selectedReq.persona_name, personaRole: selectedReq.persona_role, personaUnit: selectedReq.persona_unit,
+          initials: initialsOf(selectedReq.persona_name), round: String(selectedReq.round),
+          levelLabel: selectedReq.level_label, systemRole: selectedReq.system_role, levelBg: cls[0], levelFg: cls[1],
+          statusLabel: statusLabelOf(selectedReq), statusBg: css[0], statusFg: css[1], statusText: selectedReq.status_text || '',
+          hasResponse: !!resp, responseChoice: resp ? resp.choice_label : '', responseEffect: resp ? resp.effect_text : '',
+          responseNoteLine: resp && resp.note ? ('Your note: ' + resp.note) : '', canRespond: canRespond,
+          choiceCards: choiceCards };
+      }
+      var saveDisabled = (!chosen || !self.props.onSaveResponse) ? 'true' : 'false';
+      var askDisabled = (st.personaLoading || !self.props.onPersonaTurn) ? 'true' : 'false';
+      liveVals = {
+        showLiveNoInbox: false, liveInbox: true,
+        inboxIntro: liveInbox.intro || '', inboxNote: liveInbox.note || '',
+        inboxOpen: String(liveInbox.open_count || 0), inboxAnswered: String(liveInbox.answered_count || 0),
+        inboxLevels: liveLevels, inboxFilters: liveFilters, inboxList: liveList,
+        inboxListEmpty: !liveList.length, inboxEmptyText: reqs.length ? 'No requests match this filter.' : 'No requests have arrived yet. They arrive as rounds unfold.',
+        currentRequest: curRequest || false, noCurrentRequest: !curRequest,
+        noteVal: noteVal, noteMax: String(liveInbox.note_max || 400), noteInput: noteInput,
+        saveResponse: saveResponse, saveDisabled: saveDisabled, saveOpacity: saveDisabled === 'true' ? '0.5' : '1',
+        saveLabel: selectedReq && selectedReq.status === 'pending' ? 'Update saved response' : 'Save response',
+        saveMsg: st.inboxMsg || '', saveProblem: st.inboxProblem || '',
+        askPersona: askPersona, askDisabled: askDisabled, askOpacity: askDisabled === 'true' ? '0.5' : '1',
+        askLabel: st.personaLoading ? 'Loading…' : ('Ask ' + (selectedReq ? String(selectedReq.persona_name || '').split(' ')[0] : 'the persona') + ' for context'),
+        personaText: st.personaText || '', personaMetaLine: st.personaMeta || '', personaError: st.personaError || '',
+      };
+    }
+    var out = {
       showSample: !saved,
       showLive: !!saved,
       isLanding: st.view === 'landing', isInbox: st.view === 'inbox', isUnits: st.view === 'units', isInterview: st.view === 'interview',
@@ -410,6 +604,8 @@ class Component extends DCLogic {
       send: function () { if (blockedWhy) return; var id = 'M' + (base.length + st.replies.length + 1);
         self.setState({ replies: st.replies.concat([{ id: id, unit: iv.unit, qs: iv.qs.slice(), round: ROUND }]), asked: st.asked.concat(iv.qs.map(function (q) { return { unit: iv.unit, q: q, round: ROUND }; })), view: 'inbox', sel: id, read: Object.assign({}, st.read, { [id]: true }), filter: 'all', iv: { unit: '', qs: [] } }); }
     };
+    Object.assign(out, liveVals);
+    return out;
   }
 }
 </script>

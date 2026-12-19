@@ -8,7 +8,9 @@ roles + Power BI/Tableau) are implemented on 2026-12-19** — see
 [`docs/laudon-ch1-objectives-2026-12-19.md`](../docs/laudon-ch1-objectives-2026-12-19.md),
 [`docs/laudon-ch6-governance-2026-12-19.md`](../docs/laudon-ch6-governance-2026-12-19.md),
 [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](../docs/laudon-ch9-bullwhip-crm-2026-12-19.md) and
-[`docs/laudon-ch2-system-roles-2026-12-19.md`](../docs/laudon-ch2-system-roles-2026-12-19.md).
+[`docs/laudon-ch2-system-roles-2026-12-19.md`](../docs/laudon-ch2-system-roles-2026-12-19.md)
+and C16-5 (Ch 2 management levels + Inbox/personas) is implemented on 2026-12-19 — see
+[`docs/laudon-ch2-inbox-personas-2026-12-19.md`](../docs/laudon-ch2-inbox-personas-2026-12-19.md).
 The remaining slices stay queued; existing live sections remain on 0.7.0.
 
 **Audience:** engine, pack-content and UI builders; independent reviewer.

@@ -281,8 +281,19 @@ rebind live sections without an explicit decision.
   Ch 9/objectives/governance and 0.7.0 regressions passed. Deployed in code release
   `a416b85`; 0.8.0 registry refreshed while unbound. **Next queued slice:** CURRIC-06
   (Ch 2 personas/Inbox).
-- [ ] **CURRIC-06 — QUEUED:** Ch 2 management-level AI personas and restored Inbox requests
-  (grounded, deterministic responses; AI narration only).
+- [x] **CURRIC-06 — DONE (2026-12-19):** Ch 2 management levels, restored `/inbox` and
+  grounded personas. Pack 0.8.0 persona roster carries `management_level`, unit/function,
+  communication style and authored ground facts (0.7.0 digest preserved via conditional
+  serialization); ten authored round requests cover operational/TPS, tactical/MIS-DSS and
+  strategic/ESS; structured `model_request_response` commands drive one-time cost, bounded
+  data-error correction and bounded KPI effects with non-scoring notes; grounded persona
+  turn endpoint returns authored deterministic fallback when AI is off and optional
+  non-scoring narration when enabled; Debrief shows responses by level. Evidence:
+  [Laudon Ch 2 Inbox report](docs/laudon-ch2-inbox-personas-2026-12-19.md);
+  `test_transformation_inbox.py` (8 passed), `test_transformation_inbox_api.py` (2 passed),
+  `prove_inbox.py` (10 checks / 9 responsive, clean diagnostics), transformation suite
+  100 passed; Ch 2, Ch 9, objectives, governance and 0.7.0 regressions passed. **Next queued
+  slice:** CURRIC-07 (Ch 5 IT Powerhouse).
 - [ ] **CURRIC-07 — QUEUED:** Ch 5 IT Powerhouse revival (8 programs; `model_program`;
   budget/effects/diminishing returns; restored `/powerhouse` UI).
 - [ ] **CURRIC-08 — QUEUED:** Ch 5 IT Lab revival LB-01–LB-04 (virtualization, Edge box,

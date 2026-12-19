@@ -228,6 +228,12 @@ async function saveMarket(instanceId, props, facts, plan) {
       commands.length = 0;
       commands.push(...withoutOld);
     }
+    const inboxCommands = (props.live?.decisions || []).filter((command) => command && command.op === "model_request_response");
+    if (inboxCommands.length) {
+      const withoutOld = commands.filter((command) => command.op !== "model_request_response");
+      commands.length = 0;
+      commands.push(...withoutOld, ...inboxCommands);
+    }
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
       expected_revision: props.live.revision,
       commands,
@@ -304,6 +310,39 @@ async function saveSupplyChain(instanceId, props, facts, selectedKey, revision) 
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The supply-chain choice could not be saved.") };
+  }
+}
+
+async function saveInboxResponse(instanceId, props, facts, requestKey, choice, note, revision) {
+  try {
+    const base = (props.live?.decisions || []).filter(
+      (command) => !(command && command.op === "model_request_response" && command.request === requestKey),
+    );
+    const command = { key: `request_${requestKey}`.slice(0, 48), op: "model_request_response", request: requestKey, choice };
+    if (note && String(note).trim()) command.note = String(note).trim().slice(0, 400);
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: revision != null ? revision : props.live.revision,
+      commands: [...base, command],
+    });
+    const view = response.data;
+    props.live = {
+      ...props.live,
+      ...mapLive(view),
+      inbox: view.inbox || props.live.inbox,
+    };
+    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    return { ok: true, data: view };
+  } catch (error) {
+    return { error: errorMessage(error, "The response could not be saved.") };
+  }
+}
+
+async function askInboxPersona(instanceId, personaKey) {
+  try {
+    const response = await apiClient.get(`/instances/${instanceId}/transformation/persona/${personaKey}`);
+    return { ok: true, data: response.data };
+  } catch (error) {
+    return { error: errorMessage(error, "The persona reply could not be loaded.") };
   }
 }
 
@@ -487,7 +526,29 @@ export default function DesignScreen({ view, context }) {
           }
         }
       }
-      if (view === "inbox" || view === "lab" || view === "powerhouse") {
+      if (view === "inbox") {
+        if (!instanceId) {
+          screenProps.live = { note: true };
+        } else {
+          try {
+            const response = await apiClient.get(`/instances/${instanceId}/transformation`);
+            if (cancel) return;
+            if (response.data?.enabled && response.data?.inbox) {
+              screenProps.live = { ...mapLive(response.data), inbox: response.data.inbox };
+              screenProps.onSaveResponse = (requestKey, choice, note, revision) => (
+                saveInboxResponse(instanceId, screenProps, facts, requestKey, choice, note, revision)
+              );
+              screenProps.onPersonaTurn = (personaKey) => askInboxPersona(instanceId, personaKey);
+            } else {
+              screenProps.live = { note: true };
+            }
+          } catch (error) {
+            if (!cancel) showProblem(host, errorMessage(error, "Inbox could not be loaded."));
+            return;
+          }
+        }
+      }
+      if (view === "lab" || view === "powerhouse") {
         screenProps.live = { note: true };
       }
       if (view === "infrastructure") {
@@ -546,6 +607,7 @@ export default function DesignScreen({ view, context }) {
         html: mod.default,
         props: screenProps,
         facts,
+        inboxChrome: context?.transformation?.inbox || null,
         onNavigate: (path) => navigate(path),
         onSignOut: () => {
           clearAccessToken();

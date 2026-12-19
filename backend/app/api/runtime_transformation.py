@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -17,7 +18,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.contracts import GroundingBlockV1, GroundingFactV1, ProviderRequestV1
+from app.ai.orchestrator import ProviderOrchestrator
 from app.api.deps import get_current_instance, get_current_user, get_session
+from app.api.runtime_persona import get_orchestrator
 from app.api.runtime_platform import _runtime_pack, _team_for_user
 from app.api.words import unit_label, word
 from app.models.platform import SimulationInstance, Team, User
@@ -25,6 +29,7 @@ from app.round.db import make_engine
 from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1
 from app.simulation.service import SimulationService
 from app.simulation.types import MODEL_OPS, SheetPatchV1, SimulationError
+from app.transformation import inbox
 from app.transformation.company import build_baseline, build_industry
 from app.transformation.model import DecisionError, apply_decisions, new_team
 from app.transformation.models import TransformationRoundV1
@@ -39,6 +44,27 @@ class TransformationPatchIn(BaseModel):
     commands: list[dict[str, Any]] = Field(default_factory=list)
 
 
+class TransformationPersonaTurnOut(BaseModel):
+    instance_id: int
+    team_id: int
+    persona_key: str
+    persona_name: str
+    persona_role: str
+    management_level: str
+    level_label: str
+    system_role: str
+    unit: str
+    function: str
+    round: int
+    text: str
+    status: str
+    provider: str
+    tier: str
+    latency_ms: float | None = None
+    grounding_digest: str | None = None
+    deterministic_fallback: bool = False
+
+
 async def _strategy_key(session: AsyncSession, instance_id: int, team_id: int) -> str:
     run = await session.get(SimulationRunV1, (instance_id, team_id))
     if run is None:
@@ -46,6 +72,19 @@ async def _strategy_key(session: AsyncSession, instance_id: int, team_id: int) -
     checkpoint = await session.get(SimulationCheckpointV1, (instance_id, team_id, run.advanced_round))
     state = checkpoint.state if checkpoint is not None and isinstance(checkpoint.state, dict) else {}
     return str(state.get("strategy") or "")
+
+
+async def _state_for_round(
+    session: AsyncSession, instance_id: int, team_id: int, round_number: int, content: dict[str, Any],
+):
+    prior = await session.scalar(select(TransformationRoundV1).where(
+        TransformationRoundV1.instance_id == instance_id,
+        TransformationRoundV1.round < round_number,
+    ).order_by(TransformationRoundV1.round.desc()).limit(1))
+    key = str(team_id)
+    if prior is not None and key in (prior.state or {}).get("teams", {}):
+        return team_from_json(prior.state["teams"][key])
+    return new_team(content, key)
 
 
 async def _view(session: AsyncSession, instance: SimulationInstance, team: Team, pack: Any) -> dict[str, Any]:
@@ -213,3 +252,95 @@ async def patch_transformation(payload: TransformationPatchIn, instance: Simulat
         raise HTTPException(status_code=status, detail=detail) from exc
     await session.rollback()
     return await _view(session, await session.get(SimulationInstance, instance_id), await session.get(Team, team_id_value), pack)
+
+
+@router.get("/instances/{instance_id}/transformation/persona/{persona_key}", response_model=TransformationPersonaTurnOut)
+async def transformation_persona_turn(
+    persona_key: str,
+    instance: SimulationInstance = Depends(get_current_instance),  # noqa: B008
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    session: AsyncSession = Depends(get_session),  # noqa: B008
+    orchestrator: ProviderOrchestrator = Depends(get_orchestrator),  # noqa: B008
+    team_id: int | None = Query(default=None),  # noqa: B008
+) -> TransformationPersonaTurnOut:
+    """Grounded persona turn for the Chapter 2 Inbox.
+
+    The authored deterministic reply is always available when AI providers are disabled
+    or unavailable; AI narration is optional, read-only and never scores or recommends.
+    """
+    pack = await _runtime_pack(session, instance)
+    if pack is None or pack.transformation is None or inbox.block(pack.transformation) is None:
+        raise HTTPException(status_code=404, detail="This case does not include Inbox personas")
+    team = await _team_for_user(session, instance, current_user, team_id)
+    if team is None:
+        raise HTTPException(status_code=409, detail="Could not resolve team for user")
+    meta = inbox.persona_meta(pack.transformation, persona_key)
+    if meta is None:
+        raise HTTPException(status_code=404, detail=f"Persona '{persona_key}' not found in this case's Inbox roster")
+    run = await session.get(SimulationRunV1, (instance.instance_id, team.id))
+    if run is None:
+        raise HTTPException(status_code=409, detail="The team runtime is not initialized")
+    round_number = run.current_round
+    view = await _view(session, instance, team, pack)
+    team_state = await _state_for_round(session, instance.instance_id, team.id, round_number, pack.transformation)
+    inbox_view = view.get("inbox") or inbox.build_view(pack.transformation, team_state, round_number, [])
+    fallback = inbox.deterministic_reply(pack.transformation, team_state, round_number, inbox_view, persona_key)
+    facts: list[GroundingFactV1] = []
+    for key, display, numeric, unit in inbox.grounding_facts(pack.transformation, team_state, round_number, inbox_view):
+        facts.append(GroundingFactV1(
+            key=key, display_value=display, numeric_value=numeric, unit=unit,
+            source_path=f"/transformation/{key}", round=round_number,
+        ))
+    state_payload = json.dumps({
+        "instance_id": instance.instance_id, "team_id": team.id, "round": round_number,
+        "facts": [fact.display_value for fact in facts], "persona": persona_key,
+    }, sort_keys=True, separators=(",", ":"))
+    grounding = GroundingBlockV1.from_digest(
+        instance_id=instance.instance_id, team_id=team.id, round=round_number,
+        state=state_payload, facts=facts,
+    )
+    level = meta.get("management_level") or "operational"
+    level_label = (inbox.levels(pack.transformation).get(level) or {}).get("label") or level.title()
+    system_role = (inbox.levels(pack.transformation).get(level) or {}).get("system_role") or ""
+    fact_lines = "\n".join(f"- {fact.key.replace('_', ' ').title()}: {fact.display_value}" for fact in facts)
+    authored = " ".join(meta.get("ground_facts") or [])
+    request_lines = [row for row in inbox_view.get("requests") or [] if row.get("persona") == persona_key]
+    request_context = ""
+    if request_lines:
+        row = request_lines[0]
+        request_context = f"Current Inbox request: {row['title']}. {row['prompt']}"
+    system_prompt = (
+        f"You are {meta.get('name')}, {meta.get('role')} at Quellis Energy Systems. "
+        f"Unit: {meta.get('unit')}. Management level: {level_label} ({system_role}).\n\n"
+        f"Voice: {meta.get('communication_style')}\n\n"
+        f"Authored stance: {' '.join(meta.get('ground_facts') or [])}\n\n"
+        "Rules:\n"
+        f"- Respond in character as {meta.get('name')}.\n"
+        "- Keep the reply to two or three short sentences.\n"
+        "- Do not recommend what the team should do, evaluate their plan, or rank options.\n"
+        "- Do not cite textbook chapters or course materials.\n"
+        "- Quote only numbers listed under Grounded facts; do not invent or estimate any number."
+    )
+    user_prompt = (
+        f"The team is in round {round_number}.\nGrounding facts:\n{fact_lines}\n\n"
+        f"Authored role facts: {authored}\n{request_context}\n\n"
+        "What would you say to the team from your role right now? Do not make a recommendation."
+    )
+    result = orchestrator.generate(
+        ProviderRequestV1(
+            purpose="persona", system_prompt=system_prompt, user_prompt=user_prompt,
+            grounding=grounding, timeout_ms=9000, max_output_tokens=512,
+        ),
+        safe_fallback=fallback,
+    )
+    generated = result.status == "generated" and bool(result.text)
+    return TransformationPersonaTurnOut(
+        instance_id=instance.instance_id, team_id=team.id, persona_key=persona_key,
+        persona_name=meta.get("name") or "", persona_role=meta.get("role") or "",
+        management_level=level, level_label=level_label, system_role=system_role,
+        unit=meta.get("unit") or "", function=meta.get("function") or "",
+        round=round_number, text=result.text if generated else fallback,
+        status=result.status, provider=result.provider, tier=result.tier,
+        latency_ms=result.latency_ms, grounding_digest=result.grounding_digest,
+        deterministic_fallback=not generated,
+    )

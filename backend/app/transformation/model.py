@@ -27,8 +27,9 @@ from typing import Any
 
 import yaml
 
-from app.transformation import ch2, ch9
+from app.transformation import ch2, ch9, inbox
 from app.transformation.ch9 import Ch9Error
+from app.transformation.inbox import InboxError
 from app.transformation.governance import (
     GovernanceError,
     apply_policy as apply_governance_policy,
@@ -104,6 +105,12 @@ def check_content(c: dict[str, Any]) -> None:
     _check_governance(c)
     _check_ch9(c)
     _check_ch2(c)
+    _check_inbox(c)
+
+
+def _check_inbox(c: dict[str, Any]) -> None:
+    """Validate optional pack 0.8.0 Inbox levels, personas, requests and effects."""
+    inbox.validate_block(c)
 
 
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
@@ -759,6 +766,8 @@ class Team:
     bullwhip_prev: float = 1.0
     demand_history: list[float] = field(default_factory=list)
     order_history: list[float] = field(default_factory=list)
+    request_responses: dict[str, dict] = field(default_factory=dict)
+    response_effects: dict = field(default_factory=dict)
 
 
 def new_team(c: dict[str, Any], name: str) -> Team:
@@ -1035,6 +1044,11 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             d = team.buy[key]
             _aux_capex, aux_opex = _aux_costs(c, d)
             _spend(team, f"opex {key}", c["options"][key]["opex"] * d["licences"] * _tier_row(c, d)["cost_multiplier"] + aux_opex)
+    if inbox.block(c) is not None:
+        try:
+            inbox.apply_responses(c, team, t, decisions, _spend)
+        except InboxError as exc:
+            raise DecisionError(f"{team.name} R{t}: {exc}") from exc
     if team.budget_left < -1e-9:
         raise DecisionError(f"{team.name} R{t}: over budget by ${-team.budget_left:.2f}M")
     if team.platform_pending and team.platform_pending[1] <= t:
@@ -1238,6 +1252,15 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
         if audit_report is not None:
             record["audit_report"] = audit_report
         record["why"] = explain_step4(c, s, t, E, fit_avg)
+        if inbox.block(c) is not None:
+            response_kpis = inbox.apply_kpi_effects(c, s, record, record["why"])
+            response_rows = inbox.responses_for_round(c, s, t)
+            record["request_responses"] = response_rows
+            if response_rows or response_kpis:
+                record["why"]["request_responses"] = {
+                    "value": len(response_rows),
+                    "inputs": [{"name": kpi, "level": delta} for kpi, delta in sorted(response_kpis.items())],
+                }
         ks.append(record)
     effect_states: list[dict[str, Any]] = []
     for s, m in zip(st, ks):

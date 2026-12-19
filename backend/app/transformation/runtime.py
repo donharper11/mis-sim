@@ -25,6 +25,7 @@ from app.simulation.models import SimulationRunV1, SimulationSheetV1
 from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, MODEL_TRAINING_OPTIONAL_FIELDS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
 from app.transformation.ch9 import Ch9Error, validate_policy as validate_supply_chain_policy
+from app.transformation import inbox
 from app.transformation.governance import GovernanceError, validate_policy as validate_governance_policy
 from app.transformation.objectives import ObjectiveError, validate_selection as validate_objective_selection
 from app.transformation.models import TransformationRoundV1
@@ -80,6 +81,11 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
             }})
         elif op == "model_supply_chain":
             first.append({"supply_chain": {"signal_sharing": command.get("signal_sharing")}})
+        elif op == "model_request_response":
+            response = {"request": command.get("request"), "choice": command.get("choice")}
+            if command.get("note"):
+                response["note"] = command.get("note")
+            first.append({"request_response": response})
         elif op == "model_buy":
             item = {"buy": command["option"], "rollout": command["rollout"], "train": float(command["train"]),
                     "licences": float(command["licences"]), "cutover": command["cutover"]}
@@ -132,6 +138,25 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
             validate_supply_chain_policy(content, d["supply_chain"])
         except Ch9Error as exc:
             raise DecisionError(str(exc)) from exc
+    request_decisions = [d for d in decisions if "request_response" in d]
+    if request_decisions and inbox.block(content) is None:
+        raise DecisionError("this case does not include Inbox requests")
+    seen_requests: set[str] = set()
+    for d in request_decisions:
+        response = d["request_response"]
+        key = str(response.get("request") or "")
+        if key in seen_requests:
+            raise DecisionError("save only one response per request each round")
+        seen_requests.add(key)
+        request = inbox.find_request(content, key)
+        if request is None:
+            raise DecisionError(f"request '{key}' is not in this case's Inbox")
+        if inbox.find_choice(request, str(response.get("choice") or "")) is None:
+            raise DecisionError(f"choose one of the offered responses for '{request['title']}'")
+        note = str(response.get("note") or "")
+        note_max = int((inbox.block(content) or {}).get("note_max") or 400)
+        if len(note) > note_max:
+            raise DecisionError(f"the optional note must be at most {note_max} characters")
     for d in decisions:
         if "existing_training" in d:
             target = d["existing_training"]

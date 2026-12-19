@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { NavLink, useNavigate } from "react-router-dom";
-import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store, LogOut, Network } from "lucide-react";
+import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store, LogOut, Network, Inbox as InboxIcon } from "lucide-react";
 import { clearAccessToken } from "../api/client.js";
 
 const resultItems = ["Dashboard", "Challenges", "Debrief"];
@@ -83,6 +83,7 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
           <div className="product-shell__nav-group">
             {shownResults.map((item) => <NavItem key={item} label={item} to={resultPath(item)} icon={resultIcons[item]} active={(item === "Dashboard" && activePath === "/") || (item === "Challenges" && activePath === "/challenges") || (item === "Review & Budget" && activePath === "/review") || (item === "Debrief" && activePath === "/debrief")} />)}
             {model && <NavItem label="Enterprise map" to="/map" icon={Network} active={activePath === "/map"} />}
+            {transformation?.inbox && <NavItem label={`Inbox${transformation.inbox.open_count ? ` (${transformation.inbox.open_count})` : ""}`} to="/inbox" icon={InboxIcon} active={activePath === "/inbox"} />}
           </div>
           <div className="product-shell__nav-label">Learn</div>
           <div className="product-shell__nav-group">
