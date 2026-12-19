@@ -67,7 +67,22 @@ Date: 2026-12-19. Scope: student design-canvas navigation in the published front
 - Backend was not changed by this fix; the full local gate from the preceding backend release
   `afba8c4` remains **1044 passed, 49 skipped, all guards green**.
 
-## Deployment record
+## Deployment record (2026-12-19)
 
-- Pending: code release, public navigation/sidebar proof and production sync are recorded
-  here after `deploy/deploy.sh`.
+- Code release **`54e9314`** was deployed with `deploy/deploy.sh`; the frontend was rebuilt
+  and published (no backend rebuild was needed). Release log:
+  `live: local=54e9314 production=54e9314 public=54e9314 api=200`.
+- Public `/api/health` returned `{"status":"ok"}` and `/version.json` matched `54e9314`.
+- Public `prove_navigation_loading.py` against `https://mis-sim.camdani.com` as `M2-301`
+  (Section C, 0.7.0) passed **6 checks with clean diagnostics** under simulated latency,
+  including:
+  - `Loading Research…` / `Loading Applications…` visible while the Decisions sidebar stays
+    present;
+  - Enterprise map and Debrief keep the design sidebar and open Decisions group;
+  - no `YOUR DECISIONS` legacy sidebar on map/debrief.
+- Public `prove_enterprise_map.py` passed after the shell change.
+- Pack digests and Sections A/B/C remain unchanged (0.7.0, round 1, active, results 0).
+  Evidence:
+  [`findings/navigation-loading-sidebar-fix-2026-12-19/production-verify.log`](../findings/navigation-loading-sidebar-fix-2026-12-19/production-verify.log).
+- The subsequent documentation/evidence commit is republished with
+  `deploy/deploy.sh --if-changed` so repository HEAD and production stamps stay in sync.

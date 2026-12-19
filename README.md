@@ -119,6 +119,7 @@ claimed here.
 | [`docs/laudon-ch5-it-lab-2026-12-19.md`](docs/laudon-ch5-it-lab-2026-12-19.md) | Pack 0.8.0 Chapter 5 IT Lab LB-01–LB-04 lifecycle, deterministic replay, effects and restored `/lab` UI |
 | [`docs/laudon-ch4-challenges-2026-12-19.md`](docs/laudon-ch4-challenges-2026-12-19.md) | Pack 0.8.0 Chapter 4 ethics/social challenge bank, deterministic tradeoffs, Inbox/Dashboard surfacing and Debrief outcomes |
 | [`docs/production-0.7-digest-fix-2026-12-19.md`](docs/production-0.7-digest-fix-2026-12-19.md) | Production fix for the 0.7.0 pack digest drift under Pydantic 2.10 that forced legacy-screen fallback |
+| [`docs/navigation-loading-sidebar-fix-2026-12-19.md`](docs/navigation-loading-sidebar-fix-2026-12-19.md) | Persistent design sidebar during screen loading, parallel chunk prefetch, and design shell on enterprise map/debrief |
 | [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |

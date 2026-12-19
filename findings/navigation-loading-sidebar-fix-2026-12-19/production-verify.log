@@ -1,0 +1,39 @@
+== deploy --check ==
+HEAD=54e9314 local=54e9314 production=54e9314
+in sync
+== public health ==
+{"status":"ok"}
+== public version ==
+{"commit":"54e9314","built_at":"2026-12-19T19:03:05+08:00"}
+
+
+== public navigation/sidebar proof (M2-301) ==
+navigation loading proof passed
+6 checks, clean diagnostics
+· login lands on the design-canvas dashboard with sidebar links
+· Research: Decisions sidebar stays visible while Loading Research… shows, then content
+· Applications: Decisions sidebar stays visible while Loading Applications… shows, then content
+· repeat navigation refreshes without a blank page
+· Enterprise map: design sidebar and open Decisions group remain visible
+· Debrief: design sidebar and open Decisions group remain visible
+== public enterprise map proof ==
+enterprise map proof passed
+== registry/sections ==
+ pack_version |                           pack_digest                            
+--------------+------------------------------------------------------------------
+ 0.7.0        | 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+ 0.8.0        | 2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+(2 rows)
+
+ section_code | pack_version | current_round | status 
+--------------+--------------+---------------+--------
+ A            | 0.7.0        |             1 | active
+ B            | 0.7.0        |             1 | active
+ C            | 0.7.0        |             1 | active
+(3 rows)
+
+ results 
+---------
+       0
+(1 row)
+
