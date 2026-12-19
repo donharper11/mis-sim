@@ -1,0 +1,27 @@
+== deploy --check ==
+HEAD=cf1c2eb local=cf1c2eb production=cf1c2eb
+in sync
+== public health ==
+{"status":"ok"}
+== public version ==
+{"commit":"cf1c2eb","built_at":"2026-12-19T15:35:59+08:00"}
+
+== registry/sections ==
+ pack_version |                           pack_digest                            
+--------------+------------------------------------------------------------------
+ 0.7.0        | 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+ 0.8.0        | 49cce1f6bc5b5995e6b76c2a0b5fe44b67abcb7d0037f8d39a7c62233389df2c
+(2 rows)
+
+ section_code | pack_version | current_round | status 
+--------------+--------------+---------------+--------
+ A            | 0.7.0        |             1 | active
+ B            | 0.7.0        |             1 | active
+ C            | 0.7.0        |             1 | active
+(3 rows)
+
+ results 
+---------
+       0
+(1 row)
+
