@@ -1,0 +1,4 @@
+showcase section S 'Showcase 0.8.0 (mid-game)' on quellis_transformation@0.8.0 digest=2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+  course=MIS-PLATFORM student=M2-301 rounds_to_close=5 leave_open_round=6
+  teams: 2 (Team 1 active showcase scenario; Team 2 median baseline)
+dry run only; nothing was written. Re-run with --apply to create the showcase.

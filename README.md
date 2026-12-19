@@ -24,17 +24,20 @@ older handoffs remain in the repository as history.
   Compose on the build host; React + Vite production build served from the relay. Releases
   use `deploy/deploy.sh` (database backup before backend rebuild) and are verified with
   `deploy/deploy.sh --check`.
-- **Live case:** Quellis Energy Systems, `quellis_transformation` 0.7.0, 10 rounds. The
-  production Sections A/B/C are on 0.7.0. **Pack 0.8.0** is available for new sections and
-  adds the Chapter 1 IS Strategic Objectives layer, the Chapter 2 TPS/MIS/DSS/ESS/KMS
-  system roles with Power BI/Tableau and restored Inbox/personas, the Chapter 4 ethics and
-  social challenges, the Chapter 5 IT Powerhouse + IT Lab, the Chapter 6 data-governance
-  layer and the Chapter 9 Bullwhip/CRM layer; C16-9 builder calibration/proofs and the
-  pack-version switch plan are complete. The independent audit of 0.8.0 at code `f042709`
-  passed for new sections, with the minor documentation finding `AUD-2026-12-19-002`
-  corrected in
-  [`docs/audit-response-080-2026-12-19.md`](docs/audit-response-080-2026-12-19.md);
-  QA-05 final acceptance and moving existing sections remain external/open. See
+- **Live case:** Quellis Energy Systems, `quellis_transformation` **0.8.0**, 10 rounds.
+  Production Sections A/B/C are on 0.8.0 at clean round 1, and a pre-played **Showcase
+  0.8.0 (mid-game)** section is open at round 6 with five closed rounds so the full Laudon
+  shape can be clicked through immediately. `0.7.0` remains the frozen calibration
+  baseline. **Pack 0.8.0** adds the Chapter 1 IS Strategic Objectives layer, the Chapter 2
+  TPS/MIS/DSS/ESS/KMS system roles with Power BI/Tableau and restored Inbox/personas, the
+  Chapter 4 ethics and social challenges, the Chapter 5 IT Powerhouse + IT Lab, the
+  Chapter 6 data-governance layer and the Chapter 9 Bullwhip/CRM layer. The independent
+  audit of 0.8.0 at code `f042709` passed for new sections, with
+  `AUD-2026-12-19-002` corrected in
+  [`docs/audit-response-080-2026-12-19.md`](docs/audit-response-080-2026-12-19.md); the
+  post-audit live migration/showcase is recorded in
+  [`docs/live-080-migration-and-showcase-2026-12-19.md`](docs/live-080-migration-and-showcase-2026-12-19.md).
+  QA-05 final acceptance remains external/open. See
   [`docs/laudon-ch1-objectives-2026-12-19.md`](docs/laudon-ch1-objectives-2026-12-19.md),
   [`docs/laudon-ch2-system-roles-2026-12-19.md`](docs/laudon-ch2-system-roles-2026-12-19.md),
   [`docs/laudon-ch2-inbox-personas-2026-12-19.md`](docs/laudon-ch2-inbox-personas-2026-12-19.md),
@@ -131,6 +134,7 @@ claimed here.
 | [`handoffs/laudon-080-2026-12-19/README.md`](handoffs/laudon-080-2026-12-19/README.md) | Independent audit handoff packet for pack 0.8.0: candidate, scope, commands, evidence and reviewer output requirements |
 | [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
 | [`docs/audit-response-080-2026-12-19.md`](docs/audit-response-080-2026-12-19.md) | Independent audit result for pack 0.8.0, AUD-2026-12-19-002 docs correction and remaining QA-05/switch boundary |
+| [`docs/live-080-migration-and-showcase-2026-12-19.md`](docs/live-080-migration-and-showcase-2026-12-19.md) | Post-audit production migration of Sections A/B/C to clean 0.8.0, mid-game Showcase section and public verification |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
 

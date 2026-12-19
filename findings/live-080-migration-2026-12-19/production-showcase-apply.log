@@ -1,0 +1,10 @@
+showcase section S 'Showcase 0.8.0 (mid-game)' on quellis_transformation@0.8.0 digest=2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+  course=MIS-PLATFORM student=M2-301 rounds_to_close=5 leave_open_round=6
+  created section id=4, instance=4, teams=[(7, 'Ampfield Energy'), (8, 'Cellmark Power')]; enrolled M2-301 on team 7
+  round 1 closed: team 7 score=0.4397 revenue=$15.0M; people/teams on round 2
+  round 2 closed: team 7 score=0.4422 revenue=$14.9M; people/teams on round 3
+  round 3 closed: team 7 score=0.4684 revenue=$15.1M; people/teams on round 4
+  round 4 closed: team 7 score=0.3753 revenue=$12.7M; people/teams on round 5
+  round 5 closed: team 7 score=0.3804 revenue=$12.8M; people/teams on round 6
+showcase ready: instance=4 pack=quellis_transformation@0.8.0 digest=2949fd8e36ca round=6/10 active closed_rounds=5 runs=2 sheets=12 checkpoints=12 transformation_rows=5 last_transform_digest=feb3af7feeee
+showcase complete: section_id=4 instance_id=4

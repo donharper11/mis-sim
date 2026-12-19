@@ -40,7 +40,7 @@ def main() -> None:
         def on_console(m):
             if m.type != "error":
                 return
-            if "status of 409 (Conflict)" in m.text:
+            if re.search(r"status of 409\b", m.text):
                 diag["console_409"] += 1
             else:
                 diag["console_errors"].append(m.text)

@@ -18,8 +18,23 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
 rich decision fields `9d198b7`, actionable decision popups `0bc434f`, shared add-on
 sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` readiness rehearsal/responsive/release gates `2759177` (audited status/docs commit `503007d`), audit-fix release `1e73147`, and Laudon Ch 1 objectives pack 0.8.0 `5206c3f`.
-(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; CURRIC-03 Ch 6 governance code release `4713375` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 digest `6a73370a6b89…` (0.7.0 unchanged; Sections A/B/C still 0.7.0, round 1, results 0); CURRIC-04 Ch 9 Bullwhip/CRM code release `8f8e727` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 + Ch 9 digest `85bda8f38686…`; CURRIC-05 Ch 2 system roles/Power BI/Tableau code release `a416b85` deployed and the unbound 0.8.0 registry row refreshed to `b7b78f9db42a…`; CURRIC-06 Ch 2 Inbox/personas code release `e24048d` deployed and the unbound 0.8.0 registry row refreshed to `7fedd074ad49…`; CURRIC-07 Ch 5 IT Powerhouse code release `350e5dc` deployed and the unbound 0.8.0 registry row refreshed to `49cce1f6bc5b…`; CURRIC-08 Ch 5 IT Lab code release `3b17169` deployed and the unbound 0.8.0 registry row refreshed to `81cb89bea9e3…`; CURRIC-09 Ch 4 ethics/social challenges code release `4092bba` deployed and the unbound 0.8.0 registry row refreshed to `2949fd8e36ca…`; production 0.7.0 digest fallback fixed in code release `afba8c4` (Pydantic 2.10-compatible persona serialization; public design canvas and enterprise map proof restored; local gate passed 1044 tests with 49 Postgres-env skips and all guards green); navigation blank-page and Decisions-sidebar fixes deployed in `54e9314`; C16-9 builder calibration/proofs/switch plan complete in code release `f042709` with database backup `mis_sim-20261219-212355-pre-f042709.dump`, full PostgreSQL gate 1095 passed / 0 skipped / 349 warnings / all guards green, public proofs passed, Sections A/B/C unchanged on 0.7.0; pack 0.8.0 independent audit at `f042709` passed for new sections (docs finding `AUD-2026-12-19-002` corrected in `docs/audit-response-080-2026-12-19.md`); QA-05 acceptance and section switching open):
+(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; CURRIC-03 Ch 6 governance code release `4713375` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 digest `6a73370a6b89…` (0.7.0 unchanged; Sections A/B/C still 0.7.0, round 1, results 0); CURRIC-04 Ch 9 Bullwhip/CRM code release `8f8e727` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 + Ch 9 digest `85bda8f38686…`; CURRIC-05 Ch 2 system roles/Power BI/Tableau code release `a416b85` deployed and the unbound 0.8.0 registry row refreshed to `b7b78f9db42a…`; CURRIC-06 Ch 2 Inbox/personas code release `e24048d` deployed and the unbound 0.8.0 registry row refreshed to `7fedd074ad49…`; CURRIC-07 Ch 5 IT Powerhouse code release `350e5dc` deployed and the unbound 0.8.0 registry row refreshed to `49cce1f6bc5b…`; CURRIC-08 Ch 5 IT Lab code release `3b17169` deployed and the unbound 0.8.0 registry row refreshed to `81cb89bea9e3…`; CURRIC-09 Ch 4 ethics/social challenges code release `4092bba` deployed and the unbound 0.8.0 registry row refreshed to `2949fd8e36ca…`; production 0.7.0 digest fallback fixed in code release `afba8c4` (Pydantic 2.10-compatible persona serialization; public design canvas and enterprise map proof restored; local gate passed 1044 tests with 49 Postgres-env skips and all guards green); navigation blank-page and Decisions-sidebar fixes deployed in `54e9314`; C16-9 builder calibration/proofs/switch plan complete in code release `f042709` with database backup `mis_sim-20261219-212355-pre-f042709.dump`, full PostgreSQL gate 1095 passed / 0 skipped / 349 warnings / all guards green, public proofs passed, Sections A/B/C unchanged on 0.7.0; pack 0.8.0 independent audit at `f042709` passed for new sections (docs finding `AUD-2026-12-19-002` corrected in `docs/audit-response-080-2026-12-19.md`); after audit close the user authorized making 0.8.0 live in code release `504187e` with backup `mis_sim-20261220-010642-pre-live080.dump`, Sections A/B/C migrated to clean 0.8.0 round 1 and pre-played Showcase section S added at round 6; public live proof 11 checks passed; QA-05 acceptance remains open):
 
+- [x] **LIVE-080 — DONE (2026-12-19):** user authorized making 0.8.0 the live experience
+  after the audit closed. Added `migrate_sections_to_080.py` (dry-run default; refuses
+  played sections; preserves teams/enrollments; clears unsubmitted sheets/round-0
+  checkpoints and instance runtime rows; rebinds to 0.8.0; reinitializes 10 rounds) and
+  `seed_showcase_080.py` (creates Section S `Showcase 0.8.0 (mid-game)` on 0.8.0; Team 1
+  active-feature scenario, Team 2 median baseline; plays 5 deterministic rounds; leaves
+  round 6 open; enrolls M2-301 on Team 1). Rehearsed on SQLite and a disposable PostgreSQL
+  snapshot copy, then applied in production: **Sections A/B/C are 0.8.0 round 1 active with
+  preserved teams/enrollments and clean sheets; Section S is 0.8.0 round 6 active with 5
+  closed transformation rounds.** Section C's old planned Collaboration command was cleared
+  by the clean reset. Pre-apply backup `mis_sim-20261220-010642-pre-live080.dump`; scripts
+  release `504187e`. Added `prove_live_080.py` (11 checks) and updated navigation/map proofs
+  for the multi-section chooser; public `prove_live_080.py` 11 checks, navigation 6 checks
+  and enterprise map all passed; QA-05 final acceptance remains open. See
+  [live 0.8.0 report](docs/live-080-migration-and-showcase-2026-12-19.md).
 - [x] **INC-2026-12-19-01 — DONE:** production Sections A/B/C were falling back to the
   legacy React UI because the API container could not resolve `quellis_transformation@0.7.0`.
   Root cause: `PersonaContentV1` optional 0.8.0 fields used `Field(exclude_if=...)`, which
@@ -258,16 +273,19 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   `docs/audit-response-080-2026-12-19.md`. QA-05 final acceptance remains open/human;
   cohort profiling (QA-08), AI and second-vertical work remain as below.
 
-## Laudon curriculum alignment expansion — pack 0.8.0 implemented (new sections; existing A/B/C stay 0.7.0)
+## Laudon curriculum alignment expansion — pack 0.8.0 implemented and live (A/B/C migrated post-audit; Showcase S added)
 
 Captured 2026-12-16 from the user's curriculum review. Full specification:
 [design/16-laudon-alignment-expansion.md](design/16-laudon-alignment-expansion.md).
 **CURRIC-01 through CURRIC-09 are implemented on pack 0.8.0 (production registration digest
 `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1`; code release
-`f042709`); existing live Sections A/B/C stay on 0.7.0.** C16-9 builder calibration,
+`f042709`); 0.7.0 remains the frozen calibration baseline.** C16-9 builder calibration,
 proofs and switch plan are complete below; the independent audit of 0.8.0 passed for new
-sections at `f042709` with only the documentation finding `AUD-2026-12-19-002` corrected.
-Do not rebind live sections without an explicit decision; QA-05 acceptance remains open.
+sections at `f042709` with `AUD-2026-12-19-002` corrected. After audit close the user
+explicitly authorized making 0.8.0 live: Sections A/B/C were migrated to clean 0.8.0
+round 1 and Showcase section S was added at round 6 on 2026-12-19 (see
+[live report](docs/live-080-migration-and-showcase-2026-12-19.md)). QA-05 final acceptance
+remains open.
 
 - [x] **CURRIC-01 — DONE (2026-12-19):** 0.8.0 schema/neutrality gate and pack versioning.
   `quellis_transformation` 0.8.0 lives in `backend/packs/quellis_transformation_080`; 0.7.0
@@ -381,7 +399,8 @@ Do not rebind live sections without an explicit decision; QA-05 acceptance remai
   with dedicated disposable PostgreSQL targets: **1095 passed, 0 skipped, 349 warnings,
   793.58s; all guards green**. 0.8 proofs, 0.7 B4/B6/company/decision/enterprise-map/96-check
   responsive proofs, lint/build and public production proofs passed. Pack-version switch
-  plan and rollback are documented; no production section moved. **Independent audit
+  plan and rollback are documented; **post-audit user authorization** then moved A/B/C to
+  clean 0.8.0 round 1 and created Showcase S (see LIVE-080 above). **Independent audit
   (2026-12-19):** `findings/audit-080-2026-12-19/REPORT.md` in the audit worktree
   `/home/ubuntu/projects/mis-sim-audit-080-20261219` reports **Pass for pack 0.8.0 at code
   `f042709` for new sections** (full PostgreSQL gate 1095 passed / 0 skipped / 349 warnings,
@@ -389,13 +408,15 @@ Do not rebind live sections without an explicit decision; QA-05 acceptance remai
   responsive/bind/B4/navigation proofs and production read-only checks passed); only
   documentation accuracy was Partial for `AUD-2026-12-19-002`, corrected in
   [audit response](docs/audit-response-080-2026-12-19.md). **Open external items:** QA-05
-  final acceptance and explicit user authorization before switching any section; see
+  final acceptance (the user authorized and completed the section migration/showcase
+  post-audit); see
   [calibration review](docs/laudon-080-calibration-review-2026-12-19.md),
   [release readiness/switch plan](docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md)
   and the [independent audit handoff packet](handoffs/laudon-080-2026-12-19/README.md).
   Deployed in code release `f042709` with pre-deploy backup
   `mis_sim-20261219-212355-pre-f042709.dump`; public health/version/navigation/map proofs
-  pass; production Sections A/B/C remain 0.7.0 round 1 active results 0.
+  passed; post-audit user-authorized migration then moved A/B/C to 0.8.0 round 1 and added
+  Showcase S (LIVE-080 above).
 - [x] **CURRIC-09 — DONE (2026-12-19; deployment recorded below):** Ch 4 ethics and social
   challenge bank + deterministic engine. Pack 0.8.0 `challenges` block with 13 authored
   challenges across rounds 1–10 (one or two per round), all seven moral dimensions

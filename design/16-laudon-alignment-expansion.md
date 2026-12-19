@@ -22,8 +22,10 @@ and [`docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md`](../docs/
 The independent audit of 0.8.0 at code `f042709` passed for new sections on 2026-12-19
 (all required checks Pass; the minor documentation finding `AUD-2026-12-19-002` is
 corrected in [`docs/audit-response-080-2026-12-19.md`](../docs/audit-response-080-2026-12-19.md)).
-QA-05 final acceptance and any switch of existing sections remain external/open; existing
-live sections remain on 0.7.0.
+After the audit closed, the user authorized making 0.8.0 live: Sections A/B/C were migrated
+to clean 0.8.0 round 1 and Showcase section S was added at round 6 (see
+[`docs/live-080-migration-and-showcase-2026-12-19.md`](../docs/live-080-migration-and-showcase-2026-12-19.md)).
+QA-05 final acceptance remains external/open; 0.7.0 remains the frozen calibration baseline.
 
 **Audience:** engine, pack-content and UI builders; independent reviewer.
 

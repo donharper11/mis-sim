@@ -1,0 +1,11 @@
+target pack: quellis_transformation@0.8.0 digest=2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+section A (id 1, instance 1, 'Section A'): quellis_energy@0.3.1 active round 1/6 -> quellis_transformation@0.8.0 clean round 1/10; teams=2 runs=2 sheets=2 checkpoints=2 saved_commands_to_clear=0
+  section A: cleared runtime rows and rebound instance 1 to quellis_transformation@0.8.0
+section B (id 2, instance 2, 'Section B'): quellis_isolation_fixture@0.3.1 active round 1/6 -> quellis_transformation@0.8.0 clean round 1/10; teams=2 runs=2 sheets=2 checkpoints=2 saved_commands_to_clear=0
+  section B: cleared runtime rows and rebound instance 2 to quellis_transformation@0.8.0
+section C (id 3, instance 3, 'Section C'): quellis_transformation@0.7.0 active round 1/10 -> quellis_transformation@0.8.0 clean round 1/10; teams=2 runs=2 sheets=2 checkpoints=2 saved_commands_to_clear=0
+  section C: cleared runtime rows and rebound instance 3 to quellis_transformation@0.8.0
+  instance 1: initialized 2 teams and opened round 1 of 10
+  instance 2: initialized 2 teams and opened round 1 of 10
+  instance 3: initialized 2 teams and opened round 1 of 10
+migration complete

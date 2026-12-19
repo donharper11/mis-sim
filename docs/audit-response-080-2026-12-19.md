@@ -14,7 +14,8 @@ The auditor did not edit the builder tree; the report and logs remain in the aud
 ## Independent verdict
 
 **Pack 0.8.0 at code `f042709` passes the independent audit for new sections.** QA-05 remains
-open (a human/user decision), and production Sections A/B/C remain on 0.7.0.
+open (a human/user decision); at audit time production Sections A/B/C remained on 0.7.0
+(after audit close the user authorized the 0.8.0 migration — see the post-audit note).
 
 | Area | Verdict |
 |---|---|
@@ -77,14 +78,26 @@ open (a human/user decision), and production Sections A/B/C remain on 0.7.0.
 - The pre-`f042709` backup remains at
   `~/backups/mis-sim/mis_sim-20261219-212355-pre-f042709.dump` (108,661 bytes).
 
+## Post-audit production adoption (2026-12-19)
+
+After this audit was closed, the user explicitly authorized making 0.8.0 the live
+experience. Sections A/B/C were migrated from 0.7.0 to clean 0.8.0 round 1 and Showcase
+section S was created at round 6; see
+[`docs/live-080-migration-and-showcase-2026-12-19.md`](live-080-migration-and-showcase-2026-12-19.md)
+and `findings/live-080-migration-2026-12-19/`. The audit-time production rows above describe
+the state at audit time and remain historical. This audit does not independently review the
+post-audit data migration or showcase. QA-05 final acceptance remains open.
+
 ## Remaining open boundary
 
 - **QA-05** final acceptance remains with the independent reviewer/user; this audit report
   does not close it or award production acceptance.
-- **Sections A/B/C** stay on `quellis_transformation 0.7.0` (round 1, active, results 0);
-  no section is bound to 0.8.0 and the existing-section switch script remains hardcoded to
-  0.7.0. Any move of existing sections requires explicit authorization and the documented
-  backup/dry-run path; new sections bind 0.8.0 via instructor setup.
+- **Sections A/B/C were on `quellis_transformation 0.7.0` during this audit** (round 1,
+  active, results 0); no section was bound to 0.8.0 at audit time and
+  `switch_section_to_ten_round_case.py` remains hardcoded to 0.7.0. After audit close, the
+  user explicitly authorized the production move; `migrate_sections_to_080.py` migrated
+  A/B/C to clean 0.8.0 round 1 and `seed_showcase_080.py` added Showcase S (code `504187e`,
+  backup `mis_sim-20261220-010642-pre-live080.dump`). See the post-audit note above.
 - Out of scope / still open: QA-08 cohort load, OPS-05 password rotation, AI-01–AI-04,
   PACK-01/03/04 second vertical, PILOT-03 observed human pilot, and line-by-line student
   guide review.

@@ -76,7 +76,7 @@ def main() -> None:
         def on_console(message):
             if message.type != "error":
                 return
-            if "status of 409 (Conflict)" in message.text:
+            if re.search(r"status of 409\b", message.text):
                 return
             problems.append(f"{label} console: {message.text}")
 

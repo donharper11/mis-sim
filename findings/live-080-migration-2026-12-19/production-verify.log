@@ -1,0 +1,86 @@
+== deploy check ==
+HEAD=504187e local=504187e production=504187e
+in sync
+== public health ==
+{"status":"ok"}
+== public version ==
+{"commit":"504187e","built_at":"2026-12-20T01:06:15+08:00"}
+
+
+== backups ==
+-rw-rw-r-- 1 ubuntu ubuntu 108660 Dec 20 01:06 /home/ubuntu/backups/mis-sim/mis_sim-20261220-010615-pre-504187e.dump
+-rw-rw-r-- 1 ubuntu ubuntu 108660 Dec 20 01:06 /home/ubuntu/backups/mis-sim/mis_sim-20261220-010642-pre-live080.dump
+== sections ==
+ section_code |        section_name        | instance_id |        pack_key        | pack_version | total_rounds | current_round | status 
+--------------+----------------------------+-------------+------------------------+--------------+--------------+---------------+--------
+ A            | Section A                  |           1 | quellis_transformation | 0.8.0        |           10 |             1 | active
+ B            | Section B                  |           2 | quellis_transformation | 0.8.0        |           10 |             1 | active
+ C            | Section C (10-round model) |           3 | quellis_transformation | 0.8.0        |           10 |             1 | active
+ S            | Showcase 0.8.0 (mid-game)  |           4 | quellis_transformation | 0.8.0        |           10 |             6 | active
+(4 rows)
+
+== teams/enrollments ==
+ section_code | id |      name       | enrollments 
+--------------+----+-----------------+-------------
+ A            |  1 | Ampfield Energy |           4
+ A            |  2 | Cellmark Power  |           4
+ B            |  3 | Ampfield Energy |           4
+ B            |  4 | Cellmark Power  |           4
+ C            |  5 | Ampfield Energy |           1
+ C            |  6 | Cellmark Power  |           0
+ S            |  7 | Ampfield Energy |           1
+ S            |  8 | Cellmark Power  |           0
+(8 rows)
+
+== showcase runs ==
+ section_code | team_id | current_round | advanced_round | status 
+--------------+---------+---------------+----------------+--------
+ A            |       1 |             1 |              0 | draft
+ A            |       2 |             1 |              0 | draft
+ B            |       3 |             1 |              0 | draft
+ B            |       4 |             1 |              0 | draft
+ C            |       5 |             1 |              0 | draft
+ C            |       6 |             1 |              0 | draft
+ S            |       7 |             6 |              5 | draft
+ S            |       8 |             6 |              5 | draft
+(8 rows)
+
+== results ==
+ section_code | transformation_rows | first_round | last_round 
+--------------+---------------------+-------------+------------
+ A            |                   0 |             |           
+ B            |                   0 |             |           
+ C            |                   0 |             |           
+ S            |                   5 |           1 |          5
+(4 rows)
+
+== sheets ==
+ section_code | team_id | round | revision | locked_revision | commands 
+--------------+---------+-------+----------+-----------------+----------
+ A            |       1 |     1 |        0 |                 |        0
+ A            |       2 |     1 |        0 |                 |        0
+ B            |       3 |     1 |        0 |                 |        0
+ B            |       4 |     1 |        0 |                 |        0
+ C            |       5 |     1 |        0 |                 |        0
+ C            |       6 |     1 |        0 |                 |        0
+ S            |       7 |     1 |        1 |               1 |        9
+ S            |       7 |     2 |        1 |               1 |        6
+ S            |       7 |     3 |        1 |               1 |       10
+ S            |       7 |     4 |        1 |               1 |        5
+ S            |       7 |     5 |        1 |               1 |        2
+ S            |       7 |     6 |        0 |                 |        0
+ S            |       8 |     1 |        0 |               0 |        0
+ S            |       8 |     2 |        1 |               1 |        1
+ S            |       8 |     3 |        1 |               1 |        2
+ S            |       8 |     4 |        1 |               1 |        2
+ S            |       8 |     5 |        1 |               1 |        1
+ S            |       8 |     6 |        0 |                 |        0
+(18 rows)
+
+== registry ==
+ pack_version |                           pack_digest                            
+--------------+------------------------------------------------------------------
+ 0.7.0        | 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+ 0.8.0        | 2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+(2 rows)
+

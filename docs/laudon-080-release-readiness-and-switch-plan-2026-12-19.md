@@ -8,15 +8,30 @@ authorize moving existing sections.**
 ## Candidate and invariants
 
 - `quellis_transformation@0.7.0` digest:
-  `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3` (unchanged, live
-  Sections A/B/C remain on 0.7.0, round 1, active, results 0).
+  `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3` (unchanged; frozen
+  calibration baseline. At audit time Sections A/B/C were on 0.7.0, round 1, active,
+  results 0; post-audit the user authorized moving them to 0.8.0 — see below).
 - `quellis_transformation@0.8.0` digest:
-  `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1` (registered; no
-  production section bound).
+  `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1` (now live on Sections
+  A/B/C round 1 and Showcase S round 6).
 - All six Laudon layers are implemented on 0.8.0: Ch 1 objectives/derived advantage,
   Ch 2 system roles + Power BI/Tableau + restored Inbox/personas, Ch 4 ethics/social
   challenges, Ch 5 IT Powerhouse + IT Lab, Ch 6 governance/audit/file-silo diagnostics,
   Ch 9 Bullwhip/CRM/supply-chain signals. Neutral scripts still reproduce 0.7.0 exactly.
+
+## Post-audit execution (2026-12-19)
+
+After the independent audit closed, the user authorized making 0.8.0 live. Using the
+backup/dry-run path below, `backend/scripts/migrate_sections_to_080.py` moved Sections
+A/B/C to clean 0.8.0 round 1 (preserving teams/enrollments and clearing the unsubmitted
+Section C Collaboration command), and `backend/scripts/seed_showcase_080.py` created
+**Showcase 0.8.0 (mid-game)** Section S at round 6 with five closed rounds. The pre-apply
+backup is `~/backups/mis-sim/mis_sim-20261220-010642-pre-live080.dump`; public
+`prove_live_080.py` passed 11 checks. Audit-time 0.7.0 state below remains the historical
+audit basis. Evidence:
+[`docs/live-080-migration-and-showcase-2026-12-19.md`](live-080-migration-and-showcase-2026-12-19.md).
+QA-05 final acceptance remains open; no new independent audit of this data migration is
+claimed.
 
 ## Automated gate and proof summary
 
@@ -70,10 +85,12 @@ start, archive migration and M5. No production database was used for tests.
 
 ## Pack-version switch plan
 
-### Current state
+### State at audit time (before post-audit execution)
 
-- Production Sections A/B/C stay on `quellis_transformation@0.7.0` (round 1, active,
-  results 0). No production section has been switched or rebound to 0.8.0.
+- At audit time production Sections A/B/C were on `quellis_transformation@0.7.0`
+  (round 1, active, results 0) and no section was bound to 0.8.0. After the audit closed
+  the user authorized the migration described in **Post-audit execution** above; Sections
+  A/B/C are now 0.8.0 round 1 and Showcase S is 0.8.0 round 6.
 - `quellis_transformation@0.8.0` is registered and available for new sections.
 
 ### Recommended path — new sections on 0.8.0 (verified)
@@ -106,7 +123,8 @@ start, archive migration and M5. No production database was used for tests.
      registry intact;
   5. verify `/transformation` enabled, 0.8.0 digest, 10 rounds, student screens and challenge
      arrivals before opening to a class.
-- **No such switch is performed in C16-9.**
+- **No such switch was performed during C16-9**; the later post-audit user-authorized
+  migration used the dedicated `migrate_sections_to_080.py` script and backup above.
 
 ### Rollback and backup
 
@@ -146,7 +164,9 @@ start, archive migration and M5. No production database was used for tests.
 
 1. **QA-05 final acceptance** remains external/open; the independent audit of 0.8.0 at code
    `f042709` passed for new sections (docs finding `AUD-2026-12-19-002` corrected).
-2. **Pack-version switch of existing sections** requires explicit user authorization and
-   the backup/dry-run path above; currently no production section is on 0.8.0.
+2. **Pack-version switch of existing sections** was explicitly authorized after the audit
+   and executed on 2026-12-19 (A/B/C now 0.8.0 round 1; Showcase S at round 6). The
+   `switch_section_to_ten_round_case.py` script remains hardcoded to 0.7.0; the live move
+   used `migrate_sections_to_080.py`.
 3. Classroom adoption of 0.8.0 uses new sections bound via instructor setup (verified by
    `prove_bind_080.py`).

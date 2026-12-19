@@ -23,9 +23,19 @@
 
 ## Current build state (2026-12-16)
 
-- **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.7.0**, **10 rounds** (production Sections A/B/C); **0.8.0** adds Chapter 1 IS Strategic Objectives, Chapter 2 system roles + Power BI/Tableau + restored Inbox/personas, Chapter 5 IT Powerhouse programs and IT Lab modules (LB-01–LB-04), Chapter 4 ethics/social challenges, Chapter 6 governance/audit/data foundations and Chapter 9 Bullwhip/CRM for new sections; C16-9 builder calibration/proofs and switch plan are complete; the independent audit of 0.8.0 at `f042709` passed for new sections on 2026-12-19 with the minor documentation finding `AUD-2026-12-19-002` corrected, while QA-05 acceptance and any 0.7.0 section switch remain external/open;
-  production Sections A/B/C are on this pack. Legacy `quellis_energy` 0.3.1 and isolation
-  fixture remain for compatibility/tests.
+- **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.8.0**, **10 rounds**;
+  production Sections A/B/C are on 0.8.0 at clean round 1, and **Showcase 0.8.0
+  (mid-game)** Section S is open at round 6 with five closed rounds; `0.7.0` remains the
+  frozen calibration baseline. 0.8.0 adds Chapter 1 IS Strategic Objectives, Chapter 2
+  system roles + Power BI/Tableau + restored Inbox/personas, Chapter 5 IT Powerhouse
+  programs and IT Lab modules (LB-01–LB-04), Chapter 4 ethics/social challenges, Chapter 6
+  governance/audit/data foundations and Chapter 9 Bullwhip/CRM. C16-9 builder
+  calibration/proofs and switch plan are complete; the independent audit of 0.8.0 at
+  `f042709` passed for new sections on 2026-12-19 with `AUD-2026-12-19-002` corrected, and
+  the post-audit user-authorized live migration/showcase is recorded in
+  `docs/live-080-migration-and-showcase-2026-12-19.md`; QA-05 final acceptance remains
+  external/open. Legacy `quellis_energy` 0.3.1 and isolation fixture remain for
+  compatibility/tests.
 - **Student UI:** transformation views mount design-canvas screens in
   `frontend/src/design/screens/` through `DesignScreen` + `dcRuntime` (shadow root):
   Dashboard, Research, Strategy, IT infrastructure, Applications, Training, Rollout,
