@@ -18,7 +18,7 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
 rich decision fields `9d198b7`, actionable decision popups `0bc434f`, shared add-on
 sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` readiness rehearsal/responsive/release gates `2759177` (audited status/docs commit `503007d`), audit-fix release `1e73147`, and Laudon Ch 1 objectives pack 0.8.0 `5206c3f`.
-(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; the 2026-12-19 local gate passed 980 tests with 49 Postgres-env skips and all guards green):
+(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; CURRIC-03 Ch 6 governance code release `4713375` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 digest `6a73370a6b89…` (0.7.0 unchanged; Sections A/B/C still 0.7.0, round 1, results 0); the 2026-12-19 local gate passed 989 tests with 49 Postgres-env skips and all guards green):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -256,7 +256,8 @@ rebind live sections without an explicit decision.
   Dashboard/Debrief audit summaries. Evidence:
   [Laudon Ch 6 report](docs/laudon-ch6-governance-2026-12-19.md);
   `test_transformation_governance.py` (9 passed), `prove_governance.py` (10 checks, clean
-  diagnostics), objectives and 0.7.0 proofs passed. **Next queued slice:** CURRIC-04 (Ch 9).
+  diagnostics), objectives and 0.7.0 proofs passed. Deployed in code release `4713375`;
+  0.8.0 registry refreshed while unbound. **Next queued slice:** CURRIC-04 (Ch 9).
 - [ ] **CURRIC-04 — QUEUED:** Ch 9 supporting Bullwhip Index (turnover/supplier reliability/
   forecast accuracy), operational vs analytical CRM, SCM/ERP/MES/CRM outcome wiring.
 - [ ] **CURRIC-05 — QUEUED:** Ch 2 TPS/MIS/DSS/ESS system roles, DSS/ESS derivation from

@@ -111,6 +111,22 @@ single place for data quality and governance:
   governance tests). Evidence logs are in
   [`findings/laudon-ch6-2026-12-19/`](../findings/laudon-ch6-2026-12-19/).
 
+## Deployment record (2026-12-19)
+
+- Code release **`4713375`** was deployed with `deploy/deploy.sh` (the registry-refresh
+  script fix followed the feature commit `90cf7d3`). `deploy/deploy.sh --check` reported
+  local/production/public in sync at deployment; public `/api/health` returned
+  `{"status":"ok"}`. Live stamps are verified by `deploy/deploy.sh --check` and
+  `/version.json` rather than hard-coded here.
+- Because no section was bound to `quellis_transformation@0.8.0`, the unbound registry row
+  was refreshed from the Ch 1-only digest `3ecc00703233…` to the combined Ch 1 + Ch 6
+  digest `6a73370a6b89924151673acf537aae8fb936338dff10699612ee154c176098f7`.
+  `quellis_transformation@0.7.0` stayed at `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`.
+  The refresh path was exercised on a disposable SQLite database (stale unbound digest →
+  refreshed; bound version refused) before production.
+- Production Sections A/B/C remain on 0.7.0, round 1, active, transformation results 0.
+  Evidence: [`findings/laudon-ch6-2026-12-19/production-verify.log`](../findings/laudon-ch6-2026-12-19/production-verify.log).
+
 ## Boundaries and next slices
 
 - Existing live Sections A/B/C remain pinned to 0.7.0; 0.8.0 is for new sections. The
