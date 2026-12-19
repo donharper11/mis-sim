@@ -25,7 +25,7 @@ from app.simulation.models import SimulationRunV1, SimulationSheetV1
 from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, MODEL_TRAINING_OPTIONAL_FIELDS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
 from app.transformation.ch9 import Ch9Error, validate_policy as validate_supply_chain_policy
-from app.transformation import inbox, programs
+from app.transformation import inbox, lab, programs
 from app.transformation.governance import GovernanceError, validate_policy as validate_governance_policy
 from app.transformation.objectives import ObjectiveError, validate_selection as validate_objective_selection
 from app.transformation.models import TransformationRoundV1
@@ -99,6 +99,11 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if command.get("target"):
                 item["target"] = command["target"]
             program_plan.append(item)
+        elif op == "model_lab":
+            item = {"module": command["module"], "action": command["action"]}
+            if command.get("lab_config") is not None:
+                item["config"] = dict(command["lab_config"])
+            first.append({"lab": item})
     return first + buys + program_plan
 
 
@@ -169,6 +174,20 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
                 raise DecisionError(f"choose a unit for program '{row['name']}'")
             if kind == "golive" and (not target or target not in (content.get("options") or {})):
                 raise DecisionError(f"choose a go-live for program '{row['name']}'")
+    lab_decisions = [d for d in decisions if "lab" in d]
+    if lab_decisions and lab.block(content) is None:
+        raise DecisionError("this case does not include the IT Lab")
+    for d in lab_decisions:
+        item = d["lab"]
+        row = lab.module(content, str(item.get("module") or ""))
+        if row is None:
+            raise DecisionError(f"lab module '{item.get('module')}' is not in this case's IT Lab catalogue")
+        if item.get("action") not in lab.ACTIONS:
+            raise DecisionError("lab action must be buy, configure, test or deploy")
+        try:
+            lab.normalize_config(content, str(item["module"]), item.get("config") or {})
+        except LabError as exc:
+            raise DecisionError(str(exc)) from exc
     request_decisions = [d for d in decisions if "request_response" in d]
     if request_decisions and inbox.block(content) is None:
         raise DecisionError("this case does not include Inbox requests")

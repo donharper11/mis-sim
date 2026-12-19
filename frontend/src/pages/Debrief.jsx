@@ -28,6 +28,7 @@ export default function Debrief({ data, instanceId, transformation }) {
     const latestSystem = [...(transformation.history || [])].reverse().find((row) => row.system_types)?.system_types || null;
     const inboxResponses = (transformation.history || []).flatMap((row) => (row.request_responses || []).map((item) => ({ ...item, closed_round: row.round })));
     const latestPrograms = [...(transformation.history || [])].reverse().find((row) => Array.isArray(row.programs) && row.programs.length)?.programs || [];
+    const latestLab = [...(transformation.history || [])].reverse().find((row) => Array.isArray(row.lab) && row.lab.length)?.lab || [];
     return (
       <div className="debrief-page">
         <section className="components-context">
@@ -163,6 +164,27 @@ export default function Debrief({ data, instanceId, transformation }) {
                   <h3>{row.code} · {row.name}</h3>
                   <p><span className="dc-chip">{row.status_label}</span> {row.target_text} · {row.works_in}</p>
                   <p>{row.cost_text} · effect {row.effect_multiplier_text} · {row.complement_label}</p>
+                  <p>{row.effect_note}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+        {latestLab.length > 0 && (
+          <section className="debrief-causal" aria-label="IT Lab modules">
+            <div className="components-panel-heading">
+              <div>
+                <h2>IT Lab modules</h2>
+                <p className="components-muted">Tests replay last quarter events. Deployed configurations affect the engine from the next round close.</p>
+              </div>
+              <span className="components-muted">{latestLab.length} started</span>
+            </div>
+            <div className="debrief-grid">
+              {latestLab.map((row) => (
+                <article key={row.code}>
+                  <h3>{row.code} · {row.name}</h3>
+                  <p><span className="dc-chip">{row.status_label}</span> {row.config_text}</p>
+                  {row.replay?.summary ? <p>Replay: {row.replay.summary}</p> : null}
                   <p>{row.effect_note}</p>
                 </article>
               ))}

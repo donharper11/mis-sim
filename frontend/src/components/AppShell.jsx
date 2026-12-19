@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { NavLink, useNavigate } from "react-router-dom";
-import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store, LogOut, Network, Inbox as InboxIcon } from "lucide-react";
+import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store, LogOut, Network, Inbox as InboxIcon, FlaskConical } from "lucide-react";
 import { clearAccessToken } from "../api/client.js";
 
 const resultItems = ["Dashboard", "Challenges", "Debrief"];
@@ -85,6 +85,7 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
             {model && <NavItem label="Enterprise map" to="/map" icon={Network} active={activePath === "/map"} />}
             {transformation?.inbox && <NavItem label={`Inbox${transformation.inbox.open_count ? ` (${transformation.inbox.open_count})` : ""}`} to="/inbox" icon={InboxIcon} active={activePath === "/inbox"} />}
             {transformation?.programs && <NavItem label="IT Powerhouse" to="/powerhouse" icon={Zap} active={activePath === "/powerhouse"} />}
+            {transformation?.lab && <NavItem label="IT Lab" to="/lab" icon={FlaskConical} active={activePath === "/lab"} />}
           </div>
           <div className="product-shell__nav-label">Learn</div>
           <div className="product-shell__nav-group">

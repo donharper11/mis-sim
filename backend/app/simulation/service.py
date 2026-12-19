@@ -138,6 +138,9 @@ def _command_payload(command: CommandV1) -> dict[str, Any]:
     elif command.op == "model_program":
         allowed.add("target")
         optional.add("target")
+    elif command.op == "model_lab":
+        allowed.add("lab_config")
+        optional.add("lab_config")
     return {key: raw[key] for key in allowed if key in raw and not (key in optional and raw[key] is None)}
 
 

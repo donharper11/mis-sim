@@ -1228,6 +1228,130 @@ PROGRAMS = {
         },
     },
 }
+# Pack 0.8.0 (design/16 C16-7): edge computer and sensor kit purchased as an option so the
+# IT Lab edge box (LB-02) has a real hardware prerequisite in the estate.
+EDGE_OPTIONS = {
+    "edge_kit": dict(capex=.08, opex=.006, lead=1, fit=.70, kind="buy", risk="L",
+                     caps={"it_monitoring": .25, "quality_spc": .12},
+                     units=["operations", "tech"]),
+}
+EDGE_OPTION_NAMES = {"edge_kit": "Edge box and sensor kit"}
+EDGE_NEEDS = {"edge_kit": 1}
+EDGE_CATEGORIES = {"edge_kit": "Edge and IoT"}
+EDGE_ASSET_CLASS = {"edge_kit": "infrastructure"}
+
+# Pack 0.8.0 (design/16 C16-7): Chapter 5 IT Lab modules (LB-01 to LB-04).
+# Tests replay last quarter's authored events; configuration changes clear Tested;
+# only Deployed configurations affect the engine, starting from the next round close.
+LAB = {
+    "intro": "Experiment in the IT Lab before a change reaches the live firm. Bought hardware and services arrive Pending, then are configured In lab, Tested against last quarter's real events, and Deployed. Only Deployed configurations affect the engine, starting from the next round close.",
+    "note": "Tests replay last quarter's real events and never forecast. Any configuration change clears Tested. Costs are one-off lab setup and add-on charges from the round's IT budget.",
+    "lifecycle": [
+        {"key": "pending", "label": "Pending", "description": "Bought and paid; not configured yet and no effect."},
+        {"key": "in_lab", "label": "In lab", "description": "Being configured; no effect yet."},
+        {"key": "tested", "label": "Tested", "description": "Last-quarter replay completed since the last change."},
+        {"key": "deployed", "label": "Deployed", "description": "In use; effects apply from the next round close."},
+    ],
+    "modules": {
+        "lb01_virtualization": {
+            "code": "LB-01", "name": "Server virtualization", "unit": "technology",
+            "tagline": "Virtualize old servers on owned hosts to cut energy and support cost and improve uptime.",
+            "requires": {"options": ["onprem", "hybrid_plat"], "description": "A live on-premises or hybrid platform provides the hosts."},
+            "costs": {"purchase": 0.04, "os_windows": 0.02, "os_rhel": 0.015, "ha": 0.03},
+            "fields": {
+                "os": {"type": "choice", "label": "OS image", "default": "ubuntu", "options": [
+                    {"key": "ubuntu", "label": "Ubuntu Server 24.04 LTS (free, open source)"},
+                    {"key": "windows", "label": "Windows Server 2022 Datacenter"},
+                    {"key": "rhel", "label": "Red Hat Enterprise Linux 9"},
+                ]},
+                "ha": {"type": "bool", "label": "High availability (failover cluster)", "default": False},
+                "workloads": {"type": "int", "label": "Workloads virtualized", "min": 1, "max": 4, "default": 2},
+                "hosts": {"type": "int", "label": "Hosts", "min": 2, "max": 4, "default": 2},
+            },
+            "replay": {"name": "Month-end close and host power failure", "detail": "Replays last quarter's month-end peaks and a host power-supply failure. It never forecasts."},
+            "effects": {
+                "k3_saving_base": 0.18,
+                "k3_os_multiplier": {"ubuntu": 1.3, "rhel": 1.15, "windows": 0.85},
+                "uptime_base": 0.002, "uptime_ha": 0.003, "uptime_workload_3": 0.001,
+                "close_days_per_workload": 0.12, "close_days_ha": 0.08,
+            },
+        },
+        "lb02_edge_box": {
+            "code": "LB-02", "name": "Edge box on Line 2", "unit": "operations",
+            "tagline": "Wire Line 2 sensors to the edge box and catch failures locally even when the plant link is down.",
+            "requires": {"options": ["edge_kit"], "description": "A live Edge box and sensor kit on Line 2."},
+            "costs": {"purchase": 0.02, "extra_sensor": 0.01, "cloud_processing": 0.02},
+            "fields": {
+                "sensors": {"type": "int", "label": "Wired sensors on Line 2", "min": 1, "max": 3, "default": 1},
+                "processing": {"type": "choice", "label": "Where alerts are decided", "default": "edge", "options": [
+                    {"key": "edge", "label": "On the edge box (fast, works when the link is down)"},
+                    {"key": "cloud", "label": "In the cloud (slower, needs the link)"},
+                ]},
+                "data_mode": {"type": "choice", "label": "Data sent to the cloud", "default": "alerts", "options": [
+                    {"key": "raw", "label": "Everything, raw"},
+                    {"key": "summary", "label": "One-minute summaries"},
+                    {"key": "alerts", "label": "Alerts only"},
+                ]},
+                "threshold": {"type": "int", "label": "Temperature stop threshold (C)", "min": 80, "max": 95, "default": 88},
+            },
+            "replay": {"name": "Last quarter: Line 2 incidents and a normal week", "detail": "Replays a heater controller fault, drive bearing wear and a coolant pump failure during a storm, plus a normal week for false alarms. It never forecasts."},
+            "effects": {
+                "uptime_success": 0.004, "yield_success": 0.002, "warranty_success": 0.25,
+                "false_alarm_penalty": 0.001,
+            },
+        },
+        "lb03_edge_vision": {
+            "code": "LB-03", "name": "Defect detection at the edge", "unit": "operations",
+            "tagline": "Run a cell-defect model on the edge box and tune the quality versus scrap trade-off.",
+            "requires": {"deployed": ["lb02_edge_box"], "description": "Deploy the Line 2 edge box (LB-02) first."},
+            "costs": {"purchase": 0.02, "npu": 0.006, "gpu": 0.02, "retrain": 0.005},
+            "fields": {
+                "model_size": {"type": "choice", "label": "Model size", "default": "medium", "options": [
+                    {"key": "small", "label": "Small (4 MB)"},
+                    {"key": "medium", "label": "Medium (40 MB)"},
+                    {"key": "large", "label": "Large (300 MB)"},
+                ]},
+                "hardware": {"type": "choice", "label": "Runs on", "default": "cpu", "options": [
+                    {"key": "cpu", "label": "Edge PC CPU (no extra cost)"},
+                    {"key": "npu", "label": "NPU card (Hailo-8, +$0.006M)"},
+                    {"key": "gpu", "label": "GPU card (RTX A2000, +$0.02M)"},
+                ]},
+                "threshold": {"type": "int", "label": "Confidence threshold percent", "min": 30, "max": 70, "default": 50},
+                "labeled_images": {"type": "int", "label": "Line 2 images labelled", "min": 0, "max": 2000, "default": 0},
+                "retrained": {"type": "bool", "label": "Retrain on labelled Line 2 images", "default": False},
+            },
+            "speed_table": {
+                "small": {"cpu": 14, "npu": 120, "gpu": 200},
+                "medium": {"cpu": 4, "npu": 40, "gpu": 90},
+                "large": {"cpu": 0.8, "npu": 11, "gpu": 30},
+            },
+            "quality_base": {"small": 0.55, "medium": 0.75, "large": 0.85},
+            "line_rate": 12,
+            "replay": {"name": "Last quarter hand audit of 10,000 cells", "detail": "Replays last quarter's hand audit at 3% defective cells. It never forecasts."},
+            "effects": {"yield_quality": 0.004, "warranty_quality": 0.35, "scrap_cost": 0.0002},
+        },
+        "lb04_quantum": {
+            "code": "LB-04", "name": "Quantum chemistry pilot", "unit": "technology",
+            "tagline": "Simulate a Grover search for cathode candidates and submit a real cloud job.",
+            "requires": {"objectives": ["innovation"], "jobs": 1, "description": "Select the Innovation objective and submit at least one cloud quantum job."},
+            "costs": {"purchase": 0.01, "braket": 0.004, "ibm": 0.007, "azure": 0.012},
+            "fields": {
+                "service": {"type": "choice", "label": "Cloud quantum service", "default": "braket", "options": [
+                    {"key": "braket", "label": "Amazon Braket ($0.004M per job)"},
+                    {"key": "ibm", "label": "IBM Quantum ($0.007M per job)"},
+                    {"key": "azure", "label": "Azure Quantum ($0.012M per job)"},
+                ]},
+                "qubits": {"type": "int", "label": "Qubits (candidates = 2^q)", "min": 4, "max": 10, "default": 6},
+                "steps": {"type": "int", "label": "Grover steps", "min": 1, "max": 40, "default": 8},
+                "shots": {"type": "int", "label": "Shots", "min": 10, "max": 1000, "default": 100},
+            },
+            "breakthrough_chance": 0.12,
+            "pilot_rounds": 2,
+            "replay": {"name": "Grover search cloud job", "detail": "Runs a real state-vector Grover search and submits one cloud job. A deployment needs at least one job."},
+            "effects": {"breakthrough": {"K11_yield": 0.004, "K10_warranty": -0.3, "K18_uptime": 0.002}},
+        },
+    },
+}
 SYSTEM_ROLE_MAP = {
     "cloud": [], "onprem": [], "hybrid_plat": [],
     "sap": ["tps", "mis"], "netsuite": ["tps", "mis"], "kingdee": ["tps", "mis"],
@@ -1244,6 +1368,7 @@ SYSTEM_ROLE_MAP = {
     "supplier_exchange": ["tps", "mis", "kms"], "customer_value_platform": ["mis"],
     "decision_modeler": ["dss", "mis"], "executive_cockpit": ["ess", "mis"],
     "nosql_store": [], "hadoop_platform": [], "data_mining_workbench": ["dss", "mis"],
+    "edge_kit": ["tps", "mis"],
 }
 SYSTEM_TYPES = {
     "intro": "Every system has a job. TPS runs daily transactions, MIS reports on them, DSS adds data and AI for decisions, ESS gives executives a secured overview and KMS shares know-how.",
@@ -1461,18 +1586,23 @@ def content(version: str = "0.7.0") -> dict:
                              for key, row in OBJECTIVE_OPTIONS.items()})
         option_specs.update(DATA_OPTIONS)
         option_specs.update(CH2_OPTIONS)
+        option_specs.update(EDGE_OPTIONS)
         names.update(OBJECTIVE_OPTION_NAMES)
         names.update(DATA_OPTION_NAMES)
         names.update(CH2_OPTION_NAMES)
+        names.update(EDGE_OPTION_NAMES)
         asset_classes.update(OBJECTIVE_ASSET_CLASS)
         asset_classes.update(DATA_ASSET_CLASS)
         asset_classes.update(CH2_ASSET_CLASS)
+        asset_classes.update(EDGE_ASSET_CLASS)
         needs_map.update(OBJECTIVE_NEEDS)
         needs_map.update(DATA_NEEDS)
         needs_map.update(CH2_NEEDS)
+        needs_map.update(EDGE_NEEDS)
         categories.update(OBJECTIVE_CATEGORIES)
         categories.update(DATA_CATEGORIES)
         categories.update(CH2_CATEGORIES)
+        categories.update(EDGE_CATEGORIES)
     if set(names) != set(option_specs):
         raise SystemExit(f"option names drifted from the catalog: {set(names) ^ set(option_specs)}")
     if set(asset_classes) != set(names):
@@ -1647,7 +1777,7 @@ def content(version: str = "0.7.0") -> dict:
             "rules": OBJECTIVE_RULES,
             "survival": SURVIVAL,
             "competitive_advantage": COMPETITIVE_ADVANTAGE,
-        }, "governance": GOVERNANCE, "bullwhip": BULLWHIP, "crm": CRM, "system_types": SYSTEM_TYPES, "inbox": INBOX, "programs": PROGRAMS} if features else {}),
+        }, "governance": GOVERNANCE, "bullwhip": BULLWHIP, "crm": CRM, "system_types": SYSTEM_TYPES, "inbox": INBOX, "programs": PROGRAMS, "lab": LAB} if features else {}),
         "scripts": scripts,
     }
 

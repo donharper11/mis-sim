@@ -377,10 +377,12 @@ function ensureChrome(root, props = {}) {
   const inboxEnabled = Boolean(liveInbox || props?.inboxChrome);
   const openCount = Number(liveInbox?.open_count ?? props?.inboxChrome?.open_count ?? 0);
   const programsEnabled = Boolean(props?.live?.programs || props?.programsChrome);
-  // Prototype-only destinations stay hidden. Inbox and IT Powerhouse are restored for pack 0.8.0.
-  const hidden = ['a[href="People.dc.html"]', 'a[href="Lab.dc.html"]'];
+  const labEnabled = Boolean(props?.live?.lab || props?.labChrome);
+  // Prototype-only destinations stay hidden. Inbox, IT Powerhouse and IT Lab are restored for pack 0.8.0.
+  const hidden = ['a[href="People.dc.html"]'];
   if (!inboxEnabled) hidden.push('a[href="Inbox.dc.html"]');
   if (!programsEnabled) hidden.push('a[href="Powerhouse.dc.html"]');
+  if (!labEnabled) hidden.push('a[href="Lab.dc.html"]');
   nav.querySelectorAll(hidden.join(", ")).forEach((link) => link.remove());
   const inboxLink = nav.querySelector('a[href="Inbox.dc.html"]');
   if (inboxEnabled && inboxLink) {
@@ -425,11 +427,12 @@ function trackTimers() {
   };
 }
 
-export function mountDesignScreen(host, { html, props, facts, inboxChrome = null, programsChrome = null, onNavigate, onSignOut }) {
+export function mountDesignScreen(host, { html, props, facts, inboxChrome = null, programsChrome = null, labChrome = null, onNavigate, onSignOut }) {
   if (typeof host._dcUnmount === "function") host._dcUnmount();
   if (props) {
     props.inboxChrome = inboxChrome;
     props.programsChrome = programsChrome;
+    props.labChrome = labChrome;
   }
   const prepared = prepare(html);
   const shadow = host.shadowRoot || host.attachShadow({ mode: "open" });

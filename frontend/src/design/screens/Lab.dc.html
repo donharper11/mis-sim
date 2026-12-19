@@ -101,10 +101,105 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
 
-<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{showNoLab}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">IT Lab</h1></div>
 <p class="pg-desc">This case does not include that exercise.</p>
 </header>
+</sc-if>
+
+<sc-if value="{{liveLab}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{labIsList}}">
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">IT Lab</h1><span class="pg-tag">Laudon ch. 5</span></div>
+<p class="pg-desc">{{labIntro}}</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip">{{labSummaryLine}}</span></div>
+</header>
+<ol aria-label="Lifecycle" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px">
+<sc-for list="{{labLife}}" as="l"><li style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:{{l.bg}};color:{{l.fg}};font-size:12px">{{l.label}}</span><span style="color:#8590A2">{{l.arrow}}</span></li></sc-for>
+</ol>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:1240px">
+<sc-for list="{{labCards}}" as="m">
+<button type="button" class="card" onClick="{{m.open}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:16px;display:flex;flex-direction:column;gap:7px;border:1px solid #DCDFE4">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill" style="background:#E9F2FF;color:#0055CC">{{m.code}}</span><span class="pill" style="background:{{m.stBg}};color:{{m.stFg}}">{{m.statusLabel}}</span></div>
+<strong style="font-size:17px">{{m.name}}</strong>
+<span style="font-size:13px;color:#44546F;line-height:1.45">{{m.tagline}}</span>
+<span style="font-size:12px;color:#5E6B81">{{m.unitLabel}} · setup + add-ons {{m.costEstimateText}}</span>
+<span style="font-size:12px;color:{{m.prereqFg}};line-height:1.4">{{m.prereqLine}}</span>
+<span style="font-size:13px;font-weight:600;color:#0C66E4;margin-top:auto">Open lab →</span>
+</button>
+</sc-for>
+</div>
+<p style="margin:0;font-size:12px;color:#626F86;max-width:980px;line-height:1.5">{{labNote}}</p>
+</sc-if>
+
+<sc-if value="{{labIsDetail}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{labBack}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">{{cur.name}}</h1></div><p class="pg-desc">{{cur.code}} · {{cur.tagline}}</p></div>
+<span class="pill" style="background:{{cur.stBg}};color:{{cur.stFg}};font-size:13px">{{cur.statusLabel}}</span>
+</header>
+<ol aria-label="Lifecycle" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px">
+<sc-for list="{{labLife}}" as="l"><li style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:{{l.bg}};color:{{l.fg}};font-size:12px">{{l.label}}</span><span style="color:#8590A2">{{l.arrow}}</span></li></sc-for>
+</ol>
+<sc-if value="{{labMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{labMsg}}</p></sc-if>
+<sc-if value="{{labProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{labProblem}}</p></sc-if>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:start;max-width:1240px">
+<section class="card" aria-label="Lab prerequisites and configuration" style="padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box">
+<div><h2 style="margin:0;font-size:16px;font-weight:700">Prerequisites and configuration</h2><div style="font-size:12px;color:#5E6B81">Tested configuration: {{cur.testedText}}</div></div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{cur.prereqRows}}" as="p"><div style="font-size:13px;color:{{p.fg}};line-height:1.4">{{p.mark}} {{p.label}} — {{p.actual}}</div></sc-for>
+</div>
+<sc-if value="{{cur.purchased}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #EBECF0;padding-top:10px">
+<sc-for list="{{cur.fields}}" as="f">
+<div style="display:flex;flex-direction:column;gap:4px">
+<label style="font-size:13px;font-weight:600;color:#172B4D">{{f.label}}</label>
+<sc-if value="{{f.isChoice}}" hint-placeholder-val="{{ false }}"><select aria-label="{{f.label}}" value="{{f.value}}" onChange="{{f.set}}" style="font:inherit;font-size:14px;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{f.options}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></sc-if>
+<sc-if value="{{f.isInt}}" hint-placeholder-val="{{ false }}"><input type="number" aria-label="{{f.label}}" min="{{f.min}}" max="{{f.max}}" step="1" value="{{f.value}}" onInput="{{f.set}}" onChange="{{f.set}}" style="font:inherit;font-size:14px;min-height:38px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;color:#172B4D;max-width:220px"></sc-if>
+<sc-if value="{{f.isBool}}" hint-placeholder-val="{{ false }}"><button type="button" role="switch" aria-checked="{{f.checked}}" onClick="{{f.toggle}}" style="font:inherit;cursor:pointer;border:1px solid #C7CCD4;border-radius:999px;background:{{f.swBg}};color:{{f.swFg}};padding:8px 14px;display:inline-flex;align-items:center;gap:8px;align-self:flex-start"><strong>{{f.boolText}}</strong></button></sc-if>
+</div>
+</sc-for>
+<div style="border-top:1px solid #EBECF0;padding-top:10px;font-size:13px;color:#44546F;line-height:1.5"><strong>Cost:</strong> {{cur.costEstimateText}} · {{cur.costNote}}</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button type="button" class="btn primary" onClick="{{labSaveConfig}}" aria-disabled="{{saveDisabled}}" style="opacity:{{saveOpacity}}">Save configuration</button>
+<span style="font-size:12px;color:#626F86">{{labDirtyText}}</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{cur.notPurchased}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:14px;color:#44546F;line-height:1.5">Buy this lab to start it. It arrives <strong>Pending</strong> and has no effect until configured, tested and deployed.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button type="button" class="btn primary" onClick="{{labBuy}}" aria-disabled="{{buyDisabled}}" style="opacity:{{buyOpacity}}">{{cur.buyLabel}}</button>
+<span style="font-size:13px;color:#626F86">{{cur.buyCostText}}</span>
+</div>
+</sc-if>
+<sc-if value="{{cur.reasons}}" hint-placeholder-val="{{ false }}">
+<ul style="margin:0;padding-left:18px;font-size:12px;color:#7F5F01;line-height:1.5"><sc-for list="{{cur.reasons}}" as="r"><li>{{r}}</li></sc-for></ul>
+</sc-if>
+</section>
+<section class="card" aria-label="Test and deploy" style="padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box">
+<h2 style="margin:0;font-size:16px;font-weight:700">Test and deploy</h2>
+<div style="font-size:13px;color:#44546F;line-height:1.5"><strong>{{cur.replayName}}</strong><br>{{cur.replayDetail}}</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button type="button" class="btn primary" onClick="{{labTest}}" aria-disabled="{{testDisabled}}" style="opacity:{{testOpacity}}">{{cur.testLabel}}</button>
+<button type="button" class="btn" onClick="{{labDeploy}}" aria-disabled="{{deployDisabled}}" style="border:1px solid {{deployBd}};background:{{deployBg}};color:#fff;opacity:{{deployOpacity}}">Deploy</button>
+</div>
+<div style="font-size:12px;color:#626F86;line-height:1.5">{{testWhy}}</div>
+<div style="font-size:12px;color:#626F86;line-height:1.5">{{deployWhy}}</div>
+<sc-if value="{{cur.hasReplay}}" hint-placeholder-val="{{ false }}">
+<div style="border-top:1px solid #EBECF0;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:13px;font-weight:700">{{cur.replayTitle}}</div>
+<div style="font-size:13px;color:#44546F;line-height:1.5">{{cur.replaySummary}}</div>
+<sc-for list="{{cur.replayRows}}" as="r"><div style="font-size:12px;color:#44546F;line-height:1.45"><strong>{{r.label}}:</strong> {{r.detail}}</div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{cur.effectNote}}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid #DCDFE4;border-radius:4px;padding:10px 12px;background:#F7F8F9;font-size:13px;color:#44546F;line-height:1.5"><strong>Effect:</strong> {{cur.effectNote}}</div>
+</sc-if>
+<sc-if value="{{cur.jobsRun}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#44546F">Cloud quantum jobs submitted: {{cur.jobsRun}}</div></sc-if>
+<div style="font-size:12px;color:#626F86;line-height:1.5">{{labNote}}</div>
+</section>
+</div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
@@ -710,7 +805,8 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { view: 'list', tab: 'setup', stage: 'Pending', vms: [], ha: false, nv: null, con: '', cmd: '', logs: {}, result: null, tested: false, deployed: false, seq: 1 };
+    this.state = { view: 'list', tab: 'setup', stage: 'Pending', vms: [], ha: false, nv: null, con: '', cmd: '', logs: {}, result: null, tested: false, deployed: false, seq: 1,
+      labSel: '', labDraft: {}, labDirty: false, labMsg: '', labProblem: '' };
     this.timers = [];
   }
   renderVals() {
@@ -1113,7 +1209,125 @@ class Component extends DCLogic {
     else if (!needTick && self.iv) { clearInterval(self.iv); self.iv = null; }
     var TABS = [['setup', '1  Set up'], ['test', '2  Test'], ['deploy', '3  Deploy']];
     var saved = self.props.live || null;
-    return {
+    var liveLab = saved && saved.lab ? saved.lab : null;
+    var liveVals = {};
+    if (liveLab) {
+      var modules = liveLab.modules || [];
+      var sel = st.labSel ? modules.filter(function (m) { return m.key === st.labSel; })[0] : null;
+      var STATUS_STYLE = { not_started: ['#F1F2F4', '#44546F'], pending: ['#FFF7D6', '#7F5F01'], in_lab: ['#E9F2FF', '#0055CC'], tested: ['#F3F0FF', '#5E4DB2'], deployed: ['#DCFFF1', '#216E4E'] };
+      var lifecycle = (liveLab.lifecycle || []).map(function (l) { var s = STATUS_STYLE[l.key] || ['#F1F2F4', '#44546F']; return { label: l.label, bg: s[0], fg: s[1], arrow: '' }; });
+      var labCommands = function () {
+        return (self.props.live.decisions || []).filter(function (c) { return c && c.op === 'model_lab'; }).map(function (c) {
+          var row = { key: c.key, op: 'model_lab', module: c.module, action: c.action };
+          if (c.lab_config && typeof c.lab_config === 'object') row.lab_config = c.lab_config;
+          return row;
+        });
+      };
+      var suffix = { buy: '1_buy', configure: '2_configure', test: '3_test', deploy: '4_deploy' };
+      var keepActions = { buy: [], configure: ['buy'], test: ['buy', 'configure'], deploy: ['buy', 'configure', 'test'] };
+      var submitLab = function (action, config) {
+        if (!self.props.onSaveLab || !sel) return;
+        var kept = labCommands().filter(function (c) {
+          return c.module !== sel.key || (keepActions[action] || []).indexOf(c.action) >= 0;
+        });
+        var command = { key: ('lab_' + sel.key + '_' + suffix[action]).slice(0, 48), op: 'model_lab', module: sel.key, action: action };
+        if (action === 'configure') command.lab_config = config;
+        self.setState({ labMsg: 'Saving…', labProblem: '' });
+        Promise.resolve(self.props.onSaveLab(kept.concat([command]), self.props.live.revision)).then(function (res) {
+          if (res && res.error) { self.setState({ labMsg: '', labProblem: res.error }); return; }
+          var messages = {
+            buy: 'Lab purchased. It is Pending and has no effect until configured, tested and deployed.',
+            configure: 'Configuration saved. Any earlier test is cleared when the configuration changes.',
+            test: action === 'test' ? 'Last-quarter replay complete.' : 'Test complete.',
+            deploy: 'Deployed. Effects start from the next round close.',
+          };
+          self.setState({ labMsg: messages[action] || 'Saved.', labProblem: '', labDirty: false });
+        }).catch(function () { self.setState({ labMsg: '', labProblem: 'The lab action could not be saved. Try again.' }); });
+      };
+      var openModule = function (key) {
+        var item = modules.filter(function (m) { return m.key === key; })[0];
+        self.setState({ labSel: key, labDraft: Object.assign({}, (item && item.config) || {}), labDirty: false, labMsg: '', labProblem: '' });
+      };
+      var labBack = function () { self.setState({ labSel: '', labDraft: {}, labDirty: false, labMsg: '', labProblem: '' }); };
+      var draft = Object.assign({}, st.labDraft || {});
+      var setField = function (name, value) {
+        var next = Object.assign({}, self.state.labDraft || {});
+        next[name] = value;
+        self.setState({ labDraft: next, labDirty: true, labMsg: '', labProblem: '' });
+      };
+      var labCards = modules.map(function (m) {
+        var S = STATUS_STYLE[m.status] || STATUS_STYLE.not_started;
+        var failed = (m.prerequisites || []).filter(function (p) { return !p.passed && p.key !== 'jobs'; });
+        var jobsPending = (m.prerequisites || []).some(function (p) { return p.key === 'jobs' && !p.passed; });
+        var first = failed[0];
+        return { key: m.key, code: m.code, name: m.name, tagline: m.tagline, unitLabel: m.unit_label,
+          costEstimateText: m.cost_estimate_text, statusLabel: m.status_label, stBg: S[0], stFg: S[1],
+          prereqLine: first ? ('Blocked: ' + first.label + ' — ' + first.actual_text) : jobsPending ? 'Ready to buy; needs a cloud quantum job before deploy' : 'Prerequisites ready',
+          prereqFg: first ? '#7F5F01' : jobsPending ? '#7F5F01' : '#216E4E', open: function () { openModule(m.key); } };
+      });
+      var cur = null;
+      if (sel) {
+        var S2 = STATUS_STYLE[sel.status] || STATUS_STYLE.not_started;
+        var fields = (sel.config_fields || []).map(function (f) {
+          var value = Object.prototype.hasOwnProperty.call(draft, f.key) ? draft[f.key] : f.value;
+          var row = { key: f.key, label: f.label, isChoice: f.type === 'choice', isInt: f.type === 'int', isBool: f.type === 'bool',
+            value: value, min: f.minimum, max: f.maximum, options: (f.options || []).map(function (o) { return { v: o.key, label: o.label }; }) };
+          if (f.type === 'bool') {
+            row.checked = value ? 'true' : 'false';
+            row.boolText = value ? 'On' : 'Off';
+            row.swBg = value ? '#E9F2FF' : '#F1F2F4';
+            row.swFg = value ? '#0055CC' : '#44546F';
+            row.toggle = function () { setField(f.key, !value); };
+          } else if (f.type === 'choice') {
+            row.set = function (ev) { setField(f.key, ev.target.value); };
+          } else {
+            row.set = function (ev) { var n = Number(ev.target.value); if (Number.isFinite(n)) setField(f.key, Math.round(n)); };
+          }
+          return row;
+        });
+        var replay = sel.replay || {};
+        var hasReplay = !!(replay && (replay.summary || replay.results));
+        var dirty = !!st.labDirty;
+        cur = {
+          key: sel.key, code: sel.code, name: sel.name, tagline: sel.tagline, status: sel.status, statusLabel: sel.status_label,
+          stBg: S2[0], stFg: S2[1], purchased: !!sel.purchased, notPurchased: !sel.purchased, canBuy: !!sel.can_buy,
+          canTest: !!sel.can_test, canDeploy: !!sel.can_deploy, fields: fields,
+          prereqRows: (sel.prerequisites || []).map(function (p) { return { label: p.label, actual: p.actual_text, mark: p.passed ? '✓' : '○', fg: p.passed ? '#216E4E' : '#7F5F01' }; }),
+          costEstimateText: sel.cost_estimate_text, costNote: sel.cost_note || '', buyLabel: 'Buy ' + sel.code, buyCostText: 'Setup cost ' + sel.purchase_cost_text + ' plus configured add-ons',
+          testedText: sel.tested_round ? ('tested in round ' + sel.tested_round) : 'none yet',
+          replayName: (sel.replay_definition || {}).name || '', replayDetail: (sel.replay_definition || {}).detail || '',
+          hasReplay: hasReplay, replayTitle: replay.name || 'Last-quarter replay', replaySummary: replay.summary || '',
+          replayRows: (replay.results || []).map(function (r) { return { label: r.label, detail: r.detail }; }),
+          effectNote: sel.effect_note || '', jobsRun: sel.jobs_run || 0,
+          testLabel: sel.key === 'lb04_quantum' ? 'Submit cloud job and test' : 'Run last-quarter test',
+          reasons: sel.reasons || [],
+        };
+      }
+      var buyDisabled = !sel || !sel.can_buy || !self.props.onSaveLab;
+      var saveDisabled = !sel || !sel.purchased || !sel.can_configure || !self.props.onSaveLab;
+      var testDisabled = !sel || !sel.purchased || dirty || !sel.can_test || !self.props.onSaveLab;
+      var deployDisabled = !sel || !sel.purchased || dirty || !sel.can_deploy || !self.props.onSaveLab;
+      var firstReason = sel && (sel.reasons || []).length ? sel.reasons[0] : '';
+      liveVals = {
+        showSample: false, showLive: true, showNoLab: false, liveLab: true,
+        labIsList: !cur, labIsDetail: !!cur, labIntro: liveLab.intro, labNote: liveLab.note,
+        labSummaryLine: liveLab.summary_line, labLife: lifecycle, labCards: labCards, cur: cur || { fields: [], prereqRows: [], replayRows: [], reasons: [] },
+        labBack: labBack, labBuy: function () { if (!buyDisabled) submitLab('buy'); },
+        labSaveConfig: function () { if (!saveDisabled) submitLab('configure', Object.assign({}, self.state.labDraft || {})); },
+        labTest: function () { if (!testDisabled) submitLab('test'); },
+        labDeploy: function () { if (!deployDisabled) submitLab('deploy'); },
+        labMsg: st.labMsg || '', labProblem: st.labProblem || '', labDirty: !!st.labDirty,
+        labDirtyText: st.labDirty ? 'Unsaved configuration changes.' : 'Configuration matches the saved settings.',
+        buyDisabled: buyDisabled ? 'true' : 'false', buyOpacity: buyDisabled ? '0.5' : '1',
+        saveDisabled: saveDisabled ? 'true' : 'false', saveOpacity: saveDisabled ? '0.5' : '1',
+        testDisabled: testDisabled ? 'true' : 'false', testOpacity: testDisabled ? '0.5' : '1',
+        deployDisabled: deployDisabled ? 'true' : 'false', deployOpacity: deployDisabled ? '0.5' : '1',
+        deployBg: deployDisabled ? '#8590A2' : '#1F845A', deployBd: deployDisabled ? '#8590A2' : '#1F845A',
+        testWhy: !sel ? '' : dirty ? 'Save configuration before testing.' : !sel.can_test ? (firstReason || 'Not ready to test yet.') : 'Replays last quarter events; it never forecasts.',
+        deployWhy: !sel ? '' : dirty ? 'Save configuration before deploying.' : !sel.can_deploy ? (firstReason || 'Run the test before deploying.') : 'Only a Deployed configuration affects the engine, from the next round close.',
+      };
+    }
+    var out = {
       showSample: !saved,
       showLive: !!saved,
       isList: st.view === 'list', isVirt: st.view === 'virt', isEdge: st.view === 'edge', eg: eg, isAi: st.view === 'ai', ai: aiv, isQm: st.view === 'qm', qm: qmv, goList: function () { self.setState({ view: 'list', con: '' }); },
@@ -1155,6 +1369,8 @@ class Component extends DCLogic {
       depMsg: st.deployed ? 'Deployed. Takes effect when round 2 closes.' : '',
       deploy: function () { if (depBlocked) return; self.setState({ deployed: true }); }
     };
+    Object.assign(out, liveVals);
+    return out;
   }
 }
 </script>

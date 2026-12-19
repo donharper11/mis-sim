@@ -27,10 +27,11 @@ from typing import Any
 
 import yaml
 
-from app.transformation import ch2, ch9, inbox, programs
+from app.transformation import ch2, ch9, inbox, lab, programs
 from app.transformation.ch9 import Ch9Error
 from app.transformation.inbox import InboxError
 from app.transformation.programs import ProgramError
+from app.transformation.lab import LabError
 from app.transformation.governance import (
     GovernanceError,
     apply_policy as apply_governance_policy,
@@ -108,6 +109,7 @@ def check_content(c: dict[str, Any]) -> None:
     _check_ch2(c)
     _check_inbox(c)
     _check_programs(c)
+    _check_lab(c)
 
 
 def _check_inbox(c: dict[str, Any]) -> None:
@@ -118,6 +120,11 @@ def _check_inbox(c: dict[str, Any]) -> None:
 def _check_programs(c: dict[str, Any]) -> None:
     """Validate optional pack 0.8.0 IT Powerhouse program catalogue and effects."""
     programs.validate_block(c)
+
+
+def _check_lab(c: dict[str, Any]) -> None:
+    """Validate optional pack 0.8.0 IT Lab module catalogue, costs and fields."""
+    lab.validate_block(c)
 
 
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
@@ -776,6 +783,7 @@ class Team:
     request_responses: dict[str, dict] = field(default_factory=dict)
     response_effects: dict = field(default_factory=dict)
     programs: list[dict] = field(default_factory=list)
+    lab: dict[str, dict] = field(default_factory=dict)
 
 
 def new_team(c: dict[str, Any], name: str) -> Team:
@@ -1073,6 +1081,12 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             programs.apply_decisions(c, team, t, program_decisions, planned_buys, _spend)
         except ProgramError as exc:
             raise DecisionError(f"{team.name} R{t}: {exc}") from exc
+    lab_decisions = [d for d in decisions if isinstance(d, dict) and "lab" in d]
+    if lab.block(c) is not None or lab_decisions:
+        try:
+            lab.apply_actions(c, team, t, lab_decisions, _spend)
+        except LabError as exc:
+            raise DecisionError(f"{team.name} R{t}: {exc}") from exc
     if team.budget_left < -1e-9:
         raise DecisionError(f"{team.name} R{t}: over budget by ${-team.budget_left:.2f}M")
     if team.platform_pending and team.platform_pending[1] <= t:
@@ -1312,6 +1326,18 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
                         for row in program_rows
                     ],
                 }
+        if lab.block(c) is not None:
+            lab_kpis, lab_rows = lab.apply_record_effects(c, s, t, record, record["why"])
+            if lab_rows:
+                record["lab"] = lab_rows
+                record["why"]["lab"] = {
+                    "value": sum(1 for row in lab_rows if row["applied"]),
+                    "inputs": [
+                        {"name": row["code"], "level": 1.0 if row["applied"] else 0.0,
+                         "status": row["status"], "note": row["effect_note"]}
+                        for row in lab_rows
+                    ],
+                }
         ks.append(record)
     effect_states: list[dict[str, Any]] = []
     for s, m in zip(st, ks):
@@ -1450,6 +1476,8 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
             ordered=order[i], received=got[i], op_margin=m["op_margin"], k3=m["K3_cost_kwh"],
             k9=m["K9_fill"], k14=m["K14_supply_fill"], k17=m["K17_fc_acc"],
         ))
+        if lab.block(c) is not None:
+            lab.apply_late_effects(c, s, t, m, m["why"])
         history = [row["operating_profit"] for row in s.kpi_hist] + [op]
         opening = history[0]
         m["K4_value"] = sum(value - opening for value in history) - s.spend

@@ -87,7 +87,7 @@ def test_pack_080_ch2_schema_and_070_is_untouched():
     assert set(new["options"]) - set(old["options"]) == {
         "process_automation_kit", "quality_control_tower", "innovation_lab", "servitization_platform",
         "supplier_exchange", "customer_value_platform", "decision_modeler", "executive_cockpit",
-        "nosql_store", "hadoop_platform", "data_mining_workbench", "power_bi", "tableau",
+        "nosql_store", "hadoop_platform", "data_mining_workbench", "power_bi", "tableau", "edge_kit",
     }
     block = new["system_types"]
     assert set(block["roles"]) == set(ROLE_KEYS)

@@ -289,6 +289,9 @@ export default function EnterpriseMap({ transformation }) {
           {map.diagnostics.system_types && (
             <span><strong>System roles</strong> {(map.diagnostics.system_types.roles || []).map((role) => `${role.label}: ${role.status_text}${role.status_text === "Locked" && role.failed && role.failed.length ? ` (missing ${role.failed.join(", ")})` : ""}`).join(" · ")}</span>
           )}
+          {map.diagnostics.lab && (
+            <span><strong>IT Lab</strong> {map.diagnostics.lab.summary_line}</span>
+          )}
         </div>
       )}
       <div className="em-body">

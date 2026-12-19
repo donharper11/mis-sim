@@ -240,6 +240,12 @@ async function saveMarket(instanceId, props, facts, plan) {
       commands.length = 0;
       commands.push(...withoutOld, ...programCommands);
     }
+    const labCommands = (props.live?.decisions || []).filter((command) => command && command.op === "model_lab");
+    if (labCommands.length) {
+      const withoutOld = commands.filter((command) => command.op !== "model_lab");
+      commands.length = 0;
+      commands.push(...withoutOld, ...labCommands);
+    }
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
       expected_revision: props.live.revision,
       commands,
@@ -374,6 +380,34 @@ async function savePrograms(instanceId, props, facts, programCommands, revision)
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The program plan could not be saved.") };
+  }
+}
+
+async function saveLab(instanceId, props, facts, labCommands, revision) {
+  try {
+    const base = (props.live?.decisions || []).filter((command) => command && command.op !== "model_lab");
+    const normalized = (labCommands || []).map((command) => {
+      const row = {
+        key: String(command.key || `lab_${command.module}_${command.action}`).slice(0, 48),
+        op: "model_lab", module: command.module, action: command.action,
+      };
+      if (command.lab_config && typeof command.lab_config === "object") row.lab_config = command.lab_config;
+      return row;
+    });
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: revision != null ? revision : props.live.revision,
+      commands: [...base, ...normalized],
+    });
+    const view = response.data;
+    props.live = {
+      ...props.live,
+      ...mapLive(view),
+      lab: view.lab || props.live.lab,
+    };
+    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    return { ok: true, data: view };
+  } catch (error) {
+    return { error: errorMessage(error, "The IT Lab action could not be saved.") };
   }
 }
 
@@ -601,7 +635,25 @@ export default function DesignScreen({ view, context }) {
         }
       }
       if (view === "lab") {
-        screenProps.live = { note: true };
+        if (!instanceId) {
+          screenProps.live = { note: true };
+        } else {
+          try {
+            const response = await apiClient.get(`/instances/${instanceId}/transformation`);
+            if (cancel) return;
+            if (response.data?.enabled && response.data?.lab) {
+              screenProps.live = { ...mapLive(response.data), lab: response.data.lab };
+              screenProps.onSaveLab = (commands, revision) => (
+                saveLab(instanceId, screenProps, facts, commands, revision)
+              );
+            } else {
+              screenProps.live = { note: true };
+            }
+          } catch (error) {
+            if (!cancel) showProblem(host, errorMessage(error, "IT Lab could not be loaded."));
+            return;
+          }
+        }
       }
       if (view === "infrastructure") {
         if (!instanceId) {
@@ -661,6 +713,7 @@ export default function DesignScreen({ view, context }) {
         facts,
         inboxChrome: context?.transformation?.inbox || null,
         programsChrome: context?.transformation?.programs || null,
+        labChrome: context?.transformation?.lab || null,
         onNavigate: (path) => navigate(path),
         onSignOut: () => {
           clearAccessToken();

@@ -10,7 +10,7 @@ import copy
 from typing import Any
 
 from app.api.words import humanize
-from app.transformation import ch2, ch9, inbox, programs
+from app.transformation import ch2, ch9, inbox, lab, programs
 from app.transformation.map import build_enterprise_map
 from app.transformation.governance import (
     build_view as build_governance_view,
@@ -195,6 +195,8 @@ def _history(content: dict[str, Any], history: list[tuple[int, dict[str, Any]]])
             row["request_responses"] = record["request_responses"]
         if isinstance(record.get("programs"), list):
             row["programs"] = record["programs"]
+        if isinstance(record.get("lab"), list):
+            row["lab"] = record["lab"]
         rows.append(row)
     return rows
 
@@ -237,6 +239,11 @@ def build_student_view(
         probe_E, _probe_fit = effective_use(content, probe_team, round_number)
     system_types_view = ch2.role_state(content, team, round_number, probe_E) if ch2.block(content) is not None else None
     inbox_view = inbox.build_view(content, team, round_number, commands) if inbox.block(content) is not None else None
+    lab_team = trial if projected is not None else copy.deepcopy(team)
+    if lab.block(content) is not None:
+        lab_view = lab.build_view(content, lab_team, round_number, unit_labels)
+    else:
+        lab_view = None
 
     options = []
     for option_key, option in content["options"].items():
@@ -345,6 +352,8 @@ def build_student_view(
             diagnostics["crm"] = supply_chain_view["crm"]
     if system_types_view is not None:
         diagnostics["system_types"] = system_types_view
+    if lab_view is not None:
+        diagnostics["lab"] = lab.map_diagnostics(content, lab_team, round_number)
     if diagnostics:
         enterprise_map["diagnostics"] = diagnostics
 
@@ -506,6 +515,7 @@ def build_student_view(
             content, team, round_number, commands, unit_labels,
             budget_available=available_dollars, budget_after=after_dollars,
         )) is not None else {}),
+        **({"lab": lab_view} if lab_view is not None else {}),
         "map": enterprise_map,
         "decisions": commands,
         "history": _history(content, history),
