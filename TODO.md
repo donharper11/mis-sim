@@ -18,7 +18,7 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
 rich decision fields `9d198b7`, actionable decision popups `0bc434f`, shared add-on
 sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` readiness rehearsal/responsive/release gates `2759177` (audited status/docs commit `503007d`), audit-fix release `1e73147`, and Laudon Ch 1 objectives pack 0.8.0 `5206c3f`.
-(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; CURRIC-03 Ch 6 governance code release `4713375` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 digest `6a73370a6b89…` (0.7.0 unchanged; Sections A/B/C still 0.7.0, round 1, results 0); CURRIC-04 Ch 9 Bullwhip/CRM code release `8f8e727` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 + Ch 9 digest `85bda8f38686…`; CURRIC-05 Ch 2 system roles/Power BI/Tableau code release `a416b85` deployed and the unbound 0.8.0 registry row refreshed to `b7b78f9db42a…`; CURRIC-06 Ch 2 Inbox/personas code release `e24048d` deployed and the unbound 0.8.0 registry row refreshed to `7fedd074ad49…`; CURRIC-07 Ch 5 IT Powerhouse code release `350e5dc` deployed and the unbound 0.8.0 registry row refreshed to `49cce1f6bc5b…`; local gate passed 1029 tests with 49 Postgres-env skips and all guards green):
+(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; CURRIC-03 Ch 6 governance code release `4713375` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 digest `6a73370a6b89…` (0.7.0 unchanged; Sections A/B/C still 0.7.0, round 1, results 0); CURRIC-04 Ch 9 Bullwhip/CRM code release `8f8e727` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 + Ch 9 digest `85bda8f38686…`; CURRIC-05 Ch 2 system roles/Power BI/Tableau code release `a416b85` deployed and the unbound 0.8.0 registry row refreshed to `b7b78f9db42a…`; CURRIC-06 Ch 2 Inbox/personas code release `e24048d` deployed and the unbound 0.8.0 registry row refreshed to `7fedd074ad49…`; CURRIC-07 Ch 5 IT Powerhouse code release `350e5dc` deployed and the unbound 0.8.0 registry row refreshed to `49cce1f6bc5b…`; CURRIC-08 Ch 5 IT Lab code release `3b17169` deployed and the unbound 0.8.0 registry row refreshed to `81cb89bea9e3…`; local gate passed 1037 tests with 49 Postgres-env skips and all guards green):
 
 - [x] **GATE-FIXES — DONE:** the four lifecycle fixture failures from the new
   `transformation_round_v1` table, the `check_auth_invariants` false positive in
@@ -310,8 +310,28 @@ rebind live sections without an explicit decision.
   objectives/governance and 0.7.0 regressions passed. Deployed in code release `350e5dc`;
   0.8.0 registry refreshed while unbound to `49cce1f6bc5b…`. **Next queued slice:**
   CURRIC-08 (Ch 5 IT Lab).
-- [ ] **CURRIC-08 — QUEUED:** Ch 5 IT Lab revival LB-01–LB-04 (virtualization, Edge box,
-  edge defect detection, Quantum pilot; Pending→In lab→Tested→Deployed; restored `/lab` UI).
+- [x] **CURRIC-08 — DONE (2026-12-19):** Ch 5 IT Lab revival. Pack 0.8.0 `edge_kit`
+  hardware option and `lab` catalogue for LB-01 virtualization, LB-02 Edge box,
+  LB-03 edge defect detection and LB-04 Quantum pilot; structured `model_lab` sheet command
+  (`buy`/`configure`/`test`/`deploy` with typed `lab_config`), costed add-ons and per-job
+  cloud charge; Pending → In lab → Tested → Deployed lifecycle where config changes clear
+  Tested/Deployed and effects start the round after deploy; prerequisites wired to live
+  platform/edge hardware, LB-02 deployed and the hard Innovation objective + cloud-job gate;
+  deterministic last-quarter replay models (virtualization HA/sizing, Line 2 incident
+  patterns, 10,000-cell vision confusion/speed model, Grover state-vector search with a
+  seeded two-round 12% breakthrough pilot); bounded KPI effects with `lab_delta`
+  attribution and late K3 cost-per-kWh saving; restored `/lab` live UI with module cards,
+  prerequisites, typed config form, clear disabled reasons, replay results and no sample
+  data; Enterprise map IT Lab diagnostics strip and Debrief section; `0.7.0` hidden and
+  byte-identical. Evidence:
+  [Laudon Ch 5 IT Lab report](docs/laudon-ch5-it-lab-2026-12-19.md);
+  `test_transformation_lab.py` (8 passed), transformation suite 119 passed,
+  `prove_lab.py` (10 checks / 6 responsive, clean diagnostics), 0.8 Ch2/Inbox/Ch9/
+  objectives/governance/powerhouse and 0.7 company/decision-screen/map/96-check
+  responsive/B6 rehearsal regressions passed; local gate 1037 passed / 49 skipped / all
+  guards green. Deployed in code release `3b17169`; unbound 0.8.0 registry refreshed to
+  `81cb89bea9e3…`; Sections A/B/C remain 0.7.0 round 1 results 0. **Next queued slice:**
+  CURRIC-09 (Ch 4 ethics/social challenges).
 - [ ] **CURRIC-09 — QUEUED:** Ch 4 ethics/social challenge bank + challenge engine covering
   all moral dimensions; per-slice proofs/calibration/review/deploy plan in design/16.
 

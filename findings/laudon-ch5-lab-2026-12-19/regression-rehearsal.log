@@ -1,0 +1,44 @@
+round 1 Team 1: 1 buys, 1 hires, 3 data
+round 1 Team 2: 0 buys, 0 hires, 0 data
+round 1 Team 3: 0 buys, 0 hires, 0 data
+round 1 closed
+round 2 Team 1: 1 buys, 0 hires, 3 data
+round 2 Team 2: 1 buys, 0 hires, 0 data
+round 2 Team 3: 0 buys, 0 hires, 0 data
+round 2 closed
+round 3 Team 1: 1 buys, 0 hires, 3 data
+round 3 Team 2: 1 buys, 0 hires, 1 data
+round 3 Team 3: 1 buys, 0 hires, 0 data
+round 3 closed
+round 4 Team 1: 2 buys, 1 hires, 1 data
+round 4 Team 2: 1 buys, 0 hires, 1 data
+round 4 Team 3: 0 buys, 0 hires, 0 data
+round 4 closed
+round 5 Team 1: 3 buys, 0 hires, 3 data
+round 5 Team 2: 1 buys, 0 hires, 0 data
+round 5 Team 3: 0 buys, 0 hires, 0 data
+round 5 closed
+round 6 Team 1: 3 buys, 0 hires, 0 data
+round 6 Team 2: 1 buys, 0 hires, 0 data
+round 6 Team 3: 1 buys, 0 hires, 0 data
+round 6 closed
+round 7 Team 1: 2 buys, 0 hires, 0 data
+round 7 Team 2: 2 buys, 0 hires, 0 data
+round 7 Team 3: 0 buys, 0 hires, 0 data
+round 7 closed
+round 8 Team 1: 1 buys, 0 hires, 0 data
+round 8 Team 2: 1 buys, 0 hires, 0 data
+round 8 Team 3: 1 buys, 0 hires, 0 data
+round 8 closed
+round 9 Team 1: 1 buys, 0 hires, 0 data
+round 9 Team 2: 0 buys, 0 hires, 0 data
+round 9 Team 3: 0 buys, 0 hires, 0 data
+round 9 closed
+round 10 Team 1: 0 buys, 0 hires, 0 data
+round 10 Team 2: 0 buys, 0 hires, 0 data
+round 10 Team 3: 0 buys, 0 hires, 0 data
+round 10 closed
+b6 rehearsal proof passed
+Team 1 competent 81.7%; Team 2 median 49.6%; Team 3 negligent 24.8%
+grades Team 1 0.8173, Team 2 0.4958, Team 3 0.2483
+evidence /tmp/mis-sim-rehearsal/rehearsal-results.json

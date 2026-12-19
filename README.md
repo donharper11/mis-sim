@@ -33,6 +33,7 @@ older handoffs remain in the repository as history.
   [`docs/laudon-ch2-system-roles-2026-12-19.md`](docs/laudon-ch2-system-roles-2026-12-19.md),
   [`docs/laudon-ch2-inbox-personas-2026-12-19.md`](docs/laudon-ch2-inbox-personas-2026-12-19.md),
   [`docs/laudon-ch5-it-powerhouse-2026-12-19.md`](docs/laudon-ch5-it-powerhouse-2026-12-19.md),
+  [`docs/laudon-ch5-it-lab-2026-12-19.md`](docs/laudon-ch5-it-lab-2026-12-19.md),
   [`docs/laudon-ch6-governance-2026-12-19.md`](docs/laudon-ch6-governance-2026-12-19.md) and
   [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](docs/laudon-ch9-bullwhip-crm-2026-12-19.md).
   The older `quellis_energy` pack and isolation fixture remain supported for compatibility
@@ -107,13 +108,14 @@ claimed here.
 | [`docs/responsive-visual-2026-12-16.md`](docs/responsive-visual-2026-12-16.md) | Four-width responsive and visual-system comparison |
 | [`docs/frontend-enterprise-map.md`](docs/frontend-enterprise-map.md) | Dedicated live enterprise map page and backend graph |
 | [`design/14-p2-transformation-contract.md`](design/14-p2-transformation-contract.md) | Ten-round transformation engine, pack, screens and map contract |
-| [`design/16-laudon-alignment-expansion.md`](design/16-laudon-alignment-expansion.md) | Laudon alignment expansion plan (pack 0.8.0; Ch 1, Ch 2 roles/Inbox, Ch 5 Powerhouse, Ch 6 and Ch 9 implemented, later slices queued) |
+| [`design/16-laudon-alignment-expansion.md`](design/16-laudon-alignment-expansion.md) | Laudon alignment expansion plan (pack 0.8.0; Ch 1, Ch 2 roles/Inbox, Ch 5 Powerhouse + IT Lab, Ch 6 and Ch 9 implemented, later slices queued) |
 | [`docs/laudon-ch1-objectives-2026-12-19.md`](docs/laudon-ch1-objectives-2026-12-19.md) | Pack 0.8.0 Chapter 1 IS objectives: contract, novice UX, gates and evidence |
 | [`docs/laudon-ch6-governance-2026-12-19.md`](docs/laudon-ch6-governance-2026-12-19.md) | Pack 0.8.0 Chapter 6 governance, recurring audit, file-silo diagnostics and data options |
 | [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](docs/laudon-ch9-bullwhip-crm-2026-12-19.md) | Pack 0.8.0 Chapter 9 Bullwhip Index, signal sharing and operational/analytical CRM |
 | [`docs/laudon-ch2-system-roles-2026-12-19.md`](docs/laudon-ch2-system-roles-2026-12-19.md) | Pack 0.8.0 Chapter 2 TPS/MIS/DSS/ESS/KMS roles, derived DSS/ESS and Power BI/Tableau |
 | [`docs/laudon-ch2-inbox-personas-2026-12-19.md`](docs/laudon-ch2-inbox-personas-2026-12-19.md) | Pack 0.8.0 Chapter 2 restored Inbox, management levels, structured requests and grounded personas |
 | [`docs/laudon-ch5-it-powerhouse-2026-12-19.md`](docs/laudon-ch5-it-powerhouse-2026-12-19.md) | Pack 0.8.0 Chapter 5 IT Powerhouse programs, lifecycle, diminishing returns and restored calendar UI |
+| [`docs/laudon-ch5-it-lab-2026-12-19.md`](docs/laudon-ch5-it-lab-2026-12-19.md) | Pack 0.8.0 Chapter 5 IT Lab LB-01–LB-04 lifecycle, deterministic replay, effects and restored `/lab` UI |
 | [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |

@@ -9,11 +9,13 @@ roles + Power BI/Tableau) are implemented on 2026-12-19** — see
 [`docs/laudon-ch6-governance-2026-12-19.md`](../docs/laudon-ch6-governance-2026-12-19.md),
 [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](../docs/laudon-ch9-bullwhip-crm-2026-12-19.md) and
 [`docs/laudon-ch2-system-roles-2026-12-19.md`](../docs/laudon-ch2-system-roles-2026-12-19.md)
-C16-5 (Ch 2 management levels + Inbox/personas) and C16-6 (Ch 5 IT Powerhouse) are implemented
-on 2026-12-19 — see
-[`docs/laudon-ch2-inbox-personas-2026-12-19.md`](../docs/laudon-ch2-inbox-personas-2026-12-19.md)
-and [`docs/laudon-ch5-it-powerhouse-2026-12-19.md`](../docs/laudon-ch5-it-powerhouse-2026-12-19.md).
-The remaining slices stay queued; existing live sections remain on 0.7.0.
+C16-5 (Ch 2 management levels + Inbox/personas), C16-6 (Ch 5 IT Powerhouse) and C16-7 (Ch 5
+IT Lab LB-01–LB-04) are implemented on 2026-12-19 — see
+[`docs/laudon-ch2-inbox-personas-2026-12-19.md`](../docs/laudon-ch2-inbox-personas-2026-12-19.md),
+[`docs/laudon-ch5-it-powerhouse-2026-12-19.md`](../docs/laudon-ch5-it-powerhouse-2026-12-19.md)
+and [`docs/laudon-ch5-it-lab-2026-12-19.md`](../docs/laudon-ch5-it-lab-2026-12-19.md).
+The remaining slices (C16-8 Ch 4 ethics/social challenges and C16-9 calibration/proof/review/
+deploy) stay queued; existing live sections remain on 0.7.0.
 
 **Audience:** engine, pack-content and UI builders; independent reviewer.
 

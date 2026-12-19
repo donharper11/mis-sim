@@ -1,0 +1,7 @@
+2026-12-19T16:34:08+08:00 releasing 3b17169 (local was none, production was 4e0cc38)
+backend changed since 4e0cc38: backing up database, rebuilding API from HEAD
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+2026-12-19T16:34:31+08:00 live: local=3b17169 production=3b17169 public=3b17169 api=200
