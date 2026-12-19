@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
 import { LayoutDashboard, Compass, Server, AppWindow, Rocket, ClipboardCheck, BarChart3, Zap, Footprints, BookOpen, Library, Store, Network } from "lucide-react";
 import AppShell from "../components/AppShell.jsx";
+import DesignShell from "../components/DesignShell.jsx";
 import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import { errorMessage } from "../api/errors.js";
 import Dashboard from "./Dashboard.jsx";
@@ -188,6 +189,27 @@ export default function Shell({ view = "dashboard" }) {
 
   const title = viewTitles[view] || "Dashboard";
   const activePath = view === "dashboard" ? "/" : `/${view}`;
+
+  // Map and Debrief are React pages rather than .dc.html screens. Keep the same design-canvas
+  // sidebar (including the open Decisions group) instead of falling back to the legacy shell.
+  if (state.transformation?.enabled && (view === "map" || view === "debrief")) {
+    return (
+      <DesignShell
+        transformation={state.transformation}
+        activePath={activePath}
+        pageTitle={title}
+        instance={state.instance}
+        schedule={state.schedule}
+        dashboard={state.dashboard}
+        onSignOut={() => {
+          clearAccessToken();
+          navigate("/login", { replace: true });
+        }}
+      >
+        {renderBody()}
+      </DesignShell>
+    );
+  }
 
   function renderView() {
     switch (view) {

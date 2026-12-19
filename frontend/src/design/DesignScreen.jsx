@@ -1,9 +1,10 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
 import { mountDesignScreen } from "./dcRuntime.js";
+import { DesignSidebar, DESIGN_VIEW_PATHS } from "../components/DesignShell.jsx";
 import { commandsFrom, mapLive } from "./marketLive.js";
 
 const loaders = {
@@ -20,6 +21,43 @@ const loaders = {
   market: () => import("./screens/Market.dc.html?raw"),
   data: () => import("./screens/Data.dc.html?raw"),
 };
+
+const SCREEN_LABELS = {
+  dashboard: "Dashboard",
+  inbox: "Inbox",
+  research: "Research",
+  strategy: "Strategy",
+  infrastructure: "IT infrastructure",
+  lab: "IT Lab",
+  applications: "Applications",
+  training: "Training",
+  rollout: "Rollout & Adoption",
+  powerhouse: "IT Powerhouse",
+  market: "Marketplace",
+  data: "Data hub",
+};
+
+let screensPrefetched = false;
+
+// Navigation between design screens loads a screen chunk on demand. Prefetch the other
+// screen chunks once the browser is idle so clicks feel immediate; if a click still arrives
+// first, the screen itself shows a loading state while the chunk and API load in parallel.
+function prefetchScreenChunks() {
+  if (screensPrefetched) return;
+  screensPrefetched = true;
+  const schedule = typeof window.requestIdleCallback === "function"
+    ? (fn) => window.requestIdleCallback(fn, { timeout: 2000 })
+    : (fn) => window.setTimeout(fn, 1200);
+  schedule(() => {
+    for (const load of Object.values(loaders)) {
+      try {
+        load().catch(() => {});
+      } catch {
+        /* a missing preview chunk must never break navigation */
+      }
+    }
+  });
+}
 
 function liveFacts(context) {
   const instance = context?.instance;
@@ -459,6 +497,7 @@ export default function DesignScreen({ view, context }) {
   const facts = liveFacts(context);
   const strategyName = strategyLive(context).name;
   const instanceId = context?.instance?.instance_id;
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -466,9 +505,13 @@ export default function DesignScreen({ view, context }) {
     let cancel = false;
     let unmount = () => {};
     const loader = loaders[view] || loaders.dashboard;
+    setLoading(true);
+    prefetchScreenChunks();
 
     async function open() {
       const screenProps = { round: facts.roundNumber, planKind: view };
+      // Start downloading the screen chunk immediately, in parallel with the data requests.
+      const modPromise = loader().then((mod) => ({ mod })).catch((error) => ({ error }));
       if (view === "research") {
         if (!instanceId) {
           showProblem(host, "Research could not be loaded.");
@@ -734,15 +777,14 @@ export default function DesignScreen({ view, context }) {
           return;
         }
       }
-      let mod;
-      try {
-        mod = await loader();
-      } catch (error) {
-        console.error(error);
+      const loaded = await modPromise;
+      if (loaded.error) {
+        console.error(loaded.error);
         if (!cancel) showProblem(host, "This screen could not be opened.");
         return;
       }
       if (cancel) return;
+      const mod = loaded.mod;
       unmount = mountDesignScreen(host, {
         html: mod.default,
         props: screenProps,
@@ -758,7 +800,14 @@ export default function DesignScreen({ view, context }) {
       });
     }
 
-    open();
+    open()
+      .catch((error) => {
+        console.error(error);
+        if (!cancel) showProblem(host, "This screen could not be opened.");
+      })
+      .finally(() => {
+        if (!cancel) setLoading(false);
+      });
     return () => {
       cancel = true;
       unmount();
@@ -768,5 +817,39 @@ export default function DesignScreen({ view, context }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, navigate, instanceId, strategyName, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
 
-  return <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />;
+  const label = SCREEN_LABELS[view] || "page";
+  const loadingPanel = loading ? (
+    <div
+      className="design-shell design-shell--loading"
+      style={{ position: "fixed", inset: 0, zIndex: 30, overflow: "auto", background: "#F7F8F9" }}
+    >
+      <DesignSidebar
+        transformation={context?.transformation}
+        activePath={DESIGN_VIEW_PATHS[view] || "/"}
+        onSignOut={() => {
+          clearAccessToken();
+          navigate("/login", { replace: true });
+        }}
+      />
+      <div className="design-shell__loading-main">
+        <main className="design-shell__main" style={{ flex: 1 }}>
+          <div
+            role="status"
+            aria-live="polite"
+            className="loading-state"
+            style={{ minHeight: "calc(100vh - 64px)", flexDirection: "column", color: "#44546F" }}
+          >
+            <div className="loading-spinner" />
+            <span>Loading {label}…</span>
+          </div>
+        </main>
+      </div>
+    </div>
+  ) : null;
+  return (
+    <div style={{ position: "relative", minHeight: "100vh", background: "#fff" }}>
+      <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />
+      {loadingPanel}
+    </div>
+  );
 }

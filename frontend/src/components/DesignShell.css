@@ -1,0 +1,100 @@
+/* Shared design-canvas sidebar for loading states and the legacy-backed map/debrief routes. */
+.design-shell {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #172B4D;
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+  background: #fff;
+}
+.design-shell .side {
+  flex: 1 1 220px;
+  max-width: 260px;
+  background: #F7F8F9;
+  border-right: 1px solid #DCDFE4;
+  padding: 0 0 14px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.design-shell .side details { display: flex; flex-direction: column; }
+.design-shell .side summary { list-style: none; cursor: pointer; }
+.design-shell .side summary::-webkit-details-marker { display: none; }
+.design-shell .side summary .chev { margin-left: auto; transition: transform .15s; }
+.design-shell .side details[open] summary .chev { transform: rotate(90deg); }
+.design-shell .nav.sub { padding-left: 44px; font-size: 13px; }
+.design-shell .nav .badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: #0C66E4;
+  color: #fff;
+  text-align: center;
+}
+.design-shell .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid #DCDFE4;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+.design-shell .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: #172B4D; line-height: 1.1; }
+.design-shell .brand-sub { font-size: 11px; color: #5E6B81; }
+.design-shell .nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  color: #2C3E5D;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.design-shell .nav:hover { background: #F1F2F4; color: #172B4D; }
+.design-shell .nav.on { background: #E9F2FF; color: #0055CC; box-shadow: inset 3px 0 0 #0C66E4; }
+.design-shell button.dc-signout {
+  margin-top: 8px;
+  border: 0;
+  border-top: 1px solid #DCDFE4;
+  background: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: #2C3E5D;
+}
+.design-shell__workspace {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.design-shell__content { box-sizing: border-box; }
+.design-shell__loading-main {
+  flex: 999 1 560px;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #F7F8F9;
+  box-sizing: border-box;
+}
+.design-shell__loading-main .design-shell__main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 32px 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (max-width: 720px) {
+  .design-shell .side { max-width: none; flex-basis: 100%; border-right: 0; border-bottom: 1px solid #DCDFE4; }
+}
