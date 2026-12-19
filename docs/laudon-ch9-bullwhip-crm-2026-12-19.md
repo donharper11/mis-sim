@@ -137,9 +137,19 @@ capabilities” panels. Saving any plan screen preserves the saved signal-sharin
   disposable Postgres URLs; no schema/migration changed in this work. Evidence logs are in
   [`findings/laudon-ch9-2026-12-19/`](../findings/laudon-ch9-2026-12-19/).
 
-## Deployment record
+## Deployment record (2026-12-19)
 
-Pending deployment after the final gate.
+- Code release **`8f8e727`** was deployed with `deploy/deploy.sh`; `deploy/deploy.sh
+  --check` reported local/production/public in sync and public `/api/health` returned
+  `{"status":"ok"}`. Live stamps are verified with `deploy/deploy.sh --check` and
+  `/version.json` rather than hard-coded here.
+- Because no section is bound to `quellis_transformation@0.8.0`, the unbound registry row
+  was refreshed from the Ch 1 + Ch 6 digest `6a73370a6b89…` to the Ch 1 + Ch 6 + Ch 9
+  digest `85bda8f38686518f104a2a201f00c2d7dbe39d235ec5bf4f9d94de36f62dccf9`.
+  `quellis_transformation@0.7.0` stayed at
+  `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`.
+- Production Sections A/B/C remain on 0.7.0, round 1, active, transformation results 0.
+  Evidence: [`findings/laudon-ch9-2026-12-19/production-verify.log`](../findings/laudon-ch9-2026-12-19/production-verify.log).
 
 ## Boundaries and next slices
 
