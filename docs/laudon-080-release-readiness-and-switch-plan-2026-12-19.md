@@ -108,7 +108,33 @@ start, archive migration and M5. No production database was used for tests.
 - Rollback of a deliberate future rebind to 0.8.0 requires restoring the pre-switch backup
   or rebinding before any play; never attempt in-place rollback after play has started.
 
-## Deployment record
+## Deployment record (2026-12-19)
 
-- Pending: final C16-9 evidence commit, release deploy with database backup, public proofs
-  and production state are recorded here after `deploy/deploy.sh`.
+- C16-9 release commit **`f042709`** was deployed with `deploy/deploy.sh`. Because the
+  commit contained backend test changes, the deploy script took a database backup before
+  rebuilding the API:
+  `~/backups/mis-sim/mis_sim-20261219-212355-pre-f042709.dump` (108,661 bytes; verified
+  in the production verification log).
+- Release result: `live: local=f042709 production=f042709 public=f042709 api=200`;
+  `deploy --check` reports `in sync`.
+- Public `/api/health` returned `{"status":"ok"}` and `/version.json` matched `f042709`.
+- Public `prove_navigation_loading.py` (M2-301) passed **6 checks with clean diagnostics**
+  and public `prove_enterprise_map.py` passed after the C16-9 deploy.
+- Production registry still has exactly:
+  - `0.7.0` → `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`
+  - `0.8.0` → `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1`
+- Production Sections A/B/C remain on `quellis_transformation 0.7.0`, round 1, active;
+  `transformation_round_v1` has 0 rows. **No section was moved to 0.8.0.**
+- Evidence:
+  [`findings/laudon-080-release-2026-12-19/production-verify.log`](../findings/laudon-080-release-2026-12-19/production-verify.log)
+  and [`deploy.log`](../findings/laudon-080-release-2026-12-19/deploy.log).
+- The subsequent documentation/evidence commit is republished with
+  `deploy/deploy.sh --if-changed` so repository HEAD and production stamps stay in sync.
+
+## Open items after C16-9 builder completion
+
+1. **Independent review / QA-05** remains external and open; no self-award is claimed.
+2. **Pack-version switch of existing sections** requires explicit user authorization and
+   the backup/dry-run path above; currently no production section is on 0.8.0.
+3. Classroom adoption of 0.8.0 uses new sections bound via instructor setup (verified by
+   `prove_bind_080.py`).

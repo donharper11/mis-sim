@@ -1,0 +1,48 @@
+== deploy --check ==
+HEAD=f042709 local=f042709 production=f042709
+in sync
+== public health ==
+{"status":"ok"}
+== public version ==
+{"commit":"f042709","built_at":"2026-12-19T21:23:55+08:00"}
+
+
+== backups ==
+total 2164
+-rw-rw-r-- 1 ubuntu ubuntu 108661 Dec 19 21:23 mis_sim-20261219-212355-pre-f042709.dump
+-rw-rw-r-- 1 ubuntu ubuntu 108664 Dec 19 18:12 mis_sim-20261219-181244-pre-afba8c4.dump
+-rw-rw-r-- 1 ubuntu ubuntu 108659 Dec 19 17:43 mis_sim-20261219-174327-pre-4092bba.dump
+-rw-rw-r-- 1 ubuntu ubuntu 108658 Dec 19 16:34 mis_sim-20261219-163414-pre-3b17169.dump
+-rw-rw-r-- 1 ubuntu ubuntu 108661 Dec 19 15:35 mis_sim-20261219-153504-pre-350e5dc.dump
+== public navigation/sidebar proof (M2-301) ==
+navigation loading proof passed
+6 checks, clean diagnostics
+· login lands on the design-canvas dashboard with sidebar links
+· Research: Decisions sidebar stays visible while Loading Research… shows, then content
+· Applications: Decisions sidebar stays visible while Loading Applications… shows, then content
+· repeat navigation refreshes without a blank page
+· Enterprise map: design sidebar and open Decisions group remain visible
+· Debrief: design sidebar and open Decisions group remain visible
+== public enterprise map proof ==
+enterprise map proof passed
+== registry ==
+ pack_version |                           pack_digest                            
+--------------+------------------------------------------------------------------
+ 0.7.0        | 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+ 0.8.0        | 2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+(2 rows)
+
+== sections ==
+ section_code |        pack_key        | pack_version | current_round | status 
+--------------+------------------------+--------------+---------------+--------
+ A            | quellis_transformation | 0.7.0        |             1 | active
+ B            | quellis_transformation | 0.7.0        |             1 | active
+ C            | quellis_transformation | 0.7.0        |             1 | active
+(3 rows)
+
+== results ==
+ results 
+---------
+       0
+(1 row)
+

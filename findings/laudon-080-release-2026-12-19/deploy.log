@@ -1,0 +1,7 @@
+2026-12-19T21:23:49+08:00 releasing f042709 (local was 1b72182, production was 1b72182)
+backend changed since 1b72182: backing up database, rebuilding API from HEAD
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+2026-12-19T21:24:10+08:00 live: local=f042709 production=f042709 public=f042709 api=200
