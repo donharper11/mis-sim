@@ -103,9 +103,20 @@ Programs feed existing engine channels rather than a flat score bonus:
   disposable Postgres URLs; no schema migration is introduced by this work. Evidence logs
   are in [`findings/laudon-ch5-powerhouse-2026-12-19/`](../findings/laudon-ch5-powerhouse-2026-12-19/).
 
-## Deployment record
+## Deployment record (2026-12-19)
 
-Pending deployment after the final gate.
+- Code release **`350e5dc`** was deployed with `deploy/deploy.sh`; `deploy/deploy.sh
+  --check` confirmed local/production/public in sync and public `/api/health` returned
+  `{"status":"ok"}`. Live stamps are verified with `deploy/deploy.sh --check` and
+  `/version.json`.
+- No section is bound to `quellis_transformation@0.8.0`, so the unbound registry row was
+  refreshed from the Ch 1 + 2 + 5 + 6 + 9 digest `7fedd074ad49…` to the combined
+  Ch 1 + 2 + 5 Powerhouse + 6 + 9 digest `49cce1f6bc5b…` (full digest
+  `49cce1f6bc5b5995e6b76c2a0b5fe44b67abcb7d0037f8d39a7c62233389df2c`).
+  `quellis_transformation@0.7.0` stayed at
+  `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`.
+- Production Sections A/B/C remain on 0.7.0, round 1, active, transformation results 0.
+  Evidence: [`findings/laudon-ch5-powerhouse-2026-12-19/production-verify.log`](../findings/laudon-ch5-powerhouse-2026-12-19/production-verify.log).
 
 ## Boundaries and next slices
 
