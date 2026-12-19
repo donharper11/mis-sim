@@ -112,9 +112,20 @@ different notes produce identical numeric outcomes. Neutral scripts send no resp
   disposable Postgres URLs; no schema migration is introduced by this work. Evidence logs
   are in [`findings/laudon-ch2-inbox-2026-12-19/`](../findings/laudon-ch2-inbox-2026-12-19/).
 
-## Deployment record
+## Deployment record (2026-12-19)
 
-Pending deployment after the final gate.
+- Code release **`e24048d`** was deployed with `deploy/deploy.sh`; `deploy/deploy.sh
+  --check` confirmed local/production/public in sync and public `/api/health` returned
+  `{"status":"ok"}`. Live stamps are verified with `deploy/deploy.sh --check` and
+  `/version.json`.
+- No section is bound to `quellis_transformation@0.8.0`, so the unbound registry row was
+  refreshed from the Ch 1 + 2 roles + 6 + 9 digest `b7b78f9db42a…` to the combined
+  Ch 1 + 2 roles + 2 Inbox/personas + 6 + 9 digest `7fedd074ad49…` (full digest
+  `7fedd074ad49cbe2b669029a85389e9a9400bf91fc74579e86b7b328fa45d261`).
+  `quellis_transformation@0.7.0` stayed at
+  `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`.
+- Production Sections A/B/C remain on 0.7.0, round 1, active, transformation results 0.
+  Evidence: [`findings/laudon-ch2-inbox-2026-12-19/production-verify.log`](../findings/laudon-ch2-inbox-2026-12-19/production-verify.log).
 
 ## Boundaries and next slices
 
