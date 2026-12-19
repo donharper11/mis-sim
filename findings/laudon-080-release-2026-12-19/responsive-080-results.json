@@ -1,0 +1,1117 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/research",
+      "url": "/research",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Research"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "IS Strategic Objectives"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 26,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/infrastructure",
+      "url": "/infrastructure",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT infrastructure"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 18,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/applications",
+      "url": "/applications",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Applications",
+        "Bullwhip Index",
+        "CRM capabilities",
+        "System roles"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 21,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/training",
+      "url": "/training",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Training"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/rollout",
+      "url": "/rollout",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Rollout"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/market",
+      "url": "/market",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Marketplace"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 73,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/data",
+      "url": "/data",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Data hub",
+        "Data governance policy",
+        "Latest data-quality audit",
+        "File-environment problems"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 38,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/map",
+      "url": "/map",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Enterprise map",
+        "Enterprise Nervous System"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 73,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Inbox responses",
+        "No market results yet"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 15,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/inbox",
+      "url": "/inbox",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Inbox",
+        "Stock count mismatch on the dock",
+        "Ethics & social challenges"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 33,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/lab",
+      "url": "/lab",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT Lab"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/powerhouse",
+      "url": "/powerhouse",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT Powerhouse"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 18,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/research",
+      "url": "/research",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Research"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "IS Strategic Objectives"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 26,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/infrastructure",
+      "url": "/infrastructure",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT infrastructure"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 18,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/applications",
+      "url": "/applications",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Applications",
+        "Bullwhip Index",
+        "CRM capabilities",
+        "System roles"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 21,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/training",
+      "url": "/training",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Training"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/rollout",
+      "url": "/rollout",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Rollout"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/market",
+      "url": "/market",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Marketplace"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 73,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/data",
+      "url": "/data",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Data hub",
+        "Data governance policy",
+        "Latest data-quality audit",
+        "File-environment problems"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 38,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/map",
+      "url": "/map",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Enterprise map",
+        "Enterprise Nervous System"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 73,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Inbox responses",
+        "No market results yet"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 15,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/inbox",
+      "url": "/inbox",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Inbox",
+        "Stock count mismatch on the dock",
+        "Ethics & social challenges"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 33,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/lab",
+      "url": "/lab",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT Lab"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/powerhouse",
+      "url": "/powerhouse",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT Powerhouse"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 18,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/research",
+      "url": "/research",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Research"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "IS Strategic Objectives"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 26,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/infrastructure",
+      "url": "/infrastructure",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT infrastructure"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 18,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/applications",
+      "url": "/applications",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Applications",
+        "Bullwhip Index",
+        "CRM capabilities",
+        "System roles"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 21,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/training",
+      "url": "/training",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Training"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/rollout",
+      "url": "/rollout",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Rollout"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/market",
+      "url": "/market",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Marketplace"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 73,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/data",
+      "url": "/data",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Data hub",
+        "Data governance policy",
+        "Latest data-quality audit",
+        "File-environment problems"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 38,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/map",
+      "url": "/map",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Enterprise map",
+        "Enterprise Nervous System"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 73,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Inbox responses",
+        "No market results yet"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 15,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/inbox",
+      "url": "/inbox",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Inbox",
+        "Stock count mismatch on the dock",
+        "Ethics & social challenges"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 33,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/lab",
+      "url": "/lab",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT Lab"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/powerhouse",
+      "url": "/powerhouse",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT Powerhouse"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 18,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/research",
+      "url": "/research",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Research"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "IS Strategic Objectives"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 26,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/infrastructure",
+      "url": "/infrastructure",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT infrastructure"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 18,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/applications",
+      "url": "/applications",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Applications",
+        "Bullwhip Index",
+        "CRM capabilities",
+        "System roles"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 21,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/training",
+      "url": "/training",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Training"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/rollout",
+      "url": "/rollout",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Rollout"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/market",
+      "url": "/market",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Marketplace"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 73,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/data",
+      "url": "/data",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Data hub",
+        "Data governance policy",
+        "Latest data-quality audit",
+        "File-environment problems"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 38,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/map",
+      "url": "/map",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Enterprise map",
+        "Enterprise Nervous System"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 73,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Inbox responses",
+        "No market results yet"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 15,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/inbox",
+      "url": "/inbox",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "Inbox",
+        "Stock count mismatch on the dock",
+        "Ethics & social challenges"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 33,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/lab",
+      "url": "/lab",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT Lab"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/powerhouse",
+      "url": "/powerhouse",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "sidebarNav": "Simulation screens",
+      "decisionsOpen": true,
+      "headings": [
+        "IT Powerhouse"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 18,
+      "problems": []
+    }
+  ],
+  "problems": []
+}

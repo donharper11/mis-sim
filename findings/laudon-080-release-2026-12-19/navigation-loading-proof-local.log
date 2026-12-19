@@ -1,0 +1,8 @@
+navigation loading proof passed
+6 checks, clean diagnostics
+· login lands on the design-canvas dashboard with sidebar links
+· Research: Decisions sidebar stays visible while Loading Research… shows, then content
+· Applications: Decisions sidebar stays visible while Loading Applications… shows, then content
+· repeat navigation refreshes without a blank page
+· Enterprise map: design sidebar and open Decisions group remain visible
+· Debrief: design sidebar and open Decisions group remain visible

@@ -1,0 +1,12 @@
+lab proof passed
+10 checks, 6 responsive measurements, clean diagnostics
+· instructor closed rounds 1-2 (platform and edge hardware live)
+· lab: restored nav, four modules, prerequisites, no sample data
+· lab LB-01: Pending -> In lab -> Tested -> deploy and config change clears Tested
+· lab LB-02: hardware prerequisite, config costs, replay caught 3/3 and deploy
+· instructor closed round 3
+· lab LB-03: unlocked by deployed LB-02, NPU retrain replay and deploy
+· lab LB-04: innovation gate, cloud job cost/replay and deploy
+· instructor closed round 4
+· enterprise map: IT Lab diagnostics status
+· debrief: deployed Lab modules, replay and effect notes

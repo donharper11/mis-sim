@@ -15,8 +15,12 @@ IT Lab LB-01–LB-04) and C16-8 (Ch 4 ethics/social challenges) are implemented 
 [`docs/laudon-ch5-it-powerhouse-2026-12-19.md`](../docs/laudon-ch5-it-powerhouse-2026-12-19.md),
 [`docs/laudon-ch5-it-lab-2026-12-19.md`](../docs/laudon-ch5-it-lab-2026-12-19.md) and
 [`docs/laudon-ch4-challenges-2026-12-19.md`](../docs/laudon-ch4-challenges-2026-12-19.md).
-The remaining slice (C16-9 calibration/proof/review/deploy) stays queued; existing live
-sections remain on 0.7.0.
+C16-9 builder calibration, full PostgreSQL gate, browser/responsive proofs and the
+pack-version switch plan are complete on 2026-12-19 — see
+[`docs/laudon-080-calibration-review-2026-12-19.md`](../docs/laudon-080-calibration-review-2026-12-19.md)
+and [`docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md`](../docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md).
+Independent review/QA-05 and any switch of existing sections remain external/open; existing
+live sections remain on 0.7.0.
 
 **Audience:** engine, pack-content and UI builders; independent reviewer.
 

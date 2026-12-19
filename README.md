@@ -27,8 +27,11 @@ older handoffs remain in the repository as history.
 - **Live case:** Quellis Energy Systems, `quellis_transformation` 0.7.0, 10 rounds. The
   production Sections A/B/C are on 0.7.0. **Pack 0.8.0** is available for new sections and
   adds the Chapter 1 IS Strategic Objectives layer, the Chapter 2 TPS/MIS/DSS/ESS/KMS
-  system roles with Power BI/Tableau, the Chapter 6 data-governance layer and the
-  Chapter 9 Bullwhip/CRM layer; see
+  system roles with Power BI/Tableau and restored Inbox/personas, the Chapter 4 ethics and
+  social challenges, the Chapter 5 IT Powerhouse + IT Lab, the Chapter 6 data-governance
+  layer and the Chapter 9 Bullwhip/CRM layer; C16-9 builder calibration/proofs and the
+  pack-version switch plan are complete, while independent review/QA-05 and moving existing
+  sections remain external/open. See
   [`docs/laudon-ch1-objectives-2026-12-19.md`](docs/laudon-ch1-objectives-2026-12-19.md),
   [`docs/laudon-ch2-system-roles-2026-12-19.md`](docs/laudon-ch2-system-roles-2026-12-19.md),
   [`docs/laudon-ch2-inbox-personas-2026-12-19.md`](docs/laudon-ch2-inbox-personas-2026-12-19.md),
@@ -120,6 +123,8 @@ claimed here.
 | [`docs/laudon-ch4-challenges-2026-12-19.md`](docs/laudon-ch4-challenges-2026-12-19.md) | Pack 0.8.0 Chapter 4 ethics/social challenge bank, deterministic tradeoffs, Inbox/Dashboard surfacing and Debrief outcomes |
 | [`docs/production-0.7-digest-fix-2026-12-19.md`](docs/production-0.7-digest-fix-2026-12-19.md) | Production fix for the 0.7.0 pack digest drift under Pydantic 2.10 that forced legacy-screen fallback |
 | [`docs/navigation-loading-sidebar-fix-2026-12-19.md`](docs/navigation-loading-sidebar-fix-2026-12-19.md) | Persistent design sidebar during screen loading, parallel chunk prefetch, and design shell on enterprise map/debrief |
+| [`docs/laudon-080-calibration-review-2026-12-19.md`](docs/laudon-080-calibration-review-2026-12-19.md) | Pack 0.8.0 neutral calibration parity, decision not to re-baseline neutral constants, and active-feature 10-round review scenario |
+| [`docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md`](docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md) | C16-9 gate/proof summary, independent review boundary and pack-version switch/rollback plan |
 | [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
