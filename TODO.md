@@ -378,8 +378,10 @@ rebind live sections without an explicit decision.
   responsive proofs, lint/build and public production proofs passed. Pack-version switch
   plan and rollback are documented; no production section moved. **Open external items:**
   independent review/QA-05 and explicit user authorization before switching any section;
-  see [calibration review](docs/laudon-080-calibration-review-2026-12-19.md) and
-  [release readiness/switch plan](docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md).
+  see [calibration review](docs/laudon-080-calibration-review-2026-12-19.md),
+  [release readiness/switch plan](docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md)
+  and the [independent audit handoff packet](handoffs/laudon-080-2026-12-19/README.md)
+  (candidate, commands, evidence and reviewer output requirements prepared 2026-12-19).
   Deployed in code release `f042709` with pre-deploy backup
   `mis_sim-20261219-212355-pre-f042709.dump`; public health/version/navigation/map proofs
   pass; production Sections A/B/C remain 0.7.0 round 1 active results 0.

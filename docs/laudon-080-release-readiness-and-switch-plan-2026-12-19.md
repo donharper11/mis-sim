@@ -41,6 +41,9 @@ start, archive migration and M5. No production database was used for tests.
 
 - **C16-9 independent review is not complete and must be performed by an independent
   reviewer.** No audit/re-audit claim is made for 0.8.0; QA-05 remains external.
+- Audit handoff packet prepared:
+  [`handoffs/laudon-080-2026-12-19/README.md`](../handoffs/laudon-080-2026-12-19/README.md)
+  (candidate/scope, reproduction commands, evidence manifest and required report format).
 - Suggested review entry points:
   - commits for CURRIC-01..CURRIC-09 and the two production fixes;
   - pack digests above and `build_transformation_content.py` / `build_quellis_pack.py`;

@@ -125,6 +125,7 @@ claimed here.
 | [`docs/navigation-loading-sidebar-fix-2026-12-19.md`](docs/navigation-loading-sidebar-fix-2026-12-19.md) | Persistent design sidebar during screen loading, parallel chunk prefetch, and design shell on enterprise map/debrief |
 | [`docs/laudon-080-calibration-review-2026-12-19.md`](docs/laudon-080-calibration-review-2026-12-19.md) | Pack 0.8.0 neutral calibration parity, decision not to re-baseline neutral constants, and active-feature 10-round review scenario |
 | [`docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md`](docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md) | C16-9 gate/proof summary, independent review boundary and pack-version switch/rollback plan |
+| [`handoffs/laudon-080-2026-12-19/README.md`](handoffs/laudon-080-2026-12-19/README.md) | Independent audit handoff packet for pack 0.8.0: candidate, scope, commands, evidence and reviewer output requirements |
 | [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
