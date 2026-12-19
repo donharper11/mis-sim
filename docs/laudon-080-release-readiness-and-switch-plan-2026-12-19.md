@@ -37,11 +37,19 @@ PostgreSQL targets were supplied via five disposable databases in a temporary lo
 `postgres:16` container (removed after the run): host scope, host lifecycle, instructor
 start, archive migration and M5. No production database was used for tests.
 
-## Independent review boundary (OPEN)
+## Independent review result and remaining boundary
 
-- **C16-9 independent review is not complete and must be performed by an independent
-  reviewer.** No audit/re-audit claim is made for 0.8.0; QA-05 remains external.
-- Audit handoff packet prepared:
+- **Independent audit result (2026-12-19): pack 0.8.0 at code `f042709` passes the
+  independent audit for new sections.** The report is
+  `findings/audit-080-2026-12-19/REPORT.md` in the detached worktree
+  `/home/ubuntu/projects/mis-sim-audit-080-20261219`. Every required area passed except
+  Documentation accuracy, which was Partial for `AUD-2026-12-19-002`; that index-line
+  correction is recorded in
+  [`docs/audit-response-080-2026-12-19.md`](audit-response-080-2026-12-19.md).
+- **QA-05 final acceptance remains external/open** (a human/user decision); this audit does
+  not close it or authorize moving existing sections. Production Sections A/B/C remain on
+  0.7.0.
+- Audit handoff packet:
   [`handoffs/laudon-080-2026-12-19/README.md`](../handoffs/laudon-080-2026-12-19/README.md)
   (candidate/scope, reproduction commands, evidence manifest and required report format).
 - Suggested review entry points:
@@ -57,8 +65,8 @@ start, archive migration and M5. No production database was used for tests.
 - Open review questions: active-feature provisional coefficients, whether 0.7.0 sections
   should ever be rebound versus keeping them frozen and starting 0.8.0 sections fresh, and
   whether AI narration remains optional/off for 0.8.0 classroom use.
-- The prior independent audit worktree (`/home/ubuntu/projects/mis-sim-audit-20261219`) was
-  not modified and no claim is made that it reviewed 0.8.0.
+- The prior independent audit worktree (`/home/ubuntu/projects/mis-sim-audit-20261219`) did
+  not review 0.8.0; the 0.8.0 report is in `/home/ubuntu/projects/mis-sim-audit-080-20261219`.
 
 ## Pack-version switch plan
 
@@ -136,7 +144,8 @@ start, archive migration and M5. No production database was used for tests.
 
 ## Open items after C16-9 builder completion
 
-1. **Independent review / QA-05** remains external and open; no self-award is claimed.
+1. **QA-05 final acceptance** remains external/open; the independent audit of 0.8.0 at code
+   `f042709` passed for new sections (docs finding `AUD-2026-12-19-002` corrected).
 2. **Pack-version switch of existing sections** requires explicit user authorization and
    the backup/dry-run path above; currently no production section is on 0.8.0.
 3. Classroom adoption of 0.8.0 uses new sections bound via instructor setup (verified by

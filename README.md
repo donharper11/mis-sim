@@ -30,8 +30,11 @@ older handoffs remain in the repository as history.
   system roles with Power BI/Tableau and restored Inbox/personas, the Chapter 4 ethics and
   social challenges, the Chapter 5 IT Powerhouse + IT Lab, the Chapter 6 data-governance
   layer and the Chapter 9 Bullwhip/CRM layer; C16-9 builder calibration/proofs and the
-  pack-version switch plan are complete, while independent review/QA-05 and moving existing
-  sections remain external/open. See
+  pack-version switch plan are complete. The independent audit of 0.8.0 at code `f042709`
+  passed for new sections, with the minor documentation finding `AUD-2026-12-19-002`
+  corrected in
+  [`docs/audit-response-080-2026-12-19.md`](docs/audit-response-080-2026-12-19.md);
+  QA-05 final acceptance and moving existing sections remain external/open. See
   [`docs/laudon-ch1-objectives-2026-12-19.md`](docs/laudon-ch1-objectives-2026-12-19.md),
   [`docs/laudon-ch2-system-roles-2026-12-19.md`](docs/laudon-ch2-system-roles-2026-12-19.md),
   [`docs/laudon-ch2-inbox-personas-2026-12-19.md`](docs/laudon-ch2-inbox-personas-2026-12-19.md),
@@ -112,7 +115,7 @@ claimed here.
 | [`docs/responsive-visual-2026-12-16.md`](docs/responsive-visual-2026-12-16.md) | Four-width responsive and visual-system comparison |
 | [`docs/frontend-enterprise-map.md`](docs/frontend-enterprise-map.md) | Dedicated live enterprise map page and backend graph |
 | [`design/14-p2-transformation-contract.md`](design/14-p2-transformation-contract.md) | Ten-round transformation engine, pack, screens and map contract |
-| [`design/16-laudon-alignment-expansion.md`](design/16-laudon-alignment-expansion.md) | Laudon alignment expansion plan (pack 0.8.0; Ch 1, Ch 2 roles/Inbox, Ch 4 challenges, Ch 5 Powerhouse + IT Lab, Ch 6 and Ch 9 implemented, C16-9 queued) |
+| [`design/16-laudon-alignment-expansion.md`](design/16-laudon-alignment-expansion.md) | Laudon alignment expansion plan (pack 0.8.0; Ch 1, Ch 2 roles/Inbox, Ch 4 challenges, Ch 5 Powerhouse + IT Lab, Ch 6, Ch 9 and C16-9 calibration/proofs/switch plan complete; independent audit passed for new sections) |
 | [`docs/laudon-ch1-objectives-2026-12-19.md`](docs/laudon-ch1-objectives-2026-12-19.md) | Pack 0.8.0 Chapter 1 IS objectives: contract, novice UX, gates and evidence |
 | [`docs/laudon-ch6-governance-2026-12-19.md`](docs/laudon-ch6-governance-2026-12-19.md) | Pack 0.8.0 Chapter 6 governance, recurring audit, file-silo diagnostics and data options |
 | [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](docs/laudon-ch9-bullwhip-crm-2026-12-19.md) | Pack 0.8.0 Chapter 9 Bullwhip Index, signal sharing and operational/analytical CRM |
@@ -127,6 +130,7 @@ claimed here.
 | [`docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md`](docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md) | C16-9 gate/proof summary, independent review boundary and pack-version switch/rollback plan |
 | [`handoffs/laudon-080-2026-12-19/README.md`](handoffs/laudon-080-2026-12-19/README.md) | Independent audit handoff packet for pack 0.8.0: candidate, scope, commands, evidence and reviewer output requirements |
 | [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
+| [`docs/audit-response-080-2026-12-19.md`](docs/audit-response-080-2026-12-19.md) | Independent audit result for pack 0.8.0, AUD-2026-12-19-002 docs correction and remaining QA-05/switch boundary |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
 

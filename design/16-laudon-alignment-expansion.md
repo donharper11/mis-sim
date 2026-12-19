@@ -19,7 +19,10 @@ C16-9 builder calibration, full PostgreSQL gate, browser/responsive proofs and t
 pack-version switch plan are complete on 2026-12-19 — see
 [`docs/laudon-080-calibration-review-2026-12-19.md`](../docs/laudon-080-calibration-review-2026-12-19.md)
 and [`docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md`](../docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md).
-Independent review/QA-05 and any switch of existing sections remain external/open; existing
+The independent audit of 0.8.0 at code `f042709` passed for new sections on 2026-12-19
+(all required checks Pass; the minor documentation finding `AUD-2026-12-19-002` is
+corrected in [`docs/audit-response-080-2026-12-19.md`](../docs/audit-response-080-2026-12-19.md)).
+QA-05 final acceptance and any switch of existing sections remain external/open; existing
 live sections remain on 0.7.0.
 
 **Audience:** engine, pack-content and UI builders; independent reviewer.

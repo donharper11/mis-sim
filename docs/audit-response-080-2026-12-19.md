@@ -1,0 +1,75 @@
+# Independent audit response — pack 0.8.0 (2026-12-19)
+
+Audit report:
+`192.168.50.220:/home/ubuntu/projects/mis-sim-audit-080-20261219/findings/audit-080-2026-12-19/REPORT.md`
+(also available in the detached audit worktree at
+`/home/ubuntu/projects/mis-sim-audit-080-20261219/findings/audit-080-2026-12-19/REPORT.md`).
+
+Candidate audited: code release **`f042709`**, verified docs/evidence baseline **`77a5326`**,
+packet/published stamp **`254a4b1`**. Pack digests:
+`quellis_transformation@0.7.0` = `76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3`;
+`quellis_transformation@0.8.0` = `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1`.
+The auditor did not edit the builder tree; the report and logs remain in the audit worktree.
+
+## Independent verdict
+
+**Pack 0.8.0 at code `f042709` passes the independent audit for new sections.** QA-05 remains
+open (a human/user decision), and production Sections A/B/C remain on 0.7.0.
+
+| Area | Verdict |
+|---|---|
+| Full PostgreSQL gate | **Pass** — 1095 passed, 0 skipped, 349 warnings, 13 guards green, exit 0, 810.61s |
+| Frontend lint/build | **Pass** — exit 0; Vite build 3.79s |
+| 0.7.0 isolation / digests / no retro-gating | **Pass** — digests match on Pydantic 2.13.5 and production image Pydantic 2.10.4; Bullwhip absent from scoring; switch script remains hardcoded to 0.7.0 |
+| 0.8.0 neutral parity and B6 | **Pass** — exact 81.7% / 49.6% / 24.8%; grades 0.8173 / 0.4958 / 0.2483; 3 expected login 409s, 0 unmatched |
+| Active-feature scenario | **Pass** — firm score `0.39557993013671877`; coefficients accepted as provisional opt-in for new sections, not a new golden baseline |
+| Ch 1, 2, 4, 5, 6, 9 feature reviews | **Pass** — objectives, system roles/Inbox, challenges, Powerhouse/Lab, governance and Bullwhip/CRM proofs passed with clean diagnostics |
+| Navigation, responsive, bind/start, B4/B6 | **Pass** — 0.8 screen proofs, 56/96 responsive checks, bind Section H, B4 and local navigation exit 0; map/grading overlaps empty; Edit visible |
+| Auth, scope, isolation | **Pass** — gate suites plus disposable spot-check (409/200/403 cases) |
+| Production state and public proofs | **Pass** — in sync at packet stamp; A/B/C 0.7.0 round 1 active, 0 results; no section bound 0.8.0; C team 5 revision 1 unlocked one command; public navigation/map proofs pass; backup present |
+| Documentation accuracy | **Partial** — `AUD-2026-12-19-002`; corrected in this docs follow-up |
+
+## Findings
+
+- **`AUD-2026-12-19-001` — closed.** `docs/release-gates-2026-12-16.md` points at
+  `deploy/deploy.sh --check` and `/version.json`; live stamp observed `254a4b1`. No further
+  action.
+- **`AUD-2026-12-19-002` (Minor, documentation accuracy) — fixed in this follow-up.** The
+  stale index lines have been corrected:
+  - `TODO.md`: heading and status now say the Laudon expansion is implemented for 0.8.0
+    (not queued/spec-only); production registration digest updated from
+    `3ecc00703233...` to `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1`;
+    stale QA-05 "fixes awaiting re-test" wording replaced with the current 0.8.0 audit
+    result and open QA-05 boundary; C16-9 status updated.
+  - `README.md`: design/16 index line now says C16-9 calibration/proofs/switch plan complete
+    and audit passed for new sections; current-status paragraph records the audit result
+    and remaining QA-05/switch boundary.
+  - `BATTLECARD.md`: Content row no longer says CURRIC-03–09 are queued; it states the
+    0.8.0 independent audit passed for new sections and QA-05/existing-section switch remain
+    open.
+  - `docs/laudon-080-release-readiness-and-switch-plan-2026-12-19.md`, `CLAUDE.md` and
+    `design/16-laudon-alignment-expansion.md`: independent-review status updated to show
+    the 0.8.0 audit result and the remaining QA-05 / section-switch boundary.
+- **No product/backend/frontend code changed** in this follow-up. Per the auditor, re-test
+  is a read of these lines plus `deploy/deploy.sh --check`; no gate re-run is required.
+
+## Audit evidence notes
+
+- The full-gate run used five disposable PostgreSQL targets; the auditor's container was
+  removed after the run. Production listeners on ports 5440 and 8211 stayed up.
+- The public navigation and enterprise-map proofs only advanced `M2-301.last_active_at`;
+  no decision, archive, bind or switch was posted.
+- The pre-`f042709` backup remains at
+  `~/backups/mis-sim/mis_sim-20261219-212355-pre-f042709.dump` (108,661 bytes).
+
+## Remaining open boundary
+
+- **QA-05** final acceptance remains with the independent reviewer/user; this audit report
+  does not close it or award production acceptance.
+- **Sections A/B/C** stay on `quellis_transformation 0.7.0` (round 1, active, results 0);
+  no section is bound to 0.8.0 and the existing-section switch script remains hardcoded to
+  0.7.0. Any move of existing sections requires explicit authorization and the documented
+  backup/dry-run path; new sections bind 0.8.0 via instructor setup.
+- Out of scope / still open: QA-08 cohort load, OPS-05 password rotation, AI-01–AI-04,
+  PACK-01/03/04 second vertical, PILOT-03 observed human pilot, and line-by-line student
+  guide review.
