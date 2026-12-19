@@ -7,7 +7,7 @@ import re
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, model_serializer, model_validator
 
 
 SnakeKey = str
@@ -532,14 +532,24 @@ class PersonaContentV1(StrictModel):
     allowed_topics: list[SnakeKey] = Field(default_factory=list)
     # Pack 0.8.0 Chapter 2 roster metadata. Fields stay excluded from model dumps when
     # absent, so 0.7.0 packs keep their exact canonical digest and old behaviour.
-    management_level: Literal["operational", "tactical", "strategic"] | None = Field(
-        default=None, exclude_if=lambda value: value is None,
-    )
-    unit: str | None = Field(default=None, min_length=1, max_length=120, exclude_if=lambda value: value is None)
-    function: str | None = Field(default=None, min_length=1, max_length=120, exclude_if=lambda value: value is None)
-    communication_style: str | None = Field(default=None, min_length=1, max_length=500, exclude_if=lambda value: value is None)
-    ground_facts: list[str] | None = Field(default=None, exclude_if=lambda value: value is None)
+    # Serialization uses a wrap serializer rather than Field(exclude_if=...) because the
+    # production container pins pydantic 2.10.4, which does not implement exclude_if;
+    # both pydantic 2.10 and newer versions must produce the same canonical digest.
+    management_level: Literal["operational", "tactical", "strategic"] | None = None
+    unit: str | None = Field(default=None, min_length=1, max_length=120)
+    function: str | None = Field(default=None, min_length=1, max_length=120)
+    communication_style: str | None = Field(default=None, min_length=1, max_length=500)
+    ground_facts: list[str] | None = None
     provenance: Provenance
+
+    @model_serializer(mode="wrap")
+    def _serialize_optional_080(self, handler: Any) -> Any:
+        data = handler(self)
+        if isinstance(data, dict):
+            for key in ("management_level", "unit", "function", "communication_style", "ground_facts"):
+                if data.get(key) is None:
+                    data.pop(key, None)
+        return data
 
 
 class PreferenceDefaults(StrictModel):

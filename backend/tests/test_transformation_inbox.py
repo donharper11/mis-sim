@@ -90,6 +90,18 @@ def test_pack_080_inbox_schema_roster_levels_and_070_untouched():
         "grace_liu": "tactical", "linecraft_vendor": "tactical", "dana_okafor": "tactical",
         "victor_hale": "strategic", "helen_brandt": "strategic",
     }
+    # Optional 0.8 persona metadata must be absent from 0.7 canonical dumps regardless of
+    # pydantic version (the production image pins pydantic 2.10, which lacks exclude_if).
+    optional = {"management_level", "unit", "function", "communication_style", "ground_facts"}
+    for persona in old_pack.casepack.personas:
+        dumped = persona.model_dump(mode="json", exclude_none=False)
+        assert not (optional & set(dumped)), dumped
+    nested = old_pack.casepack.model_dump(mode="json", exclude_none=False)
+    for persona in nested["personas"]:
+        assert not (optional & set(persona)), persona
+    for persona in pack.casepack.personas:
+        dumped = persona.model_dump(mode="json", exclude_none=False)
+        assert optional <= set(dumped), dumped
     requests = block["requests"]
     assert len(requests) == 10
     assert sorted(row["round"] for row in requests) == list(range(1, 11))

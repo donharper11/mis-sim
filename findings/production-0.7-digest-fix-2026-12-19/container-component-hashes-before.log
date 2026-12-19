@@ -1,0 +1,6 @@
+digest baf114c06031ddd39e86f22ed0a12528f8efc34e376885fd6c91169f6087e9f1
+casepack 63176bb79d96091f509231fcdd1669fc4cc2bcef1223a60953b66bfbaa5ffa4b
+runtime c96ef63387adc9b214dc2dc54aec700d36dd4e1a04df336ae2c2c777473f4a45
+transformation cdd0e46c48f576c0f54ebb68daac2f7da2a0f1733b14399462b7f9d613f80e36
+transformation keys ['baseline', 'budget_per_round', 'cutover', 'data', 'decision_fields', 'delivery_risk', 'display', 'hires', 'kpis', 'market', 'no_fit_product', 'options', 'place', 'plant', 'rollout', 'rounds', 'scoring', 'scripts', 'source', 'suppliers', 'unit_costs', 'units', 'unlocks', 'use', 'version']
+pack keys ['capabilities', 'catalog', 'entities', 'events', 'labels', 'metadata', 'obligation_rules', 'personas', 'platform', 'policies', 'preferences', 'questions', 'stakeholders', 'strategies', 'watch_rules']
