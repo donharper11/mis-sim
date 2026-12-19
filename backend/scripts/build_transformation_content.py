@@ -618,6 +618,8 @@ OBJECTIVE_FIT_CORE = {
     "nosql_store": {"innovation": 0.10, "improved_decision_making": 0.12},
     "hadoop_platform": {"operational_excellence": 0.10, "innovation": 0.10, "improved_decision_making": 0.10},
     "data_mining_workbench": {"customer_supplier_intimacy": 0.10, "improved_decision_making": 0.14},
+    "power_bi": {"improved_decision_making": 0.12},
+    "tableau": {"improved_decision_making": 0.14},
 }
 OBJECTIVE_KPI_WEIGHTS = {
     "K11_yield": {"process_automation": .08, "digital_twin": .08},
@@ -795,6 +797,120 @@ CRM = {
         "data_mining_workbench": ["Analytics for CRM"],
     },
 }
+# Pack 0.8.0 (design/16 C16-4): Chapter 2 system roles, derived DSS/ESS and
+# Power BI / Tableau named products. Neutral state adds no derived capability and
+# leaves all existing KPI weights untouched.
+CH2_OPTIONS = {
+    "power_bi": dict(capex=.14, opex=.018, lead=1, fit=.72, kind="buy", risk="L",
+                     caps={"visual_analytics": .85, "reporting_olap": .45},
+                     units=["firm", "sales", "tech"]),
+    "tableau": dict(capex=.24, opex=.032, lead=1, fit=.82, kind="buy", risk="L",
+                    caps={"visual_analytics": .90, "reporting_olap": .40},
+                    units=["firm", "sales", "tech"]),
+}
+CH2_OPTION_NAMES = {"power_bi": "Microsoft Power BI", "tableau": "Tableau"}
+CH2_NEEDS = {"power_bi": 7, "tableau": 7}
+CH2_CATEGORIES = {"power_bi": "Analytics and BI", "tableau": "Analytics and BI"}
+CH2_ASSET_CLASS = {"power_bi": "application", "tableau": "application"}
+CH2_KPI_WEIGHTS = {
+    "forecast_q": {"visual_analytics": .08},
+    "K12_inv_acc": {"visual_analytics": .05},
+}
+SYSTEM_ROLE_MAP = {
+    "cloud": [], "onprem": [], "hybrid_plat": [],
+    "sap": ["tps", "mis"], "netsuite": ["tps", "mis"], "kingdee": ["tps", "mis"],
+    "custom_erp": ["tps", "mis"], "hybrid_erp": ["tps", "mis"],
+    "siemens_mes": ["tps", "mis"], "hybrid_mes": ["tps", "mis"],
+    "scm_suite": ["tps", "mis"], "extranet": ["tps", "mis", "kms"], "edi": ["tps", "mis"],
+    "salesforce": ["tps"], "hubspot": ["tps"], "workday": ["tps", "mis"],
+    "warehouse": [], "lake": [], "integration": [], "mdm": [],
+    "bi_olap": ["mis"], "ml_forecast": ["mis"], "ai_vision": ["tps", "mis"],
+    "ai_invoice": ["tps"], "ai_churn": ["mis"], "collab": ["kms"], "knowledge": ["kms"],
+    "data_mart": ["mis"], "power_bi": ["mis"], "tableau": ["mis"],
+    "process_automation_kit": ["tps", "mis"], "quality_control_tower": ["tps", "mis"],
+    "innovation_lab": ["mis"], "servitization_platform": ["mis"],
+    "supplier_exchange": ["tps", "mis", "kms"], "customer_value_platform": ["mis"],
+    "decision_modeler": ["dss", "mis"], "executive_cockpit": ["ess", "mis"],
+    "nosql_store": [], "hadoop_platform": [], "data_mining_workbench": ["dss", "mis"],
+}
+SYSTEM_TYPES = {
+    "intro": "Every system has a job. TPS runs daily transactions, MIS reports on them, DSS adds data and AI for decisions, ESS gives executives a secured overview and KMS shares know-how.",
+    "roles": {
+        "tps": {
+            "label": "TPS",
+            "name": "Transaction processing system",
+            "description": "Runs daily transactions and records the operating business.",
+            "effect": "Anchored to operational accuracy, cost and control measures.",
+        },
+        "mis": {
+            "label": "MIS",
+            "name": "Management information system",
+            "description": "Turns transaction data into routine reports and monitoring for managers.",
+            "effect": "Anchored to operational reporting and control.",
+        },
+        "dss": {
+            "label": "DSS",
+            "name": "Decision support system",
+            "description": "Adds clean data, integration, analytics and AI to support semi-structured decisions.",
+            "effect": "Improves forecast and inventory accuracy through decision support.",
+        },
+        "ess": {
+            "label": "ESS",
+            "name": "Executive support system",
+            "description": "Gives executives a secured, presentation-ready view for strategic oversight.",
+            "effect": "Adds bounded executive decision support, without a flat bonus.",
+        },
+        "kms": {
+            "label": "KMS",
+            "name": "Knowledge management system",
+            "description": "Captures and shares documents, know-how and collaboration.",
+            "effect": "Supports collaboration and learning.",
+        },
+    },
+    "dss": {
+        "label": "Decision support system",
+        "data_foundation": ["warehouse", "lake", "data_mart"],
+        "integration_foundation": ["integration", "mdm"],
+        "analytics_caps": ["reporting_olap", "visual_analytics", "demand_forecasting"],
+        "analytics_options": ["bi_olap", "data_mart", "ml_forecast", "power_bi", "tableau", "decision_modeler", "data_mining_workbench"],
+        "ai_addon": {"key": "analytics", "threshold": 50},
+        "ai_decision_caps": ["dss_decision_support", "data_mining"],
+        "ai_decision_options": ["decision_modeler", "data_mining_workbench"],
+        "pass_level": 0.05,
+        "derived_cap": {"key": "dss_decision_support", "level": 0.35},
+        "active_text": "DSS is enabled by a live data foundation, integration, analytics and an AI decision feature.",
+        "locked_text": "DSS is not enabled yet. Complete every prerequisite below.",
+        "prerequisites": [
+            {"key": "data_foundation", "label": "Data foundation live", "detail": "A data warehouse, lake or department data mart must be live."},
+            {"key": "integration_foundation", "label": "Integration or master data live", "detail": "An integration platform or master data management must be live."},
+            {"key": "analytics", "label": "Analytics capability live", "detail": "BI/OLAP, Power BI, Tableau, forecasting or decision modelling."},
+            {"key": "ai", "label": "Analytics and AI add-on or decision feature", "detail": "Analytics and AI add-on at 50 or higher, or a decision-support or data-mining capability."},
+        ],
+    },
+    "ess": {
+        "label": "Executive support system",
+        "presentation_options": ["power_bi", "tableau", "executive_cockpit"],
+        "portal_addon": {"key": "mobile_portal", "threshold": 50},
+        "executive_option": "executive_cockpit",
+        "security_addon": {"key": "security", "threshold": 50},
+        "sponsor_threshold": 50,
+        "pass_level": 0.05,
+        "derived_cap": {"key": "ess_executive", "level": 0.30},
+        "active_text": "ESS is enabled by an MIS or DSS foundation, an executive presentation tool, portal access, security and executive support.",
+        "locked_text": "ESS is not enabled yet. Complete every prerequisite below.",
+        "prerequisites": [
+            {"key": "foundation", "label": "DSS or MIS foundation", "detail": "A live DSS or at least one MIS reporting system."},
+            {"key": "presentation", "label": "Executive presentation live", "detail": "Power BI, Tableau or the executive strategy cockpit must be live."},
+            {"key": "portal", "label": "Portal or executive module", "detail": "Mobile and portal add-on at 50 or higher, or the executive strategy cockpit live."},
+            {"key": "security", "label": "Security and SSO", "detail": "Security and monitoring add-on at 50 or higher on a live system."},
+            {"key": "support", "label": "Executive use and support", "detail": "Executive strategy cockpit live or senior sponsorship at 50 or higher."},
+        ],
+    },
+    "role_tag_text": {
+        "dss_enabled": "DSS-enabled",
+        "ess_enabled": "ESS-enabled",
+    },
+}
 GOVERNANCE = {
     "intro": "Set simple firm-wide rules for who owns data, who can see it, how new records are checked, how long records are kept, and how often data quality is audited.",
     "defaults": {
@@ -932,18 +1048,25 @@ def content(version: str = "0.7.0") -> dict:
         option_specs.update({key: {k: v for k, v in row.items() if k not in ("objective_gate", "objective_fit")}
                              for key, row in OBJECTIVE_OPTIONS.items()})
         option_specs.update(DATA_OPTIONS)
+        option_specs.update(CH2_OPTIONS)
         names.update(OBJECTIVE_OPTION_NAMES)
         names.update(DATA_OPTION_NAMES)
+        names.update(CH2_OPTION_NAMES)
         asset_classes.update(OBJECTIVE_ASSET_CLASS)
         asset_classes.update(DATA_ASSET_CLASS)
+        asset_classes.update(CH2_ASSET_CLASS)
         needs_map.update(OBJECTIVE_NEEDS)
         needs_map.update(DATA_NEEDS)
+        needs_map.update(CH2_NEEDS)
         categories.update(OBJECTIVE_CATEGORIES)
         categories.update(DATA_CATEGORIES)
+        categories.update(CH2_CATEGORIES)
     if set(names) != set(option_specs):
         raise SystemExit(f"option names drifted from the catalog: {set(names) ^ set(option_specs)}")
     if set(asset_classes) != set(names):
         raise SystemExit(f"asset classes missing options: {set(names) ^ set(asset_classes)}")
+    if features and set(SYSTEM_ROLE_MAP) != set(names):
+        raise SystemExit(f"system role map drifted from the catalog: {set(SYSTEM_ROLE_MAP) ^ set(names)}")
     if set(NEED_NAMES) != set(m.NEED.values()):
         raise SystemExit(f"need names drifted from the catalog: {set(NEED_NAMES) ^ set(m.NEED.values())}")
     if set(ROLLOUT_NAMES) != set(m.PROMO) or set(CUTOVER_NAMES) != set(m.PRICE_SCORE) or set(HIRE_NAMES) != set(m.HIRE_COST):
@@ -971,6 +1094,8 @@ def content(version: str = "0.7.0") -> dict:
             row["objective_fit"] = dict(OBJECTIVE_OPTIONS[key]["objective_fit"])
         elif features and key in OBJECTIVE_FIT_CORE:
             row["objective_fit"] = dict(OBJECTIVE_FIT_CORE[key])
+        if features:
+            row["system_roles"] = list(SYSTEM_ROLE_MAP.get(key, []))
         options[key] = row
     baseline = {**BASELINE, "assets": [
         {**asset, "training_units": [unit(u) for u in asset.get("training_units") or []]}
@@ -979,11 +1104,14 @@ def content(version: str = "0.7.0") -> dict:
     cap_entity = {cap: (list(dep) if isinstance(dep, tuple) else [dep]) for cap, dep in {**m.CAP_ENTITY, **EXTRA_CAP_ENTITY}.items()}
     if features:
         cap_entity["customer_analytics"] = ["customer"]
+        cap_entity["visual_analytics"] = ["ALL"]
     extra_weights = {key: dict(values) for key, values in KPI_EXTRA_WEIGHTS.items()}
     if features:
         for key, values in OBJECTIVE_KPI_WEIGHTS.items():
             extra_weights.setdefault(key, {}).update(values)
         for key, values in DATA_KPI_WEIGHTS.items():
+            extra_weights.setdefault(key, {}).update(values)
+        for key, values in CH2_KPI_WEIGHTS.items():
             extra_weights.setdefault(key, {}).update(values)
     kpi_rules = {k: {"base": b, "best": best, "weights": {**dict(w), **extra_weights.get(k, {})}}
                  for k, (b, best, w) in m.KPI_RULES.items()}
@@ -1107,7 +1235,7 @@ def content(version: str = "0.7.0") -> dict:
             "rules": OBJECTIVE_RULES,
             "survival": SURVIVAL,
             "competitive_advantage": COMPETITIVE_ADVANTAGE,
-        }, "governance": GOVERNANCE, "bullwhip": BULLWHIP, "crm": CRM} if features else {}),
+        }, "governance": GOVERNANCE, "bullwhip": BULLWHIP, "crm": CRM, "system_types": SYSTEM_TYPES} if features else {}),
         "scripts": scripts,
     }
 

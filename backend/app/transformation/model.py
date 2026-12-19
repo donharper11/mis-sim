@@ -27,7 +27,7 @@ from typing import Any
 
 import yaml
 
-from app.transformation import ch9
+from app.transformation import ch2, ch9
 from app.transformation.ch9 import Ch9Error
 from app.transformation.governance import (
     GovernanceError,
@@ -103,6 +103,7 @@ def check_content(c: dict[str, Any]) -> None:
     _check_objectives(c)
     _check_governance(c)
     _check_ch9(c)
+    _check_ch2(c)
 
 
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
@@ -202,6 +203,111 @@ def _check_decision_fields(c: dict[str, Any]) -> None:
     for key, value in effects.items():
         if not isinstance(value, (int, float)):
             raise ValueError(f"decision_fields.rollout_effects.{key} must be numeric")
+
+def _check_ch2(c: dict[str, Any]) -> None:
+    """Validate optional pack 0.8.0 system-role, DSS/ESS and visual-analytics content."""
+    block = c.get("system_types")
+    if block is None:
+        return
+    if not isinstance(block, dict):
+        raise ValueError("system_types must be an object")
+    if not str(block.get("intro") or "").strip():
+        raise ValueError("system_types.intro is required")
+    roles = block.get("roles")
+    required_roles = {"tps", "mis", "dss", "ess", "kms"}
+    if not isinstance(roles, dict) or set(roles) != required_roles:
+        raise ValueError(f"system_types.roles must contain exactly {sorted(required_roles)}")
+    for key, row in roles.items():
+        if not isinstance(row, dict):
+            raise ValueError(f"system_types.roles.{key} must be an object")
+        for field in ("label", "name", "description", "effect"):
+            if not str(row.get(field) or "").strip():
+                raise ValueError(f"system_types.roles.{key}.{field} is required")
+    options = c.get("options") or {}
+    caps = {cap for option in options.values() for cap in (option.get("caps") or {})}
+    for key, option in options.items():
+        if "system_roles" not in option:
+            raise ValueError(f"option {key} needs authored system_roles")
+        assigned = option.get("system_roles")
+        if not isinstance(assigned, list) or any(role not in required_roles for role in assigned):
+            raise ValueError(f"option {key} system_roles must list valid roles")
+
+    def check_prereqs(cfg: dict[str, Any], required: set[str], label: str) -> None:
+        rows = cfg.get("prerequisites")
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f"system_types.{label}.prerequisites must not be empty")
+        keys = set()
+        for row in rows:
+            if not isinstance(row, dict) or not str(row.get("label") or "").strip() or not str(row.get("detail") or "").strip():
+                raise ValueError(f"system_types.{label} prerequisite needs a label and detail")
+            keys.add(row.get("key"))
+        if not required <= keys:
+            raise ValueError(f"system_types.{label}.prerequisites missing {sorted(required - keys)}")
+
+    dss = block.get("dss")
+    if not isinstance(dss, dict) or not str(dss.get("label") or "").strip():
+        raise ValueError("system_types.dss needs a label")
+    for field in ("data_foundation", "integration_foundation", "analytics_options", "ai_decision_options"):
+        rows = dss.get(field)
+        if not isinstance(rows, list) or not rows or any(name not in options for name in rows):
+            raise ValueError(f"system_types.dss.{field} must name options")
+    for field in ("analytics_caps", "ai_decision_caps"):
+        rows = dss.get(field)
+        if not isinstance(rows, list) or not rows or any(not isinstance(name, str) or not name for name in rows):
+            raise ValueError(f"system_types.dss.{field} must list capability names")
+    addon = dss.get("ai_addon")
+    if not isinstance(addon, dict) or not str(addon.get("key") or "").strip():
+        raise ValueError("system_types.dss.ai_addon needs a key")
+    if isinstance(addon.get("threshold"), bool) or not isinstance(addon.get("threshold"), (int, float)) or not 0 <= addon["threshold"] <= 100:
+        raise ValueError("system_types.dss.ai_addon.threshold must be between 0 and 100")
+    for field in ("pass_level",):
+        value = dss.get(field)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+            raise ValueError(f"system_types.dss.{field} must be between 0 and 1")
+    derived = dss.get("derived_cap")
+    if not isinstance(derived, dict) or derived.get("key") not in caps or not 0 <= float(derived.get("level") or 0) <= 1:
+        raise ValueError("system_types.dss.derived_cap must name a capability with a level between 0 and 1")
+    for field in ("active_text", "locked_text"):
+        if not str(dss.get(field) or "").strip():
+            raise ValueError(f"system_types.dss.{field} is required")
+    check_prereqs(dss, {"data_foundation", "integration_foundation", "analytics", "ai"}, "dss")
+
+    ess = block.get("ess")
+    if not isinstance(ess, dict) or not str(ess.get("label") or "").strip():
+        raise ValueError("system_types.ess needs a label")
+    for field in ("presentation_options",):
+        rows = ess.get(field)
+        if not isinstance(rows, list) or not rows or any(name not in options for name in rows):
+            raise ValueError(f"system_types.ess.{field} must name options")
+    if ess.get("executive_option") not in options:
+        raise ValueError("system_types.ess.executive_option must name an option")
+    for field in ("portal_addon", "security_addon"):
+        row = ess.get(field)
+        if not isinstance(row, dict) or not str(row.get("key") or "").strip():
+            raise ValueError(f"system_types.ess.{field} needs a key")
+        if isinstance(row.get("threshold"), bool) or not isinstance(row.get("threshold"), (int, float)) or not 0 <= row["threshold"] <= 100:
+            raise ValueError(f"system_types.ess.{field}.threshold must be between 0 and 100")
+    value = ess.get("sponsor_threshold")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 100:
+        raise ValueError("system_types.ess.sponsor_threshold must be between 0 and 100")
+    if isinstance(ess.get("pass_level"), bool) or not isinstance(ess.get("pass_level"), (int, float)) or not 0 <= ess["pass_level"] <= 1:
+        raise ValueError("system_types.ess.pass_level must be between 0 and 1")
+    derived = ess.get("derived_cap")
+    if not isinstance(derived, dict) or derived.get("key") not in caps or not 0 <= float(derived.get("level") or 0) <= 1:
+        raise ValueError("system_types.ess.derived_cap must name a capability with a level between 0 and 1")
+    for field in ("active_text", "locked_text"):
+        if not str(ess.get(field) or "").strip():
+            raise ValueError(f"system_types.ess.{field} is required")
+    check_prereqs(ess, {"foundation", "presentation", "portal", "security", "support"}, "ess")
+    tags = block.get("role_tag_text")
+    if not isinstance(tags, dict) or not all(str(tags.get(name) or "").strip() for name in ("dss_enabled", "ess_enabled")):
+        raise ValueError("system_types.role_tag_text needs dss_enabled and ess_enabled")
+    if "visual_analytics" not in caps:
+        raise ValueError("system_types needs an option providing visual_analytics")
+    wired = {ref for rule in (c.get("kpis") or {}).get("rules", {}).values() for ref in (rule.get("weights") or {}) if not ref.startswith("@")}
+    if "visual_analytics" not in wired:
+        raise ValueError("visual_analytics must be wired into KPI rules")
+
 
 def _check_ch9(c: dict[str, Any]) -> None:
     """Validate optional pack 0.8.0 Bullwhip Index and CRM role content."""
@@ -1050,6 +1156,8 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
                 E[cap] = min(1.0, E.get(cap, 0.0) + value)
         if "customer_analytics" in E and not ch9.analytical_ready(c, team, t, E):
             E["customer_analytics"] = 0.0
+    if ch2.block(c) is not None:
+        ch2.apply_derived_caps(c, team, t, E)
     fit_avg = sum(fits) / len(fits) if fits else use["fit_default"]
     return E, fit_avg
 
@@ -1225,12 +1333,12 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
         s.churn_prev = m["K6_churn"]
         s.last_demand = demand[i]
         s.last_order = order[i]
+        team_E = Es[i]
         if ch9.block(c):
             s.demand_history.append(demand[i])
             s.order_history.append(order[i])
             policy_key = ch9.policy_for_team(c, s)
             state = effect_states[i] or {}
-            team_E = Es[i]
             bullwhip = ch9.compute_current(c, s, t, m, team_E, {
                 **state,
                 "threshold": state.get("threshold", 1.05),
@@ -1251,6 +1359,17 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
                 m["crm"] = crm
                 m["why"]["crm"] = {"value": 1.0 if crm["analytical"]["enabled"] else 0.0,
                                    "inputs": crm["analytical"]["prerequisites"]}
+        if ch2.block(c) is not None:
+            system_state = ch2.role_state(c, s, t, team_E)
+            if system_state is not None:
+                m["system_types"] = system_state
+                m["why"]["system_types"] = {
+                    "value": 1.0 if system_state["dss_enabled"] else 0.0,
+                    "inputs": [
+                        {"name": "dss_enabled", "level": 1.0 if system_state["dss_enabled"] else 0.0},
+                        {"name": "ess_enabled", "level": 1.0 if system_state["ess_enabled"] else 0.0},
+                    ],
+                }
         m["why"].update(explain_outcomes(
             revenue=rev, sold=sold, price=price, operating_profit=op,
             materials=materials, conversion=conversion, demand=demand[i], forecast=forecast[i],

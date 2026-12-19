@@ -214,6 +214,7 @@ options:
     objective_fit:
       innovation: 0.08
       operational_excellence: 0.06
+    system_roles: []
   onprem:
     name: On-premises refresh
     capex: 0.9
@@ -231,6 +232,7 @@ options:
     store: null
     need: 1
     asset_class: infrastructure
+    system_roles: []
   hybrid_plat:
     name: Hybrid platform
     capex: 0.6
@@ -248,6 +250,7 @@ options:
     store: null
     need: 1
     asset_class: infrastructure
+    system_roles: []
   sap:
     name: SAP S/4HANA Cloud
     capex: 1.8
@@ -271,6 +274,9 @@ options:
     store: null
     need: 2
     asset_class: application
+    system_roles:
+    - tps
+    - mis
   netsuite:
     name: Oracle NetSuite
     capex: 1.2
@@ -294,6 +300,9 @@ options:
     store: null
     need: 2
     asset_class: application
+    system_roles:
+    - tps
+    - mis
   kingdee:
     name: Kingdee Cloud
     capex: 0.9
@@ -317,6 +326,9 @@ options:
     store: null
     need: 2
     asset_class: application
+    system_roles:
+    - tps
+    - mis
   custom_erp:
     name: Custom ERP
     capex: 2.6
@@ -340,6 +352,9 @@ options:
     store: null
     need: 2
     asset_class: application
+    system_roles:
+    - tps
+    - mis
   hybrid_erp:
     name: Hybrid ERP
     capex: 2.1
@@ -363,6 +378,9 @@ options:
     store: null
     need: 2
     asset_class: application
+    system_roles:
+    - tps
+    - mis
   siemens_mes:
     name: Siemens Opcenter
     capex: 0.9
@@ -382,6 +400,9 @@ options:
     asset_class: application
     objective_fit:
       operational_excellence: 0.14
+    system_roles:
+    - tps
+    - mis
   hybrid_mes:
     name: Hybrid manufacturing system
     capex: 1.1
@@ -401,6 +422,9 @@ options:
     asset_class: application
     objective_fit:
       operational_excellence: 0.14
+    system_roles:
+    - tps
+    - mis
   scm_suite:
     name: Supply chain suite
     capex: 0.7
@@ -423,6 +447,9 @@ options:
     asset_class: application
     objective_fit:
       operational_excellence: 0.1
+    system_roles:
+    - tps
+    - mis
   extranet:
     name: Supplier extranet
     capex: 0.4
@@ -442,6 +469,10 @@ options:
     asset_class: application
     objective_fit:
       customer_supplier_intimacy: 0.14
+    system_roles:
+    - tps
+    - mis
+    - kms
   edi:
     name: EDI service
     capex: 0.15
@@ -463,6 +494,9 @@ options:
     asset_class: application
     objective_fit:
       customer_supplier_intimacy: 0.12
+    system_roles:
+    - tps
+    - mis
   salesforce:
     name: Salesforce
     capex: 0.4
@@ -485,6 +519,8 @@ options:
     asset_class: application
     objective_fit:
       customer_supplier_intimacy: 0.14
+    system_roles:
+    - tps
   hubspot:
     name: HubSpot
     capex: 0.15
@@ -507,6 +543,8 @@ options:
     asset_class: application
     objective_fit:
       customer_supplier_intimacy: 0.14
+    system_roles:
+    - tps
   workday:
     name: Workday
     capex: 0.35
@@ -525,6 +563,9 @@ options:
     store: null
     need: 6
     asset_class: application
+    system_roles:
+    - tps
+    - mis
   warehouse:
     name: Cloud warehouse
     capex: 0.25
@@ -544,6 +585,7 @@ options:
     objective_fit:
       operational_excellence: 0.08
       improved_decision_making: 0.1
+    system_roles: []
   lake:
     name: Data lake
     capex: 0.2
@@ -563,6 +605,7 @@ options:
     objective_fit:
       innovation: 0.12
       improved_decision_making: 0.1
+    system_roles: []
   integration:
     name: Integration platform
     capex: 0.2
@@ -582,6 +625,7 @@ options:
     objective_fit:
       operational_excellence: 0.08
       improved_decision_making: 0.08
+    system_roles: []
   mdm:
     name: Master data management
     capex: 0.25
@@ -598,6 +642,7 @@ options:
     store: null
     need: 7
     asset_class: infrastructure
+    system_roles: []
   bi_olap:
     name: BI and OLAP
     capex: 0.1
@@ -618,6 +663,8 @@ options:
     objective_fit:
       operational_excellence: 0.06
       improved_decision_making: 0.14
+    system_roles:
+    - mis
   ml_forecast:
     name: Forecasting
     capex: 0.3
@@ -638,6 +685,8 @@ options:
     objective_fit:
       innovation: 0.12
       improved_decision_making: 0.14
+    system_roles:
+    - mis
   ai_vision:
     name: Vision inspection
     capex: 0.5
@@ -657,6 +706,9 @@ options:
     objective_fit:
       innovation: 0.12
       operational_excellence: 0.08
+    system_roles:
+    - tps
+    - mis
   ai_invoice:
     name: Invoice matching
     capex: 0.15
@@ -676,6 +728,8 @@ options:
     objective_fit:
       operational_excellence: 0.1
       improved_decision_making: 0.08
+    system_roles:
+    - tps
   ai_churn:
     name: Churn prediction
     capex: 0.2
@@ -695,6 +749,8 @@ options:
     objective_fit:
       customer_supplier_intimacy: 0.1
       improved_decision_making: 0.08
+    system_roles:
+    - mis
   collab:
     name: Collaboration and email suite
     capex: 0.3
@@ -723,6 +779,8 @@ options:
     objective_fit:
       customer_supplier_intimacy: 0.08
       innovation: 0.04
+    system_roles:
+    - kms
   knowledge:
     name: Knowledge and content management
     capex: 0.2
@@ -751,6 +809,8 @@ options:
     objective_fit:
       customer_supplier_intimacy: 0.06
       innovation: 0.06
+    system_roles:
+    - kms
   data_mart:
     name: Department data mart
     capex: 0.12
@@ -774,6 +834,8 @@ options:
     objective_fit:
       customer_supplier_intimacy: 0.08
       improved_decision_making: 0.12
+    system_roles:
+    - mis
   process_automation_kit:
     name: Process automation kit
     capex: 0.3
@@ -799,6 +861,9 @@ options:
       - operational_excellence
     objective_fit:
       operational_excellence: 1.0
+    system_roles:
+    - tps
+    - mis
   quality_control_tower:
     name: Quality control tower
     capex: 0.26
@@ -823,6 +888,9 @@ options:
       - operational_excellence
     objective_fit:
       operational_excellence: 1.0
+    system_roles:
+    - tps
+    - mis
   innovation_lab:
     name: Innovation lab & digital twin
     capex: 0.4
@@ -848,6 +916,8 @@ options:
       - innovation
     objective_fit:
       innovation: 1.0
+    system_roles:
+    - mis
   servitization_platform:
     name: Product-service platform
     capex: 0.34
@@ -873,6 +943,8 @@ options:
       - innovation
     objective_fit:
       innovation: 1.0
+    system_roles:
+    - mis
   supplier_exchange:
     name: Supplier collaboration exchange
     capex: 0.28
@@ -898,6 +970,10 @@ options:
       - customer_supplier_intimacy
     objective_fit:
       customer_supplier_intimacy: 1.0
+    system_roles:
+    - tps
+    - mis
+    - kms
   customer_value_platform:
     name: Customer value & co-creation platform
     capex: 0.3
@@ -922,6 +998,8 @@ options:
       - customer_supplier_intimacy
     objective_fit:
       customer_supplier_intimacy: 1.0
+    system_roles:
+    - mis
   decision_modeler:
     name: Decision modelling suite (DSS)
     capex: 0.28
@@ -947,6 +1025,9 @@ options:
       - improved_decision_making
     objective_fit:
       improved_decision_making: 1.0
+    system_roles:
+    - dss
+    - mis
   executive_cockpit:
     name: Executive strategy cockpit (ESS)
     capex: 0.36
@@ -972,6 +1053,9 @@ options:
       - improved_decision_making
     objective_fit:
       improved_decision_making: 1.0
+    system_roles:
+    - ess
+    - mis
   nosql_store:
     name: NoSQL document and sensor store
     capex: 0.16
@@ -994,6 +1078,7 @@ options:
     objective_fit:
       innovation: 0.1
       improved_decision_making: 0.12
+    system_roles: []
   hadoop_platform:
     name: Big-data processing platform (Hadoop)
     capex: 0.22
@@ -1017,6 +1102,7 @@ options:
       operational_excellence: 0.1
       innovation: 0.1
       improved_decision_making: 0.1
+    system_roles: []
   data_mining_workbench:
     name: Data-mining workbench
     capex: 0.15
@@ -1040,6 +1126,57 @@ options:
     objective_fit:
       customer_supplier_intimacy: 0.1
       improved_decision_making: 0.14
+    system_roles:
+    - dss
+    - mis
+  power_bi:
+    name: Microsoft Power BI
+    capex: 0.14
+    opex: 0.018
+    lead: 1
+    fit: 0.72
+    kind: buy
+    risk: L
+    caps:
+      visual_analytics: 0.85
+      reporting_olap: 0.45
+    units:
+    - finance
+    - sales_marketing
+    - technology
+    platform: null
+    store: null
+    need: 7
+    asset_class: application
+    category: Analytics and BI
+    objective_fit:
+      improved_decision_making: 0.12
+    system_roles:
+    - mis
+  tableau:
+    name: Tableau
+    capex: 0.24
+    opex: 0.032
+    lead: 1
+    fit: 0.82
+    kind: buy
+    risk: L
+    caps:
+      visual_analytics: 0.9
+      reporting_olap: 0.4
+    units:
+    - finance
+    - sales_marketing
+    - technology
+    platform: null
+    store: null
+    need: 7
+    asset_class: application
+    category: Analytics and BI
+    objective_fit:
+      improved_decision_making: 0.14
+    system_roles:
+    - mis
 unlocks:
   bi_olap:
     requires:
@@ -1155,6 +1292,8 @@ data:
     - employee
     customer_analytics:
     - customer
+    visual_analytics:
+    - ALL
   audit_cost: 0.03
   cleanse_cost: 0.04
   cleanse_factor: 0.6
@@ -2046,6 +2185,7 @@ kpis:
         dss_decision_support: 0.1
         nosql_store: 0.06
         big_data_processing: 0.08
+        visual_analytics: 0.05
     K13_recv_err:
       base: 0.06
       best: 0.01
@@ -2077,6 +2217,7 @@ kpis:
         nosql_store: 0.08
         big_data_processing: 0.12
         data_mining: 0.08
+        visual_analytics: 0.08
     K15_ap_match:
       base: 0.7
       best: 0.97
@@ -2576,6 +2717,124 @@ crm:
     - Analytical CRM
     data_mining_workbench:
     - Analytics for CRM
+system_types:
+  intro: Every system has a job. TPS runs daily transactions, MIS reports on them, DSS adds data and AI for decisions, ESS
+    gives executives a secured overview and KMS shares know-how.
+  roles:
+    tps:
+      label: TPS
+      name: Transaction processing system
+      description: Runs daily transactions and records the operating business.
+      effect: Anchored to operational accuracy, cost and control measures.
+    mis:
+      label: MIS
+      name: Management information system
+      description: Turns transaction data into routine reports and monitoring for managers.
+      effect: Anchored to operational reporting and control.
+    dss:
+      label: DSS
+      name: Decision support system
+      description: Adds clean data, integration, analytics and AI to support semi-structured decisions.
+      effect: Improves forecast and inventory accuracy through decision support.
+    ess:
+      label: ESS
+      name: Executive support system
+      description: Gives executives a secured, presentation-ready view for strategic oversight.
+      effect: Adds bounded executive decision support, without a flat bonus.
+    kms:
+      label: KMS
+      name: Knowledge management system
+      description: Captures and shares documents, know-how and collaboration.
+      effect: Supports collaboration and learning.
+  dss:
+    label: Decision support system
+    data_foundation:
+    - warehouse
+    - lake
+    - data_mart
+    integration_foundation:
+    - integration
+    - mdm
+    analytics_caps:
+    - reporting_olap
+    - visual_analytics
+    - demand_forecasting
+    analytics_options:
+    - bi_olap
+    - data_mart
+    - ml_forecast
+    - power_bi
+    - tableau
+    - decision_modeler
+    - data_mining_workbench
+    ai_addon:
+      key: analytics
+      threshold: 50
+    ai_decision_caps:
+    - dss_decision_support
+    - data_mining
+    ai_decision_options:
+    - decision_modeler
+    - data_mining_workbench
+    pass_level: 0.05
+    derived_cap:
+      key: dss_decision_support
+      level: 0.35
+    active_text: DSS is enabled by a live data foundation, integration, analytics and an AI decision feature.
+    locked_text: DSS is not enabled yet. Complete every prerequisite below.
+    prerequisites:
+    - key: data_foundation
+      label: Data foundation live
+      detail: A data warehouse, lake or department data mart must be live.
+    - key: integration_foundation
+      label: Integration or master data live
+      detail: An integration platform or master data management must be live.
+    - key: analytics
+      label: Analytics capability live
+      detail: BI/OLAP, Power BI, Tableau, forecasting or decision modelling.
+    - key: ai
+      label: Analytics and AI add-on or decision feature
+      detail: Analytics and AI add-on at 50 or higher, or a decision-support or data-mining capability.
+  ess:
+    label: Executive support system
+    presentation_options:
+    - power_bi
+    - tableau
+    - executive_cockpit
+    portal_addon:
+      key: mobile_portal
+      threshold: 50
+    executive_option: executive_cockpit
+    security_addon:
+      key: security
+      threshold: 50
+    sponsor_threshold: 50
+    pass_level: 0.05
+    derived_cap:
+      key: ess_executive
+      level: 0.3
+    active_text: ESS is enabled by an MIS or DSS foundation, an executive presentation tool, portal access, security and executive
+      support.
+    locked_text: ESS is not enabled yet. Complete every prerequisite below.
+    prerequisites:
+    - key: foundation
+      label: DSS or MIS foundation
+      detail: A live DSS or at least one MIS reporting system.
+    - key: presentation
+      label: Executive presentation live
+      detail: Power BI, Tableau or the executive strategy cockpit must be live.
+    - key: portal
+      label: Portal or executive module
+      detail: Mobile and portal add-on at 50 or higher, or the executive strategy cockpit live.
+    - key: security
+      label: Security and SSO
+      detail: Security and monitoring add-on at 50 or higher on a live system.
+    - key: support
+      label: Executive use and support
+      detail: Executive strategy cockpit live or senior sponsorship at 50 or higher.
+  role_tag_text:
+    dss_enabled: DSS-enabled
+    ess_enabled: ESS-enabled
 scripts:
   competent:
   - round: 1

@@ -270,8 +270,16 @@ rebind live sections without an explicit decision.
   objectives and governance proofs plus 0.7.0 regressions passed. Deployed in code release
   `8f8e727`; 0.8.0 registry refreshed while unbound. **Next queued slice:** CURRIC-05
   (Ch 2 system roles + Power BI/Tableau).
-- [ ] **CURRIC-05 — QUEUED:** Ch 2 TPS/MIS/DSS/ESS system roles, DSS/ESS derivation from
-  data/AI/portal configuration, named Power BI/Tableau products.
+- [x] **CURRIC-05 — DONE (2026-12-19):** Ch 2 TPS/MIS/DSS/ESS/KMS system roles authored on
+  every option, deterministic DSS/ESS derivation from data + integration + analytics + AI
+  decision feature / executive presentation + portal + security + support, bounded derived
+  capabilities wired into KPI rules, Microsoft Power BI and Tableau options with
+  `visual_analytics` effects, System-roles card, role chips/tooltips, Enterprise-map
+  data→BI flows/diagnostics and Debrief. Neutral parity and B6 calibration remain exact.
+  Evidence: [Laudon Ch 2 report](docs/laudon-ch2-system-roles-2026-12-19.md);
+  `test_transformation_ch2.py` (8 passed), `prove_ch2.py` (9 checks, clean diagnostics),
+  Ch 9/objectives/governance and 0.7.0 regressions passed. **Next queued slice:**
+  CURRIC-06 (Ch 2 personas/Inbox).
 - [ ] **CURRIC-06 — QUEUED:** Ch 2 management-level AI personas and restored Inbox requests
   (grounded, deterministic responses; AI narration only).
 - [ ] **CURRIC-07 — QUEUED:** Ch 5 IT Powerhouse revival (8 programs; `model_program`;

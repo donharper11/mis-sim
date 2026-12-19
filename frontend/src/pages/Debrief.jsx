@@ -25,6 +25,7 @@ export default function Debrief({ data, instanceId, transformation }) {
     const latestAudit = [...(transformation.history || [])].reverse().find((row) => row.audit_report)?.audit_report || null;
     const latestBullwhip = [...(transformation.history || [])].reverse().find((row) => row.bullwhip)?.bullwhip || null;
     const latestCrm = [...(transformation.history || [])].reverse().find((row) => row.crm)?.crm || null;
+    const latestSystem = [...(transformation.history || [])].reverse().find((row) => row.system_types)?.system_types || null;
     return (
       <div className="debrief-page">
         <section className="components-context">
@@ -94,6 +95,30 @@ export default function Debrief({ data, instanceId, transformation }) {
               <article><h3>Operational CRM</h3><p>{latestCrm.operational.status_text}</p><p>{latestCrm.operational.note}</p><p>{latestCrm.operational.sources_text}</p></article>
               <article><h3>Analytical CRM</h3><p>{latestCrm.analytical.status_text}</p><p>{latestCrm.analytical.note}</p><p>{(latestCrm.analytical.prerequisites || []).map((row) => `${row.label}: ${row.actual_text}`).join(" · ")}</p></article>
               <article><h3>Effects and data dependencies</h3><p>{(latestCrm.analytical.contributions || []).map((row) => `${row.kpi_label}: ${row.capability_label} ${row.weight_text}`).join(" · ") || latestCrm.analytical.no_double_count_note}</p><p>{latestCrm.analytical.no_double_count_note}</p></article>
+            </div>
+          </section>
+        )}
+        {latestSystem && (
+          <section className="debrief-causal" aria-label="System roles">
+            <div className="components-panel-heading">
+              <div>
+                <h2>System roles</h2>
+                <p className="components-muted">{latestSystem.intro}</p>
+              </div>
+              <span className="components-muted">{(latestSystem.roles || []).map((role) => `${role.label}: ${role.status_text}`).join(" · ")}</span>
+            </div>
+            <div className="debrief-grid">
+              {(latestSystem.roles || []).filter((role) => role.key === "dss" || role.key === "ess").map((role) => (
+                <article key={role.key}>
+                  <h3>{role.label} · {role.status_text}</h3>
+                  <p>{role.note}</p>
+                  <p>{(role.prerequisites || []).map((row) => `${row.passed ? "✓" : "○"} ${row.label}: ${row.actual_text}`).join(" · ")}</p>
+                </article>
+              ))}
+              <article>
+                <h3>TPS, MIS and KMS</h3>
+                <p>{(latestSystem.roles || []).filter((role) => ["tps", "mis", "kms"].includes(role.key)).map((role) => `${role.label}: ${role.status_text}${role.sources_text && role.sources_text !== "none" ? ` (${role.sources_text})` : ""}`).join(" · ")}</p>
+              </article>
             </div>
           </section>
         )}

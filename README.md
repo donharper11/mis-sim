@@ -26,10 +26,11 @@ older handoffs remain in the repository as history.
   `deploy/deploy.sh --check`.
 - **Live case:** Quellis Energy Systems, `quellis_transformation` 0.7.0, 10 rounds. The
   production Sections A/B/C are on 0.7.0. **Pack 0.8.0** is available for new sections and
-  adds the Chapter 1 IS Strategic Objectives layer, the Chapter 6 data-governance layer
-  (compact policy, recurring deterministic audit, derived file-silo diagnostics,
-  NoSQL/Hadoop/data-mining options) and the Chapter 9 Bullwhip/CRM layer; see
+  adds the Chapter 1 IS Strategic Objectives layer, the Chapter 2 TPS/MIS/DSS/ESS/KMS
+  system roles with Power BI/Tableau, the Chapter 6 data-governance layer and the
+  Chapter 9 Bullwhip/CRM layer; see
   [`docs/laudon-ch1-objectives-2026-12-19.md`](docs/laudon-ch1-objectives-2026-12-19.md),
+  [`docs/laudon-ch2-system-roles-2026-12-19.md`](docs/laudon-ch2-system-roles-2026-12-19.md),
   [`docs/laudon-ch6-governance-2026-12-19.md`](docs/laudon-ch6-governance-2026-12-19.md) and
   [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](docs/laudon-ch9-bullwhip-crm-2026-12-19.md).
   The older `quellis_energy` pack and isolation fixture remain supported for compatibility
@@ -104,10 +105,11 @@ claimed here.
 | [`docs/responsive-visual-2026-12-16.md`](docs/responsive-visual-2026-12-16.md) | Four-width responsive and visual-system comparison |
 | [`docs/frontend-enterprise-map.md`](docs/frontend-enterprise-map.md) | Dedicated live enterprise map page and backend graph |
 | [`design/14-p2-transformation-contract.md`](design/14-p2-transformation-contract.md) | Ten-round transformation engine, pack, screens and map contract |
-| [`design/16-laudon-alignment-expansion.md`](design/16-laudon-alignment-expansion.md) | Laudon alignment expansion plan (pack 0.8.0; Ch 1, Ch 6 and Ch 9 implemented, later slices queued) |
+| [`design/16-laudon-alignment-expansion.md`](design/16-laudon-alignment-expansion.md) | Laudon alignment expansion plan (pack 0.8.0; Ch 1, Ch 2 roles, Ch 6 and Ch 9 implemented, later slices queued) |
 | [`docs/laudon-ch1-objectives-2026-12-19.md`](docs/laudon-ch1-objectives-2026-12-19.md) | Pack 0.8.0 Chapter 1 IS objectives: contract, novice UX, gates and evidence |
 | [`docs/laudon-ch6-governance-2026-12-19.md`](docs/laudon-ch6-governance-2026-12-19.md) | Pack 0.8.0 Chapter 6 governance, recurring audit, file-silo diagnostics and data options |
 | [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](docs/laudon-ch9-bullwhip-crm-2026-12-19.md) | Pack 0.8.0 Chapter 9 Bullwhip Index, signal sharing and operational/analytical CRM |
+| [`docs/laudon-ch2-system-roles-2026-12-19.md`](docs/laudon-ch2-system-roles-2026-12-19.md) | Pack 0.8.0 Chapter 2 TPS/MIS/DSS/ESS/KMS roles, derived DSS/ESS and Power BI/Tableau |
 | [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |

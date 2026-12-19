@@ -146,6 +146,24 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </section>
 </div>
 </sc-if>
+<sc-if value="{{sysVisible}}" hint-placeholder-val="{{ false }}">
+<section aria-label="System roles" class="dc-card" style="max-width:1240px;padding:16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><div><h2 style="margin:0;font-size:16px;font-weight:700">System roles</h2><div style="font-size:12px;color:#5E6B81">TPS · MIS · DSS · ESS · KMS</div></div><span style="font-size:12px;color:#5E6B81">Derived from your data, analytics, portal and security configuration</span></div>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{sysIntro}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+<sc-for list="{{sysRoles}}" as="r">
+<div style="border:1px solid #DCDFE4;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;background:#fff">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong style="font-size:14px">{{r.label}} · {{r.name}}</strong><span class="dc-chip" style="background:{{r.bg}};color:{{r.fg}}">{{r.statusText}}</span></div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{r.description}}</div>
+<div style="font-size:12px;color:#5E6B81;line-height:1.45">{{r.effect}}</div>
+<sc-if value="{{r.sourcesText}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#44546F;line-height:1.45">{{r.sourcesText}}</div></sc-if>
+<sc-for list="{{r.prerequisites}}" as="p"><div style="font-size:12px;color:{{p.fg}};line-height:1.4">{{p.mark}} {{p.label}} — {{p.actual}}</div></sc-for>
+<sc-if value="{{r.note}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;line-height:1.45">{{r.note}}</div></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
 <sc-if value="{{planVisible}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{planIsLanding}}" hint-placeholder-val="{{ false }}">
 <section class="dc-card" aria-label="Vendor demos" style="max-width:1100px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;background:#F7F8FA;box-sizing:border-box">
@@ -621,6 +639,21 @@ class Component extends DCLogic {
       var t = APP_TONES[a.category] || ['#5E6B81', '#F1F2F4', 'SYS']; var r = RATING_TONES[a.rating] || ['#F1F2F4', '#44546F'];
       return { name: a.name, category: a.category, vendor: a.vendor, used_for: a.used_for || '', rating: a.rating || '', color: t[0], tint: t[1], code: t[2], ratingBg: r[0], ratingFg: r[1] };
     });
+    var sys = self.props.live && self.props.live.systemTypes ? self.props.live.systemTypes : null;
+    var sysRoles = sys && sys.roles ? sys.roles.map(function (r) {
+      var active = !!r.active;
+      var derived = r.key === 'dss' || r.key === 'ess';
+      return {
+        key: r.key, label: r.label, name: r.name, description: r.description, effect: r.effect,
+        statusText: r.status_text, bg: active ? '#DCFFF1' : (derived ? '#FFF7D6' : '#F1F2F4'),
+        fg: active ? '#216E4E' : (derived ? '#7F5F01' : '#44546F'),
+        sourcesText: r.sources_text && r.sources_text !== 'none' ? ('Live: ' + r.sources_text) : '',
+        prerequisites: (r.prerequisites || []).map(function (p) {
+          return { label: p.label, actual: p.actual_text, mark: p.passed ? '✓' : '○', fg: p.passed ? '#216E4E' : '#7F5F01' };
+        }),
+        note: r.note || ''
+      };
+    }) : [];
     var ch9 = (self.props.live && self.props.live.supplyChain) || st.scSaved || null;
     var ch9Policy = ch9 && ch9.policy ? ch9.policy : null;
     var scSelected = st.scSel || (ch9Policy && ch9Policy.selected) || 'none';
@@ -675,6 +708,7 @@ class Component extends DCLogic {
       }).catch(function () { self.setState({ scSaving: false, scMsg: '', scProblem: 'The supply-chain choice could not be saved.' }); });
     };
     return {
+      sysVisible: !!sys, sysIntro: sys ? sys.intro : '', sysRoles: sysRoles,
       ch9Visible: !!ch9Policy,
       bwValue: bwValue, bwBadgeBg: bwHot ? '#FFF7D6' : '#F1F2F4', bwBadgeFg: bwHot ? '#7F5F01' : '#44546F',
       bwExplanation: bw ? bw.explanation : '', bwComponents: bwComponents,

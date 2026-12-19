@@ -432,8 +432,8 @@ def test_student_view_exposes_bullwhip_chart_policy_crm_tags_and_readable_refusa
     assert sc["crm"]["analytical"]["enabled"] is False
     assert len(sc["crm"]["analytical"]["prerequisites"]) == 4
     roles = {row["key"]: row["role_tags"] for row in opening["options"] if row["role_tags"]}
-    assert roles["salesforce"] == ["Operational CRM"]
-    assert roles["customer_value_platform"] == ["Operational CRM", "Analytical CRM"]
+    assert roles["salesforce"] == ["Operational CRM", "TPS"]
+    assert roles["customer_value_platform"] == ["Operational CRM", "Analytical CRM", "MIS"]
     assert opening["map"]["diagnostics"]["bullwhip"]["value_text"] == "1.00"
     # A forecast-sharing choice without a channel is refused with a readable budget problem.
     refused = _view(content, copy.deepcopy(team), [_supply("forecast")])

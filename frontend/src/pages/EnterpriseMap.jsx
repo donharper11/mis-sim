@@ -279,9 +279,16 @@ export default function EnterpriseMap({ transformation }) {
       </div>
 
       {map.diagnostics && (
-        <div className="em-diagnostics" aria-label="Supply-chain and CRM diagnostics">
-          <span><strong>Bullwhip Index</strong> {map.diagnostics.bullwhip?.value_text} · raw {map.diagnostics.bullwhip?.raw_text} · damp {map.diagnostics.bullwhip?.damp_text} <em>{map.diagnostics.bullwhip?.policy_label}</em></span>
-          <span><strong>CRM</strong> {map.diagnostics.crm?.operational?.label}: {map.diagnostics.crm?.operational?.status_text} · {map.diagnostics.crm?.analytical?.label}: {map.diagnostics.crm?.analytical?.status_text}</span>
+        <div className="em-diagnostics" aria-label="Supply-chain, CRM and system-role diagnostics">
+          {map.diagnostics.bullwhip && (
+            <span><strong>Bullwhip Index</strong> {map.diagnostics.bullwhip.value_text} · raw {map.diagnostics.bullwhip.raw_text} · damp {map.diagnostics.bullwhip.damp_text} <em>{map.diagnostics.bullwhip.policy_label}</em></span>
+          )}
+          {map.diagnostics.crm && (
+            <span><strong>CRM</strong> {map.diagnostics.crm.operational?.label}: {map.diagnostics.crm.operational?.status_text} · {map.diagnostics.crm.analytical?.label}: {map.diagnostics.crm.analytical?.status_text}</span>
+          )}
+          {map.diagnostics.system_types && (
+            <span><strong>System roles</strong> {(map.diagnostics.system_types.roles || []).map((role) => `${role.label}: ${role.status_text}${role.status_text === "Locked" && role.failed && role.failed.length ? ` (missing ${role.failed.join(", ")})` : ""}`).join(" · ")}</span>
+          )}
         </div>
       )}
       <div className="em-body">

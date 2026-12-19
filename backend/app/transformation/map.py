@@ -27,7 +27,8 @@ SHORT_ASSET_LABELS = {
 
 INFRA_CORE = ("integration", "mdm", "warehouse", "lake", "collab", "knowledge", "nosql_store", "hadoop_platform")
 PLATFORM_KEYS = ("cloud", "onprem", "hybrid_plat")
-ANALYTICS_KEYS = ("bi_olap", "data_mart", "ml_forecast", "ai_vision", "ai_invoice", "ai_churn", "data_mining_workbench")
+ANALYTICS_KEYS = ("bi_olap", "data_mart", "ml_forecast", "ai_vision", "ai_invoice", "ai_churn",
+                  "data_mining_workbench", "power_bi", "tableau", "decision_modeler", "executive_cockpit")
 
 
 def _pct(value: float) -> str:
@@ -330,6 +331,15 @@ def build_enterprise_map(
                  volume_label=f"{master_count} master entities", bend=-0.12)
     add_edge("opt:integration", "opt:mdm", lens="master", label="Master data services",
              volume_label=f"{master_count} master entities", bend=0.10)
+
+    # Data feeds into the visual analytics / BI tools (Power BI, Tableau).
+    for bi_key in ("power_bi", "tableau"):
+        if f"opt:{bi_key}" not in nodes_by_id:
+            continue
+        for store_key in ("warehouse", "lake", "nosql_store"):
+            if f"opt:{store_key}" in nodes_by_id:
+                add_edge(f"opt:{store_key}", f"opt:{bi_key}", lens="data", label="Cleansed data feed",
+                         volume_label=f"{master_count} data entities", bend=0.10)
 
     # Unlock/dependency edges from the pack rules.
     for key in selected_option_keys:
