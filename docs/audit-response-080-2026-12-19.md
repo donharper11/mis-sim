@@ -34,8 +34,12 @@ open (a human/user decision), and production Sections A/B/C remain on 0.7.0.
 - **`AUD-2026-12-19-001` — closed.** `docs/release-gates-2026-12-16.md` points at
   `deploy/deploy.sh --check` and `/version.json`; live stamp observed `254a4b1`. No further
   action.
-- **`AUD-2026-12-19-002` (Minor, documentation accuracy) — fixed in this follow-up.** The
-  stale index lines have been corrected:
+- **`AUD-2026-12-19-002` (Minor, documentation accuracy) — closed on builder commit
+  `dff1862`.** The re-check appended to the audit report confirmed the corrected index
+  lines and closed the finding. A final docs-only residual correction updates the open
+  QA-05 checkbox title in `TODO.md` (it had still said `FIXES AWAITING RE-TEST` while the
+  paragraph below already recorded the closed findings and open acceptance boundary). The
+  stale index lines corrected in `dff1862`:
   - `TODO.md`: heading and status now say the Laudon expansion is implemented for 0.8.0
     (not queued/spec-only); production registration digest updated from
     `3ecc00703233...` to `2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1`;
@@ -52,6 +56,17 @@ open (a human/user decision), and production Sections A/B/C remain on 0.7.0.
     the 0.8.0 audit result and the remaining QA-05 / section-switch boundary.
 - **No product/backend/frontend code changed** in this follow-up. Per the auditor, re-test
   is a read of these lines plus `deploy/deploy.sh --check`; no gate re-run is required.
+
+## Re-check and residual docs correction
+
+- Auditor re-check appended to
+  `findings/audit-080-2026-12-19/REPORT.md` in the audit worktree: **AUD-2026-12-19-002 is
+  closed** on `dff1862`; the commit is docs-only, production is in sync at `dff1862`, and
+  the gate was not re-run.
+- This final docs-only follow-up corrects the residual `TODO.md` open QA-05 checkbox title
+  (`FIXES AWAITING RE-TEST` → final acceptance open; audit findings closed). No product,
+  backend, frontend, pack or production data changed; QA-05 acceptance and any switch of
+  Sections A/B/C remain open.
 
 ## Audit evidence notes
 

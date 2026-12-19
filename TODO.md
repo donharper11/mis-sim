@@ -517,7 +517,7 @@ A local pass is not independent audit or production acceptance.
 - [x] **QA-04 — LOCAL PASS (technical smoke; full competent/negligent seeded rehearsal still open):** Fresh seeded student/instructor browser rehearsal at 1440, 1280,
   1024 and 720 widths; login, all current routes, decisions, review/lock, six advances and
   persisted debrief; zero browser errors; screenshots and exact commands recorded.
-- [ ] **QA-05 — INDEPENDENT AUDIT COMPLETED; FIXES AWAITING RE-TEST:**
+- [ ] **QA-05 — FINAL ACCEPTANCE OPEN (HUMAN/USER); 2026-12-16 FINDINGS AND 0.8.0 AUDIT PASSED FOR NEW SECTIONS:**
   Independent auditor report:
   `192.168.50.220:/home/ubuntu/projects/mis-sim-audit-20261216/findings/audit-2026-12-16/REPORT.md`
   (audited candidate `503007d`, code `2759177`). Auditor reproduced the full gate:
@@ -527,7 +527,11 @@ A local pass is not independent audit or production acceptance.
   on candidate `70ea3d1` (code `1e73147`): **AUD-2026-12-16-001..005 all closed**;
   proofs/lint/build exited 0; rehearsal unchanged. The sole new report note
   (`AUD-2026-12-19-001`, a stale version stamp in the release-gate doc) is fixed in the
-  follow-up; see [audit response](docs/audit-response-2026-12-16.md). **QA-05 final
+  follow-up; see [audit response](docs/audit-response-2026-12-16.md). The 0.8.0 independent
+  audit at code `f042709` passed for new sections; `AUD-2026-12-19-001` was closed and
+  `AUD-2026-12-19-002` was closed on `dff1862` (re-check appended to
+  `192.168.50.220:/home/ubuntu/projects/mis-sim-audit-080-20261219/findings/audit-080-2026-12-19/REPORT.md`;
+  see [0.8.0 audit response](docs/audit-response-080-2026-12-19.md)). **QA-05 final
   acceptance remains with the independent reviewer/user and is not self-awarded.**
 
 - [x] **QA-06 — SCOPE/LIFECYCLE/START ACCEPTED:** Host scope, activation/reset and instructor start
