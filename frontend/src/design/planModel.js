@@ -341,6 +341,10 @@ export function planVals(self, kind, opts) {
   const productById = (id) => products.find((p) => p.id === id) || null;
   const liveTraining = Array.isArray(live && live.training) ? live.training : [];
   const baselineAssets = Array.isArray(live && live.baseline && live.baseline.assets) ? live.baseline.assets : [];
+  const activePrograms = Array.isArray(live && live.programs && live.programs.owned)
+    ? live.programs.owned.filter((row) => row.status === "active") : [];
+  const planProgramsLine = activePrograms.length
+    ? `Active IT Powerhouse programs: ${activePrograms.map((row) => `${row.code} ${row.name} → ${row.target_text} (${row.effect_multiplier_text})`).join(" · ")}.` : "";
   const assetClassLabelOf = (value) => (value === "application" ? "Application" : "Infrastructure");
   const existingTrainingOptions = [];
   for (const asset of baselineAssets) {
@@ -1461,6 +1465,7 @@ export function planVals(self, kind, opts) {
     planOptions: optionChoices,
     planHasGated: planHasGated,
     planNoOptions: optionChoices.length === 0,
+    planProgramsLine,
     planNoOptionsText: kind === "infrastructure"
       ? "No platform, data or AI option is available to add right now. Check Marketplace for options or wait until prerequisites go live."
       : "No new system is available to add right now. Already planned or live systems are in View Existing.",

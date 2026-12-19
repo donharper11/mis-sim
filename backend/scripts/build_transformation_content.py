@@ -1120,6 +1120,114 @@ INBOX = {
     "personas": INBOX_PERSONAS,
     "requests": INBOX_REQUESTS,
 }
+# Pack 0.8.0 (design/16 C16-6): Chapter 5 IT Powerhouse program catalogue.
+# One-off programs paid from the round's IT budget; they start next round and last for
+# their stated duration. Repeat purchases count for less (pack repeat_multiplier / floor).
+PROGRAMS = {
+    "intro": "One-off programs help the whole firm take up change. Commit up to two programs per round; each cost is paid once from this round's IT budget. Programs start next round and last for their stated duration.",
+    "note": "Programs are one-off operating expenses, not amortized capital. A program committed this round can be cancelled before the round closes at no charge; active programs cannot be cancelled mid-duration. Repeating the same program counts for less each time.",
+    "max_per_round": 2,
+    "repeat_multiplier": 0.6,
+    "repeat_floor": 0.25,
+    "capture_cap": 1.5,
+    "alignment_cap": 1.35,
+    "categories": {
+        "organizational": {
+            "label": "Organizational",
+            "description": "New routines, decision rights and process ownership that help a system go live.",
+        },
+        "managerial": {
+            "label": "Managerial",
+            "description": "Leadership, incentives and power-user support that help people adopt change.",
+        },
+        "social": {
+            "label": "Social",
+            "description": "Partnerships, standards and external capability that strengthen the wider environment.",
+        },
+    },
+    "items": {
+        "process_redesign_sprint": {
+            "code": "PB-01", "name": "Process redesign sprint", "complement": "organizational",
+            "table_item": "Efficient business processes", "target_kind": "golive", "target_label": "Which go-live?",
+            "duration_rounds": 1, "cost": 0.12,
+            "what": "Consultants work with one unit for a round to redraw its process around a new application.",
+            "involves": ["Workshops with the people who do the work", "A new process map, roles and hand-offs", "Changes put in place before the round closes"],
+            "effect_label": "Boosts process and redesign capture for the targeted go-live while active.",
+            "calendar_title": "Process redesign workshop", "calendar_host": "Unit head with the project team", "calendar_place": "Meeting room 1",
+            "effects": {"capture_bonus": 0.25},
+        },
+        "decision_rights_workshop": {
+            "code": "PB-02", "name": "Decision-rights workshop", "complement": "organizational",
+            "table_item": "Decentralized authority, distributed decision rights", "target_kind": "unit", "target_label": "Which unit?",
+            "duration_rounds": 1, "cost": 0.03,
+            "what": "Managers and staff in one unit agree which decisions move from head office to the unit.",
+            "involves": ["A facilitated day with the unit and head office", "A written list of decisions and limits", "Sign-off by the unit manager and a director"],
+            "effect_label": "Improves process capture for live systems serving the targeted unit while active.",
+            "calendar_title": "Decision-rights workshop", "calendar_host": "Unit head and a director", "calendar_place": "Meeting room 1",
+            "effects": {"capture_bonus": 0.12},
+        },
+        "executive_roadshow": {
+            "code": "PB-03", "name": "Executive roadshow", "complement": "managerial",
+            "table_item": "Senior management support for change", "target_kind": "none",
+            "duration_rounds": 2, "cost": 0.06,
+            "what": "Senior leaders visit every unit to explain why the changes matter and to hear concerns.",
+            "involves": ["A visit to each of the nine units", "Open question sessions with staff", "A follow-up message from the CEO"],
+            "effect_label": "Raises adoption for live systems firm-wide while active.",
+            "calendar_title": "Town hall: why Quellis is changing its systems", "calendar_host": "Chief executive", "calendar_place": "Canteen, head office",
+            "effects": {"adoption_bonus": 0.08},
+        },
+        "power_user_bootcamp": {
+            "code": "PB-04", "name": "Power-user bootcamp", "complement": "managerial",
+            "table_item": "Teamwork and collaborative work environments", "target_kind": "unit", "target_label": "Which unit?",
+            "duration_rounds": 2, "cost": 0.08,
+            "what": "An intensive course that turns selected staff in one unit into power users who help their colleagues.",
+            "involves": ["Five days of deep training for selected staff", "Time set aside each week to help others", "A network of power users across the firm"],
+            "effect_label": "Raises adoption for live systems serving the targeted unit while active.",
+            "calendar_title": "Power-user bootcamp", "calendar_host": "HR and IT", "calendar_place": "Training room",
+            "effects": {"adoption_bonus": 0.12},
+        },
+        "innovation_challenge": {
+            "code": "PB-05", "name": "Innovation challenge", "complement": "managerial",
+            "table_item": "Incentives for management innovation", "target_kind": "none",
+            "duration_rounds": 1, "cost": 0.04,
+            "what": "Teams compete to propose the best improvement using the new systems. Winners are rewarded and their ideas tried.",
+            "involves": ["A call for ideas across the firm", "A judging panel of managers", "Prizes and a budget to try the winning idea"],
+            "effect_label": "Improves objective alignment for live innovation-aligned systems while active.",
+            "calendar_title": "Innovation challenge launch", "calendar_host": "Chief executive", "calendar_place": "Canteen, head office",
+            "effects": {"alignment_bonus": 0.08, "alignment_objective": "innovation", "alignment_min_fit": 0.5},
+        },
+        "technical_college_partnership": {
+            "code": "PB-06", "name": "Technical college partnership", "complement": "social",
+            "table_item": "IT-enriched education (labor force computer literacy)", "target_kind": "none",
+            "duration_rounds": 2, "cost": 0.10,
+            "what": "Fund courses at a local technical college for your staff and for people you may hire.",
+            "involves": ["Evening courses in digital skills for staff", "Places for local students", "Internships at Quellis"],
+            "effect_label": "Cuts delivery lead time by 1 round (floor 1) for systems bought while active and improves staff turnover.",
+            "calendar_title": "Open day with the technical college", "calendar_host": "HR manager", "calendar_place": "Plant visitor centre",
+            "effects": {"hire_lead_reduction": 1, "kpi_effects": {"K20_turnover": -0.0015}},
+        },
+        "vendor_implementation_partner": {
+            "code": "PB-07", "name": "Vendor implementation partner", "complement": "social",
+            "table_item": "Technology and service firms in adjacent markets", "target_kind": "golive", "target_label": "Which go-live?",
+            "duration_rounds": 1, "cost": 0.15,
+            "what": "The software vendor sends its own experts to support one go-live.",
+            "involves": ["Vendor experts on site for the go-live", "Help with setup, testing and the first weeks", "A direct line to the vendor's support team"],
+            "effect_label": "Prevents delivery slip and boosts implementation capture for the targeted go-live while active.",
+            "calendar_title": "Kick-off with the implementation partner", "calendar_host": "Finance director with the partner team", "calendar_place": "Meeting room 2",
+            "effects": {"capture_bonus": 0.20, "risk_slip_mitigation": True},
+        },
+        "industry_standards_group": {
+            "code": "PB-08", "name": "Industry standards group", "complement": "social",
+            "table_item": "Standards (government and private sector)", "target_kind": "none",
+            "duration_rounds": 2, "cost": 0.05,
+            "what": "Join the industry group writing the battery passport standard.",
+            "involves": ["A seat at the working-group meetings", "Early drafts of the standard", "Contacts at other battery makers and customers"],
+            "effect_label": "Improves supplier visibility and halves ungoverned data drift while active.",
+            "calendar_title": "Industry standards group meeting", "calendar_host": "IT lead", "calendar_place": "Online",
+            "effects": {"kpi_effects": {"visibility": 0.012}, "governance_drift_multiplier": 0.5},
+        },
+    },
+}
 SYSTEM_ROLE_MAP = {
     "cloud": [], "onprem": [], "hybrid_plat": [],
     "sap": ["tps", "mis"], "netsuite": ["tps", "mis"], "kingdee": ["tps", "mis"],
@@ -1539,7 +1647,7 @@ def content(version: str = "0.7.0") -> dict:
             "rules": OBJECTIVE_RULES,
             "survival": SURVIVAL,
             "competitive_advantage": COMPETITIVE_ADVANTAGE,
-        }, "governance": GOVERNANCE, "bullwhip": BULLWHIP, "crm": CRM, "system_types": SYSTEM_TYPES, "inbox": INBOX} if features else {}),
+        }, "governance": GOVERNANCE, "bullwhip": BULLWHIP, "crm": CRM, "system_types": SYSTEM_TYPES, "inbox": INBOX, "programs": PROGRAMS} if features else {}),
         "scripts": scripts,
     }
 

@@ -101,10 +101,159 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <main style="flex:999 1 560px;min-width:0;padding:24px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 2 of 10</span></div>
 
-<sc-if value="{{showLive}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{showNoPrograms}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">IT Powerhouse</h1></div>
 <p class="pg-desc">This case does not include that exercise.</p>
 </header>
+</sc-if>
+
+<sc-if value="{{livePrograms}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{liveIsLanding}}">
+<header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">IT Powerhouse</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div>
+<p class="pg-desc">{{programsIntro}}</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px">
+<button type="button" class="big" onClick="{{liveGoExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">PB</span>
+<span style="font-size:20px;font-weight:600">View programs</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Programs you have committed, what they target, and how many rounds they have left.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{liveGoEvents}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#DCFFF1;color:#216E4E;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">CAL</span>
+<span style="font-size:20px;font-weight:600">Programs on the calendar</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Each program becomes a derived event on the firm calendar. Invitations and attendance are narrative and non-scoring.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{calendarLine}}</span>
+</button>
+<button type="button" class="big" onClick="{{liveGoShop}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
+<span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">+</span>
+<span style="font-size:20px;font-weight:600">Buy a program</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the eight programs, pick a target where one is needed, and commit up to two this round.</span>
+<span style="font-size:13px;color:#626F86;margin-top:auto">{{limitLine}}</span>
+</button>
+</div>
+<sc-if value="{{liveMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{liveMsg}}</p></sc-if>
+</sc-if>
+
+<sc-if value="{{liveIsExisting}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{liveGoLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Programs</h1></div><p class="pg-desc">A program committed this round can be cancelled before the round closes at no charge. Active programs cannot be cancelled mid-duration.</p></div>
+<button type="button" class="btn primary" onClick="{{liveGoShop}}">Buy a program</button>
+<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px">{{limitLine}}</div>
+</header>
+<sc-if value="{{liveMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{liveMsg}}</p></sc-if>
+<sc-if value="{{liveProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{liveProblem}}</p></sc-if>
+<section class="card" style="padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<sc-if value="{{liveRowsEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:18px;font-size:14px;color:#626F86">No programs yet. Buy a program to create a plan and a calendar event.</div></sc-if>
+<table class="grid" style="min-width:920px">
+<thead><tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col">Bought</th><th scope="col">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Effect</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<tbody>
+<sc-for list="{{liveRows}}" as="r">
+<tr style="background:#fff">
+<td class="mono">{{r.id}}</td>
+<td style="font-weight:600">{{r.name}}</td>
+<td><span class="pill" style="background:{{r.kBg}};color:{{r.kFg}}">{{r.kind}}</span></td>
+<td class="clip" style="max-width:240px" title="{{r.target}}">{{r.target}}</td>
+<td>Round {{r.bought}}</td>
+<td>{{r.works}}</td>
+<td class="num" style="font-weight:600">{{r.cost}}</td>
+<td><span title="{{r.effectNote}}">{{r.multiplier}}</span></td>
+<td><span class="pill" style="background:{{r.stBg}};color:{{r.stFg}}">{{r.status}}</span></td>
+<td><sc-if value="{{r.canCancel}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{r.cancel}}" style="color:#AE2E24">Cancel</button></sc-if></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">{{programsNote}}</p>
+</section>
+</sc-if>
+
+<sc-if value="{{liveIsShop}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{liveGoLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Buy a program</h1></div><p class="pg-desc">Click a program to see what it involves, its target and its effect, then add it to this round's plan.</p></div>
+<div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span>{{limitLine}}</span><span><span style="color:#626F86">IT budget after plan</span> <strong>{{budgetLeft}}</strong></span></div>
+</header>
+<sc-if value="{{liveMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{liveMsg}}</p></sc-if>
+<sc-if value="{{liveProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{liveProblem}}</p></sc-if>
+<div role="group" aria-label="Program asset filter" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{liveFilters}}" as="f"><button type="button" class="chipq" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="border:1px solid {{f.border}};background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">
+<sc-for list="{{liveCards}}" as="b">
+<button type="button" onClick="{{b.open}}" class="card" style="font:inherit;text-align:left;cursor:pointer;padding:0;border:0;overflow:hidden;display:flex;flex-direction:column;color:#172B4D;background:#fff">
+<span style="position:relative;display:block;width:100%;height:78px;background:{{b.color}};overflow:hidden">
+<span style="position:absolute;left:14px;bottom:12px;width:44px;height:44px;border-radius:4px;background:#fff;color:{{b.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">{{b.id}}</span>
+<span style="position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#172B4D">{{b.kind}}</span>
+<sc-if value="{{b.owned}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#172B4D;color:#fff">{{b.owned}}</span></sc-if>
+</span>
+<span style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;width:100%;box-sizing:border-box">
+<span><span style="display:block;font-weight:600;font-size:15px">{{b.name}}</span><span style="display:block;font-size:12px;color:#626F86">{{b.book}}</span></span>
+<span style="font-size:13px;color:#44546F;line-height:1.4">{{b.what}}</span>
+<span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px;margin-top:auto">
+<span><span style="display:block;color:#626F86">Cost</span><span style="display:block;font-weight:600">{{b.cost}}</span></span>
+<span><span style="display:block;color:#626F86">Lasts</span><span style="display:block;font-weight:600">{{b.lasts}}</span></span>
+<span><span style="display:block;color:#626F86">Target</span><span style="display:block;font-weight:600">{{b.targetKind}}</span></span>
+<span><span style="display:block;color:#626F86">Program ID</span><span style="display:block;font-weight:600">{{b.id}}</span></span>
+</span>
+</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{liveModalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+<div role="dialog" aria-modal="true" aria-label="Program details" class="card" style="width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div style="background:{{liveModal.color}};color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
+<div style="flex:1 1 300px"><div style="font-size:12px;opacity:.9">{{liveModal.id}} · {{liveModal.kind}} · {{liveModal.book}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{liveModal.name}}</h2></div>
+<span class="pill" style="background:rgba(255,255,255,.22);color:#fff">{{liveModal.cost}} · {{liveModal.lasts}}</span>
+</div>
+<div style="flex:1 1 auto;overflow:auto;padding:18px 24px;display:flex;flex-direction:column;gap:14px">
+<p style="margin:0;font-size:15px;line-height:1.55">{{liveModal.what}}</p>
+<div style="font-size:14px;line-height:1.55"><div class="sect" style="margin-bottom:6px">What it involves</div><ul style="margin:0;padding-left:20px"><sc-for list="{{liveModal.involves}}" as="x"><li>{{x}}</li></sc-for></ul></div>
+<div style="border:1px solid #DCDFE4;border-radius:4px;padding:10px 12px;background:#F7F8F9;font-size:13px;color:#44546F;line-height:1.5"><strong>Effect while active:</strong> {{liveModal.effectLabel}}</div>
+<sc-if value="{{liveModal.needsTarget}}" hint-placeholder-val="{{ false }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;max-width:520px">{{liveModal.targetLabel}}
+<select aria-label="Program target" value="{{liveModal.target}}" onChange="{{liveModal.setTarget}}" style="font:inherit;font-size:15px;font-weight:400;min-height:40px;border:1px solid #DCDFE4;border-radius:3px;padding:0 10px;background:#fff;color:#172B4D">
+<sc-for list="{{liveModal.targets}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for>
+</select></label>
+</sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;background:#F5F9FF;border-radius:4px;padding:10px 14px"><span><span style="color:#626F86">Works in</span> <strong>{{liveModal.works}}</strong></span><span><span style="color:#626F86">Cost</span> <strong>{{liveModal.cost}}</strong></span><span><span style="color:#626F86">IT budget left after</span> <strong style="color:{{liveModal.leftFg}}">{{liveModal.left}}</strong></span></div>
+<sc-if value="{{liveModal.repeat}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#7F5F01;background:#FFF7D6;border-radius:4px;padding:8px 12px">{{liveModal.repeat}}</div></sc-if>
+</div>
+<div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
+<span style="flex:1 1 200px;font-size:13px;color:{{liveModal.msgFg}}">{{liveModal.msg}}</span>
+<button type="button" class="btn" onClick="{{liveModal.close}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
+<button type="button" class="btn" onClick="{{liveModal.buy}}" aria-disabled="{{liveModal.blocked}}" style="border:1px solid {{liveModal.btnBd}};background:{{liveModal.btnBg}};color:#fff;cursor:{{liveModal.btnCur}}">Add program</button>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{liveIsEvents}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head pg-bar">
+<button type="button" class="btn" onClick="{{liveGoLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><circle cx="12" cy="16" r="2"></circle></svg></span><h1 class="pg-title">Programs on the firm calendar</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div><p class="pg-desc">Derived from your real programs and unit state. Invitations and attendance are narrative and non-scoring in this first slice.</p></div>
+<button type="button" class="btn primary" onClick="{{liveGoShop}}">Buy a program</button>
+</header>
+<sc-if value="{{liveCalendarEmpty}}" hint-placeholder-val="{{ false }}"><div class="card" style="max-width:760px;padding:18px;font-size:14px;color:#626F86">No programs on the calendar yet. Buy a program to create an event.</div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+<sc-for list="{{liveCalendar}}" as="e">
+<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill" style="background:{{e.pBg}};color:{{e.pFg}}">{{e.phaseLabel}}</span><span class="mono">{{e.code}}</span></div>
+<h2 style="margin:0;font-size:17px;font-weight:700">{{e.title}}</h2>
+<div style="font-size:13px;color:#44546F">{{e.name}} · {{e.when}}</div>
+<div style="font-size:13px;color:#44546F">Host: {{e.host}} · Place: {{e.place}}</div>
+<div style="font-size:13px;color:#44546F">Target: {{e.targetText}}</div>
+<div style="font-size:13px;color:#44546F;line-height:1.5">Invited: {{e.invitedText}}</div>
+<div style="font-size:12px;color:#626F86;line-height:1.45">{{e.note}}</div>
+</section>
+</sc-for>
+</div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{showSample}}" hint-placeholder-val="{{ true }}">
@@ -293,7 +442,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { view: 'landing', filter: 'all', open: '', target: '', ev: { sel: '', items: {} },
+    this.state = { view: 'landing', filter: 'all', open: '', target: '', liveMsg: '', liveProblem: '', ev: { sel: '', items: {} },
       owned: [ { id: 'BO-01', key: 'roadshow', target: 'Firm-wide', round: 1, status: 'Active' }, { id: 'BO-02', key: 'partner', target: 'SW-111 · Oracle Fusion Cloud ERP · Finance (FI)', round: 2, status: 'Planned' } ] };
   }
   renderVals() {
@@ -333,7 +482,7 @@ class Component extends DCLogic {
         cost: m(b.cost), status: o.status, stBg: ST[o.status][0], stFg: ST[o.status][1], bg: '#fff', canCancel: o.round === ROUND,
         cancel: function () { self.setState({ owned: owned.map(function (x) { return x.id === o.id ? Object.assign({}, x, { status: 'Cancelled' }) : x; }) }); } }; });
     var md = null;
-    if (st.open) {
+    if (st.open && !(self.props.live && self.props.live.programs)) {
       var b = byKey(st.open), K = KIND[b.kind], times = owned.filter(function (o) { return o.key === b.key && o.status !== 'Cancelled'; });
       var targets = b.target === 'unit' ? UNITS.map(function (u) { return { v: u[0] + ' · ' + u[1], label: u[0] + ' · ' + u[1] }; }) : b.target === 'golive' ? GOLIVES.map(function (g) { return { v: g, label: g }; }) : [];
       var tgt = st.target || '', full = thisRound.length >= LIMIT, poor = left - b.cost < -0.0001, noT = b.target !== 'none' && !tgt;
@@ -350,7 +499,116 @@ class Component extends DCLogic {
     }
     var TK = { none: 'Firm-wide', unit: 'One unit', golive: 'One go-live' };
     var saved = self.props.live || null;
-    return {
+    var livePrograms = saved && saved.programs ? saved.programs : null;
+    var liveVals = {};
+    if (livePrograms) {
+      var items = livePrograms.items || [];
+      var planned = livePrograms.planned || [];
+      var rowsAll = livePrograms.rows || [];
+      var calendarRows = (livePrograms.calendar || []).map(function (e) {
+        var phase = e.phase === 'active' ? ['#DCFFF1', '#216E4E'] : e.phase === 'planned' ? ['#FFF7D6', '#7F5F01'] : ['#F1F2F4', '#44546F'];
+        return Object.assign({}, e, { phaseLabel: e.phase_label, targetText: e.target_text, invitedText: e.invited_text, pBg: phase[0], pFg: phase[1] });
+      });
+      var liveKindColor = { organizational: '#0C66E4', managerial: '#6E5DC6', social: '#1F845A' };
+      var liveView = st.view || 'landing';
+      var liveFilter = st.filter || 'all';
+      var liveGo = function (v) { self.setState({ view: v, open: '', target: '', liveMsg: '', liveProblem: '' }); };
+      var budgetAfter = ((livePrograms.budget_after_dollars != null ? livePrograms.budget_after_dollars : livePrograms.budget_available_dollars) || 0) / 1000000;
+      var liveFilters = [['all', 'All'], ['organizational', 'Organizational'], ['managerial', 'Managerial'], ['social', 'Social']].map(function (f) {
+        var on = liveFilter === f[0];
+        return { label: f[1], pressed: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D',
+          pick: function () { self.setState({ filter: f[0] }); } };
+      });
+      var liveCards = items.filter(function (b) { return liveFilter === 'all' || b.complement === liveFilter; }).map(function (b) {
+        var n = rowsAll.filter(function (r) { return r.program === b.key; }).length;
+        return { id: b.code, name: b.name, book: b.table_item, what: b.what, kind: b.complement_label, color: liveKindColor[b.complement] || '#44546F',
+          cost: b.cost_text, lasts: b.duration_text, targetKind: b.target_kind === 'none' ? 'Firm-wide' : b.target_kind === 'unit' ? 'One unit' : 'One go-live',
+          owned: n ? 'Bought ×' + n : '', open: function () { self.setState({ open: b.key, target: '', liveMsg: '', liveProblem: '' }); } };
+      });
+      var cancelProgram = function (programKey) {
+        if (!self.props.onSavePrograms) return;
+        var remaining = (self.props.live.decisions || []).filter(function (c) { return c && c.op === 'model_program' && c.program !== programKey; }).map(function (c) {
+          var row = { key: c.key, op: 'model_program', program: c.program };
+          if (c.target) row.target = c.target;
+          return row;
+        });
+        self.setState({ liveMsg: 'Cancelling…', liveProblem: '' });
+        Promise.resolve(self.props.onSavePrograms(remaining, self.props.live.revision)).then(function (res) {
+          if (res && res.error) { self.setState({ liveMsg: '', liveProblem: res.error }); return; }
+          self.setState({ liveMsg: 'Program cancelled before the round closed. No cost was charged.', liveProblem: '' });
+        }).catch(function () { self.setState({ liveMsg: '', liveProblem: 'The program could not be cancelled. Try again.' }); });
+      };
+      var liveRows = rowsAll.map(function (r) {
+        var K = { Organizational: ['#E9F2FF', '#0055CC'], Managerial: ['#F3F0FF', '#5E4DB2'], Social: ['#DCFFF1', '#216E4E'] }[r.complement_label] || ['#F1F2F4', '#44546F'];
+        var S = r.status === 'active' ? ['#DCFFF1', '#216E4E'] : r.status === 'planned' ? ['#FFF7D6', '#7F5F01'] : ['#F1F2F4', '#44546F'];
+        return { id: r.code, name: r.name, kind: r.complement_label, kBg: K[0], kFg: K[1], target: r.target_text, bought: String(r.bought_round), works: r.works_in,
+          cost: r.cost_text, multiplier: r.effect_multiplier_text, effectNote: r.effect_note, status: r.status === 'planned' ? 'Planned for next round' : r.status_label,
+          stBg: S[0], stFg: S[1], canCancel: !!r.cancelable, cancel: function () { cancelProgram(r.program); } };
+      });
+      var liveModal = null;
+      var openItem = st.open ? items.filter(function (b) { return b.key === st.open; })[0] : null;
+      if (openItem) {
+        var targetList = (livePrograms.target_options && livePrograms.target_options[openItem.target_kind]) || [];
+        var needsTarget = openItem.target_kind !== 'none';
+        var target = st.target || '';
+        var prior = rowsAll.filter(function (r) { return r.program === openItem.key && r.status !== 'planned'; }).length;
+        var repeatMult = Math.max(livePrograms.repeat_floor, Math.pow(livePrograms.repeat_multiplier, prior));
+        var full = planned.length >= livePrograms.max_per_round;
+        var duplicate = planned.some(function (p) { return p.program === openItem.key; });
+        var poor = budgetAfter - openItem.cost < -1e-6;
+        var noT = needsTarget && !target;
+        var noTargets = needsTarget && !targetList.length;
+        var blocked = full || duplicate || poor || noT || noTargets;
+        var msg = full ? 'You have committed ' + livePrograms.max_per_round + ' programs this round. Cancel one on View programs before adding another.'
+          : duplicate ? 'That program is already planned this round. Cancel it on View programs before adding it again.'
+          : poor ? 'Not enough IT budget left this round.'
+          : noTargets ? (openItem.target_kind === 'golive' ? 'No go-live is on your plan yet. Buy a system first or choose a program without a go-live target.' : 'No target is available yet.')
+          : noT ? 'Choose a target first.' : 'Starts next round. You can cancel it on View programs before the round closes.';
+        liveModal = { id: openItem.code, name: openItem.name, kind: openItem.complement_label, book: openItem.table_item,
+          color: liveKindColor[openItem.complement] || '#44546F', what: openItem.what, involves: openItem.involves,
+          effectLabel: openItem.effect_label, cost: openItem.cost_text, lasts: openItem.duration_text,
+          works: openItem.duration_rounds === 1 ? 'Round ' + (livePrograms.round + 1) : 'Rounds ' + (livePrograms.round + 1) + '–' + (livePrograms.round + openItem.duration_rounds),
+          needsTarget: needsTarget, targetLabel: openItem.target_label, target: target,
+          targets: (needsTarget ? [{ v: '', label: targetList.length ? 'Choose…' : 'No target available yet' }] : []).concat(targetList.map(function (o) { return { v: o.key, label: o.label }; })),
+          setTarget: function (ev) { self.setState({ target: ev.target.value, liveProblem: '' }); },
+          left: '$' + Math.max(0, budgetAfter - openItem.cost).toFixed(2) + 'M', leftFg: poor ? '#C9372C' : '#1F845A',
+          repeat: prior ? 'Bought before (' + prior + ' prior). Repeating counts for ' + repeatMult.toFixed(2) + '× this time.' : '',
+          blocked: blocked ? 'true' : 'false', btnBg: blocked ? '#8590A2' : '#0C66E4', btnBd: blocked ? '#8590A2' : '#0C66E4', btnCur: blocked ? 'not-allowed' : 'pointer',
+          msg: msg, msgFg: blocked ? '#AE2E24' : '#626F86',
+          close: function () { self.setState({ open: '', target: '', liveProblem: '' }); },
+          buy: function () {
+            if (blocked || !self.props.onSavePrograms) return;
+            var existing = (self.props.live.decisions || []).filter(function (c) { return c && c.op === 'model_program'; }).map(function (c) {
+              var row = { key: c.key, op: 'model_program', program: c.program };
+              if (c.target) row.target = c.target;
+              return row;
+            });
+            var command = { key: ('program_' + openItem.key).slice(0, 48), op: 'model_program', program: openItem.key };
+            var currentTarget = self.state.target || target;
+            if (needsTarget) command.target = currentTarget;
+            self.setState({ liveMsg: 'Saving…', liveProblem: '' });
+            Promise.resolve(self.props.onSavePrograms(existing.concat([command]), self.props.live.revision)).then(function (res) {
+              if (res && res.error) { self.setState({ liveMsg: '', liveProblem: res.error }); return; }
+              self.setState({ open: '', target: '', view: 'existing', liveMsg: 'Program added for next round. Cancel it on View programs before the round closes if you change your mind.', liveProblem: '' });
+            }).catch(function () { self.setState({ liveMsg: '', liveProblem: 'The program could not be saved. Try again.' }); });
+          } };
+      }
+      liveVals = {
+        showSample: false, showLive: true, showNoPrograms: false, livePrograms: true,
+        liveIsLanding: liveView === 'landing', liveIsExisting: liveView === 'existing', liveIsShop: liveView === 'shop', liveIsEvents: liveView === 'events',
+        liveGoLanding: function () { liveGo('landing'); }, liveGoExisting: function () { liveGo('existing'); },
+        liveGoShop: function () { liveGo('shop'); }, liveGoEvents: function () { liveGo('events'); },
+        programsIntro: livePrograms.intro || '', programsNote: livePrograms.note || '',
+        existingLine: rowsAll.length + ' programs · ' + livePrograms.active_count + ' active · ' + planned.length + ' planned this round',
+        calendarLine: calendarRows.length ? calendarRows.length + ' event' + (calendarRows.length === 1 ? '' : 's') + ' on the calendar' : 'No events yet',
+        limitLine: livePrograms.max_per_round_text, budgetLeft: livePrograms.budget_after_text || livePrograms.budget_available_text,
+        liveFilters: liveFilters, liveCards: liveCards, liveRows: liveRows, liveRowsEmpty: !liveRows.length,
+        liveModalOpen: !!liveModal, liveModal: liveModal || { involves: [], targets: [] },
+        liveCalendar: calendarRows, liveCalendarEmpty: !calendarRows.length,
+        liveMsg: st.liveMsg || '', liveProblem: st.liveProblem || '',
+      };
+    }
+    var out = {
       showSample: !saved,
       showLive: !!saved,
       isLanding: st.view === 'landing', isExisting: st.view === 'existing', isShop: st.view === 'shop', isEvents: st.view === 'events', ev: self.evVals(B),
@@ -364,6 +622,8 @@ class Component extends DCLogic {
           open: function () { self.setState({ open: b.key, target: '' }); } }; }),
       modalOpen: !!md, md: md || { involves: [], targets: [] }
     };
+    Object.assign(out, liveVals);
+    return out;
   }
   evVals(B) {
     var self = this, st = this.state, E = st.ev;

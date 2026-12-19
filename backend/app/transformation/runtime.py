@@ -25,7 +25,7 @@ from app.simulation.models import SimulationRunV1, SimulationSheetV1
 from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, MODEL_TRAINING_OPTIONAL_FIELDS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
 from app.transformation.ch9 import Ch9Error, validate_policy as validate_supply_chain_policy
-from app.transformation import inbox
+from app.transformation import inbox, programs
 from app.transformation.governance import GovernanceError, validate_policy as validate_governance_policy
 from app.transformation.objectives import ObjectiveError, validate_selection as validate_objective_selection
 from app.transformation.models import TransformationRoundV1
@@ -58,8 +58,9 @@ def _digest(value: Any) -> str:
 
 def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Sheet commands -> model decisions. Hires and data actions come before purchases, so a
-    specialist hired this round counts for a purchase made this round (§8.4)."""
-    first, buys = [], []
+    specialist hired this round counts for a purchase made this round (§8.4). Programs are
+    applied after purchases so a targeted go-live bought this round is available."""
+    first, buys, program_plan = [], [], []
     for command in commands:
         op = command.get("op")
         if op == "model_hire":
@@ -93,7 +94,12 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 if command.get(field) is not None:
                     item[field] = dict(command[field]) if field == "addons" else command[field]
             buys.append(item)
-    return first + buys
+        elif op == "model_program":
+            item = {"program": command["program"]}
+            if command.get("target"):
+                item["target"] = command["target"]
+            program_plan.append(item)
+    return first + buys + program_plan
 
 
 def _check_training_choice(fields: dict[str, Any], d: dict[str, Any]) -> None:
@@ -138,6 +144,31 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
             validate_supply_chain_policy(content, d["supply_chain"])
         except Ch9Error as exc:
             raise DecisionError(str(exc)) from exc
+    program_decisions = [d for d in decisions if "program" in d]
+    if program_decisions and programs.block(content) is None:
+        raise DecisionError("this case does not include IT Powerhouse programs")
+    if program_decisions:
+        raw = programs.block(content) or {}
+        max_programs = int(raw.get("max_per_round") or 2)
+        if len(program_decisions) > max_programs:
+            raise DecisionError(f"commit at most {max_programs} programs per round")
+        seen_programs: set[str] = set()
+        for d in program_decisions:
+            key = str(d.get("program") or "")
+            if key in seen_programs:
+                raise DecisionError("buy the same program at most once per round")
+            seen_programs.add(key)
+            row = programs.item(content, key)
+            if row is None:
+                raise DecisionError(f"program '{key}' is not in this case's Powerhouse catalogue")
+            target = d.get("target")
+            kind = row.get("target_kind") or "none"
+            if kind == "none" and target:
+                raise DecisionError(f"program '{row['name']}' is firm-wide and takes no target")
+            if kind == "unit" and (not target or target not in (content.get("units") or {})):
+                raise DecisionError(f"choose a unit for program '{row['name']}'")
+            if kind == "golive" and (not target or target not in (content.get("options") or {})):
+                raise DecisionError(f"choose a go-live for program '{row['name']}'")
     request_decisions = [d for d in decisions if "request_response" in d]
     if request_decisions and inbox.block(content) is None:
         raise DecisionError("this case does not include Inbox requests")

@@ -33,9 +33,9 @@ COMMAND_CATEGORIES = {
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
     "model_training": "transformation", "model_objectives": "transformation",
     "model_governance": "transformation", "model_supply_chain": "transformation",
-    "model_request_response": "transformation",
+    "model_request_response": "transformation", "model_program": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_governance", "model_supply_chain", "model_request_response"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_governance", "model_supply_chain", "model_request_response", "model_program"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
 MODEL_TRAINING_FORMATS = {"class", "online", "vendor", "job"}
@@ -87,6 +87,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_governance": ("ownership", "access", "quality_gate", "retention", "audit_cadence"),
     "model_supply_chain": ("signal_sharing",),
     "model_request_response": ("request", "choice", "note"),
+    "model_program": ("program",),
 }
 NULLABLE_COMMAND_FIELDS = {"primary_for", "entity", "tier", "owner", "sponsor", "asset", "note"}
 
@@ -180,6 +181,7 @@ class CommandV1(StrictModel):
     audit_cadence: str | None = None
     signal_sharing: str | None = None
     request: str | None = None
+    program: str | None = None
     # P2 transformation rich decision fields (optional on model_buy; absent = calibrated default).
     addons: dict[str, StrictInt] | None = None
     training_format: str | None = None
@@ -205,7 +207,8 @@ class CommandV1(StrictModel):
             raise ValueError("unknown command operation")
         fields = COMMAND_FIELDS[self.op]
         extra = (MODEL_BUY_OPTIONAL_FIELDS if self.op == "model_buy"
-                 else MODEL_TRAINING_OPTIONAL_FIELDS if self.op == "model_training" else set())
+                 else MODEL_TRAINING_OPTIONAL_FIELDS if self.op == "model_training"
+                 else {"target"} if self.op == "model_program" else set())
         unexpected = self.model_fields_set - (set(fields) | {"key", "op"} | extra)
         if unexpected:
             raise ValueError(f"fields not allowed for {self.op}: {sorted(unexpected)}")
@@ -258,6 +261,8 @@ class CommandV1(StrictModel):
                         raise ValueError(f"{field} must be one of {', '.join(sorted(allowed))}")
             if self.op == "model_request_response" and (self.request is None or self.choice is None):
                 raise ValueError("model_request_response needs a request and a choice")
+            if self.op == "model_program" and self.program is None:
+                raise ValueError("model_program needs a program")
             for share in (self.train, self.licences):
                 if share is not None and (isinstance(share, bool) or not math.isfinite(share) or not 0 <= share <= 1):
                     raise ValueError("train and licences are shares between 0 and 1")

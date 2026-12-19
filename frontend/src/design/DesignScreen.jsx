@@ -234,6 +234,12 @@ async function saveMarket(instanceId, props, facts, plan) {
       commands.length = 0;
       commands.push(...withoutOld, ...inboxCommands);
     }
+    const programCommands = (props.live?.decisions || []).filter((command) => command && command.op === "model_program");
+    if (programCommands.length) {
+      const withoutOld = commands.filter((command) => command.op !== "model_program");
+      commands.length = 0;
+      commands.push(...withoutOld, ...programCommands);
+    }
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
       expected_revision: props.live.revision,
       commands,
@@ -343,6 +349,31 @@ async function askInboxPersona(instanceId, personaKey) {
     return { ok: true, data: response.data };
   } catch (error) {
     return { error: errorMessage(error, "The persona reply could not be loaded.") };
+  }
+}
+
+async function savePrograms(instanceId, props, facts, programCommands, revision) {
+  try {
+    const base = (props.live?.decisions || []).filter((command) => command && command.op !== "model_program");
+    const normalized = (programCommands || []).map((command) => {
+      const row = { key: String(command.key || `program_${command.program}`).slice(0, 48), op: "model_program", program: command.program };
+      if (command.target) row.target = command.target;
+      return row;
+    });
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: revision != null ? revision : props.live.revision,
+      commands: [...base, ...normalized],
+    });
+    const view = response.data;
+    props.live = {
+      ...props.live,
+      ...mapLive(view),
+      programs: view.programs || props.live.programs,
+    };
+    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    return { ok: true, data: view };
+  } catch (error) {
+    return { error: errorMessage(error, "The program plan could not be saved.") };
   }
 }
 
@@ -548,7 +579,28 @@ export default function DesignScreen({ view, context }) {
           }
         }
       }
-      if (view === "lab" || view === "powerhouse") {
+      if (view === "powerhouse") {
+        if (!instanceId) {
+          screenProps.live = { note: true };
+        } else {
+          try {
+            const response = await apiClient.get(`/instances/${instanceId}/transformation`);
+            if (cancel) return;
+            if (response.data?.enabled && response.data?.programs) {
+              screenProps.live = { ...mapLive(response.data), programs: response.data.programs };
+              screenProps.onSavePrograms = (commands, revision) => (
+                savePrograms(instanceId, screenProps, facts, commands, revision)
+              );
+            } else {
+              screenProps.live = { note: true };
+            }
+          } catch (error) {
+            if (!cancel) showProblem(host, errorMessage(error, "IT Powerhouse could not be loaded."));
+            return;
+          }
+        }
+      }
+      if (view === "lab") {
         screenProps.live = { note: true };
       }
       if (view === "infrastructure") {
@@ -608,6 +660,7 @@ export default function DesignScreen({ view, context }) {
         props: screenProps,
         facts,
         inboxChrome: context?.transformation?.inbox || null,
+        programsChrome: context?.transformation?.programs || null,
         onNavigate: (path) => navigate(path),
         onSignOut: () => {
           clearAccessToken();

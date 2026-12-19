@@ -27,9 +27,10 @@ from typing import Any
 
 import yaml
 
-from app.transformation import ch2, ch9, inbox
+from app.transformation import ch2, ch9, inbox, programs
 from app.transformation.ch9 import Ch9Error
 from app.transformation.inbox import InboxError
+from app.transformation.programs import ProgramError
 from app.transformation.governance import (
     GovernanceError,
     apply_policy as apply_governance_policy,
@@ -106,11 +107,17 @@ def check_content(c: dict[str, Any]) -> None:
     _check_ch9(c)
     _check_ch2(c)
     _check_inbox(c)
+    _check_programs(c)
 
 
 def _check_inbox(c: dict[str, Any]) -> None:
     """Validate optional pack 0.8.0 Inbox levels, personas, requests and effects."""
     inbox.validate_block(c)
+
+
+def _check_programs(c: dict[str, Any]) -> None:
+    """Validate optional pack 0.8.0 IT Powerhouse program catalogue and effects."""
+    programs.validate_block(c)
 
 
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
@@ -768,6 +775,7 @@ class Team:
     order_history: list[float] = field(default_factory=list)
     request_responses: dict[str, dict] = field(default_factory=dict)
     response_effects: dict = field(default_factory=dict)
+    programs: list[dict] = field(default_factory=list)
 
 
 def new_team(c: dict[str, Any], name: str) -> Team:
@@ -944,6 +952,7 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
     inherited or previously owned systems."""
     prior_buys = set(team.buy)
     baseline_keys = {asset["key"] for asset in (c.get("baseline") or {}).get("assets") or []}
+    planned_buys = {d["buy"] for d in decisions if isinstance(d, dict) and "buy" in d}
     team.budget_left += c["budget_per_round"]
     for item in list(team.pending_capex):
         key, amount, left = item
@@ -1007,6 +1016,15 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             if not ok:
                 raise DecisionError(f"{team.name} R{t}: {key} not available yet: {why}")
             promised, lead, _missing = delivery_lead(c, key, team.hires)
+            if programs.block(c) is not None:
+                if programs.risk_slip_mitigated(c, team, t, key):
+                    lead = promised
+                reduction = programs.hire_lead_reduction(c, team, t)
+                if reduction:
+                    promised = max(1, promised - reduction)
+                    lead = max(1, lead - reduction)
+                    if programs.risk_slip_mitigated(c, team, t, key):
+                        lead = promised
             team.promised[key] = t + promised  # the date promised before a skill slip
             capex = o["capex"] * c["cutover"][d.get("cutover")]["capex_multiplier"] if d.get("cutover") in c["cutover"] else o["capex"]
             capex *= _tier_row(c, d)["cost_multiplier"]
@@ -1049,6 +1067,12 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             inbox.apply_responses(c, team, t, decisions, _spend)
         except InboxError as exc:
             raise DecisionError(f"{team.name} R{t}: {exc}") from exc
+    program_decisions = [d for d in decisions if isinstance(d, dict) and "program" in d]
+    if programs.block(c) is not None or program_decisions:
+        try:
+            programs.apply_decisions(c, team, t, program_decisions, planned_buys, _spend)
+        except ProgramError as exc:
+            raise DecisionError(f"{team.name} R{t}: {exc}") from exc
     if team.budget_left < -1e-9:
         raise DecisionError(f"{team.name} R{t}: over budget by ${-team.budget_left:.2f}M")
     if team.platform_pending and team.platform_pending[1] <= t:
@@ -1060,6 +1084,8 @@ def update_data_quality(c: dict[str, Any], team: Team, t: int) -> None:
     data = c["data"]
     policy = governance_policy_for_team(c, team)
     drift = data["ungoverned_drift"] * governance_drift_multiplier(c, policy)
+    if programs.block(c) is not None:
+        drift *= programs.governance_drift_multiplier(c, team, t)
     cleanse_factor = governance_cleanse_factor(c, policy, data["cleanse_factor"])
     for e in team.err:
         if e in team.cleansing:
@@ -1139,6 +1165,10 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
             if q != r["bass_q"]:
                 q = min(float(effects.get("bass_q_cap", 1.0)), q)
             team.adopt[key] = A + fit * (p + q * A) * (1 - A)
+        if programs.block(c) is not None:
+            adoption = programs.adoption_bonus(c, team, t, key)
+            if adoption:
+                team.adopt[key] = min(1.0, team.adopt[key] + adoption * (1.0 - team.adopt[key]))
         rounds_live = t - team.golive[key]
         support_need += pool * team.adopt[key] * (use["support_need_new"] if rounds_live < use["settle_rounds"] else use["support_need_settled"])
     support_ratio = min(1.0, support_hours / support_need) if support_need else 1.0
@@ -1153,7 +1183,15 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
         capture = 1.0 + float(effects.get("capture_redesign", 0.0)) * float(d.get("rollout_redesign", 0)) / 100.0 + float(effects.get("capture_rights", 0.0)) * float(d.get("rollout_rights", 0)) / 100.0
         if capture != 1.0:
             capture = min(float(effects.get("capture_cap", 1.0)), capture)
+        if programs.block(c) is not None:
+            capture_bonus = programs.capture_bonus(c, team, t, key)
+            if capture_bonus:
+                capture = min(float(programs.block(c).get("capture_cap", 1.5)), capture + capture_bonus)
         align = alignment_multiplier(c, team, key, t)
+        if programs.block(c) is not None:
+            align_bonus = programs.alignment_bonus(c, team, t, key)
+            if align_bonus:
+                align = min(float(programs.block(c).get("alignment_cap", 1.35)), align + align_bonus)
         for cap, level in c["options"][key]["caps"].items():
             e = level * tier_effect * A * cap_ratio * dq_factor(c, team, cap) * capture
             if align != 1.0:
@@ -1260,6 +1298,19 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
                 record["why"]["request_responses"] = {
                     "value": len(response_rows),
                     "inputs": [{"name": kpi, "level": delta} for kpi, delta in sorted(response_kpis.items())],
+                }
+        if programs.block(c) is not None:
+            program_kpis = programs.apply_record_effects(c, s, t, record, record["why"])
+            program_rows = programs.rows_for_round(c, s, t)
+            if program_rows or program_kpis:
+                record["programs"] = program_rows
+                record["why"]["programs"] = {
+                    "value": sum(1 for row in program_rows if row["status"] == "active" and row["applied"]),
+                    "inputs": [
+                        {"name": row["code"], "level": 1.0 if row["applied"] else 0.0,
+                         "status": row["status"], "note": row["effect_note"]}
+                        for row in program_rows
+                    ],
                 }
         ks.append(record)
     effect_states: list[dict[str, Any]] = []

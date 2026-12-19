@@ -13,6 +13,13 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planIsList}}" hint-placeholder-val="{{ false }}"><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if></sc-if>
 </header>
 
+<sc-if value="{{planProgramsLine}}" hint-placeholder-val="{{ false }}">
+<div class="dc-card" style="max-width:1240px;border-left:4px solid #0C66E4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;box-sizing:border-box">
+<strong style="font-size:13px;color:#172B4D">IT Powerhouse modifiers</strong>
+<span style="font-size:13px;color:#44546F;line-height:1.45">{{planProgramsLine}}</span>
+</div>
+</sc-if>
+
 <sc-if value="{{planHasGated}}" hint-placeholder-val="{{ false }}">
 <div class="dc-card" style="max-width:1240px;border-left:4px solid #5E4DB2;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;box-sizing:border-box">
 <div style="flex:1 1 320px;min-width:0"><div style="font-size:14px;font-weight:700;color:#172B4D">Strategic objectives unlock specialized systems</div><div style="font-size:12px;color:#44546F;line-height:1.45">Choose up to three IS objectives in Strategy. Systems marked <strong>Needs objective</strong> become available once their objective is selected.</div></div>

@@ -10,7 +10,7 @@ import copy
 from typing import Any
 
 from app.api.words import humanize
-from app.transformation import ch2, ch9, inbox
+from app.transformation import ch2, ch9, inbox, programs
 from app.transformation.map import build_enterprise_map
 from app.transformation.governance import (
     build_view as build_governance_view,
@@ -193,6 +193,8 @@ def _history(content: dict[str, Any], history: list[tuple[int, dict[str, Any]]])
             row["system_types"] = record["system_types"]
         if isinstance(record.get("request_responses"), list):
             row["request_responses"] = record["request_responses"]
+        if isinstance(record.get("programs"), list):
+            row["programs"] = record["programs"]
         rows.append(row)
     return rows
 
@@ -500,6 +502,10 @@ def build_student_view(
         **({"supply_chain": supply_chain_view} if supply_chain_view is not None else {}),
         **({"system_types": system_types_view} if system_types_view is not None else {}),
         **({"inbox": inbox_view} if inbox_view is not None else {}),
+        **({"programs": programs_view} if (programs_view := programs.build_view(
+            content, team, round_number, commands, unit_labels,
+            budget_available=available_dollars, budget_after=after_dollars,
+        )) is not None else {}),
         "map": enterprise_map,
         "decisions": commands,
         "history": _history(content, history),

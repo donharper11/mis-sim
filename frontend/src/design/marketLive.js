@@ -186,6 +186,7 @@ export function mapLive(view) {
     supplyChain: view?.supply_chain || null,
     systemTypes: view?.system_types || null,
     inbox: view?.inbox || null,
+    programs: view?.programs || null,
     decisions: Array.isArray(view?.decisions) ? view.decisions : [],
   };
 }

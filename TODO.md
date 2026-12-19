@@ -295,8 +295,20 @@ rebind live sections without an explicit decision.
   100 passed; Ch 2, Ch 9, objectives, governance and 0.7.0 regressions passed. Deployed in
   code release `e24048d`; 0.8.0 registry refreshed while unbound to `7fedd074ad49…`.
   **Next queued slice:** CURRIC-07 (Ch 5 IT Powerhouse).
-- [ ] **CURRIC-07 — QUEUED:** Ch 5 IT Powerhouse revival (8 programs; `model_program`;
-  budget/effects/diminishing returns; restored `/powerhouse` UI).
+- [x] **CURRIC-07 — DONE (2026-12-19):** Ch 5 IT Powerhouse revival. Pack 0.8.0 program
+  catalogue with eight authored PB-01..PB-08 programs; `model_program` sheet command with
+  optional target (unit/go-live), max 2 per round, one per program per round, atomic
+  validation/budget and one-off operating cost; Planned → Active → Expired lifecycle;
+  cancelling planned programs before close; repeat diminishing effect 0.6^prior (floor
+  0.25); bounded deterministic capture/adoption/innovation-alignment/lead/slip/turnover/
+  visibility/governance-drift modifiers integrated into real engine channels; restored
+  `/powerhouse` landing, filters, program modal, plan table/cancel and derived non-scoring
+  calendar; Rollout modifier line and Debrief section. Evidence:
+  [Laudon Ch 5 report](docs/laudon-ch5-it-powerhouse-2026-12-19.md);
+  `test_transformation_programs.py` (11 passed), transformation suite 111 passed,
+  `prove_powerhouse.py` (11 checks / 6 responsive, clean diagnostics), Ch 2/Inbox/Ch 9/
+  objectives/governance and 0.7.0 regressions passed. **Next queued slice:** CURRIC-08
+  (Ch 5 IT Lab).
 - [ ] **CURRIC-08 — QUEUED:** Ch 5 IT Lab revival LB-01–LB-04 (virtualization, Edge box,
   edge defect detection, Quantum pilot; Pending→In lab→Tested→Deployed; restored `/lab` UI).
 - [ ] **CURRIC-09 — QUEUED:** Ch 4 ethics/social challenge bank + challenge engine covering

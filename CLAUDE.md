@@ -23,7 +23,7 @@
 
 ## Current build state (2026-12-16)
 
-- **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.7.0**, **10 rounds** (production Sections A/B/C); **0.8.0** adds Chapter 1 IS Strategic Objectives, Chapter 2 system roles + Power BI/Tableau + restored Inbox/personas, Chapter 6 governance/audit/data foundations and Chapter 9 Bullwhip/CRM for new sections;
+- **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.7.0**, **10 rounds** (production Sections A/B/C); **0.8.0** adds Chapter 1 IS Strategic Objectives, Chapter 2 system roles + Power BI/Tableau + restored Inbox/personas, Chapter 5 IT Powerhouse programs, Chapter 6 governance/audit/data foundations and Chapter 9 Bullwhip/CRM for new sections;
   production Sections A/B/C are on this pack. Legacy `quellis_energy` 0.3.1 and isolation
   fixture remain for compatibility/tests.
 - **Student UI:** transformation views mount design-canvas screens in
