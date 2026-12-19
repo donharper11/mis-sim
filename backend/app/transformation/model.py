@@ -27,6 +27,16 @@ from typing import Any
 
 import yaml
 
+from app.transformation.governance import (
+    GovernanceError,
+    apply_policy as apply_governance_policy,
+    block as governance_block,
+    cleanse_factor as governance_cleanse_factor,
+    drift_multiplier as governance_drift_multiplier,
+    policy_cost as governance_policy_cost,
+    policy_for_team as governance_policy_for_team,
+    run_audit as run_governance_audit,
+)
 from app.transformation.objectives import (
     ObjectiveError,
     alignment_multiplier,
@@ -89,6 +99,7 @@ def check_content(c: dict[str, Any]) -> None:
     _check_display(c)
     _check_decision_fields(c)
     _check_objectives(c)
+    _check_governance(c)
 
 
 _FORMATS = {"money_millions", "percent", "number", "days", "quantity"}
@@ -188,6 +199,93 @@ def _check_decision_fields(c: dict[str, Any]) -> None:
     for key, value in effects.items():
         if not isinstance(value, (int, float)):
             raise ValueError(f"decision_fields.rollout_effects.{key} must be numeric")
+
+def _check_governance(c: dict[str, Any]) -> None:
+    """Validate the optional pack 0.8.0 governance policy, audit and file-silo content."""
+    block = c.get("governance")
+    if block is None:
+        return
+    if not isinstance(block, dict):
+        raise ValueError("governance must be an object")
+    if not str(block.get("intro") or "").strip():
+        raise ValueError("governance.intro is required")
+    fields = block.get("fields")
+    required_fields = {"ownership", "access", "quality_gate", "retention", "audit_cadence"}
+    if not isinstance(fields, dict) or set(fields) != required_fields:
+        raise ValueError(f"governance.fields must contain exactly {sorted(required_fields)}")
+    defaults = block.get("defaults")
+    if not isinstance(defaults, dict) or set(defaults) != required_fields:
+        raise ValueError("governance.defaults must contain every policy field")
+    options = c.get("options") or {}
+    entities = set(c["data"]["entities"])
+    for key, spec in fields.items():
+        if not isinstance(spec, dict) or not str(spec.get("label") or "").strip() or not str(spec.get("help") or "").strip():
+            raise ValueError(f"governance.fields.{key} needs a label and help text")
+        rows = spec.get("options")
+        if not isinstance(rows, dict) or not rows:
+            raise ValueError(f"governance.fields.{key}.options must not be empty")
+        for option_key, row in rows.items():
+            if not isinstance(row, dict) or not str(row.get("label") or "").strip() or not str(row.get("description") or "").strip():
+                raise ValueError(f"governance option {key}.{option_key} needs a label and description")
+            cost = row.get("cost")
+            if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
+                raise ValueError(f"governance option {key}.{option_key} cost must be non-negative")
+            for numeric in ("drift_multiplier", "cleanse_factor"):
+                if numeric in row and (isinstance(row[numeric], bool) or not isinstance(row[numeric], (int, float)) or not 0 <= row[numeric] <= 1):
+                    raise ValueError(f"governance option {key}.{option_key} {numeric} must be between 0 and 1")
+            requires = row.get("requires")
+            if requires is not None:
+                if not isinstance(requires, list) or any(req not in options for req in requires):
+                    raise ValueError(f"governance option {key}.{option_key} requires unknown options")
+            if key == "audit_cadence":
+                coverage = row.get("coverage")
+                if coverage not in {"none", "sample", "all"}:
+                    raise ValueError(f"audit cadence {option_key} coverage must be none, sample or all")
+                if coverage == "sample":
+                    sample = row.get("sample_entities")
+                    if not isinstance(sample, list) or not sample or set(sample) - entities:
+                        raise ValueError(f"audit cadence {option_key} sample_entities must name data entities")
+                    if not isinstance(row.get("confidence"), (int, float)) or not 0 < row["confidence"] <= 1:
+                        raise ValueError(f"audit cadence {option_key} confidence must be between 0 and 1")
+        if defaults.get(key) not in rows:
+            raise ValueError(f"governance.defaults.{key} is not an option in that field")
+    audit = block.get("audit")
+    if not isinstance(audit, dict):
+        raise ValueError("governance.audit is required")
+    threshold = audit.get("issue_threshold")
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)) or not 0 <= threshold <= 1:
+        raise ValueError("governance.audit.issue_threshold must be between 0 and 1")
+    multipliers = audit.get("dimension_multipliers")
+    if not isinstance(multipliers, dict) or not all(k in multipliers for k in ("completeness", "accuracy", "uniqueness")):
+        raise ValueError("governance.audit.dimension_multipliers needs completeness, accuracy and uniqueness")
+    for name, value in multipliers.items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+            raise ValueError(f"governance.audit.dimension_multipliers.{name} must be between 0 and 1")
+    labels = audit.get("dimension_labels")
+    if not isinstance(labels, dict) or not all(str(labels.get(name) or "").strip() for name in ("completeness", "accuracy", "uniqueness")):
+        raise ValueError("governance.audit.dimension_labels needs all three labels")
+    for name in ("no_report_text", "first_audit_text", "no_change_text"):
+        if not str(audit.get(name) or "").strip():
+            raise ValueError(f"governance.audit.{name} is required")
+    remediation = audit.get("remediation")
+    if not isinstance(remediation, dict) or set(remediation) != entities or any(not str(value).strip() for value in remediation.values()):
+        raise ValueError("governance.audit.remediation must give a suggestion for every data entity")
+    silo = block.get("file_silo")
+    if not isinstance(silo, dict) or not str(silo.get("heading") or "").strip() or not str(silo.get("intro") or "").strip():
+        raise ValueError("governance.file_silo needs a heading and intro")
+    status_labels = silo.get("status_labels")
+    if not isinstance(status_labels, dict) or not all(str(status_labels.get(name) or "").strip() for name in ("open", "reducing", "resolved")):
+        raise ValueError("governance.file_silo.status_labels needs open, reducing and resolved")
+    items = silo.get("items")
+    required_items = {"data_redundancy", "program_data_dependence", "inflexibility", "poor_security", "no_sharing"}
+    if not isinstance(items, dict) or not required_items <= set(items):
+        raise ValueError("governance.file_silo.items is missing a required diagnostic")
+    for key, item in items.items():
+        if not isinstance(item, dict) or not str(item.get("label") or "").strip() or not str(item.get("fix") or "").strip():
+            raise ValueError(f"file_silo item {key} needs a label and fix")
+        if not any(str(item.get(field) or "").strip() for field in ("evidence", "evidence_none", "evidence_live", "evidence_planned")):
+            raise ValueError(f"file_silo item {key} needs evidence text")
+
 
 def _check_objectives(c: dict[str, Any]) -> None:
     """Validate the optional pack 0.8.0 IS objectives layer and option gates."""
@@ -433,6 +531,8 @@ class Team:
     objectives: list[str] = field(default_factory=list)
     objective_changes: int = 0
     objective_disruption_until: int = 0
+    governance: dict[str, str] = field(default_factory=dict)
+    audit_history: list[dict] = field(default_factory=list)
 
 
 def new_team(c: dict[str, Any], name: str) -> Team:
@@ -628,8 +728,16 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             raise DecisionError(f"{team.name} R{t}: {exc}") from exc
         if objective_cost:
             _spend(team, "objective change", objective_cost)
+    governance_decisions = [d for d in decisions if "governance" in d]
+    if len(governance_decisions) > 1:
+        raise DecisionError(f"{team.name} R{t}: save only one governance policy each round")
+    if governance_decisions:
+        try:
+            apply_governance_policy(c, team, t, governance_decisions[0]["governance"])
+        except GovernanceError as exc:
+            raise DecisionError(f"{team.name} R{t}: {exc}") from exc
     for d in decisions:
-        if "objectives" in d:
+        if "objectives" in d or "governance" in d:
             continue
         if "audit" in d:
             team.audited.add(d["audit"]); _spend(team, "audits", data["audit_cost"])
@@ -677,6 +785,9 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             rollout_asset_cost = _rollout_asset_cost(c, d)
             if rollout_asset_cost:
                 _spend(team, "rollout assets", rollout_asset_cost)
+    governance_cost = governance_policy_cost(c, governance_policy_for_team(c, team))
+    if governance_cost:
+        _spend(team, "governance", governance_cost)
     for kind, n in team.hires.items():
         _spend(team, f"staff {kind}", c["hires"][kind]["cost"] * n)
     for e in team.cleansing:
@@ -696,11 +807,14 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
 def update_data_quality(c: dict[str, Any], team: Team, t: int) -> None:
     """Step 2: cleansing cuts errors, ungoverned entities decay, source systems cap errors."""
     data = c["data"]
+    policy = governance_policy_for_team(c, team)
+    drift = data["ungoverned_drift"] * governance_drift_multiplier(c, policy)
+    cleanse_factor = governance_cleanse_factor(c, policy, data["cleanse_factor"])
     for e in team.err:
         if e in team.cleansing:
-            team.err[e] = max(data["cleanse_floor"], team.err[e] * data["cleanse_factor"])
+            team.err[e] = max(data["cleanse_floor"], team.err[e] * cleanse_factor)
         elif e not in team.governed:
-            team.err[e] = min(data["error_ceiling"], team.err[e] + data["ungoverned_drift"] * (t > 1))
+            team.err[e] = min(data["error_ceiling"], team.err[e] + drift * (t > 1))
     for writer in data["source_writers"]:
         live = [k for k in writer["options"] if team.golive.get(k, 99) <= t]
         if live and team.adopt.get(live[0], 0) > writer["min_adoption"]:
@@ -863,9 +977,18 @@ def run_round(section: Section, t: int, decisions: list[list[dict]], perfect_for
     for s, dec in zip(st, decisions):
         apply_decisions(c, s, t, dec)
         update_data_quality(c, s, t)
+        audit_report = None
+        if governance_block(c) is not None:
+            audit_report = run_governance_audit(c, s, t)
+            if audit_report is not None:
+                s.audit_history.append(audit_report)
         E, fit_avg = effective_use(c, s, t)
         s.E = E
         record = kpis(c, s, t, E, fit_avg)
+        if governance_block(c) is not None:
+            record["governance_policy"] = governance_policy_for_team(c, s) or {}
+        if audit_report is not None:
+            record["audit_report"] = audit_report
         record["why"] = explain_step4(c, s, t, E, fit_avg)
         ks.append(record)
     at = mk["attractiveness"]

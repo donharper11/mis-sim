@@ -140,6 +140,65 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-for>
 </section>
 
+<sc-if value="{{liveHasGovernance}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Data governance policy" class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0;font-size:16px;font-weight:600">Data governance policy</h2><span style="font-size:12px;color:#5E6B81">{{govCostText}}</span></div>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{govIntro}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<sc-for list="{{govFields}}" as="f">
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#172B4D">{{f.label}}
+<select aria-label="{{f.label}}" value="{{f.value}}" onChange="{{f.set}}" style="font:inherit;font-size:13px;font-weight:400;min-height:36px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{f.options}}" as="o"><option value="{{o.key}}">{{o.label}}</option></sc-for></select>
+<span style="font-weight:400;font-size:12px;color:#5E6B81;line-height:1.4">{{f.help}}</span>
+<sc-if value="{{f.selectedDesc}}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;font-size:12px;color:#44546F;line-height:1.4">{{f.selectedDesc}}</span></sc-if>
+<sc-if value="{{f.requiresText}}" hint-placeholder-val="{{ false }}"><span style="font-weight:600;font-size:11px;color:#7F5F01">{{f.requiresText}}</span></sc-if>
+</label>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button type="button" class="btn primary" onClick="{{saveGovernance}}" aria-disabled="{{govSaveOff}}" style="opacity:{{govSaveOpacity}}">{{govSaveLabel}}</button>
+<a class="btn" href="Market.dc.html" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D;text-decoration:none;display:inline-flex;align-items:center">Browse data stores and tools in Marketplace</a>
+<span role="status" style="font-size:13px;color:#216E4E">{{govMsg}}</span>
+</div>
+<sc-if value="{{govProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{govProblem}}</p></sc-if>
+<p style="margin:0;font-size:12px;color:#5E6B81">Policy changes apply when the round closes. The cost shown is charged every round while the policy is active.</p>
+</section>
+<section aria-label="Recurring data-quality audit" class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0;font-size:16px;font-weight:600">Latest data-quality audit</h2><span style="font-size:12px;color:#5E6B81">{{govAuditRoundLine}}</span></div>
+<sc-if value="{{govHasAudit}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:13px;color:#172B4D"><strong>{{govAuditSummary}}</strong></p>
+<p style="margin:0;font-size:12px;color:#5E6B81;line-height:1.45">{{govAuditSampleNote}}</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{govAuditEntities}}" as="a">
+<div style="border-top:1px solid #EBECF0;padding-top:8px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><strong style="font-size:13px">{{a.name}}</strong><span class="pill" style="background:{{a.statusBg}};color:{{a.statusFg}}">{{a.statusText}}</span></div>
+<sc-if value="{{a.checked}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:12px;color:#44546F">Error rate {{a.errorText}} · {{a.dimsText}} · {{a.changeText}}</div>
+<sc-if value="{{a.issue}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:12px;color:#7F5F01">Found: {{a.issuesText}}</div>
+<div style="font-size:12px;color:#44546F">Suggested fix: {{a.remediation}}</div>
+</sc-if>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{govNoAudit}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:13px;color:#5E6B81;line-height:1.5">{{govNoReportText}}</p></sc-if>
+</section>
+<section aria-label="File-environment problems" class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">{{govFileSiloHeading}}</h2>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{govFileSiloIntro}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px">
+<sc-for list="{{govFileSilo}}" as="d">
+<div style="border:1px solid #DCDFE4;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong style="font-size:13px">{{d.label}}</strong><span class="pill" style="background:{{d.bg}};color:{{d.fg}}">{{d.statusText}}</span></div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{d.evidence}}</div>
+<div style="font-size:12px;color:#5E6B81;line-height:1.45"><strong>Fix:</strong> {{d.fix}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
 <sc-if value="{{showActions}}" hint-placeholder-val="{{ false }}">
 <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px">
 <h2 style="margin:0;font-size:16px;font-weight:600">What these choices do</h2>
@@ -256,7 +315,8 @@ class Component extends DCLogic {
       q: { table: 'batches', field: 'line', op: '=', val: 'Line 2', group: 'result' }, ran: null,
       dec: {}, applied: false,
       plan: props && props.live ? { buys: (props.live.buys || []).slice(), data: (props.live.data || []).slice(), hires: (props.live.hires || []).slice() } : { buys: [], data: [], hires: [] },
-      saving: false, problem: '', msg: '' };
+      saving: false, problem: '', msg: '',
+      govSel: null, govSaved: null, govSaving: false, govMsg: '', govProblem: '', govRevision: null };
   }
   componentDidMount() {
     if (this.props && this.props.live) return;
@@ -280,6 +340,9 @@ class Component extends DCLogic {
     var audits = st.audited.length - 1;
     var LIVE = !!(self.props && self.props.live && self.props.live.entities);
     var live = LIVE ? self.props.live : null;
+    var govData = (st.govSaved || (live && live.governance)) || null;
+    var liveHasGovernance = !!(govData && govData.fields && govData.fields.length);
+    var govSelected = st.govSel || (govData && govData.selected) || {};
     var planned = function (id, action) { return ((st.plan && st.plan.data) || []).some(function (row) { return row.entity === id && row.action === action; }); };
     var toggleData = function (id, action) {
       if (!LIVE || live.locked || self.state.saving) return;
@@ -297,8 +360,8 @@ class Component extends DCLogic {
       var notes = [];
       if (e.cleansing) notes.push('Cleansing is underway.');
       else if (planned(e.id, 'cleanse')) notes.push('Cleansing is in this round.');
-      if (e.governed) notes.push('Governed.');
-      else if (planned(e.id, 'govern')) notes.push('Governance is in this round.');
+      if (!liveHasGovernance && e.governed) notes.push('Governed.');
+      else if (!liveHasGovernance && planned(e.id, 'govern')) notes.push('Governance is in this round.');
       if (!seen && planned(e.id, 'audit')) notes.unshift('Audit is in this round. The error rate appears when the round closes.');
       var held = !!(live.locked || st.saving);
       return {
@@ -310,7 +373,7 @@ class Component extends DCLogic {
         audit: function () { toggleData(e.id, 'audit'); },
         showCleanse: !held && !e.cleansing, cleanseLabel: planned(e.id, 'cleanse') ? 'Remove cleansing' : 'Start cleansing · ' + (live.actions.cleanseCost || ''),
         cleanse: function () { toggleData(e.id, 'cleanse'); },
-        showGovern: !held && !e.governed, governLabel: planned(e.id, 'govern') ? 'Remove governance' : 'Start governance',
+        showGovern: !held && !e.governed && !liveHasGovernance, governLabel: planned(e.id, 'govern') ? 'Remove governance' : 'Start governance',
         govern: function () { toggleData(e.id, 'govern'); },
         note: notes.join(' ')
       };
@@ -326,9 +389,99 @@ class Component extends DCLogic {
     });
     var R = st.rules;
     var view = st.view;
+    var govFields = [];
+    var govCost = 0;
+    if (liveHasGovernance) {
+      govFields = govData.fields.map(function (f) {
+        var value = govSelected[f.key] || f.selected || f.current;
+        var options = (f.options || []).map(function (o) {
+          var extra = o.cost_text && o.cost_text !== 'No extra cost' ? ' · ' + o.cost_text : '';
+          var req = o.requires_text ? ' (' + o.requires_text + ')' : '';
+          return { key: o.key, label: o.label + extra + req };
+        });
+        var chosen = (f.options || []).filter(function (o) { return o.key === value; })[0] || {};
+        return {
+          key: f.key, label: f.label, help: f.help || '', value: value, options: options,
+          selectedDesc: chosen.description || '', requiresText: chosen.requires_text || '',
+          set: function (ev) {
+            var v = ev && ev.target ? ev.target.value : ev;
+            var next = Object.assign({}, govSelected);
+            next[f.key] = v;
+            self.setState({ govSel: next, govMsg: '', govProblem: '' });
+          }
+        };
+      });
+      govData.fields.forEach(function (f) {
+        var v = govSelected[f.key] || f.selected || f.current;
+        var o = (f.options || []).filter(function (x) { return x.key === v; })[0] || {};
+        govCost += Number(o.cost || 0);
+      });
+    }
+    var govCostText = govCost > 0
+      ? 'Estimated policy cost: $' + Math.round(govCost * 1000000).toLocaleString('en-US') + ' per round'
+      : 'No additional policy cost per round';
+    var govSame = true;
+    if (govData) {
+      var govSavedSel = govData.selected || {};
+      Object.keys(govSavedSel).forEach(function (k) { if (String(govSelected[k]) !== String(govSavedSel[k])) govSame = false; });
+      Object.keys(govSelected).forEach(function (k) { if (String(govSelected[k]) !== String(govSavedSel[k])) govSame = false; });
+    }
+    var govLocked = !!(live && live.locked);
+    var govSaveDisabled = !liveHasGovernance || govLocked || govSame || !!st.govSaving;
+    var govMsg = st.govMsg || '';
+    if (!govMsg && govData && liveHasGovernance) {
+      var selObj = govData.selected || {}, curObj = govData.current || {};
+      if (Object.keys(selObj).some(function (k) { return String(selObj[k]) !== String(curObj[k]); })) {
+        govMsg = 'Saved for this round · takes effect when the round closes.';
+      }
+    }
+    var audit = govData && govData.audit_report ? govData.audit_report : null;
+    var auditEntities = audit ? (audit.entities || []).map(function (a) {
+      var statusBg = a.checked ? (a.issue ? '#FFF7D6' : '#DCFFF1') : '#F1F2F4';
+      var statusFg = a.checked ? (a.issue ? '#7F5F01' : '#216E4E') : '#44546F';
+      var dimsText = (a.dims || []).map(function (d) { return d.label + ' ' + d.text; }).join(' · ');
+      return {
+        key: a.key, name: a.name, checked: !!a.checked, statusText: a.status_text || '',
+        statusBg: statusBg, statusFg: statusFg, errorText: a.error_text || '', dimsText: dimsText,
+        changeText: a.change_text || '', issue: !!a.issue, issuesText: a.issues_text || '',
+        remediation: a.remediation || ''
+      };
+    }) : [];
+    var siloRows = ((govData && govData.file_silo) || []).map(function (d) {
+      var colors = d.status === 'resolved' ? ['#DCFFF1', '#216E4E'] : d.status === 'reducing' ? ['#FFF7D6', '#7F5F01'] : ['#FFECEB', '#AE2E24'];
+      return { key: d.key, label: d.label, statusText: d.status_text, evidence: d.evidence, fix: d.fix, bg: colors[0], fg: colors[1] };
+    });
+    var saveGovernance = function () {
+      if (!govData || !liveHasGovernance || govLocked || st.govSaving) return;
+      if (govSame) { self.setState({ govMsg: 'These governance rules are already saved for this round.' }); return; }
+      if (!self.props.onSaveGovernance) { self.setState({ govProblem: 'Saving is not available.', govMsg: '' }); return; }
+      var payload = {};
+      govData.fields.forEach(function (f) { payload[f.key] = govSelected[f.key] || f.selected || f.current; });
+      self.setState({ govSaving: true, govMsg: 'Saving…', govProblem: '' });
+      var rev = self.props.live && self.props.live.revision != null ? self.props.live.revision : st.govRevision;
+      Promise.resolve(self.props.onSaveGovernance(payload, rev)).then(function (res) {
+        if (!res || res.error) {
+          self.setState({ govSaving: false, govMsg: '', govProblem: (res && res.error) || 'The governance policy could not be saved.' });
+          return;
+        }
+        var nextGov = res.data && res.data.governance ? res.data.governance : null;
+        self.props.live = Object.assign({}, self.props.live, {
+          governance: nextGov,
+          revision: res.data ? res.data.revision : (self.props.live && self.props.live.revision),
+          budget: res.data && res.data.budget ? res.data.budget : (self.props.live && self.props.live.budget),
+          decisions: res.data && res.data.decisions ? res.data.decisions : (self.props.live && self.props.live.decisions)
+        });
+        self.setState({
+          govSaving: false, govSaved: nextGov, govSel: nextGov ? nextGov.selected : payload,
+          govRevision: res.data ? res.data.revision : rev, govProblem: '', govMsg: 'Saved. It takes effect when the round closes.'
+        });
+      }).catch(function () { self.setState({ govSaving: false, govMsg: '', govProblem: 'The governance policy could not be saved.' }); });
+    };
+    var tabDefs = [['over', 'Overview'], ['query', 'Query console'], ['clean', 'Clean supplier data'], ['gov', 'Governance']];
+    if (liveHasGovernance) tabDefs = tabDefs.filter(function (x) { return x[0] !== 'gov'; });
     var out = {
-      tabs: [['over', 'Overview'], ['query', 'Query console'], ['clean', 'Clean supplier data'], ['gov', 'Governance']].map(function (x) { var on = view === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ view: x[0] }); } }; }),
-      isOver: view === 'over', isQuery: view === 'query', isClean: view === 'clean', isGov: view === 'gov',
+      tabs: tabDefs.map(function (x) { var on = view === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ view: x[0] }); } }; }),
+      isOver: view === 'over', isQuery: view === 'query', isClean: view === 'clean', isGov: view === 'gov' && !liveHasGovernance,
       statALabel: 'Audits this round', statA: LIVE ? String((st.plan.data || []).filter(function (row) { return row.action === 'audit'; }).length) : '$' + (audits * 25) + 'k',
       statBLabel: LIVE ? 'Cleansing this round' : 'Rows moved today', statB: LIVE ? String((st.plan.data || []).filter(function (row) { return row.action === 'cleanse'; }).length) : (184000 + t * 1270).toLocaleString('en-US'),
       showSave: LIVE && !live.locked, saveLabel: st.saving ? 'Saving…' : 'Save', saveMsg: st.msg || '',
@@ -347,6 +500,20 @@ class Component extends DCLogic {
       pageProblem: st.problem || '',
       lockedNote: LIVE && !!live.locked,
       showActions: LIVE, auditEffect: LIVE ? live.actions.auditEffect : '', cleanseEffect: LIVE ? live.actions.cleanseEffect : '', governEffect: LIVE ? live.actions.governEffect : '',
+      liveHasGovernance: liveHasGovernance,
+      govIntro: (govData && govData.intro) || '',
+      govFields: govFields, govCostText: govCostText,
+      govSaveLabel: st.govSaving ? 'Saving…' : 'Save governance policy',
+      govSaveOff: govSaveDisabled ? 'true' : 'false', govSaveOpacity: govSaveDisabled ? '.5' : '1',
+      saveGovernance: saveGovernance, govMsg: govMsg, govProblem: st.govProblem || '',
+      govNoReportText: (govData && govData.no_report_text) || '',
+      govHasAudit: !!audit, govNoAudit: liveHasGovernance && !audit,
+      govAuditSummary: audit ? audit.summary : '', govAuditSampleNote: audit ? audit.sample_note : '',
+      govAuditRoundLine: audit ? ('Round ' + audit.round + ' · ' + audit.label) : '',
+      govAuditEntities: auditEntities,
+      govFileSiloHeading: (govData && govData.file_silo_heading) || '',
+      govFileSiloIntro: (govData && govData.file_silo_intro) || '',
+      govFileSilo: siloRows,
       showLandscape: !LIVE, showConsole: !LIVE, showCleanGame: !LIVE, liveHold: LIVE,
       queryNote: 'This case has no query console. Audits, cleansing, and governance are on Overview.',
       cleanNote: LIVE ? live.actions.cleanseEffect : '',

@@ -2,8 +2,10 @@
 
 **Status:** queued expansion in `quellis_transformation` **0.8.0**. Captured 2026-12-16
 from the user's curriculum review and tracked in `TODO.md` as `CURRIC-01`–`CURRIC-09`.
-**C16-0 (0.8.0 schema/versioning) and C16-1 (Ch 1 IS Strategic Objectives) are implemented
-on 2026-12-19** — see [`docs/laudon-ch1-objectives-2026-12-19.md`](../docs/laudon-ch1-objectives-2026-12-19.md).
+**C16-0 (0.8.0 schema/versioning), C16-1 (Ch 1 IS Strategic Objectives) and C16-2 (Ch 6
+governance/audit/data foundations) are implemented on 2026-12-19** — see
+[`docs/laudon-ch1-objectives-2026-12-19.md`](../docs/laudon-ch1-objectives-2026-12-19.md) and
+[`docs/laudon-ch6-governance-2026-12-19.md`](../docs/laudon-ch6-governance-2026-12-19.md).
 The remaining slices stay queued; existing live sections remain on 0.7.0.
 
 **Audience:** engine, pack-content and UI builders; independent reviewer.

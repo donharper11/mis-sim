@@ -11,6 +11,10 @@ from typing import Any
 
 from app.api.words import humanize
 from app.transformation.map import build_enterprise_map
+from app.transformation.governance import (
+    build_view as build_governance_view,
+    pending_policy,
+)
 from app.transformation.model import DecisionError, apply_decisions, delivery_lead, unlock_ok
 from app.transformation.objectives import (
     build_view as build_objectives_view,
@@ -62,6 +66,18 @@ def student_problem(message: str, budget_left: float) -> str:
         reason = message.split(": ", 1)[1] if ": " in message else message
         reason = reason.strip().rstrip(".")
         return (reason[:1].upper() + reason[1:] + ".") if reason else "Check the IS objectives choice."
+    if (
+        "governance" in message.lower()
+        or "master-data matching" in message.lower()
+        or "data ownership" in message.lower()
+        or "audit cadence" in message.lower()
+        or "quality gate" in message.lower()
+        or "access to data" in message.lower()
+        or "record retention" in message.lower()
+    ):
+        reason = message.split(": ", 1)[1] if ": " in message else message
+        reason = reason.strip().rstrip(".")
+        return (reason[:1].upper() + reason[1:] + ".") if reason else "Check the governance policy."
     if "not available yet:" in message:
         why = message.split("not available yet:", 1)[1].strip()
         if why:
@@ -157,6 +173,10 @@ def _history(content: dict[str, Any], history: list[tuple[int, dict[str, Any]]])
         }
         if isinstance(record.get("competitive_advantage"), dict):
             row["competitive_advantage"] = record["competitive_advantage"]
+        if isinstance(record.get("audit_report"), dict):
+            row["audit_report"] = record["audit_report"]
+        if isinstance(record.get("governance_policy"), dict):
+            row["governance_policy"] = record["governance_policy"]
         rows.append(row)
     return rows
 
@@ -188,6 +208,7 @@ def build_student_view(
     staff = trial.hires if projected is not None else team.hires
     need_names = {item["id"]: item["name"] for item in display["needs"]}
     pending_objectives = pending_selection(content, commands)
+    pending_governance = pending_policy(content, commands)
     gate_team = copy.deepcopy(team)
     if pending_objectives is not None:
         gate_team.objectives = list(pending_objectives)
@@ -423,6 +444,10 @@ def build_student_view(
         "decision_fields": decision_fields,
         **({"objectives": objectives_view} if (objectives_view := build_objectives_view(
             content, team, round_number, history, pending=pending_objectives,
+        )) is not None else {}),
+        **({"governance": governance_view} if (governance_view := build_governance_view(
+            content, team, round_number, pending=pending_governance,
+            estate_team=trial if projected is not None else team,
         )) is not None else {}),
         "map": enterprise_map,
         "decisions": commands,

@@ -615,6 +615,9 @@ OBJECTIVE_FIT_CORE = {
     "ai_invoice": {"operational_excellence": 0.10, "improved_decision_making": 0.08},
     "collab": {"customer_supplier_intimacy": 0.08, "innovation": 0.04},
     "knowledge": {"customer_supplier_intimacy": 0.06, "innovation": 0.06},
+    "nosql_store": {"innovation": 0.10, "improved_decision_making": 0.12},
+    "hadoop_platform": {"operational_excellence": 0.10, "innovation": 0.10, "improved_decision_making": 0.10},
+    "data_mining_workbench": {"customer_supplier_intimacy": 0.10, "improved_decision_making": 0.14},
 }
 OBJECTIVE_KPI_WEIGHTS = {
     "K11_yield": {"process_automation": .08, "digital_twin": .08},
@@ -629,6 +632,149 @@ OBJECTIVE_KPI_WEIGHTS = {
     "K13_recv_err": {"supplier_visibility": .05},
 }
 OBJECTIVE_CAPS = sorted({cap for option in OBJECTIVE_OPTIONS.values() for cap in option["caps"]})
+
+# Pack 0.8.0 (design/16 C16-2): Chapter 6 data foundations, compact governance policy,
+# recurring deterministic audit and derived file-environment diagnostics.
+DATA_OPTIONS = {
+    "nosql_store": dict(capex=.16, opex=.020, lead=1, fit=.70, kind="buy", risk="L",
+                        caps={"nosql_store": .85}, units=["operations", "tech", "service"]),
+    "hadoop_platform": dict(capex=.22, opex=.030, lead=2, fit=.65, kind="buy", risk="L",
+                            caps={"big_data_processing": .80}, units=["operations", "tech", "firm"]),
+    "data_mining_workbench": dict(capex=.15, opex=.018, lead=1, fit=.70, kind="buy", risk="L",
+                                  caps={"data_mining": .75, "demand_forecasting": .30},
+                                  units=["firm", "sales", "operations"]),
+}
+DATA_OPTION_NAMES = {
+    "nosql_store": "NoSQL document and sensor store",
+    "hadoop_platform": "Big-data processing platform (Hadoop)",
+    "data_mining_workbench": "Data-mining workbench",
+}
+DATA_NEEDS = {"nosql_store": 7, "hadoop_platform": 7, "data_mining_workbench": 7}
+DATA_CATEGORIES = {"nosql_store": "NoSQL store", "hadoop_platform": "Big-data platform", "data_mining_workbench": "Data mining"}
+DATA_ASSET_CLASS = {"nosql_store": "infrastructure", "hadoop_platform": "infrastructure", "data_mining_workbench": "application"}
+DATA_UNLOCKS = {
+    "data_mining_workbench": {"requires": [["warehouse", "lake", "nosql_store"], ["integration"]],
+                              "max_error": {"item": 0.05, "customer": 0.05},
+                              "why": "needs a data store, integration, and item/customer error <= 5%"},
+    "hadoop_platform": {"requires": [["lake", "nosql_store"]], "max_error": {},
+                        "why": "needs a data lake or NoSQL store live"},
+}
+DATA_KPI_WEIGHTS = {
+    "forecast_q": {"nosql_store": .08, "big_data_processing": .12, "data_mining": .08},
+    "K12_inv_acc": {"nosql_store": .06, "big_data_processing": .08},
+    "K6_churn": {"data_mining": .10},
+}
+GOVERNANCE = {
+    "intro": "Set simple firm-wide rules for who owns data, who can see it, how new records are checked, how long records are kept, and how often data quality is audited.",
+    "defaults": {
+        "ownership": "none",
+        "access": "open",
+        "quality_gate": "none",
+        "retention": "none",
+        "audit_cadence": "none",
+    },
+    "fields": {
+        "ownership": {
+            "label": "Data ownership",
+            "help": "A named owner is accountable for each data area.",
+            "options": {
+                "none": {"label": "No named owner", "description": "Nobody is accountable for a data area.", "cost": 0.0},
+                "assigned": {"label": "Named data owners", "description": "A named owner answers for each data area; cleansing works better and errors grow more slowly.", "cost": 0.025, "drift_multiplier": 0.75, "cleanse_factor": 0.55},
+            },
+        },
+        "access": {
+            "label": "Access to data",
+            "help": "Who can see and change records.",
+            "options": {
+                "open": {"label": "Open access", "description": "Everyone can read and change data. Cheap, but weak privacy and control.", "cost": 0.0},
+                "role_based": {"label": "Role-based access", "description": "People see only what their role needs; fewer unauthorised changes.", "cost": 0.02, "drift_multiplier": 0.90},
+                "least_privilege": {"label": "Least privilege", "description": "Access is granted by task and reviewed; strongest control at the highest cost.", "cost": 0.04, "drift_multiplier": 0.80},
+            },
+        },
+        "quality_gate": {
+            "label": "Quality gate for new records",
+            "help": "Checks applied when records are created or changed.",
+            "options": {
+                "none": {"label": "No quality gate", "description": "Records are accepted as entered.", "cost": 0.0},
+                "validation": {"label": "Validation at entry", "description": "Required fields and ranges are checked at entry; new error growth halves.", "cost": 0.035, "drift_multiplier": 0.50},
+                "master_match": {"label": "Master-data matching", "description": "New records must match governed master data; needs MDM live.", "cost": 0.055, "drift_multiplier": 0.25, "requires": ["mdm"]},
+            },
+        },
+        "retention": {
+            "label": "Record retention",
+            "help": "How long records are kept and how they are disposed of.",
+            "options": {
+                "none": {"label": "No retention policy", "description": "Records are kept or deleted ad hoc; weak compliance.", "cost": 0.0},
+                "statutory": {"label": "Statutory retention", "description": "Records are kept for the legally required period and disposed of on schedule.", "cost": 0.015, "drift_multiplier": 0.95},
+            },
+        },
+        "audit_cadence": {
+            "label": "Recurring data-quality audit",
+            "help": "A deterministic audit runs when each round closes and reports real data-quality scores.",
+            "options": {
+                "none": {"label": "No recurring audit", "description": "No automatic data-quality audit each round.", "cost": 0.0, "coverage": "none"},
+                "sample": {"label": "Sample audit", "description": "Checks three of six data areas each round; reports real scores at 80% confidence.", "cost": 0.025, "coverage": "sample", "sample_entities": ["vendor", "customer", "production"], "confidence": 0.8},
+                "full": {"label": "Full audit", "description": "Checks all six data areas each round and reports complete scores.", "cost": 0.05, "coverage": "all", "confidence": 1.0},
+            },
+        },
+    },
+    "audit": {
+        "issue_threshold": 0.05,
+        "dimension_multipliers": {"completeness": 0.8, "accuracy": 1.0, "uniqueness": 0.5},
+        "dimension_labels": {"completeness": "Complete", "accuracy": "Accurate", "uniqueness": "Unique"},
+        "no_report_text": "No recurring audit report yet. Choose a sample or full audit and save the policy; the report appears after the round closes.",
+        "first_audit_text": "First audit",
+        "no_change_text": "No change",
+        "remediation": {
+            "vendor": "Assign a vendor-master owner, clean duplicate supplier records and validate new vendors at entry.",
+            "item": "Reconcile stock counts and item records, then add a validation gate for new items.",
+            "bom": "Check bill-of-material versions against the plant and lock changes behind an owner.",
+            "customer": "Merge duplicate customer records and keep one customer master across sales and service.",
+            "production": "Complete batch records and enforce required fields at the line.",
+            "employee": "Reconcile payroll and HR records and require an employee ID on every change.",
+        },
+    },
+    "file_silo": {
+        "heading": "File-environment problems",
+        "intro": "Problems the textbook links to file-based data. Each one is derived from the live estate and the choices above.",
+        "status_labels": {"open": "Open problem", "reducing": "Improving", "resolved": "Resolved"},
+        "items": {
+            "data_redundancy": {
+                "label": "Data redundancy and inconsistency",
+                "fix": "Assign data owners, cleanse the records and add master data management.",
+                "evidence_none": "No master data management is live; average error across the six data areas is {avg_error}%.",
+                "evidence_planned": "Master data management is planned; average error across the six data areas is {avg_error}%.",
+                "evidence_live": "Master data management is live; average error across the six data areas is {avg_error}%.",
+            },
+            "program_data_dependence": {
+                "label": "Program-data dependence",
+                "fix": "Add integration and master data management so applications share data instead of passing files.",
+                "evidence_none": "No modern data services are live. Applications still pass files between inherited spreadsheets and databases.",
+                "evidence_planned": "Planned modern data services: {planned_services}. Inherited spreadsheets and databases remain where no system replaces them.",
+                "evidence_live": "Modern data services live: {live_services}. Inherited spreadsheets and databases remain where no system replaces them.",
+            },
+            "inflexibility": {
+                "label": "Inflexibility",
+                "fix": "Add a warehouse, data lake or NoSQL store for changing reporting, sensor and unstructured-data needs.",
+                "evidence_none": "No modern data store is live for changing reporting, sensor or unstructured-data needs.",
+                "evidence_planned": "Modern data stores planned: {planned_stores}.",
+                "evidence_live": "Modern data stores live: {stores}.",
+            },
+            "poor_security": {
+                "label": "Poor security and privacy control",
+                "fix": "Set role-based or least-privilege access and add security controls.",
+                "evidence": "Access policy: {access}. Strongest security add-on: {security_level}%.",
+            },
+            "no_sharing": {
+                "label": "No sharing across units",
+                "fix": "Connect systems with integration, master data and shared collaboration.",
+                "evidence_none": "No shared data services are live; each unit keeps its own files.",
+                "evidence_planned": "Shared data services planned: {planned_services}.",
+                "evidence_live": "Shared data services live: {services}.",
+            },
+        },
+    },
+}
 
 
 def _model():
@@ -654,10 +800,15 @@ def content(version: str = "0.7.0") -> dict:
     if features:
         option_specs.update({key: {k: v for k, v in row.items() if k not in ("objective_gate", "objective_fit")}
                              for key, row in OBJECTIVE_OPTIONS.items()})
+        option_specs.update(DATA_OPTIONS)
         names.update(OBJECTIVE_OPTION_NAMES)
+        names.update(DATA_OPTION_NAMES)
         asset_classes.update(OBJECTIVE_ASSET_CLASS)
+        asset_classes.update(DATA_ASSET_CLASS)
         needs_map.update(OBJECTIVE_NEEDS)
+        needs_map.update(DATA_NEEDS)
         categories.update(OBJECTIVE_CATEGORIES)
+        categories.update(DATA_CATEGORIES)
     if set(names) != set(option_specs):
         raise SystemExit(f"option names drifted from the catalog: {set(names) ^ set(option_specs)}")
     if set(asset_classes) != set(names):
@@ -670,6 +821,9 @@ def content(version: str = "0.7.0") -> dict:
         raise SystemExit(f"entity names drifted: {set(ENTITY_DISPLAY) ^ set(m.ENTITY_ERR0)}")
     if set(HEADCOUNT) != {unit(u) for u in m.POOL}:
         raise SystemExit(f"headcount units drifted: {set(HEADCOUNT) ^ {unit(u) for u in m.POOL}}")
+    unlocks = {key: dict(value) for key, value in UNLOCKS.items()}
+    if features:
+        unlocks.update(DATA_UNLOCKS)
     options = {}
     for key, o in option_specs.items():
         row = {
@@ -695,6 +849,8 @@ def content(version: str = "0.7.0") -> dict:
     extra_weights = {key: dict(values) for key, values in KPI_EXTRA_WEIGHTS.items()}
     if features:
         for key, values in OBJECTIVE_KPI_WEIGHTS.items():
+            extra_weights.setdefault(key, {}).update(values)
+        for key, values in DATA_KPI_WEIGHTS.items():
             extra_weights.setdefault(key, {}).update(values)
     kpi_rules = {k: {"base": b, "best": best, "weights": {**dict(w), **extra_weights.get(k, {})}}
                  for k, (b, best, w) in m.KPI_RULES.items()}
@@ -735,7 +891,7 @@ def content(version: str = "0.7.0") -> dict:
         "rollout": {k: {"name": ROLLOUT_NAMES[k], "promotion": v[0], "bass_p": v[1], "bass_q": v[2], "training_per_user": v[3]} for k, v in m.PROMO.items()},
         "no_fit_product": m.NO_FIT_PRODUCT,
         "options": options,
-        "unlocks": UNLOCKS,
+        "unlocks": unlocks,
         "delivery_risk": {"slip_rounds": 1, "developer_hire": "developer", "integration_hire": "integration"},
         "data": {
             "entities": dict(m.ENTITY_ERR0), "cap_entity": cap_entity,
@@ -817,7 +973,7 @@ def content(version: str = "0.7.0") -> dict:
             "rules": OBJECTIVE_RULES,
             "survival": SURVIVAL,
             "competitive_advantage": COMPETITIVE_ADVANTAGE,
-        }} if features else {}),
+        }, "governance": GOVERNANCE} if features else {}),
         "scripts": scripts,
     }
 

@@ -32,8 +32,9 @@ COMMAND_CATEGORIES = {
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
     "model_training": "transformation", "model_objectives": "transformation",
+    "model_governance": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_governance"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
 MODEL_TRAINING_FORMATS = {"class", "online", "vendor", "job"}
@@ -46,6 +47,13 @@ MODEL_BUY_OPTIONAL_FIELDS = {
 }
 MODEL_TRAINING_OPTIONAL_FIELDS = {
     "training_format", "training_provider", "training_hours", "training_practice", "training_coach",
+}
+MODEL_GOVERNANCE_VALUES = {
+    "ownership": {"none", "assigned"},
+    "access": {"open", "role_based", "least_privilege"},
+    "quality_gate": {"none", "validation", "master_match"},
+    "retention": {"none", "statutory"},
+    "audit_cadence": {"none", "sample", "full"},
 }
 MODEL_ROLLOUT_SCORE_FIELDS = {
     "rollout_redesign", "rollout_rights", "rollout_project_team",
@@ -72,6 +80,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_hire": ("kind", "units"),
     "model_training": ("target", "train"),
     "model_objectives": ("objectives",),
+    "model_governance": ("ownership", "access", "quality_gate", "retention", "audit_cadence"),
 }
 NULLABLE_COMMAND_FIELDS = {"primary_for", "entity", "tier", "owner", "sponsor", "asset", "note"}
 
@@ -158,6 +167,11 @@ class CommandV1(StrictModel):
     cutover: str | None = None
     action: str | None = None
     objectives: list[StrictStr] | None = None
+    ownership: str | None = None
+    access: str | None = None
+    quality_gate: str | None = None
+    retention: str | None = None
+    audit_cadence: str | None = None
     # P2 transformation rich decision fields (optional on model_buy; absent = calibrated default).
     addons: dict[str, StrictInt] | None = None
     training_format: str | None = None
@@ -224,6 +238,11 @@ class CommandV1(StrictModel):
                     raise ValueError("model_objectives must select between 1 and 3 objectives")
                 if len(set(self.objectives)) != len(self.objectives):
                     raise ValueError("model_objectives cannot repeat an objective")
+            if self.op == "model_governance":
+                for field, allowed in MODEL_GOVERNANCE_VALUES.items():
+                    value = getattr(self, field)
+                    if value not in allowed:
+                        raise ValueError(f"{field} must be one of {', '.join(sorted(allowed))}")
             for share in (self.train, self.licences):
                 if share is not None and (isinstance(share, bool) or not math.isfinite(share) or not 0 <= share <= 1):
                     raise ValueError("train and licences are shares between 0 and 1")

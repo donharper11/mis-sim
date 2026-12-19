@@ -972,6 +972,74 @@ options:
       - improved_decision_making
     objective_fit:
       improved_decision_making: 1.0
+  nosql_store:
+    name: NoSQL document and sensor store
+    capex: 0.16
+    opex: 0.02
+    lead: 1
+    fit: 0.7
+    kind: buy
+    risk: L
+    caps:
+      nosql_store: 0.85
+    units:
+    - operations
+    - technology
+    - service
+    platform: null
+    store: null
+    need: 7
+    asset_class: infrastructure
+    category: NoSQL store
+    objective_fit:
+      innovation: 0.1
+      improved_decision_making: 0.12
+  hadoop_platform:
+    name: Big-data processing platform (Hadoop)
+    capex: 0.22
+    opex: 0.03
+    lead: 2
+    fit: 0.65
+    kind: buy
+    risk: L
+    caps:
+      big_data_processing: 0.8
+    units:
+    - operations
+    - technology
+    - finance
+    platform: null
+    store: null
+    need: 7
+    asset_class: infrastructure
+    category: Big-data platform
+    objective_fit:
+      operational_excellence: 0.1
+      innovation: 0.1
+      improved_decision_making: 0.1
+  data_mining_workbench:
+    name: Data-mining workbench
+    capex: 0.15
+    opex: 0.018
+    lead: 1
+    fit: 0.7
+    kind: buy
+    risk: L
+    caps:
+      data_mining: 0.75
+      demand_forecasting: 0.3
+    units:
+    - finance
+    - sales_marketing
+    - operations
+    platform: null
+    store: null
+    need: 7
+    asset_class: application
+    category: Data mining
+    objective_fit:
+      customer_supplier_intimacy: 0.1
+      improved_decision_making: 0.14
 unlocks:
   bi_olap:
     requires:
@@ -1017,6 +1085,22 @@ unlocks:
       - hybrid_erp
     max_error: {}
     why: needs ERP accounts payable live
+  data_mining_workbench:
+    requires:
+    - - warehouse
+      - lake
+      - nosql_store
+    - - integration
+    max_error:
+      item: 0.05
+      customer: 0.05
+    why: needs a data store, integration, and item/customer error <= 5%
+  hadoop_platform:
+    requires:
+    - - lake
+      - nosql_store
+    max_error: {}
+    why: needs a data lake or NoSQL store live
 delivery_risk:
   slip_rounds: 1
   developer_hire: developer
@@ -1955,6 +2039,8 @@ kpis:
         master_data_mgmt: 0.25
         mrp_planning: 0.15
         dss_decision_support: 0.1
+        nosql_store: 0.06
+        big_data_processing: 0.08
     K13_recv_err:
       base: 0.06
       best: 0.01
@@ -1983,6 +2069,9 @@ kpis:
         dss_decision_support: 0.15
         ess_executive: 0.05
         innovation_pipeline: 0.08
+        nosql_store: 0.08
+        big_data_processing: 0.12
+        data_mining: 0.08
     K15_ap_match:
       base: 0.7
       best: 0.97
@@ -2045,6 +2134,7 @@ kpis:
         '@service': 0.3
         innovation_pipeline: 0.05
         customer_analytics: 0.1
+        data_mining: 0.1
     K20_turnover:
       base: 0.045
       best: 0.02
@@ -2171,6 +2261,166 @@ objectives:
     summary_text:
       peers: Compared with the other teams in this section on firm score, market share and operating margin.
       solo: 'Solo-section fallback: compared with the opening position on firm score, share and margin.'
+governance:
+  intro: Set simple firm-wide rules for who owns data, who can see it, how new records are checked, how long records are kept,
+    and how often data quality is audited.
+  defaults:
+    ownership: none
+    access: open
+    quality_gate: none
+    retention: none
+    audit_cadence: none
+  fields:
+    ownership:
+      label: Data ownership
+      help: A named owner is accountable for each data area.
+      options:
+        none:
+          label: No named owner
+          description: Nobody is accountable for a data area.
+          cost: 0.0
+        assigned:
+          label: Named data owners
+          description: A named owner answers for each data area; cleansing works better and errors grow more slowly.
+          cost: 0.025
+          drift_multiplier: 0.75
+          cleanse_factor: 0.55
+    access:
+      label: Access to data
+      help: Who can see and change records.
+      options:
+        open:
+          label: Open access
+          description: Everyone can read and change data. Cheap, but weak privacy and control.
+          cost: 0.0
+        role_based:
+          label: Role-based access
+          description: People see only what their role needs; fewer unauthorised changes.
+          cost: 0.02
+          drift_multiplier: 0.9
+        least_privilege:
+          label: Least privilege
+          description: Access is granted by task and reviewed; strongest control at the highest cost.
+          cost: 0.04
+          drift_multiplier: 0.8
+    quality_gate:
+      label: Quality gate for new records
+      help: Checks applied when records are created or changed.
+      options:
+        none:
+          label: No quality gate
+          description: Records are accepted as entered.
+          cost: 0.0
+        validation:
+          label: Validation at entry
+          description: Required fields and ranges are checked at entry; new error growth halves.
+          cost: 0.035
+          drift_multiplier: 0.5
+        master_match:
+          label: Master-data matching
+          description: New records must match governed master data; needs MDM live.
+          cost: 0.055
+          drift_multiplier: 0.25
+          requires:
+          - mdm
+    retention:
+      label: Record retention
+      help: How long records are kept and how they are disposed of.
+      options:
+        none:
+          label: No retention policy
+          description: Records are kept or deleted ad hoc; weak compliance.
+          cost: 0.0
+        statutory:
+          label: Statutory retention
+          description: Records are kept for the legally required period and disposed of on schedule.
+          cost: 0.015
+          drift_multiplier: 0.95
+    audit_cadence:
+      label: Recurring data-quality audit
+      help: A deterministic audit runs when each round closes and reports real data-quality scores.
+      options:
+        none:
+          label: No recurring audit
+          description: No automatic data-quality audit each round.
+          cost: 0.0
+          coverage: none
+        sample:
+          label: Sample audit
+          description: Checks three of six data areas each round; reports real scores at 80% confidence.
+          cost: 0.025
+          coverage: sample
+          sample_entities:
+          - vendor
+          - customer
+          - production
+          confidence: 0.8
+        full:
+          label: Full audit
+          description: Checks all six data areas each round and reports complete scores.
+          cost: 0.05
+          coverage: all
+          confidence: 1.0
+  audit:
+    issue_threshold: 0.05
+    dimension_multipliers:
+      completeness: 0.8
+      accuracy: 1.0
+      uniqueness: 0.5
+    dimension_labels:
+      completeness: Complete
+      accuracy: Accurate
+      uniqueness: Unique
+    no_report_text: No recurring audit report yet. Choose a sample or full audit and save the policy; the report appears after
+      the round closes.
+    first_audit_text: First audit
+    no_change_text: No change
+    remediation:
+      vendor: Assign a vendor-master owner, clean duplicate supplier records and validate new vendors at entry.
+      item: Reconcile stock counts and item records, then add a validation gate for new items.
+      bom: Check bill-of-material versions against the plant and lock changes behind an owner.
+      customer: Merge duplicate customer records and keep one customer master across sales and service.
+      production: Complete batch records and enforce required fields at the line.
+      employee: Reconcile payroll and HR records and require an employee ID on every change.
+  file_silo:
+    heading: File-environment problems
+    intro: Problems the textbook links to file-based data. Each one is derived from the live estate and the choices above.
+    status_labels:
+      open: Open problem
+      reducing: Improving
+      resolved: Resolved
+    items:
+      data_redundancy:
+        label: Data redundancy and inconsistency
+        fix: Assign data owners, cleanse the records and add master data management.
+        evidence_none: No master data management is live; average error across the six data areas is {avg_error}%.
+        evidence_planned: Master data management is planned; average error across the six data areas is {avg_error}%.
+        evidence_live: Master data management is live; average error across the six data areas is {avg_error}%.
+      program_data_dependence:
+        label: Program-data dependence
+        fix: Add integration and master data management so applications share data instead of passing files.
+        evidence_none: No modern data services are live. Applications still pass files between inherited spreadsheets and
+          databases.
+        evidence_planned: 'Planned modern data services: {planned_services}. Inherited spreadsheets and databases remain where
+          no system replaces them.'
+        evidence_live: 'Modern data services live: {live_services}. Inherited spreadsheets and databases remain where no system
+          replaces them.'
+      inflexibility:
+        label: Inflexibility
+        fix: Add a warehouse, data lake or NoSQL store for changing reporting, sensor and unstructured-data needs.
+        evidence_none: No modern data store is live for changing reporting, sensor or unstructured-data needs.
+        evidence_planned: 'Modern data stores planned: {planned_stores}.'
+        evidence_live: 'Modern data stores live: {stores}.'
+      poor_security:
+        label: Poor security and privacy control
+        fix: Set role-based or least-privilege access and add security controls.
+        evidence: 'Access policy: {access}. Strongest security add-on: {security_level}%.'
+      no_sharing:
+        label: No sharing across units
+        fix: Connect systems with integration, master data and shared collaboration.
+        evidence_none: No shared data services are live; each unit keeps its own files.
+        evidence_planned: 'Shared data services planned: {planned_services}.'
+        evidence_live: 'Shared data services live: {services}.'
 scripts:
   competent:
   - round: 1

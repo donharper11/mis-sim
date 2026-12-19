@@ -152,6 +152,7 @@ function dashboardLive(view) {
   return {
     closed: Boolean(latest),
     competitiveAdvantage: view?.objectives?.competitive_advantage || null,
+    latestAudit: latest?.audit_report || null,
     round: latest?.round ?? null,
     currentRound: view?.round ?? null,
     firmScore: latest?.firm_score || "",
@@ -211,6 +212,13 @@ async function saveMarket(instanceId, props, facts, plan) {
       commands.length = 0;
       commands.push(...withoutOld);
     }
+    const selectedGovernance = props.live?.governance?.selected;
+    if (selectedGovernance && typeof selectedGovernance === "object" && Object.keys(selectedGovernance).length) {
+      const withoutOld = commands.filter((command) => command.op !== "model_governance");
+      withoutOld.push({ key: "governance_current", op: "model_governance", ...selectedGovernance });
+      commands.length = 0;
+      commands.push(...withoutOld);
+    }
     const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
       expected_revision: props.live.revision,
       commands,
@@ -243,6 +251,28 @@ async function saveObjectives(instanceId, props, facts, selected, revision) {
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The IS objectives could not be saved.") };
+  }
+}
+
+async function saveGovernance(instanceId, props, facts, selected, revision) {
+  try {
+    const base = (props.live?.decisions || []).filter((command) => command && command.op !== "model_governance");
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: revision != null ? revision : props.live.revision,
+      commands: [...base, { key: "governance_current", op: "model_governance", ...selected }],
+    });
+    const view = response.data;
+    props.live = {
+      ...props.live,
+      revision: view.revision,
+      governance: view.governance || null,
+      budget: view.budget || props.live.budget,
+      decisions: view.decisions || [],
+    };
+    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    return { ok: true, data: view };
+  } catch (error) {
+    return { error: errorMessage(error, "The governance policy could not be saved.") };
   }
 }
 
@@ -463,6 +493,9 @@ export default function DesignScreen({ view, context }) {
           }
           screenProps.live = mapLive(response.data);
           screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
+          if (view === "data") {
+            screenProps.onSaveGovernance = (selected, revision) => saveGovernance(instanceId, screenProps, facts, selected, revision);
+          }
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, `The ${screenName} could not be loaded.`));
           return;

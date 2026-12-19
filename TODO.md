@@ -248,8 +248,15 @@ rebind live sections without an explicit decision.
   [Laudon Ch 1 report](docs/laudon-ch1-objectives-2026-12-19.md);
   `test_transformation_objectives.py` (11 passed), `prove_objectives.py` (9 checks, clean
   diagnostics), existing 0.7.0 proofs passed. **Next queued slice:** CURRIC-03 (Ch 6).
-- [ ] **CURRIC-03 — QUEUED:** Ch 6 compact governance policy + recurring deterministic
-  data-quality audit, file-silo diagnostics, NoSQL/Hadoop/data-mining options.
+- [x] **CURRIC-03 — DONE (2026-12-19):** Ch 6 compact governance policy, recurring
+  deterministic data-quality audit, file-silo diagnostics, and NoSQL/Hadoop/data-mining
+  options. `model_governance` (ownership, access, quality gate, retention, audit cadence),
+  cost/effect/prerequisite tests, audit report persisted in team state and round records,
+  Data hub governance/audit/file-silo UI, Marketplace/Infrastructure options and
+  Dashboard/Debrief audit summaries. Evidence:
+  [Laudon Ch 6 report](docs/laudon-ch6-governance-2026-12-19.md);
+  `test_transformation_governance.py` (9 passed), `prove_governance.py` (10 checks, clean
+  diagnostics), objectives and 0.7.0 proofs passed. **Next queued slice:** CURRIC-04 (Ch 9).
 - [ ] **CURRIC-04 — QUEUED:** Ch 9 supporting Bullwhip Index (turnover/supplier reliability/
   forecast accuracy), operational vs analytical CRM, SCM/ERP/MES/CRM outcome wiring.
 - [ ] **CURRIC-05 — QUEUED:** Ch 2 TPS/MIS/DSS/ESS system roles, DSS/ESS derivation from

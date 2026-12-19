@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from app.simulation.models import SimulationRunV1, SimulationSheetV1
 from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, MODEL_TRAINING_OPTIONAL_FIELDS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
+from app.transformation.governance import GovernanceError, validate_policy as validate_governance_policy
 from app.transformation.objectives import ObjectiveError, validate_selection as validate_objective_selection
 from app.transformation.models import TransformationRoundV1
 
@@ -71,6 +72,11 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
             first.append(item)
         elif op == "model_objectives":
             first.append({"objectives": list(command.get("objectives") or [])})
+        elif op == "model_governance":
+            first.append({"governance": {
+                field: command.get(field) for field in
+                ("ownership", "access", "quality_gate", "retention", "audit_cadence")
+            }})
         elif op == "model_buy":
             item = {"buy": command["option"], "rollout": command["rollout"], "train": float(command["train"]),
                     "licences": float(command["licences"]), "cutover": command["cutover"]}
@@ -106,6 +112,14 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
         try:
             validate_objective_selection(content, d["objectives"])
         except ObjectiveError as exc:
+            raise DecisionError(str(exc)) from exc
+    governance_decisions = [d for d in decisions if "governance" in d]
+    if len(governance_decisions) > 1:
+        raise DecisionError("save only one governance policy each round")
+    for d in governance_decisions:
+        try:
+            validate_governance_policy(content, d["governance"])
+        except GovernanceError as exc:
             raise DecisionError(str(exc)) from exc
     for d in decisions:
         if "existing_training" in d:

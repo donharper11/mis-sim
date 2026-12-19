@@ -135,6 +135,13 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <span style="font-size:13px;color:#44546F">{{caScore}} <span style="color:#5E6B81">after round {{caRound}} · from firm score, market share and operating margin</span></span>
 </div>
 </sc-if>
+<sc-if value="{{auditHas}}" hint-placeholder-val="{{ false }}">
+<div style="padding:8px 12px;border:1px solid #DCDFE4;border-radius:7px;background:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">
+<span style="font-size:12px;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">Latest data audit</span>
+<span class="pill" style="background:{{auditBadgeBg}};color:{{auditBadgeFg}}">{{auditBadge}}</span>
+<span style="font-size:13px;color:#44546F">{{auditSummary}} <span style="color:#5E6B81">after round {{auditRound}}</span></span>
+</div>
+</sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:12px;align-items:stretch">
 <section class="dc-card" aria-label="Performance index" style="background:#172B4D;color:#fff;border-color:#172B4D;min-height:188px;justify-content:space-between">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
@@ -559,6 +566,9 @@ class Component extends DCLogic {
     var liveTabs = [['scorecard', 'Scorecard'], ['performance', 'Performance'], ['industry', 'Industry']].map(function (x) { var on = liveTab === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ liveTab: x[0] }); } }; });
     var ca = live && live.competitiveAdvantage ? live.competitiveAdvantage : null;
     var caCol = ca && ca.key === 'leader' ? ['#DCFFF1', '#216E4E'] : (ca && ca.key === 'contender' ? ['#E9F2FF', '#0055CC'] : ['#F1F2F4', '#44546F']);
+    var audit = live && live.latestAudit ? live.latestAudit : null;
+    var auditBadge = audit ? (audit.issues_count ? audit.issues_count + ' issue' + (audit.issues_count === 1 ? '' : 's') : 'Clear') : '';
+    var auditCol = audit && audit.issues_count ? ['#FFF7D6', '#7F5F01'] : ['#DCFFF1', '#216E4E'];
     return {
       showSample: !live,
       showLive: !!base,
@@ -566,6 +576,8 @@ class Component extends DCLogic {
       showClosed: closed,
       caHasResult: !!ca, caBadge: ca ? ca.label : '', caBadgeBg: caCol[0], caBadgeFg: caCol[1],
       caScore: ca ? ca.score_text : '', caRound: ca ? String(ca.round != null ? ca.round : '') : '',
+      auditHas: !!audit, auditBadge: auditBadge, auditBadgeBg: auditCol[0], auditBadgeFg: auditCol[1],
+      auditSummary: audit ? audit.summary : '', auditRound: audit ? String(audit.round != null ? audit.round : '') : '',
       liveTabs: liveTabs,
       scorecardLabel: closed ? 'Round result' : 'Scorecard',
       isScorecard: liveTab === 'scorecard', isPerformance: liveTab === 'performance', isIndustry: liveTab === 'industry',

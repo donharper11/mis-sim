@@ -180,5 +180,7 @@ export function mapLive(view) {
     decisionFields: view?.decision_fields || {},
     platform: view?.platform?.label || "",
     objectives: view?.objectives || null,
+    governance: view?.governance || null,
+    decisions: Array.isArray(view?.decisions) ? view.decisions : [],
   };
 }

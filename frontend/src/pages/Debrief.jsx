@@ -22,6 +22,7 @@ export default function Debrief({ data, instanceId, transformation }) {
     const history = [...(transformation.history || [])].reverse();
     const objectives = transformation.objectives || {};
     const advantage = objectives.competitive_advantage || null;
+    const latestAudit = [...(transformation.history || [])].reverse().find((row) => row.audit_report)?.audit_report || null;
     return (
       <div className="debrief-page">
         <section className="components-context">
@@ -43,6 +44,22 @@ export default function Debrief({ data, instanceId, transformation }) {
             <div>
               <p className="eyebrow">IS strategic objectives</p>
               <p className="components-muted">{(objectives.catalog || []).filter((item) => objectives.selected.includes(item.key)).map((item) => item.label).join(" · ")}</p>
+            </div>
+          </section>
+        )}
+        {latestAudit && (
+          <section className="debrief-causal" aria-label="Data-quality audit">
+            <div className="components-panel-heading">
+              <div>
+                <h2>Data-quality audit</h2>
+                <p className="components-muted">{latestAudit.summary} {latestAudit.sample_note}</p>
+              </div>
+              <span className="components-muted">Round {latestAudit.round} · {latestAudit.label}</span>
+            </div>
+            <div className="debrief-grid">
+              <article><h3>Coverage</h3><p>{latestAudit.coverage_label}</p><p>Confidence {Math.round((latestAudit.confidence || 0) * 100)}%</p></article>
+              <article><h3>Issues found</h3><p>{latestAudit.issues_count} of {latestAudit.checked_count} checked data areas</p><p>Average error {latestAudit.average_error_text}</p></article>
+              <article><h3>Remediation</h3><p>{(latestAudit.entities || []).filter((entry) => entry.checked && entry.issue).slice(0, 3).map((entry) => `${entry.name}: ${entry.remediation}`).join(" · ") || "No material issues in the checked areas."}</p></article>
             </div>
           </section>
         )}
