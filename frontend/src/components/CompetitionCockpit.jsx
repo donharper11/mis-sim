@@ -613,7 +613,7 @@ export function IndustryBoard({ competition, compact = false }) {
           Your score and standing are relative to your own starting baseline and your peers, not to a strategy-specific scorecard.
         </p>
       ) : (
-        <p className="cc-muted cc-small">Round 1 has not closed yet; starting shares show each company's opening posture against the incumbents.</p>
+        <p className="cc-muted cc-small">Round 1 has not closed yet; starting shares show the opening posture of each company against the incumbents.</p>
       )}
     </section>
   );
