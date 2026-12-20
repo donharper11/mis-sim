@@ -1,0 +1,866 @@
+# Competitive causal model prototype pack
+# All tables are authored content; the engine formulas live in model.py/ledger.py/scoring.py.
+meta:
+  name: "competitive_causal_prototype"
+  version: "0.1.0"
+  rounds: 10
+  currency: "USD millions"
+  volume_unit: "MWh"
+
+constants:
+  market:
+    reference_price: 0.10          # $M per MWh (=$100/kWh)
+    price_decline: 0.015           # per round
+    season: [1.00, 1.03, 1.07, 0.90]
+    industry_cost_per_unit: 0.0747 # $M per MWh, reference for cost advantage
+    industry_cost_decline: 0.004
+    price_factor_min: 0.85
+    price_factor_max: 1.15
+    price_sensitivity: 2.5
+    incumbent_affinity: 1.00
+  plant:
+    capacity0: 420.0               # MWh per round
+    conversion_fixed: 2.40         # $M per round
+    downtime_cost: 4.00            # $M per round * (1 - uptime)
+    unit_run_base: 3.02            # $M per round
+    carry_rate: 0.03
+    base_material_cost: 0.05       # $M per MWh before supplier multiplier
+    yield_base: 0.88
+    safety_stock: 0.05
+    flex_band_base: 0.20
+    flex_band_extra_per_cap: 0.10
+    flex_band_cap: 0.35
+    flex_material_premium: 0.15
+    flex_overtime_per_unit: 0.01
+    industry_avg_cost: 0.0747
+    base_net_income_tax_rate: 0.20
+  finance:
+    transformation_budget_per_round: 1.50
+    service_life_default: 8
+    emergency_debt_rate: 0.10
+  support:
+    base_hours: 2000
+    hours_per_support_hire: 400
+    support_hire_cost_per_round: 0.02
+  training:
+    rollout_cost_per_user: {none: 0.0, basic: 0.0002, role: 0.0006}
+    rollout_promotion: {none: 0.20, basic: 0.60, role: 0.95}
+    rollout_bass_p: {none: 0.03, basic: 0.08, role: 0.15}
+    rollout_bass_q: {none: 0.30, basic: 0.35, role: 0.55}
+    cutover_capex_multiplier: {bigbang: 1.00, phased: 1.10}
+    cutover_price_score: {bigbang: 0.50, phased: 0.90}
+    existing_per_user: 0.0002
+  rollout_assets:
+    redesign: 0.20
+    rights: 0.03
+    sponsor: 0.02
+    power_users: 0.06
+    incentives: 0.05
+  data:
+    audit_cost: 0.03
+    cleanse_cost: 0.04
+    cleanse_factor: 0.60
+    cleanse_floor: 0.02
+    cleanse_stop: 0.02
+    ungoverned_drift: 0.005
+    audit_error_reduction: 0.005
+    error_ceiling: 0.30
+  programs:
+    technical_college_partnership:
+      cost: 0.10
+      lead_reduction: 1
+      active_rounds: 2
+      turnover_bonus: 0.0015
+    change_sprint:
+      cost: 0.08
+      change_capacity_bonus: 0.25
+      trust_bonus: 0.03
+      active_rounds: 1
+  change:
+    fatigue_adoption_floor: 0.55
+    fatigue_adoption_slope: 0.45
+    fatigue_trust_slope: 0.12
+    fatigue_turnover_slope: 0.008
+    workaround_beta: 2.5
+    appeal_weights: {fit: 0.40, ease: 0.25, trust: 0.15, switching: 0.20}
+  strategy:
+    change_cost_after_free: 0.48
+    free_through_round: 2
+    change_until_round: 5
+    lock_round: 6
+    disruption_rounds: 2
+  objectives:
+    min_selected: 1
+    max_selected: 3
+    free_through_round: 2
+    change_until_round: 5
+    lock_round: 6
+    change_cost: 0.25
+    distraction_per_extra: 0.12
+    objective_mult_base: 0.88
+    objective_mult_span: 0.24
+  coherence:
+    option_mult_base: 0.80
+    option_mult_span: 0.40
+    combined_floor: 0.75
+    combined_cap: 1.25
+
+strategies:
+  cost_leadership:
+    name: Cost Leadership
+    family_weights: {ops: 0.45, customer: 0.10, supply: 0.20, data_ai: 0.20, innovation: 0.05}
+    objective_fit:
+      operational_excellence: 1.00
+      improved_decision_making: 0.55
+      customer_supplier_intimacy: 0.35
+      innovation: 0.15
+    segment_affinity: {volume_oem: 1.00, premium_ess: 0.55, service_industrial: 0.55, innovation_ev: 0.35}
+    price_policy:
+      pass_through: 0.65
+      quality_premium: 0.00
+      service_premium: 0.00
+      innovation_premium: 0.00
+      min_margin: 0.02
+  differentiation:
+    name: Differentiation
+    family_weights: {ops: 0.15, customer: 0.35, supply: 0.05, data_ai: 0.15, innovation: 0.30}
+    objective_fit:
+      innovation: 1.00
+      customer_supplier_intimacy: 0.65
+      improved_decision_making: 0.60
+      operational_excellence: 0.25
+    segment_affinity: {volume_oem: 0.55, premium_ess: 0.95, service_industrial: 0.65, innovation_ev: 0.90}
+    price_policy:
+      pass_through: 0.10
+      quality_premium: 0.10
+      service_premium: 0.08
+      innovation_premium: 0.05
+      min_margin: 0.02
+  customer_supplier_intimacy:
+    name: Customer and Supplier Intimacy
+    family_weights: {ops: 0.10, customer: 0.30, supply: 0.35, data_ai: 0.20, innovation: 0.05}
+    objective_fit:
+      customer_supplier_intimacy: 1.00
+      improved_decision_making: 0.55
+      operational_excellence: 0.30
+      innovation: 0.20
+    segment_affinity: {volume_oem: 0.70, premium_ess: 0.60, service_industrial: 1.00, innovation_ev: 0.50}
+    price_policy:
+      pass_through: 0.20
+      quality_premium: 0.02
+      service_premium: 0.06
+      innovation_premium: 0.00
+      min_margin: 0.02
+  focus_strategy:
+    name: Focus Strategy
+    family_weights: {ops: 0.20, customer: 0.35, supply: 0.10, data_ai: 0.25, innovation: 0.10}
+    objective_fit:
+      customer_supplier_intimacy: 1.00
+      improved_decision_making: 0.70
+      innovation: 0.45
+      operational_excellence: 0.30
+    segment_affinity: {volume_oem: 0.45, premium_ess: 0.85, service_industrial: 0.80, innovation_ev: 0.45}
+    price_policy:
+      pass_through: 0.25
+      quality_premium: 0.06
+      service_premium: 0.06
+      innovation_premium: 0.02
+      min_margin: 0.02
+
+objectives:
+  operational_excellence:
+    name: Operational Excellence
+    unlock_note: "Unlocks process automation kit and quality control tower"
+  innovation:
+    name: New Products, Services & Business Models
+    unlock_note: "Unlocks innovation lab and servitization platform"
+  customer_supplier_intimacy:
+    name: Customer & Supplier Intimacy
+    unlock_note: "Unlocks supplier collaboration exchange and customer value platform"
+  improved_decision_making:
+    name: Improved Decision Making
+    unlock_note: "Unlocks decision modelling suite and executive strategy cockpit"
+
+addons:
+  integration:
+    name: Integration and master data
+    capex: 0.06
+    opex: 0.006
+    caps: {data_integration: 0.06, master_data_mgmt: 0.05}
+  analytics:
+    name: Analytics and AI
+    capex: 0.08
+    opex: 0.008
+    caps: {reporting_olap: 0.04, demand_forecasting: 0.03, ai_invoice_matching: 0.025, ai_vision_quality: 0.025}
+  automation:
+    name: Workflow automation
+    capex: 0.05
+    opex: 0.005
+    caps: {production_execution: 0.04, ap_three_way_match: 0.04, quality_control: 0.03}
+  security:
+    name: Security and monitoring
+    capex: 0.06
+    opex: 0.006
+    caps: {it_monitoring: 0.04, platform_redundancy: 0.04}
+
+data:
+  entities:
+    vendor: 0.14
+    item: 0.09
+    bom: 0.08
+    customer: 0.11
+    production: 0.15
+    employee: 0.07
+  cap_entity:
+    production_execution: [production]
+    quality_control: [production]
+    ai_vision_quality: [production]
+    process_automation: [production]
+    inventory_tracking: [item]
+    mrp_planning: [bom]
+    ap_three_way_match: [vendor]
+    ai_invoice_matching: [vendor]
+    supplier_collaboration: [vendor]
+    supplier_visibility: [vendor]
+    transport_management: [vendor]
+    service_case_mgmt: [customer]
+    customer_360: [customer]
+    sales_pipeline: [customer]
+    customer_portal: [customer]
+    customer_analytics: [customer]
+    ai_churn_prediction: [customer]
+    servitization: [customer]
+    innovation_pipeline: [customer]
+    demand_forecasting: [item, customer]
+    data_store: ALL
+    data_integration: ALL
+    master_data_mgmt: ALL
+    reporting_olap: ALL
+    dss_decision_support: ALL
+    ess_executive: ALL
+    gl_consolidation: ALL
+    it_monitoring: ALL
+    platform_redundancy: ALL
+    edi_customer: [customer]
+
+unit_groups:
+  operations:
+    name: Operations
+    users: 90
+    change_capacity: 120
+    workaround: 0.50
+  commercial:
+    name: Commercial (Sales & Service)
+    users: 54
+    change_capacity: 90
+    workaround: 0.55
+  supply:
+    name: Supply & Logistics
+    users: 66
+    change_capacity: 100
+    workaround: 0.48
+  finance_corporate:
+    name: Finance & Corporate
+    users: 63
+    change_capacity: 85
+    workaround: 0.50
+
+unit_cap_prefs:
+  operations:
+    production_execution: 0.28
+    quality_control: 0.18
+    process_automation: 0.14
+    inventory_tracking: 0.12
+    mrp_planning: 0.14
+    data_integration: 0.05
+    demand_forecasting: 0.05
+    data_store: 0.04
+  commercial:
+    service_case_mgmt: 0.24
+    customer_360: 0.20
+    customer_portal: 0.16
+    sales_pipeline: 0.14
+    customer_analytics: 0.14
+    ai_churn_prediction: 0.08
+    servitization: 0.04
+  supply:
+    supplier_collaboration: 0.20
+    supplier_visibility: 0.14
+    transport_management: 0.14
+    inventory_tracking: 0.14
+    mrp_planning: 0.10
+    edi_customer: 0.08
+    ap_three_way_match: 0.10
+    ai_invoice_matching: 0.06
+    data_integration: 0.04
+  finance_corporate:
+    gl_consolidation: 0.18
+    ap_three_way_match: 0.14
+    master_data_mgmt: 0.14
+    reporting_olap: 0.15
+    dss_decision_support: 0.14
+    it_monitoring: 0.05
+    platform_redundancy: 0.05
+    data_integration: 0.08
+    ess_executive: 0.07
+
+segments:
+  - key: volume_oem
+    name: Volume OEM
+    base_units: 522
+    bass_p: 0.12
+    bass_q: 0.35
+    market_growth_max: 0.40
+    beta: 2.4
+    inertia: 0.25
+    weights: {price_value: 0.35, availability: 0.25, quality: 0.15, ease: 0.10, service: 0.05, innovation: 0.10}
+    ideals: {price_value: 0.90, availability: 0.85, quality: 0.70, ease: 0.65, service: 0.55, innovation: 0.40}
+  - key: premium_ess
+    name: Premium ESS
+    base_units: 357
+    bass_p: 0.10
+    bass_q: 0.42
+    market_growth_max: 0.48
+    beta: 2.6
+    inertia: 0.25
+    weights: {price_value: 0.10, availability: 0.20, quality: 0.30, ease: 0.05, service: 0.15, innovation: 0.20}
+    ideals: {price_value: 0.60, availability: 0.85, quality: 0.95, ease: 0.65, service: 0.80, innovation: 0.75}
+  - key: service_industrial
+    name: Service & Industrial
+    base_units: 275
+    bass_p: 0.08
+    bass_q: 0.38
+    market_growth_max: 0.36
+    beta: 2.2
+    inertia: 0.30
+    weights: {price_value: 0.10, availability: 0.20, quality: 0.10, ease: 0.25, service: 0.30, innovation: 0.05}
+    ideals: {price_value: 0.65, availability: 0.85, quality: 0.75, ease: 0.90, service: 0.95, innovation: 0.55}
+  - key: innovation_ev
+    name: Innovation & EV
+    base_units: 220
+    bass_p: 0.14
+    bass_q: 0.45
+    market_growth_max: 0.55
+    beta: 2.6
+    inertia: 0.25
+    weights: {price_value: 0.10, availability: 0.10, quality: 0.20, ease: 0.10, service: 0.15, innovation: 0.35}
+    ideals: {price_value: 0.60, availability: 0.75, quality: 0.85, ease: 0.75, service: 0.70, innovation: 0.95}
+
+incumbents:
+  - key: meridian
+    name: Meridian Energy Group
+    attributes: {price_value: 0.50, quality: 0.82, availability: 0.72, ease: 0.68, service: 0.86, innovation: 0.62}
+    drift: {quality: 0.006, service: 0.006, innovation: 0.008, availability: 0.004, ease: 0.004, price_value: 0.0}
+  - key: atlas
+    name: Atlas Power Cells
+    attributes: {price_value: 0.84, quality: 0.58, availability: 0.82, ease: 0.52, service: 0.40, innovation: 0.38}
+    drift: {price_value: 0.004, availability: 0.006, quality: 0.004, ease: 0.0, service: 0.0, innovation: 0.002}
+
+suppliers:
+  total_capacity_base: 840.0
+  capacity_growth: 0.050
+  allocation_power: 2.0
+  scarcity_events:
+    - {round: 4, supplier: corrow, multiplier: 0.78, premium: 0.12}
+    - {round: 8, supplier: northfield, multiplier: 0.85, premium: 0.08}
+  list:
+    - key: northfield
+      name: Northfield Cathode
+      capacity_share: 0.40
+      weights: {visibility: 0.6, payment: 0.2, stability: 0.2}
+    - key: baylin
+      name: Baylin Materials
+      capacity_share: 0.35
+      weights: {visibility: 0.2, payment: 0.6, stability: 0.2}
+    - key: corrow
+      name: Corrow Chemicals
+      capacity_share: 0.25
+      weights: {visibility: 0.2, payment: 0.2, stability: 0.6}
+
+options:
+  - key: hybrid_plat
+    name: Hybrid platform
+    category: Platform
+    family_mix: {ops: 0.30, data_ai: 0.70}
+    capex: 0.60
+    opex: 0.07
+    lead: 2
+    service_life: 8
+    caps: {it_monitoring: 0.80, platform_redundancy: 0.90}
+    unit_scope: {operations: 0.40, commercial: 0.15, supply: 0.20, finance_corporate: 0.25}
+    change_load: 15
+  - key: cloud
+    name: Public cloud
+    category: Platform
+    family_mix: {ops: 0.20, data_ai: 0.80}
+    capex: 0.30
+    opex: 0.10
+    lead: 1
+    service_life: 8
+    caps: {it_monitoring: 0.70, platform_redundancy: 0.80}
+    unit_scope: {operations: 0.30, commercial: 0.20, supply: 0.20, finance_corporate: 0.30}
+    change_load: 10
+  - key: siemens_mes
+    name: Siemens MES
+    category: MES
+    family_mix: {ops: 1.0}
+    capex: 0.90
+    opex: 0.06
+    lead: 2
+    service_life: 8
+    caps: {production_execution: 0.80, quality_control: 0.80, process_automation: 0.35}
+    unit_scope: {operations: 1.0}
+    change_load: 28
+  - key: hybrid_mes
+    name: Hybrid MES
+    category: MES
+    family_mix: {ops: 1.0}
+    capex: 1.10
+    opex: 0.06
+    lead: 2
+    service_life: 8
+    caps: {production_execution: 0.90, quality_control: 0.80, process_automation: 0.40}
+    unit_scope: {operations: 1.0}
+    change_load: 30
+  - key: erp_core
+    name: ERP core
+    category: ERP
+    family_mix: {ops: 0.55, data_ai: 0.45}
+    capex: 1.60
+    opex: 0.11
+    lead: 2
+    service_life: 8
+    caps: {inventory_tracking: 0.75, mrp_planning: 0.80, gl_consolidation: 0.85, ap_three_way_match: 0.80, production_execution: 0.20}
+    unit_scope: {operations: 0.35, supply: 0.35, finance_corporate: 0.30}
+    change_load: 35
+  - key: hybrid_erp
+    name: Hybrid ERP
+    category: ERP
+    family_mix: {ops: 0.55, data_ai: 0.45}
+    capex: 2.10
+    opex: 0.13
+    lead: 2
+    service_life: 8
+    caps: {inventory_tracking: 0.80, mrp_planning: 0.90, gl_consolidation: 0.90, ap_three_way_match: 0.90, production_execution: 0.25}
+    unit_scope: {operations: 0.35, supply: 0.35, finance_corporate: 0.30}
+    change_load: 36
+  - key: salesforce
+    name: Salesforce CRM
+    category: CRM
+    family_mix: {customer: 1.0}
+    capex: 0.40
+    opex: 0.06
+    lead: 1
+    service_life: 8
+    caps: {service_case_mgmt: 0.80, customer_360: 0.90, sales_pipeline: 0.90, customer_portal: 0.70}
+    unit_scope: {commercial: 0.90, supply: 0.05, finance_corporate: 0.05}
+    change_load: 18
+  - key: hubspot
+    name: HubSpot CRM
+    category: CRM
+    family_mix: {customer: 1.0}
+    capex: 0.15
+    opex: 0.03
+    lead: 1
+    service_life: 8
+    caps: {service_case_mgmt: 0.40, customer_360: 0.70, sales_pipeline: 0.80, customer_portal: 0.40}
+    unit_scope: {commercial: 0.90, supply: 0.05, finance_corporate: 0.05}
+    change_load: 12
+  - key: supplier_exchange
+    name: Supplier collaboration exchange
+    category: Supply chain
+    family_mix: {supply: 0.7, data_ai: 0.3}
+    capex: 0.28
+    opex: 0.035
+    lead: 1
+    service_life: 8
+    caps: {supplier_collaboration: 0.90, supplier_visibility: 0.75}
+    unit_scope: {supply: 0.60, operations: 0.20, finance_corporate: 0.20}
+    change_load: 16
+  - key: edi
+    name: EDI service
+    category: Supply chain
+    family_mix: {supply: 0.5, customer: 0.5}
+    capex: 0.15
+    opex: 0.02
+    lead: 1
+    service_life: 8
+    caps: {edi_customer: 0.80, supplier_collaboration: 0.20}
+    unit_scope: {supply: 0.50, commercial: 0.50}
+    change_load: 10
+  - key: scm_suite
+    name: Supply chain suite
+    category: Supply chain
+    family_mix: {supply: 0.7, ops: 0.3}
+    capex: 0.70
+    opex: 0.07
+    lead: 2
+    service_life: 8
+    caps: {supplier_collaboration: 0.70, transport_management: 0.70, demand_forecasting: 0.40}
+    unit_scope: {supply: 0.70, operations: 0.30}
+    change_load: 24
+  - key: warehouse
+    name: Data warehouse
+    category: Data
+    family_mix: {data_ai: 1.0}
+    capex: 0.25
+    opex: 0.05
+    lead: 1
+    service_life: 8
+    caps: {data_store: 0.80}
+    unit_scope: {operations: 0.20, commercial: 0.20, supply: 0.30, finance_corporate: 0.30}
+    change_load: 10
+  - key: integration
+    name: Integration platform
+    category: Data
+    family_mix: {data_ai: 1.0}
+    capex: 0.20
+    opex: 0.04
+    lead: 1
+    service_life: 8
+    caps: {data_integration: 0.80}
+    unit_scope: {operations: 0.25, commercial: 0.25, supply: 0.25, finance_corporate: 0.25}
+    change_load: 10
+  - key: mdm
+    name: Master data management
+    category: Data
+    family_mix: {data_ai: 1.0}
+    capex: 0.25
+    opex: 0.03
+    lead: 2
+    service_life: 8
+    caps: {master_data_mgmt: 0.80}
+    unit_scope: {operations: 0.20, commercial: 0.20, supply: 0.25, finance_corporate: 0.35}
+    change_load: 12
+  - key: bi_olap
+    name: BI / OLAP
+    category: Data
+    family_mix: {data_ai: 1.0}
+    capex: 0.10
+    opex: 0.03
+    lead: 1
+    service_life: 8
+    caps: {reporting_olap: 0.80}
+    unit_scope: {commercial: 0.30, supply: 0.30, finance_corporate: 0.40}
+    change_load: 8
+    requires_live: [[warehouse], [integration]]
+  - key: ml_forecast
+    name: ML forecasting
+    category: AI
+    family_mix: {data_ai: 1.0}
+    capex: 0.30
+    opex: 0.04
+    lead: 1
+    service_life: 8
+    caps: {demand_forecasting: 0.90}
+    unit_scope: {operations: 0.30, commercial: 0.30, supply: 0.40}
+    change_load: 10
+    requires_live: [[warehouse], [integration]]
+    max_error: {item: 0.05, customer: 0.05}
+  - key: ai_invoice
+    name: AI invoice matching
+    category: AI
+    family_mix: {data_ai: 0.5, ops: 0.5}
+    capex: 0.15
+    opex: 0.02
+    lead: 1
+    service_life: 8
+    caps: {ai_invoice_matching: 0.90}
+    unit_scope: {supply: 0.40, finance_corporate: 0.60}
+    change_load: 8
+    requires_live: [[erp_core, hybrid_erp]]
+  - key: ai_vision
+    name: AI vision quality
+    category: AI
+    family_mix: {data_ai: 0.3, ops: 0.7}
+    capex: 0.50
+    opex: 0.04
+    lead: 2
+    service_life: 8
+    caps: {ai_vision_quality: 0.90}
+    unit_scope: {operations: 1.0}
+    change_load: 14
+    requires_live: [[siemens_mes, hybrid_mes]]
+    max_error: {production: 0.05}
+  - key: ai_churn
+    name: AI churn prediction
+    category: AI
+    family_mix: {data_ai: 0.4, customer: 0.6}
+    capex: 0.20
+    opex: 0.01
+    lead: 1
+    service_life: 8
+    caps: {ai_churn_prediction: 0.80}
+    unit_scope: {commercial: 1.0}
+    change_load: 8
+    requires_live: [[salesforce, hubspot]]
+    max_error: {customer: 0.05}
+  - key: process_kit
+    name: Process automation kit
+    category: Process automation
+    family_mix: {ops: 1.0}
+    capex: 0.30
+    opex: 0.035
+    lead: 1
+    service_life: 8
+    caps: {process_automation: 0.85, quality_control: 0.40}
+    unit_scope: {operations: 0.70, supply: 0.30}
+    change_load: 16
+    objective_gate: operational_excellence
+  - key: quality_tower
+    name: Quality control tower
+    category: Quality
+    family_mix: {ops: 1.0}
+    capex: 0.26
+    opex: 0.03
+    lead: 1
+    service_life: 8
+    caps: {quality_control: 0.80, production_execution: 0.40}
+    unit_scope: {operations: 1.0}
+    change_load: 14
+    objective_gate: operational_excellence
+  - key: innovation_lab
+    name: Innovation lab and digital twin
+    category: Innovation
+    family_mix: {innovation: 0.8, data_ai: 0.2}
+    capex: 0.40
+    opex: 0.045
+    lead: 2
+    service_life: 8
+    caps: {digital_twin: 0.80, innovation_pipeline: 0.65}
+    unit_scope: {operations: 0.40, commercial: 0.30, finance_corporate: 0.30}
+    change_load: 16
+    objective_gate: innovation
+  - key: servitization
+    name: Servitization platform
+    category: Product-service
+    family_mix: {innovation: 0.6, customer: 0.4}
+    capex: 0.34
+    opex: 0.04
+    lead: 1
+    service_life: 8
+    caps: {servitization: 0.80, customer_portal: 0.45}
+    unit_scope: {commercial: 0.70, operations: 0.30}
+    change_load: 14
+    objective_gate: innovation
+  - key: decision_modeler
+    name: Decision modelling suite (DSS)
+    category: Decision support
+    family_mix: {data_ai: 1.0}
+    capex: 0.28
+    opex: 0.035
+    lead: 1
+    service_life: 8
+    caps: {dss_decision_support: 0.85, demand_forecasting: 0.45}
+    unit_scope: {operations: 0.20, commercial: 0.20, supply: 0.20, finance_corporate: 0.40}
+    change_load: 12
+    objective_gate: improved_decision_making
+  - key: exec_cockpit
+    name: Executive strategy cockpit (ESS)
+    category: Executive reporting
+    family_mix: {data_ai: 0.8, ops: 0.2}
+    capex: 0.36
+    opex: 0.045
+    lead: 1
+    service_life: 8
+    caps: {ess_executive: 0.85, reporting_olap: 0.45}
+    unit_scope: {commercial: 0.20, supply: 0.20, finance_corporate: 0.60}
+    change_load: 12
+    objective_gate: improved_decision_making
+  - key: customer_value
+    name: Customer value platform
+    category: Customer analytics
+    family_mix: {customer: 0.7, data_ai: 0.3}
+    capex: 0.30
+    opex: 0.035
+    lead: 1
+    service_life: 8
+    caps: {customer_analytics: 0.80, customer_360: 0.45}
+    unit_scope: {commercial: 0.80, supply: 0.20}
+    change_load: 14
+    objective_gate: customer_supplier_intimacy
+
+# KPI scales: low = worst, high = best. `relative` KPIs normalize vs each firm's
+# baseline ("revenue" vs start revenue; "share" vs start share). `step` and
+# `shadow_value` ($M per step improvement) are used only for the value ledger.
+kpis:
+  revenue_growth:
+    name: Revenue growth vs own baseline
+    perspective: financial
+    weight: 0.35
+    relative: revenue
+    low: 0.70
+    high: 1.50
+    step: 0.01
+    shadow_value: 0.015
+  op_margin:
+    name: Operating margin
+    perspective: financial
+    weight: 0.35
+    low: 0.00
+    high: 0.15
+    step: 0.01
+    shadow_value: 0.015
+  cost_kwh:
+    name: Cost per good kWh ($/kWh)
+    perspective: financial
+    weight: 0.30
+    low: 90.0
+    high: 58.0
+    higher_is_better: false
+    step: 1.0
+    shadow_value: 0.008
+  share:
+    name: Market share vs own baseline
+    perspective: customer
+    weight: 0.25
+    relative: share
+    low: 0.50
+    high: 2.00
+    step: 0.01
+    shadow_value: 0.012
+  fill:
+    name: Order fill rate
+    perspective: customer
+    weight: 0.15
+    low: 0.50
+    high: 1.00
+    step: 0.01
+    shadow_value: 0.012
+  on_time:
+    name: On-time delivery
+    perspective: customer
+    weight: 0.20
+    low: 0.70
+    high: 0.98
+    step: 0.01
+    shadow_value: 0.006
+  nps:
+    name: Net Promoter Score
+    perspective: customer
+    weight: 0.25
+    low: -10.0
+    high: 72.0
+    step: 1.0
+    shadow_value: 0.001
+  churn:
+    name: Customer churn
+    perspective: customer
+    weight: 0.15
+    low: 0.09
+    high: 0.02
+    higher_is_better: false
+    step: 0.01
+    shadow_value: 0.020
+  yield:
+    name: Production yield
+    perspective: internal
+    weight: 0.18
+    low: 0.80
+    high: 0.96
+    step: 0.01
+    shadow_value: 0.010
+  ap_match:
+    name: AP match rate
+    perspective: internal
+    weight: 0.12
+    low: 0.60
+    high: 0.97
+    step: 0.01
+    shadow_value: 0.005
+  close_days:
+    name: Days to close
+    perspective: internal
+    weight: 0.12
+    low: 16.0
+    high: 4.0
+    higher_is_better: false
+    step: 1.0
+    shadow_value: 0.015
+  forecast_accuracy:
+    name: Forecast accuracy
+    perspective: internal
+    weight: 0.15
+    low: 0.20
+    high: 0.95
+    step: 0.01
+    shadow_value: 0.006
+  uptime:
+    name: Platform uptime
+    perspective: internal
+    weight: 0.13
+    low: 0.90
+    high: 0.995
+    step: 0.01
+    shadow_value: 0.010
+  inventory_turns:
+    name: Inventory turns
+    perspective: internal
+    weight: 0.12
+    low: 3.0
+    high: 30.0
+    step: 0.1
+    shadow_value: 0.001
+  supplier_fill:
+    name: Supplier fill rate
+    perspective: internal
+    weight: 0.10
+    low: 0.70
+    high: 1.00
+    step: 0.01
+    shadow_value: 0.008
+  inventory_accuracy:
+    name: Inventory record accuracy
+    perspective: internal
+    weight: 0.08
+    low: 0.70
+    high: 0.99
+    step: 0.01
+    shadow_value: 0.010
+  trained:
+    name: Trained system users
+    perspective: learning
+    weight: 0.20
+    low: 0.00
+    high: 1.00
+    step: 0.01
+    shadow_value: 0.004
+  turnover:
+    name: Staff turnover
+    perspective: learning
+    weight: 0.20
+    low: 0.07
+    high: 0.02
+    higher_is_better: false
+    step: 0.01
+    shadow_value: 0.049
+  trust:
+    name: Internal trust index
+    perspective: learning
+    weight: 0.25
+    low: 0.30
+    high: 0.85
+    step: 0.01
+    shadow_value: 0.004
+  dq_index:
+    name: Data quality index
+    perspective: learning
+    weight: 0.20
+    low: 0.72
+    high: 1.00
+    step: 0.01
+    shadow_value: 0.004
+  change_health:
+    name: Change health (1 - fatigue)
+    perspective: learning
+    weight: 0.15
+    low: 0.50
+    high: 1.00
+    step: 0.01
+    shadow_value: 0.003
+
+perspectives:
+  financial: 0.25
+  customer: 0.25
+  internal: 0.25
+  learning: 0.25
