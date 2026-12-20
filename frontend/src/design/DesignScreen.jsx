@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
 import { mountDesignScreen } from "./dcRuntime.js";
-import { DesignSidebar, DESIGN_VIEW_PATHS } from "../components/DesignShell.jsx";
+import DesignShell, { DesignSidebar, DESIGN_VIEW_PATHS } from "../components/DesignShell.jsx";
+import CompetitionCockpit from "../components/CompetitionCockpit.jsx";
 import { commandsFrom, mapLive } from "./marketLive.js";
 
 const loaders = {
@@ -817,6 +818,29 @@ export default function DesignScreen({ view, context }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, navigate, instanceId, strategyName, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
 
+  const competition = context?.transformation?.competition;
+  if (competition?.enabled && (view === "dashboard" || view === "strategy")) {
+    const instance = context?.instance;
+    const pageTitle = view === "dashboard" ? "Dashboard" : "Strategy";
+    return (
+      <DesignShell
+        transformation={context?.transformation}
+        activePath={DESIGN_VIEW_PATHS[view] || "/"}
+        pageTitle={pageTitle}
+        instance={instance}
+        schedule={context?.schedule}
+        dashboard={context?.dashboard}
+        onSignOut={() => {
+          clearAccessToken();
+          navigate("/login", { replace: true });
+        }}
+      >
+        <div className="cc-page">
+          <CompetitionCockpit view={view} context={context} />
+        </div>
+      </DesignShell>
+    );
+  }
   const label = SCREEN_LABELS[view] || "page";
   const loadingPanel = loading ? (
     <div

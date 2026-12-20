@@ -112,6 +112,9 @@ def check_content(c: dict[str, Any]) -> None:
     _check_programs(c)
     _check_lab(c)
     _check_challenges(c)
+    if "competition" in c:
+        from app.transformation.competition_content import validate_competition_block
+        validate_competition_block(c, c["competition"])
 
 
 def _check_inbox(c: dict[str, Any]) -> None:

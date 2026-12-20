@@ -35,6 +35,8 @@ from app.transformation.model import DecisionError, apply_decisions, new_team
 from app.transformation.models import TransformationRoundV1
 from app.transformation.present import build_student_view, coerce_shares, student_problem
 from app.transformation.runtime import _known, model_decisions, team_from_json
+from app.transformation import competition_present, competition_runtime
+from app.transformation.objectives import pending_selection as pending_objective_selection
 
 router = APIRouter(tags=["transformation"])
 
@@ -95,14 +97,45 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
     t = run.current_round
     sheet = await session.get(SimulationSheetV1, (instance.instance_id, team.id, t))
     raw_commands = list(sheet.commands) if sheet is not None and isinstance(sheet.commands, list) else []
+    competition_mode = isinstance(content.get("competition"), dict)
     commands = [c for c in raw_commands if c.get("op") in MODEL_OPS]
     pending_strategy = next((str(c.get("strategy")) for c in raw_commands
-                             if c.get("op") == "declare_strategy" and c.get("strategy")), "")
+                             if c.get("op") in ("declare_strategy", "model_strategy") and c.get("strategy")), "")
     rows = list((await session.scalars(select(TransformationRoundV1).where(
         TransformationRoundV1.instance_id == instance.instance_id).order_by(TransformationRoundV1.round))).all())
     prior = next((r for r in reversed(rows) if r.round < t), None)
     key = str(team.id)
-    team_state = team_from_json(prior.state["teams"][key]) if prior is not None and key in prior.state["teams"] else new_team(content, key)
+    teams = list((await session.scalars(select(Team).where(
+        Team.instance_id == instance.instance_id).order_by(Team.id))).all())
+    if competition_mode:
+        # Latest closed round record carries the firm's declared strategy for 0.9 sections.
+        async def _current_strategy(team_row: Team) -> str:
+            for row in reversed(rows):
+                if row.round >= t:
+                    continue
+                result = (row.results or {}).get(str(team_row.id))
+                if isinstance(result, dict) and isinstance(result.get("record"), dict) and result["record"].get("strategy"):
+                    return str(result["record"]["strategy"])
+            return await _strategy_key(session, instance.instance_id, team_row.id) or "cost_leadership"
+
+        keys = {row.id: await _current_strategy(row) for row in teams}
+    else:
+        keys = {row.id: await _strategy_key(session, instance.instance_id, row.id) for row in teams}
+    labels = {row.id: (word(pack, keys[row.id], "strategies") if keys[row.id] else "") for row in teams}
+    if competition_mode:
+        team_state = (team_from_json(prior.state["teams"][key]) if prior is not None and key in prior.state["teams"]
+                      else competition_runtime.initial_team_projection(content, key))
+        competition_state = (prior.state.get("competition")
+                             if prior is not None and isinstance(prior.state, dict) else None)
+        if competition_state is None:
+            competition_state = competition_runtime.initial_section_state(content, [
+                {"key": str(row.id), "name": row.name, "strategy": keys.get(row.id, "cost_leadership"),
+                 "objectives": []}
+                for row in teams
+            ])
+    else:
+        team_state = team_from_json(prior.state["teams"][key]) if prior is not None and key in prior.state["teams"] else new_team(content, key)
+        competition_state = None
     history = [
         (row.round, row.results[key]["record"])
         for row in rows if key in row.results
@@ -118,11 +151,9 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         team=team_state,
         history=history,
         unit_labels={unit: unit_labels[unit] for unit in units},
+        competition_state=competition_state,
+        initial_strategy=keys.get(team.id, "cost_leadership"),
     )
-    teams = list((await session.scalars(select(Team).where(
-        Team.instance_id == instance.instance_id).order_by(Team.id))).all())
-    keys = {row.id: await _strategy_key(session, instance.instance_id, row.id) for row in teams}
-    labels = {row.id: (word(pack, keys[row.id], "strategies") if keys[row.id] else "") for row in teams}
     checkpoint_key = keys.get(team.id, "")
     effective_key = pending_strategy or checkpoint_key
     effective_label = word(pack, effective_key, "strategies") if effective_key else labels.get(team.id, "")
@@ -184,6 +215,21 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         current_team_id=team.id,
         records=records,
     )
+    if competition_mode:
+        pending_objectives = pending_objective_selection(content, raw_commands)
+        view["competition"] = competition_present.build_competition_view(
+            content,
+            teams=teams,
+            current_team=team,
+            rows=rows,
+            prior=prior,
+            round_number=t,
+            commands=raw_commands,
+            strategies_by_id=keys,
+            strategy_labels=labels,
+            pending_strategy=pending_strategy,
+            pending_objectives=pending_objectives,
+        )
     return view
 
 
@@ -225,15 +271,35 @@ async def patch_transformation(payload: TransformationPatchIn, instance: Simulat
     prior = await session.scalar(select(TransformationRoundV1).where(
         TransformationRoundV1.instance_id == instance_id, TransformationRoundV1.round < current_round
     ).order_by(TransformationRoundV1.round.desc()).limit(1))
-    opening = team_from_json(prior.state["teams"][str(team_id_value)]) if prior is not None and str(team_id_value) in prior.state["teams"] else new_team(pack.transformation, str(team_id_value))
-    priced = copy.deepcopy(opening)
-    refusal = None
-    try:
-        decided = model_decisions(kept)
-        _known(pack.transformation, decided)
-        apply_decisions(pack.transformation, priced, current_round, decided)
-    except DecisionError as exc:
-        refusal = student_problem(str(exc), priced.budget_left)
+    competition_mode = isinstance(pack.transformation.get("competition"), dict)
+    if competition_mode:
+        opening = (team_from_json(prior.state["teams"][str(team_id_value)])
+                   if prior is not None and str(team_id_value) in prior.state["teams"]
+                   else competition_runtime.initial_team_projection(pack.transformation, str(team_id_value)))
+        priced = copy.deepcopy(opening)
+        refusal = None
+        competition_state = (prior.state.get("competition")
+                             if prior is not None and isinstance(prior.state, dict) else None)
+        initial_strategy = await _strategy_key(session, instance_id, team_id_value) or "cost_leadership"
+        try:
+            decided = model_decisions(kept)
+            _known(pack.transformation, decided)
+            competition_runtime.preview_budget(
+                pack.transformation, competition_state, current_round, opening, decided,
+                initial_strategy=initial_strategy,
+            )
+        except DecisionError as exc:
+            refusal = student_problem(str(exc), opening.budget_left)
+    else:
+        opening = team_from_json(prior.state["teams"][str(team_id_value)]) if prior is not None and str(team_id_value) in prior.state["teams"] else new_team(pack.transformation, str(team_id_value))
+        priced = copy.deepcopy(opening)
+        refusal = None
+        try:
+            decided = model_decisions(kept)
+            _known(pack.transformation, decided)
+            apply_decisions(pack.transformation, priced, current_round, decided)
+        except DecisionError as exc:
+            refusal = student_problem(str(exc), priced.budget_left)
 
     def apply_patch():
         engine = make_engine()

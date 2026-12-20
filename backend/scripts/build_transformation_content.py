@@ -2149,7 +2149,7 @@ def _float(value):
 
 
 def content(version: str = "0.7.0") -> dict:
-    features = version == "0.8.0"
+    features = version in ("0.8.0", "0.9.0")
     m = _model()
     unit = lambda u: UNIT_KEYS[u]  # noqa: E731
     option_specs = {**m.O, **EXTRA_OPTIONS}
@@ -2235,7 +2235,7 @@ def content(version: str = "0.7.0") -> dict:
                  for k, (b, best, w) in m.KPI_RULES.items()}
     scripts = {name: [{"round": r, **{k: _float(v) for k, v in d.items()}} for r, d in rows]
                for name, rows in m.SCRIPTS.items() if not name.startswith("_")}
-    return {
+    data = {
         "version": 1,
         "source": "design/10-battery-case/market_model.py v2 (P1 calibration model, reviewed 2026-12-08)",
         "rounds": m.ROUNDS,
@@ -2356,6 +2356,36 @@ def content(version: str = "0.7.0") -> dict:
         }, "governance": GOVERNANCE, "bullwhip": BULLWHIP, "crm": CRM, "system_types": SYSTEM_TYPES, "inbox": INBOX, "programs": PROGRAMS, "lab": LAB, "challenges": CHALLENGES} if features else {}),
         "scripts": scripts,
     }
+    if version == "0.9.0":
+        import copy
+        import sys
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from build_competition_content import build_competition_block
+        from competition_scripts import competitive_scripts
+        data["competition"] = build_competition_block(data)
+        data["scripts"] = competitive_scripts(rounds=int(data["rounds"]))
+        programs = copy.deepcopy(data["programs"])
+        programs["items"]["change_sprint"] = {
+            "code": "PB-09",
+            "name": "Change sprint",
+            "complement": "managerial",
+            "table_item": "Teamwork and collaborative work environments",
+            "target_kind": "none",
+            "target_label": "",
+            "duration_rounds": 1,
+            "cost": 0.08,
+            "what": "A focused one-round sprint that frees change capacity and rebuilds trust before a heavy rollout.",
+            "involves": ["Protected time for change champions", "Weekly change stand-up", "Visible sponsor follow-through"],
+            "effect_label": "Raises change capacity and trust during its active round.",
+            "calendar_title": "Change sprint launch",
+            "calendar_host": "Change lead and unit managers",
+            "calendar_place": "Operations meeting room",
+            "effects": {"change_capacity_bonus": 0.25, "trust_bonus": 0.03},
+        }
+        data["programs"] = programs
+    return data
 
 
 def write(pack: Path, version: str = "0.7.0") -> dict:

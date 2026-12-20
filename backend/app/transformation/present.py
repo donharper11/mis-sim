@@ -7,6 +7,7 @@ decision rules the round runs. The screen prints these strings.
 from __future__ import annotations
 
 import copy
+import re
 from typing import Any
 
 from app.api.words import humanize
@@ -57,9 +58,16 @@ def format_measure(spec: dict[str, Any], value: float) -> str:
 
 def student_problem(message: str, budget_left: float) -> str:
     """The engine's refusal, without the team id or the $M unit."""
-    if "over budget" in message:
-        short = whole_dollars(max(0.0, -budget_left))
+    if "over transformation budget" in message or "over budget" in message:
+        match = re.search(r"by \$([0-9]+(?:\.[0-9]+)?)M", message)
+        short = whole_dollars(float(match.group(1))) if match else whole_dollars(max(0.0, -budget_left))
         return f"These decisions cost {dollar_text(short)} more than the transformation budget."
+    if "strategy cannot be changed now" in message:
+        return "The strategy is locked for this round. It can be changed only within the allowed change window."
+    if "IS objectives cannot be changed now" in message:
+        return "The IS objectives are locked for this round. They can be changed only within the allowed change window."
+    if "is already bought" in message:
+        return "One of these systems is already in your plan."
     if "not available yet:" in message and "IS objective" in message:
         reason = message.split("not available yet:", 1)[1].strip().rstrip(".")
         return f"{reason}. Choose it in Strategy first."
@@ -213,18 +221,30 @@ def build_student_view(
     team: Any,
     history: list[tuple[int, dict[str, Any]]],
     unit_labels: dict[str, str],
+    competition_state: dict[str, Any] | None = None,
+    initial_strategy: str = "cost_leadership",
 ) -> dict[str, Any]:
     """The marketplace payload. `team` is the state before this round's decisions."""
     display = content["display"]
-    available = team.budget_left + content["budget_per_round"]
+    competition_mode = isinstance(content.get("competition"), dict)
+    if competition_mode:
+        available = team.budget_left + float(content["competition"]["constants"]["finance"]["transformation_budget_per_round"])
+    else:
+        available = team.budget_left + content["budget_per_round"]
     projected: float | None = None
     problem: str | None = None
     trial = copy.deepcopy(team)
     try:
         decisions = model_decisions(commands)
         _known(content, decisions)
-        apply_decisions(content, trial, round_number, decisions)
-        projected = trial.budget_left
+        if competition_mode:
+            from app.transformation.competition_runtime import preview_budget
+            projected = preview_budget(content, competition_state, round_number, team, decisions,
+                                       initial_strategy=initial_strategy)
+            problem = None
+        else:
+            apply_decisions(content, trial, round_number, decisions)
+            projected = trial.budget_left
     except DecisionError as exc:
         problem = student_problem(str(exc), trial.budget_left)
     staff = trial.hires if projected is not None else team.hires
@@ -236,7 +256,9 @@ def build_student_view(
     if pending_objectives is not None:
         gate_team.objectives = list(pending_objectives)
     probe_E: dict[str, float] = {}
-    if ch2.block(content) is not None or ch9.block(content) is not None:
+    if competition_mode:
+        probe_E = dict(getattr(team, "E", {}) or {})
+    elif ch2.block(content) is not None or ch9.block(content) is not None:
         probe_team = copy.deepcopy(trial if projected is not None else team)
         probe_E, _probe_fit = effective_use(content, probe_team, round_number)
     system_types_view = ch2.role_state(content, team, round_number, probe_E) if ch2.block(content) is not None else None

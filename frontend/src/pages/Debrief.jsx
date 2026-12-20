@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiClient } from "../api/client.js";
 import { ModelResults } from "./MarketPage.jsx";
+import { CompetitionDebrief } from "../components/CompetitionCockpit.jsx";
 
 const TERMS = { tech: "technology", org: "organisation", mgmt: "management" };
 
@@ -18,6 +19,9 @@ export default function Debrief({ data, instanceId, transformation }) {
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => setView(data), [data]);
+  if (transformation?.competition?.enabled) {
+    return <div className="cc-page"><CompetitionDebrief transformation={transformation} instanceId={instanceId} /></div>;
+  }
   if (transformation?.enabled) {
     const history = [...(transformation.history || [])].reverse();
     const objectives = transformation.objectives || {};

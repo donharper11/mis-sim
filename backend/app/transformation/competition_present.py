@@ -1,0 +1,354 @@
+"""Student-facing competitive payload (baseline, industry board, stakeholder strip, bridges)."""
+from __future__ import annotations
+
+from typing import Any
+
+from app.transformation import competition_explain as explain
+from app.transformation.competition import new_section, section_from_state
+
+ATTR_LABELS = {
+    "price_value": "Price value", "quality": "Quality", "availability": "Availability",
+    "ease": "Ease of doing business", "service": "Service", "innovation": "Innovation",
+}
+
+
+def _weighted_share(shares: dict[str, float], block: dict[str, Any], index: int | None = None) -> float:
+    total = sum(float(seg["base_units"]) for seg in block["segments"])
+    out = 0.0
+    for seg in block["segments"]:
+        history = shares.get(seg["key"]) or [0.0]
+        value = history[index] if index is not None and len(history) > index else history[-1]
+        out += float(seg["base_units"]) * float(value)
+    return out / total if total else 0.0
+
+
+def _config_section(content: dict[str, Any], teams: list[Any], strategies_by_id: dict[int, str],
+                    round_number: int, prior: Any) -> tuple[dict[str, Any], Any]:
+    block = content["competition"]
+    comp_state = None
+    if prior is not None and isinstance(prior.state, dict):
+        comp_state = prior.state.get("competition")
+    if comp_state:
+        return comp_state, section_from_state(block, comp_state)
+    specs = [{"key": str(row.id), "name": row.name,
+              "strategy": strategies_by_id.get(row.id, "cost_leadership"), "objectives": []}
+             for row in teams]
+    section = new_section(block, specs)
+    from app.transformation.competition import section_to_state
+    return section_to_state(section), section
+
+
+def _baseline_view(block: dict[str, Any], firm: Any) -> dict[str, Any]:
+    score = firm.baseline_score
+    return {
+        "common_index": score["firm_score"],
+        "firm_score": score["firm_score"],
+        "perspectives": score["perspectives"],
+        "kpi_indices": score["kpi_indices"],
+        "kpis": firm.baseline_kpis,
+        "start_share": firm.start_share,
+        "start_revenue": firm.start_revenue,
+    }
+
+
+def _stakeholder_strip(block: dict[str, Any], record: dict[str, Any] | None, firm: Any,
+                       team_names: dict[str, str]) -> list[dict[str, Any]]:
+    k = record["kpis"] if record else firm.baseline_kpis
+    share = record["share"] if record else firm.start_share
+    segments = []
+    for seg in block["segments"]:
+        segments.append({
+            "key": seg["key"], "name": seg["name"],
+            "share": (record["shares"].get(seg["key"], 0.0) if record else firm.start_share),
+            "demand": ((record.get("demand_by_segment") or {}).get(seg["key"], 0.0) if record else 0.0),
+        })
+    supplier_rows = []
+    if record:
+        for key, row in record["suppliers"].items():
+            supplier_rows.append({
+                "key": key, "capacity": row["capacity"], "allocation": row["allocation"],
+                "want": row["want"], "allocation_share": row["allocation_share"],
+                "tight": row["tight"], "price_multiplier": row["price_multiplier"],
+                "scarcity_premium": row["scarcity_premium"], "standing": row["standing"],
+            })
+    units = []
+    if record:
+        for key, row in record["units"].items():
+            units.append({
+                "key": key,
+                "name": ((block.get("unit_groups") or {}).get(key) or {}).get("name") or key.replace("_", " ").title(),
+                "adoption": row["adoption"], "workaround_share": row["workaround_share"],
+                "potential": row["potential"], "available": row["available"],
+                "stalled": row["stalled"], "unused": row["unused"],
+                "trust": row["trust"], "fatigue": row["fatigue"],
+                "change_load": row["change_load"], "change_capacity": row["change_capacity"],
+            })
+    else:
+        for key, unit in block["unit_groups"].items():
+            units.append({
+                "key": key, "name": unit.get("name", key.replace("_", " ").title()),
+                "adoption": 0.0, "workaround_share": 1.0, "potential": 0.0, "available": 0.0,
+                "stalled": 0.0, "unused": 0.0, "trust": 0.5, "fatigue": 0.0,
+                "change_load": 0.0, "change_capacity": unit["change_capacity"],
+            })
+    statements = record or {}
+    bs = statements.get("balance_sheet") or {}
+    return [
+        {
+            "key": "customers", "label": "Customers", "status": f"Share {share * 100:.1f}% · Fill {k['fill'] * 100:.0f}%",
+            "metrics": [
+                {"key": "share", "label": "Share of segment demand", "value": share, "text": f"{share * 100:.1f}%"},
+                {"key": "fill", "label": "Orders filled", "value": k["fill"], "text": f"{k['fill'] * 100:.0f}%"},
+                {"key": "on_time", "label": "On-time delivery", "value": k["on_time"], "text": f"{k['on_time'] * 100:.0f}%"},
+                {"key": "nps", "label": "Customer advocacy", "value": k["nps"], "text": f"{k['nps']:.0f}"},
+                {"key": "churn", "label": "Churn", "value": k["churn"], "text": f"{k['churn'] * 100:.1f}%"},
+            ],
+            "segments": segments,
+        },
+        {
+            "key": "suppliers", "label": "Suppliers", "status": f"Supply fill {k['supplier_fill'] * 100:.0f}%",
+            "metrics": [
+                {"key": "supplier_fill", "label": "Materials received vs ordered", "value": k["supplier_fill"],
+                 "text": f"{k['supplier_fill'] * 100:.0f}%"},
+                {"key": "ap_match", "label": "Invoice match", "value": k["ap_match"], "text": f"{k['ap_match'] * 100:.0f}%"},
+            ],
+            "suppliers": supplier_rows,
+        },
+        {
+            "key": "employees", "label": "Employees", "status": f"Trust {k['trust'] * 100:.0f}% · Turnover {k['turnover'] * 100:.1f}%",
+            "metrics": [
+                {"key": "trained", "label": "Trained coverage", "value": k["trained"], "text": f"{k['trained'] * 100:.0f}%"},
+                {"key": "turnover", "label": "Turnover", "value": k["turnover"], "text": f"{k['turnover'] * 100:.1f}%"},
+                {"key": "trust", "label": "Trust", "value": k["trust"], "text": f"{k['trust'] * 100:.0f}%"},
+                {"key": "change_health", "label": "Change health", "value": k["change_health"],
+                 "text": f"{k['change_health'] * 100:.0f}%"},
+            ],
+        },
+        {
+            "key": "internal_units", "label": "Internal units", "status": "Capability adoption across the value chain",
+            "metrics": [{"key": "units", "label": "Units using new ways of working", "value": len(units),
+                         "text": f"{len(units)} units"}],
+            "units": units,
+        },
+        {
+            "key": "owners_board", "label": "Owners and board",
+            "status": ("Survival warning: emergency debt in use" if (record or {}).get("survival_warning")
+                       else f"Cash ${bs.get('cash', 0.0):.2f}M · Budget left ${(record or {}).get('budget_left', 0.0):.2f}M"),
+            "metrics": [
+                {"key": "revenue", "label": "Revenue", "value": (record or {}).get("revenue", 0.0),
+                 "text": f"${(record or {}).get('revenue', 0.0):.2f}M"},
+                {"key": "op_margin", "label": "Operating margin", "value": k["op_margin"],
+                 "text": f"{k['op_margin'] * 100:.1f}%"},
+                {"key": "cash", "label": "Cash", "value": bs.get("cash", 0.0), "text": f"${bs.get('cash', 0.0):.2f}M"},
+                {"key": "equity", "label": "Equity", "value": bs.get("equity", 0.0), "text": f"${bs.get('equity', 0.0):.2f}M"},
+            ],
+        },
+        {
+            "key": "regulators_community", "label": "Regulators and community",
+            "status": f"Data quality {k['dq_index'] * 100:.0f}%",
+            "metrics": [
+                {"key": "dq_index", "label": "Data quality index", "value": k["dq_index"], "text": f"{k['dq_index'] * 100:.0f}%"},
+                {"key": "compliance", "label": "Supplier compliance evidence",
+                 "value": (record or {}).get("supplier_evidence", {}).get("compliance", 0.0),
+                 "text": f"{(record or {}).get('supplier_evidence', {}).get('compliance', 0.0) * 100:.0f}%"},
+                {"key": "uptime", "label": "System uptime", "value": k["uptime"], "text": f"{k['uptime'] * 100:.1f}%"},
+            ],
+        },
+    ]
+
+
+def build_competition_view(content: dict[str, Any], *, teams: list[Any], current_team: Any,
+                           rows: list[Any], prior: Any, round_number: int,
+                           commands: list[dict[str, Any]], strategies_by_id: dict[int, str],
+                           strategy_labels: dict[int, str], pending_strategy: str,
+                           pending_objectives: list[str] | None) -> dict[str, Any]:
+    """Assemble the additive `competition` payload for the student transformation view."""
+    block = content["competition"]
+    current_key = str(current_team.id)
+    team_names = {str(row.id): row.name for row in teams}
+    comp_state, section = _config_section(content, teams, strategies_by_id, round_number, prior)
+    firm = next((team for team in section.teams if team.key == current_key), section.teams[0])
+
+    history = []
+    for row in sorted(rows, key=lambda r: r.round):
+        if row.round >= round_number:
+            continue  # current round is not closed yet
+        result = (row.results or {}).get(current_key)
+        if isinstance(result, dict) and isinstance(result.get("record"), dict):
+            history.append((int(row.round), result["record"]))
+    latest = history[-1][1] if history else None
+
+    baseline = _baseline_view(block, firm)
+    # Industry board: teams + incumbents with differentiated starting and current shares.
+    latest_records = {}
+    for row in sorted(rows, key=lambda r: r.round):
+        if row.round >= round_number:
+            continue
+        for key, result in (row.results or {}).items():
+            if isinstance(result, dict) and isinstance(result.get("record"), dict):
+                latest_records[int(key)] = result["record"]
+    board = []
+    for team in section.teams:
+        team_id = int(team.key) if team.key.isdigit() else team.key
+        record = latest_records.get(team_id)
+        board.append({
+            "key": team.key, "team_id": team_id,
+            "name": team_names.get(team.key, team.name),
+            "kind": "team", "is_current_team": team.key == current_key,
+            "strategy": team.strategy,
+            "strategy_label": strategy_labels.get(team_id, team.strategy) if isinstance(team_id, int) else team.strategy,
+            "firm_score": record["firm_score"] if record else team.baseline_score["firm_score"],
+            "rank": record["rank"] if record else None,
+            "competitive_advantage": record["competitive_advantage"] if record else None,
+            "perspectives": record["perspectives"] if record else team.baseline_score["perspectives"],
+            "share": record["share"] if record else team.start_share,
+            "start_share": team.start_share,
+            "attributes": record["customer_attributes"] if record else team.attributes,
+        })
+    for incumbent in section.incumbents:
+        current_share = _weighted_share(incumbent.share_history, block, index=None)
+        start_share = _weighted_share(incumbent.share_history, block, index=0)
+        board.append({
+            "key": incumbent.key, "name": incumbent.name, "kind": "incumbent",
+            "is_current_team": False, "strategy": None, "strategy_label": "Incumbent",
+            "firm_score": None, "rank": None, "competitive_advantage": None,
+            "perspectives": None, "share": current_share, "start_share": start_share,
+            "attributes": dict(incumbent.attributes),
+        })
+
+    # Strategy/objective fit view (causal feedback, not a separate scorecard weight).
+    effective_strategy = pending_strategy or (strategies_by_id.get(current_team.id) if hasattr(current_team, "id") else None) \
+        or firm.strategy or "cost_leadership"
+    if latest and latest.get("strategy"):
+        current_strategy_key = latest["strategy"]
+    else:
+        current_strategy_key = strategies_by_id.get(current_team.id, firm.strategy)
+    effective_strategy = pending_strategy or current_strategy_key
+    strategy_spec = block["strategies"].get(effective_strategy, {})
+    if pending_objectives is not None:
+        selected_objectives = list(pending_objectives)
+    elif latest and latest.get("objectives"):
+        selected_objectives = list(latest["objectives"])
+    else:
+        selected_objectives = list(firm.objectives)
+    fits = [float((strategy_spec.get("objective_fit") or {}).get(obj, 0.0)) for obj in selected_objectives]
+    if fits:
+        mean_fit = sum(fits) / len(fits)
+        coherence = max(0.0, min(1.0, mean_fit * (1.0 - 0.12 * (len(fits) - 1))))
+    else:
+        mean_fit = 0.0
+        coherence = 0.0
+    objective_labels = {row["key"]: row["label"] for row in content["objectives"]["selectable"]}
+    strategy_fit = {
+        "strategy": effective_strategy,
+        "strategy_name": strategy_spec.get("name", effective_strategy.replace("_", " ").title()),
+        "objectives": [
+            {"key": obj, "name": objective_labels.get(obj, obj.replace("_", " ").title()),
+             "fit": float((strategy_spec.get("objective_fit") or {}).get(obj, 0.0))}
+            for obj in selected_objectives
+        ],
+        "objective_coherence": coherence,
+        "mean_fit": mean_fit,
+        "note": ("Your objectives fit this strategy." if coherence >= 0.65 else
+                 "These objectives pull away from your declared strategy and will weaken capability adoption."),
+        "objective_catalog": [
+            {"key": row["key"], "name": row["label"],
+             "description": row.get("why") or row.get("focus") or "",
+             "fit": float((strategy_spec.get("objective_fit") or {}).get(row["key"], 0.0))}
+            for row in content["objectives"]["selectable"]
+        ],
+        "strategy_catalog": [
+            {"key": key, "name": row.get("name", key.replace("_", " ").title()),
+             "summary": ((content["display"].get("strategy_notes") or {}).get(key) or {}).get("summary", ""),
+             "objective_fit": dict(row.get("objective_fit") or {})}
+            for key, row in block["strategies"].items()
+        ],
+    }
+
+    history_payload = []
+    for round_no, record in history:
+        history_payload.append({
+            "round": round_no,
+            "firm_score": record.get("firm_score"),
+            "rank": record.get("rank"),
+            "competitive_advantage": record.get("competitive_advantage"),
+            "perspectives": record.get("perspectives"),
+            "kpis": record.get("kpis"),
+            "kpi_indices": record.get("kpi_indices"),
+            "revenue": record.get("revenue"),
+            "operating_profit": record.get("operating_profit"),
+            "share": record.get("share"),
+            "survival_warning": record.get("survival_warning"),
+            "income_statement": record.get("income_statement"),
+            "balance_sheet": record.get("balance_sheet"),
+            "cash_flow": record.get("cash_flow"),
+        })
+
+    latest_payload = None
+    if latest is not None:
+        latest_payload = {
+            "round": latest.get("round"),
+            "firm_score": latest.get("firm_score"),
+            "rank": latest.get("rank"),
+            "competitive_advantage": latest.get("competitive_advantage"),
+            "perspectives": latest.get("perspectives"),
+            "kpis": latest.get("kpis"),
+            "kpi_indices": latest.get("kpi_indices"),
+            "income_statement": latest.get("income_statement"),
+            "balance_sheet": latest.get("balance_sheet"),
+            "cash_flow": latest.get("cash_flow"),
+            "bridges": latest.get("bridges"),
+            "explanations": latest.get("explanations", latest.get("bridges")),
+            "diagnostics": explain.diagnostics(block, latest),
+            "units": latest.get("units"),
+            "suppliers": latest.get("suppliers"),
+            "customer_attributes": latest.get("customer_attributes"),
+            "supplier_evidence": latest.get("supplier_evidence"),
+            "capabilities": latest.get("capabilities"),
+            "cap_offer": latest.get("cap_offer"),
+            "cap_sources": latest.get("cap_sources"),
+            "coherence": latest.get("coherence"),
+            "strategy_coherence": latest.get("strategy_coherence"),
+            "in_flight": latest.get("in_flight"),
+            "live_option_costs": latest.get("live_option_costs"),
+            "decision_trace": latest.get("decision_trace"),
+            "value_ledger": latest.get("value_ledger"),
+            "programs_active": latest.get("programs_active"),
+            "external_effects": latest.get("external_effects"),
+            "budget_left": latest.get("budget_left"),
+            "survival_warning": latest.get("survival_warning"),
+            "ops": latest.get("ops"),
+            "share": latest.get("share"),
+            "revenue": latest.get("revenue"),
+            "operating_profit": latest.get("operating_profit"),
+        }
+
+    return {
+        "enabled": True,
+        "round": round_number,
+        "total_rounds": int(block["meta"]["rounds"]),
+        "team_key": current_key,
+        "common_yardstick": {
+            "perspectives": block["perspectives"],
+            "note": "Every firm is scored on the same balanced-scorecard scales and weights; strategy and objectives act through fit, coherence and market outcomes.",
+        },
+        "baseline": baseline,
+        "industry_board": board,
+        "stakeholder_strip": _stakeholder_strip(block, latest, firm, team_names),
+        "latest": latest_payload,
+        "history": history_payload,
+        "strategy_fit": strategy_fit,
+        "objective_catalog": strategy_fit["objective_catalog"],
+        "strategy_catalog": strategy_fit["strategy_catalog"],
+        "segments": [{"key": seg["key"], "name": seg["name"], "base_units": seg["base_units"]} for seg in block["segments"]],
+        "suppliers": [{"key": row["key"], "name": row["name"], "capacity_share": row["capacity_share"]}
+                      for row in block["suppliers"]["list"]],
+        "unit_keys": list(block["unit_groups"]),
+        "option_names": {key: row.get("name", key) for key, row in content["options"].items()},
+        "kpi_names": {key: spec.get("name", key) for key, spec in block["kpis"].items()},
+        "kpi_perspectives": {key: spec.get("perspective", "") for key, spec in block["kpis"].items()},
+        "unit_names": {key: row.get("name", key) for key, row in block["unit_groups"].items()},
+        "strategy_rules": dict(block["constants"]["strategy"]),
+        "objective_rules": dict(block["constants"]["objectives"]),
+        "section_state": comp_state,
+    }

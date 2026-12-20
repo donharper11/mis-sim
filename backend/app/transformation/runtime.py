@@ -75,6 +75,8 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
             first.append(item)
         elif op == "model_objectives":
             first.append({"objectives": list(command.get("objectives") or [])})
+        elif op == "model_strategy":
+            first.append({"strategy": command["strategy"]})
         elif op == "model_governance":
             first.append({"governance": {
                 field: command.get(field) for field in
@@ -130,6 +132,14 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
     entities = set(content["data"]["entities"])
     fields = content.get("decision_fields") or {}
     baseline_targets = {asset["key"] for asset in (content.get("baseline") or {}).get("assets") or []}
+    strategy_decisions = [d for d in decisions if "strategy" in d]
+    if len(strategy_decisions) > 1:
+        raise DecisionError("save only one strategy choice each round")
+    for d in strategy_decisions:
+        if "competition" not in content:
+            raise DecisionError("this case does not use model_strategy")
+        if d.get("strategy") not in (content["competition"].get("strategies") or {}):
+            raise DecisionError("choose a strategy from the case's list")
     objective_decisions = [d for d in decisions if "objectives" in d]
     if len(objective_decisions) > 1:
         raise DecisionError("save only one IS objectives choice each round")
@@ -288,6 +298,21 @@ def check_team(session: Session, pack: Any, instance_id: int, team_id: int, roun
     payload = [c.model_dump(mode="python") if hasattr(c, "model_dump") else c for c in commands]
     decisions = model_decisions([c for c in payload if c.get("op") in MODEL_OPS])
     prior = _prior(session, instance_id, round_number)
+    if isinstance(content.get("competition"), dict):
+        from app.transformation import competition_runtime
+        prior_team = (team_from_json(prior.state["teams"][str(team_id)])
+                      if prior is not None and str(team_id) in prior.state["teams"]
+                      else competition_runtime.initial_team_projection(content, str(team_id)))
+        competition_state = prior.state.get("competition") if prior is not None and isinstance(prior.state, dict) else None
+        strategy = competition_runtime.initial_strategy_from_session(session, instance_id, team_id)
+        try:
+            _known(content, decisions)
+            competition_runtime.validate_competition_sheet(
+                content, competition_state, round_number, prior_team, decisions, strategy
+            )
+        except DecisionError as exc:
+            raise SimulationError("invalid_input", "transformation", {"reason": str(exc)}) from exc
+        return
     team = team_from_json(prior.state["teams"][str(team_id)]) if prior is not None and str(team_id) in prior.state["teams"] else new_team(content, str(team_id))
     try:
         _known(content, decisions)
@@ -317,16 +342,33 @@ def ensure_section_round(engine: Any, pack: Any, instance_id: int, round_number:
             raise SimulationError("round_state", "transformation", {"reason": "the previous market round is missing"})
         if prior is not None and prior.pack_digest != pack.pack_digest:
             raise SimulationError("pack_mismatch", "transformation_round.pack_digest")
-        section = Section(content=content, teams=[
-            team_from_json(prior.state["teams"][str(t)]) if prior is not None and str(t) in prior.state["teams"] else new_team(content, str(t))
-            for t in team_ids
-        ], a0=prior.state.get("a0") if prior is not None else None)
-        try:
-            records = run_round(section, round_number, decisions)
-        except DecisionError as exc:
-            raise SimulationError("invalid_input", "transformation", {"reason": str(exc)}) from exc
-        state = {"a0": section.a0, "teams": {str(t): team_to_json(team) for t, team in zip(team_ids, section.teams)}}
-        results = {str(t): {"decisions": d, "record": r} for t, d, r in zip(team_ids, decisions, records)}
+        if isinstance(content.get("competition"), dict):
+            from app.transformation import competition_runtime
+            prior_rows = list(session.scalars(select(TransformationRoundV1).where(
+                TransformationRoundV1.instance_id == instance_id,
+                TransformationRoundV1.round < round_number,
+            ).order_by(TransformationRoundV1.round)).all())
+            initial_strategies = {
+                t: competition_runtime.initial_strategy_from_session(session, instance_id, t) for t in team_ids
+            }
+            decisions_by_team = {t: d for t, d in zip(team_ids, decisions)}
+            try:
+                state, results = competition_runtime.run_section_competition(
+                    content, team_ids, decisions_by_team, initial_strategies, prior, prior_rows, round_number
+                )
+            except DecisionError as exc:
+                raise SimulationError("invalid_input", "transformation", {"reason": str(exc)}) from exc
+        else:
+            section = Section(content=content, teams=[
+                team_from_json(prior.state["teams"][str(t)]) if prior is not None and str(t) in prior.state["teams"] else new_team(content, str(t))
+                for t in team_ids
+            ], a0=prior.state.get("a0") if prior is not None else None)
+            try:
+                records = run_round(section, round_number, decisions)
+            except DecisionError as exc:
+                raise SimulationError("invalid_input", "transformation", {"reason": str(exc)}) from exc
+            state = {"a0": section.a0, "teams": {str(t): team_to_json(team) for t, team in zip(team_ids, section.teams)}}
+            results = {str(t): {"decisions": d, "record": r} for t, d, r in zip(team_ids, decisions, records)}
         row = TransformationRoundV1(instance_id=instance_id, round=round_number, pack_digest=pack.pack_digest,
                                     state=state, results=results, state_digest=_digest(state))
         session.add(row)

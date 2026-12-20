@@ -7,6 +7,7 @@ TARGET_KINDS = ("none", "unit", "golive")
 EFFECT_KEYS = {
     "capture_bonus", "adoption_bonus", "alignment_bonus", "alignment_objective", "alignment_min_fit",
     "hire_lead_reduction", "risk_slip_mitigation", "kpi_effects", "governance_drift_multiplier",
+    "change_capacity_bonus", "trust_bonus",
 }
 _KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -110,6 +111,10 @@ def validate_block(content: dict[str, Any]) -> None:
         drift = effects.get("governance_drift_multiplier", 1)
         if isinstance(drift, bool) or not isinstance(drift, (int, float)) or not 0 < drift <= 1:
             raise ValueError(f"program {key} governance_drift_multiplier must be between 0 and 1")
+        for field in ("change_capacity_bonus", "trust_bonus"):
+            value = effects.get(field, 0)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+                raise ValueError(f"program {key} {field} must be between 0 and 1")
         kpi_effects = effects.get("kpi_effects") or {}
         if not isinstance(kpi_effects, dict):
             raise ValueError(f"program {key} kpi_effects must be an object")

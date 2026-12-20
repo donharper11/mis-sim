@@ -39,6 +39,12 @@ MODEL_080 = ROOT / "packs" / "quellis_transformation_080"
 MODEL_PACK_VERSION_080 = "0.8.0"
 MODEL_IDENTITY_080 = {"pack_key": "quellis_transformation", "pack_version": MODEL_PACK_VERSION_080,
                       "display_name": "Quellis Energy Systems (10-round model, IS objectives)"}
+# Pack 0.9.0 adds the competitive causal model (design/17). Separate directory so bound 0.7/0.8
+# sections keep resolving their pinned packs.
+MODEL_090 = ROOT / "packs" / "quellis_transformation_090"
+MODEL_PACK_VERSION_090 = "0.9.0"
+MODEL_IDENTITY_090 = {"pack_key": "quellis_transformation", "pack_version": MODEL_PACK_VERSION_090,
+                      "display_name": "Quellis Energy Systems (10-round competitive model)"}
 MODEL_ROUNDS = 10
 # Q6: the two process walks are authored in design/11. They are copied into the pack
 # and are not part of the scored YAML, so they do not change the pack digest.
@@ -654,7 +660,7 @@ def build(out: Path = OUT, facts: bool = True, identity: dict | None = None, rou
     if rounds is not None:
         _extend_rounds(data, rounds)
 
-    if facts and model and model_version == "0.8.0":
+    if facts and model and model_version in ("0.8.0", "0.9.0"):
         import importlib.util
         spec = importlib.util.spec_from_file_location("build_transformation_content", Path(__file__).with_name("build_transformation_content.py"))
         transform_module = importlib.util.module_from_spec(spec)
@@ -700,9 +706,10 @@ if __name__ == "__main__":
     build(TWIN, identity=TWIN_IDENTITY)
     build(MODEL, identity=MODEL_IDENTITY, rounds=MODEL_ROUNDS, model=True, model_version="0.7.0")
     build(MODEL_080, identity=MODEL_IDENTITY_080, rounds=MODEL_ROUNDS, model=True, model_version="0.8.0")
+    build(MODEL_090, identity=MODEL_IDENTITY_090, rounds=MODEL_ROUNDS, model=True, model_version="0.9.0")
     sys.path.insert(0, str(ROOT))
     from app.casepack.validate import validate_pack_dir
-    for target in (OUT, TWIN, MODEL, MODEL_080):
+    for target in (OUT, TWIN, MODEL, MODEL_080, MODEL_090):
         report = validate_pack_dir(target)
         for finding in getattr(report, "findings", []):
             print(finding)

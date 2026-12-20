@@ -1,0 +1,1954 @@
+{
+ "id": "O2C",
+ "name": "Order-to-cash",
+ "version": 1,
+ "laudon": "ch. 2 (business processes cross functional areas), ch. 9 (CRM, ERP, supply chain)",
+ "summary": "From a customer's enquiry to cash in the bank. One order traced: 400 QP-48 light-EV packs for Voltway, quoted twice on the same day.",
+ "trigger": "Voltway, a light-EV maker, asks for 400 battery packs for Q2.",
+ "outcome": "Packs delivered on the promised date and the right amount collected once.",
+ "note": "Shared case data for the 2D walk (Research page) and any later 3D rendition. Same shape as p2p.json. The pack model name QP-48 is sample content. 'stage' scripts the vehicles and goods: init state, truck positions while travelling to a step ('travel'), and actions at each step ('acts', by step index).",
+ "units": [
+  {
+   "code": "SM",
+   "name": "Sales & marketing",
+   "head": "Leila Haddad, Sales and marketing director",
+   "staff": 32,
+   "role": "Finds customers, quotes prices and takes orders.",
+   "in": [
+    "Customer enquiries",
+    "Price list"
+   ],
+   "out": [
+    "Quotes",
+    "Sales orders"
+   ],
+   "systems": [
+    "Personal Excel quote sheets",
+    "Microsoft Outlook",
+    "Sage 300 sales orders"
+   ],
+   "judged": [
+    "Revenue",
+    "Win rate",
+    "Margin"
+   ]
+  },
+  {
+   "code": "OP",
+   "name": "Operations",
+   "head": "Priya Nair, Operations director",
+   "staff": 410,
+   "role": "Plans Line 2 and builds the packs. In this process it promises the date and makes the order.",
+   "in": [
+    "Sales orders",
+    "Cells from stores"
+   ],
+   "out": [
+    "Finished packs",
+    "Promise dates"
+   ],
+   "systems": [
+    "Excel line schedule",
+    "Paper shift reports"
+   ],
+   "judged": [
+    "On-time production",
+    "Yield",
+    "Cost per pack"
+   ]
+  },
+  {
+   "code": "OL",
+   "name": "Outbound logistics",
+   "head": "Tom Becker, Outbound logistics manager",
+   "staff": 28,
+   "role": "Stores finished packs, then picks, packs and ships them.",
+   "in": [
+    "Finished packs",
+    "Pick lists"
+   ],
+   "out": [
+    "Shipments",
+    "Shipping notes"
+   ],
+   "systems": [
+    "Pick lists printed from Sage 300",
+    "Excel bin sheet",
+    "Paper dangerous-goods forms",
+    "Carrier booked by phone"
+   ],
+   "judged": [
+    "On-time delivery",
+    "Shipping cost",
+    "Damage and returns"
+   ]
+  },
+  {
+   "code": "FI",
+   "name": "Finance",
+   "head": "Grace Liu, Finance director",
+   "staff": 40,
+   "role": "Invoices customers and collects the cash.",
+   "in": [
+    "Shipping notes",
+    "Sales orders",
+    "Customer payments"
+   ],
+   "out": [
+    "Invoices",
+    "Cash applied",
+    "Ageing report"
+   ],
+   "systems": [
+    "Sage 300 invoicing",
+    "Oracle Fusion receivables (since round 2)",
+    "Excel ageing report"
+   ],
+   "judged": [
+    "Days sales outstanding",
+    "Bad debt",
+    "Days to close"
+   ]
+  }
+ ],
+ "zones": [
+  {
+   "id": "sales",
+   "label": "Sales office",
+   "unit": "SM",
+   "x": 3,
+   "y": 8,
+   "w": 22,
+   "h": 30,
+   "door": 15
+  },
+  {
+   "id": "plan",
+   "label": "Planning office",
+   "unit": "OP",
+   "x": 28,
+   "y": 8,
+   "w": 22,
+   "h": 30
+  },
+  {
+   "id": "fin",
+   "label": "Finance office",
+   "unit": "FI",
+   "x": 53,
+   "y": 8,
+   "w": 22,
+   "h": 30
+  },
+  {
+   "id": "cust",
+   "label": "Customer · Voltway",
+   "unit": "",
+   "x": 78,
+   "y": 8,
+   "w": 19,
+   "h": 30,
+   "outside": true
+  },
+  {
+   "id": "line",
+   "label": "Line 2 assembly",
+   "unit": "OP",
+   "x": 3,
+   "y": 52,
+   "w": 33,
+   "h": 40,
+   "door": 19
+  },
+  {
+   "id": "fg",
+   "label": "Finished goods",
+   "unit": "OL",
+   "x": 39,
+   "y": 52,
+   "w": 26,
+   "h": 40,
+   "door": 55
+  },
+  {
+   "id": "ship",
+   "label": "Shipping dock",
+   "unit": "OL",
+   "x": 68,
+   "y": 52,
+   "w": 29,
+   "h": 40,
+   "door": 82
+  }
+ ],
+ "systems": [
+  {
+   "id": "outlook",
+   "short": "Outlook",
+   "name": "Microsoft Outlook / Exchange",
+   "pid": "SW-035",
+   "kind": "email",
+   "holds": "Quotes, purchase orders, replies and invoices in personal inboxes"
+  },
+  {
+   "id": "excel",
+   "short": "Excel files",
+   "name": "Microsoft Excel files",
+   "pid": "SW-040",
+   "kind": "sheet",
+   "holds": "Reps' own quote sheets, the Line 2 schedule, the bin sheet and the AR ageing report"
+  },
+  {
+   "id": "sage",
+   "short": "Sage 300",
+   "name": "Sage 300 (old ERP)",
+   "pid": "SW-100",
+   "kind": "app",
+   "holds": "Sales orders, pick confirmations and invoices"
+  },
+  {
+   "id": "sql",
+   "short": "SQL Server 2016",
+   "name": "SQL Server 2016 stock database",
+   "pid": "",
+   "kind": "db",
+   "holds": "Stock of cells; finished packs are not in it"
+  },
+  {
+   "id": "fusion",
+   "short": "Oracle Fusion",
+   "name": "Oracle Fusion Cloud ERP",
+   "pid": "SW-111",
+   "kind": "cloud",
+   "holds": "Receivables and the ledger (Finance, since round 2)"
+  },
+  {
+   "id": "paper",
+   "short": "Paper & phone",
+   "name": "Paper and phone",
+   "pid": "",
+   "kind": "paper",
+   "holds": "Shift reports, pick lists, shipping notes, dangerous-goods forms; phone calls leave no record"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "id": "quote",
+   "label": "Quote sent",
+   "unit": "SM",
+   "who": "Sam Lee, sales rep",
+   "zone": "sales",
+   "x": 10,
+   "y": 25,
+   "system": "Personal Excel quote sheet, then email",
+   "days": 2,
+   "carrier": "email",
+   "token": "Quote $108,900",
+   "inDoc": "Phone enquiry",
+   "caption": "Voltway phones for 400 packs. Sam prices them in his own spreadsheet and emails a quote, not knowing Marco quoted the same order that morning.",
+   "artefact": {
+    "kind": "sheet",
+    "title": "Sam_quotes_2026.xlsx · Voltway",
+    "lines": [
+     {
+      "t": "Voltway · 400 QP-48 packs for Q2",
+      "spot": "s1a"
+     },
+     {
+      "t": "List $296 a pack, 8% off → $272.25 = $108,900",
+      "spot": "s1b"
+     },
+     {
+      "t": "Account owner: (not in my sheet)",
+      "spot": "s1c"
+     },
+     {
+      "t": "Promised delivery: 2 weeks",
+      "spot": "s1d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s1a",
+     "real": false,
+     "why": "A normal enquiry."
+    },
+    {
+     "id": "s1b",
+     "real": true,
+     "why": "Sam gave 8% off without approval. Marco's quote Q-0412 for the same order, sent that morning, was $118,400.",
+     "need": "SM · Quotes, configuration and pricing",
+     "ask": "SM"
+    },
+    {
+     "id": "s1c",
+     "real": true,
+     "why": "Each rep keeps customers in a personal spreadsheet, so Sam could not see that Marco owns Voltway and had already quoted.",
+     "need": "SM · One view of each customer",
+     "ask": "SM",
+     "link": "Applications · Salesforce demo, Voltway double quote"
+    },
+    {
+     "id": "s1d",
+     "real": true,
+     "why": "Sam promised two weeks without asking Planning. Line 2 is full until 31 March.",
+     "need": "OP · Plan and schedule production to orders",
+     "ask": "OP"
+    }
+   ],
+   "ipos": {
+    "input": "Voltway's phone enquiry; Sam's own price sheet",
+    "processing": "Sam works out an 8% discount in Excel",
+    "storage": "Sam's personal Excel file",
+    "output": "Quote by email: $108,900, delivery in 2 weeks"
+   },
+   "systems": [
+    "excel",
+    "outlook"
+   ],
+   "stores": "excel",
+   "records": [
+    {
+     "sys": "excel",
+     "lines": [
+      "Sam_quotes_2026.xlsx",
+      "400 × $272.25",
+      "8% off, no approval"
+     ],
+     "warn": [
+      2
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Quote → Voltway",
+      "$108,900 · 2 weeks"
+     ],
+     "warn": []
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "id": "po",
+   "label": "Customer orders",
+   "unit": "",
+   "who": "Voltway purchasing",
+   "zone": "cust",
+   "x": 90,
+   "y": 25,
+   "system": "Email and PDF",
+   "days": 5,
+   "carrier": "pdf",
+   "token": "PO VW-PO-2231",
+   "inDoc": "Two quotes",
+   "handoff": "Quote sent by email",
+   "via": [
+    [
+     15,
+     33
+    ],
+    [
+     15,
+     40.8
+    ],
+    [
+     90,
+     40.8
+    ]
+   ],
+   "caption": "Voltway has two quotes for the same order. Its buyer orders at the lower price and quotes 'your quote of 14 Mar'.",
+   "artefact": {
+    "kind": "pdf",
+    "title": "Purchase order VW-PO-2231 (PDF)",
+    "lines": [
+     {
+      "t": "400 × QP-48 at $272.25 = $108,900",
+      "spot": "s2a"
+     },
+     {
+      "t": "Ref: \"your quote of 14 Mar\" (no quote number)",
+      "spot": "s2b"
+     },
+     {
+      "t": "Deliver by 2 April",
+      "spot": "s2c"
+     },
+     {
+      "t": "Terms: 30 days",
+      "spot": "s2d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s2a",
+     "real": false,
+     "why": "Exactly what Sam quoted: Voltway is in the right."
+    },
+    {
+     "id": "s2b",
+     "real": true,
+     "why": "Both quotes are dated 14 March. Nothing on the order says which one Voltway accepted.",
+     "need": "SM · One view of each customer",
+     "ask": "SM"
+    },
+    {
+     "id": "s2c",
+     "real": false,
+     "why": "The date comes from Sam's promise (the problem is at stop 1)."
+    },
+    {
+     "id": "s2d",
+     "real": false,
+     "why": "Standard terms."
+    }
+   ],
+   "ipos": {
+    "input": "Sam's quote (and Marco's from the same morning)",
+    "processing": "Voltway's purchasing (outside Quellis)",
+    "storage": "Only in the sales inbox",
+    "output": "Purchase order VW-PO-2231 by email"
+   },
+   "systems": [
+    "outlook"
+   ],
+   "stores": "outlook",
+   "records": [
+    {
+     "sys": "outlook",
+     "lines": [
+      "VW-PO-2231.pdf",
+      "$108,900 · 400 packs",
+      "'quote of 14 Mar'"
+     ],
+     "warn": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "id": "order",
+   "label": "Order keyed",
+   "unit": "SM",
+   "who": "Nina Park, order desk",
+   "zone": "sales",
+   "x": 20,
+   "y": 25,
+   "system": "Sage 300 sales orders; quotes in a shared folder",
+   "days": 1,
+   "carrier": "po",
+   "token": "SO-5108",
+   "inDoc": "PO VW-PO-2231",
+   "handoff": "PO by email to the sales inbox",
+   "via": [
+    [
+     90,
+     43
+    ],
+    [
+     15,
+     43
+    ],
+    [
+     15,
+     33
+    ]
+   ],
+   "caption": "Nina keys the order into Sage 300. Looking for the quote, she finds Marco's Q-0412 in the shared folder and copies his price.",
+   "artefact": {
+    "kind": "screen",
+    "title": "Sage 300 · Sales order SO-5108",
+    "lines": [
+     {
+      "t": "Customer: Voltway · credit limit $100,000",
+      "spot": "s3a"
+     },
+     {
+      "t": "Price from quote Q-0412: $296 × 400 = $118,400",
+      "spot": "s3b"
+     },
+     {
+      "t": "Ship by 2 April",
+      "spot": "s3c"
+     },
+     {
+      "t": "Order acknowledgement: not sent",
+      "spot": "s3d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s3a",
+     "real": true,
+     "why": "The order is over Voltway's credit limit. The check is a manual email to Finance and was skipped.",
+     "need": "FI · Spot unusual transactions",
+     "ask": "FI"
+    },
+    {
+     "id": "s3b",
+     "real": true,
+     "why": "Nina keyed Marco's price; Voltway ordered at Sam's. The order now disagrees with the customer's PO by $9,500.",
+     "need": "SM · Quotes, configuration and pricing",
+     "ask": "SM",
+     "link": "Applications · Salesforce demo, Voltway double quote"
+    },
+    {
+     "id": "s3c",
+     "real": false,
+     "why": "Copied correctly from the PO."
+    },
+    {
+     "id": "s3d",
+     "real": true,
+     "why": "The acknowledgement is a manual step, skipped when busy, so Voltway never sees the price or date Quellis keyed.",
+     "need": "OL · Tell customers where their order is",
+     "ask": "SM"
+    }
+   ],
+   "ipos": {
+    "input": "PO PDF from the sales inbox; quotes in a shared folder",
+    "processing": "Nina keys the sales order by hand",
+    "storage": "Sage 300 sales order SO-5108",
+    "output": "Order details to Planning by email"
+   },
+   "systems": [
+    "outlook",
+    "excel",
+    "sage"
+   ],
+   "stores": "sage",
+   "records": [
+    {
+     "sys": "sage",
+     "lines": [
+      "SO-5108 · Voltway",
+      "400 × $296",
+      "credit check skipped"
+     ],
+     "warn": [
+      1,
+      2
+     ]
+    },
+    {
+     "sys": "excel",
+     "lines": [
+      "Shared quotes folder",
+      "Q-0412 used"
+     ],
+     "warn": [
+      1
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Order → Planning"
+     ],
+     "warn": []
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "id": "promise",
+   "label": "Date promised",
+   "unit": "OP",
+   "who": "Kofi Mensah, production planner",
+   "zone": "plan",
+   "x": 39,
+   "y": 25,
+   "system": "Excel Line 2 schedule",
+   "days": 2,
+   "carrier": "sheet",
+   "token": "Ready 9 April",
+   "inDoc": "Order email",
+   "handoff": "Order details by email",
+   "via": [
+    [
+     15,
+     33
+    ],
+    [
+     15,
+     41.5
+    ],
+    [
+     39,
+     41.5
+    ]
+   ],
+   "caption": "Kofi checks the Line 2 schedule. The line is full until 31 March, so the order can be ready on 9 April, a week after the promised date.",
+   "artefact": {
+    "kind": "sheet",
+    "title": "Line2_schedule_wk12.xlsx",
+    "lines": [
+     {
+      "t": "Line 2 booked to 31 March (Gridstore order)",
+      "spot": "s4a"
+     },
+     {
+      "t": "SO-5108: start 1 April → ready 9 April",
+      "spot": "s4b"
+     },
+     {
+      "t": "Reply to Sales by email; order date in Sage unchanged",
+      "spot": "s4c"
+     },
+     {
+      "t": "Cells in stock: 4,900 of 4,800 needed",
+      "spot": "s4d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s4a",
+     "real": true,
+     "why": "The line was never free for a two-week delivery. Sales promised a date the plant could not meet.",
+     "need": "OP · Plan and schedule production to orders",
+     "ask": "OP"
+    },
+    {
+     "id": "s4b",
+     "real": false,
+     "why": "Kofi's arithmetic is right."
+    },
+    {
+     "id": "s4c",
+     "real": true,
+     "why": "The new date lives in an email. Sage 300 and the customer still say 2 April.",
+     "need": "OL · Tell customers where their order is",
+     "ask": "OP"
+    },
+    {
+     "id": "s4d",
+     "real": false,
+     "why": "Enough cells."
+    }
+   ],
+   "ipos": {
+    "input": "Order details by email; the Line 2 schedule",
+    "processing": "Kofi checks free capacity in Excel",
+    "storage": "Line 2 schedule spreadsheet",
+    "output": "Reply to Sales: ready 9 April"
+   },
+   "systems": [
+    "outlook",
+    "excel"
+   ],
+   "stores": "excel",
+   "records": [
+    {
+     "sys": "excel",
+     "lines": [
+      "Line2_schedule_wk12",
+      "free from 1 April",
+      "order still 2 April"
+     ],
+     "warn": [
+      2
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Reply → Sales",
+      "ready 9 April"
+     ],
+     "warn": []
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "id": "build",
+   "label": "Packs built",
+   "unit": "OP",
+   "who": "Ravi Kumar, Line 2 supervisor",
+   "zone": "line",
+   "x": 19,
+   "y": 72,
+   "system": "Paper works order and shift report",
+   "days": 7,
+   "carrier": "pack",
+   "token": "388 good packs",
+   "inDoc": "Works order",
+   "handoff": "Works order printed",
+   "via": [
+    [
+     39,
+     44
+    ],
+    [
+     19,
+     44
+    ]
+   ],
+   "caption": "Line 2 builds 400 packs. End-of-line testing fails 12. The 388 good packs go to the finished goods store; the shortage is written on the shift report.",
+   "artefact": {
+    "kind": "form",
+    "title": "Line 2 shift report (paper)",
+    "lines": [
+     {
+      "t": "Packs built: 400",
+      "spot": "s5a"
+     },
+     {
+      "t": "End-of-line test: 12 failed (insulation), set aside",
+      "spot": "s5b"
+     },
+     {
+      "t": "Pack serials written here, not linked to cell batches",
+      "spot": "s5c"
+     },
+     {
+      "t": "Overtime: 6 hours",
+      "spot": "s5d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s5a",
+     "real": false,
+     "why": "What the line built."
+    },
+    {
+     "id": "s5b",
+     "real": true,
+     "why": "Testing caught the faults, but the result exists only on paper. Sage 300 still expects 400 packs to ship.",
+     "need": "OP · Catch defects on the line",
+     "ask": "OP"
+    },
+    {
+     "id": "s5c",
+     "real": true,
+     "why": "Without serial-to-batch links, a pack that fails at Voltway cannot be traced to its cells.",
+     "need": "OL · Prove where shipped packs came from",
+     "ask": "OP"
+    },
+    {
+     "id": "s5d",
+     "real": false,
+     "why": "Normal for a late order."
+    }
+   ],
+   "ipos": {
+    "input": "Printed works order; cells from stores",
+    "processing": "Assembly and end-of-line test",
+    "storage": "Paper shift report",
+    "output": "388 good packs to the store; 12 to rework"
+   },
+   "systems": [
+    "paper"
+   ],
+   "stores": "paper",
+   "records": [
+    {
+     "sys": "paper",
+     "lines": [
+      "Shift report L2",
+      "400 built, 12 failed",
+      "serials on paper"
+     ],
+     "warn": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "id": "pick",
+   "label": "Picked and packed",
+   "unit": "OL",
+   "who": "Luis Gomez, warehouse picker",
+   "zone": "fg",
+   "x": 55,
+   "y": 72,
+   "system": "Pick list printed from Sage 300; Excel bin sheet",
+   "days": 1,
+   "carrier": "pack",
+   "token": "8 pallets",
+   "inDoc": "Pick list",
+   "handoff": "Pallets moved; shortage noted on paper",
+   "via": [
+    [
+     19,
+     48
+    ],
+    [
+     55,
+     48
+    ]
+   ],
+   "caption": "Luis picks from a list printed from Sage 300. It says 400; he finds 388 and writes that in pencil. Sage is confirmed as 400 picked.",
+   "artefact": {
+    "kind": "paper",
+    "title": "Pick list PL-7740 (printed from Sage 300)",
+    "lines": [
+     {
+      "t": "Pick 400 × QP-48",
+      "spot": "s6a"
+     },
+     {
+      "t": "In pencil: \"only 388 good, 12 in rework\"",
+      "spot": "s6b"
+     },
+     {
+      "t": "Pick confirmed in Sage: 400",
+      "spot": "s6c"
+     },
+     {
+      "t": "8 pallets, labels written by hand",
+      "spot": "s6d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s6a",
+     "real": false,
+     "why": "What the order says."
+    },
+    {
+     "id": "s6b",
+     "real": false,
+     "why": "Luis did the right thing. The problem is the next line."
+    },
+    {
+     "id": "s6c",
+     "real": true,
+     "why": "Confirming 400 when 388 were picked makes every later document wrong: shipping note, invoice, ageing.",
+     "need": "OL · Pick, pack and ship on time",
+     "ask": "OL"
+    },
+    {
+     "id": "s6d",
+     "real": false,
+     "why": "Slow, but not wrong."
+    }
+   ],
+   "ipos": {
+    "input": "Pick list printed from Sage 300",
+    "processing": "Luis picks and counts",
+    "storage": "Pencil note on paper; Sage confirmed as 400",
+    "output": "8 pallets to the dock"
+   },
+   "systems": [
+    "paper",
+    "sage"
+   ],
+   "stores": "paper",
+   "records": [
+    {
+     "sys": "paper",
+     "lines": [
+      "Pick list PL-7740",
+      "pick 400 · got 388",
+      "note in pencil"
+     ],
+     "warn": [
+      1
+     ]
+    },
+    {
+     "sys": "sage",
+     "lines": [
+      "Pick confirmed: 400"
+     ],
+     "warn": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "id": "ship",
+   "label": "Shipped",
+   "unit": "OL",
+   "who": "Aisha Bello, shipping clerk",
+   "zone": "ship",
+   "x": 82,
+   "y": 72,
+   "system": "Paper shipping note and dangerous-goods form; carrier by phone",
+   "days": 3,
+   "carrier": "truck",
+   "token": "Truck to Voltway",
+   "inDoc": "Shipping note",
+   "handoff": "Pallets wheeled to Dock D02",
+   "via": [
+    [
+     55,
+     48
+    ],
+    [
+     82,
+     48
+    ]
+   ],
+   "caption": "The pallets are loaded and the truck leaves for Voltway. The carrier holds it for two days because the dangerous-goods form is incomplete.",
+   "artefact": {
+    "kind": "paper",
+    "title": "Shipping note SN-3391 and dangerous-goods form",
+    "lines": [
+     {
+      "t": "Shipped: 400 packs (copied from the order)",
+      "spot": "s7a"
+     },
+     {
+      "t": "Dangerous goods: UN3480, class 9; watt-hours left blank",
+      "spot": "s7b"
+     },
+     {
+      "t": "Carrier: TransAsia Freight, booked by phone",
+      "spot": "s7c"
+     },
+     {
+      "t": "Customer told: no tracking sent",
+      "spot": "s7d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s7a",
+     "real": true,
+     "why": "388 packs left the dock; the note says 400. Finance will invoice from this note.",
+     "need": "OL · Pick, pack and ship on time",
+     "ask": "OL"
+    },
+    {
+     "id": "s7b",
+     "real": true,
+     "why": "Lithium-ion packs ship as dangerous goods. The missing watt-hour rating held the truck at the depot for two days.",
+     "need": "FI · Legal, compliance and ESG reporting",
+     "ask": "OL"
+    },
+    {
+     "id": "s7c",
+     "real": false,
+     "why": "A normal booking."
+    },
+    {
+     "id": "s7d",
+     "real": true,
+     "why": "Voltway cannot see the order is late and short until it arrives.",
+     "need": "OL · Tell customers where their order is",
+     "ask": "OL"
+    }
+   ],
+   "ipos": {
+    "input": "Pallets; shipping note; dangerous-goods form",
+    "processing": "Aisha books the carrier by phone and fills the forms by hand",
+    "storage": "Paper shipping note; a copy is emailed to Finance next day",
+    "output": "Truck to Voltway, held 2 days at the depot"
+   },
+   "systems": [
+    "paper",
+    "outlook"
+   ],
+   "stores": "paper",
+   "records": [
+    {
+     "sys": "paper",
+     "lines": [
+      "Shipping note SN-3391",
+      "shipped: 400",
+      "DG form incomplete"
+     ],
+     "warn": [
+      1,
+      2
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Carrier booked",
+      "held 2 days"
+     ],
+     "warn": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "id": "invoice",
+   "label": "Invoiced",
+   "unit": "FI",
+   "who": "Ana Torres, receivables clerk",
+   "zone": "fin",
+   "x": 64,
+   "y": 25,
+   "system": "Sage 300 invoicing, then keyed into Oracle Fusion",
+   "days": 2,
+   "carrier": "invoice",
+   "token": "INV-8820 $118,400",
+   "inDoc": "Shipping note copy",
+   "handoff": "Shipping note copy by email, next day",
+   "via": [
+    [
+     82,
+     44
+    ],
+    [
+     64,
+     44
+    ]
+   ],
+   "caption": "Ana invoices from the shipping note and the sales order: 400 packs at $296. Then she keys the same invoice into Oracle Fusion.",
+   "artefact": {
+    "kind": "screen",
+    "title": "Sage 300 · Invoice INV-8820",
+    "lines": [
+     {
+      "t": "400 × $296 = $118,400",
+      "spot": "s8a"
+     },
+     {
+      "t": "Keyed again into Oracle Fusion receivables",
+      "spot": "s8b"
+     },
+     {
+      "t": "Terms: 30 days",
+      "spot": "s8c"
+     },
+     {
+      "t": "Emailed to purchasing@voltway",
+      "spot": "s8d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s8a",
+     "real": true,
+     "why": "Wrong twice: Voltway received 388 packs and ordered at $272.25. Correct amount: $105,633.",
+     "need": "SM · Quotes, configuration and pricing",
+     "ask": "FI"
+    },
+    {
+     "id": "s8b",
+     "real": true,
+     "why": "Two systems, keyed by hand: twice the work and two places to get wrong.",
+     "need": "FI · Close the books fast on one ledger",
+     "ask": "FI"
+    },
+    {
+     "id": "s8c",
+     "real": false,
+     "why": "Standard terms."
+    },
+    {
+     "id": "s8d",
+     "real": false,
+     "why": "Normal."
+    }
+   ],
+   "ipos": {
+    "input": "Shipping note copy (400 packs); SO-5108 price",
+    "processing": "Ana raises the invoice in Sage 300, then keys it into Fusion",
+    "storage": "Sage 300 and Oracle Fusion receivables",
+    "output": "Invoice INV-8820 for $118,400 by email"
+   },
+   "systems": [
+    "outlook",
+    "sage",
+    "fusion"
+   ],
+   "stores": "fusion",
+   "records": [
+    {
+     "sys": "sage",
+     "lines": [
+      "INV-8820 · Voltway",
+      "400 × $296",
+      "$118,400"
+     ],
+     "warn": [
+      1,
+      2
+     ]
+    },
+    {
+     "sys": "fusion",
+     "lines": [
+      "AR invoice keyed",
+      "again by hand"
+     ],
+     "warn": [
+      1
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Invoice → Voltway"
+     ],
+     "warn": []
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "id": "collect",
+   "label": "Cash collected",
+   "unit": "FI",
+   "who": "Ana Torres, receivables clerk",
+   "zone": "fin",
+   "x": 64,
+   "y": 33,
+   "system": "Oracle Fusion receivables; Excel ageing report",
+   "days": 35,
+   "carrier": "pay",
+   "token": "$105,633 received",
+   "inDoc": "Remittance",
+   "caption": "Voltway pays for what it ordered and received: 388 × $272.25 = $105,633. The $12,767 gap sits in suspense while three units email about it.",
+   "artefact": {
+    "kind": "sheet",
+    "title": "AR_ageing_March.xlsx",
+    "lines": [
+     {
+      "t": "Voltway paid $105,633 (388 × $272.25)",
+      "spot": "s9a"
+     },
+     {
+      "t": "Difference $12,767 parked in suspense",
+      "spot": "s9b"
+     },
+     {
+      "t": "Dispute: emails between Sales, Logistics and Finance; no owner",
+      "spot": "s9c"
+     },
+     {
+      "t": "Days to collect: 35 (terms 30)",
+      "spot": "s9d"
+     }
+    ]
+   },
+   "spots": [
+    {
+     "id": "s9a",
+     "real": false,
+     "why": "Voltway paid the right amount."
+    },
+    {
+     "id": "s9b",
+     "real": true,
+     "why": "$12,767 sits unexplained in the ledger until someone works out the two causes: price and quantity.",
+     "need": "FI · Spot unusual transactions",
+     "ask": "FI"
+    },
+    {
+     "id": "s9c",
+     "real": true,
+     "why": "No one sees the whole order, so no one owns the dispute.",
+     "need": "SM · One view of each customer",
+     "ask": "SM"
+    },
+    {
+     "id": "s9d",
+     "real": false,
+     "why": "The result of the dispute, not a separate problem."
+    }
+   ],
+   "ipos": {
+    "input": "Voltway's payment and remittance",
+    "processing": "Ana matches cash to invoices by hand",
+    "storage": "Oracle Fusion receivables; AR ageing in Excel",
+    "output": "$12,767 in suspense; dispute emails"
+   },
+   "systems": [
+    "fusion",
+    "excel",
+    "outlook"
+   ],
+   "stores": "fusion",
+   "records": [
+    {
+     "sys": "fusion",
+     "lines": [
+      "Receipt $105,633",
+      "suspense $12,767",
+      "dispute: no owner"
+     ],
+     "warn": [
+      1,
+      2
+     ]
+    },
+    {
+     "sys": "excel",
+     "lines": [
+      "AR_ageing_March",
+      "Voltway: 35 days"
+     ],
+     "warn": [
+      1
+     ]
+    },
+    {
+     "sys": "outlook",
+     "lines": [
+      "Dispute: 3 units"
+     ],
+     "warn": [
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "chain": [
+  {
+   "from": "s1c",
+   "to": "s3b",
+   "text": "Nobody could see both quotes, so the order desk keyed Marco's price, not the one Voltway accepted."
+  },
+  {
+   "from": "s1d",
+   "to": "s4a",
+   "text": "Sam promised two weeks on a line that was full until 31 March."
+  },
+  {
+   "from": "s5b",
+   "to": "s6c",
+   "text": "The 12 failed packs were recorded on paper only, so Sage still expected 400."
+  },
+  {
+   "from": "s6c",
+   "to": "s7a",
+   "text": "Pick confirmed at 400, so the shipping note said 400."
+  },
+  {
+   "from": "s3b",
+   "to": "s8a",
+   "text": "The invoice used the keyed price, $296, and the note's 400 packs."
+  },
+  {
+   "from": "s8a",
+   "to": "s9b",
+   "text": "Voltway paid $105,633 for what it ordered and got; $12,767 sits in suspense."
+  }
+ ],
+ "stage": {
+  "init": {
+   "truck": [
+    925,
+    262,
+    -90
+   ],
+   "doors": 1,
+   "lifts": {
+    "fg": [
+     600,
+     290,
+     0
+    ],
+    "dk": [
+     860,
+     290,
+     0
+    ]
+   },
+   "goods": {
+    "line": 0,
+    "rework": 0,
+    "fg": 0,
+    "dock": 0
+   }
+  },
+  "goods": {
+   "line": {
+    "kind": "crate",
+    "slots": [
+     [
+      200,
+      370
+     ],
+     [
+      216,
+      370
+     ],
+     [
+      232,
+      370
+     ],
+     [
+      248,
+      370
+     ],
+     [
+      264,
+      370
+     ],
+     [
+      280,
+      370
+     ],
+     [
+      296,
+      370
+     ],
+     [
+      312,
+      370
+     ]
+    ]
+   },
+   "rework": {
+    "kind": "bad",
+    "slots": [
+     [
+      60,
+      370
+     ]
+    ]
+   },
+   "fg": {
+    "kind": "crate",
+    "slots": [
+     [
+      420,
+      350
+     ],
+     [
+      436,
+      350
+     ],
+     [
+      452,
+      350
+     ],
+     [
+      468,
+      350
+     ],
+     [
+      420,
+      372
+     ],
+     [
+      436,
+      372
+     ],
+     [
+      452,
+      372
+     ],
+     [
+      468,
+      372
+     ]
+    ]
+   },
+   "dock": {
+    "kind": "crate",
+    "slots": [
+     [
+      700,
+      350
+     ],
+     [
+      716,
+      350
+     ],
+     [
+      732,
+      350
+     ],
+     [
+      748,
+      350
+     ],
+     [
+      700,
+      372
+     ],
+     [
+      716,
+      372
+     ],
+     [
+      732,
+      372
+     ],
+     [
+      748,
+      372
+     ]
+    ]
+   }
+  },
+  "lifts": {
+   "fg": {
+    "carry": "crate"
+   },
+   "dk": {
+    "carry": "crate"
+   }
+  },
+  "travel": {},
+  "acts": {
+   "4": [
+    {
+     "do": [
+      {
+       "goods": "line",
+       "add": 1
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "goods": "line",
+       "add": 1
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "goods": "line",
+       "add": 1
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "goods": "line",
+       "add": 1
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "goods": "line",
+       "add": 1
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "goods": "line",
+       "add": 1
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "goods": "line",
+       "add": 1
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "goods": "line",
+       "add": 1
+      }
+     ],
+     "ms": 600
+    },
+    {
+     "do": [
+      {
+       "goods": "rework",
+       "set": 1
+      }
+     ],
+     "ms": 900
+    }
+   ],
+   "5": [
+    {
+     "do": [
+      {
+       "goods": "line",
+       "set": 0
+      },
+      {
+       "goods": "fg",
+       "set": 8
+      }
+     ],
+     "ms": 900
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        500,
+        352
+       ]
+      }
+     ],
+     "ms": 1700
+    },
+    {
+     "do": [
+      {
+       "load": "fg",
+       "v": 1
+      },
+      {
+       "goods": "fg",
+       "add": -2
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        610,
+        330
+       ]
+      }
+     ],
+     "ms": 1700
+    },
+    {
+     "do": [
+      {
+       "load": "fg",
+       "v": 0
+      }
+     ],
+     "ms": 400
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        500,
+        352
+       ]
+      }
+     ],
+     "ms": 1700
+    },
+    {
+     "do": [
+      {
+       "load": "fg",
+       "v": 1
+      },
+      {
+       "goods": "fg",
+       "add": -2
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        610,
+        330
+       ]
+      }
+     ],
+     "ms": 1700
+    },
+    {
+     "do": [
+      {
+       "load": "fg",
+       "v": 0
+      }
+     ],
+     "ms": 400
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        500,
+        352
+       ]
+      }
+     ],
+     "ms": 1700
+    },
+    {
+     "do": [
+      {
+       "load": "fg",
+       "v": 1
+      },
+      {
+       "goods": "fg",
+       "add": -2
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        610,
+        330
+       ]
+      }
+     ],
+     "ms": 1700
+    },
+    {
+     "do": [
+      {
+       "load": "fg",
+       "v": 0
+      }
+     ],
+     "ms": 400
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        500,
+        352
+       ]
+      }
+     ],
+     "ms": 1700
+    },
+    {
+     "do": [
+      {
+       "load": "fg",
+       "v": 1
+      },
+      {
+       "goods": "fg",
+       "add": -2
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        610,
+        330
+       ]
+      }
+     ],
+     "ms": 1700
+    },
+    {
+     "do": [
+      {
+       "load": "fg",
+       "v": 0
+      }
+     ],
+     "ms": 400
+    },
+    {
+     "do": [
+      {
+       "lift": "fg",
+       "p": [
+        600,
+        290
+       ]
+      }
+     ],
+     "ms": 1500
+    }
+   ],
+   "6": [
+    {
+     "do": [
+      {
+       "goods": "dock",
+       "set": 8
+      }
+     ],
+     "ms": 900
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        780,
+        350
+       ]
+      }
+     ],
+     "ms": 1600
+    },
+    {
+     "do": [
+      {
+       "load": "dk",
+       "v": 1
+      },
+      {
+       "goods": "dock",
+       "add": -2
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        880,
+        318
+       ]
+      }
+     ],
+     "ms": 1600
+    },
+    {
+     "do": [
+      {
+       "load": "dk",
+       "v": 0
+      }
+     ],
+     "ms": 400
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        780,
+        350
+       ]
+      }
+     ],
+     "ms": 1600
+    },
+    {
+     "do": [
+      {
+       "load": "dk",
+       "v": 1
+      },
+      {
+       "goods": "dock",
+       "add": -2
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        880,
+        318
+       ]
+      }
+     ],
+     "ms": 1600
+    },
+    {
+     "do": [
+      {
+       "load": "dk",
+       "v": 0
+      }
+     ],
+     "ms": 400
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        780,
+        350
+       ]
+      }
+     ],
+     "ms": 1600
+    },
+    {
+     "do": [
+      {
+       "load": "dk",
+       "v": 1
+      },
+      {
+       "goods": "dock",
+       "add": -2
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        880,
+        318
+       ]
+      }
+     ],
+     "ms": 1600
+    },
+    {
+     "do": [
+      {
+       "load": "dk",
+       "v": 0
+      }
+     ],
+     "ms": 400
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        780,
+        350
+       ]
+      }
+     ],
+     "ms": 1600
+    },
+    {
+     "do": [
+      {
+       "load": "dk",
+       "v": 1
+      },
+      {
+       "goods": "dock",
+       "add": -2
+      }
+     ],
+     "ms": 500
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        880,
+        318
+       ]
+      }
+     ],
+     "ms": 1600
+    },
+    {
+     "do": [
+      {
+       "load": "dk",
+       "v": 0
+      }
+     ],
+     "ms": 400
+    },
+    {
+     "do": [
+      {
+       "lift": "dk",
+       "p": [
+        860,
+        290
+       ]
+      }
+     ],
+     "ms": 1400
+    },
+    {
+     "do": [
+      {
+       "doors": 0
+      }
+     ],
+     "ms": 1000
+    },
+    {
+     "do": [
+      {
+       "truck": [
+        925,
+        158,
+        -90
+       ]
+      }
+     ],
+     "ms": 2600
+    },
+    {
+     "do": [
+      {
+       "truck": [
+        925,
+        158,
+        -180
+       ]
+      }
+     ],
+     "ms": 1400
+    },
+    {
+     "do": [
+      {
+       "truck": [
+        845,
+        158,
+        -180
+       ]
+      }
+     ],
+     "ms": 2200
+    }
+   ]
+  }
+ },
+ "outside": "Customer"
+}
