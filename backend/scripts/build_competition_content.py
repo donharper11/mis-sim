@@ -303,9 +303,11 @@ def build_competition_block(base: dict[str, Any]) -> dict[str, Any]:
     for cap, entities in (base["data"].get("cap_entity") or {}).items():
         cap_entity[cap] = "ALL" if entities == "ALL" or entities == ["ALL"] else (
             list(entities) if isinstance(entities, (list, tuple)) else [entities])
-    for cap in production_caps:
+    for cap in sorted(production_caps):
         if cap not in cap_entity:
             cap_entity[cap] = deepcopy(CAP_ENTITY_EXTRA.get(cap, "ALL"))
+    # Canonical key order so rebuilds are byte-deterministic across hash seeds.
+    cap_entity = {key: cap_entity[key] for key in sorted(cap_entity)}
 
     hires = {}
     for key, row in base["hires"].items():
@@ -315,6 +317,12 @@ def build_competition_block(base: dict[str, Any]) -> dict[str, Any]:
     # Programmes: merge production programme catalogue with prototype change sprint.
     programs = _programs(base, proto)
     constants = deepcopy(proto["constants"])
+    # 0.9 classroom sizing: six-team sections share one demand pool among more firms.
+    # Right-size fixed plant costs so competent sheets remain viable at six-team share;
+    # 0.7/0.8 packs do not receive these 0.9-only constants.
+    constants["plant"]["conversion_fixed"] = 1.4
+    constants["plant"]["unit_run_base"] = 2.9
+    constants["programs_max_per_round"] = int(((base.get("programs") or {}).get("max_per_round")) or 2)
     constants["programs"] = {
         "technical_college_partnership": {
             "cost": programs["technical_college_partnership"]["cost"],

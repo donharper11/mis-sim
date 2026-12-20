@@ -20,10 +20,14 @@ from app.round.db import make_engine  # noqa: E402
 from app.simulation.content import load_runtime_pack  # noqa: E402
 from app.simulation.service import SimulationService  # noqa: E402
 from app.simulation.types import SheetPatchV1, SimulationError  # noqa: E402
+from app.simulation.models import SimulationSheetV1  # noqa: E402
+from app.transformation import competition_runtime as cr  # noqa: E402
 from app.transformation.competition import (  # noqa: E402
+    DecisionError,
     new_section,
     run_round,
     section_from_state,
+    validate_team_round,
 )
 from app.transformation.models import TransformationRoundV1  # noqa: E402
 from app.transformation.runtime import ensure_section_round, model_decisions  # noqa: E402
@@ -333,6 +337,18 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert comp["latest"] is None
                 assert view["budget"]["problem"] is None
                 assert len(comp["objective_catalog"]) == 4
+                # Finding 004: round-1 stakeholders use the open budget and segment start shares.
+                owners = next(g for g in comp["stakeholder_strip"] if g["key"] == "owners_board")
+                assert "Budget available" in owners["status"]
+                budget_metric = next(m for m in owners["metrics"] if m["key"] == "budget_available")
+                assert budget_metric["value"] == pytest.approx(1.5, abs=1e-6)
+                assert "After round 1" in next(m for m in owners["metrics"] if m["key"] == "cash")["text"]
+                segments = next(g for g in comp["stakeholder_strip"] if g["key"] == "customers")["segments"]
+                start_shares = comp["baseline"]["start_shares"]
+                assert len({round(seg["share"], 6) for seg in segments}) > 1
+                for seg in segments:
+                    assert seg["share"] == pytest.approx(start_shares[seg["key"]], abs=1e-9)
+                    assert seg["demand"] > 0
                 # Save a sheet via the API and verify it persists/validates.
                 patch_body = {"expected_revision": 0, "commands": [
                     {"key": "s1", "op": "model_strategy", "strategy": "cost_leadership"},
@@ -369,6 +385,10 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert comp["latest"]["decision_trace"]
                 assert len(comp["history"]) == 1
                 assert len(comp["stakeholder_strip"]) == 6
+                owners = next(g for g in comp["stakeholder_strip"] if g["key"] == "owners_board")
+                assert "Round 1 budget left" in owners["status"]
+                assert "Budget available this round" in {m["label"] for m in owners["metrics"]}
+                assert any(m["key"] == "budget_last_closed" for m in owners["metrics"])
                 assert comp["strategy_fit"]["objective_coherence"] > 0.5
                 # Team A bought MES; team B did not. Board should show their different positions.
                 board = {b["name"]: b for b in comp["industry_board"]}
@@ -416,3 +436,152 @@ def test_six_team_section_advances(tmp_path):
         for seg in pack.transformation["competition"]["segments"]:
             assert abs(sum(shares[actor][seg["key"]] for actor in shares) - 1.0) < 1e-9
     sync.dispose()
+
+
+
+def test_derived_dss_capability_enters_090_score(tmp_path):
+    """Finding 002: 0.8-derived DSS/ESS capability must enter the 0.9 engine capabilities."""
+    pack = load_runtime_pack(PACK_090)
+    db = tmp_path / "derived_caps.db"
+    sync = _sync_engine(db)
+    TransformationRoundV1.__table__.create(sync)
+    service = SimulationService(sync, pack)
+    teams = [1, 2]
+    for tid in teams:
+        service.initialize(1, tid, "cost_leadership")
+    base_round1 = [
+        {"key": "o1", "op": "model_objectives", "objectives": ["operational_excellence", "improved_decision_making"]},
+        _buy("cloud", rollout="basic", train=1.0, cutover="bigbang"),
+        _buy("integration", rollout="basic", train=1.0, cutover="bigbang"),
+        _buy("warehouse", rollout="basic", train=1.0, cutover="bigbang"),
+    ]
+    exec_buy = _buy("executive_cockpit", rollout="basic", train=1.0, cutover="bigbang",
+                    addons={"security": 50})
+    rounds = [
+        {
+            1: base_round1,
+            2: base_round1,
+        },
+        {
+            1: [_buy("bi_olap", rollout="basic", train=1.0, cutover="bigbang", addons={"analytics": 60})],
+            2: [_buy("bi_olap", rollout="basic", train=1.0, cutover="bigbang")],
+        },
+        {1: [], 2: []},
+        {1: [exec_buy], 2: [exec_buy]},
+        {1: [], 2: []},
+    ]
+    results = _run_section_rounds(service, teams, rounds)
+    with_analytics = results[(3, 1)]["transformation"]["record"]
+    control = results[(3, 2)]["transformation"]["record"]
+    # Both teams have warehouse + integration + BI/OLAP live; only team 1 has the analytics add-on.
+    assert "warehouse" in with_analytics["capabilities"] or "reporting_olap" in with_analytics["capabilities"]
+    assert with_analytics["capabilities"].get("dss_decision_support", 0.0) >= 0.34
+    assert with_analytics["derived_caps"].get("dss_decision_support") == pytest.approx(0.35, abs=1e-6)
+    assert with_analytics["external_effects"]["derived_caps"]["dss_decision_support"] == pytest.approx(0.35, abs=1e-6)
+    assert "dss_decision_support" not in control["derived_caps"]
+    # The derived capability is causal: it improves forecast and inventory accuracy KPIs.
+    assert with_analytics["kpis"]["forecast_accuracy"] > control["kpis"]["forecast_accuracy"]
+    assert with_analytics["kpis"]["inventory_accuracy"] > control["kpis"]["inventory_accuracy"]
+    # ESS derivation uses the same path once the executive cockpit + security are live.
+    with_ess = results[(5, 1)]["transformation"]["record"]
+    control_ess = results[(5, 2)]["transformation"]["record"]
+    assert with_ess["derived_caps"].get("ess_executive") == pytest.approx(0.30, abs=1e-6)
+    assert with_ess["capabilities"].get("ess_executive", 0.0) >= 0.29
+    assert control_ess["derived_caps"].get("ess_executive") == pytest.approx(0.30, abs=1e-6)
+    sync.dispose()
+
+
+def test_programme_round_limits_match_between_save_and_execute(tmp_path):
+    """Finding 003: engine validation and a runtime advance that bypasses HTTP refuse the same sheet."""
+    pack = load_runtime_pack(PACK_090)
+    block = pack.transformation["competition"]
+    section = new_section(block, [
+        {"key": "alpha", "name": "Alpha", "strategy": "cost_leadership", "objectives": ["operational_excellence"]}
+    ])
+    firm = section.teams[0]
+    three = [{"op": "program", "program": "change_sprint"},
+             {"op": "program", "program": "innovation_challenge"},
+             {"op": "program", "program": "executive_roadshow"}]
+    with pytest.raises(DecisionError, match="commit at most 2 programs per round"):
+        validate_team_round(block, firm, 1, three)
+    with pytest.raises(DecisionError, match="commit at most 2 programs per round"):
+        run_round(section, {"alpha": three})
+    duplicate = [{"op": "program", "program": "change_sprint"},
+                 {"op": "program", "program": "change_sprint"}]
+    with pytest.raises(DecisionError, match="buy the same program at most once per round"):
+        validate_team_round(block, firm, 1, duplicate)
+    with pytest.raises(DecisionError, match="buy the same program at most once per round"):
+        run_round(section, {"alpha": duplicate})
+
+    # Runtime advance path: write locked sheets directly (no HTTP/PATCH/_known), then advance.
+    db = tmp_path / "program_bypass.db"
+    sync = _sync_engine(db)
+    TransformationRoundV1.__table__.create(sync)
+    service = SimulationService(sync, pack)
+    for tid in (1, 2):
+        service.initialize(1, tid, "cost_leadership")
+    with Session(sync) as session:
+        for tid in (1, 2):
+            sheet = session.get(SimulationSheetV1, (1, tid, 1))
+            sheet.commands = [
+                {"key": "p1", "op": "model_program", "program": "change_sprint"},
+                {"key": "p2", "op": "model_program", "program": "innovation_challenge"},
+                {"key": "p3", "op": "model_program", "program": "executive_roadshow"},
+            ] if tid == 1 else []
+            sheet.locked_revision = 0
+        session.commit()
+    with pytest.raises(SimulationError) as caught:
+        ensure_section_round(sync, pack, 1, 1)
+    assert "commit at most 2 programs per round" in str(caught.value.details.get("reason", ""))
+    sync.dispose()
+
+
+def test_lab_sequence_effect_and_failure_recording(tmp_path):
+    """Finding 007: sequenced IT Lab deploy changes KPIs/costs on 0.9; failures are recorded."""
+    pack = load_runtime_pack(PACK_090)
+    db = tmp_path / "lab090.db"
+    sync = _sync_engine(db)
+    TransformationRoundV1.__table__.create(sync)
+    service = SimulationService(sync, pack)
+    teams = [1, 2]
+    for tid in teams:
+        service.initialize(1, tid, "cost_leadership")
+    lab_buy = {"key": "lab_buy", "op": "model_lab", "module": "lb01_virtualization", "action": "buy"}
+    lab_cfg = {"key": "lab_cfg", "op": "model_lab", "module": "lb01_virtualization", "action": "configure",
+               "lab_config": {"os": "ubuntu", "ha": True, "workloads": 2, "hosts": 2}}
+    lab_test = {"key": "lab_test", "op": "model_lab", "module": "lb01_virtualization", "action": "test"}
+    lab_deploy = {"key": "lab_deploy", "op": "model_lab", "module": "lb01_virtualization", "action": "deploy"}
+    base_r1 = [{"key": "o1", "op": "model_objectives", "objectives": ["operational_excellence"]},
+               _buy("hybrid_plat", rollout="role", train=1.0, cutover="phased")]
+    rounds = [
+        {1: base_r1, 2: base_r1},
+        {1: [], 2: []},
+        {1: [lab_buy, lab_cfg], 2: []},
+        {1: [lab_test], 2: []},
+        {1: [lab_deploy], 2: []},
+        {1: [], 2: []},
+    ]
+    results = _run_section_rounds(service, teams, rounds)
+    rec_r3 = results[(3, 1)]["transformation"]["record"]
+    assert rec_r3["external_effects"].get("lab_error") in (None, "")
+    assert rec_r3["external_effects"].get("budget_debit", 0) == pytest.approx(0.07, abs=1e-6)
+    assert results[(3, 2)]["transformation"]["record"]["external_effects"].get("budget_debit", 0) == 0
+    with_lab = results[(6, 1)]["transformation"]["record"]
+    control = results[(6, 2)]["transformation"]["record"]
+    assert with_lab["external_effects"].get("lab_error") in (None, "")
+    deltas = with_lab["external_effects"].get("kpi_deltas") or {}
+    assert deltas.get("uptime", 0) == pytest.approx(0.005, abs=2e-4)
+    assert deltas.get("cost_kwh", 0) == pytest.approx(-0.468, abs=0.02)
+    assert deltas.get("close_days", 0) == pytest.approx(-0.32, abs=0.02)
+    assert with_lab["kpis"]["uptime"] - control["kpis"]["uptime"] == pytest.approx(0.005, abs=2e-4)
+    assert with_lab["kpis"]["cost_kwh"] - control["kpis"]["cost_kwh"] == pytest.approx(-0.468, abs=0.02)
+    assert with_lab["kpis"]["close_days"] - control["kpis"]["close_days"] == pytest.approx(-0.32, abs=0.02)
+    sync.dispose()
+
+    # A lab exception must be visible in notes/lab_error, not silently swallowed.
+    base = cr.initial_team_projection(pack.transformation, "1")
+    preview = copy.deepcopy(base)
+    with patch.object(cr.lab, "rows_for_round", side_effect=RuntimeError("lab exploded")):
+        effects = cr.build_external_effects(pack.transformation, preview, 1, [], dict(preview.spend_lines))
+    assert "lab exploded" in effects.get("lab_error", "")
+    assert any("IT Lab effects could not be applied" in note for note in effects.get("notes", []))

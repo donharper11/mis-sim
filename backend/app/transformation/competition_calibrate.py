@@ -1,8 +1,9 @@
 """Calibration and regression harness for the 0.9.0 competitive model.
 
 Runs the authored rival scripts through the pure engine, verifies competitive ordering,
-non-dominance, viability, KPI discrimination and explanation reconstruction, and returns
-a report that the CLI and tests print. It never edits a pack and never touches 0.7/0.8.
+non-dominance (including segment edges for Focus Strategy), viability with explicit
+emergency-debt/survival reporting for every competent firm, KPI discrimination and
+explanation reconstruction. It never edits a pack and never touches 0.7/0.8.
 """
 from __future__ import annotations
 
@@ -11,17 +12,81 @@ from typing import Any
 from app.transformation import competition_explain as explain
 from app.transformation.competition import new_section, run_round
 
-SCENARIOS = {
-    "benchmark_4": ["competent_cost_leadership", "competent_differentiation",
-                    "competent_intimacy", "misaligned_cost_leader"],
-    "cost_vs_weak": ["competent_cost_leadership", "misaligned_cost_leader", "median", "negligent"],
-    "diff_vs_weak": ["competent_differentiation", "competent_intimacy", "median", "negligent"],
-    "intimacy_vs_cost": ["competent_intimacy", "competent_cost_leadership", "median", "negligent"],
-    "mixed_6": ["competent_cost_leadership", "competent_cost_leadership", "competent_differentiation",
-                "competent_intimacy", "median", "negligent"],
+# Roster entries are (team key, script name). Keys must be distinct within a section.
+SCENARIOS: dict[str, list[Any]] = {
+    "benchmark_4": [
+        ("cost", "competent_cost_leadership"),
+        ("diff", "competent_differentiation"),
+        ("intimacy", "competent_intimacy"),
+        ("misaligned", "misaligned_cost_leader"),
+    ],
+    "cost_vs_weak": [
+        ("cost", "competent_cost_leadership"),
+        ("misaligned", "misaligned_cost_leader"),
+        ("median", "median"),
+        ("negligent", "negligent"),
+    ],
+    "diff_vs_weak": [
+        ("diff", "competent_differentiation"),
+        ("intimacy", "competent_intimacy"),
+        ("median", "median"),
+        ("negligent", "negligent"),
+    ],
+    "intimacy_vs_cost": [
+        ("intimacy", "competent_intimacy"),
+        ("cost", "competent_cost_leadership"),
+        ("median", "median"),
+        ("negligent", "negligent"),
+    ],
+    "diff_vs_cost": [
+        ("diff", "competent_differentiation"),
+        ("cost", "competent_cost_leadership"),
+        ("median", "median"),
+        ("negligent", "negligent"),
+    ],
+    "focus_vs_cost": [
+        ("focus", "competent_focus_strategy"),
+        ("cost", "competent_cost_leadership"),
+        ("median", "median"),
+        ("negligent", "negligent"),
+    ],
+    "focus_vs_aligned": [
+        ("focus", "competent_focus_strategy"),
+        ("cost", "competent_cost_leadership"),
+        ("diff", "competent_differentiation"),
+        ("intimacy", "competent_intimacy"),
+        ("median", "median"),
+    ],
+    "mixed_6": [
+        ("cost_a", "competent_cost_leadership"),
+        ("cost_b", "competent_cost_leadership"),
+        ("diff", "competent_differentiation"),
+        ("intimacy", "competent_intimacy"),
+        ("median", "median"),
+        ("negligent", "negligent"),
+    ],
 }
-ALIGNED = ("competent_cost_leadership", "competent_differentiation", "competent_intimacy")
+ALIGNED = (
+    "competent_cost_leadership",
+    "competent_differentiation",
+    "competent_intimacy",
+    "competent_focus_strategy",
+)
 MISALIGNED = "misaligned_cost_leader"
+
+
+def _roster(entries: list[Any]) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    for entry in entries:
+        if isinstance(entry, str):
+            out.append({"key": entry, "script": entry})
+        elif isinstance(entry, dict):
+            script = str(entry.get("script") or entry.get("key"))
+            out.append({"key": str(entry.get("key") or script), "script": script})
+        else:
+            key, script = entry
+            out.append({"key": str(key), "script": str(script)})
+    return out
 
 
 def script_decisions(content: dict[str, Any], script: str, round_no: int) -> list[dict[str, Any]]:
@@ -29,18 +94,20 @@ def script_decisions(content: dict[str, Any], script: str, round_no: int) -> lis
             for row in content["scripts"][script] if int(row["round"]) == round_no]
 
 
-def run_scripted_section(content: dict[str, Any], names: list[str], rounds: int = 10):
+def run_scripted_section(content: dict[str, Any], roster: list[Any], rounds: int = 10):
     block = content["competition"]
-    specs = [{"key": name, "name": name, "strategy": "cost_leadership", "objectives": []} for name in names]
+    players = _roster(roster)
+    specs = [{"key": p["key"], "name": p["key"], "strategy": "cost_leadership", "objectives": []}
+             for p in players]
     section = new_section(block, specs)
     rounds = min(rounds, int(block["meta"]["rounds"]))
     for t in range(1, rounds + 1):
-        run_round(section, {name: script_decisions(content, name, t) for name in names})
+        run_round(section, {p["key"]: script_decisions(content, p["script"], t) for p in players})
     return section
 
 
 def run_scenarios(content: dict[str, Any]) -> dict[str, Any]:
-    return {label: run_scripted_section(content, names) for label, names in SCENARIOS.items()}
+    return {label: run_scripted_section(content, roster) for label, roster in SCENARIOS.items()}
 
 
 def _check(checks: list[dict[str, Any]], label: str, passed: bool, detail: str = "") -> None:
@@ -60,21 +127,37 @@ def calibration_settings(content: dict[str, Any]) -> dict[str, Any]:
                      for seg in block["segments"]],
         "suppliers": {"total_capacity_base": block["suppliers"]["total_capacity_base"],
                       "capacity_growth": block["suppliers"]["capacity_growth"]},
+        "plant": dict(block["constants"]["plant"]),
         "kpi_scales": {key: {"perspective": spec["perspective"], "weight": spec["weight"],
                              "low": spec["low"], "high": spec["high"]}
                        for key, spec in block["kpis"].items()},
         "options": len(block["options"]), "addons": len(block["addons"]),
         "programs": sorted(block["programs"]), "hires": sorted(block["hires"]),
         "scripts": sorted(content["scripts"]),
+        "scenarios": {label: _roster(roster) for label, roster in SCENARIOS.items()},
     }
+
+
+def _final_scores(section) -> dict[str, float]:
+    return {team.key: team.records[-1]["firm_score"] for team in section.teams}
+
+
+def _roster_scripts(roster: list[Any]) -> dict[str, str]:
+    return {p["key"]: p["script"] for p in _roster(roster)}
 
 
 def _winner(section) -> str:
     return max(section.teams, key=lambda team: team.records[-1]["firm_score"]).key
 
 
-def _final_scores(section) -> dict[str, float]:
-    return {team.key: team.records[-1]["firm_score"] for team in section.teams}
+def _segment_leaders(section) -> list[dict[str, Any]]:
+    leaders = []
+    for seg in section.pack["segments"]:
+        key = seg["key"]
+        best = max(section.teams, key=lambda team: float(team.records[-1]["shares"].get(key, 0.0)))
+        leaders.append({"segment": key, "key": best.key,
+                        "share": float(best.records[-1]["shares"].get(key, 0.0))})
+    return leaders
 
 
 def _assert_record_invariants(checks: list[dict[str, Any]], label: str, section) -> float:
@@ -90,12 +173,10 @@ def _assert_record_invariants(checks: list[dict[str, Any]], label: str, section)
                 _check(checks, f"{label}: statements tie for {team.key} R{round_index}", False,
                        f"balanced={bs['balanced']} cf={cf['reconciles']} budget={record['budget_left']}")
                 return worst_bridge
-            for bridge in ("score",):
+            worst_bridge = max(worst_bridge, float(record["bridges"]["score"]["check"]))
+            worst_bridge = max(worst_bridge, float(record["bridges"]["share"]["total"]["check"]))
+            for bridge in ("demand", "pl"):
                 worst_bridge = max(worst_bridge, float(record["bridges"][bridge]["check"]))
-            for bridge in ("share", "demand", "pl"):
-                check_value = (record["bridges"][bridge]["total"]["check"] if bridge == "share"
-                               else record["bridges"][bridge]["check"])
-                worst_bridge = max(worst_bridge, float(check_value))
             for seg_bridge in record["bridges"]["share"]["segments"].values():
                 worst_bridge = max(worst_bridge, abs(float(seg_bridge["residual"])))
             for unit in record["units"].values():
@@ -124,7 +205,18 @@ def check_competition_calibration(content: dict[str, Any]) -> dict[str, Any]:
     _check(checks, "Baseline normalized index is identical for identical starting profiles",
            max(baseline_scores) - min(baseline_scores) < 1e-9, f"scores={[round(s, 4) for s in baseline_scores]}")
 
-    # --- scenario invariants ----------------------------------------------
+    # --- roster integrity and scenario invariants -------------------------
+    roster_ok = True
+    roster_detail = []
+    for label, raw in SCENARIOS.items():
+        players = _roster(raw)
+        keys = [p["key"] for p in players]
+        unique = len(keys) == len(set(keys))
+        roster_ok = roster_ok and unique
+        roster_detail.append(f"{label}={len(players)} unique={unique}")
+    _check(checks, "Every scenario roster uses distinct team keys (including the 6-team gate)",
+           roster_ok and len(_roster(SCENARIOS["mixed_6"])) == 6, "; ".join(roster_detail))
+
     worst_bridge = 0.0
     worst_share_conservation = 0.0
     for label, section in runs.items():
@@ -137,48 +229,121 @@ def check_competition_calibration(content: dict[str, Any]) -> dict[str, Any]:
 
     # --- alignment vs misalignment ----------------------------------------
     bench = _final_scores(runs["benchmark_4"])
-    margin = min(bench[name] for name in ALIGNED) - bench[MISALIGNED]
+    bench_scripts = _roster_scripts(SCENARIOS["benchmark_4"])
+    aligned_keys = [key for key, script in bench_scripts.items() if script in ALIGNED]
+    misaligned_keys = [key for key, script in bench_scripts.items() if script == MISALIGNED]
+    margin = min(bench[key] for key in aligned_keys) - max(bench[key] for key in misaligned_keys)
     _check(checks, "Aligned strategy/objective portfolios beat the misaligned cost leader by >= 0.05",
-           margin >= 0.05, f"alignment margin {margin:.4f}; scores={ {k: round(v, 4) for k, v in bench.items()} }")
+           margin >= 0.05,
+           f"alignment margin {margin:.4f}; scores={ {bench_scripts[k]: round(v, 4) for k, v in bench.items()} }")
 
-    # --- ordering vs median and negligent ---------------------------------
-    for label, aligned_name in (("cost_vs_weak", "competent_cost_leadership"),
-                                ("diff_vs_weak", "competent_differentiation"),
-                                ("intimacy_vs_cost", "competent_intimacy")):
+    # --- ordering vs median and negligent and focus matrix reporting ------
+    weak_checks = [
+        ("cost_vs_weak", "competent_cost_leadership", True),
+        ("diff_vs_weak", "competent_differentiation", False),
+        ("intimacy_vs_cost", "competent_intimacy", False),
+        ("focus_vs_cost", "competent_focus_strategy", False),
+    ]
+    for label, aligned_name, strict_weak_chain in weak_checks:
         scores = _final_scores(runs[label])
-        aligned_score = scores[aligned_name]
+        scripts = _roster_scripts(SCENARIOS[label])
+        by_script = {scripts[key]: value for key, value in scores.items()}
+        aligned_score = by_script[aligned_name]
         median_score = scores["median"]
         negligent_score = scores["negligent"]
+        if strict_weak_chain:
+            ordered = aligned_score > scores["misaligned"] > median_score > negligent_score
+        else:
+            ordered = aligned_score > median_score + 0.10 and median_score > negligent_score + 0.08
         _check(checks, f"{label}: aligned team beats median and negligent",
-               aligned_score > median_score + 0.10 and median_score > negligent_score + 0.08,
+               ordered,
                f"{aligned_name}={aligned_score:.4f}, median={median_score:.4f}, negligent={negligent_score:.4f}")
 
-    # --- no strategy dominance --------------------------------------------
-    winners = {label: _winner(section) for label, section in runs.items()}
-    aligned_winners = {winner for winner in winners.values() if winner in ALIGNED}
-    _check(checks, "No single strategy dominates: each aligned strategy wins at least one scenario",
-           set(ALIGNED) <= aligned_winners, f"winners={winners}")
-    _check(checks, "No script wins every scenario",
-           len(set(winners.values())) >= 2, f"unique winners={sorted(set(winners.values()))}")
+    # Focus Strategy reporting: score, last-4 margin and emergency debt next to the others.
+    focus_section = runs["focus_vs_cost"]
+    focus_team = next(team for team in focus_section.teams if team.key == "focus")
+    focus_last4 = [float(r["kpis"]["op_margin"]) for r in focus_team.records[-4:]]
+    focus_margin = sum(focus_last4) / len(focus_last4)
+    focus_debt = max(float(r["balance_sheet"]["emergency_debt"]) for r in focus_team.records)
+    focus_scores = {key: round(value, 4) for key, value in _final_scores(focus_section).items()}
+    _check(checks, "Focus Strategy is in the scenario matrix with reported score, margin and debt",
+           focus_scores["focus"] > focus_scores["median"] + 0.10 and focus_margin > 0 and focus_debt <= 1e-6,
+           f"focus_vs_cost scores={focus_scores}; focus last4 op margin={focus_margin:.1%}; "
+           f"focus max emergency debt=${focus_debt:.4f}M; focus_vs_aligned scores="
+           f"{ {k: round(v, 4) for k, v in _final_scores(runs['focus_vs_aligned']).items()} }")
 
-    # --- viability and KPI discrimination ---------------------------------
-    viability_details = []
-    viable = True
+    # --- no strategy dominance --------------------------------------------
+    winners_keys = {label: _winner(section) for label, section in runs.items()}
+    winners_scripts = {
+        label: _roster_scripts(SCENARIOS[label])[key]
+        for label, key in winners_keys.items()
+    }
+    segment_edges: dict[str, list[dict[str, Any]]] = {}
     for label, section in runs.items():
+        scripts = _roster_scripts(SCENARIOS[label])
+        for row in _segment_leaders(section):
+            script = scripts[row["key"]]
+            if script in ALIGNED:
+                segment_edges.setdefault(script, []).append({
+                    "scenario": label, "segment": row["segment"], "key": row["key"], "share": round(row["share"], 4),
+                })
+    winning_scripts = set(winners_scripts.values())
+    dominance_ok = (winning_scripts <= set(ALIGNED)
+                    and len(winning_scripts) >= 2
+                    and all(script in winning_scripts or segment_edges.get(script) for script in ALIGNED))
+    _check(checks, "No single strategy dominates: each aligned strategy wins a scenario or leads a segment",
+           dominance_ok,
+           f"winners={winners_scripts}; segment edges="
+           f"{ {script: sorted({edge['scenario'] + ':' + edge['segment'] for edge in edges}) for script, edges in segment_edges.items()} }")
+    _check(checks, "No script wins every scenario and no weak/negligent script wins any",
+           len(winning_scripts) >= 2 and winning_scripts <= set(ALIGNED),
+           f"unique winning strategies={sorted(winning_scripts)}")
+
+    # --- viability with explicit emergency-debt reporting -----------------
+    viability: list[dict[str, Any]] = []
+    for label, section in runs.items():
+        scripts = _roster_scripts(SCENARIOS[label])
         for team in section.teams:
-            if team.key not in ALIGNED:
+            script = scripts[team.key]
+            if script not in ALIGNED:
                 continue
             baseline_margin = float(team.baseline_kpis.get("op_margin", 0.0))
             last4 = [float(record["kpis"]["op_margin"]) for record in team.records[-4:]]
             avg_last = sum(last4) / len(last4) if last4 else -1.0
-            if baseline_margin <= 0 or avg_last <= 0:
-                viable = False
-            if any(record.get("survival_warning") for record in team.records):
-                viable = False
-            viability_details.append(f"{label}/{team.key}: baseline {baseline_margin:.1%}, last4 {avg_last:.1%}")
+            max_debt = max(float(record["balance_sheet"]["emergency_debt"]) for record in team.records)
+            survival_rounds = [int(record["round"]) for record in team.records if record.get("survival_warning")]
+            viability.append({
+                "scenario": label, "key": team.key, "script": script,
+                "baseline_op_margin": baseline_margin, "last4_op_margin": avg_last,
+                "emergency_debt_max": max_debt, "survival_rounds": survival_rounds,
+                "survival_warning_any": bool(survival_rounds),
+            })
+    viable = all(
+        row["baseline_op_margin"] > 0 and row["last4_op_margin"] > 0
+        and row["emergency_debt_max"] <= 1e-6 and not row["survival_warning_any"]
+        for row in viability
+    )
+    failures = [row for row in viability if not (
+        row["baseline_op_margin"] > 0 and row["last4_op_margin"] > 0
+        and row["emergency_debt_max"] <= 1e-6 and not row["survival_warning_any"]
+    )]
+    mixed_viability = [row for row in viability if row["scenario"] == "mixed_6"]
     _check(checks, "Competent aligned profiles keep viable operating margins without emergency debt",
-           viable, "; ".join(viability_details[:4]))
+           viable,
+           f"checked {len(viability)} competent firm-runs (including {len(mixed_viability)} in mixed_6); "
+           f"failures={failures}")
+    _check(checks, "6-team gate reports emergency debt and survival for every competent firm",
+           len(mixed_viability) == 4 and all(
+               row["emergency_debt_max"] <= 1e-6 and not row["survival_warning_any"]
+               and row["last4_op_margin"] > 0 for row in mixed_viability
+           ),
+           "; ".join(
+               f"{row['key']}({row['script']}): last4={row['last4_op_margin']:.1%}, "
+               f"debt={row['emergency_debt_max']:.4f}, survival_rounds={row['survival_rounds']}"
+               for row in mixed_viability
+           ))
 
+    # --- KPI discrimination ------------------------------------------------
     bench_section = runs["benchmark_4"]
     final_scores = sorted(_final_scores(bench_section).values())
     _check(checks, "Firm-score spread distinguishes leader/contender/follower bands",
@@ -249,6 +414,10 @@ def check_competition_calibration(content: dict[str, Any]) -> dict[str, Any]:
         "checks": checks,
         "scores": {label: {key: round(value, 5) for key, value in _final_scores(section).items()}
                    for label, section in runs.items()},
-        "winners": winners,
+        "winners": winners_scripts,
+        "viability": viability,
+        "dominance": {"winners": winners_scripts, "segment_edges": segment_edges},
+        "focus": {"scenario": "focus_vs_cost", "scores": focus_scores,
+                  "last4_op_margin": focus_margin, "emergency_debt_max": focus_debt},
         "settings": calibration_settings(content),
     }

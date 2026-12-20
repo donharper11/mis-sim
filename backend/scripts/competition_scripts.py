@@ -165,6 +165,41 @@ def competent_intimacy() -> list[dict[str, Any]]:
     return rows
 
 
+def competent_focus_strategy() -> list[dict[str, Any]]:
+    """Focus Strategy: premium ESS and service/industrial niches, customer + data depth."""
+    rows: list[dict[str, Any]] = [
+        {"round": 1, "op": "strategy", "strategy": "focus_strategy"},
+        {"round": 1, "op": "objectives", "objectives": ["customer_supplier_intimacy", "improved_decision_making"]},
+        *_govern_all(1),
+        _data(1, "cleanse", "item"), _data(1, "cleanse", "customer"), _data(1, "cleanse", "production"),
+        {"round": 1, "op": "train_existing", "target": "email", "train": 1.0},
+        _technical_college(1),
+        _rich(1, "cloud", redesign=20, sponsor=50, power_users=50, incentives=30),
+        _rich(1, "salesforce", redesign=30, sponsor=50, power_users=40, incentives=20),
+        _rich(2, "customer_value_platform", redesign=30, sponsor=50, power_users=50, incentives=30),
+        _rich(2, "supplier_exchange", redesign=30, sponsor=50, power_users=50, incentives=30),
+        _change_sprint(2),
+        _buy(3, "integration", rollout="role", train=1.0, cutover="bigbang", redesign=20),
+        _buy(3, "warehouse", rollout="role", train=1.0, cutover="bigbang", redesign=20),
+        _change_sprint(3),
+        _buy(4, "bi_olap", rollout="basic", train=1.0, cutover="bigbang"),
+        _buy(4, "tableau", rollout="role", train=1.0, cutover="bigbang", redesign=20),
+        _buy(4, "ai_churn", rollout="basic", train=1.0, cutover="bigbang"),
+        _buy(4, "data_mining_workbench", rollout="basic", train=1.0, cutover="bigbang"),
+        _change_sprint(4),
+        _buy(5, "ml_forecast", rollout="role", train=1.0, cutover="bigbang", redesign=20),
+        _buy(5, "knowledge", rollout="basic", train=1.0, cutover="bigbang"),
+        _change_sprint(5),
+        _buy(6, "power_bi", rollout="basic", train=1.0, cutover="bigbang"),
+        _buy(6, "collab", rollout="basic", train=1.0, cutover="bigbang"),
+        _buy(6, "decision_modeler", rollout="basic", train=1.0, cutover="bigbang"),
+        _buy(7, "executive_cockpit", rollout="basic", train=1.0, cutover="bigbang"),
+        _buy(7, "mdm", rollout="basic", train=1.0, cutover="bigbang"),
+        _change_sprint(7),
+    ]
+    return rows
+
+
 def misaligned_cost_leader() -> list[dict[str, Any]]:
     """Cost Leadership declared, but objectives and spending chase innovation/customer systems."""
     rows: list[dict[str, Any]] = [
@@ -221,6 +256,7 @@ def competitive_scripts(rounds: int = 10) -> dict[str, list[dict[str, Any]]]:
         "competent_cost_leadership": competent_cost_leadership(),
         "competent_differentiation": competent_differentiation(),
         "competent_intimacy": competent_intimacy(),
+        "competent_focus_strategy": competent_focus_strategy(),
         "misaligned_cost_leader": misaligned_cost_leader(),
         "median": median(),
         "negligent": negligent(),

@@ -11,7 +11,7 @@ import copy
 from dataclasses import asdict
 from typing import Any
 
-from app.transformation import challenges, ch9, governance, inbox, lab
+from app.transformation import challenges, ch2, ch9, governance, inbox, lab
 from app.transformation.competition import (
     DecisionError,
     new_section,
@@ -24,6 +24,7 @@ from app.transformation.model import (
     DecisionError as LegacyDecisionError,
     Team,
     apply_decisions,
+    effective_use,
     new_team,
 )
 
@@ -196,17 +197,40 @@ def build_external_effects(content: dict[str, Any], preview: Team, round_number:
         if lead_slip:
             effects["lead_slip"] = lead_slip
 
-    # IT Lab: active deployed module effects for this round.
+    # IT Lab: active deployed module effects for this round. A lab failure must be
+    # recorded (never silently treated as "no lab this round").
     if lab.block(content) is not None:
+        lab_error = None
         try:
             lab_rows = lab.rows_for_round(content, preview, round_number)
-        except Exception:
+        except Exception as exc:  # pragma: no cover - exercised with a patched failure
             lab_rows = []
+            lab_error = f"{type(exc).__name__}: {exc}"
+            notes.append(f"IT Lab effects could not be applied: {lab_error}")
+        if lab_error:
+            effects["lab_error"] = lab_error
         for row in lab_rows:
             if not row.get("applied"):
                 continue
             for kpi, delta in (row.get("kpi_effects") or {}).items():
                 raw_kpi_effects[kpi] = raw_kpi_effects.get(kpi, 0.0) + float(delta)
+
+    # Derived DSS/ESS capabilities from the 0.8 chapter-2 role model. The 0.9 engine
+    # computes capabilities from options/offers; this hook carries the same derived
+    # levels that the 0.8 effective-use path grants when the prerequisites are live.
+    if ch2.block(content) is not None:
+        try:
+            preview_E, _fit = effective_use(content, preview, round_number)
+            role_state = ch2.role_state(content, preview, round_number, preview_E)
+            derived = (role_state or {}).get("derived_caps") or {}
+            derived_positive = {str(key): float(value) for key, value in derived.items()
+                                if float(value or 0.0) > 0.0}
+            if derived_positive:
+                effects["derived_caps"] = derived_positive
+                notes.append("Derived capability active: " + ", ".join(
+                    f"{key} {value:.2f}" for key, value in derived_positive.items()))
+        except Exception as exc:  # pragma: no cover - defensive; surfaced in notes
+            notes.append(f"Derived capability check failed: {type(exc).__name__}: {exc}")
 
     # Governance policy: drift/cleanse multipliers and recurring audit cadence.
     if governance.block(content) is not None:
@@ -237,6 +261,13 @@ def build_external_effects(content: dict[str, Any], preview: Team, round_number:
                 bonus_map = effects.setdefault("capability_offer_bonus", {})
                 bonus_map[key] = bonus_map.get(key, 0.0) + float(value)
 
+    handled_external_kpis = set(LEGACY_KPI_MAP) | {
+        "service", "visibility", "K10_warranty", "K13_recv_err", "K21_hire_days", "K4_value",
+    }
+    unmapped = sorted(str(key) for key, value in raw_kpi_effects.items()
+                      if abs(float(value or 0.0)) > 1e-12 and str(key) not in handled_external_kpis)
+    if unmapped:
+        notes.append("Unmapped external KPI effects ignored: " + ", ".join(unmapped))
     kpi_deltas, attr_deltas, mapped_supplier = _map_legacy_kpi_effects(raw_kpi_effects)
     for key, value in mapped_supplier.items():
         supplier_deltas[key] = supplier_deltas.get(key, 0.0) + value

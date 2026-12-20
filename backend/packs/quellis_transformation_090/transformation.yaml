@@ -5465,6 +5465,311 @@ scripts:
     incentives: 0
     project_team: 0
     tier: standard
+  competent_focus_strategy:
+  - round: 1
+    op: strategy
+    strategy: focus_strategy
+  - round: 1
+    op: objectives
+    objectives:
+    - customer_supplier_intimacy
+    - improved_decision_making
+  - round: 1
+    op: data
+    action: govern
+    entity: vendor
+  - round: 1
+    op: data
+    action: govern
+    entity: item
+  - round: 1
+    op: data
+    action: govern
+    entity: bom
+  - round: 1
+    op: data
+    action: govern
+    entity: customer
+  - round: 1
+    op: data
+    action: govern
+    entity: production
+  - round: 1
+    op: data
+    action: govern
+    entity: employee
+  - round: 1
+    op: data
+    action: cleanse
+    entity: item
+  - round: 1
+    op: data
+    action: cleanse
+    entity: customer
+  - round: 1
+    op: data
+    action: cleanse
+    entity: production
+  - round: 1
+    op: train_existing
+    target: email
+    train: 1.0
+  - round: 1
+    op: program
+    program: technical_college_partnership
+  - round: 1
+    op: buy
+    option: cloud
+    rollout: role
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 20
+    rights: 100
+    sponsor: 50
+    power_users: 50
+    incentives: 30
+    project_team: 0
+    tier: standard
+  - round: 1
+    op: buy
+    option: salesforce
+    rollout: role
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 30
+    rights: 100
+    sponsor: 50
+    power_users: 40
+    incentives: 20
+    project_team: 0
+    tier: standard
+  - round: 2
+    op: buy
+    option: customer_value_platform
+    rollout: role
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 30
+    rights: 100
+    sponsor: 50
+    power_users: 50
+    incentives: 30
+    project_team: 0
+    tier: standard
+  - round: 2
+    op: buy
+    option: supplier_exchange
+    rollout: role
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 30
+    rights: 100
+    sponsor: 50
+    power_users: 50
+    incentives: 30
+    project_team: 0
+    tier: standard
+  - round: 2
+    op: program
+    program: change_sprint
+  - round: 3
+    op: buy
+    option: integration
+    rollout: role
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 20
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 3
+    op: buy
+    option: warehouse
+    rollout: role
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 20
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 3
+    op: program
+    program: change_sprint
+  - round: 4
+    op: buy
+    option: bi_olap
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 4
+    op: buy
+    option: tableau
+    rollout: role
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 20
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 4
+    op: buy
+    option: ai_churn
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 4
+    op: buy
+    option: data_mining_workbench
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 4
+    op: program
+    program: change_sprint
+  - round: 5
+    op: buy
+    option: ml_forecast
+    rollout: role
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 20
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 5
+    op: buy
+    option: knowledge
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 5
+    op: program
+    program: change_sprint
+  - round: 6
+    op: buy
+    option: power_bi
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 6
+    op: buy
+    option: collab
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 6
+    op: buy
+    option: decision_modeler
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 7
+    op: buy
+    option: executive_cockpit
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 7
+    op: buy
+    option: mdm
+    rollout: basic
+    train: 1.0
+    licences: 1.0
+    cutover: bigbang
+    redesign: 0
+    rights: 0
+    sponsor: 0
+    power_users: 0
+    incentives: 0
+    project_team: 0
+    tier: standard
+  - round: 7
+    op: program
+    program: change_sprint
   misaligned_cost_leader:
   - round: 1
     op: strategy
@@ -5911,9 +6216,9 @@ competition:
       incumbent_affinity: 1.0
     plant:
       capacity0: 420.0
-      conversion_fixed: 2.4
+      conversion_fixed: 1.4
       downtime_cost: 4.0
-      unit_run_base: 3.02
+      unit_run_base: 2.9
       carry_rate: 0.03
       base_material_cost: 0.05
       yield_base: 0.88
@@ -6017,6 +6322,7 @@ competition:
       option_mult_span: 0.4
       combined_floor: 0.75
       combined_cap: 1.25
+    programs_max_per_round: 2
     hires:
       support_hours_per_hire: 400
       change_capacity_bonus_per_hire: 0.05
@@ -6179,82 +6485,82 @@ competition:
       production: 0.15
       employee: 0.07
     cap_entity:
+      ai_churn_prediction:
+      - customer
+      ai_invoice_matching:
+      - vendor
+      ai_vision_quality:
+      - production
+      ap_three_way_match:
+      - vendor
+      big_data_processing: ALL
+      budgeting_planning:
+      - vendor
+      - production
+      customer_360:
+      - customer
+      customer_analytics:
+      - customer
+      customer_portal:
+      - customer
+      data_integration: ALL
+      data_mining:
+      - customer
+      - production
+      - vendor
+      data_store: ALL
+      demand_forecasting:
+      - item
+      - customer
+      digital_twin: ALL
+      dss_decision_support: ALL
+      edi_customer:
+      - customer
+      enterprise_collaboration:
+      - employee
+      ess_executive: ALL
+      gl_consolidation: ALL
+      hr_core:
+      - employee
+      innovation_pipeline:
+      - customer
+      inventory_tracking:
+      - item
+      it_monitoring: ALL
+      knowledge_mgmt:
+      - employee
+      learning_mgmt:
+      - employee
+      master_data_mgmt: ALL
+      mrp_planning:
+      - bom
+      nosql_store:
+      - item
+      - customer
+      - production
+      platform_redundancy: ALL
+      process_automation:
+      - production
       production_execution:
       - production
       quality_spc:
       - production
-      ai_vision_quality:
-      - production
-      process_automation:
-      - production
-      inventory_tracking:
-      - item
-      mrp_planning:
-      - bom
-      ap_three_way_match:
-      - vendor
-      ai_invoice_matching:
-      - vendor
+      recruiting:
+      - employee
+      reporting_olap: ALL
+      sales_pipeline:
+      - customer
+      service_case_mgmt:
+      - customer
+      servitization:
+      - customer
       supplier_collaboration:
       - vendor
       supplier_visibility:
       - vendor
       transport_management:
       - vendor
-      service_case_mgmt:
-      - customer
-      customer_360:
-      - customer
-      sales_pipeline:
-      - customer
-      customer_portal:
-      - customer
-      customer_analytics:
-      - customer
-      ai_churn_prediction:
-      - customer
-      servitization:
-      - customer
-      innovation_pipeline:
-      - customer
-      demand_forecasting:
-      - item
-      - customer
-      data_store: ALL
-      data_integration: ALL
-      master_data_mgmt: ALL
-      reporting_olap: ALL
-      dss_decision_support: ALL
-      ess_executive: ALL
-      gl_consolidation: ALL
-      it_monitoring: ALL
-      platform_redundancy: ALL
-      edi_customer:
-      - customer
-      hr_core:
-      - employee
-      learning_mgmt:
-      - employee
-      recruiting:
-      - employee
-      enterprise_collaboration:
-      - employee
-      knowledge_mgmt:
-      - employee
       visual_analytics: ALL
-      digital_twin: ALL
-      budgeting_planning:
-      - vendor
-      - production
-      big_data_processing: ALL
-      nosql_store:
-      - item
-      - customer
-      - production
-      data_mining:
-      - customer
-      - production
-      - vendor
   unit_groups:
     inbound_logistics:
       name: Inbound logistics

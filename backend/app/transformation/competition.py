@@ -98,6 +98,8 @@ class FirmState:
     last_demand: float = 0.0
     start_share: float = 0.0
     start_revenue: float = 0.0
+    start_shares: dict[str, float] = field(default_factory=dict)
+    start_demand_by_segment: dict[str, float] = field(default_factory=dict)
     baseline_kpis: dict[str, float] = field(default_factory=dict)
     baseline_score: dict[str, Any] = field(default_factory=dict)
     share_history: dict[str, list[float]] = field(default_factory=dict)
@@ -268,8 +270,15 @@ def new_section(pack: dict[str, Any],
     specs = team_specs if team_specs is not None else copy.deepcopy(DEFAULT_TEAM_SPECS)
     initial_err = {entity: float(value) for entity, value in pack["data"]["entities"].items()}
     teams: list[FirmState] = []
+    seen_keys: set[str] = set()
+    incumbent_keys = {str(row.get("key")) for row in (pack.get("incumbents") or [])}
     for spec in specs:
-        key = spec["key"]
+        key = str(spec["key"])
+        if key in seen_keys:
+            raise DecisionError(f"duplicate team key {key}")
+        if key in incumbent_keys:
+            raise DecisionError(f"team key {key} collides with an incumbent key")
+        seen_keys.add(key)
         strategy = spec.get("strategy", "cost_leadership")
         if strategy not in pack["strategies"]:
             raise DecisionError(f"unknown strategy {strategy}")
@@ -337,6 +346,12 @@ def _initialize_baseline(section: SectionState) -> None:
         baseline_demand = start_share * total_potential
         team.start_share = start_share
         team.start_revenue = baseline_demand * float(pack["constants"]["market"]["reference_price"])
+        team.start_shares = {seg["key"]: float(section.prev_shares[team.key][seg["key"]])
+                             for seg in pack["segments"]}
+        team.start_demand_by_segment = {
+            seg["key"]: float(potential_by_seg[seg["key"]] * section.prev_shares[team.key][seg["key"]])
+            for seg in pack["segments"]
+        }
         team.last_demand = baseline_demand
         initial_dq = sum(max(0.3, 1.0 - 2.0 * value) for value in team.err.values()) / len(team.err)
         team.baseline_kpis = baseline_team_kpis(pack, team, initial_dq)
@@ -669,6 +684,15 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
         trace["hires"].append({"kind": kind, "units": units})
 
     # Programmes: stored one round before their active window.
+    max_programs = int(c.get("programs_max_per_round", 2))
+    if len(program_decisions) > max_programs:
+        raise DecisionError(f"{firm.name} R{round_no}: commit at most {max_programs} programs per round")
+    seen_programs: set[str] = set()
+    for dec in program_decisions:
+        program_key = dec.get("program")
+        if program_key in seen_programs:
+            raise DecisionError(f"{firm.name} R{round_no}: buy the same program at most once per round")
+        seen_programs.add(program_key)
     for dec in program_decisions:
         program = dec.get("program")
         spec = _program_spec(pack, program)
@@ -1318,6 +1342,13 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                         adoption_weighted += w * realized_by_unit.get(unit_key, 0.0)
             adoption_weight = adoption_weighted / weights_sum if weights_sum > 0 else avg_adoption
             E[cap] = clamp(offer_value * adoption_weight, 0.0, 1.0)
+        derived_caps: dict[str, float] = {}
+        for cap, level in (effects_by_team.get(team.key, {}).get("derived_caps") or {}).items():
+            lvl = clamp(float(level or 0.0), 0.0, 1.0)
+            if lvl > 0:
+                E[cap] = max(E.get(cap, 0.0), lvl)
+                cap_sources.setdefault(cap, "derived")
+                derived_caps[cap] = lvl
         avg_unit_fit = sum(unit_records[u]["fit"] * float(pack["unit_groups"][u]["users"])
                            for u in pack["unit_groups"]) / total_users if total_users else 0.0
         avg_fatigue = sum(unit_records[u]["fatigue"] * float(pack["unit_groups"][u]["users"])
@@ -1327,7 +1358,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         firmware[team.key] = {
             "coherence": coh, "support_ratio": support_ratio, "support_hours": support_hours,
             "support_need": support_need, "option_meta": option_meta, "option_offers": option_offers,
-            "cap_offer": cap_offer, "cap_sources": cap_sources, "E": E,
+            "cap_offer": cap_offer, "cap_sources": cap_sources, "E": E, "derived_caps": derived_caps,
             "units": unit_records, "realized_by_unit": realized_by_unit,
             "avg_unit_fit": avg_unit_fit, "avg_fatigue": avg_fatigue, "trust_index": trust_index,
             "program_flags": program_flags,
@@ -1964,6 +1995,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "rank": None, "competitive_advantage": None,
             "kpi_contributions": contribs,
             "capabilities": fw["E"], "cap_offer": fw["cap_offer"], "cap_sources": fw["cap_sources"],
+            "derived_caps": fw.get("derived_caps", {}),
             "strategy_coherence": fw["coherence"],
             "option_meta": fw["option_meta"],
             "customer_attributes": team._round_attrs,  # type: ignore[attr-defined]

@@ -9,7 +9,7 @@ import pytest
 
 from app.simulation.content import load_runtime_pack
 from app.transformation import competition_explain as explain
-from app.transformation.competition import new_section, run_round
+from app.transformation.competition import DecisionError, new_section, run_round
 from app.transformation.competition_calibrate import (
     ALIGNED,
     MISALIGNED,
@@ -31,6 +31,18 @@ def content():
     return copy.deepcopy(_CONTENT)
 
 
+def _roster_keys(roster):
+    keys = []
+    for entry in roster:
+        if isinstance(entry, str):
+            keys.append(entry)
+        elif isinstance(entry, dict):
+            keys.append(str(entry.get("key") or entry.get("script")))
+        else:
+            keys.append(str(entry[0]))
+    return keys
+
+
 @pytest.fixture(scope="module")
 def report():
     return check_competition_calibration(content())
@@ -40,16 +52,62 @@ def test_calibration_gate_passes(report):
     failed = [check for check in report["checks"] if not check["passed"]]
     assert failed == [], failed
     assert report["passed"] is True
-    assert len(report["checks"]) >= 12
-    # Every aligned strategy wins at least one scenario; no single script wins all.
-    assert set(ALIGNED) <= set(report["winners"].values())
-    assert len(set(report["winners"].values())) >= 2
-    # Baseline parity and benchmark ordering recorded in the report.
+    assert len(report["checks"]) >= 20
     labels = {check["label"] for check in report["checks"]}
     assert "Baseline normalized index is identical for identical starting profiles" in labels
-    assert any("No single strategy dominates" in label for label in labels)
-    # The 0.8.0 pack remains untouched and unregistered in this calibration path.
-    assert "competition" not in json.loads("{}") or "competition" not in load_runtime_pack(PACK_080).transformation
+    assert "Every scenario roster uses distinct team keys (including the 6-team gate)" in labels
+    assert "No single strategy dominates: each aligned strategy wins a scenario or leads a segment" in labels
+    assert "Focus Strategy is in the scenario matrix with reported score, margin and debt" in labels
+    assert "6-team gate reports emergency debt and survival for every competent firm" in labels
+    # Dominance is covered for all four aligned strategies by scenario wins or a segment edge.
+    dominance = report["dominance"]
+    winning_scripts = set(dominance["winners"].values())
+    assert winning_scripts <= set(ALIGNED)
+    assert len(winning_scripts) >= 2
+    for script in ALIGNED:
+        assert script in winning_scripts or dominance["segment_edges"].get(script), script
+    # Every competent firm-run reports explicit emergency debt and survival data.
+    viability = report["viability"]
+    assert len(viability) >= 16
+    for row in viability:
+        assert {"scenario", "key", "script", "last4_op_margin", "emergency_debt_max", "survival_rounds"} <= set(row)
+        assert row["baseline_op_margin"] > 0
+        assert row["last4_op_margin"] > 0
+        assert row["emergency_debt_max"] <= 1e-6
+        assert row["survival_rounds"] == [] and row["survival_warning_any"] is False
+    # The 6-team gate reports all four competent firms (including both cost leaders).
+    mixed = [row for row in viability if row["scenario"] == "mixed_6"]
+    assert {row["key"] for row in mixed} == {"cost_a", "cost_b", "diff", "intimacy"}
+    assert all(row["emergency_debt_max"] <= 1e-6 and row["survival_rounds"] == [] for row in mixed)
+    # Focus report contains scores, margin and debt alongside the other strategies.
+    assert report["focus"]["scenario"] in SCENARIOS
+    assert report["focus"]["last4_op_margin"] > 0
+    assert report["focus"]["emergency_debt_max"] <= 1e-6
+    # 0.8.0 stays unregistered in this calibration path.
+    assert "competition" not in load_runtime_pack(PACK_080).transformation
+
+
+def test_rosters_are_distinct_and_duplicate_team_keys_refuse():
+    for label, roster in SCENARIOS.items():
+        keys = _roster_keys(roster)
+        assert len(keys) == len(set(keys)), (label, keys)
+    mixed_keys = _roster_keys(SCENARIOS["mixed_6"])
+    assert len(mixed_keys) == 6 and len(set(mixed_keys)) == 6
+    assert {"cost_a", "cost_b"} <= set(mixed_keys)
+    focus_rosters = [roster for roster in SCENARIOS.values()
+                     if any(entry[-1] == "competent_focus_strategy" for entry in roster)]
+    assert len(focus_rosters) >= 2
+    block = content()["competition"]
+    with pytest.raises(DecisionError):
+        new_section(block, [
+            {"key": "dup", "name": "One", "strategy": "cost_leadership", "objectives": []},
+            {"key": "dup", "name": "Two", "strategy": "differentiation", "objectives": []},
+        ])
+    with pytest.raises(DecisionError):
+        new_section(block, [
+            {"key": block["incumbents"][0]["key"], "name": "Collides", "strategy": "cost_leadership",
+             "objectives": []},
+        ])
 
 
 def test_scripted_scenarios_deterministic_and_conserved():
@@ -59,6 +117,7 @@ def test_scripted_scenarios_deterministic_and_conserved():
         json.dumps([t.records for t in second.teams], sort_keys=True)
     six = run_scripted_section(content(), SCENARIOS["mixed_6"], rounds=3)
     assert len(six.teams) == 6
+    assert len({team.key for team in six.teams}) == 6
     for section in (first, six):
         for team in section.teams:
             for record in team.records:
@@ -92,27 +151,35 @@ def test_scripted_scenarios_deterministic_and_conserved():
 def test_ordering_viability_and_no_dominance(report):
     scores = report["scores"]
     benchmark = scores["benchmark_4"]
-    for name in ALIGNED:
-        assert benchmark[name] > benchmark[MISALIGNED] + 0.05, (name, benchmark)
+    for key in ("cost", "diff", "intimacy"):
+        assert benchmark[key] > benchmark["misaligned"] + 0.05, (key, benchmark)
     # Cost Leadership aligned beats the misaligned cost leader, median and negligent.
     weak = scores["cost_vs_weak"]
-    assert weak["competent_cost_leadership"] > weak[MISALIGNED] > weak["median"] > weak["negligent"]
+    assert weak["cost"] > weak["misaligned"] > weak["median"] > weak["negligent"]
     assert weak["negligent"] < 0.45
-    # 6-team mixed section keeps aligned teams above median/negligent.
+    # Focus Strategy is scored with its margin and debt reported next to the others.
+    focus = scores["focus_vs_cost"]
+    assert focus["focus"] > focus["median"] + 0.10
+    assert report["focus"]["last4_op_margin"] > 0
+    assert report["focus"]["emergency_debt_max"] <= 1e-6
+    assert scores["focus_vs_aligned"]["focus"] > scores["focus_vs_aligned"]["median"] + 0.10
+    assert report["dominance"]["segment_edges"].get("competent_focus_strategy")
+    # 6-team distinct-key gate: every competent firm beats median/negligent with positive margin and no debt.
     mixed = scores["mixed_6"]
-    assert min(mixed[name] for name in ALIGNED) > mixed["median"] > mixed["negligent"]
-    # All three aligned strategies win at least one scenario.
-    assert set(ALIGNED) <= set(report["winners"].values())
-    assert len(set(report["winners"].values())) >= 2
-    # Check aligned operating margins in a scripted run (viability, no emergency debt).
+    for key in ("cost_a", "cost_b", "diff", "intimacy"):
+        assert mixed[key] > mixed["median"] > mixed["negligent"], (key, mixed)
+    # No single script wins every scenario; weak scripts never win.
+    winners = report["winners"]
+    assert len(set(winners.values())) >= 2
+    assert set(winners.values()) <= set(ALIGNED)
+    # Check aligned operating margins and KPI discrimination in a scripted run.
     section = run_scripted_section(content(), SCENARIOS["benchmark_4"])
     for team in section.teams:
-        if team.key not in ALIGNED:
+        if team.key == "misaligned":
             continue
         last4 = [record["kpis"]["op_margin"] for record in team.records[-4:]]
         assert sum(last4) / len(last4) > 0, (team.key, last4)
         assert not any(record.get("survival_warning") for record in team.records), team.key
-        # KPI scaling discriminates: at least half of the final KPI indices are interior.
         indices = list(team.records[-1]["kpi_indices"].values())
         interior = sum(1 for idx in indices if 1e-6 < idx < 1 - 1e-6) / len(indices)
         assert interior >= 0.5, (team.key, interior)

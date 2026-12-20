@@ -38,6 +38,28 @@ def _config_section(content: dict[str, Any], teams: list[Any], strategies_by_id:
     return section_to_state(section), section
 
 
+def _start_shares(block: dict[str, Any], firm: Any) -> dict[str, float]:
+    stored = getattr(firm, "start_shares", None) or {}
+    if stored:
+        return {str(key): float(value) for key, value in stored.items()}
+    out: dict[str, float] = {}
+    history = getattr(firm, "share_history", None) or {}
+    for seg in block["segments"]:
+        series = history.get(seg["key"]) or []
+        out[seg["key"]] = float(series[0]) if series else float(firm.start_share)
+    return out
+
+
+def _start_demand_by_segment(block: dict[str, Any], firm: Any) -> dict[str, float]:
+    stored = getattr(firm, "start_demand_by_segment", None) or {}
+    if stored:
+        return {str(key): float(value) for key, value in stored.items()}
+    shares = _start_shares(block, firm)
+    from app.transformation.competition import segment_potential
+    return {seg["key"]: float(segment_potential(block, seg, 1) * shares.get(seg["key"], 0.0))
+            for seg in block["segments"]}
+
+
 def _baseline_view(block: dict[str, Any], firm: Any) -> dict[str, Any]:
     score = firm.baseline_score
     return {
@@ -47,20 +69,35 @@ def _baseline_view(block: dict[str, Any], firm: Any) -> dict[str, Any]:
         "kpi_indices": score["kpi_indices"],
         "kpis": firm.baseline_kpis,
         "start_share": firm.start_share,
+        "start_shares": _start_shares(block, firm),
+        "start_demand_by_segment": _start_demand_by_segment(block, firm),
         "start_revenue": firm.start_revenue,
     }
 
 
+def _round_budget(block: dict[str, Any], round_number: int, firm: Any) -> float:
+    grant = float(((block.get("constants") or {}).get("finance") or {}).get(
+        "transformation_budget_per_round", 0.0) or 0.0)
+    total = int((block.get("meta") or {}).get("rounds") or 0)
+    return float(firm.budget_left) + (grant if (not total or round_number <= total) else 0.0)
+
+
 def _stakeholder_strip(block: dict[str, Any], record: dict[str, Any] | None, firm: Any,
-                       team_names: dict[str, str]) -> list[dict[str, Any]]:
+                       team_names: dict[str, str], *, open_budget: float | None = None,
+                       round_number: int = 1) -> list[dict[str, Any]]:
     k = record["kpis"] if record else firm.baseline_kpis
     share = record["share"] if record else firm.start_share
+    start_shares = _start_shares(block, firm)
+    start_demand = _start_demand_by_segment(block, firm)
+    open_budget = _round_budget(block, round_number, firm) if open_budget is None else float(open_budget)
     segments = []
     for seg in block["segments"]:
         segments.append({
             "key": seg["key"], "name": seg["name"],
-            "share": (record["shares"].get(seg["key"], 0.0) if record else firm.start_share),
-            "demand": ((record.get("demand_by_segment") or {}).get(seg["key"], 0.0) if record else 0.0),
+            "share": (record["shares"].get(seg["key"], 0.0) if record
+                      else start_shares.get(seg["key"], firm.start_share)),
+            "demand": ((record.get("demand_by_segment") or {}).get(seg["key"], 0.0) if record
+                       else start_demand.get(seg["key"], 0.0)),
         })
     supplier_rows = []
     if record:
@@ -93,6 +130,38 @@ def _stakeholder_strip(block: dict[str, Any], record: dict[str, Any] | None, fir
             })
     statements = record or {}
     bs = statements.get("balance_sheet") or {}
+    if record:
+        owners_status = (
+            ("Survival warning: emergency debt in use · "
+             if record.get("survival_warning") else "")
+            + f"Cash ${bs.get('cash', 0.0):.2f}M · Round {record['round']} budget left "
+            + f"${record.get('budget_left', 0.0):.2f}M"
+        )
+        owners_metrics = [
+            {"key": "revenue", "label": f"Revenue in round {record['round']}",
+             "value": record.get("revenue", 0.0), "text": f"${record.get('revenue', 0.0):.2f}M"},
+            {"key": "op_margin", "label": f"Operating margin in round {record['round']}",
+             "value": k["op_margin"], "text": f"{k['op_margin'] * 100:.1f}%"},
+            {"key": "cash", "label": f"Cash after round {record['round']}",
+             "value": bs.get("cash", 0.0), "text": f"${bs.get('cash', 0.0):.2f}M"},
+            {"key": "equity", "label": f"Equity after round {record['round']}",
+             "value": bs.get("equity", 0.0), "text": f"${bs.get('equity', 0.0):.2f}M"},
+            {"key": "budget_last_closed", "label": f"Budget left after round {record['round']}",
+             "value": record.get("budget_left", 0.0), "text": f"${record.get('budget_left', 0.0):.2f}M"},
+            {"key": "budget_available", "label": "Budget available this round",
+             "value": open_budget, "text": f"${open_budget:.2f}M"},
+        ]
+    else:
+        owners_status = f"Statements start after round 1 · Budget available ${open_budget:.2f}M"
+        owners_metrics = [
+            {"key": "revenue", "label": "Revenue", "value": 0.0, "text": "After round 1"},
+            {"key": "op_margin", "label": "Baseline operating margin", "value": k["op_margin"],
+             "text": f"{k['op_margin'] * 100:.1f}%"},
+            {"key": "cash", "label": "Cash", "value": 0.0, "text": "After round 1"},
+            {"key": "equity", "label": "Equity", "value": 0.0, "text": "After round 1"},
+            {"key": "budget_available", "label": "Budget available this round",
+             "value": open_budget, "text": f"${open_budget:.2f}M"},
+        ]
     return [
         {
             "key": "customers", "label": "Customers", "status": f"Share {share * 100:.1f}% · Fill {k['fill'] * 100:.0f}%",
@@ -132,16 +201,8 @@ def _stakeholder_strip(block: dict[str, Any], record: dict[str, Any] | None, fir
         },
         {
             "key": "owners_board", "label": "Owners and board",
-            "status": ("Survival warning: emergency debt in use" if (record or {}).get("survival_warning")
-                       else f"Cash ${bs.get('cash', 0.0):.2f}M · Budget left ${(record or {}).get('budget_left', 0.0):.2f}M"),
-            "metrics": [
-                {"key": "revenue", "label": "Revenue", "value": (record or {}).get("revenue", 0.0),
-                 "text": f"${(record or {}).get('revenue', 0.0):.2f}M"},
-                {"key": "op_margin", "label": "Operating margin", "value": k["op_margin"],
-                 "text": f"{k['op_margin'] * 100:.1f}%"},
-                {"key": "cash", "label": "Cash", "value": bs.get("cash", 0.0), "text": f"${bs.get('cash', 0.0):.2f}M"},
-                {"key": "equity", "label": "Equity", "value": bs.get("equity", 0.0), "text": f"${bs.get('equity', 0.0):.2f}M"},
-            ],
+            "status": owners_status,
+            "metrics": owners_metrics,
         },
         {
             "key": "regulators_community", "label": "Regulators and community",
@@ -334,7 +395,10 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         },
         "baseline": baseline,
         "industry_board": board,
-        "stakeholder_strip": _stakeholder_strip(block, latest, firm, team_names),
+        "stakeholder_strip": _stakeholder_strip(
+            block, latest, firm, team_names,
+            open_budget=_round_budget(block, round_number, firm), round_number=round_number,
+        ),
         "latest": latest_payload,
         "history": history_payload,
         "strategy_fit": strategy_fit,
