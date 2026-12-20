@@ -573,6 +573,9 @@ AUD-CW-2026-12-20-001 through -007 in the follow-up builder pass.
   index is calibrated to the same 44.1% baseline for every firm. Strategy/objectives and
   IS capabilities dynamically shift segment presence, price, quality/service and cost, so
   decisions move segment shares and the index from that common baseline.
+  In profiled sections the two incumbents are scaled to roughly 40% combined opening share
+  (vs ~60% contestable across six teams) so they remain leaders without making the market
+  feel structurally closed at kickoff.
 - **Runtime/API:** transformation round runner selects the competitive engine when content
   contains a `competition:` block (content-based, no casepack identity branch); 0.7/0.8
   path unchanged. Added `model_strategy` sheet command (free through round 2, one paid

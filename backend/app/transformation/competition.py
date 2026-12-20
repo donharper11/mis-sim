@@ -228,7 +228,7 @@ def baseline_team_attributes() -> dict[str, float]:
 # and calibration teams without one of these names keep the neutral baseline.
 COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
     "Ampfield Energy": {
-        "cost_multiplier": 0.95,
+        "cost_multiplier": 0.98,
         "label": "Volume cost leader",
         "segments": {
             "volume_oem": {"presence": 1.15, "price_offset": -0.06, "exclusive": False,
@@ -243,7 +243,7 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "Cellmark Power": {
-        "cost_multiplier": 1.01,
+        "cost_multiplier": 1.04,
         "label": "Premium ESS specialist",
         "segments": {
             "volume_oem": {"presence": 0.35, "price_offset": 0.07, "exclusive": False,
@@ -257,7 +257,7 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "Northstar Cell Works": {
-        "cost_multiplier": 1.01,
+        "cost_multiplier": 1.04,
         "label": "Innovation and exclusive-product specialist",
         "segments": {
             "volume_oem": {"presence": 0.20, "price_offset": 0.06, "exclusive": False,
@@ -271,7 +271,7 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "Kestrel Batteries": {
-        "cost_multiplier": 0.96,
+        "cost_multiplier": 0.99,
         "label": "High-volume value producer",
         "segments": {
             "volume_oem": {"presence": 1.20, "price_offset": -0.09, "exclusive": False,
@@ -286,7 +286,7 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "Helio Storage": {
-        "cost_multiplier": 0.98,
+        "cost_multiplier": 1.01,
         "label": "Service and industrial specialist",
         "segments": {
             "volume_oem": {"presence": 0.30, "price_offset": 0.04, "exclusive": False,
@@ -300,7 +300,7 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "Brimstone Cells": {
-        "cost_multiplier": 0.99,
+        "cost_multiplier": 1.02,
         "label": "Mid-market generalist",
         "segments": {
             "volume_oem": {"presence": 0.90, "price_offset": -0.02, "exclusive": False,
@@ -323,6 +323,11 @@ for _firm_profile in COMPANY_OPENING_PROFILES.values():
         _offer["presence"] = round(min(1.25, 0.20 + 0.85 * (_raw_presence ** 0.7)), 4)
 
 COMMON_BASELINE_INDEX = 0.441
+# Incumbents begin with strong segment/product attributes, but not structural dominance:
+# their opening customer utility is scaled so the two incumbents hold roughly 40% combined
+# at kickoff, leaving ~60% contestable across the six teams. This flows through baseline
+# and every round's closed customer clearing (and share bridges).
+INCUMBENT_OPENING_SCALE = 0.78
 
 
 def opening_profile_for(name: str) -> dict[str, Any] | None:
@@ -527,7 +532,10 @@ def _initialize_baseline(section: SectionState) -> None:
         present_utils: dict[str, float] = {}
         for actor in actors:
             if actor.is_incumbent:
-                u = float(market["incumbent_affinity"]) * segment_utility(seg, actor.attributes)
+                incumbent_scale = (INCUMBENT_OPENING_SCALE
+                                   if any(team.opening_profile for team in section.teams) else 1.0)
+                u = (float(market["incumbent_affinity"]) * incumbent_scale
+                     * segment_utility(seg, actor.attributes))
             elif actor.segment_offers:
                 offer = _segment_offer(actor, sk)
                 presence = float(offer.get("presence", 1.0))
@@ -1855,7 +1863,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         sk = seg["key"]
         for actor in actors:
             if actor.is_incumbent:
-                affinity = float(c["market"]["incumbent_affinity"])
+                incumbent_scale = (INCUMBENT_OPENING_SCALE
+                                   if any(team.opening_profile for team in section.teams) else 1.0)
+                affinity = float(c["market"]["incumbent_affinity"]) * incumbent_scale
                 u_cur[actor.key][sk] = affinity * segment_utility(seg, actor.attributes)
             else:
                 runtime_offer = firmware[actor.key]["segment_offers"][sk]
