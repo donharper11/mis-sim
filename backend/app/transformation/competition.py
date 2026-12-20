@@ -80,6 +80,7 @@ class FirmState:
     attributes: dict[str, float] = field(default_factory=dict)
     opening_profile: str = ""
     brand_offsets: dict[str, float] = field(default_factory=dict)
+    segment_offers: dict[str, dict[str, Any]] = field(default_factory=dict)
     cost_multiplier: float = 1.0
     incumbent_drift: dict[str, float] = field(default_factory=dict)
     err: dict[str, float] = field(default_factory=dict)
@@ -222,46 +223,142 @@ def baseline_team_attributes() -> dict[str, float]:
             "ease": 0.30, "service": 0.30, "innovation": 0.15}
 
 
-# Authored opening profiles for the six Quellis rival companies. They are inherited
-# market and cost positions: brand offsets move customer posture each round, and the
-# cost multiplier scales materials/fixed conversion/unit run in baseline and every
-# round. Generic/calibration teams without one of these names keep the neutral baseline.
+# Authored opening portfolios for the six Quellis rival companies. Each firm starts with
+# distinct segment presence, price posture, product exclusivity and cost base. Generic
+# and calibration teams without one of these names keep the neutral baseline.
 COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
     "Ampfield Energy": {
-        "cost_multiplier": 0.96,
-        "brand_offsets": {"availability": 0.05, "quality": -0.02, "ease": -0.02,
-                          "service": -0.02, "innovation": -0.05},
+        "cost_multiplier": 0.95,
+        "label": "Volume cost leader",
+        "segments": {
+            "volume_oem": {"presence": 1.15, "price_offset": -0.06, "exclusive": False,
+                           "attrs": {"availability": 0.08, "quality": -0.02, "ease": -0.02,
+                                     "service": -0.02, "innovation": -0.05}},
+            "premium_ess": {"presence": 0.50, "price_offset": -0.02, "exclusive": False,
+                            "attrs": {"quality": -0.04, "service": -0.03, "innovation": -0.04}},
+            "service_industrial": {"presence": 0.45, "price_offset": -0.02, "exclusive": False,
+                                   "attrs": {"ease": -0.02, "service": -0.02, "innovation": -0.03}},
+            "innovation_ev": {"presence": 0.15, "price_offset": 0.00, "exclusive": False,
+                              "attrs": {"innovation": -0.08, "quality": -0.02}},
+        },
     },
     "Cellmark Power": {
-        "cost_multiplier": 1.02,
-        "brand_offsets": {"quality": 0.05, "service": 0.07, "ease": 0.03,
-                          "availability": -0.02, "innovation": -0.02},
+        "cost_multiplier": 1.01,
+        "label": "Premium ESS specialist",
+        "segments": {
+            "volume_oem": {"presence": 0.35, "price_offset": 0.07, "exclusive": False,
+                           "attrs": {"availability": -0.03, "quality": 0.05, "service": 0.02}},
+            "premium_ess": {"presence": 1.18, "price_offset": 0.14, "exclusive": False,
+                            "attrs": {"quality": 0.08, "service": 0.06, "ease": 0.02}},
+            "service_industrial": {"presence": 0.55, "price_offset": 0.09, "exclusive": False,
+                                   "attrs": {"service": 0.05, "ease": 0.03}},
+            "innovation_ev": {"presence": 0.45, "price_offset": 0.06, "exclusive": False,
+                              "attrs": {"innovation": 0.02, "quality": 0.04}},
+        },
     },
     "Northstar Cell Works": {
-        "cost_multiplier": 1.04,
-        "brand_offsets": {"innovation": 0.09, "quality": 0.04, "service": 0.00,
-                          "availability": -0.03, "ease": -0.03},
+        "cost_multiplier": 1.01,
+        "label": "Innovation and exclusive-product specialist",
+        "segments": {
+            "volume_oem": {"presence": 0.20, "price_offset": 0.06, "exclusive": False,
+                           "attrs": {"availability": -0.05, "quality": 0.03}},
+            "premium_ess": {"presence": 0.65, "price_offset": 0.12, "exclusive": False,
+                            "attrs": {"quality": 0.06, "innovation": 0.06}},
+            "service_industrial": {"presence": 0.10, "price_offset": 0.05, "exclusive": False,
+                                   "attrs": {"service": -0.04, "ease": -0.04}},
+            "innovation_ev": {"presence": 1.18, "price_offset": 0.15, "exclusive": True,
+                              "attrs": {"innovation": 0.12, "quality": 0.05, "ease": 0.02}},
+        },
     },
     "Kestrel Batteries": {
-        "cost_multiplier": 0.98,
-        "brand_offsets": {"availability": 0.07, "quality": -0.01, "ease": -0.01,
-                          "service": -0.02, "innovation": -0.04},
+        "cost_multiplier": 0.96,
+        "label": "High-volume value producer",
+        "segments": {
+            "volume_oem": {"presence": 1.20, "price_offset": -0.09, "exclusive": False,
+                           "attrs": {"availability": 0.09, "quality": -0.02, "ease": -0.02,
+                                     "service": -0.02, "innovation": -0.05}},
+            "premium_ess": {"presence": 0.35, "price_offset": -0.05, "exclusive": False,
+                            "attrs": {"quality": -0.03, "service": -0.03}},
+            "service_industrial": {"presence": 0.25, "price_offset": -0.04, "exclusive": False,
+                                   "attrs": {"service": -0.04, "ease": -0.02}},
+            "innovation_ev": {"presence": 0.10, "price_offset": -0.02, "exclusive": False,
+                              "attrs": {"innovation": -0.06}},
+        },
     },
     "Helio Storage": {
-        "cost_multiplier": 1.01,
-        "brand_offsets": {"service": 0.05, "ease": 0.06, "quality": 0.02,
-                          "availability": 0.01, "innovation": 0.00},
+        "cost_multiplier": 0.98,
+        "label": "Service and industrial specialist",
+        "segments": {
+            "volume_oem": {"presence": 0.30, "price_offset": 0.04, "exclusive": False,
+                           "attrs": {"availability": -0.02, "quality": 0.02}},
+            "premium_ess": {"presence": 0.65, "price_offset": 0.10, "exclusive": False,
+                            "attrs": {"quality": 0.04, "service": 0.06}},
+            "service_industrial": {"presence": 1.18, "price_offset": 0.13, "exclusive": False,
+                                   "attrs": {"service": 0.10, "ease": 0.08, "availability": 0.02}},
+            "innovation_ev": {"presence": 0.30, "price_offset": 0.04, "exclusive": False,
+                              "attrs": {"innovation": 0.02, "service": 0.04}},
+        },
     },
     "Brimstone Cells": {
         "cost_multiplier": 0.99,
-        "brand_offsets": {"availability": 0.04, "quality": -0.04, "ease": -0.05,
-                          "service": -0.07, "innovation": -0.04},
+        "label": "Mid-market generalist",
+        "segments": {
+            "volume_oem": {"presence": 0.90, "price_offset": -0.02, "exclusive": False,
+                           "attrs": {"availability": 0.04, "quality": -0.02}},
+            "premium_ess": {"presence": 0.80, "price_offset": 0.00, "exclusive": False,
+                            "attrs": {"quality": -0.01, "service": 0.02}},
+            "service_industrial": {"presence": 0.75, "price_offset": 0.00, "exclusive": False,
+                                   "attrs": {"ease": 0.02, "service": -0.02}},
+            "innovation_ev": {"presence": 0.35, "price_offset": 0.00, "exclusive": False,
+                              "attrs": {"innovation": -0.02, "quality": -0.02}},
+        },
     },
 }
+
+# Compress raw authored presence scores into a balanced competitive range: leaders stay
+# strong, middles stay present, niche/weak offers remain viable rather than crushed.
+for _firm_profile in COMPANY_OPENING_PROFILES.values():
+    for _offer in (_firm_profile.get("segments") or {}).values():
+        _raw_presence = float(_offer.get("presence", 1.0))
+        _offer["presence"] = round(min(1.25, 0.20 + 0.85 * (_raw_presence ** 0.7)), 4)
+
+COMMON_BASELINE_INDEX = 0.441
 
 
 def opening_profile_for(name: str) -> dict[str, Any] | None:
     return COMPANY_OPENING_PROFILES.get(str(name))
+
+
+def _segment_offer(firm: FirmState, segment_key: str) -> dict[str, Any]:
+    offer = (firm.segment_offers or {}).get(segment_key)
+    if offer:
+        return offer
+    return {"presence": 1.0, "price_offset": 0.0, "exclusive": False, "attrs": {}}
+
+
+def _segment_capability_signal(pack: dict[str, Any], segment_key: str, E: dict[str, float]) -> float:
+    """How strongly a firm's IS capabilities support a given segment."""
+    weights_by_segment = {
+        "volume_oem": {"production_execution": 0.35, "mrp_planning": 0.25,
+                       "process_automation": 0.20, "inventory_tracking": 0.20},
+        "premium_ess": {"quality_spc": 0.35, "ai_vision_quality": 0.20,
+                        "production_execution": 0.20, "customer_360": 0.15, "digital_twin": 0.10},
+        "service_industrial": {"service_case_mgmt": 0.30, "customer_360": 0.20,
+                               "servitization": 0.20, "enterprise_collaboration": 0.15,
+                               "knowledge_mgmt": 0.15},
+        "innovation_ev": {"innovation_pipeline": 0.35, "digital_twin": 0.25,
+                          "data_mining": 0.20, "customer_analytics": 0.20},
+    }
+    weights = weights_by_segment.get(segment_key, {})
+    return clamp(sum(float(w) * float(E.get(cap, 0.0) or 0.0) for cap, w in weights.items()), 0.0, 1.0)
+
+
+def _effective_segment_presence(pack: dict[str, Any], team: FirmState, segment_key: str,
+                                base_presence: float, E: dict[str, float]) -> float:
+    strategy = pack["strategies"][team.strategy]
+    affinity = 0.85 + 0.30 * float(strategy["segment_affinity"].get(segment_key, 0.5))
+    signal = _segment_capability_signal(pack, segment_key, E)
+    return clamp(base_presence * affinity * (1.0 + 0.25 * signal), 0.0, 1.40)
 
 
 def baseline_team_kpis(pack: dict[str, Any], firm: FirmState, initial_dq: float) -> dict[str, float]:
@@ -334,17 +431,24 @@ def new_section(pack: dict[str, Any],
         team_name = str(spec.get("name", key.title()))
         profile = opening_profile_for(team_name)
         start_attrs = baseline_team_attributes()
-        brand_offsets: dict[str, float] = {}
+        segment_offers: dict[str, dict[str, Any]] = {}
         if profile:
-            brand_offsets = {str(k): float(v) for k, v in (profile.get("brand_offsets") or {}).items()}
-            for attr, delta in brand_offsets.items():
-                start_attrs[attr] = clamp(start_attrs.get(attr, 0.0) + delta, 0.0, 1.0)
+            segment_offers = {
+                str(seg_key): {
+                    "presence": float(row.get("presence", 1.0)),
+                    "price_offset": float(row.get("price_offset", 0.0)),
+                    "exclusive": bool(row.get("exclusive", False)),
+                    "attrs": {str(attr): float(val) for attr, val in (row.get("attrs") or {}).items()},
+                }
+                for seg_key, row in (profile.get("segments") or {}).items()
+            }
         firm = FirmState(
             key=key, name=team_name, strategy=strategy,
             objectives=objectives, err=dict(initial_err),
             attributes=start_attrs,
             opening_profile=str(team_name) if profile else "",
-            brand_offsets=brand_offsets,
+            brand_offsets={},
+            segment_offers=segment_offers,
             cost_multiplier=float((profile or {}).get("cost_multiplier", 1.0)),
         )
         # Initial unit state: no adoption, neutral trust, starts from workaround.
@@ -368,29 +472,82 @@ def new_section(pack: dict[str, Any],
     return section
 
 
+def _calibrated_baseline_score(pack: dict[str, Any], kpis: dict[str, float],
+                               firm_start: dict[str, float],
+                               target: float = COMMON_BASELINE_INDEX) -> dict[str, Any]:
+    """Anchor each profile's baseline score on the same common index.
+
+    Raw segment shares, revenues, margins and cost per kWh remain profile-specific; the
+    common scorecard index is calibrated to the same baseline (44.1%) so strengths and
+    weaknesses balance at kickoff.
+    """
+    base = scoring.score_record(pack, kpis, firm_start)
+    raw_indices = dict(base["kpi_indices"])
+    lo, hi = -1.0, 1.0
+    best = base
+    for _ in range(80):
+        mid = (lo + hi) / 2.0
+        adjusted = {key: clamp(value + mid, 0.0, 1.0) for key, value in raw_indices.items()}
+        result = scoring.score_from_indices(pack, adjusted)
+        best = result
+        if result["firm_score"] < target:
+            lo = mid
+        else:
+            hi = mid
+    return best
+
+
+def _baseline_segment_attrs(pack: dict[str, Any], firm: FirmState, segment_key: str) -> tuple[dict[str, float], dict[str, Any]]:
+    attrs = dict(firm.attributes or baseline_team_attributes())
+    offer = _segment_offer(firm, segment_key)
+    for attr, delta in (offer.get("attrs") or {}).items():
+        attrs[attr] = clamp(attrs.get(attr, 0.0) + float(delta), 0.0, 1.0)
+    price_offset = float(offer.get("price_offset", 0.0))
+    if price_offset:
+        market = pack["constants"]["market"]
+        pf = clamp(1.0 + price_offset, float(market["price_factor_min"]), float(market["price_factor_max"]))
+        attrs["price_value"] = clamp(0.50 + (1.0 - pf) * float(market["price_sensitivity"]), 0.0, 1.0)
+    return attrs, offer
+
+
 def _initialize_baseline(section: SectionState) -> None:
     pack = section.pack
     actors = section.all_actors()
+    market = pack["constants"]["market"]
     total_potential = 0.0
     potential_by_seg: dict[str, float] = {}
     for seg in pack["segments"]:
         potential = segment_potential(pack, seg, 1)
         potential_by_seg[seg["key"]] = potential
         total_potential += potential
-    # Baseline utilities use neutral team attributes and no strategy affinity boost, so
-    # every team starts from the same baseline index; incumbents carry their offer.
-    raw_utils: dict[str, dict[str, float]] = {}
-    choices: dict[str, dict[str, float]] = {}
+    raw_utils: dict[str, dict[str, float]] = {actor.key: {} for actor in actors}
+    choices: dict[str, dict[str, float]] = {actor.key: {} for actor in actors}
     for seg in pack["segments"]:
-        u = {actor.key: segment_utility(seg, actor.attributes) for actor in actors}
-        raw_utils[seg["key"]] = u
-        c = normalize_utilities(u, float(seg["beta"]))
+        sk = seg["key"]
+        present_utils: dict[str, float] = {}
         for actor in actors:
-            choices.setdefault(actor.key, {})[seg["key"]] = c[actor.key]
+            if actor.is_incumbent:
+                u = float(market["incumbent_affinity"]) * segment_utility(seg, actor.attributes)
+            elif actor.segment_offers:
+                offer = _segment_offer(actor, sk)
+                presence = float(offer.get("presence", 1.0))
+                if presence <= 1e-9:
+                    raw_utils[actor.key][sk] = 0.0
+                    continue
+                attrs, _ = _baseline_segment_attrs(pack, actor, sk)
+                u = segment_utility(seg, attrs) * presence + (0.10 if offer.get("exclusive") else 0.0)
+            else:
+                u = segment_utility(seg, actor.attributes)
+            u = max(0.0, float(u))
+            raw_utils[actor.key][sk] = u
+            present_utils[actor.key] = u
+        normalized = normalize_utilities(present_utils, float(seg["beta"]))
+        for actor in actors:
+            choices[actor.key][sk] = float(normalized.get(actor.key, 0.0))
     section.prev_potential = dict(potential_by_seg)
-    section.prev_utilities = {actor.key: {seg["key"]: raw_utils[seg["key"]][actor.key]
+    section.prev_utilities = {actor.key: {seg["key"]: raw_utils[actor.key].get(seg["key"], 0.0)
                                           for seg in pack["segments"]} for actor in actors}
-    section.prev_choices = {actor.key: {seg["key"]: choices[actor.key][seg["key"]]
+    section.prev_choices = {actor.key: {seg["key"]: choices[actor.key].get(seg["key"], 0.0)
                                         for seg in pack["segments"]} for actor in actors}
     section.prev_shares = {key: dict(v) for key, v in section.prev_choices.items()}
     for actor in actors:
@@ -401,28 +558,39 @@ def _initialize_baseline(section: SectionState) -> None:
                           for seg in pack["segments"]) / total_potential
         baseline_demand = start_share * total_potential
         team.start_share = start_share
-        team.start_revenue = baseline_demand * float(pack["constants"]["market"]["reference_price"])
         team.start_shares = {seg["key"]: float(section.prev_shares[team.key][seg["key"]])
                              for seg in pack["segments"]}
         team.start_demand_by_segment = {
             seg["key"]: float(potential_by_seg[seg["key"]] * section.prev_shares[team.key][seg["key"]])
             for seg in pack["segments"]
         }
+        price_factors = {}
+        for seg in pack["segments"]:
+            offer = _segment_offer(team, seg["key"]) if team.segment_offers else {}
+            price_factors[seg["key"]] = clamp(
+                1.0 + float(offer.get("price_offset", 0.0)),
+                float(market["price_factor_min"]), float(market["price_factor_max"]),
+            ) if team.segment_offers else 1.0
+        avg_price_factor = (
+            sum(team.start_demand_by_segment[seg["key"]] * price_factors[seg["key"]]
+                for seg in pack["segments"]) / baseline_demand
+            if baseline_demand > 1e-9 else 1.0
+        )
+        team.start_revenue = baseline_demand * float(market["reference_price"]) * avg_price_factor
         team.last_demand = baseline_demand
         initial_dq = sum(max(0.3, 1.0 - 2.0 * value) for value in team.err.values()) / len(team.err)
         team.baseline_kpis = baseline_team_kpis(pack, team, initial_dq)
-        # Recompute baseline margin / cost_kwh from baseline demand so the BSC starts near 0.4.
         demand = max(1.0, baseline_demand)
         c = pack["constants"]["plant"]
         cm = float(team.cost_multiplier)
-        revenue = demand * float(pack["constants"]["market"]["reference_price"])
+        revenue = demand * float(market["reference_price"]) * avg_price_factor
         materials = demand * float(c["base_material_cost"]) / float(c["yield_base"]) * cm
         conversion = (float(c["conversion_fixed"]) + float(c["downtime_cost"]) * (1.0 - 0.93)) * cm
         unit_run_base = float(c["unit_run_base"]) * cm
         op = revenue - materials - conversion - unit_run_base
         team.baseline_kpis["op_margin"] = op / revenue if revenue else 0.0
         team.baseline_kpis["cost_kwh"] = (materials + conversion) / demand * 1000.0
-        team.baseline_score = scoring.score_record(pack, team.baseline_kpis, _firm_start(team))
+        team.baseline_score = _calibrated_baseline_score(pack, team.baseline_kpis, _firm_start(team))
 
 
 def _firm_start(firm: FirmState) -> dict[str, float]:
@@ -1636,6 +1804,42 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 raise DecisionError(f"external effect names unknown customer attribute {attr}")
             attrs[attr] = clamp(attrs[attr] + float(delta), 0.0, 1.0)
         team.attributes = dict(attrs)
+        segment_offers_runtime: dict[str, dict[str, Any]] = {}
+        for seg in pack["segments"]:
+            sk = seg["key"]
+            offer = _segment_offer(team, sk) if team.segment_offers else None
+            if offer:
+                base_presence = float(offer.get("presence", 1.0))
+                if base_presence <= 1e-9:
+                    segment_offers_runtime[sk] = {
+                        "presence": 0.0, "base_presence": 0.0, "price_factor": price_factor,
+                        "price_offset": float(offer.get("price_offset", 0.0)), "exclusive": False,
+                        "exclusive_bonus": 0.0, "attrs": dict(attrs), "capability_signal": 0.0,
+                    }
+                    continue
+                seg_attrs = dict(attrs)
+                for attr, delta in (offer.get("attrs") or {}).items():
+                    seg_attrs[attr] = clamp(seg_attrs.get(attr, 0.0) + float(delta), 0.0, 1.0)
+                seg_pf = clamp(price_factor + float(offer.get("price_offset", 0.0)),
+                               float(market["price_factor_min"]), float(market["price_factor_max"]))
+                seg_attrs["price_value"] = clamp(
+                    0.50 + (1.0 - seg_pf) * float(market["price_sensitivity"]), 0.0, 1.0)
+                presence = _effective_segment_presence(pack, team, sk, base_presence, E)
+                signal = _segment_capability_signal(pack, sk, E)
+                exclusive = bool(offer.get("exclusive", False))
+                segment_offers_runtime[sk] = {
+                    "presence": presence, "base_presence": base_presence,
+                    "price_factor": seg_pf, "price_offset": float(offer.get("price_offset", 0.0)),
+                    "exclusive": exclusive, "exclusive_bonus": 0.10 if exclusive else 0.0,
+                    "attrs": seg_attrs, "capability_signal": signal,
+                }
+            else:
+                segment_offers_runtime[sk] = {
+                    "presence": 1.0, "base_presence": 1.0, "price_factor": price_factor,
+                    "price_offset": 0.0, "exclusive": False, "exclusive_bonus": 0.0,
+                    "attrs": dict(attrs), "capability_signal": 0.0,
+                }
+        fw["segment_offers"] = segment_offers_runtime
         fw["price"] = price
         fw["price_factor"] = price_factor
         fw["cost_advantage"] = cost_advantage
@@ -1648,14 +1852,22 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
     seg_keys = [seg["key"] for seg in pack["segments"]]
     u_cur: dict[str, dict[str, float]] = {actor.key: {} for actor in actors}
     for seg in pack["segments"]:
+        sk = seg["key"]
         for actor in actors:
             if actor.is_incumbent:
                 affinity = float(c["market"]["incumbent_affinity"])
-                u_cur[actor.key][seg["key"]] = affinity * segment_utility(seg, actor.attributes)
+                u_cur[actor.key][sk] = affinity * segment_utility(seg, actor.attributes)
             else:
+                runtime_offer = firmware[actor.key]["segment_offers"][sk]
+                if float(runtime_offer.get("presence", 0.0)) <= 1e-9:
+                    u_cur[actor.key][sk] = 0.0
+                    continue
                 strategy = pack["strategies"][actor.strategy]
-                affinity = 0.85 + 0.30 * float(strategy["segment_affinity"].get(seg["key"], 0.5))
-                u_cur[actor.key][seg["key"]] = affinity * segment_utility(seg, actor.attributes)
+                affinity = 0.85 + 0.30 * float(strategy["segment_affinity"].get(sk, 0.5))
+                u_cur[actor.key][sk] = (
+                    affinity * segment_utility(seg, runtime_offer["attrs"]) * float(runtime_offer["presence"])
+                    + float(runtime_offer.get("exclusive_bonus", 0.0))
+                )
     total_potential_cur = 0.0
     potential_cur: dict[str, float] = {}
     demand_cur: dict[str, dict[str, float]] = {actor.key: {} for actor in actors}
@@ -1713,6 +1925,14 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             demand_cur[actor.key][sk] = potential * share_cur[actor.key][sk]
 
     for team in section.teams:
+        fw = firmware[team.key]
+        offers_runtime = fw.get("segment_offers") or {}
+        total_demand_cur = sum(demand_cur[team.key][sk] for sk in seg_keys)
+        if total_demand_cur > 1e-9 and offers_runtime:
+            avg_pf = sum(demand_cur[team.key][sk] * float(offers_runtime[sk]["price_factor"])
+                         for sk in seg_keys) / total_demand_cur
+            fw["price_factor"] = avg_pf
+            fw["price"] = float(fw["market_price"]) * avg_pf
         team._round_market = {  # type: ignore[attr-defined]
             "shares": {sk: share_cur[team.key][sk] for sk in seg_keys},
             "choices": {sk: choice_cur[team.key][sk] for sk in seg_keys},
@@ -2059,6 +2279,17 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "kpi_contributions": contribs,
             "capabilities": fw["E"], "cap_offer": fw["cap_offer"], "cap_sources": fw["cap_sources"],
             "derived_caps": fw.get("derived_caps", {}),
+            "segment_offers": {
+                sk: {
+                    "presence": row["presence"], "base_presence": row["base_presence"],
+                    "price_factor": row["price_factor"], "price_offset": row["price_offset"],
+                    "price_position": ("value" if row["price_offset"] < -0.02
+                                       else "premium" if row["price_offset"] > 0.02 else "mid"),
+                    "price": float(fw.get("market_price", 0.0)) * float(row["price_factor"]),
+                    "exclusive": row["exclusive"], "capability_signal": row["capability_signal"],
+                }
+                for sk, row in (fw.get("segment_offers") or {}).items()
+            },
             "strategy_coherence": fw["coherence"],
             "option_meta": fw["option_meta"],
             "customer_attributes": team._round_attrs,  # type: ignore[attr-defined]

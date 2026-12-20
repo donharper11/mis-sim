@@ -562,47 +562,64 @@ function StrategyFitPanel({ competition, transformation, instanceId, onData }) {
   );
 }
 
-export function IndustryBoard({ competition, compact = false }) {
+export function IndustryBoard({ competition }) {
   const sorted = useMemo(() => [...(competition.industry_board || [])].sort((a, b) => {
     if (a.firm_score === null || a.firm_score === undefined) return 1;
     if (b.firm_score === null || b.firm_score === undefined) return -1;
-    return b.firm_score - a.firm_score;
+    const scoreA = Number(a.firm_score) || 0;
+    const scoreB = Number(b.firm_score) || 0;
+    if (Math.abs(scoreA - scoreB) > 1e-9) return scoreB - scoreA;
+    return (Number(b.share) || 0) - (Number(a.share) || 0);
   }), [competition.industry_board]);
+  const commonBaseline = competition.baseline?.common_index;
   return (
     <section className="cc-card" aria-label="Industry board">
       <div className="cc-head-row">
         <div>
           <p className="cc-eyebrow">Industry board</p>
           <h3>Where every firm stands</h3>
-          <p className="cc-muted cc-small">All teams are judged on the same balanced scorecard scales and weights. Incumbents keep their own starting strengths and shares.</p>
+          <p className="cc-muted cc-small">
+            Same balanced scorecard for every firm. Each company starts at the same calibrated baseline index
+            {commonBaseline !== undefined ? ` (${pct(commonBaseline)})` : ""} with different segment positions,
+            products, price points, revenues and cost structures.
+          </p>
         </div>
       </div>
       <div className="cc-table-wrap">
         <table className="cc-table cc-table--numbers">
           <thead>
             <tr>
-              <th>Firm</th><th>Type</th><th>Strategy</th><th>Share start</th><th>Share now</th>
+              <th>Firm and market position</th><th>Type</th><th>Strategy</th>
+              <th>Share start</th><th>Share now</th><th>Revenue</th><th>Op margin</th>
               <th>Firm index</th><th>Rank / standing</th>
-              {!compact && <th>Perspectives (F / C / I / L)</th>}
             </tr>
           </thead>
           <tbody>
             {sorted.map((row) => (
               <tr key={row.key} className={row.is_current_team ? "cc-row-self" : ""}>
-                <td><strong>{row.name}</strong>{row.is_current_team ? <span className="cc-chip">you</span> : null}</td>
+                <td>
+                  <strong>{row.name}</strong>{row.is_current_team ? <span className="cc-chip">you</span> : null}
+                  {row.kind === "team" && row.opening_label ? (
+                    <span className="cc-board-role">{row.opening_label}</span>
+                  ) : null}
+                  {(row.segments || []).length > 0 && (
+                    <div className="cc-board-segments">
+                      {(row.segments || []).map((seg) => (
+                        <span key={seg.key} className={`cc-seg-chip ${seg.exclusive ? "is-exclusive" : ""}`}>
+                          {seg.name} {pct(seg.share, 0)} · {seg.price_position}{seg.exclusive ? " ★ exclusive" : ""}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </td>
                 <td>{row.kind === "incumbent" ? "Incumbent" : "Team"}</td>
                 <td>{row.kind === "incumbent" ? "Incumbent offer" : row.strategy_label || label({}, row.strategy)}</td>
                 <td>{pct(row.start_share)}</td>
                 <td>{pct(row.share)}</td>
+                <td>{row.revenue === null || row.revenue === undefined ? "—" : money(row.revenue)}</td>
+                <td>{row.op_margin === null || row.op_margin === undefined ? "—" : pct(row.op_margin)}</td>
                 <td>{row.firm_score === null || row.firm_score === undefined ? "—" : pct(row.firm_score)}</td>
                 <td>{row.kind === "incumbent" ? "Non-player leader" : `${row.rank ? `#${row.rank}` : "—"} · ${row.competitive_advantage?.label || "—"}`}</td>
-                {!compact && (
-                  <td>
-                    {row.perspectives
-                      ? ["financial", "customer", "internal", "learning"].map((name) => pct(row.perspectives[name], 0)).join(" / ")
-                      : "—"}
-                  </td>
-                )}
               </tr>
             ))}
           </tbody>
@@ -610,10 +627,12 @@ export function IndustryBoard({ competition, compact = false }) {
       </div>
       {competition.latest ? (
         <p className="cc-muted cc-small">
-          Your score and standing are relative to your own starting baseline and your peers, not to a strategy-specific scorecard.
+          Scores and standing are on the same scorecard scales and weights for every firm, measured from each firm&apos;s calibrated baseline.
         </p>
       ) : (
-        <p className="cc-muted cc-small">Round 1 has not closed yet; starting shares show the opening posture of each company against the incumbents.</p>
+        <p className="cc-muted cc-small">
+          Round 1 has not closed yet; the board shows each company&apos;s opening portfolio, price points and calibrated baseline index.
+        </p>
       )}
     </section>
   );

@@ -548,21 +548,33 @@ def test_all_42_options_purchasable_and_effectful():
 
 
 
-def test_company_opening_profiles_differentiate_industry_board():
+def test_company_opening_portfolios_balance_equal_baseline_index():
+    from app.transformation.competition import COMMON_BASELINE_INDEX
     pack = content()
     names = ["Ampfield Energy", "Cellmark Power", "Northstar Cell Works",
              "Kestrel Batteries", "Helio Storage", "Brimstone Cells"]
     specs = [{"key": str(i), "name": name, "strategy": "cost_leadership", "objectives": []}
              for i, name in enumerate(names)]
     section = new_section(pack, specs)
-    baseline_shares = {round(team.start_share, 6) for team in section.teams}
-    baseline_scores = {round(team.baseline_score["firm_score"], 4) for team in section.teams}
-    assert len(baseline_shares) >= 4
-    assert len(baseline_scores) >= 4
+    # Different raw market positions and cost structures.
+    assert len({round(team.start_share, 6) for team in section.teams}) >= 5
+    assert len({round(team.start_revenue, 4) for team in section.teams}) >= 5
+    assert len({round(team.baseline_kpis["cost_kwh"], 2) for team in section.teams}) >= 5
     assert len({team.cost_multiplier for team in section.teams}) >= 4
+    # Different segment strengths; Northstar has the sole-source innovation product.
+    for team in section.teams:
+        assert len(set(round(team.start_shares[seg], 6) for seg in team.start_shares)) == 4
+    northstar = next(team for team in section.teams if team.name == "Northstar Cell Works")
+    assert northstar.segment_offers["innovation_ev"]["exclusive"] is True
+    assert northstar.start_shares["innovation_ev"] > northstar.start_shares["volume_oem"] * 5
+    # Equal calibrated baseline index despite different raw revenue/cost/share.
+    for team in section.teams:
+        assert team.baseline_score["firm_score"] == pytest.approx(COMMON_BASELINE_INDEX, abs=1e-6)
+    # Decisions move the index and segment shares from the common baseline.
     records = run_round(section, {})
-    assert len({round(record["share"], 4) for record in records.values()}) >= 4
+    assert len({round(record["share"], 4) for record in records.values()}) >= 5
     assert len({record["rank"] for record in records.values()}) == 6
+    assert any(record["segment_offers"]["innovation_ev"]["exclusive"] for record in records.values())
     # Generic/calibration profiles (not one of the authored company names) stay neutral.
     neutral = new_section(pack, [
         {"key": "a", "name": "Alpha", "strategy": "cost_leadership", "objectives": []},

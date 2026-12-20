@@ -43,6 +43,22 @@ def score_record(pack: dict[str, Any], kpis: dict[str, float],
     return {"kpi_indices": indices, "perspectives": perspectives, "firm_score": firm_score}
 
 
+def score_from_indices(pack: dict[str, Any], indices: dict[str, float]) -> dict[str, Any]:
+    """Recompute perspective scores and firm score from already-normalized KPI indices."""
+    grouped: dict[str, list[tuple[float, float]]] = {}
+    for key, spec in pack["kpis"].items():
+        if key in indices:
+            grouped.setdefault(spec["perspective"], []).append((float(spec["weight"]), float(indices[key])))
+    perspectives: dict[str, float] = {}
+    for name in pack["perspectives"]:
+        items = grouped.get(name, [])
+        total_w = sum(weight for weight, _ in items)
+        perspectives[name] = sum(weight * idx for weight, idx in items) / total_w if total_w else 0.0
+    firm_score = sum(float(pack["perspectives"][name]) * perspectives[name]
+                     for name in pack["perspectives"])
+    return {"kpi_indices": dict(indices), "perspectives": perspectives, "firm_score": firm_score}
+
+
 def _percentile(values: list[float], index: int) -> float:
     n = len(values)
     if n <= 1:

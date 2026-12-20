@@ -135,3 +135,11 @@
   .cc-perspective-grid { grid-template-columns: 1fr; }
   .cc-drawer { width: 100vw; }
 }
+
+.cc-board-role { display: block; margin-top: 2px; font-size: 11px; color: #5E6B81; }
+.cc-board-segments { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-width: 440px; }
+.cc-seg-chip {
+  display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 10px;
+  background: #F1F2F4; color: #2C3E5D; white-space: nowrap;
+}
+.cc-seg-chip.is-exclusive { background: #FFF4E5; color: #A54800; font-weight: 600; }

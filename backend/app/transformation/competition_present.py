@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.transformation import competition_explain as explain
-from app.transformation.competition import new_section, section_from_state
+from app.transformation.competition import COMPANY_OPENING_PROFILES, new_section, section_from_state
 
 ATTR_LABELS = {
     "price_value": "Price value", "quality": "Quality", "availability": "Availability",
@@ -249,9 +249,35 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             if isinstance(result, dict) and isinstance(result.get("record"), dict):
                 latest_records[int(key)] = result["record"]
     board = []
+    def _segment_rows(actor, record: dict[str, Any] | None) -> list[dict[str, Any]]:
+        offers_runtime = (record or {}).get("segment_offers") or {}
+        rows = []
+        for seg in block["segments"]:
+            sk = seg["key"]
+            if record is not None:
+                share = float((record.get("shares") or {}).get(sk, 0.0))
+                runtime_offer = offers_runtime.get(sk) or {}
+                presence = float(runtime_offer.get("presence", 1.0))
+                price_position = runtime_offer.get("price_position") or "mid"
+                exclusive = bool(runtime_offer.get("exclusive", False))
+            else:
+                share = float((getattr(actor, "start_shares", None) or {}).get(sk)
+                              or (getattr(actor, "share_history", None) or {}).get(sk, [0.0])[0])
+                offer = (getattr(actor, "segment_offers", None) or {}).get(sk) or {}
+                presence = float(offer.get("presence", 1.0))
+                price_offset = float(offer.get("price_offset", 0.0))
+                price_position = "value" if price_offset < -0.02 else "premium" if price_offset > 0.02 else "mid"
+                exclusive = bool(offer.get("exclusive", False))
+            rows.append({
+                "key": sk, "name": seg.get("name", sk), "share": share, "presence": presence,
+                "price_position": price_position, "exclusive": exclusive,
+            })
+        return rows
+
     for team in section.teams:
         team_id = int(team.key) if team.key.isdigit() else team.key
         record = latest_records.get(team_id)
+        profile = COMPANY_OPENING_PROFILES.get(team.opening_profile or "") or {}
         board.append({
             "key": team.key, "team_id": team_id,
             "name": team_names.get(team.key, team.name),
@@ -264,7 +290,12 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "perspectives": record["perspectives"] if record else team.baseline_score["perspectives"],
             "share": record["share"] if record else team.start_share,
             "start_share": team.start_share,
+            "revenue": record.get("revenue") if record else team.start_revenue,
+            "op_margin": record["kpis"]["op_margin"] if record else team.baseline_kpis.get("op_margin"),
             "attributes": record["customer_attributes"] if record else team.attributes,
+            "opening_profile": team.opening_profile or None,
+            "opening_label": profile.get("label", ""),
+            "segments": _segment_rows(team, record),
         })
     for incumbent in section.incumbents:
         current_share = _weighted_share(incumbent.share_history, block, index=None)
@@ -274,7 +305,10 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "is_current_team": False, "strategy": None, "strategy_label": "Incumbent",
             "firm_score": None, "rank": None, "competitive_advantage": None,
             "perspectives": None, "share": current_share, "start_share": start_share,
+            "revenue": None, "op_margin": None,
+            "opening_profile": None, "opening_label": "Incumbent offer",
             "attributes": dict(incumbent.attributes),
+            "segments": _segment_rows(incumbent, None),
         })
 
     # Strategy/objective fit view (causal feedback, not a separate scorecard weight).
