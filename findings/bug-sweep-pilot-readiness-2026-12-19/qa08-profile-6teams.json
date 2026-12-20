@@ -1,0 +1,98 @@
+{
+  "teams": 6,
+  "students": 36,
+  "rounds_closed": 5,
+  "single_read_round1_ms": 79.06,
+  "reads_round1": {
+    "read_repair_inclusive_ms": {
+      "n": 36,
+      "p50": 850.05,
+      "p95": 1187.4,
+      "max": 1292.31,
+      "wall": 2502.88
+    },
+    "read_budget_ms": {
+      "n": 36,
+      "p50": 121.96,
+      "p95": 197.25,
+      "max": 211.16,
+      "wall": 488.71
+    }
+  },
+  "reads_round5": {
+    "read_repair_inclusive_ms": {
+      "n": 36,
+      "p50": 3392.5,
+      "p95": 4786.67,
+      "max": 4911.45,
+      "wall": 7652.46
+    },
+    "read_budget_ms": {
+      "n": 36,
+      "p50": 453.8,
+      "p95": 772.41,
+      "max": 1077.12,
+      "wall": 1617.91
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "save_ms": 368.51,
+      "lock_ms": 407.77,
+      "advance_ms": 528.69,
+      "first_advance_market_ms": 120.33,
+      "transition_ms": 1304.97
+    },
+    {
+      "round": 2,
+      "save_ms": 615.8,
+      "lock_ms": 567.6,
+      "advance_ms": 797.82,
+      "first_advance_market_ms": 173.26,
+      "transition_ms": 1981.22
+    },
+    {
+      "round": 3,
+      "save_ms": 965.13,
+      "lock_ms": 907.37,
+      "advance_ms": 1100.37,
+      "first_advance_market_ms": 240.6,
+      "transition_ms": 2972.86
+    },
+    {
+      "round": 4,
+      "save_ms": 921.7,
+      "lock_ms": 910.95,
+      "advance_ms": 1169.88,
+      "first_advance_market_ms": 251.69,
+      "transition_ms": 3002.53
+    },
+    {
+      "round": 5,
+      "save_ms": 956.06,
+      "lock_ms": 1022.12,
+      "advance_ms": 1472.91,
+      "first_advance_market_ms": 325.3,
+      "transition_ms": 3451.09
+    }
+  ],
+  "round_transition_ms": {
+    "avg": 2542.53,
+    "max": 3451.09
+  },
+  "calibration_exact_round": 5,
+  "calibration_mismatches": [],
+  "last_transform_digest_prefix": "be3a19127d6b",
+  "scripts": [
+    "competent",
+    "competent",
+    "median",
+    "median",
+    "negligent",
+    "negligent"
+  ],
+  "section_code": "CAL6",
+  "instance_id": 5,
+  "section_id": 5
+}

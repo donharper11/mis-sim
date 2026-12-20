@@ -34,6 +34,8 @@ def _literal(node: ast.AST) -> str | None:
 
 
 def student_password() -> str:
+    if os.environ.get("STUDENT_PASSWORD"):
+        return os.environ["STUDENT_PASSWORD"]
     src = (ROOT / "backend" / "app" / "seed" / "demo.py").read_text(encoding="utf-8")
     for node in ast.walk(ast.parse(src)):
         if not isinstance(node, ast.Call) or not node.args:

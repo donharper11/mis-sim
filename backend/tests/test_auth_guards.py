@@ -165,3 +165,34 @@ def test_seeded_roles_and_course_ownership_are_deterministic(tmp_path):
             app.dependency_overrides.clear()
         await engine.dispose()
     asyncio.run(run())
+
+
+def test_archived_section_is_excluded_from_student_login_contexts(setup_db):
+    async def run():
+        engine, factory, *_ = setup_db
+        async with factory() as session:
+            student = await session.scalar(select(User).where(User.student_id == "A"))
+            course = await session.scalar(select(Course))
+            archived = Section(course_id=course.id, section_code="ARCH", section_name="Archived section")
+            session.add(archived)
+            await session.flush()
+            session.add(SimulationInstance(
+                section_id=archived.id, pack_key="p", pack_version="1.0.0",
+                current_round=5, total_rounds=6, status="archived", settings={},
+            ))
+            await session.flush()
+            session.add(Enrollment(user_id=student.id, section_id=archived.id, role="student", is_active=True))
+            await session.commit()
+        async with factory() as session:
+            async def get_session():
+                yield session
+            app = create_app()
+            app.dependency_overrides[deps.get_session] = get_session
+            app.dependency_overrides[platform.get_session] = get_session
+            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                login = await client.post("/api/auth/login", json={"student_id": "A", "password": "pw"})
+                assert login.status_code == 200, login.text
+                assert login.json()["instance_id"] == 1
+            app.dependency_overrides.clear()
+        await engine.dispose()
+    asyncio.run(run())

@@ -33,6 +33,7 @@ from app.services.platform import (
     clone_section,
     reset_instance,
 )
+from app.services.auth import hash_password
 from app.services.instructor_start import InvalidStart, inspect_start, start_instance
 from app.simulation.models import SimulationCheckpointV1, SimulationRunV1
 
@@ -119,6 +120,13 @@ class EnrollmentRosterRow(BaseModel):
     role: str
     is_active: bool
     team: TeamSummary | None
+
+
+class PasswordResetOut(BaseModel):
+    enrollment_id: int
+    user_id: int
+    student_id: str
+    message: str
 
 
 class TeamOut(BaseModel):
@@ -270,6 +278,35 @@ async def read_roster(
             ),
         ) for row in rows]
     except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.post("/sections/{section_id}/enrollments/{enrollment_id}/reset-password", response_model=PasswordResetOut)
+async def reset_student_password(
+    section_id: int,
+    enrollment_id: int,
+    session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(require_instructor),
+):
+    """Instructor-controlled reset: set the student's password to their student ID."""
+    try:
+        await authorize_section(session, current_user, section_id)
+        enrollment = await session.scalar(select(Enrollment).where(
+            Enrollment.id == enrollment_id, Enrollment.section_id == section_id
+        ))
+        if enrollment is None:
+            raise PlatformNotFound(f"Enrollment {enrollment_id} was not found in section {section_id}")
+        user = await session.get(User, enrollment.user_id)
+        if user is None or user.role != "student" or not user.student_id:
+            raise PlatformConflict("Only a student account with a student ID can be reset to its student ID.")
+        user.password_hash = hash_password(user.student_id)
+        await session.commit()
+        return PasswordResetOut(
+            enrollment_id=enrollment_id, user_id=user.id, student_id=user.student_id,
+            message=f"Password reset to student ID {user.student_id}.",
+        )
+    except Exception as exc:
+        await session.rollback()
         raise _error(exc) from exc
 
 

@@ -30,7 +30,7 @@ def student_password() -> str:
 
 
 def main() -> None:
-    password = student_password()
+    password = os.environ.get("STUDENT_PASSWORD") or student_password()
     errors: list[str] = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)

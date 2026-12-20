@@ -14,6 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 
 BASE = os.environ["DESIGN_BASE"]
 STUDENT_ID = os.environ.get("STUDENT_ID", "M2-601")
+STUDENT_PASSWORD = os.environ.get("STUDENT_PASSWORD")
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -83,7 +84,7 @@ def main() -> None:
         try:
             page.goto(f"{BASE}/login")
             page.get_by_label("Student ID").fill(STUDENT_ID)
-            page.get_by_label("Password").fill(_password())
+            page.get_by_label("Password").fill(STUDENT_PASSWORD or _password())
             page.get_by_role("button", name="Sign in").click()
             page.wait_for_timeout(900)
             if page.url.rstrip("/").endswith("/login"):

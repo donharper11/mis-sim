@@ -131,6 +131,13 @@ export default function InstructorSetup() {
     await perform(() => apiClient.patch(`/sections/${selectedSection.id}/enrollments/${enrollmentId}`, { team_id: teamId ? Number(teamId) : null }), "Roster assignment saved.");
   }
 
+  async function resetPassword(row) {
+    await perform(
+      () => apiClient.post(`/sections/${selectedSection.id}/enrollments/${row.enrollment_id}/reset-password`),
+      `Password reset to student ID ${row.student_id}.`
+    );
+  }
+
   // M5.7 lifecycle actions
   async function handleClone() {
     const body = {};
@@ -210,7 +217,8 @@ export default function InstructorSetup() {
               disabledReason={!selectedSection.instance ? "Bind a case pack to this section first; teams belong to the simulation." : selectedSection.instance.status !== "setup" ? "This section's simulation has started, so its roster can no longer change." : ""}
               onApplied={() => load(state.courseId, state.sectionId)}
             />
-            {state.roster.length === 0 ? <p className="muted-copy">No enrolled identities yet.</p> : <div className="setup-table-wrap"><table className="setup-table"><thead><tr><th>Student</th><th>Email</th><th>Role</th><th>Team</th></tr></thead><tbody>{state.roster.map((row) => <tr key={row.enrollment_id}><td>{row.name}<small>{row.student_id || "No student ID"}</small></td><td>{row.email}</td><td>{row.role}</td><td><select aria-label={`Team for ${row.name}`} value={row.team?.id || ""} onChange={(event) => assign(row.enrollment_id, event.target.value)}><option value="">Unassigned</option>{state.teams.map((team) => <option key={team.id} value={team.id}>{team.name} ({team.member_count})</option>)}</select></td></tr>)}</tbody></table></div>}
+            <p className="muted-copy">For now, a student signs in with their student ID as both username and password after an instructor password reset.</p>
+            {state.roster.length === 0 ? <p className="muted-copy">No enrolled identities yet.</p> : <div className="setup-table-wrap"><table className="setup-table"><thead><tr><th>Student</th><th>Email</th><th>Role</th><th>Team</th><th>Password</th></tr></thead><tbody>{state.roster.map((row) => <tr key={row.enrollment_id}><td>{row.name}<small>{row.student_id || "No student ID"}</small></td><td>{row.email}</td><td>{row.role}</td><td><select aria-label={`Team for ${row.name}`} value={row.team?.id || ""} onChange={(event) => assign(row.enrollment_id, event.target.value)}><option value="">Unassigned</option>{state.teams.map((team) => <option key={team.id} value={team.id}>{team.name} ({team.member_count})</option>)}</select></td><td>{row.role === "student" && row.student_id ? <button type="button" aria-label={`Reset password for ${row.student_id}`} onClick={() => resetPassword(row)}>Reset password</button> : "—"}</td></tr>)}</tbody></table></div>}
           </section>
           {selectedSection.instance && <section className="setup-card" aria-labelledby="start-heading">
             <h3 id="start-heading">Start simulation</h3>

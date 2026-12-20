@@ -1,0 +1,178 @@
+=== prove_objectives.py ===
+objectives proof passed
+9 checks, 9 responsive measurements, clean diagnostics
+· strategy objectives: max 3, save
+· strategy objectives: reload persistence
+· applications: same-round unlock, gate guidance, save keeps objectives
+· marketplace: gated badge and detail link
+· enterprise map: gate blocker links to Strategy
+· instructor closed round 1
+· strategy: derived advantage after round 1
+· dashboard: derived advantage
+· debrief: derived advantage and selected objectives
+=== prove_governance.py ===
+governance proof passed
+10 checks, 6 responsive measurements, clean diagnostics
+· data hub: neutral defaults and file-silo problems
+· data hub: prerequisite guidance
+· data hub: governance policy save
+· data hub: governance policy reload persistence
+· marketplace: NoSQL, Hadoop and data-mining options with prerequisites
+· it infrastructure: buy NoSQL; saving a plan keeps governance policy
+· instructor closed round 1
+· data hub: deterministic audit report and file-silo updates after round close
+· dashboard: latest data audit
+· debrief: data-quality audit findings
+=== prove_ch9.py ===
+ch9 proof passed
+13 checks, 9 responsive measurements, clean diagnostics
+· applications: Bullwhip baseline and CRM role card
+· applications: signal-sharing prerequisite guidance
+· instructor closed round 1
+· instructor closed round 2
+· applications: operational + analytical CRM derived; signal policy saved
+· applications: signal policy reload persistence
+· applications: plan save preserves supply-chain choice
+· instructor closed round 3
+· applications: Bullwhip components and effect explanation after round close
+· marketplace: CRM role tags
+· dashboard: Bullwhip index and CRM roles
+· enterprise map: supply-chain and CRM diagnostics
+· debrief: Bullwhip and CRM explanations
+=== prove_ch2.py ===
+ch2 proof passed
+9 checks, 6 responsive measurements, clean diagnostics
+· applications: TPS/MIS/DSS/ESS/KMS role card and locked prerequisites
+· marketplace: Power BI and Tableau products with MIS role chips
+· instructor closed round 1
+· applications: DSS and ESS derived after real configuration
+· applications: Power BI plan card role chips and tooltip
+· marketplace: derived DSS/ESS role chips on Power BI card
+· instructor closed round 2
+· enterprise map: system-role diagnostics and Power BI node
+· debrief: system roles and prerequisites
+=== prove_inbox.py ===
+inbox proof passed
+10 checks, 9 responsive measurements, clean diagnostics
+· inbox: restored nav, badge, levels and round 1 request
+· inbox: structured response saved with non-scoring note
+· inbox: pending persistence and grounded persona fallback
+· instructor closed round 1
+· inbox: round 2 tactical request answered
+· instructor closed round 2
+· inbox: round 3 strategic request answered
+· instructor closed round 3
+· debrief: operational, tactical and strategic responses visible
+· inbox: restored navigation from Debrief and round 4 arrival
+=== prove_powerhouse.py ===
+powerhouse proof passed
+11 checks, 6 responsive measurements, clean diagnostics
+· powerhouse: restored nav and live landing
+· powerhouse: eight programs and asset filters
+· powerhouse: PB-01 targeted go-live planned
+· powerhouse: two-program round limit enforced in UI
+· powerhouse: cancel before close and unit target
+· powerhouse: derived non-scoring calendar
+· instructor closed round 1
+· powerhouse: active programs, no mid-duration cancel, repeat 0.60x
+· instructor closed round 2
+· powerhouse: active to expired lifecycle visible
+· debrief: IT Powerhouse programs and effects
+=== prove_lab.py ===
+lab proof passed
+10 checks, 6 responsive measurements, clean diagnostics
+· instructor closed rounds 1-2 (platform and edge hardware live)
+· lab: restored nav, four modules, prerequisites, no sample data
+· lab LB-01: Pending -> In lab -> Tested -> deploy and config change clears Tested
+· lab LB-02: hardware prerequisite, config costs, replay caught 3/3 and deploy
+· instructor closed round 3
+· lab LB-03: unlocked by deployed LB-02, NPU retrain replay and deploy
+· lab LB-04: innovation gate, cloud job cost/replay and deploy
+· instructor closed round 4
+· enterprise map: IT Lab diagnostics status
+· debrief: deployed Lab modules, replay and effect notes
+=== prove_challenges.py ===
+challenges proof passed
+10 checks, 6 responsive measurements, clean diagnostics
+· dashboard: Open challenges linked card with live count and next challenge
+· inbox: ethics challenge card with chapter, dimension, level, tradeoffs and no sample data
+· inbox: challenge response saved with optional non-scoring note
+· inbox: pending challenge response survives reload
+· instructor closed round 1
+· round close: challenge outcome applied (cost, NPS +3, turnover, note) and answered
+· instructor closed round 2
+· round close: second challenge outcome applied with bias/trust/turnover tradeoff
+· debrief: chapter and dimension tagged challenge outcomes with non-scoring note
+· inbox: round 3 arrives four challenges; answered sorted after open
+=== prove_navigation_loading.py ===
+navigation loading proof passed
+6 checks, clean diagnostics
+· login lands on the design-canvas dashboard with sidebar links
+· Research: Decisions sidebar stays visible while Loading Research… shows, then content
+· Applications: Decisions sidebar stays visible while Loading Applications… shows, then content
+· repeat navigation refreshes without a blank page
+· Enterprise map: design sidebar and open Decisions group remain visible
+· Debrief: design sidebar and open Decisions group remain visible
+=== prove_responsive_080.py ===
+responsive 0.8 proof passed: 56 route/viewport checks, zero overflow/clipping, design sidebar present
+=== prove_bind_080.py ===
+bind 0.8 proof passed
+Instructor created Section H, bound quellis_transformation@0.8.0, enrolled students, started 10 rounds; student saw Inbox/challenges, IT Lab, IT Powerhouse, map, debrief and Decisions sidebar.
+=== prove_company.py ===
+company baseline proof passed
+=== prove_decision_screens.py ===
+decision screens proof passed
+=== prove_enterprise_map.py ===
+enterprise map proof passed
+=== prove_responsive_visual.py ===
+responsive visual proof passed: 96 route/viewport checks, zero overflow, zero clipping, Inter/navy system, no external fonts
+evidence /tmp/mis-sim-responsive/responsive-results.json
+=== prove_b4.py ===
+b4 proof passed
+Section D started at round 1 of 10, locked, and advanced to round 2 of 10. Section A stayed at round 1 of 6.
+=== prove_b6.py ===
+round 1 Team 1: 1 buys, 1 hires, 3 data
+round 1 Team 2: 0 buys, 0 hires, 0 data
+round 1 Team 3: 0 buys, 0 hires, 0 data
+round 1 closed
+round 2 Team 1: 1 buys, 0 hires, 3 data
+round 2 Team 2: 1 buys, 0 hires, 0 data
+round 2 Team 3: 0 buys, 0 hires, 0 data
+round 2 closed
+round 3 Team 1: 1 buys, 0 hires, 3 data
+round 3 Team 2: 1 buys, 0 hires, 1 data
+round 3 Team 3: 1 buys, 0 hires, 0 data
+round 3 closed
+round 4 Team 1: 2 buys, 1 hires, 1 data
+round 4 Team 2: 1 buys, 0 hires, 1 data
+round 4 Team 3: 0 buys, 0 hires, 0 data
+round 4 closed
+round 5 Team 1: 3 buys, 0 hires, 3 data
+round 5 Team 2: 1 buys, 0 hires, 0 data
+round 5 Team 3: 0 buys, 0 hires, 0 data
+round 5 closed
+round 6 Team 1: 3 buys, 0 hires, 0 data
+round 6 Team 2: 1 buys, 0 hires, 0 data
+round 6 Team 3: 1 buys, 0 hires, 0 data
+round 6 closed
+round 7 Team 1: 2 buys, 0 hires, 0 data
+round 7 Team 2: 2 buys, 0 hires, 0 data
+round 7 Team 3: 0 buys, 0 hires, 0 data
+round 7 closed
+round 8 Team 1: 1 buys, 0 hires, 0 data
+round 8 Team 2: 1 buys, 0 hires, 0 data
+round 8 Team 3: 1 buys, 0 hires, 0 data
+round 8 closed
+round 9 Team 1: 1 buys, 0 hires, 0 data
+round 9 Team 2: 0 buys, 0 hires, 0 data
+round 9 Team 3: 0 buys, 0 hires, 0 data
+round 9 closed
+round 10 Team 1: 0 buys, 0 hires, 0 data
+round 10 Team 2: 0 buys, 0 hires, 0 data
+round 10 Team 3: 0 buys, 0 hires, 0 data
+round 10 closed
+b6 rehearsal proof passed
+Team 1 competent 81.7%; Team 2 median 49.6%; Team 3 negligent 24.8%
+grades Team 1 0.8173, Team 2 0.4958, Team 3 0.2483
+evidence /tmp/mis-sim-rehearsal/rehearsal-results.json
+SUITE_DONE

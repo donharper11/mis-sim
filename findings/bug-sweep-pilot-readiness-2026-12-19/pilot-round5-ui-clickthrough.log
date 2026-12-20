@@ -1,0 +1,20 @@
+student round 6 dashboard loaded
+student ok /research
+student ok /strategy
+student ok /infrastructure
+student ok /applications
+student ok /training
+student ok /rollout
+student ok /market
+student ok /data
+student ok /map
+student ok /debrief
+student ok /inbox
+student ok /lab
+student ok /powerhouse
+student industry tab ok
+instructor section options: ['A — Section A', 'B — Section B', 'C — Section C (10-round model)']
+instructor setup C loaded; archived S hidden
+instructor password reset UI ok
+reset student login with student ID ok
+pilot UI clickthrough passed

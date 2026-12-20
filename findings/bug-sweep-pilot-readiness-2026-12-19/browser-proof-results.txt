@@ -1,0 +1,17 @@
+prove_objectives.py:0
+prove_governance.py:0
+prove_ch9.py:0
+prove_ch2.py:0
+prove_inbox.py:0
+prove_powerhouse.py:0
+prove_lab.py:0
+prove_challenges.py:0
+prove_navigation_loading.py:0
+prove_responsive_080.py:0
+prove_bind_080.py:0
+prove_company.py:0
+prove_decision_screens.py:0
+prove_enterprise_map.py:0
+prove_responsive_visual.py:0
+prove_b4.py:0
+prove_b6.py:0

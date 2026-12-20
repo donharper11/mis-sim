@@ -1,0 +1,18 @@
+== pure engine expected: 6-team mix [competent, median, competent, median, negligent, negligent], round 5 ==
+0 competent firm_score 0.6217 revenue 15.797 operating_profit 1.457
+1 median firm_score 0.37 revenue 12.166 operating_profit -0.397
+2 competent firm_score 0.6217 revenue 15.797 operating_profit 1.457
+3 median firm_score 0.37 revenue 12.166 operating_profit -0.397
+4 negligent firm_score 0.263 revenue 11.928 operating_profit -0.765
+5 negligent firm_score 0.263 revenue 11.928 operating_profit -0.765
+== persisted Section C pilot round 5 (disposable PostgreSQL copy) ==
+ id |         name         |     firm_score      |      revenue       |  operating_profit   
+----+----------------------+---------------------+--------------------+---------------------
+  5 | Ampfield Energy      | 0.6217212540225138  | 15.797275729631675 | 1.457021570249771
+  6 | Cellmark Power       | 0.36999916873674044 | 12.16629943792976  | -0.3973350977352026
+  9 | Northstar Cell Works | 0.6217212540225138  | 15.797275729631675 | 1.457021570249771
+ 10 | Kestrel Batteries    | 0.36999916873674044 | 12.16629943792976  | -0.3973350977352026
+ 11 | Helio Storage        | 0.2630067625642194  | 11.927732666050321 | -0.7650810816745177
+ 12 | Brimstone Cells      | 0.2630067625642194  | 11.927732666050321 | -0.7650810816745177
+(6 rows)
+

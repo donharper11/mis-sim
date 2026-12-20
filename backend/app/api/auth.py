@@ -61,7 +61,10 @@ async def _contexts(session: AsyncSession, user: User) -> list[dict]:
     rows = (await session.execute(
         select(Section, SimulationInstance).join(SimulationInstance, SimulationInstance.section_id == Section.id)
         .join(Enrollment, Enrollment.section_id == Section.id)
-        .where(Enrollment.user_id == user.id, Enrollment.role == user.role, Enrollment.is_active.is_(True))
+        .where(
+            Enrollment.user_id == user.id, Enrollment.role == user.role,
+            Enrollment.is_active.is_(True), SimulationInstance.status != "archived",
+        )
         .order_by(Section.id)
     )).all()
     return [{"section_id": section.id, "section_name": section.section_name, "instance_id": instance.instance_id} for section, instance in rows]

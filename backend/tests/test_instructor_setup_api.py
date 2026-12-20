@@ -16,7 +16,7 @@ from app.api import deps, instructor, platform
 from app.main import create_app
 from app.models.base import Base
 from app.models.platform import Casepack, Course, Enrollment, Section, SimulationInstance, Team, User
-from app.services.auth import create_access_token, hash_password
+from app.services.auth import create_access_token, hash_password, verify_password
 from app.services.platform import EnrollmentService, PlatformConflict, SectionService
 from app.simulation.content import load_runtime_pack
 
@@ -254,5 +254,47 @@ def test_assignment_concurrency_postgres_serializes_team_max():
             persisted = await session.scalar(select(func.count(Enrollment.id)).where(Enrollment.team_id == team_id))
         assert sorted(results) == ["committed", "conflict"]
         assert persisted == 1
+        await engine.dispose()
+    asyncio.run(run())
+
+
+def test_instructor_password_reset_sets_the_student_id_as_password(tmp_path):
+    async def run():
+        engine, factory, data = await _fixture(tmp_path)
+        async with factory() as session:
+            enrollment = Enrollment(section_id=data["section"].id, user_id=data["student"].id, role="student", is_active=True)
+            session.add(enrollment)
+            await session.commit()
+            enrollment_id = enrollment.id
+        app = _app(factory)
+        owner_headers = {"Authorization": f"Bearer {_token(data['owner'])}"}
+        other_headers = {"Authorization": f"Bearer {_token(data['other'])}"}
+        student_headers = {"Authorization": f"Bearer {_token(data['student'])}"}
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            denied_other = await client.post(
+                f"/api/sections/{data['section'].id}/enrollments/{enrollment_id}/reset-password",
+                headers=other_headers,
+            )
+            denied_student = await client.post(
+                f"/api/sections/{data['section'].id}/enrollments/{enrollment_id}/reset-password",
+                headers=student_headers,
+            )
+            assert denied_other.status_code == 403 and denied_student.status_code == 403
+            missing = await client.post(
+                f"/api/sections/{data['section'].id}/enrollments/999999/reset-password",
+                headers=owner_headers,
+            )
+            assert missing.status_code == 404
+            reset = await client.post(
+                f"/api/sections/{data['section'].id}/enrollments/{enrollment_id}/reset-password",
+                headers=owner_headers,
+            )
+            assert reset.status_code == 200, reset.text
+            assert reset.json()["student_id"] == "S1"
+            assert "S1" in reset.json()["message"]
+        async with factory() as session:
+            student = await session.get(User, data["student"].id)
+            assert verify_password("S1", student.password_hash)
+            assert not verify_password("pw", student.password_hash)
         await engine.dispose()
     asyncio.run(run())

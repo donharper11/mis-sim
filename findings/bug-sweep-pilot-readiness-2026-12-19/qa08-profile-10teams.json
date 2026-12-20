@@ -1,0 +1,102 @@
+{
+  "teams": 10,
+  "students": 60,
+  "rounds_closed": 5,
+  "single_read_round1_ms": 53.39,
+  "reads_round1": {
+    "read_repair_inclusive_ms": {
+      "n": 60,
+      "p50": 1030.64,
+      "p95": 1508.51,
+      "max": 2442.17,
+      "wall": 4209.44
+    },
+    "read_budget_ms": {
+      "n": 60,
+      "p50": 128.14,
+      "p95": 198.89,
+      "max": 266.42,
+      "wall": 857.88
+    }
+  },
+  "reads_round5": {
+    "read_repair_inclusive_ms": {
+      "n": 60,
+      "p50": 3705.61,
+      "p95": 7889.83,
+      "max": 9571.1,
+      "wall": 13207.38
+    },
+    "read_budget_ms": {
+      "n": 60,
+      "p50": 560.49,
+      "p95": 920.2,
+      "max": 1099.82,
+      "wall": 2741.75
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "save_ms": 589.68,
+      "lock_ms": 643.46,
+      "advance_ms": 910.07,
+      "first_advance_market_ms": 121.21,
+      "transition_ms": 2143.22
+    },
+    {
+      "round": 2,
+      "save_ms": 1027.29,
+      "lock_ms": 948.65,
+      "advance_ms": 1359.52,
+      "first_advance_market_ms": 161.13,
+      "transition_ms": 3335.46
+    },
+    {
+      "round": 3,
+      "save_ms": 1459.44,
+      "lock_ms": 1351.89,
+      "advance_ms": 1829.04,
+      "first_advance_market_ms": 256.44,
+      "transition_ms": 4640.37
+    },
+    {
+      "round": 4,
+      "save_ms": 1567.21,
+      "lock_ms": 1522.77,
+      "advance_ms": 2108.75,
+      "first_advance_market_ms": 299.18,
+      "transition_ms": 5198.73
+    },
+    {
+      "round": 5,
+      "save_ms": 1727.7,
+      "lock_ms": 1595.16,
+      "advance_ms": 2356.0,
+      "first_advance_market_ms": 343.49,
+      "transition_ms": 5678.86
+    }
+  ],
+  "round_transition_ms": {
+    "avg": 4199.33,
+    "max": 5678.86
+  },
+  "calibration_exact_round": 5,
+  "calibration_mismatches": [],
+  "last_transform_digest_prefix": "595491897d81",
+  "scripts": [
+    "competent",
+    "competent",
+    "competent",
+    "median",
+    "median",
+    "median",
+    "median",
+    "negligent",
+    "negligent",
+    "negligent"
+  ],
+  "section_code": "PROFILE",
+  "instance_id": 4,
+  "section_id": 4
+}
