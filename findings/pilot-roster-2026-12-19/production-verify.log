@@ -1,0 +1,47 @@
+== deploy check ==
+HEAD=0d08ee0 local=0d08ee0 production=0d08ee0
+in sync
+== health ==
+{"status":"ok"}
+== version ==
+{"commit":"0d08ee0","built_at":"2026-12-20T20:23:56+08:00"}
+
+
+== backups ==
+-rw-rw-r-- 1 ubuntu ubuntu 1141847 Dec 20 20:23 /home/ubuntu/backups/mis-sim/mis_sim-20261220-202356-pre-0d08ee0.dump
+-rw-rw-r-- 1 ubuntu ubuntu 1141847 Dec 20 20:24 /home/ubuntu/backups/mis-sim/mis_sim-20261220-202419-pre-pilot-setup.dump
+== sections ==
+ id | section_code |        section_name        | instance_id | pack_version | total_rounds | current_round |  status  
+----+--------------+----------------------------+-------------+--------------+--------------+---------------+----------
+  1 | A            | Section A                  |           1 | 0.8.0        |           10 |             1 | active
+  2 | B            | Section B                  |           2 | 0.8.0        |           10 |             1 | active
+  3 | C            | Section C (10-round model) |           3 | 0.8.0        |           10 |             1 | active
+  4 | S            | Showcase 0.8.0 (mid-game)  |           4 | 0.8.0        |           10 |             6 | archived
+(4 rows)
+
+== pilot teams ==
+ section_code | id |         name         | enrollments 
+--------------+----+----------------------+-------------
+ C            |  5 | Ampfield Energy      |           1
+ C            |  6 | Cellmark Power       |           0
+ C            |  9 | Northstar Cell Works |           0
+ C            | 10 | Kestrel Batteries    |           0
+ C            | 11 | Helio Storage        |           0
+ C            | 12 | Brimstone Cells      |           0
+ S            |  7 | Ampfield Energy      |           1
+ S            |  8 | Cellmark Power       |           0
+(8 rows)
+
+== C runs ==
+ team_id |         name         | current_round | advanced_round | status 
+---------+----------------------+---------------+----------------+--------
+       5 | Ampfield Energy      |             1 |              0 | draft
+       6 | Cellmark Power       |             1 |              0 | draft
+       9 | Northstar Cell Works |             1 |              0 | draft
+      10 | Kestrel Batteries    |             1 |              0 | draft
+      11 | Helio Storage        |             1 |              0 | draft
+      12 | Brimstone Cells      |             1 |              0 | draft
+(6 rows)
+
+== C teacher/proof login check ==
+M2-301 login token role/section/instance: student 3 3

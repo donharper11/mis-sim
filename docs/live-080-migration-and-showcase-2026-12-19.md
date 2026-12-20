@@ -94,3 +94,11 @@ then the migration and showcase were applied.
 - The 0.7.0 sections state recorded in the audit report/release-readiness doc described the
   audit-time state before this user-authorized migration; QA-05 remains a human decision and
   is not self-awarded.
+
+
+## Postscript (2026-12-20)
+
+The Showcase section S was archived after the demo, and Section C was rebuilt as a clean
+six-company pilot (`M2-301` on Ampfield Energy; five calibrated AI rivals). See
+[`pilot-2026-12-19.md`](pilot-2026-12-19.md) for the cleanup, bug sweep, QA-08 and
+calibration evidence. The Showcase state is preserved in the archived instance.

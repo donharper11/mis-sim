@@ -25,12 +25,13 @@ accounts were given random 14-character passwords on 2026-12-10. They are kept o
 host only, in `~/.config/mis-sim/demo-passwords.tsv` (mode 600; columns: role, login,
 password), and are not in git.
 
-**Known exception — OPS-05:** the production `M2-301` account added for the ten-round
-Section C transformation still uses the development password. Rotate it and update the
-host credential file before recruiting a class. Do not print production passwords in
-reports or repository files. `M2-301` is enrolled in both **Section C (10-round model)**
-and the **Showcase 0.8.0 (mid-game)** section; the sign-in flow asks which section to
-open.
+**OPS-05 — rotated 2026-12-20:** the production `M2-301` account no longer uses the
+development password. Its new password is stored in the host credential file
+(`~/.config/mis-sim/demo-passwords.tsv`, mode 600) and must not be placed in reports or the
+repository. `M2-301` is enrolled in **Section C (10-round model)**, now the active
+six-company pilot; the archived Showcase section is excluded from login choices. Instructor
+Setup includes **Reset password**, which sets a student's password to their student ID for
+this phase.
 
 **Do not run `--users` against the production database.** Production's Compose `db` host
 counts as local, so the seed would put the development passwords above back.

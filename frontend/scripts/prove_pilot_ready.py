@@ -113,8 +113,9 @@ def main() -> None:
         choose_section_if_needed(page, re.compile(r"^Section C\b", re.I))
         page.wait_for_timeout(1000)
         expect(page.get_by_text("Round 1 of 10", exact=True)).to_be_visible()
-        for label in ("Dashboard", "Enterprise map", "Debrief", "Research", "Decisions", "Strategy", "IT infrastructure", "IT Lab", "Applications", "Training", "Rollout", "IT Powerhouse", "Marketplace", "Data hub"):
+        for label in ("Dashboard", "Enterprise map", "Debrief", "Research", "Strategy", "IT infrastructure", "IT Lab", "Applications", "Training", "Rollout", "IT Powerhouse", "Marketplace", "Data hub"):
             expect(page.get_by_role("link", name=label, exact=True).first).to_be_visible()
+        expect(page.locator("nav.side").get_by_text("Decisions", exact=True)).to_be_visible()
         expect(page.get_by_role("link", name=re.compile(r"^Inbox")).first).to_be_visible()
         checks.append("student M2-301 opens clean Section C round 1 with full 0.8 sidebar")
 
@@ -164,7 +165,7 @@ def main() -> None:
             sec_rc.select_option(value=c_rc)
             page.wait_for_timeout(800)
         for name in ("Ampfield Energy", "Cellmark Power", "Northstar Cell Works", "Kestrel Batteries", "Helio Storage", "Brimstone Cells"):
-            expect(page.get_by_text(name, exact=True).first).to_be_visible()
+            expect(page.get_by_role("row", name=re.compile(name))).to_be_visible()
         checks.append("instructor round control shows six pilot teams at round 1 of 10")
         instructor_context.close()
         browser.close()

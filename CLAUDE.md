@@ -24,9 +24,12 @@
 ## Current build state (2026-12-16)
 
 - **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.8.0**, **10 rounds**;
-  production Sections A/B/C are on 0.8.0 at clean round 1, and **Showcase 0.8.0
-  (mid-game)** Section S is open at round 6 with five closed rounds; `0.7.0` remains the
-  frozen calibration baseline. 0.8.0 adds Chapter 1 IS Strategic Objectives, Chapter 2
+  production Sections A/B/C are on 0.8.0. Showcase S was archived and **Section C is a
+  six-company pilot** (M2-301 on Ampfield Energy plus five calibrated AI rivals); A/B/C are
+  clean round 1. `M2-301` password is rotated and stored host-side; Instructor Setup has a
+  password reset to student ID. QA-08 profile complete; 2026-12-20 bug sweep gate 1097
+  passed / 0 skipped and 17/17 browser proofs green.
+  `0.7.0` remains the frozen calibration baseline. 0.8.0 adds Chapter 1 IS Strategic Objectives, Chapter 2
   system roles + Power BI/Tableau + restored Inbox/personas, Chapter 5 IT Powerhouse
   programs and IT Lab modules (LB-01–LB-04), Chapter 4 ethics/social challenges, Chapter 6
   governance/audit/data foundations and Chapter 9 Bullwhip/CRM. C16-9 builder

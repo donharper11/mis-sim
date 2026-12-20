@@ -1,0 +1,9 @@
+section C (id 3, instance 3, 'Section C (10-round model)') on quellis_transformation@0.8.0: existing teams=['Ampfield Energy', 'Cellmark Power'], target teams=6, human=M2-301
+prepared roster: [(5, 'Ampfield Energy'), (6, 'Cellmark Power'), (9, 'Northstar Cell Works'), (10, 'Kestrel Batteries'), (11, 'Helio Storage'), (12, 'Brimstone Cells')]; M2-301 -> team 5 (Ampfield Energy)
+instance 3: initialized 6 teams; round 1 open
+  team 5: Ampfield Energy (HUMAN M2-301)
+  team 6: Cellmark Power (AI/median)
+  team 9: Northstar Cell Works (AI/competent)
+  team 10: Kestrel Batteries (AI/median)
+  team 11: Helio Storage (AI/negligent)
+  team 12: Brimstone Cells (AI/negligent)

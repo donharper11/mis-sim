@@ -18,8 +18,18 @@ recorded this day; deployed to production on 2026-12-16 UTC as `4f9d7e8`, `bd60a
 `86f66fd`, `412233a`, `a7f7f39`, then the decision-workspace revision `e5b8809`, scope split `31733f5`, enterprise modals `8fc4151`
 rich decision fields `9d198b7`, actionable decision popups `0bc434f`, shared add-on
 sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wizard identity/field ownership `5737e07`, delivery context `efa4735`, pack 0.7.0 asset classes/new options/existing-system training `62e116e`, cost clarity `3713744`, popup cost layout `6707f66`, Enterprise map `b1cd6c4` readiness rehearsal/responsive/release gates `2759177` (audited status/docs commit `503007d`), audit-fix release `1e73147`, and Laudon Ch 1 objectives pack 0.8.0 `5206c3f`.
-(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; CURRIC-03 Ch 6 governance code release `4713375` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 digest `6a73370a6b89…` (0.7.0 unchanged; Sections A/B/C still 0.7.0, round 1, results 0); CURRIC-04 Ch 9 Bullwhip/CRM code release `8f8e727` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 + Ch 9 digest `85bda8f38686…`; CURRIC-05 Ch 2 system roles/Power BI/Tableau code release `a416b85` deployed and the unbound 0.8.0 registry row refreshed to `b7b78f9db42a…`; CURRIC-06 Ch 2 Inbox/personas code release `e24048d` deployed and the unbound 0.8.0 registry row refreshed to `7fedd074ad49…`; CURRIC-07 Ch 5 IT Powerhouse code release `350e5dc` deployed and the unbound 0.8.0 registry row refreshed to `49cce1f6bc5b…`; CURRIC-08 Ch 5 IT Lab code release `3b17169` deployed and the unbound 0.8.0 registry row refreshed to `81cb89bea9e3…`; CURRIC-09 Ch 4 ethics/social challenges code release `4092bba` deployed and the unbound 0.8.0 registry row refreshed to `2949fd8e36ca…`; production 0.7.0 digest fallback fixed in code release `afba8c4` (Pydantic 2.10-compatible persona serialization; public design canvas and enterprise map proof restored; local gate passed 1044 tests with 49 Postgres-env skips and all guards green); navigation blank-page and Decisions-sidebar fixes deployed in `54e9314`; C16-9 builder calibration/proofs/switch plan complete in code release `f042709` with database backup `mis_sim-20261219-212355-pre-f042709.dump`, full PostgreSQL gate 1095 passed / 0 skipped / 349 warnings / all guards green, public proofs passed, Sections A/B/C unchanged on 0.7.0; pack 0.8.0 independent audit at `f042709` passed for new sections (docs finding `AUD-2026-12-19-002` corrected in `docs/audit-response-080-2026-12-19.md`); after audit close the user authorized making 0.8.0 live in code release `504187e` with backup `mis_sim-20261220-010642-pre-live080.dump`, Sections A/B/C migrated to clean 0.8.0 round 1 and pre-played Showcase section S added at round 6; public live proof 11 checks passed; QA-05 acceptance remains open):
+(production/public/API were at `503007d` for the independent audit; audit-fix release `1e73147` followed; CURRIC-01/02 code release `5206c3f` deployed and registered `quellis_transformation@0.8.0` for new sections; live Sections A/B/C remain on 0.7.0, round 1, results 0; one Section C team sheet has a planned Collaboration purchase and was left intact; public map proof passed after the readiness release; full release gate with PostgreSQL targets 1018 passed/0 skipped; CURRIC-03 Ch 6 governance code release `4713375` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 digest `6a73370a6b89…` (0.7.0 unchanged; Sections A/B/C still 0.7.0, round 1, results 0); CURRIC-04 Ch 9 Bullwhip/CRM code release `8f8e727` deployed and the unbound 0.8.0 registry row refreshed to combined Ch 1 + Ch 6 + Ch 9 digest `85bda8f38686…`; CURRIC-05 Ch 2 system roles/Power BI/Tableau code release `a416b85` deployed and the unbound 0.8.0 registry row refreshed to `b7b78f9db42a…`; CURRIC-06 Ch 2 Inbox/personas code release `e24048d` deployed and the unbound 0.8.0 registry row refreshed to `7fedd074ad49…`; CURRIC-07 Ch 5 IT Powerhouse code release `350e5dc` deployed and the unbound 0.8.0 registry row refreshed to `49cce1f6bc5b…`; CURRIC-08 Ch 5 IT Lab code release `3b17169` deployed and the unbound 0.8.0 registry row refreshed to `81cb89bea9e3…`; CURRIC-09 Ch 4 ethics/social challenges code release `4092bba` deployed and the unbound 0.8.0 registry row refreshed to `2949fd8e36ca…`; production 0.7.0 digest fallback fixed in code release `afba8c4` (Pydantic 2.10-compatible persona serialization; public design canvas and enterprise map proof restored; local gate passed 1044 tests with 49 Postgres-env skips and all guards green); navigation blank-page and Decisions-sidebar fixes deployed in `54e9314`; C16-9 builder calibration/proofs/switch plan complete in code release `f042709` with database backup `mis_sim-20261219-212355-pre-f042709.dump`, full PostgreSQL gate 1095 passed / 0 skipped / 349 warnings / all guards green, public proofs passed, Sections A/B/C unchanged on 0.7.0; pack 0.8.0 independent audit at `f042709` passed for new sections (docs finding `AUD-2026-12-19-002` corrected in `docs/audit-response-080-2026-12-19.md`); after audit close the user authorized making 0.8.0 live in code release `504187e` with backup `mis_sim-20261220-010642-pre-live080.dump`, Sections A/B/C migrated to clean 0.8.0 round 1 and pre-played Showcase section S added at round 6; public live proof 11 checks passed; 2026-12-20 bug sweep/pilot cleanup: 1097 passed/0 skipped all guards green, 17/17 browser proofs, archived Showcase S, rebuilt Section C as six-team pilot with AI rivals, rotated M2-301 password (OPS-05 done), instructor password reset + archived-login filter, QA-08 profile complete; QA-05 acceptance remains open):
 
+- [x] **BUG-SWEEP-2026-12-19 — DONE (2026-12-20):** comprehensive sweep after 0.8.0 went
+  live. Full PostgreSQL gate **1097 passed, 0 skipped, 353 warnings, 810.99 s, all guards
+  green**; frontend lint/build passed; **17/17 browser proofs passed**; a six-team
+  five-round UI click-through on disposable PostgreSQL loaded every screen with zero
+  diagnostics. Fixed an archived-section leak in student login contexts and added the
+  instructor password-reset endpoint + Instructor Setup button (reset to student ID;
+  tests included). Added QA-08 profiler and pilot archive/setup/AI-round scripts; archived
+  Showcase S and rebuilt Section C as the six-team pilot; rotated `M2-301` password
+  (OPS-05). See [pilot report](docs/pilot-2026-12-19.md) and
+  [QA-08 report](docs/qa-08-cohort-load-profile-2026-12-19.md).
 - [x] **LIVE-080 — DONE (2026-12-19):** user authorized making 0.8.0 the live experience
   after the audit closed. Added `migrate_sections_to_080.py` (dry-run default; refuses
   played sections; preserves teams/enrollments; clears unsubmitted sheets/round-0
@@ -264,8 +274,11 @@ sliders `b0fe7bd`, slider UX/table layout `fb49fbd`, wizard modal `18172c6`, wiz
   follow-up fixes are recorded in `docs/audit-response-2026-12-16.md`; code release
   `1e73147` deployed with local = production = public and API 200 in sync (final docs/status
   commit follows; run `deploy.sh --check` for current HEAD).
-- [ ] **OPS-05 — OPEN:** M2-301 still uses the development password on production; rotate
-  it and update the stored demo credentials before recruiting a class. README/BATTLECARD and
+- [x] **OPS-05 — DONE (2026-12-20):** `M2-301`'s production password was rotated and
+  stored only in the host credentials file (`~/.config/mis-sim/demo-passwords.tsv`, mode
+  600); it no longer uses the development password. Instructor Setup now includes a
+  password-reset action that sets any student's password to their student ID; a self-service
+  student password change remains an optional follow-up. README/BATTLECARD and
   current guides were reconciled (DOC-02, 2026-12-16). QA-07 independently passed on
   2026-12-16; the 2026-12-16 QA-05 findings were re-tested and closed on `70ea3d1`. The
   0.8.0 independent audit at code `f042709` passed for new sections; its minor
@@ -577,8 +590,16 @@ A local pass is not independent audit or production acceptance.
   archive tests **7 passed**. Implementation: revision `20261210_0015` widens only
   `ck_simulation_instance_status`; downgrade is a no-op.
 
-- [ ] **QA-08 — OPEN:** Profile repair-inclusive reads/advance (READY-004), then measure
-  representative simulated cohort load before making performance readiness claims.
+- [x] **QA-08 — DONE (2026-12-20):** `backend/scripts/profile_cohort_load.py` profiled
+  repair-inclusive reads, lightweight budget reads and all-team round transitions on
+  disposable PostgreSQL copies for six-team/36-student and ten-team/60-student sections
+  over five rounds. Six-team round transitions 1.30–3.45 s; ten-team 2.14–5.68 s; budget
+  reads sub-second. 60 simultaneous full reads after five rounds have multi-second tail
+  latency (p95 7.89 s at ten teams; 4.79 s at six teams) because full reads are CPU-heavy
+  in one Python process; round-1 p95 is 1.2–1.5 s. Persisted round-5 results matched the
+  pure engine exactly in both runs. See
+  [QA-08 report](docs/qa-08-cohort-load-profile-2026-12-19.md). No functional/calibration
+  blocker for the small-class pilot; large-class concurrency optimization remains optional.
 
 Current evidence: [instructor start](docs/instructor-start-2026-10-07.md) and
 [prior readiness work](docs/readiness-2026-10-06.md).
@@ -703,9 +724,15 @@ also passed, including restored People/Security tabs and draft preservation acro
 
 ## After platform readiness — not launch-readiness blockers
 
-- [ ] **PILOT-03 — POST-READINESS:** Recruit instructor/student participants, schedule an
-  observed teaching pilot, and collect real-world usability/pedagogical acceptance. Reuse the
-  prepared script, but do not confuse seeded technical evidence with observed human feedback.
+- [~] **PILOT-03 — IN PROGRESS (prepared 2026-12-20):** production archived Showcase S and
+  rebuilt **Section C** as a six-company pilot with `M2-301` on Ampfield Energy and five
+  calibrated AI rivals (Cellmark median, Kestrel median, Northstar competent, Helio
+  negligent, Brimstone negligent). `M2-301` password rotated (OPS-05); interactive round
+  close uses `backend/scripts/advance_pilot_round.py --section C --apply` while the human
+  sheet is left untouched. Six-team round-5 persisted results matched the pure engine
+  exactly (competent 0.6217 / median 0.3700 / negligent 0.2630 firm scores). Awaiting the
+  user + assistant decision-by-decision play through about round 5 and collected usability
+  feedback; see [pilot report](docs/pilot-2026-12-19.md).
 
 ## Evidence and continuation rules
 

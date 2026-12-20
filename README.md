@@ -25,10 +25,12 @@ older handoffs remain in the repository as history.
   use `deploy/deploy.sh` (database backup before backend rebuild) and are verified with
   `deploy/deploy.sh --check`.
 - **Live case:** Quellis Energy Systems, `quellis_transformation` **0.8.0**, 10 rounds.
-  Production Sections A/B/C are on 0.8.0 at clean round 1, and a pre-played **Showcase
-  0.8.0 (mid-game)** section is open at round 6 with five closed rounds so the full Laudon
-  shape can be clicked through immediately. `0.7.0` remains the frozen calibration
-  baseline. **Pack 0.8.0** adds the Chapter 1 IS Strategic Objectives layer, the Chapter 2
+  Production Sections A/B/C are on 0.8.0 at clean round 1; **Showcase 0.8.0 (mid-game)** S
+  was archived after the demo, and **Section C** is now a six-company pilot with `M2-301` on
+  Ampfield Energy and five calibrated AI rivals. `0.7.0` remains the frozen calibration
+  baseline. Instructor Setup now has an instructor-controlled password reset to student ID;
+  `M2-301`'s production password was rotated (OPS-05 done) and is stored only in the host
+  credentials file. **Pack 0.8.0** adds the Chapter 1 IS Strategic Objectives layer, the Chapter 2
   TPS/MIS/DSS/ESS/KMS system roles with Power BI/Tableau and restored Inbox/personas, the
   Chapter 4 ethics and social challenges, the Chapter 5 IT Powerhouse + IT Lab, the
   Chapter 6 data-governance layer and the Chapter 9 Bullwhip/CRM layer. The independent
@@ -135,6 +137,8 @@ claimed here.
 | [`docs/audit-response-2026-12-16.md`](docs/audit-response-2026-12-16.md) | Independent audit verdicts, findings and fix/re-test status |
 | [`docs/audit-response-080-2026-12-19.md`](docs/audit-response-080-2026-12-19.md) | Independent audit result for pack 0.8.0, AUD-2026-12-19-002 docs correction and remaining QA-05/switch boundary |
 | [`docs/live-080-migration-and-showcase-2026-12-19.md`](docs/live-080-migration-and-showcase-2026-12-19.md) | Post-audit production migration of Sections A/B/C to clean 0.8.0, mid-game Showcase section and public verification |
+| [`docs/qa-08-cohort-load-profile-2026-12-19.md`](docs/qa-08-cohort-load-profile-2026-12-19.md) | QA-08 ten-team and six-team repair-inclusive read / advance load profile; exact round-5 calibration check |
+| [`docs/pilot-2026-12-19.md`](docs/pilot-2026-12-19.md) | Bug sweep result, instructor password reset, archived Showcase cleanup, six-team pilot roster, AI rivals and calibration verification |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
 
