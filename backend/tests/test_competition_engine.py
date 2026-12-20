@@ -545,3 +545,29 @@ def test_all_42_options_purchasable_and_effectful():
         assert live_rec["income_statement"] != base_rec["income_statement"] or live_rec["units"] != base_rec["units"], key
         checked += 1
     assert checked == 42
+
+
+
+def test_company_opening_profiles_differentiate_industry_board():
+    pack = content()
+    names = ["Ampfield Energy", "Cellmark Power", "Northstar Cell Works",
+             "Kestrel Batteries", "Helio Storage", "Brimstone Cells"]
+    specs = [{"key": str(i), "name": name, "strategy": "cost_leadership", "objectives": []}
+             for i, name in enumerate(names)]
+    section = new_section(pack, specs)
+    baseline_shares = {round(team.start_share, 6) for team in section.teams}
+    baseline_scores = {round(team.baseline_score["firm_score"], 4) for team in section.teams}
+    assert len(baseline_shares) >= 4
+    assert len(baseline_scores) >= 4
+    assert len({team.cost_multiplier for team in section.teams}) >= 4
+    records = run_round(section, {})
+    assert len({round(record["share"], 4) for record in records.values()}) >= 4
+    assert len({record["rank"] for record in records.values()}) == 6
+    # Generic/calibration profiles (not one of the authored company names) stay neutral.
+    neutral = new_section(pack, [
+        {"key": "a", "name": "Alpha", "strategy": "cost_leadership", "objectives": []},
+        {"key": "b", "name": "Beta", "strategy": "differentiation", "objectives": []},
+    ])
+    assert neutral.teams[0].baseline_score["firm_score"] == pytest.approx(
+        neutral.teams[1].baseline_score["firm_score"])
+    assert neutral.teams[0].start_share == pytest.approx(neutral.teams[1].start_share)

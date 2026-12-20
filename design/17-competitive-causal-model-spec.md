@@ -566,6 +566,11 @@ AUD-CW-2026-12-20-001 through -007 in the follow-up builder pass.
   validation. The derived DSS/ESS hook now applies 0.8 chapter-2 derived capability levels
   (`dss_decision_support` 0.35, `ess_executive` 0.30) to the engine capability map and
   scores them causally.
+- **Industry board opening profiles:** the six Quellis rival companies start with
+  authored causal positions (brand offsets plus a cost multiplier applied to baseline and
+  round operations), so their market shares and common index differ at round 1 and every
+  round; generic/calibration teams keep the neutral baseline and baseline parity still
+  holds for identical profiles.
 - **Runtime/API:** transformation round runner selects the competitive engine when content
   contains a `competition:` block (content-based, no casepack identity branch); 0.7/0.8
   path unchanged. Added `model_strategy` sheet command (free through round 2, one paid

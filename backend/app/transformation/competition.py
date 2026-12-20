@@ -78,6 +78,9 @@ class FirmState:
     ledger: Ledger = field(default_factory=Ledger)
     options: dict[str, OptionState] = field(default_factory=dict)
     attributes: dict[str, float] = field(default_factory=dict)
+    opening_profile: str = ""
+    brand_offsets: dict[str, float] = field(default_factory=dict)
+    cost_multiplier: float = 1.0
     incumbent_drift: dict[str, float] = field(default_factory=dict)
     err: dict[str, float] = field(default_factory=dict)
     governed: set[str] = field(default_factory=set)
@@ -219,6 +222,48 @@ def baseline_team_attributes() -> dict[str, float]:
             "ease": 0.30, "service": 0.30, "innovation": 0.15}
 
 
+# Authored opening profiles for the six Quellis rival companies. They are inherited
+# market and cost positions: brand offsets move customer posture each round, and the
+# cost multiplier scales materials/fixed conversion/unit run in baseline and every
+# round. Generic/calibration teams without one of these names keep the neutral baseline.
+COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
+    "Ampfield Energy": {
+        "cost_multiplier": 0.96,
+        "brand_offsets": {"availability": 0.05, "quality": -0.02, "ease": -0.02,
+                          "service": -0.02, "innovation": -0.05},
+    },
+    "Cellmark Power": {
+        "cost_multiplier": 1.02,
+        "brand_offsets": {"quality": 0.05, "service": 0.07, "ease": 0.03,
+                          "availability": -0.02, "innovation": -0.02},
+    },
+    "Northstar Cell Works": {
+        "cost_multiplier": 1.04,
+        "brand_offsets": {"innovation": 0.09, "quality": 0.04, "service": 0.00,
+                          "availability": -0.03, "ease": -0.03},
+    },
+    "Kestrel Batteries": {
+        "cost_multiplier": 0.98,
+        "brand_offsets": {"availability": 0.07, "quality": -0.01, "ease": -0.01,
+                          "service": -0.02, "innovation": -0.04},
+    },
+    "Helio Storage": {
+        "cost_multiplier": 1.01,
+        "brand_offsets": {"service": 0.05, "ease": 0.06, "quality": 0.02,
+                          "availability": 0.01, "innovation": 0.00},
+    },
+    "Brimstone Cells": {
+        "cost_multiplier": 0.99,
+        "brand_offsets": {"availability": 0.04, "quality": -0.04, "ease": -0.05,
+                          "service": -0.07, "innovation": -0.04},
+    },
+}
+
+
+def opening_profile_for(name: str) -> dict[str, Any] | None:
+    return COMPANY_OPENING_PROFILES.get(str(name))
+
+
 def baseline_team_kpis(pack: dict[str, Any], firm: FirmState, initial_dq: float) -> dict[str, float]:
     c = pack["constants"]
     price = float(c["market"]["reference_price"])
@@ -286,10 +331,21 @@ def new_section(pack: dict[str, Any],
         for objective in objectives:
             if objective not in pack["objectives"]:
                 raise DecisionError(f"unknown objective {objective}")
+        team_name = str(spec.get("name", key.title()))
+        profile = opening_profile_for(team_name)
+        start_attrs = baseline_team_attributes()
+        brand_offsets: dict[str, float] = {}
+        if profile:
+            brand_offsets = {str(k): float(v) for k, v in (profile.get("brand_offsets") or {}).items()}
+            for attr, delta in brand_offsets.items():
+                start_attrs[attr] = clamp(start_attrs.get(attr, 0.0) + delta, 0.0, 1.0)
         firm = FirmState(
-            key=key, name=spec.get("name", key.title()), strategy=strategy,
+            key=key, name=team_name, strategy=strategy,
             objectives=objectives, err=dict(initial_err),
-            attributes=baseline_team_attributes(),
+            attributes=start_attrs,
+            opening_profile=str(team_name) if profile else "",
+            brand_offsets=brand_offsets,
+            cost_multiplier=float((profile or {}).get("cost_multiplier", 1.0)),
         )
         # Initial unit state: no adoption, neutral trust, starts from workaround.
         for unit_key in pack["unit_groups"]:
@@ -358,10 +414,12 @@ def _initialize_baseline(section: SectionState) -> None:
         # Recompute baseline margin / cost_kwh from baseline demand so the BSC starts near 0.4.
         demand = max(1.0, baseline_demand)
         c = pack["constants"]["plant"]
+        cm = float(team.cost_multiplier)
         revenue = demand * float(pack["constants"]["market"]["reference_price"])
-        materials = demand * float(c["base_material_cost"]) / float(c["yield_base"])
-        conversion = float(c["conversion_fixed"]) + float(c["downtime_cost"]) * (1.0 - 0.93)
-        op = revenue - materials - conversion - float(c["unit_run_base"])
+        materials = demand * float(c["base_material_cost"]) / float(c["yield_base"]) * cm
+        conversion = (float(c["conversion_fixed"]) + float(c["downtime_cost"]) * (1.0 - 0.93)) * cm
+        unit_run_base = float(c["unit_run_base"]) * cm
+        op = revenue - materials - conversion - unit_run_base
         team.baseline_kpis["op_margin"] = op / revenue if revenue else 0.0
         team.baseline_kpis["cost_kwh"] = (materials + conversion) / demand * 1000.0
         team.baseline_score = scoring.score_record(pack, team.baseline_kpis, _firm_start(team))
@@ -1494,10 +1552,14 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                     kpis[kpi_key] = kpis[kpi_key] + float(delta)
         team._round_kpis = kpis  # type: ignore[attr-defined]
         team._round_contribs = contribs  # type: ignore[attr-defined]
-        team._round_attrs = {  # type: ignore[attr-defined]
+        round_attrs = {
             "price_value": 0.50, "quality": quality, "availability": availability,
             "ease": ease, "service": service_attr, "innovation": innovation,
         }
+        for attr, offset in team.brand_offsets.items():
+            if attr in round_attrs and attr != "price_value":
+                round_attrs[attr] = clamp(round_attrs[attr] + float(offset), 0.0, 1.0)
+        team._round_attrs = round_attrs  # type: ignore[attr-defined]
         team.attributes = dict(team._round_attrs)
         team._round_service = (service_closure, service_contrib, service_attr)  # type: ignore[attr-defined]
 
@@ -1552,7 +1614,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         fixed_conv_est = float(plant["conversion_fixed"]) + float(plant["downtime_cost"]) * (1.0 - kpis["uptime"])
         denom = max(1.0, team.last_demand)
         cost_per_unit_est = (float(plant["base_material_cost"]) * prov_mult / yield_eff
-                             + fixed_conv_est / denom)
+                             + fixed_conv_est / denom) * float(team.cost_multiplier)
         market = c["market"]
         market_price = float(market["reference_price"]) * (1.0 - float(market["price_decline"])) ** (t - 1)
         industry_cost = float(market["industry_cost_per_unit"]) * (1.0 - float(market["industry_cost_decline"])) ** (t - 1)
@@ -1750,7 +1812,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         production, available = flex["production"], flex["available"]
         sold, lost, end_inv, fill = flex["sold"], flex["lost"], flex["end_inventory"], flex["fill"]
         material_per_unit = (float(plant["base_material_cost"]) * material_mult_actual / yield_eff
-                             if yield_eff > 0 else 0.0)
+                             * float(team.cost_multiplier) if yield_eff > 0 else 0.0)
         production_cost = production * material_per_unit
         flex_cost = flex_up * (material_per_unit * float(plant["flex_material_premium"])
                                + float(plant["flex_overtime_per_unit"]))
@@ -1805,13 +1867,14 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         kpis["supplier_fill"] = supply_fill
         kpis["inventory_turns"] = inv_turns
         # postings for operations and period costs
-        fixed_conversion = float(plant["conversion_fixed"]) + float(plant["downtime_cost"]) * (1.0 - kpis["uptime"])
+        cm = float(team.cost_multiplier)
+        fixed_conversion = (float(plant["conversion_fixed"]) + float(plant["downtime_cost"]) * (1.0 - kpis["uptime"])) * cm
         unit_run = float(plant["unit_run_base"])
         unit_run -= 0.50 * (kpis["ap_match"] - 0.70)
         unit_run += 0.015 * (kpis["close_days"] - 12.0)
         unit_run -= 2.00 * (kpis["inventory_accuracy"] - 0.85)
         unit_run += 4.912 * (kpis["turnover"] - 0.045)
-        unit_run = max(0.5, unit_run)
+        unit_run = max(0.5, unit_run) * cm
         # revenue posting (price known)
         price = fw["price"]
         revenue = sold * price

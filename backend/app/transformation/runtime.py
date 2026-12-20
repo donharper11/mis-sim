@@ -351,10 +351,17 @@ def ensure_section_round(engine: Any, pack: Any, instance_id: int, round_number:
             initial_strategies = {
                 t: competition_runtime.initial_strategy_from_session(session, instance_id, t) for t in team_ids
             }
+            from app.models.platform import Team as PlatformTeam
+            team_names = {
+                row.id: row.name for row in (session.scalars(
+                    select(PlatformTeam).where(PlatformTeam.instance_id == instance_id)
+                ).all())
+            }
             decisions_by_team = {t: d for t, d in zip(team_ids, decisions)}
             try:
                 state, results = competition_runtime.run_section_competition(
-                    content, team_ids, decisions_by_team, initial_strategies, prior, prior_rows, round_number
+                    content, team_ids, decisions_by_team, initial_strategies, prior, prior_rows, round_number,
+                    team_names=team_names,
                 )
             except DecisionError as exc:
                 raise SimulationError("invalid_input", "transformation", {"reason": str(exc)}) from exc

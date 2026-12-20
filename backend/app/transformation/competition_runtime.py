@@ -385,7 +385,8 @@ def initial_strategy_from_session(session: Any, instance_id: int, team_id: int) 
 def run_section_competition(content: dict[str, Any], team_ids: list[int],
                             decisions_by_team: dict[int, list[dict[str, Any]]],
                             initial_strategies: dict[int, str],
-                            prior: Any, prior_rows: list[Any], round_number: int) -> tuple[dict[str, Any], dict[str, Any]]:
+                            prior: Any, prior_rows: list[Any], round_number: int,
+                            team_names: dict[int, str] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     """Advance one section round on the competitive engine; return (state, results)."""
     pack = block(content)
     if prior is not None and isinstance(prior.state, dict) and prior.state.get("competition"):
@@ -400,7 +401,8 @@ def run_section_competition(content: dict[str, Any], team_ids: list[int],
             ]
         section = section_from_state(pack, prior.state["competition"], records_by_team=history_by_team)
     else:
-        specs = [{"key": str(team_id), "name": str(team_id),
+        names = team_names or {}
+        specs = [{"key": str(team_id), "name": names.get(team_id, str(team_id)),
                   "strategy": initial_strategies.get(team_id, "cost_leadership"), "objectives": []}
                  for team_id in team_ids]
         section = new_section(pack, specs)
