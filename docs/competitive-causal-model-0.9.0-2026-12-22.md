@@ -71,23 +71,32 @@ Module-to-evidence mapping is in
   (docs branch merged at `5e8da8f`), with full disposable PostgreSQL gate 1172 passed and
   0.8 browser proofs green; see [remediation](competitive-remediation-2026-12-22.md). The
   audit reports remain in their auditor worktrees and were not copied or altered here.
+- **Re-audit of `e0a191a` (2026-12-22):** **Partial, documentation-only.** Findings
+  `AUD-CW-2026-12-20-001..007` and `AUD-CW-2026-12-22-001..004` were closed by execution;
+  full disposable PostgreSQL `make check` passed (**1172 passed**, 366 warnings, 866.79s,
+  all guards green) and browser/lint/build checks passed. The sole open item is
+  `AUD-CW-2026-12-22-005`: `design/17` quoted pre-change calibration point estimates.
+  Those figures (and the matching summary below) are corrected on the docs-only branch
+  `build/competitive-docfix-005-20261222`; product code is unchanged from `e0a191a`.
+  Report: `/home/ubuntu/projects/mis-sim-audit-cw-e0a191a/findings/competitive-wiring-2026-12-22-e0a191a.md`
+  in the auditor worktree. QA-05 and human acceptance remain open.
 
-## Calibration (builder run on `994306e`)
+## Calibration (builder run on `e0a191a`)
 
 `backend/scripts/calibrate_transformation_090.py` reports **41/41 checks passing**
-([log](../findings/competitive-wiring-2026-12-22/calibration-090.log)):
+([log](../findings/competitive-docfix-005-20261222/calibration.log)):
 
-- baseline normalized index is identical for identical starting profiles (`0.441` on
-  `994306e`; re-audit finding 002 was corrected on the remediation branch);
+- baseline normalized index is identical for identical starting profiles (`0.506` on
+  `e0a191a`; the `994306e` 0.441 baseline shift was corrected by finding 002);
 - plant constants `conversion_fixed = 1.4` and `unit_run_base = 2.9` are the economic
   retune that keeps six-team competent cost leadership viable; they remain a human
   acceptance decision;
 - true six-team roster `mixed_6` uses six distinct keys: competent last-4 operating margins
-  are cost leadership **+1.0%** (two firms), differentiation **+11.3%**, intimacy **+9.5%**,
+  are cost leadership **+1.8%** (two firms), differentiation **+12.9%**, intimacy **+11.0%**,
   all with zero emergency debt; median and negligent sheets still borrow;
-- four-team alignment margin **+0.1594** (intimacy 0.7381, cost 0.7332, differentiation
-  0.7254 vs misaligned 0.5660);
-- Focus Strategy is in the matrix (`focus_vs_cost` score 0.7400, last-4 margin **16.4%**,
+- four-team alignment margin **+0.1719** (intimacy 0.7459, cost 0.7384, differentiation
+  0.7247 vs misaligned 0.5527);
+- Focus Strategy is in the matrix (`focus_vs_cost` score 0.7411, last-4 margin **17.8%**,
   zero emergency debt);
 - no strategy dominates: intimacy and cost win scenarios, differentiation and Focus lead
   segments in their mixes, and no weak/negligent script wins a scenario;

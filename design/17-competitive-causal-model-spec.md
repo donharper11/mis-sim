@@ -613,26 +613,28 @@ AUD-CW-2026-12-20-001 through -007 in the follow-up builder pass.
     keeps competent sheets viable when six firms share one demand pool;
   - 8 rosters, all with distinct keys, including a true 6-team gate (`cost_a`, `cost_b`,
     `diff`, `intimacy`, `median`, `negligent`) and Focus Strategy scenarios;
-  - benchmark_4 alignment margin **+0.1594** (intimacy 0.7381, cost 0.7332, diff 0.7254
-    vs misaligned 0.5660);
+  - benchmark_4 alignment margin **+0.1719** (intimacy 0.7459, cost 0.7384, diff 0.7247
+    vs misaligned 0.5527);
   - weak-rival ordering in every aligned scenario; Focus Strategy scored and reported with
-    last-4 operating margin **16.4%** and zero emergency debt, leading the service and
+    last-4 operating margin **17.8%** and zero emergency debt, leading the service and
     innovation segments;
   - no strategy dominance: intimacy and cost win scenarios, differentiation leads premium
     and innovation segments, Focus leads service and innovation segments in its mix; no
     weak/negligent script wins any scenario;
   - 20 competent firm-runs across all scenarios (including 4 in the 6-team gate) report
     `emergency_debt_max = 0`, empty survival-round lists and positive last-4 operating
-    margins (cost leaders 1.0%, intimacy 9.5%, differentiation 11.3%);
+    margins (in the 6-team gate: cost leaders 1.8%, intimacy 11.0%, differentiation
+    12.9%);
   - KPI discrimination (minimum 67% interior indices), diagnostics coverage,
     statement/bridge conservation, and no-cosmetic pack coverage.
 - **Frontend:** `components/CompetitionCockpit.jsx` + CSS adds the first-login Situation
   Brief, industry board, stakeholder strip, strategy/objective fit editing and strategy
   change via `model_strategy`, explanation drawers for score/KPI/share/P&L/units/suppliers/
   statements, and a competitive Debrief; non-0.9 design screens are unchanged. `npm run
-  lint` and `npm run build` pass. The real-browser Playwright/responsive proof and full
-  PostgreSQL `make check` must be re-run by the auditor on the remediation commit (the
-  audit's prior full gate passed 1164 tests on `c47f184` before these fixes).
+  lint` and `npm run build` pass. The independent re-audit of `e0a191a` executed the
+  real-browser Playwright/responsive proof and full PostgreSQL `make check` (**1172 passed**,
+  366 warnings, all guards green); the calibration figures above were re-measured on
+  `e0a191a` (`scripts/calibrate_transformation_090.py`, 41/41 checks).
 - **Audit finding disposition:**
   - **001** (collapsed 6-team / emergency debt): duplicate keys refused; `mixed_6` uses six
     distinct keys; fixed-cost sizing + distinct-key gate; explicit `emergency_debt_max` and

@@ -1,0 +1,101 @@
+calibration passed: True (41 checks)
+  [PASS] Baseline normalized index is identical for identical starting profiles — scores=[0.506, 0.506, 0.506]
+  [PASS] Every scenario roster uses distinct team keys (including the 6-team gate) — benchmark_4=4 unique=True; cost_vs_weak=4 unique=True; diff_vs_weak=4 unique=True; intimacy_vs_cost=4 unique=True; diff_vs_cost=4 unique=True; focus_vs_cost=4 unique=True; focus_vs_aligned=5 unique=True; mixed_6=6 unique=True
+  [PASS] benchmark_4: statements and budget invariants — worst BS residual 4.26e-14
+  [PASS] benchmark_4: explanation bridges reconstruct actuals — worst bridge check 2.84e-14
+  [PASS] benchmark_4: internal work shares close — worst work-share residual 0.00e+00
+  [PASS] cost_vs_weak: statements and budget invariants — worst BS residual 3.20e-14
+  [PASS] cost_vs_weak: explanation bridges reconstruct actuals — worst bridge check 4.97e-14
+  [PASS] cost_vs_weak: internal work shares close — worst work-share residual 0.00e+00
+  [PASS] diff_vs_weak: statements and budget invariants — worst BS residual 5.68e-14
+  [PASS] diff_vs_weak: explanation bridges reconstruct actuals — worst bridge check 3.55e-14
+  [PASS] diff_vs_weak: internal work shares close — worst work-share residual 0.00e+00
+  [PASS] intimacy_vs_cost: statements and budget invariants — worst BS residual 4.26e-14
+  [PASS] intimacy_vs_cost: explanation bridges reconstruct actuals — worst bridge check 6.22e-14
+  [PASS] intimacy_vs_cost: internal work shares close — worst work-share residual 0.00e+00
+  [PASS] diff_vs_cost: statements and budget invariants — worst BS residual 9.95e-14
+  [PASS] diff_vs_cost: explanation bridges reconstruct actuals — worst bridge check 4.26e-14
+  [PASS] diff_vs_cost: internal work shares close — worst work-share residual 0.00e+00
+  [PASS] focus_vs_cost: statements and budget invariants — worst BS residual 6.39e-14
+  [PASS] focus_vs_cost: explanation bridges reconstruct actuals — worst bridge check 4.26e-14
+  [PASS] focus_vs_cost: internal work shares close — worst work-share residual 0.00e+00
+  [PASS] focus_vs_aligned: statements and budget invariants — worst BS residual 4.97e-14
+  [PASS] focus_vs_aligned: explanation bridges reconstruct actuals — worst bridge check 4.26e-14
+  [PASS] focus_vs_aligned: internal work shares close — worst work-share residual 0.00e+00
+  [PASS] mixed_6: statements and budget invariants — worst BS residual 2.13e-14
+  [PASS] mixed_6: explanation bridges reconstruct actuals — worst bridge check 3.82e-14
+  [PASS] mixed_6: internal work shares close — worst work-share residual 0.00e+00
+  [PASS] Closed customer pools: shares sum to 1 for every actor and segment — worst residual 1.11e-16
+  [PASS] Aligned strategy/objective portfolios beat the misaligned cost leader by >= 0.05 — alignment margin 0.1719; scores={'competent_cost_leadership': 0.7384, 'competent_differentiation': 0.7247, 'competent_intimacy': 0.7459, 'misaligned_cost_leader': 0.5527}
+  [PASS] cost_vs_weak: aligned team beats median and negligent — competent_cost_leadership=0.7451, median=0.5171, negligent=0.3394
+  [PASS] diff_vs_weak: aligned team beats median and negligent — competent_differentiation=0.7419, median=0.5278, negligent=0.3408
+  [PASS] intimacy_vs_cost: aligned team beats median and negligent — competent_intimacy=0.7579, median=0.5198, negligent=0.3387
+  [PASS] focus_vs_cost: aligned team beats median and negligent — competent_focus_strategy=0.7411, median=0.5297, negligent=0.3505
+  [PASS] Focus Strategy is in the scenario matrix with reported score, margin and debt — focus_vs_cost scores={'focus': 0.7411, 'cost': 0.7526, 'median': 0.5297, 'negligent': 0.3505}; focus last4 op margin=17.8%; focus max emergency debt=$-0.0000M; focus_vs_aligned scores={'focus': 0.7008, 'cost': 0.7278, 'diff': 0.6922, 'intimacy': 0.7343, 'median': 0.4176}
+  [PASS] No single strategy dominates: each aligned strategy wins a scenario or leads a segment — winners={'benchmark_4': 'competent_intimacy', 'cost_vs_weak': 'competent_cost_leadership', 'diff_vs_weak': 'competent_intimacy', 'intimacy_vs_cost': 'competent_intimacy', 'diff_vs_cost': 'competent_cost_leadership', 'focus_vs_cost': 'competent_cost_leadership', 'focus_vs_aligned': 'competent_intimacy', 'mixed_6': 'competent_intimacy'}; segment edges={'competent_cost_leadership': ['benchmark_4:volume_oem', 'cost_vs_weak:premium_ess', 'cost_vs_weak:volume_oem', 'diff_vs_cost:volume_oem', 'focus_vs_aligned:volume_oem', 'focus_vs_cost:premium_ess', 'focus_vs_cost:volume_oem', 'intimacy_vs_cost:premium_ess', 'intimacy_vs_cost:volume_oem', 'mixed_6:volume_oem'], 'competent_differentiation': ['benchmark_4:innovation_ev', 'benchmark_4:premium_ess', 'diff_vs_cost:innovation_ev', 'diff_vs_cost:premium_ess', 'diff_vs_cost:service_industrial', 'diff_vs_weak:innovation_ev', 'diff_vs_weak:premium_ess', 'focus_vs_aligned:innovation_ev', 'focus_vs_aligned:premium_ess', 'mixed_6:innovation_ev', 'mixed_6:premium_ess'], 'competent_intimacy': ['benchmark_4:service_industrial', 'diff_vs_weak:service_industrial', 'focus_vs_aligned:service_industrial', 'intimacy_vs_cost:innovation_ev', 'intimacy_vs_cost:service_industrial', 'mixed_6:service_industrial'], 'competent_focus_strategy': ['focus_vs_cost:innovation_ev', 'focus_vs_cost:service_industrial']}
+  [PASS] No script wins every scenario and no weak/negligent script wins any — unique winning strategies=['competent_cost_leadership', 'competent_intimacy']
+  [PASS] Competent aligned profiles keep viable operating margins without emergency debt — checked 20 competent firm-runs (including 4 in mixed_6); failures=[]
+  [PASS] 6-team gate reports emergency debt and survival for every competent firm — cost_a(competent_cost_leadership): last4=1.8%, debt=-0.0000, survival_rounds=[]; cost_b(competent_cost_leadership): last4=1.8%, debt=-0.0000, survival_rounds=[]; diff(competent_differentiation): last4=12.9%, debt=-0.0000, survival_rounds=[]; intimacy(competent_intimacy): last4=11.0%, debt=-0.0000, survival_rounds=[]
+  [PASS] Firm-score spread distinguishes leader/contender/follower bands — min=0.5527 max=0.7459
+  [PASS] KPI scales discriminate rather than clipping every measure at 0 or 1 — minimum interior KPI fraction 0.67
+  [PASS] Explanation diagnostics fire for lag, coherence, fit, capacity, stockout, supply, outpace and clipping — missing=[]
+  [PASS] All options, units, add-ons, programmes and hires are authored with real effects — options=42 units=9 addons=5 programs=9 hires=4
+winners: {"benchmark_4": "competent_intimacy", "cost_vs_weak": "competent_cost_leadership", "diff_vs_cost": "competent_cost_leadership", "diff_vs_weak": "competent_intimacy", "focus_vs_aligned": "competent_intimacy", "focus_vs_cost": "competent_cost_leadership", "intimacy_vs_cost": "competent_intimacy", "mixed_6": "competent_intimacy"}
+focus: {"emergency_debt_max": -0.0, "last4_op_margin": 0.17751489176818525, "scenario": "focus_vs_cost", "scores": {"cost": 0.7526, "focus": 0.7411, "median": 0.5297, "negligent": 0.3505}}
+mixed_6 competent cost_a (competent_cost_leadership): score=0.7035 last4_op_margin=1.8% emergency_debt_max=-0.0000 survival_rounds=[]
+mixed_6 competent cost_b (competent_cost_leadership): score=0.7035 last4_op_margin=1.8% emergency_debt_max=-0.0000 survival_rounds=[]
+mixed_6 competent diff (competent_differentiation): score=0.6844 last4_op_margin=12.9% emergency_debt_max=-0.0000 survival_rounds=[]
+mixed_6 competent intimacy (competent_intimacy): score=0.7229 last4_op_margin=11.0% emergency_debt_max=-0.0000 survival_rounds=[]
+scores: {
+ "benchmark_4": {
+  "cost": 0.73839,
+  "diff": 0.72466,
+  "intimacy": 0.74594,
+  "misaligned": 0.55273
+ },
+ "cost_vs_weak": {
+  "cost": 0.74508,
+  "median": 0.51708,
+  "misaligned": 0.63684,
+  "negligent": 0.33941
+ },
+ "diff_vs_cost": {
+  "cost": 0.74977,
+  "diff": 0.74321,
+  "median": 0.52297,
+  "negligent": 0.33799
+ },
+ "diff_vs_weak": {
+  "diff": 0.74186,
+  "intimacy": 0.75701,
+  "median": 0.52776,
+  "negligent": 0.34079
+ },
+ "focus_vs_aligned": {
+  "cost": 0.72784,
+  "diff": 0.69222,
+  "focus": 0.70077,
+  "intimacy": 0.73429,
+  "median": 0.41757
+ },
+ "focus_vs_cost": {
+  "cost": 0.75261,
+  "focus": 0.74115,
+  "median": 0.52972,
+  "negligent": 0.35049
+ },
+ "intimacy_vs_cost": {
+  "cost": 0.74878,
+  "intimacy": 0.75795,
+  "median": 0.51977,
+  "negligent": 0.33871
+ },
+ "mixed_6": {
+  "cost_a": 0.70347,
+  "cost_b": 0.70347,
+  "diff": 0.68435,
+  "intimacy": 0.72287,
+  "median": 0.41859,
+  "negligent": 0.24132
+ }
+}
