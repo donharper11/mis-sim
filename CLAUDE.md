@@ -21,7 +21,7 @@
 > Adoption share (segment share × Bass adoption pool) is approved in
 > `design/09-transformation-sim-spec.md` S19 but not implemented yet; do not show it as real.
 
-## Current build state (2026-12-16)
+## Current build state (2026-12-22)
 
 - **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.8.0**, **10 rounds**;
   production Sections A/B/C are on 0.8.0. Showcase S was archived and **Section C is a
@@ -39,6 +39,16 @@
   `docs/live-080-migration-and-showcase-2026-12-19.md`; QA-05 final acceptance remains
   external/open. Legacy `quellis_energy` 0.3.1 and isolation fixture remain for
   compatibility/tests.
+- **Local 0.9.0 competitive candidate (not deployed):** `quellis_transformation@0.9.0`
+  implements the competitive causal model (closed pools, deterministic operating agents,
+  derived statements, common scorecard, competition cockpit). Initial audit `c47f184`
+  produced `AUD-CW-2026-12-20-001..007`; remediation `ca61bd4` re-audit passed with a
+  1169-test PostgreSQL gate. Follow-up commits `cd13076`–`994306e` are under independent
+  re-audit in `mis-sim-audit-cw-994306e` (started 2026-12-22). Builder verification: 55
+  focused + 18 prototype tests, 41/41 calibration, frontend lint/build,
+  `prove_cockpit_090.py` (10 functional + 12 responsive checks). Registration script and
+  switch plan exist on the docs branch; live remains 0.8.0. See
+  `docs/competitive-causal-model-0.9.0-2026-12-22.md`.
 - **Student UI:** transformation views mount design-canvas screens in
   `frontend/src/design/screens/` through `DesignScreen` + `dcRuntime` (shadow root):
   Dashboard, Research, Strategy, IT infrastructure, Applications, Training, Rollout,
@@ -56,11 +66,12 @@
   `prove_responsive_visual.py` (96 route/viewport checks),
   `prove_enterprise_map.py`, decision/training/rollout/wizard/slider proofs. Current
   evidence reports are linked from `README.md` / `TODO.md`.
-- **Open gates:** QA-05 final acceptance decision (audit/re-audit findings all closed or
-  report note fixed; QA-07 passed 2026-12-16), cohort load profiling (QA-08), production
-  `M2-301` password rotation
-  before class (OPS-05), AI-01–04, substantive second vertical PACK-01/03/04, observed
-  human pilot. Do not claim independent acceptance from builder logs.
+- **Open gates:** independent re-audit of `994306e` (in progress, started 2026-12-22);
+  QA-05 final acceptance decision (external/user); user acceptance and authorization for
+  any 0.9.0 deploy, registration or binding; PILOT-03 human playthrough on live 0.8.0
+  Section C; AI-01–04; substantive second vertical PACK-01/03/04; observed human pilot.
+  QA-08 and OPS-05 are complete (2026-12-20). Do not claim independent acceptance from
+  builder logs.
 
 ## Project Overview
 Markstrat-style MIS simulation app. React frontend (Vite + Ant Design) with a Python backend.

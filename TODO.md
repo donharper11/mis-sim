@@ -1,15 +1,56 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-19. Checkpoint branch `build/readiness-2026-10-06`; latest independently
-audited candidate **`503007d`** (status/docs commit over code release `2759177`). Audit-fix
-code release `1e73147` and CURRIC-01/02 pack **0.8.0** code release **`5206c3f`** are
-deployed; run `deploy/deploy.sh --check` for the exact current HEAD/status commit (the
-final docs/status commit follows each code commit). User resumed
-implementation on 2026-10-07; READY-003 instructor start and later readiness items are
-recorded below. Preserve pre-existing changes; do not reset the tree.
+Updated 2026-12-22. Checkpoint branch `build/readiness-2026-10-06`; current local candidate
+**`994306e`** (pushed to origin and verified 2026-12-22). Live production remains pack
+**0.8.0**; the last independent audit of 0.8.0 at code `f042709` passed for new sections
+with `AUD-2026-12-19-002` corrected. The local 0.9.0 competitive-model candidate completed
+an initial audit (`c47f184`, findings `AUD-CW-2026-12-20-001..007`) and remediation re-audit
+(`ca61bd4`, Pass); the five follow-up commits through `994306e` are under independent
+re-audit. Run `deploy/deploy.sh --check` for the exact live/build stamp (the final
+docs/status commit follows each code commit). User resumed implementation on 2026-10-07;
+READY-003 instructor start and later readiness items are recorded below. Preserve
+pre-existing changes; do not reset the tree.
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-20/21 — competitive causal model 0.9.0 (local candidate; re-audit in progress)
+
+User premise: the transformation simulation runs a deterministic competitive causal model
+(closed customer/supplier/internal pools; strategy → objectives → capabilities → operations
+→ statements → common scorecard; no cosmetic decisions). Spec:
+[design/17-competitive-causal-model-spec.md](design/17-competitive-causal-model-spec.md);
+wiring packet: [handoffs/competitive-wiring-2026-12-20/](handoffs/competitive-wiring-2026-12-20/);
+status and evidence: [docs/competitive-causal-model-0.9.0-2026-12-22.md](docs/competitive-causal-model-0.9.0-2026-12-22.md).
+**Live production remains 0.8.0**; no 0.9.0 registry row, section binding, migration or
+deploy was performed. Pack `quellis_transformation@0.9.0` content digest `ae8ba6c4f7e0…`;
+0.7.0/0.8.0 packs remain frozen.
+
+- [x] **PROTOTYPE — DONE (2026-12-20/21):** spec, `backend/prototype/competitive_model/` and
+  18 prototype tests (commit `e6cb09c`); WIRE-01..05 handoff packet (`ee1a642`).
+- [x] **WIRE-01..05 — BUILT (2026-12-21):** 0.9.0 pack (42 options, 9 units, 5 add-ons, 4
+  strategies/objectives, 4 segments, 3 suppliers, 2 incumbents, 9 programmes, 4 hires, 21
+  KPIs), pure engine + ledger, runtime/API, calibration scripts and `CompetitionCockpit`
+  (`c47f184`). Module trace: [WIRE STATUS](handoffs/competitive-wiring-2026-12-20/STATUS.md).
+- [x] **AUDIT FINDINGS + REMEDIATION — CLOSED ON `ca61bd4` (2026-12-21):** initial audit at
+  `c47f184` was Partial with `AUD-CW-2026-12-20-001..007`; `ca61bd4` re-audit passed all
+  seven by execution with a 1169-test disposable PostgreSQL gate (all guards green).
+- [x] **FOLLOW-UPS — DONE (2026-12-21):** industry-board company opening profiles
+  (`cd13076`), caption/lint fixes (`e6172e3`, `e4765c9`), segment portfolio layer with equal
+  calibrated baseline index (`23f97b5`) and incumbent opening-share rebalance (`994306e`).
+- [x] **BUILDER VERIFICATION + ROLLOUT PREP (2026-12-22, docs branch):** 55 focused backend
+  tests + 18 prototype tests pass; calibration CLI 41/41; registration script test 1 passed;
+  frontend lint/build passed; new `frontend/scripts/prove_cockpit_090.py` passed 10
+  functional + 12 cockpit route/viewport checks on disposable SQLite. Added
+  `scripts/register_transformation_090.py` (dry-run default; refuses digest change when
+  bound) and [0.9.0 release/switch plan](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md).
+  Nothing was applied to production.
+- [~] **INDEPENDENT RE-AUDIT OF `994306e` — IN PROGRESS (started 2026-12-22):** auditor
+  worktree `/home/ubuntu/projects/mis-sim-audit-cw-994306e`; report not yet issued. No
+  acceptance is self-awarded.
+- [ ] **HUMAN ACCEPTANCE + 0.9.0 RELEASE DECISION — WAITING:** user acceptance of the model
+  and plant constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`), then explicit
+  authorization for deploy/registration and new-section-only binding.
 
 ## 2026-12-16 — rival companies, starting estate, visual redesign and pack calibration
 

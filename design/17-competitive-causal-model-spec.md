@@ -1,8 +1,9 @@
 # 17 — Competitive Causal Model (prototype spec)
 
 Date: 2026-12-20
-Status: prototype specification (not wired into production; files under
-`backend/prototype/competitive_model/`)
+Status: wired into the local 0.9.0 candidate (see §11b); not registered, bound or deployed
+in production. Original prototype files remain under
+`backend/prototype/competitive_model/`.
 
 This spec captures the agreement reached in the 2026-12-20 design discussion. It is the
 trail for a runnable prototype and for later wiring agents. The goal is a single
@@ -645,6 +646,28 @@ AUD-CW-2026-12-20-001 through -007 in the follow-up builder pass.
   production build passed. Full PostgreSQL `make check` and browser re-proof remain for the
   independent auditor on the remediation commit. No production database, pack binding,
   section or deploy was touched.
+
+### Post-remediation follow-ups and re-audit status (2026-12-21/22)
+
+- Independent re-audit of remediation commit `ca61bd4` **passed** (findings
+  `AUD-CW-2026-12-20-001..007` closed by execution; 1169-test disposable PostgreSQL gate,
+  all guards green). Report:
+  `/home/ubuntu/projects/mis-sim-audit-cw-ca61bd4/findings/competitive-wiring-2026-12-21-ca61bd4.md`
+  in the auditor worktree. Playwright was not repeated there because the frontend diff from
+  `c47f184` was empty.
+- Five follow-up commits after that re-audit (`cd13076` company opening profiles,
+  `e6172e3`/`e4765c9` caption/lint fixes, `23f97b5` segment portfolio layer with equal
+  calibrated baseline index, `994306e` incumbent opening-share rebalance) changed the
+  engine/runtime/presenter/scoring/cockpit. The active independent auditor worktree
+  `/home/ubuntu/projects/mis-sim-audit-cw-994306e` is pinned to `994306e`; its report was
+  not yet issued on 2026-12-22. No acceptance is claimed here.
+- Builder verification on `994306e` (2026-12-22, disposable local data): 55 focused backend
+  tests and 18 prototype tests pass; calibration reports 41/41 checks with identical-profile
+  baseline 0.441 and the plant constants above; frontend lint/build pass; new
+  `frontend/scripts/prove_cockpit_090.py` passes 10 functional + 12 route/viewport checks.
+  Registration script `scripts/register_transformation_090.py` and the 0.9.0 switch plan are
+  prepared but **not applied to production**. Evidence:
+  `docs/competitive-causal-model-0.9.0-2026-12-22.md`.
 
 ## 12. Parameters/choices left for review after prototype
 
