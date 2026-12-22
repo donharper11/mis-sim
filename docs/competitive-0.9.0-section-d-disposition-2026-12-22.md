@@ -12,6 +12,9 @@ will decide only after the report and explicit authorization.
 - **Section D is 0.9.0, active, round 1**; Sections A/B are 0.8.0 active round 1; C and S
   are 0.8.0 archived. The auditor did not register/bind D, and no remediation/release-prep
   work has written production.
+- **User confirmation (2026-12-22):** no one has joined, played, or submitted anything in
+  Section D, and nothing is being shared with students at this stage. There is therefore no
+  student data or in-flight progress to preserve in D.
 
 ## 2. Critical persisted-state limitation for an existing 0.9 section
 
@@ -32,8 +35,9 @@ The remediation changes opening baseline scoring and incumbent opening calibrati
   baseline and dynamic 40% incumbent calibration would not.
 
 This is the main reason to recommend a **fresh 0.9.0 section after an authorized
-remediation deploy** rather than continuing D, unless preserving D’s current state is more
-important than consistent remediation semantics.
+remediation deploy** rather than continuing D. With Section D confirmed unplayed and
+unshared, archiving D and creating a fresh section has **no student disruption and no data
+loss**, so there is no tradeoff left in favor of continuing the persisted section.
 
 ## 3. Options
 
@@ -45,28 +49,31 @@ important than consistent remediation semantics.
 | **D. After audit PASS + authorization: deploy audited code and continue D** | Deploy exact audited commit; D stays the same bound 0.9.0 section; resume play. | Audit PASS; acceptance; explicit authorization; backup; acknowledgment of persisted-state limitation. | No roster/section migration; keeps current section id/teams. | D keeps old persisted baseline and legacy 0.78 incumbent fallback, so it will not match the remediated model or clean acceptance evidence; mid-section code/state mix can confuse debrief/baseline comparisons. Use only if preserving D’s progress outweighs consistency, and record the limitation. |
 | **E. Accept D as-is and leave build unchanged** | No deploy; explicitly accept current limitations for D. | Explicit acceptance of known limitations. | No work. | Not recommended toward production quality; leaves four findings live and 0.9.0 not production-accepted. |
 
-## 4. Recommended decision flow
+## 4. Recommended decision flow (updated with user confirmation)
 
-1. **Now (audit underway):** keep production and D untouched by builder/release-prep work.
-   If students may access D before audit PASS, ask the user to authorize **Option B**
-   (pause D) to avoid exposure to pre-remediation behavior.
+1. **Now (audit underway):** leave production and D untouched. Because nobody has joined or
+   been invited to D, there is no student exposure requiring a pause; D can remain an
+   unshared observation section at round 1 while the audit runs.
 2. **When audit report arrives:**
-   - If **PASS**, record acceptance and decide between **C (recommended clean path)** and
-     **D/B** based on whether D has meaningful student progress.
-   - If **Partial/FAIL**, do not deploy; keep D paused/observation-only and remediate.
-3. **Before any archive/create:** take a fresh backup; record D’s current state (round,
-   results, decisions, roster); confirm no student data would be lost; follow
+   - If **PASS**, record acceptance; if the user authorizes deployment, use **Option C**:
+     deploy the exact audited commit, archive D, and create a fresh 0.9.0 section. This is
+     now the clear default: no student data loss, no student disruption, and the fresh
+     section gets the remediated baseline/calibration semantics.
+   - If **Partial/FAIL**, do not deploy; keep D unshared/observation-only and remediate.
+3. **Before any archive/create (only after authorization):** take a fresh backup; record
+   D’s current unplayed state (round 1, no results/roster activity); follow
    [deployment/rollback runbook](competitive-0.9.0-remediation-deployment-rollback-2026-12-22.md).
-4. **After deploy (Option C):** create fresh section on registered 0.9.0 (no
-   re-registration needed), start 10 rounds, run the cockpit smoke checks, communicate the
-   replacement to students, and keep the archived D public record intact.
+4. **After deploy (Option C):** create a fresh section on registered 0.9.0 (no
+   re-registration needed), start 10 rounds, run cockpit smoke checks, and keep archived D
+   as an unplayed record. Student communication is only needed later if/when the fresh
+   section is shared.
 
-## 5. Questions for the user before choosing
+## 5. Remaining decision questions
 
-- Has any student logged into Section D, joined a team, or submitted decisions? Are there
-  any closed rounds/results to preserve?
-- Is D intended for graded student use, a demo/observation, or only internal verification?
-- If D is active with students: pause now (authorization) or accept exposure until audit?
-- If deploy passes: prefer a fresh replacement section (C) or continuing D with documented
-  persisted-state divergence (D)?
-- Who is the acceptance owner and what is the communication channel for students?
+- Is the fresh replacement section intended for graded student use, a demo/observation, or
+  internal verification? (Affects roster/timing, not the archive/recreate choice.)
+- Who is the acceptance owner for the audit report and release authorization?
+- After audit PASS, does the user authorize deployment + Section D archive/recreate?
+
+Confirmed answered (2026-12-22): Section D has no joined/played/submitted activity and is
+not shared with students.

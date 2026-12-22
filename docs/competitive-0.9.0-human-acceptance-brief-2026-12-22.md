@@ -78,6 +78,10 @@ Evidence logs are in `findings/competitive-remediation-2026-12-22/` and linked f
 - Production observation (read-only, 2026-12-22): build `994306e`; 0.9.0 registered;
   **Section D is active 0.9.0 round 1**; Sections A/B 0.8.0 active; C/S archived. The
   auditor did not register/bind Section D and this work did not touch production.
+- **User confirmation (2026-12-22):** nobody has joined, played, or submitted in Section D,
+  and it is not being shared with students at this stage. Replacing D with a fresh 0.9.0
+  section after an authorized remediation deploy therefore has no data-loss or student
+  disruption cost.
 - Live Section D was created under pre-remediation `994306e`. Its persisted state lacks the
   new calibrated `incumbent_opening_scale` (loader falls back to legacy `0.78`) and retains
   the old persisted baseline snapshot. **Code deploy alone does not retrofit Section D into
