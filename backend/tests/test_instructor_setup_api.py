@@ -298,3 +298,41 @@ def test_instructor_password_reset_sets_the_student_id_as_password(tmp_path):
             assert not verify_password("pw", student.password_hash)
         await engine.dispose()
     asyncio.run(run())
+
+
+def test_team_names_are_trimmed_unique_and_renameable_in_setup(tmp_path):
+    async def run():
+        engine, factory, data = await _fixture(tmp_path)
+        from app.simulation.models import SimulationRunV1
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all, tables=[SimulationRunV1.__table__])
+        app = _app(factory)
+        headers = {"Authorization": f"Bearer {_token(data['owner'])}"}
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            instance = await client.post(
+                f"/api/sections/{data['section'].id}/instance",
+                json={"pack_key": "riverside_grocery", "pack_version": "0.1.0", "total_rounds": 6},
+                headers=headers,
+            )
+            assert instance.status_code == 201, instance.text
+            iid = instance.json()["instance_id"]
+            first = await client.post(f"/api/instances/{iid}/teams", json={"name": "  Alpha  "}, headers=headers)
+            assert first.status_code == 201, first.text
+            assert first.json()["name"] == "Alpha"
+            duplicate = await client.post(f"/api/instances/{iid}/teams", json={"name": "alpha"}, headers=headers)
+            assert duplicate.status_code == 409
+            second = await client.post(f"/api/instances/{iid}/teams", json={"name": "Beta"}, headers=headers)
+            assert second.status_code == 201, second.text
+            second_id = second.json()["id"]
+            duplicate_rename = await client.patch(
+                f"/api/instances/{iid}/teams/{second_id}", json={"name": " ALPHA "}, headers=headers)
+            assert duplicate_rename.status_code == 409
+            renamed = await client.patch(
+                f"/api/instances/{iid}/teams/{second_id}", json={"name": "  Gamma  "}, headers=headers)
+            assert renamed.status_code == 200, renamed.text
+            assert renamed.json()["name"] == "Gamma"
+            same = await client.patch(
+                f"/api/instances/{iid}/teams/{second_id}", json={"name": "Gamma"}, headers=headers)
+            assert same.status_code == 200
+        await engine.dispose()
+    asyncio.run(run())

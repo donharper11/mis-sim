@@ -12,6 +12,7 @@ from app.simulation import models as simulation_models
 from app.simulation.service import SimulationService
 from app.services.platform import PlatformConflict, PlatformNotFound, lock_setup_section, setup_instance
 from app.transformation.models import TransformationRoundV1
+from app.transformation.competition import OPENING_COMPANY_NAMES
 
 RUNTIME_TABLES = (*scheduling.ALL_TABLES, *host_platform.ALL_TABLES,
                  *simulation_models.ALL_TABLES, *round_models.ALL_TABLES, *grading.ALL_TABLES,
@@ -69,12 +70,17 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
         if (await session.execute(select(model.instance_id).where(model.instance_id == instance.instance_id).limit(1))).first():
             reasons.append("Existing simulation data must be cleared using Reset before starting this setup section.")
             break
+    competition_pack = bool(
+        pack is not None and isinstance(getattr(pack, "transformation", None), dict)
+        and isinstance(pack.transformation.get("competition"), dict)
+    )
     payload = {
         "instance_id": instance.instance_id, "status": instance.status,
         "pack_digest": instance.pack_digest, "total_rounds": instance.total_rounds,
         "ready": not reasons, "blocked_reasons": list(dict.fromkeys(reasons)),
         "strategies": [{"key": item.key, "label": pack.casepack.labels.strategies.get(item.key, item.key.replace("_", " ").title())}
                        for item in pack.casepack.strategies] if pack else [],
+        "opening_company_names": list(OPENING_COMPANY_NAMES) if competition_pack else [],
         "teams": [{"team_id": t.id, "name": t.name, "student_count": counts[t.id]} for t in teams],
     }
     return payload, pack

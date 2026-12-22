@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell.jsx";
@@ -18,6 +19,31 @@ function requestError(error) {
   return errorMessage(error, "Check the selected settings and try again.");
 }
 
+function TeamNameEditor({ team, disabled, busy, onRename }) {
+  const [name, setName] = useState(team.name);
+  useEffect(() => setName(team.name), [team.name]);
+  const clean = name.trim();
+  return (
+    <form className="setup-inline-form" onSubmit={(event) => { event.preventDefault(); onRename(team.id, clean); }}>
+      <input
+        aria-label={`Team name for ${team.name}`}
+        list="opening-company-names"
+        value={name}
+        maxLength={160}
+        disabled={disabled || busy}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <button
+        type="submit"
+        aria-label={`Rename team ${team.name}`}
+        disabled={disabled || busy || !clean || clean === team.name}
+      >
+        Rename
+      </button>
+    </form>
+  );
+}
+
 export default function InstructorSetup() {
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, me: null, courses: [], packs: [], setup: null, courseId: null, sectionId: null, roster: [], teams: [], error: "", notice: "" });
@@ -25,6 +51,8 @@ export default function InstructorSetup() {
   const [newSection, setNewSection] = useState({ section_code: "", section_name: "" });
   const [packKey, setPackKey] = useState("");
   const [studentId, setStudentId] = useState("");
+  const [teamBusy, setTeamBusy] = useState(false);
+  const teamActionRef = useRef(false);
   const loadSerial = useRef(0);
   const [start, setStart] = useState({ readiness: null, choices: {}, confirm: false, pending: false });
 
@@ -65,12 +93,13 @@ export default function InstructorSetup() {
 
   const selectedSection = useMemo(() => state.setup?.sections?.find((item) => item.id === state.sectionId), [state.setup, state.sectionId]);
   const selectedPack = state.packs.find((pack) => `${pack.pack_key}@${pack.pack_version}` === packKey);
+  const openingCompanyNames = start.readiness?.opening_company_names || [];
 
   async function perform(action, success) {
     try {
       await action();
-      setState((previous) => ({ ...previous, notice: success, error: "" }));
       await load(state.courseId, state.sectionId);
+      setState((previous) => ({ ...previous, notice: success, error: "" }));
     } catch (error) {
       setState((previous) => ({ ...previous, error: requestError(error), notice: "" }));
     }
@@ -115,9 +144,46 @@ export default function InstructorSetup() {
     await perform(() => apiClient.post(`/sections/${selectedSection.id}/instance`, { pack_key: selectedPack.pack_key, pack_version: selectedPack.pack_version, total_rounds: selectedPack.rounds }), "Pack bound and pinned to this setup.");
   }
 
+  function nextTeamName() {
+    const existing = new Set((state.teams || []).map((team) => String(team.name || "").trim().toLowerCase()));
+    const company = openingCompanyNames.find((name) => !existing.has(name.toLowerCase()));
+    if (company) return company;
+    let index = 1;
+    while (existing.has(`team ${index}`)) index += 1;
+    return `Team ${index}`;
+  }
+
   async function createTeam() {
-    if (!selectedSection?.instance) return;
-    await perform(() => apiClient.post(`/instances/${selectedSection.instance.instance_id}/teams`, { name: `Team ${state.teams.length + 1}` }), "Team created.");
+    if (!selectedSection?.instance || selectedSection.instance.status !== "setup" || teamActionRef.current) return;
+    teamActionRef.current = true;
+    setTeamBusy(true);
+    try {
+      await apiClient.post(`/instances/${selectedSection.instance.instance_id}/teams`, { name: nextTeamName() });
+      await load(state.courseId, state.sectionId);
+      setState((previous) => ({ ...previous, notice: "Team created.", error: "" }));
+    } catch (error) {
+      setState((previous) => ({ ...previous, error: requestError(error), notice: "" }));
+    } finally {
+      teamActionRef.current = false;
+      setTeamBusy(false);
+    }
+  }
+
+  async function renameTeam(teamId, name) {
+    const clean = String(name || "").trim();
+    if (!selectedSection?.instance || selectedSection.instance.status !== "setup" || !clean || teamActionRef.current) return;
+    teamActionRef.current = true;
+    setTeamBusy(true);
+    try {
+      await apiClient.patch(`/instances/${selectedSection.instance.instance_id}/teams/${teamId}`, { name: clean });
+      await load(state.courseId, state.sectionId);
+      setState((previous) => ({ ...previous, notice: "Team renamed.", error: "" }));
+    } catch (error) {
+      setState((previous) => ({ ...previous, error: requestError(error), notice: "" }));
+    } finally {
+      teamActionRef.current = false;
+      setTeamBusy(false);
+    }
   }
 
   async function enrollStudent(event) {
@@ -208,8 +274,31 @@ export default function InstructorSetup() {
             </div>
           </section>
           <section className="setup-card" aria-labelledby="roster-heading">
-            <div className="setup-card__heading"><h3 id="roster-heading">Roster and teams</h3><button type="button" onClick={createTeam} disabled={!selectedSection.instance}>Create team</button></div>
+            <div className="setup-card__heading"><h3 id="roster-heading">Roster and teams</h3><button type="button" onClick={createTeam} disabled={!selectedSection.instance || selectedSection.instance.status !== "setup" || teamBusy}>Create team</button></div>
             <form className="setup-inline-form" onSubmit={enrollStudent}><input aria-label="Existing student user ID" inputMode="numeric" placeholder="Existing student user ID" value={studentId} onChange={(event) => setStudentId(event.target.value)} required /><button type="submit" disabled={!selectedSection.instance}>Enroll existing identity</button></form>
+            {state.teams.length > 0 && (
+              <div className="setup-table-wrap">
+                <table className="setup-table">
+                  <thead><tr><th>Team</th><th>Team name / opening company</th></tr></thead>
+                  <tbody>
+                    {state.teams.map((team) => (
+                      <tr key={team.id}>
+                        <td>{team.name}</td>
+                        <td><TeamNameEditor team={team} disabled={selectedSection.instance.status !== "setup"} busy={teamBusy} onRename={renameTeam} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <datalist id="opening-company-names">
+                  {openingCompanyNames.map((name) => <option key={name} value={name} />)}
+                </datalist>
+              </div>
+            )}
+            <p className="muted-copy">
+              {openingCompanyNames.length
+                ? `Named Quellis companies (${openingCompanyNames.join(", ")}) receive authored opening portfolios. Team names are editable while the section is in setup.`
+                : "Team names are editable while the section is in setup."}
+            </p>
             <RosterImport
               key={selectedSection.id}
               sectionId={selectedSection.id}

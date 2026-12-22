@@ -63,6 +63,8 @@ def _start_demand_by_segment(block: dict[str, Any], firm: Any) -> dict[str, floa
 def _baseline_view(block: dict[str, Any], firm: Any) -> dict[str, Any]:
     score = firm.baseline_score
     return {
+        "opening_index": score["firm_score"],
+        # Compatibility alias for older clients/tests that still read common_index.
         "common_index": score["firm_score"],
         "firm_score": score["firm_score"],
         "perspectives": score["perspectives"],
@@ -300,6 +302,12 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
     for incumbent in section.incumbents:
         current_share = _weighted_share(incumbent.share_history, block, index=None)
         start_share = _weighted_share(incumbent.share_history, block, index=0)
+        incumbent_record = {
+            "shares": {
+                seg["key"]: float((incumbent.share_history.get(seg["key"]) or [incumbent.start_share])[-1])
+                for seg in block["segments"]
+            }
+        }
         board.append({
             "key": incumbent.key, "name": incumbent.name, "kind": "incumbent",
             "is_current_team": False, "strategy": None, "strategy_label": "Incumbent",
@@ -308,7 +316,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "revenue": None, "op_margin": None,
             "opening_profile": None, "opening_label": "Incumbent offer",
             "attributes": dict(incumbent.attributes),
-            "segments": _segment_rows(incumbent, None),
+            "segments": _segment_rows(incumbent, incumbent_record),
         })
 
     # Strategy/objective fit view (causal feedback, not a separate scorecard weight).

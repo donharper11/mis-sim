@@ -167,7 +167,7 @@ export function CompetitionDebrief({ transformation }) {
           <div className="cc-grid-2">
             <div>
               <h3>Score bridge</h3>
-              <p className="cc-muted">Previous {pct(latest.bridges?.score?.previous_score ?? competition.baseline?.common_index)} → current {pct(latest.firm_score)} ({signed(latest.bridges?.score?.delta || 0, 4)}).</p>
+              <p className="cc-muted">Previous {pct(latest.bridges?.score?.previous_score ?? competition.baseline?.opening_index ?? competition.baseline?.common_index)} → current {pct(latest.firm_score)} ({signed(latest.bridges?.score?.delta || 0, 4)}).</p>
               <table className="cc-table cc-table--numbers">
                 <thead><tr><th>Perspective</th><th>Contribution to score change</th></tr></thead>
                 <tbody>
@@ -381,9 +381,9 @@ function SituationBrief({ competition, context, onClose }) {
       </div>
       <div className="cc-brief-grid">
         <article>
-          <h3>Common baseline</h3>
-          <p className="cc-big">{pct(competition.baseline?.common_index)}</p>
-          <p className="cc-muted">Firm index on the shared scorecard. All teams begin level.</p>
+          <h3>Opening baseline</h3>
+          <p className="cc-big">{pct(competition.baseline?.opening_index ?? competition.baseline?.common_index)}</p>
+          <p className="cc-muted">Firm index at the opening position on the shared scorecard. Teams with identical starting profiles begin level.</p>
           <div className="cc-budget-line">Transformation budget each round: <strong>{context?.transformation?.budget?.per_round_text || "—"}</strong></div>
         </article>
         <article>
@@ -571,18 +571,21 @@ export function IndustryBoard({ competition }) {
     if (Math.abs(scoreA - scoreB) > 1e-9) return scoreB - scoreA;
     return (Number(b.share) || 0) - (Number(a.share) || 0);
   }), [competition.industry_board]);
-  const commonBaseline = competition.baseline?.common_index;
+  const teamRows = (competition.industry_board || []).filter((row) => row.kind === "team");
+  const profiledCount = teamRows.filter((row) => row.opening_profile).length;
+  const genericCount = teamRows.length - profiledCount;
+  const boardNote = profiledCount === 0
+    ? "Same balanced scorecard for every firm. Every team starts from the neutral opening portfolio on the shared scorecard scales and weights."
+    : genericCount === 0
+      ? "Same balanced scorecard for every firm. Each company's opening index reflects its own segment positions, products, price points, revenues and cost structures; identical starting profiles begin level."
+      : "Same balanced scorecard for every firm. Named companies open with their own segment positions, products, price points, revenues and cost structures; generic teams use the neutral opening portfolio.";
   return (
     <section className="cc-card" aria-label="Industry board">
       <div className="cc-head-row">
         <div>
           <p className="cc-eyebrow">Industry board</p>
           <h3>Where every firm stands</h3>
-          <p className="cc-muted cc-small">
-            Same balanced scorecard for every firm. Each company starts at the same calibrated baseline index
-            {commonBaseline !== undefined ? ` (${pct(commonBaseline)})` : ""} with different segment positions,
-            products, price points, revenues and cost structures.
-          </p>
+          <p className="cc-muted cc-small">{boardNote}</p>
         </div>
       </div>
       <div className="cc-table-wrap">
@@ -627,11 +630,11 @@ export function IndustryBoard({ competition }) {
       </div>
       {competition.latest ? (
         <p className="cc-muted cc-small">
-          Scores and standing are on the same scorecard scales and weights for every firm, measured from each firm&apos;s calibrated baseline.
+          Scores and standing use the same scorecard scales and weights for every firm, measured from each firm&apos;s own opening position.
         </p>
       ) : (
         <p className="cc-muted cc-small">
-          Round 1 has not closed yet; the board shows each company&apos;s opening portfolio, price points and calibrated baseline index.
+          Round 1 has not closed yet; the board shows each company&apos;s opening portfolio, price points and opening scorecard index.
         </p>
       )}
     </section>
@@ -891,7 +894,7 @@ export default function CompetitionCockpit({ view, context }) {
   };
   const openDrawer = (value) => setDrawer(value);
   const myBoard = (active.industry_board || []).find((row) => row.is_current_team);
-  const currentScore = latest?.firm_score ?? active.baseline?.common_index;
+  const currentScore = latest?.firm_score ?? active.baseline?.opening_index ?? active.baseline?.common_index;
   const ranking = myBoard?.rank ? `Rank ${myBoard.rank}` : "Full competition report";
   return (
     <div className="cc-cockpit" data-competition-cockpit>

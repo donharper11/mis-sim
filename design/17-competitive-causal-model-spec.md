@@ -566,16 +566,27 @@ AUD-CW-2026-12-20-001 through -007 in the follow-up builder pass.
   validation. The derived DSS/ESS hook now applies 0.8 chapter-2 derived capability levels
   (`dss_decision_support` 0.35, `ess_executive` 0.30) to the engine capability map and
   scores them causally.
-- **Opening company portfolios and equal baseline index:** the six Quellis rival
-  companies start with segment-level offers (presence, price posture, product exclusivity),
-  distinct cost structures and different segment strengths/weaknesses. Raw segment shares,
-  revenues, operating margins and cost per kWh differ by firm, while the common scorecard
-  index is calibrated to the same 44.1% baseline for every firm. Strategy/objectives and
-  IS capabilities dynamically shift segment presence, price, quality/service and cost, so
-  decisions move segment shares and the index from that common baseline.
-  In profiled sections the two incumbents are scaled to roughly 40% combined opening share
-  (vs ~60% contestable across six teams) so they remain leaders without making the market
-  feel structurally closed at kickoff.
+- **Opening company portfolios and genuine baseline:** the six Quellis rival companies
+  start with segment-level offers (presence, price posture, product exclusivity), distinct
+  cost structures and different segment strengths/weaknesses. Profiles attach to the exact
+  company display names; Instructor Setup auto-assigns the next unused company name on
+  Create team for competitive sections and allows setup-only rename. Generic/calibration
+  teams keep a neutral portfolio.
+  There is no baseline-only index shift. Opening KPIs are scored by the same scorecard used
+  in every round; profiled sections align the opening baseline snapshot with the
+  deterministic no-decision opening round, so an empty first close leaves every team's
+  opening index unchanged. Teams with identical starting profiles and strategy begin level;
+  distinct opening portfolios and strategies can have genuinely different opening indices.
+  Strategy affinity is applied exactly once in customer clearing (not folded into segment
+  presence). Strategy/objectives and IS capabilities dynamically shift segment presence,
+  price, quality/service and cost, moving shares and the index from the opening baseline.
+  In profiled sections the incumbent opening utility scale is calibrated so the two
+  incumbents hold **40% combined opening share** regardless of how many student teams
+  contest the section; generic/calibration sections keep the legacy scale. Opening cost
+  multipliers are recalibrated (`Ampfield 0.90`, `Cellmark 1.05`, `Northstar 1.04`,
+  `Kestrel 0.91`, `Helio 1.01`, `Brimstone 0.96`; neutral generic `0.98`) so every
+  profiled opening is viable while pack plant constants remain `conversion_fixed = 1.4`,
+  `unit_run_base = 2.9`.
 - **Runtime/API:** transformation round runner selects the competitive engine when content
   contains a `competition:` block (content-based, no casepack identity branch); 0.7/0.8
   path unchanged. Added `model_strategy` sheet command (free through round 2, one paid
@@ -645,6 +656,30 @@ AUD-CW-2026-12-20-001 through -007 in the follow-up builder pass.
   production build passed. Full PostgreSQL `make check` and browser re-proof remain for the
   independent auditor on the remediation commit. No production database, pack binding,
   section or deploy was touched.
+
+### Remediation for AUD-CW-2026-12-22-001 through -004 (2026-12-22)
+
+- **001 (opening portfolios only on six exact names / no Create-team profile):** competitive
+  readiness now publishes the ordered company names; Instructor Setup creates teams as the
+  next unused company (`Ampfield Energy` → `Cellmark Power` → … → `Brimstone Cells`, then a
+  unique `Team N` fallback) and provides a setup-only team name/company editor using the
+  rename route. The industry-board caption is conditional on profiled vs generic teams.
+- **002 (baseline-only shift / double affinity / fixed incumbent scale):** baseline score
+  is the common scorecard applied to the deterministic opening snapshot; no additive
+  baseline-only index shift. Strategy affinity is applied once. Profiled incumbent opening
+  scale is calibrated to 40% combined share for any team count, and profile cost
+  multipliers/neutral opening cost are recalibrated so empty opening closes keep every
+  profile viable and all score deltas are explained through the normal bridges.
+- **003 (double-click duplicate Create team):** Create team is guarded by a synchronous
+  ref + disabled busy state, waits for the roster reload before setting its notice, and
+  the team service trims names and refuses case-insensitive duplicates on create and rename.
+- **004 (stale incumbent segment chips):** the presenter builds incumbent segment chips
+  from the latest per-segment share history instead of the opening mix, so `Share now` and
+  segment chips update together after a close; revenue/operating margin remain null because
+  incumbents are non-player leaders.
+- **Pack boundary:** `quellis_transformation@0.9.0` bytes/digest remain frozen
+  (`ae8ba6c4…`); all remediation changes are engine/API/UI/tests. Pack 0.7.0 and 0.8.0
+  remain untouched.
 
 ## 12. Parameters/choices left for review after prototype
 

@@ -196,10 +196,13 @@ def check_competition_calibration(content: dict[str, Any]) -> dict[str, Any]:
     block = content["competition"]
 
     # --- baseline parity ---------------------------------------------------
+    # Compare teams with identical starting profiles, strategy and objectives. Different
+    # strategies act causally through segment affinity and pricing, so their genuine
+    # baseline indices are expected to differ.
     probe = new_section(block, [
         {"key": "a", "name": "A", "strategy": "cost_leadership", "objectives": ["operational_excellence"]},
-        {"key": "b", "name": "B", "strategy": "differentiation", "objectives": ["innovation"]},
-        {"key": "c", "name": "C", "strategy": "customer_supplier_intimacy", "objectives": ["customer_supplier_intimacy"]},
+        {"key": "b", "name": "B", "strategy": "cost_leadership", "objectives": ["operational_excellence"]},
+        {"key": "c", "name": "C", "strategy": "cost_leadership", "objectives": ["operational_excellence"]},
     ])
     baseline_scores = [team.baseline_score["firm_score"] for team in probe.teams]
     _check(checks, "Baseline normalized index is identical for identical starting profiles",

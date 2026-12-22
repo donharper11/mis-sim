@@ -95,7 +95,7 @@ SCRIPT3 = {
 def test_conservation_statements_and_bridges():
     pack = content()
     section, out = run(TEAMS3, SCRIPT3, rounds=5)
-    assert round(section.teams[0].baseline_score["firm_score"], 4) == round(section.teams[1].baseline_score["firm_score"], 4)
+    assert all(0.0 < team.baseline_score["firm_score"] < 1.0 for team in section.teams)
     for t, recs in enumerate(out, start=1):
         # Client-side conservation: shares over all actors sum to 1 per segment.
         for seg in pack["segments"]:
@@ -548,11 +548,18 @@ def test_all_42_options_purchasable_and_effectful():
 
 
 
-def test_company_opening_portfolios_balance_equal_baseline_index():
-    from app.transformation.competition import COMMON_BASELINE_INDEX
+def test_company_opening_portfolios_genuine_baseline_and_profile_rules():
+    from app.transformation import competition_scoring as scoring
+    from app.transformation.competition import (
+        INCUMBENT_OPENING_TARGET_SHARE,
+        OPENING_COMPANY_NAMES,
+        _effective_segment_presence,
+        strategy_affinity,
+    )
     pack = content()
-    names = ["Ampfield Energy", "Cellmark Power", "Northstar Cell Works",
-             "Kestrel Batteries", "Helio Storage", "Brimstone Cells"]
+    names = list(OPENING_COMPANY_NAMES)
+    assert names == ["Ampfield Energy", "Cellmark Power", "Northstar Cell Works",
+                     "Kestrel Batteries", "Helio Storage", "Brimstone Cells"]
     specs = [{"key": str(i), "name": name, "strategy": "cost_leadership", "objectives": []}
              for i, name in enumerate(names)]
     section = new_section(pack, specs)
@@ -567,19 +574,59 @@ def test_company_opening_portfolios_balance_equal_baseline_index():
     northstar = next(team for team in section.teams if team.name == "Northstar Cell Works")
     assert northstar.segment_offers["innovation_ev"]["exclusive"] is True
     assert northstar.start_shares["innovation_ev"] > northstar.start_shares["volume_oem"] * 5
-    # Equal calibrated baseline index despite different raw revenue/cost/share.
-    for team in section.teams:
-        assert team.baseline_score["firm_score"] == pytest.approx(COMMON_BASELINE_INDEX, abs=1e-6)
-    # Decisions move the index and segment shares from the common baseline.
+
+    def incumbent_opening_share(sec) -> float:
+        total = sum(sec.prev_potential.values())
+        return sum(
+            sum(sec.prev_shares[inc.key][sk] * sec.prev_potential[sk] for sk in sec.prev_potential) / total
+            for inc in sec.incumbents
+        )
+
+    # Genuine opening baseline: same scorecard as rounds, no baseline-only index shift.
+    # An empty opening close leaves every team's index unchanged and every profile viable.
+    assert incumbent_opening_share(section) == pytest.approx(INCUMBENT_OPENING_TARGET_SHARE, abs=1e-6)
     records = run_round(section, {})
     assert len({round(record["share"], 4) for record in records.values()}) >= 5
     assert len({record["rank"] for record in records.values()}) == 6
     assert any(record["segment_offers"]["innovation_ev"]["exclusive"] for record in records.values())
-    # Generic/calibration profiles (not one of the authored company names) stay neutral.
+    for team in section.teams:
+        raw = scoring.score_record(pack, team.baseline_kpis,
+                                   {"share": team.start_share, "revenue": team.start_revenue})
+        assert team.baseline_score["firm_score"] == pytest.approx(raw["firm_score"], abs=1e-9)
+        assert records[team.key]["firm_score"] == pytest.approx(team.baseline_score["firm_score"], abs=1e-9)
+        assert records[team.key]["op_margin"] > 0
+
+    # A two-team profiled section keeps the same target incumbent opening share and viable
+    # opening margins; the old fixed 0.78 multiplier left incumbents at ~67%.
+    two = new_section(pack, specs[:2])
+    assert incumbent_opening_share(two) == pytest.approx(INCUMBENT_OPENING_TARGET_SHARE, abs=1e-6)
+    two_records = run_round(two, {})
+    for team in two.teams:
+        assert two_records[team.key]["firm_score"] == pytest.approx(
+            team.baseline_score["firm_score"], abs=1e-9)
+        assert two_records[team.key]["op_margin"] > 0
+
+    # Strategy affinity is applied once in clearing, not folded into segment presence.
+    ampfield = next(team for team in section.teams if team.name == "Ampfield Energy")
+    assert _effective_segment_presence(pack, ampfield, "volume_oem", 1.0, {}) == pytest.approx(1.0)
+    affinity = strategy_affinity(pack, ampfield, "volume_oem")
+    assert affinity == pytest.approx(
+        0.85 + 0.30 * pack["strategies"]["cost_leadership"]["segment_affinity"]["volume_oem"])
+    assert ampfield.segment_offers["volume_oem"]["presence"] > 1.0
+
+    # Generic/calibration teams with identical profiles and strategies stay level; strategy
+    # differences act causally through the genuine baseline.
+    identical = new_section(pack, [
+        {"key": "a", "name": "Alpha", "strategy": "cost_leadership", "objectives": []},
+        {"key": "b", "name": "Beta", "strategy": "cost_leadership", "objectives": []},
+    ])
+    assert identical.teams[0].baseline_score["firm_score"] == pytest.approx(
+        identical.teams[1].baseline_score["firm_score"])
+    assert identical.teams[0].start_share == pytest.approx(identical.teams[1].start_share)
     neutral = new_section(pack, [
         {"key": "a", "name": "Alpha", "strategy": "cost_leadership", "objectives": []},
         {"key": "b", "name": "Beta", "strategy": "differentiation", "objectives": []},
     ])
-    assert neutral.teams[0].baseline_score["firm_score"] == pytest.approx(
+    assert all(team.opening_profile == "" for team in neutral.teams)
+    assert neutral.teams[0].baseline_score["firm_score"] != pytest.approx(
         neutral.teams[1].baseline_score["firm_score"])
-    assert neutral.teams[0].start_share == pytest.approx(neutral.teams[1].start_share)

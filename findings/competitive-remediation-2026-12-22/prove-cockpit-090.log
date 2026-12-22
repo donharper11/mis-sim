@@ -1,0 +1,11 @@
+cockpit 090 proof passed
+1. instructor created Section K, auto-named teams Ampfield Energy/Cellmark Power, renamed to Northstar Cell Works in setup, and started 10 rounds
+2. first login showed the Situation Brief with opening baseline and budget, dismissible to the open-round card
+3. industry board showed Ampfield Energy and Northstar Cell Works opening portfolios plus two differentiated incumbents
+4. stakeholder strip showed six groups, open budget $1.50M and distinct segment start shares ['Volume OEM: 70.7%', 'Premium ESS: 17.2%', 'Service & Industrial: 23.9%', 'Innovation & EV: 1.9%']
+5. all six explanation drawers opened and showed the pre-close empty state, then closed
+6. Strategy screen saved an IS objective and changed strategy to Differentiation in round 1
+7. instructor locked all teams and advanced from round 1 to round 2
+8. round-1 results showed KPI grid, statement balance/reconciliation and populated score/share/profit/units/suppliers drawers
+9. competitive Debrief showed score/share/profit/statements/trace tabs with the Decisions sidebar
+10. responsive sweep passed for 12 cockpit route/viewport checks at 1440/1280/1024/720

@@ -211,6 +211,14 @@ class TeamService:
         team_count = await session.scalar(select(func.count(Team.id)).where(Team.instance_id == instance_id))
         if team_count >= section.max_teams:
             raise PlatformConflict(f"This section allows at most {section.max_teams} teams.")
+        name = str(values.get("name") or "").strip()
+        if not name:
+            raise PlatformConflict("Team name is required")
+        duplicate = await session.scalar(select(Team.id).where(
+            Team.instance_id == instance_id, func.lower(Team.name) == name.lower()))
+        if duplicate is not None:
+            raise PlatformConflict(f"A team named {name} already exists in this section.")
+        values["name"] = name
         team = Team(instance_id=instance_id, section_id=section_id, **values)
         session.add(team)
         await session.flush()
@@ -231,7 +239,14 @@ class TeamService:
         if instance.status != "setup":
             raise PlatformConflict("Teams can only be changed while the simulation instance is in setup")
         team = await TeamService.read(session, team_id, instance_id=instance_id, section_id=section_id)
-        team.name = name
+        clean = str(name or "").strip()
+        if not clean:
+            raise PlatformConflict("Team name is required")
+        duplicate = await session.scalar(select(Team.id).where(
+            Team.instance_id == instance_id, Team.id != team_id, func.lower(Team.name) == clean.lower()))
+        if duplicate is not None:
+            raise PlatformConflict(f"A team named {clean} already exists in this section.")
+        team.name = clean
         await session.flush()
         return team
 

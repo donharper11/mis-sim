@@ -329,9 +329,19 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert view["enabled"] is True
                 assert len(view["options"]) == 42
                 comp = view["competition"]
-                assert comp["baseline"]["common_index"] > 0
+                assert comp["baseline"]["opening_index"] > 0
+                assert comp["baseline"]["common_index"] == pytest.approx(comp["baseline"]["opening_index"])
+                readiness = await client.get(f"/api/instructor/instances/{iid}/start-readiness", headers=rc._headers(data["owner"]))
+                assert readiness.status_code == 200, readiness.text
+                assert readiness.json()["opening_company_names"] == [
+                    "Ampfield Energy", "Cellmark Power", "Northstar Cell Works",
+                    "Kestrel Batteries", "Helio Storage", "Brimstone Cells"]
                 assert len(comp["industry_board"]) == 4
                 assert {b["kind"] for b in comp["industry_board"]} == {"team", "incumbent"}
+                incumbent_segments_before = {
+                    b["name"]: {s["key"]: s["share"] for s in b["segments"]}
+                    for b in comp["industry_board"] if b["kind"] == "incumbent"
+                }
                 assert [s["key"] for s in comp["stakeholder_strip"]] == [
                     "customers", "suppliers", "employees", "internal_units", "owners_board", "regulators_community"]
                 assert comp["latest"] is None
@@ -393,6 +403,13 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 # Team A bought MES; team B did not. Board should show their different positions.
                 board = {b["name"]: b for b in comp["industry_board"]}
                 assert board["Team A"]["share"] > 0 or board["Team B"]["share"] > 0
+                incumbent_segments_after = {
+                    b["name"]: {s["key"]: s["share"] for s in b["segments"]}
+                    for b in comp["industry_board"] if b["kind"] == "incumbent"
+                }
+                assert incumbent_segments_after != incumbent_segments_before
+                for segments in incumbent_segments_after.values():
+                    assert all(0.0 <= share <= 1.0 for share in segments.values())
                 # Round 2: pending strategy change visible and persisted via API PATCH.
                 resp2 = await client.get(f"/api/instances/{iid}/transformation", headers=rc._headers(data["student"]))
                 cur_rev = resp2.json()["revision"]

@@ -125,6 +125,7 @@ class SectionState:
     prev_choices: dict[str, dict[str, float]] = field(default_factory=dict)
     prev_shares: dict[str, dict[str, float]] = field(default_factory=dict)
     prev_potential: dict[str, float] = field(default_factory=dict)
+    incumbent_opening_scale: float = 1.0
 
     def all_actors(self) -> list[FirmState]:
         return [*self.teams, *self.incumbents]
@@ -228,7 +229,7 @@ def baseline_team_attributes() -> dict[str, float]:
 # and calibration teams without one of these names keep the neutral baseline.
 COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
     "Ampfield Energy": {
-        "cost_multiplier": 0.98,
+        "cost_multiplier": 0.90,
         "label": "Volume cost leader",
         "segments": {
             "volume_oem": {"presence": 1.15, "price_offset": -0.06, "exclusive": False,
@@ -243,7 +244,7 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "Cellmark Power": {
-        "cost_multiplier": 1.04,
+        "cost_multiplier": 1.05,
         "label": "Premium ESS specialist",
         "segments": {
             "volume_oem": {"presence": 0.35, "price_offset": 0.07, "exclusive": False,
@@ -271,7 +272,7 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "Kestrel Batteries": {
-        "cost_multiplier": 0.99,
+        "cost_multiplier": 0.91,
         "label": "High-volume value producer",
         "segments": {
             "volume_oem": {"presence": 1.20, "price_offset": -0.09, "exclusive": False,
@@ -300,7 +301,7 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "Brimstone Cells": {
-        "cost_multiplier": 1.02,
+        "cost_multiplier": 0.96,
         "label": "Mid-market generalist",
         "segments": {
             "volume_oem": {"presence": 0.90, "price_offset": -0.02, "exclusive": False,
@@ -315,6 +316,10 @@ COMPANY_OPENING_PROFILES: dict[str, dict[str, Any]] = {
     },
 }
 
+# Ordered company display names used by Instructor Setup when creating teams in a
+# competitive section. Each name attaches its authored opening portfolio.
+OPENING_COMPANY_NAMES = tuple(COMPANY_OPENING_PROFILES)
+
 # Compress raw authored presence scores into a balanced competitive range: leaders stay
 # strong, middles stay present, niche/weak offers remain viable rather than crushed.
 for _firm_profile in COMPANY_OPENING_PROFILES.values():
@@ -322,12 +327,12 @@ for _firm_profile in COMPANY_OPENING_PROFILES.values():
         _raw_presence = float(_offer.get("presence", 1.0))
         _offer["presence"] = round(min(1.25, 0.20 + 0.85 * (_raw_presence ** 0.7)), 4)
 
-COMMON_BASELINE_INDEX = 0.441
-# Incumbents begin with strong segment/product attributes, but not structural dominance:
-# their opening customer utility is scaled so the two incumbents hold roughly 40% combined
-# at kickoff, leaving ~60% contestable across the six teams. This flows through baseline
-# and every round's closed customer clearing (and share bridges).
-INCUMBENT_OPENING_SCALE = 0.78
+# Incumbents begin with strong segment/product attributes, but not structural dominance.
+# Profiled sections calibrate the opening incumbent utility scale so the two incumbents
+# hold the same target combined share regardless of how many student teams contest the
+# section. Generic/calibration sections keep scale 1.0.
+INCUMBENT_OPENING_TARGET_SHARE = 0.40
+INCUMBENT_OPENING_SCALE = 0.78  # legacy fallback for persisted pre-remediation 0.9 states
 
 
 def opening_profile_for(name: str) -> dict[str, Any] | None:
@@ -358,12 +363,16 @@ def _segment_capability_signal(pack: dict[str, Any], segment_key: str, E: dict[s
     return clamp(sum(float(w) * float(E.get(cap, 0.0) or 0.0) for cap, w in weights.items()), 0.0, 1.0)
 
 
+def strategy_affinity(pack: dict[str, Any], team: FirmState, segment_key: str) -> float:
+    """Strategy affinity multiplier for one customer segment (applied once)."""
+    strategy = pack["strategies"][team.strategy]
+    return 0.85 + 0.30 * float(strategy["segment_affinity"].get(segment_key, 0.5))
+
+
 def _effective_segment_presence(pack: dict[str, Any], team: FirmState, segment_key: str,
                                 base_presence: float, E: dict[str, float]) -> float:
-    strategy = pack["strategies"][team.strategy]
-    affinity = 0.85 + 0.30 * float(strategy["segment_affinity"].get(segment_key, 0.5))
     signal = _segment_capability_signal(pack, segment_key, E)
-    return clamp(base_presence * affinity * (1.0 + 0.25 * signal), 0.0, 1.40)
+    return clamp(base_presence * (1.0 + 0.25 * signal), 0.0, 1.40)
 
 
 def baseline_team_kpis(pack: dict[str, Any], firm: FirmState, initial_dq: float) -> dict[str, float]:
@@ -384,7 +393,7 @@ def baseline_team_kpis(pack: dict[str, Any], firm: FirmState, initial_dq: float)
         "close_days": 12.0,
         "forecast_accuracy": 0.35,
         "uptime": 0.93,
-        "inventory_turns": 12.0,
+        "inventory_turns": 30.0,
         "supplier_fill": 1.0,
         "inventory_accuracy": 0.85,
         "trained": 0.0,
@@ -454,7 +463,7 @@ def new_section(pack: dict[str, Any],
             opening_profile=str(team_name) if profile else "",
             brand_offsets={},
             segment_offers=segment_offers,
-            cost_multiplier=float((profile or {}).get("cost_multiplier", 1.0)),
+            cost_multiplier=float((profile or {}).get("cost_multiplier", 0.98)),
         )
         # Initial unit state: no adoption, neutral trust, starts from workaround.
         for unit_key in pack["unit_groups"]:
@@ -477,29 +486,15 @@ def new_section(pack: dict[str, Any],
     return section
 
 
-def _calibrated_baseline_score(pack: dict[str, Any], kpis: dict[str, float],
-                               firm_start: dict[str, float],
-                               target: float = COMMON_BASELINE_INDEX) -> dict[str, Any]:
-    """Anchor each profile's baseline score on the same common index.
+def _baseline_score(pack: dict[str, Any], kpis: dict[str, float],
+                    firm_start: dict[str, float]) -> dict[str, Any]:
+    """Score the opening position with the same scorecard used for every round.
 
-    Raw segment shares, revenues, margins and cost per kWh remain profile-specific; the
-    common scorecard index is calibrated to the same baseline (44.1%) so strengths and
-    weaknesses balance at kickoff.
+    There is no separate baseline-only index shift. Teams with identical starting profiles
+    receive identical opening indices; distinct opening portfolios can score differently on
+    the common scorecard scales and weights.
     """
-    base = scoring.score_record(pack, kpis, firm_start)
-    raw_indices = dict(base["kpi_indices"])
-    lo, hi = -1.0, 1.0
-    best = base
-    for _ in range(80):
-        mid = (lo + hi) / 2.0
-        adjusted = {key: clamp(value + mid, 0.0, 1.0) for key, value in raw_indices.items()}
-        result = scoring.score_from_indices(pack, adjusted)
-        best = result
-        if result["firm_score"] < target:
-            lo = mid
-        else:
-            hi = mid
-    return best
+    return scoring.score_record(pack, kpis, firm_start)
 
 
 def _baseline_segment_attrs(pack: dict[str, Any], firm: FirmState, segment_key: str) -> tuple[dict[str, float], dict[str, Any]]:
@@ -515,6 +510,26 @@ def _baseline_segment_attrs(pack: dict[str, Any], firm: FirmState, segment_key: 
     return attrs, offer
 
 
+def _opening_actor_utility(pack: dict[str, Any], seg: dict[str, Any], actor: FirmState,
+                           incumbent_scale: float) -> float:
+    market = pack["constants"]["market"]
+    if actor.is_incumbent:
+        return max(0.0, float(market["incumbent_affinity"]) * float(incumbent_scale)
+                   * segment_utility(seg, actor.attributes))
+    sk = seg["key"]
+    if actor.segment_offers:
+        offer = _segment_offer(actor, sk)
+        presence = float(offer.get("presence", 1.0))
+        if presence <= 1e-9:
+            return 0.0
+        attrs, _ = _baseline_segment_attrs(pack, actor, sk)
+        affinity = strategy_affinity(pack, actor, sk)
+        return max(0.0, affinity * segment_utility(seg, attrs) * presence
+                   + (0.10 if offer.get("exclusive") else 0.0))
+    affinity = strategy_affinity(pack, actor, sk)
+    return max(0.0, affinity * segment_utility(seg, actor.attributes))
+
+
 def _initialize_baseline(section: SectionState) -> None:
     pack = section.pack
     actors = section.all_actors()
@@ -525,28 +540,34 @@ def _initialize_baseline(section: SectionState) -> None:
         potential = segment_potential(pack, seg, 1)
         potential_by_seg[seg["key"]] = potential
         total_potential += potential
+    profiled = any(team.opening_profile for team in section.teams)
+    if profiled:
+        def _incumbent_share(scale: float) -> float:
+            combined = 0.0
+            for seg in pack["segments"]:
+                utils = {actor.key: _opening_actor_utility(pack, seg, actor, scale) for actor in actors}
+                choices_seg = normalize_utilities(utils, float(seg["beta"]))
+                combined += potential_by_seg[seg["key"]] * sum(
+                    choices_seg.get(inc.key, 0.0) for inc in section.incumbents)
+            return combined / total_potential if total_potential else 0.0
+
+        lo, hi = 0.0, 2.0
+        for _ in range(60):
+            mid = (lo + hi) / 2.0
+            if _incumbent_share(mid) < INCUMBENT_OPENING_TARGET_SHARE:
+                lo = mid
+            else:
+                hi = mid
+        section.incumbent_opening_scale = (lo + hi) / 2.0
+    else:
+        section.incumbent_opening_scale = 1.0
     raw_utils: dict[str, dict[str, float]] = {actor.key: {} for actor in actors}
     choices: dict[str, dict[str, float]] = {actor.key: {} for actor in actors}
     for seg in pack["segments"]:
         sk = seg["key"]
         present_utils: dict[str, float] = {}
         for actor in actors:
-            if actor.is_incumbent:
-                incumbent_scale = (INCUMBENT_OPENING_SCALE
-                                   if any(team.opening_profile for team in section.teams) else 1.0)
-                u = (float(market["incumbent_affinity"]) * incumbent_scale
-                     * segment_utility(seg, actor.attributes))
-            elif actor.segment_offers:
-                offer = _segment_offer(actor, sk)
-                presence = float(offer.get("presence", 1.0))
-                if presence <= 1e-9:
-                    raw_utils[actor.key][sk] = 0.0
-                    continue
-                attrs, _ = _baseline_segment_attrs(pack, actor, sk)
-                u = segment_utility(seg, attrs) * presence + (0.10 if offer.get("exclusive") else 0.0)
-            else:
-                u = segment_utility(seg, actor.attributes)
-            u = max(0.0, float(u))
+            u = _opening_actor_utility(pack, seg, actor, section.incumbent_opening_scale)
             raw_utils[actor.key][sk] = u
             present_utils[actor.key] = u
         normalized = normalize_utilities(present_utils, float(seg["beta"]))
@@ -598,7 +619,16 @@ def _initialize_baseline(section: SectionState) -> None:
         op = revenue - materials - conversion - unit_run_base
         team.baseline_kpis["op_margin"] = op / revenue if revenue else 0.0
         team.baseline_kpis["cost_kwh"] = (materials + conversion) / demand * 1000.0
-        team.baseline_score = _calibrated_baseline_score(pack, team.baseline_kpis, _firm_start(team))
+        team.baseline_score = _baseline_score(pack, team.baseline_kpis, _firm_start(team))
+    # Align the opening baseline with the deterministic no-decision opening round for
+    # every section. Teams with identical starting profiles receive the same index, and
+    # an empty first close uses the same scoring basis without a baseline-only shift.
+    probe = copy.deepcopy(section)
+    opening_records = _run_round_impl(probe, {}, external_effects=None)
+    for team in section.teams:
+        record = opening_records[team.key]
+        team.baseline_kpis = dict(record["kpis"])
+        team.baseline_score = _baseline_score(pack, team.baseline_kpis, _firm_start(team))
 
 
 def _firm_start(firm: FirmState) -> dict[str, float]:
@@ -1863,17 +1893,14 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         sk = seg["key"]
         for actor in actors:
             if actor.is_incumbent:
-                incumbent_scale = (INCUMBENT_OPENING_SCALE
-                                   if any(team.opening_profile for team in section.teams) else 1.0)
-                affinity = float(c["market"]["incumbent_affinity"]) * incumbent_scale
+                affinity = float(c["market"]["incumbent_affinity"]) * float(section.incumbent_opening_scale)
                 u_cur[actor.key][sk] = affinity * segment_utility(seg, actor.attributes)
             else:
                 runtime_offer = firmware[actor.key]["segment_offers"][sk]
                 if float(runtime_offer.get("presence", 0.0)) <= 1e-9:
                     u_cur[actor.key][sk] = 0.0
                     continue
-                strategy = pack["strategies"][actor.strategy]
-                affinity = 0.85 + 0.30 * float(strategy["segment_affinity"].get(sk, 0.5))
+                affinity = strategy_affinity(pack, actor, sk)
                 u_cur[actor.key][sk] = (
                     affinity * segment_utility(seg, runtime_offer["attrs"]) * float(runtime_offer["presence"])
                     + float(runtime_offer.get("exclusive_bonus", 0.0))
@@ -2452,6 +2479,7 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
         "prev_choices": section.prev_choices,
         "prev_shares": section.prev_shares,
         "prev_potential": section.prev_potential,
+        "incumbent_opening_scale": section.incumbent_opening_scale,
         "teams": [_firm_to_state(team) for team in section.teams],
         "incumbents": [_firm_to_state(inc) for inc in section.incumbents],
     }
@@ -2466,6 +2494,12 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
             firm.records = list(records_by_team.get(firm.key) or [])
         teams.append(firm)
     incumbents = [_firm_from_state(row, keep_records=False) for row in (state.get("incumbents") or [])]
+    if "incumbent_opening_scale" in state:
+        scale = float(state["incumbent_opening_scale"])
+    elif any(team.opening_profile for team in teams):
+        scale = INCUMBENT_OPENING_SCALE
+    else:
+        scale = 1.0
     return SectionState(
         pack=pack,
         teams=teams,
@@ -2475,4 +2509,5 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
         prev_choices=copy.deepcopy(state.get("prev_choices") or {}),
         prev_shares=copy.deepcopy(state.get("prev_shares") or {}),
         prev_potential=copy.deepcopy(state.get("prev_potential") or {}),
+        incumbent_opening_scale=scale,
     )

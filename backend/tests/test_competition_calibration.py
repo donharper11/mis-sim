@@ -9,6 +9,7 @@ import pytest
 
 from app.simulation.content import load_runtime_pack
 from app.transformation import competition_explain as explain
+from app.transformation import competition_scoring as scoring
 from app.transformation.competition import DecisionError, new_section, run_round
 from app.transformation.competition_calibrate import (
     ALIGNED,
@@ -142,10 +143,13 @@ def test_scripted_scenarios_deterministic_and_conserved():
             assert total_alloc <= cap + 1e-6
             if latest[next(iter(latest))]["suppliers"][skey]["total_want"] >= cap - 1e-9:
                 assert abs(total_alloc - cap) < 1e-5
-    # Baseline index equal within each section.
+    # Genuine baseline: each opening index is the common scorecard applied to its baseline
+    # KPIs (no baseline-only shift); identical profiles/strategies are checked by the gate.
     for section in (first, six):
-        base = [team.baseline_score["firm_score"] for team in section.teams]
-        assert max(base) - min(base) < 1e-9
+        for team in section.teams:
+            raw = scoring.score_record(section.pack, team.baseline_kpis,
+                                       {"share": team.start_share, "revenue": team.start_revenue})
+            assert team.baseline_score["firm_score"] == pytest.approx(raw["firm_score"], abs=1e-9)
 
 
 def test_ordering_viability_and_no_dominance(report):
