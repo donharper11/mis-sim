@@ -1,30 +1,39 @@
 # MIS Simulation — prioritized work and agent handoff
 
 Updated 2026-12-22. Checkpoint branch `build/readiness-2026-10-06`; current local candidate
-**`994306e`** (pushed to origin and verified 2026-12-22). Live production remains pack
-**0.8.0**; the last independent audit of 0.8.0 at code `f042709` passed for new sections
-with `AUD-2026-12-19-002` corrected. The local 0.9.0 competitive-model candidate completed
-an initial audit (`c47f184`, findings `AUD-CW-2026-12-20-001..007`) and remediation re-audit
-(`ca61bd4`, Pass); the five follow-up commits through `994306e` are under independent
-re-audit. Run `deploy/deploy.sh --check` for the exact live/build stamp (the final
-docs/status commit follows each code commit). User resumed implementation on 2026-10-07;
-READY-003 instructor start and later readiness items are recorded below. Preserve
-pre-existing changes; do not reset the tree.
+**`994306e`** (pushed to origin and verified 2026-12-22). Production serves `994306e` with
+`quellis_transformation@0.9.0` registered and Section D active at round 1 (read-only auditor
+observation 2026-12-22); Sections A/B remain 0.8.0 active, C and S archived; this work did
+not modify production. The 0.8.0 independent audit at code `f042709` passed for new
+sections with `AUD-2026-12-19-002` corrected. The 0.9.0 candidate completed an initial audit
+(`c47f184`, findings `AUD-CW-2026-12-20-001..007`) and remediation re-audit (`ca61bd4`,
+Pass); the 2026-12-22 re-audit of `ca61bd4`–`994306e` returned **Partial**: 001–007 closed
+and four new non-blocking findings `AUD-CW-2026-12-22-001..004` are open. Builder
+remediation is on branch `build/competitive-remediation-20261222` (`0862c20`), awaiting a
+fresh re-audit and human acceptance. Run `deploy/deploy.sh --check` for the exact
+live/build stamp (the final docs/status commit follows each code commit). User resumed
+implementation on 2026-10-07; READY-003 instructor start and later readiness items are
+recorded below. Preserve pre-existing changes; do not reset the tree.
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
 
-## 2026-12-20/21 — competitive causal model 0.9.0 (local candidate; re-audit in progress)
+## 2026-12-20/21 — competitive causal model 0.9.0 (re-audit Partial; remediation branch prepared)
 
 User premise: the transformation simulation runs a deterministic competitive causal model
 (closed customer/supplier/internal pools; strategy → objectives → capabilities → operations
 → statements → common scorecard; no cosmetic decisions). Spec:
 [design/17-competitive-causal-model-spec.md](design/17-competitive-causal-model-spec.md);
 wiring packet: [handoffs/competitive-wiring-2026-12-20/](handoffs/competitive-wiring-2026-12-20/);
-status and evidence: [docs/competitive-causal-model-0.9.0-2026-12-22.md](docs/competitive-causal-model-0.9.0-2026-12-22.md).
-**Live production remains 0.8.0**; no 0.9.0 registry row, section binding, migration or
-deploy was performed. Pack `quellis_transformation@0.9.0` content digest `ae8ba6c4f7e0…`;
-0.7.0/0.8.0 packs remain frozen.
+status and evidence: [docs/competitive-causal-model-0.9.0-2026-12-22.md](docs/competitive-causal-model-0.9.0-2026-12-22.md);
+remediation: [docs/competitive-remediation-2026-12-22.md](docs/competitive-remediation-2026-12-22.md)
+on branch `build/competitive-remediation-20261222` (`0862c20`).
+**Production observation (read-only auditor check, 2026-12-22):** public build `994306e`;
+`quellis_transformation@0.9.0` registered (`ae8ba6c4f7e0…`); **Section D is 0.9.0 active
+round 1**; Sections A/B are 0.8.0 active round 1; C and S are 0.8.0 archived. The auditor
+did not register/bind Section D, and this docs/remediation work did not touch production.
+Pack 0.7.0/0.8.0 remain frozen; accepting the wiring or live section remains the user's
+decision.
 
 - [x] **PROTOTYPE — DONE (2026-12-20/21):** spec, `backend/prototype/competitive_model/` and
   18 prototype tests (commit `e6cb09c`); WIRE-01..05 handoff packet (`ee1a642`).
@@ -45,12 +54,28 @@ deploy was performed. Pack `quellis_transformation@0.9.0` content digest `ae8ba6
   `scripts/register_transformation_090.py` (dry-run default; refuses digest change when
   bound) and [0.9.0 release/switch plan](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md).
   Nothing was applied to production.
-- [~] **INDEPENDENT RE-AUDIT OF `994306e` — IN PROGRESS (started 2026-12-22):** auditor
-  worktree `/home/ubuntu/projects/mis-sim-audit-cw-994306e`; report not yet issued. No
-  acceptance is self-awarded.
+- [x] **RE-AUDIT OF `994306e` — PARTIAL (2026-12-22):** report
+  `/home/ubuntu/projects/mis-sim-audit-cw-994306e/findings/competitive-wiring-2026-12-22-994306e.md`
+  in the auditor worktree. Findings 001–007 were re-run and closed; four new non-blocking
+  findings are open: **001** opening profiles only on six exact display names/no Create-team
+  rename, **002** baseline-only 44.1% shift/empty-close jump/double affinity/two-team
+  incumbent 67%, **003** double-click Create team duplicate, **004** stale incumbent
+  segment chips after close. Disposable PostgreSQL gate: 1170 passed, 358 warnings, 866.21s,
+  all guards green; browser proof 13 checks passed. QA-05 remains open; no acceptance
+  self-awarded.
+- [x] **REMEDIATION FOR 001–004 — BUILT ON `build/competitive-remediation-20261222`
+  (2026-12-22, commit `0862c20`):** team auto-naming/next company + setup rename + duplicate
+  name refusal + create-team busy/ref guard; single strategy affinity; genuine opening
+  baseline via same scorecard/deterministic opening snapshot; profiled incumbent 40%
+  opening scale for any team count; recalibrated profile/neutral opening costs; incumbent
+  segment chips use latest per-segment history. Builder checks: 140 focused tests + 1 skipped,
+  18 prototype tests, calibration 41/41, frontend lint/build, `prove_cockpit_090.py`
+  (10 functional + 12 responsive checks). Not merged or deployed; full PostgreSQL gate and
+  fresh re-audit remain open.
 - [ ] **HUMAN ACCEPTANCE + 0.9.0 RELEASE DECISION — WAITING:** user acceptance of the model
-  and plant constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`), then explicit
-  authorization for deploy/registration and new-section-only binding.
+  and plant constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`), review of the four
+  findings and remediation branch, then explicit authorization for deploy/registration and
+  new-section-only binding. QA-05 final acceptance remains user/reviewer.
 
 ## 2026-12-16 — rival companies, starting estate, visual redesign and pack calibration
 

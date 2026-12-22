@@ -20,10 +20,11 @@ experience remains pack **0.8.0**.
 - Pack contents: 42 options, 9 production units (273 users), 5 add-ons, 4 strategies and
   objectives, 4 customer segments, 3 suppliers, 2 incumbents, 9 programmes (8 authored plus
   change sprint), 4 hire roles and 21 KPIs.
-- Production boundary (read-only audit check on 2026-12-21): no 0.9.0 casepack row;
-  Sections A/B/C on 0.8.0 round 1 active; Section S on 0.8.0 round 6 archived; public build
-  `28c38e9`. No production registration, binding, migration or deploy was performed for
-  0.9.0.
+- Production boundary (read-only auditor observation on 2026-12-22; not acceptance):
+  public build `994306e`; `quellis_transformation@0.9.0` registered (`ae8ba6c4f7e0…`);
+  **Section D is 0.9.0 active at round 1**; Sections A/B are 0.8.0 active round 1; Section
+  C is 0.8.0 archived round 1; Section S is 0.8.0 archived round 6. The auditor did not
+  register or bind Section D, and the docs/remediation work did not modify production.
 
 ## Build history
 
@@ -57,19 +58,26 @@ Module-to-evidence mapping is in
   frontend diff from `c47f184` was empty. Report:
   `/home/ubuntu/projects/mis-sim-audit-cw-ca61bd4/findings/competitive-wiring-2026-12-21-ca61bd4.md`
   in the auditor worktree.
-- **Current re-audit:** the five commits after `ca61bd4` (`cd13076` through `994306e`)
-  changed the competition engine, runtime, presenters, scoring, cockpit and spec.
-  The active auditor worktree `/home/ubuntu/projects/mis-sim-audit-cw-994306e` is pinned to
-  `994306e`; its report was not yet issued on 2026-12-22. **No acceptance is claimed for
-  `994306e`.** The audit reports remain in their auditor worktrees and were not copied or
-  altered here.
+- **Re-audit of `ca61bd4`–`994306e` (2026-12-22):** **Partial**. Findings 001–007 were
+  re-run and closed again; four new non-blocking findings are open:
+  `AUD-CW-2026-12-22-001` (opening profiles only on six exact names / no Create-team
+  rename), `002` (baseline-only 44.1% shift, empty-close jump, double affinity, two-team
+  incumbent scale), `003` (double-click Create team duplicate), and `004` (stale incumbent
+  segment chips after close). Disposable PostgreSQL gate: **1170 passed**, 358 warnings,
+  866.21s, all guards green; browser proof **13 checks** passed. Report:
+  `/home/ubuntu/projects/mis-sim-audit-cw-994306e/findings/competitive-wiring-2026-12-22-994306e.md`
+  in the auditor worktree. **No acceptance is claimed for `994306e`.** Builder remediation
+  for 001–004 is on branch `build/competitive-remediation-20261222` (`0862c20`); see
+  [remediation](competitive-remediation-2026-12-22.md). The audit reports remain in their
+  auditor worktrees and were not copied or altered here.
 
 ## Calibration (builder run on `994306e`)
 
 `backend/scripts/calibrate_transformation_090.py` reports **41/41 checks passing**
 ([log](../findings/competitive-wiring-2026-12-22/calibration-090.log)):
 
-- baseline normalized index is identical for identical starting profiles (`0.441`);
+- baseline normalized index is identical for identical starting profiles (`0.441` on
+  `994306e`; re-audit finding 002 was corrected on the remediation branch);
 - plant constants `conversion_fixed = 1.4` and `unit_run_base = 2.9` are the economic
   retune that keeps six-team competent cost leadership viable; they remain a human
   acceptance decision;
@@ -123,13 +131,19 @@ round 2 active and round-1 digest `ae8ba6c4…`.
 
 ## Open boundary
 
-1. **Independent re-audit of `994306e` must finish and pass** (worktree
-   `mis-sim-audit-cw-994306e`); no acceptance is self-awarded.
-2. **Human acceptance** of the 0.9 competitive model, including the retuned plant constants
+1. **Fresh re-audit of the remediation branch** (`build/competitive-remediation-20261222`,
+   `0862c20`) and full PostgreSQL gate remain open; the 2026-12-22 re-audit of `994306e`
+   was **Partial** with four non-blocking findings. No acceptance is self-awarded.
+2. **Production observation is not acceptance:** read-only 2026-12-22 evidence shows build
+   `994306e`, 0.9.0 registered and **Section D active at round 1**; A/B are 0.8.0 active and
+   C/S archived. The auditor did not register/bind Section D; this docs/remediation work
+   did not modify production. Accepting the wiring or live section remains the user's
+   decision.
+3. **Human acceptance** of the 0.9 competitive model, including the retuned plant constants
    (`conversion_fixed = 1.4`, `unit_run_base = 2.9`) and calibration margins.
-3. **User authorization** is required before any code deploy, pack registration, section
+4. **User authorization** is required before any code deploy, pack registration, section
    binding or migration. Recommended path: deploy code, register 0.9.0, then bind **new**
    sections only; do not rebind live 0.8.0 Sections A/B/C or Section S.
-4. QA-05 final acceptance remains external/open; PILOT-03 (human playthrough on the live
+5. QA-05 final acceptance remains external/open; PILOT-03 (human playthrough on the live
    0.8.0 six-team Section C), AI-01–04, the second vertical and the observed human pilot
    remain open.

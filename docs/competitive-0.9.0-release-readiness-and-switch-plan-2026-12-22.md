@@ -15,28 +15,34 @@ to production. Independent re-audit and explicit user authorization are precondi
 - Frozen packs: 0.7.0 file sha256 `b487377d…` / registry digest `76422d01…`; 0.8.0 file
   sha256 `99e157f8…` / registry digest `2949fd8e…`. 0.8.0 calibration and live sections are
   preserved.
-- Production remains on **0.8.0**: Sections A/B/C active at round 1, Section S archived at
-  round 6; no 0.9.0 casepack row (read-only check 2026-12-21, public build `28c38e9`).
-  **No production registration, binding, migration or deployment has been performed.**
+- Production observation (read-only auditor check 2026-12-22; not acceptance): public
+  build `994306e`; `quellis_transformation@0.9.0` registered; **Section D is 0.9.0 active
+  round 1**; Sections A/B are 0.8.0 active round 1; C and S are 0.8.0 archived. The auditor
+  did not register or bind Section D, and this work performed no production action.
 - Audit status: initial audit at `c47f184` produced findings
   `AUD-CW-2026-12-20-001..007`; remediation `ca61bd4` re-audit passed (1169-test PostgreSQL
-  gate, all guards green). Five follow-up commits (`cd13076`–`994306e`) are under active
-  independent re-audit in `/home/ubuntu/projects/mis-sim-audit-cw-994306e`; no report or
-  acceptance exists yet.
-- Builder evidence summary:
-  [competitive causal model 0.9.0](competitive-causal-model-0.9.0-2026-12-22.md).
+  gate, all guards green). The 2026-12-22 re-audit of `ca61bd4`–`994306e` returned
+  **Partial**: 001–007 closed, four new non-blocking findings `AUD-CW-2026-12-22-001..004`
+  open. Remediation is on branch `build/competitive-remediation-20261222` (`0862c20`);
+  fresh re-audit and user acceptance remain open.
+- Builder evidence summaries:
+  [competitive causal model 0.9.0](competitive-causal-model-0.9.0-2026-12-22.md) and
+  [remediation for 001–004](competitive-remediation-2026-12-22.md).
 
 ## Preconditions before any production action
 
 All must be true before running `register_transformation_090.py --apply` or
 `deploy/deploy.sh` for 0.9.0:
 
-1. Independent re-audit of `994306e` (or its audited successor) is **PASS** and its report
-   is recorded.
+1. The 2026-12-22 re-audit of `994306e` was **Partial** (findings 001–007 closed; new
+   findings `AUD-CW-2026-12-22-001..004` open). A fresh independent re-audit of the
+   remediation branch `build/competitive-remediation-20261222` (`0862c20`) or its audited
+   successor must be **PASS** and its report recorded.
 2. The user has explicitly accepted the 0.9 competitive model, including the retuned plant
    constants `conversion_fixed = 1.4` and `unit_run_base = 2.9` and the 41-check calibration
    outcomes.
-3. The user has explicitly authorized deployment and pack registration.
+3. The user has explicitly authorized deployment, registration, and the disposition of the
+   live Section D observed on 2026-12-22 (build `994306e`, 0.9.0 active round 1).
 4. A pre-release database backup is confirmed, and a disposable PostgreSQL copy has been
    used to rehearse any database step.
 5. The release commit is clean, pushed, and matches the audited candidate.
