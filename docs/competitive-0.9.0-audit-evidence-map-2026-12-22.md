@@ -1,8 +1,17 @@
 # Competitive 0.9.0 remediation — audit evidence map
 
-Date: 2026-12-22. Purpose: answer likely re-audit questions on candidate
-`e0a191a1d1d950e36e7994029d56db052df7914a`. **The audit candidate is frozen; this map is
-on a separate release-prep branch and does not alter `e0a191a`.**
+Date: 2026-12-22. Purpose: answer re-audit questions on candidate
+`e0a191a1d1d950e36e7994029d56db052df7914a` and its audited docs successor
+`010e95788e55e3d3f863edd0f89301daacf141f4`. **The audit candidate is frozen; this map is
+on a separate release-prep branch and does not alter either commit.**
+
+**Audit outcome:** `010e957` is **Pass** (confirmation note
+`mis-sim-audit-cw-e0a191a/findings/competitive-wiring-2026-12-22-010e957.md`). It closes
+`AUD-CW-2026-12-22-005` (stale calibration figures in `design/17`); all findings
+`AUD-CW-2026-12-20-001..007` and `AUD-CW-2026-12-22-001..004` remain closed. The product
+tree is unchanged from `e0a191a`, so the full PostgreSQL gate (1172 passed, 366 warnings,
+866.79s, guards green) and browser proof carry forward. QA-05 and human acceptance remain
+open.
 
 Candidate lineage:
 
@@ -10,7 +19,8 @@ Candidate lineage:
 - `0862c20` — remediation for `AUD-CW-2026-12-22-001..004`
 - `a610997` — docs/status reconciliation (merged)
 - `5e8da8f` — merge commit; **exact product/proof tree gated** (1172 tests, 13 guards)
-- `e0a191a` — evidence-only commit on top of `5e8da8f`
+- `e0a191a` — evidence-only commit on top of `5e8da8f`; re-audit Partial only for doc finding 005
+- `010e957` — docs-only fix for finding 005; **independent audit PASS**; product tree identical to `e0a191a`
 
 ## Finding-to-evidence map
 

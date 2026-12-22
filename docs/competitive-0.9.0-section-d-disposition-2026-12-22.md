@@ -1,13 +1,15 @@
 # Competitive 0.9.0 — live Section D disposition options
 
-Date: 2026-12-22. **Decision support only; no production action has been taken.** This
-document assumes the independent re-audit of `e0a191a` is still underway and that the user
-will decide only after the report and explicit authorization.
+Date: 2026-12-22. **Decision support only; no production action has been taken.**
+Independent audit confirmation is now **Pass on `010e957`** (finding 005 closed; no
+findings open; QA-05 and human acceptance remain open). The user still decides the
+acceptance and explicitly authorizes any deploy/Section D change.
 
 ## 1. What is known about live Section D (read-only auditor observation, 2026-12-22)
 
-- Production build is `994306e` — the **pre-remediation** baseline with the four open
-  findings (`AUD-CW-2026-12-22-001..004`).
+- Production build is `994306e` — the **pre-remediation** baseline. Its four findings
+  (`AUD-CW-2026-12-22-001..004`) are closed in the audited code at `010e957` but not yet
+  deployed to production.
 - `quellis_transformation@0.9.0` is registered (digest `ae8ba6c4…`).
 - **Section D is 0.9.0, active, round 1**; Sections A/B are 0.8.0 active round 1; C and S
   are 0.8.0 archived. The auditor did not register/bind D, and no remediation/release-prep
@@ -49,17 +51,17 @@ loss**, so there is no tradeoff left in favor of continuing the persisted sectio
 | **D. After audit PASS + authorization: deploy audited code and continue D** | Deploy exact audited commit; D stays the same bound 0.9.0 section; resume play. | Audit PASS; acceptance; explicit authorization; backup; acknowledgment of persisted-state limitation. | No roster/section migration; keeps current section id/teams. | D keeps old persisted baseline and legacy 0.78 incumbent fallback, so it will not match the remediated model or clean acceptance evidence; mid-section code/state mix can confuse debrief/baseline comparisons. Use only if preserving D’s progress outweighs consistency, and record the limitation. |
 | **E. Accept D as-is and leave build unchanged** | No deploy; explicitly accept current limitations for D. | Explicit acceptance of known limitations. | No work. | Not recommended toward production quality; leaves four findings live and 0.9.0 not production-accepted. |
 
-## 4. Recommended decision flow (updated with user confirmation)
+## 4. Recommended decision flow (audit PASS on `010e957`; awaiting user decision)
 
-1. **Now (audit underway):** leave production and D untouched. Because nobody has joined or
-   been invited to D, there is no student exposure requiring a pause; D can remain an
-   unshared observation section at round 1 while the audit runs.
-2. **When audit report arrives:**
-   - If **PASS**, record acceptance; if the user authorizes deployment, use **Option C**:
-     deploy the exact audited commit, archive D, and create a fresh 0.9.0 section. This is
-     now the clear default: no student data loss, no student disruption, and the fresh
-     section gets the remediated baseline/calibration semantics.
-   - If **Partial/FAIL**, do not deploy; keep D unshared/observation-only and remediate.
+1. **Now:** leave production and D untouched. Independent audit confirmation is **Pass on
+   `010e957`** (finding 005 closed; no findings open). Because nobody has joined or been
+   invited to D, there is no student exposure requiring a pause; D can remain an unshared
+   observation section at round 1.
+2. **Next (user-only):** record acceptance of the model semantics and plant constants, then
+   explicitly authorize deployment and the Section D disposition. If authorized, use
+   **Option C**: deploy the exact audited commit `010e957`, archive D, and create a fresh
+   0.9.0 section. This is the clear default: no student data loss, no student disruption,
+   and the fresh section gets the remediated baseline/calibration semantics.
 3. **Before any archive/create (only after authorization):** take a fresh backup; record
    D’s current unplayed state (round 1, no results/roster activity); follow
    [deployment/rollback runbook](competitive-0.9.0-remediation-deployment-rollback-2026-12-22.md).
@@ -73,7 +75,8 @@ loss**, so there is no tradeoff left in favor of continuing the persisted sectio
 - Is the fresh replacement section intended for graded student use, a demo/observation, or
   internal verification? (Affects roster/timing, not the archive/recreate choice.)
 - Who is the acceptance owner for the audit report and release authorization?
-- After audit PASS, does the user authorize deployment + Section D archive/recreate?
+- Does the user authorize deployment of `010e957` + Section D archive/recreate? (Audit
+  PASS is already achieved.)
 
 Confirmed answered (2026-12-22): Section D has no joined/played/submitted activity and is
 not shared with students.

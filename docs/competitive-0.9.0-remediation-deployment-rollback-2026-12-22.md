@@ -7,13 +7,14 @@ candidate branch, or the audited worktree.
 
 ## 1. Preconditions (all required)
 
-1. **Audit PASS** on the exact commit to deploy (`e0a191a1d1d950e36e7994029d56db052df7914a`
-   or its audited successor), with the report recorded. The 2026-12-22 re-audit of
-   `e0a191a` returned **Partial** with only documentation finding 005 open (all other
-   findings closed; nothing a blocker). The docs-only fix is `010e957` on
-   `build/competitive-docfix-005-20261222`; obtain auditor confirmation of that correction
-   (and PASS on the exact release commit) before deploying. If any docs/evidence commit is
-   added after audit, either deploy the exact audited commit or obtain explicit auditor
+1. **Audit PASS** on the exact commit to deploy: **`010e95788e55e3d3f863edd0f89301daacf141f4`**
+   on `build/competitive-docfix-005-20261222`. The independent confirmation note
+   `mis-sim-audit-cw-e0a191a/findings/competitive-wiring-2026-12-22-010e957.md` reports
+   **Pass**: `AUD-CW-2026-12-22-005` is closed; findings `AUD-CW-2026-12-20-001..007` and
+   `AUD-CW-2026-12-22-001..004` stay closed; no findings remain open. The product tree is
+   identical to `e0a191a`; the `e0a191a` gate/browser evidence (1172 passed, 366 warnings,
+   866.79s, guards green; browser proof clean) carries forward. If any docs/evidence commit
+   is added after audit, either deploy the exact audited commit or obtain explicit auditor
    confirmation that the delta is docs-only.
 2. **User acceptance** of the 0.9 model semantics and plant constants
    (`conversion_fixed = 1.4`, `unit_run_base = 2.9`), recorded via the

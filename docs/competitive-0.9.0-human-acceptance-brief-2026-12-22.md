@@ -1,9 +1,11 @@
 # Competitive 0.9.0 — human acceptance brief (remediation candidate)
 
-Date: 2026-12-22. Status: **re-audit of `e0a191a` returned Partial with only documentation
-finding 005 open; fixed on docs-only branch `build/competitive-docfix-005-20261222`
-(`010e957`), awaiting auditor confirmation.** This brief does not self-award acceptance and
-does not authorize production changes.
+Date: 2026-12-22. Status: **independent audit PASS on release commit
+`010e95788e55e3d3f863edd0f89301daacf141f4`** (confirmation note
+`mis-sim-audit-cw-e0a191a/findings/competitive-wiring-2026-12-22-010e957.md`): finding 005
+is closed and findings `AUD-CW-2026-12-20-001..007` and
+`AUD-CW-2026-12-22-001..004` remain closed. No findings are open. **QA-05 and human
+acceptance remain open; this brief does not authorize production changes.**
 Companion documents (prepared on the isolated release-prep branch):
 
 - [Deployment and rollback runbook](competitive-0.9.0-remediation-deployment-rollback-2026-12-22.md)
@@ -74,12 +76,14 @@ Evidence logs are in `findings/competitive-remediation-2026-12-22/` and linked f
 
 ## 5. Known limits / open items (not hidden by this brief)
 
-- **Re-audit of `e0a191a` (2026-12-22): Partial, documentation-only.** Findings
-  `AUD-CW-2026-12-20-001..007` and `AUD-CW-2026-12-22-001..004` are closed by execution;
-  no finding is a blocker. Only `AUD-CW-2026-12-22-005` was open: `design/17` quoted stale
-  calibration figures. That documentation defect is corrected on docs-only branch
-  `build/competitive-docfix-005-20261222` (`010e957`; product code identical to
-  `e0a191a`) awaiting auditor confirmation. No acceptance is self-awarded.
+- **Audit outcome: PASS on `010e957` (2026-12-22).** The earlier re-audit of `e0a191a`
+  remains historical Partial (only doc finding 005 open). Its docs-only successor
+  `010e957` is **Pass** (confirmation note
+  `mis-sim-audit-cw-e0a191a/findings/competitive-wiring-2026-12-22-010e957.md`):
+  `AUD-CW-2026-12-22-005` is closed, findings `AUD-CW-2026-12-20-001..007` and
+  `AUD-CW-2026-12-22-001..004` remain closed, and no findings are open. Product code is
+  identical to `e0a191a`; the 1172-test PostgreSQL gate, 13 guards and browser proof carry
+  forward. No acceptance is self-awarded.
 - QA-05 final acceptance remains external/user; no human pilot has accepted the 0.9
   competitive model yet.
 - Production observation (read-only, 2026-12-22): build `994306e`; 0.9.0 registered;
@@ -99,9 +103,10 @@ Evidence logs are in `findings/competitive-remediation-2026-12-22/` and linked f
 - Instructor-entered names other than the six company names intentionally get neutral
   portfolios and the generic caption.
 
-## 6. Acceptance / decision record (complete after audit PASS)
+## 6. Acceptance / decision record (audit PASS recorded; human sign-off open)
 
-- Audit report path / result: ______________________________  Date: ____________
+- Audit report path / result: `mis-sim-audit-cw-e0a191a/findings/competitive-wiring-2026-12-22-010e957.md` — **PASS** (2026-12-22; finding 005 closed; no findings open)
+- Release commit: `010e95788e55e3d3f863edd0f89301daacf141f4`
 - Model semantics: [ ] Accepted  [ ] Accepted with notes  [ ] Deferred
 - Plant constants (1.4 / 2.9): [ ] Accepted  [ ] Rejected  [ ] Deferred
 - Section D disposition: [ ] Fresh section after deploy (recommended if unplayed)
