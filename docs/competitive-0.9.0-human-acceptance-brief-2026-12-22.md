@@ -1,7 +1,9 @@
 # Competitive 0.9.0 — human acceptance brief (remediation candidate)
 
-Date: 2026-12-22. Status: **prepared while independent re-audit of `e0a191a` is underway.**
-This brief does not self-award acceptance and does not authorize production changes.
+Date: 2026-12-22. Status: **re-audit of `e0a191a` returned Partial with only documentation
+finding 005 open; fixed on docs-only branch `build/competitive-docfix-005-20261222`
+(`010e957`), awaiting auditor confirmation.** This brief does not self-award acceptance and
+does not authorize production changes.
 Companion documents (prepared on the isolated release-prep branch):
 
 - [Deployment and rollback runbook](competitive-0.9.0-remediation-deployment-rollback-2026-12-22.md)
@@ -72,7 +74,12 @@ Evidence logs are in `findings/competitive-remediation-2026-12-22/` and linked f
 
 ## 5. Known limits / open items (not hidden by this brief)
 
-- Independent re-audit of `e0a191a` is still underway; no acceptance is self-awarded.
+- **Re-audit of `e0a191a` (2026-12-22): Partial, documentation-only.** Findings
+  `AUD-CW-2026-12-20-001..007` and `AUD-CW-2026-12-22-001..004` are closed by execution;
+  no finding is a blocker. Only `AUD-CW-2026-12-22-005` was open: `design/17` quoted stale
+  calibration figures. That documentation defect is corrected on docs-only branch
+  `build/competitive-docfix-005-20261222` (`010e957`; product code identical to
+  `e0a191a`) awaiting auditor confirmation. No acceptance is self-awarded.
 - QA-05 final acceptance remains external/user; no human pilot has accepted the 0.9
   competitive model yet.
 - Production observation (read-only, 2026-12-22): build `994306e`; 0.9.0 registered;
