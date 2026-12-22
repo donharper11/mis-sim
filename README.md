@@ -164,6 +164,10 @@ claimed here.
 | [`docs/competitive-causal-model-0.9.0-2026-12-22.md`](docs/competitive-causal-model-0.9.0-2026-12-22.md) | 0.9.0 competitive candidate: build history, audit/re-audit status, calibration and builder verification |
 | [`docs/competitive-remediation-2026-12-22.md`](docs/competitive-remediation-2026-12-22.md) | Remediation for re-audit findings 001–004 on consolidated `build/competitive-remediation-20261222` (docs merged at `5e8da8f`) |
 | [`docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md`](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md) | 0.9.0 preconditions, registration path, new-section-only switch path and rollback plan |
+| [`docs/competitive-0.9.0-human-acceptance-brief-2026-12-22.md`](docs/competitive-0.9.0-human-acceptance-brief-2026-12-22.md) | Human acceptance brief: plain-language findings 001–004, decision items, limits and sign-off record |
+| [`docs/competitive-0.9.0-remediation-deployment-rollback-2026-12-22.md`](docs/competitive-0.9.0-remediation-deployment-rollback-2026-12-22.md) | Deployment and rollback runbook for the audited remediation code (draft; requires audit PASS and authorization) |
+| [`docs/competitive-0.9.0-audit-evidence-map-2026-12-22.md`](docs/competitive-0.9.0-audit-evidence-map-2026-12-22.md) | Finding-to-code/test/proof evidence map for the frozen `e0a191a` re-audit candidate |
+| [`docs/competitive-0.9.0-section-d-disposition-2026-12-22.md`](docs/competitive-0.9.0-section-d-disposition-2026-12-22.md) | Live Section D options and persisted-state limitation; decision support only |
 | [`handoffs/competitive-wiring-2026-12-20/STATUS.md`](handoffs/competitive-wiring-2026-12-20/STATUS.md) | WIRE-01..05 module-to-evidence map, audit trail and active re-audit boundary |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
