@@ -1,0 +1,233 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "52.7% firm index \u00b7 rank 1 \u00b7 Contender"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 44,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 31,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Round 1 \u00b7 firm score 52.7%"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 20,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "52.7% firm index \u00b7 rank 1 \u00b7 Contender"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 44,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 31,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Round 1 \u00b7 firm score 52.7%"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 20,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "52.7% firm index \u00b7 rank 1 \u00b7 Contender"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 44,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 31,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Round 1 \u00b7 firm score 52.7%"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 20,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "52.7% firm index \u00b7 rank 1 \u00b7 Contender"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 44,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 31,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Round 1 \u00b7 firm score 52.7%"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 20,
+      "problems": []
+    }
+  ],
+  "problems": []
+}

@@ -2,8 +2,10 @@
 
 **Baseline commit:** `e6cb09c` (`Add competitive causal model prototype, spec and tests`).
 **Dispatch date:** 2026-12-20.
-**Status:** ready to dispatch — this packet is the trails for wiring agents. It is not
-production acceptance and not an audit report.
+**Status (2026-12-22):** executed in combined builder pass `c47f184`, audited, remediated in
+`ca61bd4`, and refined through `994306e`; see [`STATUS.md`](STATUS.md) for the
+module-to-evidence map and active re-audit boundary. This packet is not production
+acceptance or an audit report.
 
 This packet hands the approved prototype spec + tests to builder agents who will wire the
 competitive causal model into the real transformation runtime. Read this file, then

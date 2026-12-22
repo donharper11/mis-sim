@@ -1,8 +1,11 @@
 # 17 — Competitive Causal Model (prototype spec)
 
 Date: 2026-12-20
-Status: prototype specification (not wired into production; files under
-`backend/prototype/competitive_model/`)
+Status: wired into the 0.9.0 candidate (see §11b); production observation 2026-12-22 has
+`quellis_transformation@0.9.0` registered and Section D active round 1 (not accepted; the
+auditor did not register or bind it). Remediation for re-audit findings 001–004 is on
+branch `build/competitive-remediation-20261222`. Original prototype files remain under
+`backend/prototype/competitive_model/`.
 
 This spec captures the agreement reached in the 2026-12-20 design discussion. It is the
 trail for a runnable prototype and for later wiring agents. The goal is a single
@@ -656,6 +659,32 @@ AUD-CW-2026-12-20-001 through -007 in the follow-up builder pass.
   production build passed. Full PostgreSQL `make check` and browser re-proof remain for the
   independent auditor on the remediation commit. No production database, pack binding,
   section or deploy was touched.
+
+### Post-remediation follow-ups and re-audit status (2026-12-21/22)
+
+- Independent re-audit of remediation commit `ca61bd4` **passed** (findings
+  `AUD-CW-2026-12-20-001..007` closed by execution; 1169-test disposable PostgreSQL gate,
+  all guards green). Report:
+  `/home/ubuntu/projects/mis-sim-audit-cw-ca61bd4/findings/competitive-wiring-2026-12-21-ca61bd4.md`
+  in the auditor worktree. Playwright was not repeated there because the frontend diff from
+  `c47f184` was empty.
+- Five follow-up commits after that re-audit (`cd13076` company opening profiles,
+  `e6172e3`/`e4765c9` caption/lint fixes, `23f97b5` segment portfolio layer with equal
+  calibrated baseline index, `994306e` incumbent opening-share rebalance) changed the
+  engine/runtime/presenter/scoring/cockpit and were re-audited on 2026-12-22.
+- **Re-audit of `ca61bd4`–`994306e` (2026-12-22): Partial.** Findings
+  `AUD-CW-2026-12-20-001..007` were re-run and closed again; four new non-blocking findings
+  are open (`AUD-CW-2026-12-22-001..004`: opening-profile/team naming, baseline-only
+  shift/empty-close jump/double affinity/two-team incumbent scale, duplicate Create team
+  race, and stale incumbent segment chips). Disposable PostgreSQL gate: 1170 passed, 358
+  warnings, 866.21s, all guards green; browser proof 13 checks passed. Report:
+  `/home/ubuntu/projects/mis-sim-audit-cw-994306e/findings/competitive-wiring-2026-12-22-994306e.md`
+  in the auditor worktree. No acceptance is claimed here.
+- Builder verification on `994306e` (2026-12-22, disposable local data): 55 focused backend
+  tests and 18 prototype tests pass; calibration reports 41/41 checks; frontend lint/build
+  pass; `frontend/scripts/prove_cockpit_090.py` passes 10 functional + 12 route/viewport
+  checks. Registration script `scripts/register_transformation_090.py` and the 0.9.0 switch
+  plan are prepared. Evidence: `docs/competitive-causal-model-0.9.0-2026-12-22.md`.
 
 ### Remediation for AUD-CW-2026-12-22-001 through -004 (2026-12-22)
 

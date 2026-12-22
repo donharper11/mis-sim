@@ -7,14 +7,14 @@ Student teams inherit Quellis Energy Systems' existing IT estate, choose a compe
 strategy and plan that estate across **ten rounds** — deciding where to invest, what to
 train, how to roll out and adopt technology, and how to respond to operational and data
 problems. The current live engine is the ten-round transformation pack
-**`quellis_transformation` 0.7.0**. Technology creates business value only when people can
+**`quellis_transformation` 0.8.0**. Technology creates business value only when people can
 use it and management makes coherent decisions:
 
 ```
 Realised Value  =  Technology Capability  ×  Organisational Readiness  ×  Management Quality
 ```
 
-**Last reconciled: 2026-12-16.** Start with [BATTLECARD.md](BATTLECARD.md) for current
+**Last reconciled: 2026-12-22.** Start with [BATTLECARD.md](BATTLECARD.md) for current
 status and [TODO.md](TODO.md) for the ordered open queue. Historical audit records and
 older handoffs remain in the repository as history.
 
@@ -50,6 +50,22 @@ older handoffs remain in the repository as history.
   [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](docs/laudon-ch9-bullwhip-crm-2026-12-19.md).
   The older `quellis_energy` pack and isolation fixture remain supported for compatibility
   tests and legacy proofs.
+- **Competitive 0.9.0 candidate (re-audit Partial; remediation branch prepared):**
+  `quellis_transformation@0.9.0` (content digest `ae8ba6c4f7e0…`) adds a deterministic
+  competitive causal model: closed customer/supplier/internal pools, strategy → objectives →
+  capabilities → operations → statements → common scorecard, differentiated company and
+  incumbent opening portfolios, and a competition cockpit. Initial audit at `c47f184`
+  produced `AUD-CW-2026-12-20-001..007`; remediation `ca61bd4` passed re-audit with a
+  1169-test PostgreSQL gate. The 2026-12-22 re-audit of `ca61bd4`–`994306e` returned
+  **Partial**: findings 001–007 closed again, four new non-blocking findings
+  `AUD-CW-2026-12-22-001..004` open. **Read-only production observation 2026-12-22:** public
+  build `994306e`; 0.9.0 is registered and **Section D is active at round 1**; Sections A/B
+  are 0.8.0 active, C/S archived. The auditor did not register or bind Section D, and this
+  work did not modify production. Remediation for all four findings is on branch
+  `build/competitive-remediation-20261222` (`0862c20`) awaiting fresh re-audit and human
+  acceptance. Evidence: [0.9.0 status](docs/competitive-causal-model-0.9.0-2026-12-22.md),
+  [remediation](docs/competitive-remediation-2026-12-22.md) and
+  [release/switch plan](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md).
 - **Student experience (transformation pack):** design-canvas screens mounted in the
   authenticated shell — **Dashboard, Enterprise map, Research, Strategy, IT
   infrastructure, Applications, Training, Rollout, Marketplace, Data hub** — plus the
@@ -81,16 +97,20 @@ older handoffs remain in the repository as history.
   pytest, every `check_*.py` guard and the fixture matrix, with dedicated disposable
   PostgreSQL targets when configured. Browser proofs use disposable seeded data and
   record zero unexpected console/network diagnostics.
-- **Open boundaries:** QA-07 (SQLite archive migration) independently **passed** on
-  2026-12-16. The independent candidate audit reproduced the full gate and passed
-  REHEARSAL-01, but UX-02/DOC-02 were partial with five findings (`AUD-001..005`); local
-  fixes are recorded in [audit response](docs/audit-response-2026-12-16.md). The
-  2026-12-19 re-audit closed `AUD-001..005`; the sole report-only stamp note
-  (`AUD-2026-12-19-001`) is corrected to reference `deploy/deploy.sh --check` for the
-  current status stamp. QA-05 final acceptance remains with the reviewer/user. Representative simulated cohort load (QA-08) is
-  not yet profiled; the production `M2-301` account still needs its password rotated before
-  recruiting a class (OPS-05); AI teaching surfaces AI-01–04, a substantive second vertical
-  PACK-01/03/04, and the observed human pilot remain after platform readiness.
+- **Open boundaries:** QA-07 (SQLite archive migration) independently passed on
+  2026-12-16; the 0.8.0 independent audit at `f042709` passed for new sections on
+  2026-12-19 with `AUD-2026-12-19-002` corrected. QA-08 cohort profiling and OPS-05
+  (`M2-301` password rotation) are complete (2026-12-20). **QA-05 final acceptance remains
+  with the reviewer/user.** The 2026-12-22 re-audit of the 0.9.0 candidate
+  (`ca61bd4`–`994306e`) returned **Partial**: 001–007 closed, four non-blocking findings
+  `AUD-CW-2026-12-22-001..004` open. Remediation is on branch
+  `build/competitive-remediation-20261222` (`0862c20`), awaiting fresh re-audit and human
+  acceptance; see [0.9.0 status](docs/competitive-causal-model-0.9.0-2026-12-22.md) and
+  [remediation](docs/competitive-remediation-2026-12-22.md). Production observation
+  2026-12-22: build `994306e`, 0.9.0 registered, Section D active round 1 (read-only; not
+  acceptance). AI
+  teaching surfaces AI-01–04, a substantive second vertical PACK-01/03/04, the PILOT-03
+  human playthrough on live 0.8.0 Section C, and the observed human pilot remain open.
 
 ## Readiness scope
 
@@ -139,6 +159,10 @@ claimed here.
 | [`docs/live-080-migration-and-showcase-2026-12-19.md`](docs/live-080-migration-and-showcase-2026-12-19.md) | Post-audit production migration of Sections A/B/C to clean 0.8.0, mid-game Showcase section and public verification |
 | [`docs/qa-08-cohort-load-profile-2026-12-19.md`](docs/qa-08-cohort-load-profile-2026-12-19.md) | QA-08 ten-team and six-team repair-inclusive read / advance load profile; exact round-5 calibration check |
 | [`docs/pilot-2026-12-19.md`](docs/pilot-2026-12-19.md) | Bug sweep result, instructor password reset, archived Showcase cleanup, six-team pilot roster, AI rivals and calibration verification |
+| [`docs/competitive-causal-model-0.9.0-2026-12-22.md`](docs/competitive-causal-model-0.9.0-2026-12-22.md) | 0.9.0 competitive candidate: build history, audit/re-audit status, calibration and builder verification |
+| [`docs/competitive-remediation-2026-12-22.md`](docs/competitive-remediation-2026-12-22.md) | Remediation for re-audit findings 001–004 on `build/competitive-remediation-20261222` (`0862c20`) |
+| [`docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md`](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md) | 0.9.0 preconditions, registration path, new-section-only switch path and rollback plan |
+| [`handoffs/competitive-wiring-2026-12-20/STATUS.md`](handoffs/competitive-wiring-2026-12-20/STATUS.md) | WIRE-01..05 module-to-evidence map, audit trail and active re-audit boundary |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
 

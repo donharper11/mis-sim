@@ -1,8 +1,10 @@
 # MIS Simulation — current battlecard
 
-Updated 2026-12-16. Live at <https://mis-sim.camdani.com>. Current action queue:
-[TODO.md](TODO.md). Current release evidence:
-[release gates](docs/release-gates-2026-12-16.md),
+Updated 2026-12-22. Live at <https://mis-sim.camdani.com> on pack **0.8.0**. Current action
+queue: [TODO.md](TODO.md). Current competitive-candidate evidence:
+[0.9.0 status and verification](docs/competitive-causal-model-0.9.0-2026-12-22.md) and
+[0.9.0 release/switch plan](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md);
+0.8.0 release evidence: [release gates](docs/release-gates-2026-12-16.md),
 [ten-round rehearsal](docs/rehearsal-2026-12-16.md),
 [responsive/visual comparison](docs/responsive-visual-2026-12-16.md), and
 [enterprise map](docs/frontend-enterprise-map.md).
@@ -15,9 +17,12 @@ claimed as done.
 ## Product and guardrails
 
 Student teams manage Quellis Energy Systems' inherited IT estate across **ten rounds** on
-the live `quellis_transformation` **0.7.0** pack. The student navigation is Dashboard,
-Enterprise map, Research, Strategy, IT infrastructure, Applications, Training, Rollout,
-Marketplace and Data hub, with Debrief available after advancement.
+the live `quellis_transformation` **0.8.0** pack. A local **0.9.0** candidate adds the
+competitive causal model (closed customer/supplier/internal pools, deterministic operating
+agents, derived statements, common scorecard) but is not registered or deployed. The student
+navigation is Dashboard, Enterprise map, Research, Strategy, IT infrastructure,
+Applications, Training, Rollout, Marketplace and Data hub, with Debrief available after
+advancement.
 
 - Four authored competitive strategies.
 - Shared enterprise infrastructure (platforms, warehouse/lake, Integration, MDM,
@@ -43,6 +48,7 @@ Marketplace and Data hub, with Debrief available after advancement.
 | Instructor operations (M5) | Course/section setup, roster CSV import/manual enrollment, pack binding, start-readiness and explicit strategies, pause/resume, lock/reopen/advance, monitoring, grade derivation/override/CSV export, section clone/reset/archive. |
 | AI | Provider fallback/grounding infrastructure and persona backend exist; student interview UI, chapter-filtered textbook coach and narrated debrief remain open (AI-01–04). |
 | Content (M6) | Quellis Energy Systems is the live case: `quellis_transformation` **0.8.0** (10 rounds) on production Sections A/B/C; Showcase S was archived after the demo and **Section C is a six-company pilot** (`M2-301` on Ampfield Energy plus five calibrated AI rivals); `0.7.0` remains the frozen calibration baseline. **0.8.0** adds Chapter 1 IS Strategic Objectives (four objectives, max three; derived Competitive Advantage; survival baseline; hard-gated specialized catalogue), Chapter 6 data governance (compact policy, recurring deterministic audit, file-silo diagnostics, NoSQL/Hadoop/data-mining options), Chapter 9 Bullwhip Index/CRM roles/signal sharing, Chapter 2 TPS/MIS/DSS/ESS/KMS roles, restored Inbox, management-level requests and grounded personas, Chapter 5 IT Powerhouse programs plus IT Lab modules (LB-01–LB-04 lifecycle, deterministic replay and effects; `/lab` live UI), and a Chapter 4 ethics/social challenge bank (13 challenges across rounds 1–10 covering all seven moral dimensions with real cost/delay/trust/adoption/data-risk/KPI tradeoffs; Dashboard card, Inbox cards and Debrief outcomes). C16-9 builder calibration (neutral B6 exact; active 10-round review scenario), full PostgreSQL gate, 0.8 responsive/bind proofs and the pack-version switch plan are complete. The independent audit of 0.8.0 at code `f042709` passed for new sections on 2026-12-19 with `AUD-2026-12-19-002` corrected; after audit close the user authorized the live migration and showcase (code `504187e`). QA-05 final acceptance remains open. Legacy `quellis_energy` 0.3.1 and isolation fixture support compatibility tests. A substantive second vertical remains open (PACK-01/03/04). |
+| Competitive 0.9.0 (re-audit Partial; remediation branch prepared) | `quellis_transformation@0.9.0` (content digest `ae8ba6c4…`, 10 rounds) adds the competitive causal model: closed customer/supplier/internal pools, deterministic operating agents, derived double-entry statements, genuine opening scorecard, differentiated company/incumbent opening profiles, 41-check calibration and the `CompetitionCockpit`. Initial audit `c47f184` produced `AUD-CW-2026-12-20-001..007`; remediation `ca61bd4` re-audit passed (1169-test PostgreSQL gate). The 2026-12-22 re-audit of `ca61bd4`–`994306e` returned **Partial**: 001–007 closed again, four new non-blocking findings `AUD-CW-2026-12-22-001..004` open (disposable PostgreSQL gate 1170 passed, guards green; browser proof 13 checks). Read-only production observation: build `994306e`, 0.9.0 registered, Section D active round 1; A/B 0.8.0 active, C/S archived. Remediation for all four is on branch `build/competitive-remediation-20261222` (`0862c20`); builder evidence 140 focused (+1 skipped) + 18 prototype tests, 41/41 calibration, lint/build, `prove_cockpit_090.py` (10 functional + 12 responsive checks). Fresh re-audit/full PostgreSQL gate and human acceptance remain open. |
 | Release and operations | Production API/frontend/database deployed; backups before backend releases; TLS, health checks, deploy verification and restore rehearsal in place. Bug sweep 2026-12-20: full PostgreSQL gate 1097 passed / 0 skipped, all guards green; 17/17 browser proofs; instructor password reset and archived-login filter; QA-08 profile completed; OPS-05 M2-301 password rotated; QA-05 final acceptance remains external/open. |
 
 ## Current verification boundary
@@ -68,16 +74,32 @@ Marketplace and Data hub, with Debrief available after advancement.
   report-only stamp note (`AUD-2026-12-19-001`) is corrected in the release-gate note.
   QA-05 final acceptance remains with the reviewer/user; production acceptance is not
   self-awarded. See [audit response](docs/audit-response-2026-12-16.md).
+- **Competitive 0.9.0 audit boundary (2026-12-22):** initial audit at `c47f184` was Partial
+  with `AUD-CW-2026-12-20-001..007` (1164-test gate); remediation re-audit at `ca61bd4`
+  passed with all findings closed (1169-test disposable PostgreSQL gate, guards green). The
+  re-audit of `ca61bd4`–`994306e` returned **Partial**: 001–007 closed again, four new
+  non-blocking findings `AUD-CW-2026-12-22-001..004` open; 1170-test PostgreSQL gate green,
+  browser proof 13 checks. Report:
+  `/home/ubuntu/projects/mis-sim-audit-cw-994306e/findings/competitive-wiring-2026-12-22-994306e.md`.
+  Builder remediation on `build/competitive-remediation-20261222` (`0862c20`) addresses all
+  four; fresh re-audit/full PostgreSQL gate pending. Read-only production observation:
+  build `994306e`, 0.9.0 registered, Section D active round 1; not accepted by this work.
+  See [0.9.0 status](docs/competitive-causal-model-0.9.0-2026-12-22.md) and
+  [remediation](docs/competitive-remediation-2026-12-22.md).
 
 ## Next work, in order
 
-1. **Independent re-test/sign-off** of the audit fixes and current candidate (QA-05) by the
-   fresh auditor; QA-07 archive migration independently passed on 2026-12-16. Evidence:
-   [audit response](docs/audit-response-2026-12-16.md).
-2. **OPS-05** — rotate the production `M2-301` password and update stored demo credentials
-   before recruiting a class.
-3. **QA-08** — profile repair-inclusive reads/advance and representative simulated cohort
-   load before making capacity claims.
+1. **Fresh independent re-audit of remediation branch** `build/competitive-remediation-20261222`
+   (`0862c20`), including the full disposable PostgreSQL gate and browser proof; do not
+   claim acceptance before its report passes.
+2. **User acceptance and 0.9.0 release decision** — review the four findings and the
+   remediation branch, accept the competitive model and plant constants
+   (`conversion_fixed = 1.4`, `unit_run_base = 2.9`), then decide the live Section D and any
+   deploy/registration/binding. See
+   [release/switch plan](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md).
+   **QA-05 final acceptance** remains with the user/reviewer.
+3. **PILOT-03** — human decision-by-decision playthrough around round 5 and usability
+   feedback on the live 0.8.0 six-team pilot Section C.
 4. **AI-01–04** — student persona interviews, chapter-filtered textbook coach, grounded
    debrief narration and refreshed acceptance.
 5. **PACK-01/03/04** — choose and author a substantive second vertical with independent
