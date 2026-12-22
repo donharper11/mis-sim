@@ -23,7 +23,8 @@ to production. Independent re-audit and explicit user authorization are precondi
   `AUD-CW-2026-12-20-001..007`; remediation `ca61bd4` re-audit passed (1169-test PostgreSQL
   gate, all guards green). The 2026-12-22 re-audit of `ca61bd4`–`994306e` returned
   **Partial**: 001–007 closed, four new non-blocking findings `AUD-CW-2026-12-22-001..004`
-  open. Remediation is on branch `build/competitive-remediation-20261222` (`0862c20`);
+  open. Remediation is consolidated on branch `build/competitive-remediation-20261222`
+  (docs branch merged at `5e8da8f`; full PostgreSQL gate 1172 passed, 0.8 proofs green);
   fresh re-audit and user acceptance remain open.
 - Builder evidence summaries:
   [competitive causal model 0.9.0](competitive-causal-model-0.9.0-2026-12-22.md) and
@@ -36,8 +37,9 @@ All must be true before running `register_transformation_090.py --apply` or
 
 1. The 2026-12-22 re-audit of `994306e` was **Partial** (findings 001–007 closed; new
    findings `AUD-CW-2026-12-22-001..004` open). A fresh independent re-audit of the
-   remediation branch `build/competitive-remediation-20261222` (`0862c20`) or its audited
-   successor must be **PASS** and its report recorded.
+   consolidated remediation branch `build/competitive-remediation-20261222` (docs merged at
+   `5e8da8f`; full PostgreSQL gate 1172 passed) or its audited successor must be **PASS**
+   and its report recorded.
 2. The user has explicitly accepted the 0.9 competitive model, including the retuned plant
    constants `conversion_fixed = 1.4` and `unit_run_base = 2.9` and the 41-check calibration
    outcomes.

@@ -67,9 +67,10 @@ Module-to-evidence mapping is in
   866.21s, all guards green; browser proof **13 checks** passed. Report:
   `/home/ubuntu/projects/mis-sim-audit-cw-994306e/findings/competitive-wiring-2026-12-22-994306e.md`
   in the auditor worktree. **No acceptance is claimed for `994306e`.** Builder remediation
-  for 001–004 is on branch `build/competitive-remediation-20261222` (`0862c20`); see
-  [remediation](competitive-remediation-2026-12-22.md). The audit reports remain in their
-  auditor worktrees and were not copied or altered here.
+  for 001–004 is consolidated on branch `build/competitive-remediation-20261222`
+  (docs branch merged at `5e8da8f`), with full disposable PostgreSQL gate 1172 passed and
+  0.8 browser proofs green; see [remediation](competitive-remediation-2026-12-22.md). The
+  audit reports remain in their auditor worktrees and were not copied or altered here.
 
 ## Calibration (builder run on `994306e`)
 
@@ -131,9 +132,10 @@ round 2 active and round-1 digest `ae8ba6c4…`.
 
 ## Open boundary
 
-1. **Fresh re-audit of the remediation branch** (`build/competitive-remediation-20261222`,
-   `0862c20`) and full PostgreSQL gate remain open; the 2026-12-22 re-audit of `994306e`
-   was **Partial** with four non-blocking findings. No acceptance is self-awarded.
+1. **Fresh independent re-audit of the consolidated candidate** (`build/competitive-remediation-20261222`,
+   docs branch merged at `5e8da8f`; full disposable PostgreSQL gate 1172 passed, 0.8 proofs
+   green) remains open; the 2026-12-22 re-audit of `994306e` was **Partial** with four
+   non-blocking findings. No acceptance is self-awarded.
 2. **Production observation is not acceptance:** read-only 2026-12-22 evidence shows build
    `994306e`, 0.9.0 registered and **Section D active at round 1**; A/B are 0.8.0 active and
    C/S archived. The auditor did not register/bind Section D; this docs/remediation work

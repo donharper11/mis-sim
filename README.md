@@ -61,8 +61,9 @@ older handoffs remain in the repository as history.
   `AUD-CW-2026-12-22-001..004` open. **Read-only production observation 2026-12-22:** public
   build `994306e`; 0.9.0 is registered and **Section D is active at round 1**; Sections A/B
   are 0.8.0 active, C/S archived. The auditor did not register or bind Section D, and this
-  work did not modify production. Remediation for all four findings is on branch
-  `build/competitive-remediation-20261222` (`0862c20`) awaiting fresh re-audit and human
+  work did not modify production. Remediation for all four findings is consolidated on
+  branch `build/competitive-remediation-20261222` (docs branch merged at `5e8da8f`; full
+  PostgreSQL gate 1172 passed, 0.8 browser proofs green) awaiting fresh re-audit and human
   acceptance. Evidence: [0.9.0 status](docs/competitive-causal-model-0.9.0-2026-12-22.md),
   [remediation](docs/competitive-remediation-2026-12-22.md) and
   [release/switch plan](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md).
@@ -103,8 +104,9 @@ older handoffs remain in the repository as history.
   (`M2-301` password rotation) are complete (2026-12-20). **QA-05 final acceptance remains
   with the reviewer/user.** The 2026-12-22 re-audit of the 0.9.0 candidate
   (`ca61bd4`–`994306e`) returned **Partial**: 001–007 closed, four non-blocking findings
-  `AUD-CW-2026-12-22-001..004` open. Remediation is on branch
-  `build/competitive-remediation-20261222` (`0862c20`), awaiting fresh re-audit and human
+  `AUD-CW-2026-12-22-001..004` open. Remediation is consolidated on branch
+  `build/competitive-remediation-20261222` (docs branch merged at `5e8da8f`; full
+  PostgreSQL gate 1172 passed, 0.8 browser proofs green), awaiting fresh re-audit and human
   acceptance; see [0.9.0 status](docs/competitive-causal-model-0.9.0-2026-12-22.md) and
   [remediation](docs/competitive-remediation-2026-12-22.md). Production observation
   2026-12-22: build `994306e`, 0.9.0 registered, Section D active round 1 (read-only; not
@@ -160,7 +162,7 @@ claimed here.
 | [`docs/qa-08-cohort-load-profile-2026-12-19.md`](docs/qa-08-cohort-load-profile-2026-12-19.md) | QA-08 ten-team and six-team repair-inclusive read / advance load profile; exact round-5 calibration check |
 | [`docs/pilot-2026-12-19.md`](docs/pilot-2026-12-19.md) | Bug sweep result, instructor password reset, archived Showcase cleanup, six-team pilot roster, AI rivals and calibration verification |
 | [`docs/competitive-causal-model-0.9.0-2026-12-22.md`](docs/competitive-causal-model-0.9.0-2026-12-22.md) | 0.9.0 competitive candidate: build history, audit/re-audit status, calibration and builder verification |
-| [`docs/competitive-remediation-2026-12-22.md`](docs/competitive-remediation-2026-12-22.md) | Remediation for re-audit findings 001–004 on `build/competitive-remediation-20261222` (`0862c20`) |
+| [`docs/competitive-remediation-2026-12-22.md`](docs/competitive-remediation-2026-12-22.md) | Remediation for re-audit findings 001–004 on consolidated `build/competitive-remediation-20261222` (docs merged at `5e8da8f`) |
 | [`docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md`](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md) | 0.9.0 preconditions, registration path, new-section-only switch path and rollback plan |
 | [`handoffs/competitive-wiring-2026-12-20/STATUS.md`](handoffs/competitive-wiring-2026-12-20/STATUS.md) | WIRE-01..05 module-to-evidence map, audit trail and active re-audit boundary |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |

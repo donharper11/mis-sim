@@ -9,8 +9,9 @@ sections with `AUD-2026-12-19-002` corrected. The 0.9.0 candidate completed an i
 (`c47f184`, findings `AUD-CW-2026-12-20-001..007`) and remediation re-audit (`ca61bd4`,
 Pass); the 2026-12-22 re-audit of `ca61bd4`–`994306e` returned **Partial**: 001–007 closed
 and four new non-blocking findings `AUD-CW-2026-12-22-001..004` are open. Builder
-remediation is on branch `build/competitive-remediation-20261222` (`0862c20`), awaiting a
-fresh re-audit and human acceptance. Run `deploy/deploy.sh --check` for the exact
+remediation is consolidated on branch `build/competitive-remediation-20261222` (docs branch
+merged at `5e8da8f`; full PostgreSQL gate 1172 passed and 0.8 browser proofs green), awaiting
+a fresh re-audit and human acceptance. Run `deploy/deploy.sh --check` for the exact
 live/build stamp (the final docs/status commit follows each code commit). User resumed
 implementation on 2026-10-07; READY-003 instructor start and later readiness items are
 recorded below. Preserve pre-existing changes; do not reset the tree.
@@ -27,7 +28,7 @@ User premise: the transformation simulation runs a deterministic competitive cau
 wiring packet: [handoffs/competitive-wiring-2026-12-20/](handoffs/competitive-wiring-2026-12-20/);
 status and evidence: [docs/competitive-causal-model-0.9.0-2026-12-22.md](docs/competitive-causal-model-0.9.0-2026-12-22.md);
 remediation: [docs/competitive-remediation-2026-12-22.md](docs/competitive-remediation-2026-12-22.md)
-on branch `build/competitive-remediation-20261222` (`0862c20`).
+on branch `build/competitive-remediation-20261222` (consolidated candidate `5e8da8f`).
 **Production observation (read-only auditor check, 2026-12-22):** public build `994306e`;
 `quellis_transformation@0.9.0` registered (`ae8ba6c4f7e0…`); **Section D is 0.9.0 active
 round 1**; Sections A/B are 0.8.0 active round 1; C and S are 0.8.0 archived. The auditor
@@ -63,19 +64,25 @@ decision.
   segment chips after close. Disposable PostgreSQL gate: 1170 passed, 358 warnings, 866.21s,
   all guards green; browser proof 13 checks passed. QA-05 remains open; no acceptance
   self-awarded.
-- [x] **REMEDIATION FOR 001–004 — BUILT ON `build/competitive-remediation-20261222`
-  (2026-12-22, commit `0862c20`):** team auto-naming/next company + setup rename + duplicate
-  name refusal + create-team busy/ref guard; single strategy affinity; genuine opening
-  baseline via same scorecard/deterministic opening snapshot; profiled incumbent 40%
+- [x] **REMEDIATION FOR 001–004 — CONSOLIDATED ON `build/competitive-remediation-20261222`
+  (2026-12-22):** original remediation commit `0862c20`; docs branch (`build/competitive-docs-20261222`,
+  `a610997`) merged at **`5e8da8f`**. Fixes: team auto-naming/next company + setup rename +
+  duplicate name refusal + create-team busy/ref guard; single strategy affinity; genuine
+  opening baseline via same scorecard/deterministic opening snapshot; profiled incumbent 40%
   opening scale for any team count; recalibrated profile/neutral opening costs; incumbent
-  segment chips use latest per-segment history. Builder checks: 140 focused tests + 1 skipped,
-  18 prototype tests, calibration 41/41, frontend lint/build, `prove_cockpit_090.py`
-  (10 functional + 12 responsive checks). Not merged or deployed; full PostgreSQL gate and
-  fresh re-audit remain open.
+  segment chips use latest per-segment history. Verification on `5e8da8f`: **full disposable
+  PostgreSQL `make check` 1172 passed, 366 warnings, 862.40s, 13 guards green, exit 0**;
+  `prove_bind_080.py` PASS (Create team still `Team 1` on 0.8); `prove_responsive_080.py`
+  PASS 56 route/viewport checks; `prove_cockpit_090.py` PASS 10 functional + 12 responsive
+  checks; 41/41 calibration; 18 prototype tests; earlier 140 focused tests + 1 skipped;
+  frontend lint/build PASS. Evidence:
+  [remediation log summary](docs/competitive-remediation-2026-12-22.md). Not deployed;
+  fresh independent re-audit remains open.
 - [ ] **HUMAN ACCEPTANCE + 0.9.0 RELEASE DECISION — WAITING:** user acceptance of the model
   and plant constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`), review of the four
-  findings and remediation branch, then explicit authorization for deploy/registration and
-  new-section-only binding. QA-05 final acceptance remains user/reviewer.
+  findings and consolidated remediation branch, then explicit authorization for
+  deploy/registration and new-section-only binding. QA-05 final acceptance remains
+  user/reviewer.
 
 ## 2026-12-16 — rival companies, starting estate, visual redesign and pack calibration
 

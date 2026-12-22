@@ -47,11 +47,12 @@
   re-audit of `ca61bd4`–`994306e` returned **Partial**: 001–007 closed, four new
   non-blocking findings `AUD-CW-2026-12-22-001..004` open. Read-only production observation
   2026-12-22: build `994306e`, 0.9.0 registered, Section D active round 1; A/B 0.8.0 active,
-  C/S archived. Remediation for 001–004 is on branch `build/competitive-remediation-20261222`
-  (`0862c20`): builder checks 140 focused (+1 skipped) + 18 prototype tests, calibration
-  41/41, frontend lint/build, `prove_cockpit_090.py` (10 functional + 12 responsive checks).
-  Fresh re-audit/full PostgreSQL gate and human acceptance remain open. See
-  `docs/competitive-causal-model-0.9.0-2026-12-22.md` and
+  C/S archived. Remediation for 001–004 is consolidated on branch
+  `build/competitive-remediation-20261222` (docs merged at `5e8da8f`): full disposable
+  PostgreSQL gate 1172 passed / 13 guards green, 0.8 bind and responsive proofs green,
+  `prove_cockpit_090.py` 10 functional + 12 responsive checks, 41/41 calibration, 18
+  prototype tests, frontend lint/build. Fresh independent re-audit and human acceptance
+  remain open. See `docs/competitive-causal-model-0.9.0-2026-12-22.md` and
   `docs/competitive-remediation-2026-12-22.md`.
 - **Student UI:** transformation views mount design-canvas screens in
   `frontend/src/design/screens/` through `DesignScreen` + `dcRuntime` (shadow root):
@@ -70,9 +71,11 @@
   `prove_responsive_visual.py` (96 route/viewport checks),
   `prove_enterprise_map.py`, decision/training/rollout/wizard/slider proofs. Current
   evidence reports are linked from `README.md` / `TODO.md`.
-- **Open gates:** fresh re-audit of remediation branch `build/competitive-remediation-20261222`
-  (`0862c20`) after the 2026-12-22 Partial re-audit of `994306e` (001–007 closed; four new
-  non-blocking findings 001–004); QA-05 final acceptance decision (external/user); user
+- **Open gates:** fresh independent re-audit of consolidated remediation branch
+  `build/competitive-remediation-20261222` (docs merged at `5e8da8f`; full PostgreSQL gate
+  1172 passed, 0.8 proofs green) after the 2026-12-22 Partial re-audit of `994306e`
+  (001–007 closed; four new non-blocking findings 001–004); QA-05 final acceptance decision
+  (external/user); user
   acceptance and authorization for any 0.9.0 deploy, registration or binding (production
   observation: build `994306e`, 0.9.0 registered, Section D active round 1, not accepted);
   PILOT-03 human playthrough on live 0.8.0 Section C; AI-01–04; substantive second

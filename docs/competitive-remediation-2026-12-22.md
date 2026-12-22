@@ -2,8 +2,10 @@
 
 Date: 2026-12-22. Scope: builder remediation on branch `build/competitive-remediation-20261222`
 from candidate `994306e`, addressing the four open findings in the 2026-12-22 independent
-re-audit of `ca61bd4` through `994306e`. **This is not an audit pass, does not close QA-05,
-does not authorize production deployment, and did not touch the live 0.9.0 Section D.**
+re-audit of `ca61bd4` through `994306e`. The docs branch (`build/competitive-docs-20261222`,
+`a610997`) is merged into this branch (`5e8da8f`); the full disposable PostgreSQL gate and
+browser proofs below were run on `5e8da8f`. **This is not an audit pass, does not close
+QA-05, does not authorize production deployment, and did not touch the live 0.9.0 Section D.**
 `quellis_transformation@0.9.0` pack bytes/digest remain frozen (`ae8ba6c4…`); 0.7.0 and 0.8.0
 remain untouched.
 
@@ -39,13 +41,17 @@ remain untouched.
 
 | Check | Result | Evidence |
 |---|---|---|
-| Focused competitive + 0.8 regression tests (`test_competition_*`, `test_transformation_080_calibration`, objectives, governance, Ch 9, Ch 2, inbox, programmes, lab, challenges, instructor setup, registry) | **140 passed, 1 skipped** | [focused-tests.log](../findings/competitive-remediation-2026-12-22/focused-tests.log) |
-| Instructor start suite | **18 passed, 33 skipped** (PostgreSQL-gated skips) | run 2026-12-22 |
+| **Full disposable PostgreSQL `make check` on merged candidate `5e8da8f`** | **1172 passed, 366 warnings, 862.40s (14m22s); 13 guard scripts green; exit 0** | [full-postgresql-gate.log](../findings/competitive-remediation-2026-12-22/full-postgresql-gate.log) |
+| Focused competitive + 0.8 regression tests (`test_competition_*`, `test_transformation_080_calibration`, objectives, governance, Ch 9, Ch 2, inbox, programmes, lab, challenges, instructor setup, registry) | **140 passed, 1 skipped** (earlier pre-gate focused run) | [focused-tests.log](../findings/competitive-remediation-2026-12-22/focused-tests.log) |
+| Instructor start suite (SQLite-only pre-gate run; PostgreSQL parameters ran in the full gate) | **18 passed, 33 skipped** | run 2026-12-22 |
 | Prototype reference suite | **18 passed** | run 2026-12-22 |
 | Calibration CLI | **41/41 checks** | [calibration.log](../findings/competitive-remediation-2026-12-22/calibration.log) |
 | Frontend lint + production build | **PASS** | [frontend-lint-build.log](../findings/competitive-remediation-2026-12-22/frontend-lint-build.log) |
-| `frontend/scripts/prove_cockpit_090.py` on disposable SQLite | **PASS — 10 functional + 12 route/viewport checks**; auto-named Ampfield Energy/Cellmark Power, setup rename to Northstar Cell Works, opening profile board, drawers, close, debrief, 1440/1280/1024/720 | [prove-cockpit-090.log](../findings/competitive-remediation-2026-12-22/prove-cockpit-090.log), [responsive-results.json](../findings/competitive-remediation-2026-12-22/responsive-results.json) |
+| `frontend/scripts/prove_responsive_080.py` on disposable SQLite | **PASS — 56 route/viewport checks**, zero overflow/clipping, design sidebar present | [prove-responsive-080.log](../findings/competitive-remediation-2026-12-22/prove-responsive-080.log), [responsive-080-results.json](../findings/competitive-remediation-2026-12-22/responsive-080-results.json) |
+| `frontend/scripts/prove_bind_080.py` on disposable SQLite | **PASS** — Section H bound to 0.8.0, Create team still mints `Team 1`, 10 rounds started, student saw Inbox/challenges, IT Lab, IT Powerhouse, map, debrief and Decisions | [prove-bind-080.log](../findings/competitive-remediation-2026-12-22/prove-bind-080.log) |
+| `frontend/scripts/prove_cockpit_090.py` re-run on merged candidate stack | **PASS — 10 functional + 12 route/viewport checks**; auto-named Ampfield Energy/Cellmark Power, setup rename to Northstar Cell Works, opening profile board, drawers, close, debrief, 1440/1280/1024/720 | [prove-cockpit-090-merged.log](../findings/competitive-remediation-2026-12-22/prove-cockpit-090-merged.log), [responsive-090-merged-results.json](../findings/competitive-remediation-2026-12-22/responsive-090-merged-results.json) |
 
-A full PostgreSQL `make check` and independent re-audit on the remediation commit remain
-open. The live production 994306e build and 0.9.0 Section D were not modified; this branch
-was not merged or deployed.
+A fresh independent re-audit of the consolidated candidate remains open. The live production
+`994306e` build and 0.9.0 Section D were not modified; this branch was not deployed. A
+subsequent docs/evidence commit records these proofs without changing product code from
+gated commit `5e8da8f`.
