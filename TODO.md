@@ -1,12 +1,13 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-25. Current deployed launch-readiness code release: **`c568c30`**
-(corrected decision flow and Enterprise Map drawer preview; initial launch-readiness release
-was `674f7ad`; prior audited release was `010e957`). The launch-readiness branch
-(QA-03/cap/OPS/AI/PACK/visual refinements) was deployed via `deploy/deploy.sh` on
-2026-12-25; the docs/evidence commit for the corrected flow is kept in sync with
-production and `deploy/deploy.sh --check` reports in sync. AI flags remain disabled in
-production and the Northgate pack remains unregistered/unbound. **Section E (0.9.0 Latest)** is active round 1 of 10 for continued
+Updated 2026-12-25. Current deployed launch-readiness code release: **`b3a30f2`**
+(Applications cleanup and Rollout dual landing; previous corrected flow was `c568c30`;
+initial launch-readiness release `674f7ad`; prior audited release `010e957`). The
+launch-readiness branch (QA-03/cap/OPS/AI/PACK/visual refinements) was deployed via
+`deploy/deploy.sh` on 2026-12-25; the docs/evidence commit for the latest correction is
+kept in sync with production and `deploy/deploy.sh --check` reports in sync. AI flags
+remain disabled in production and the Northgate pack remains unregistered/unbound.
+**Section E (0.9.0 Latest)** is active round 1 of 10 for continued
 demo/observation; Sections A/B remain 0.8.0 active round 1; old Section D is archived
 (data preserved) and C/S remain archived. The user accepted the 0.9 model semantics, plant
 constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`) and 41/41 calibration on
@@ -110,23 +111,28 @@ pilot, post-audit sign-off). See
   incumbents included in share view), four perspective meters, eight operating meters, a
   firm bar chart and stat strip; backend exposes read-only
   `score_trend`/`share_trend`/`closed_rounds` with no engine or pack changes. IT
-  Infrastructure and Applications keep the original flow — landing shows only the two
-  navigational cards; View Existing cards/modal and the Add wizard (options and selected
-  system during setup) show device images; gated-systems guidance is inside the Add
-  wizard. Enterprise Map stays a 2D map and its node drawer shows a lazy-loaded inline 3D
+  Infrastructure and Applications landing shows only the two navigational cards (the
+  Powerhouse strip now appears only on list views); the legacy Applications Bullwhip/CRM/
+  System-roles/Vendor-demos blocks were removed; View Existing cards/modal and the Add
+  wizard (options and selected system during setup) show device images and own role chips
+  (`TPS`/`MIS`/`DSS`/`ESS`/`KMS`/CRM where pack-provided); gated-systems guidance is inside
+  the Add wizard. Rollout uses the same dual landing-card pattern: View new-system rollout
+  plans + Plan a new system guide linking to Applications/IT infrastructure (new systems
+  only). Enterprise Map stays a 2D map and its node drawer shows a lazy-loaded inline 3D
   preview with power controls. Evidence: `backend/tests/test_dashboard_trend.py` 3 passed;
   targeted competition/AI/pack tests 62 passed; updated
-  `frontend/scripts/prove_visual_refinements.py` passed 4 functional + 30 responsive
-  checks; existing cockpit 10+12, decision-screens, Enterprise Map and 96-check responsive
-  visual proofs passed; frontend lint/build passed; backend unchanged since full
-  `make check` 1154 passed / 49 skipped / all guards green. Logs/screenshots in
-  `findings/visual-refinements-2026-12-25/`. Details:
+  `frontend/scripts/prove_visual_refinements.py` passed 5 functional + 36 responsive
+  checks; cockpit 10+12, decision-screens, rollout, objectives 9+9, Ch2 9+6, Ch9 13+9,
+  Enterprise Map and 96-check responsive visual proofs passed; frontend lint/build passed;
+  backend unchanged since full `make check` 1154 passed / 49 skipped / all guards green.
+  Logs/screenshots in `findings/visual-refinements-2026-12-25/`. Details:
   [docs/visual-refinements-2026-12-25.md](docs/visual-refinements-2026-12-25.md).
 - [x] **PRODUCTION DEPLOYMENT — LAUNCH-READINESS RELEASED THEN CORRECTED FLOW DEPLOYED
   (2026-12-25):** initial launch-readiness release `674f7ad` deployed with `deploy/deploy.sh`
   at `2026-12-25T21:53:35+08:00` (production before release `010e957`); after review the
   corrected decision flow and map drawer preview were released at code commit `c568c30`
-  (no backend changes) with its docs/evidence commit in sync. Automatic backups from the
+  (no backend changes), and the Applications cleanup/Rollout dual-landing follow-up at
+  `b3a30f2`, each with its docs/evidence commit in sync. Automatic backups from the
   initial release: DB `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay
   `/var/www/backups/mis-sim-20261225-215350.tgz`. Verified `/api/health` = 200, `/login` =
   200, containers healthy, live `DeviceStage3D`/`three.module` assets served, API

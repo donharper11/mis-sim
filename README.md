@@ -78,11 +78,15 @@ older handoffs remain in the repository as history.
   - **0.9 dashboard:** a prominent firm-index gauge, all-firm round trend chart with a
     Firm index / Market share switch (incumbents included in share view), perspective and
     operating meters, a firm-index bar chart and stat strip;
-  - **Decision-screen images** on IT Infrastructure and Applications keep the original
-    flow: landing shows only the View Existing and Add New cards; View Existing cards and
-    their detail modal show device images (Dell PowerEdge, HP EliteDesk, Sage 300, Excel,
-    etc.); the existing Add wizard shows images on options and on the selected system
-    during setup;
+  - **IT Infrastructure and Applications** show the original flow: landing shows only the
+    two navigational cards; View Existing cards and their detail modal show device images
+    (Dell PowerEdge, HP EliteDesk, Sage 300, Excel, etc.); Applications show their own role
+    chips (`TPS`, `MIS`, `DSS`, `ESS`, `KMS`, CRM tags) where the pack provides them, with
+    no separate Bullwhip/CRM/System-roles/Vendor-demos blocks; the existing Add wizard
+    shows images and role chips on options and on the selected system during setup;
+  - **Rollout** follows the dual landing-card pattern: **View new-system rollout plans** and
+    **+ Plan a new system**, with the second card opening a guide that links to Applications
+    and IT infrastructure while keeping rollout limited to new systems;
   - live **Enterprise map** at `/map` with estate/plan nodes, real volume labels (MWh per
     round, users, six master entities, 23 KPI measures), dependency blockers, flow lenses,
     animated active/planned flows and a console drawer whose selected-node view includes a
@@ -112,14 +116,16 @@ older handoffs remain in the repository as history.
   deterministic replay, 41/41 calibration, runtime/digest/isolation checks, dry-run
   registration script). The seeded 0.9 demo rerun after these changes passed on disposable
   SQLite. **Visual refinements (2026-12-25)** added the 0.9 dashboard gauge/trend/meter/bar
-  charts, device images in the existing IT Infrastructure/Applications list, modal and
-  Add-wizard flow (landing remains only the two navigation cards), and an inline 3D preview
-  in the Enterprise Map node drawer; new browser proof `prove_visual_refinements.py` passed
-  with the existing cockpit, decision-screen, Enterprise Map and 96-check responsive
-  proofs. The launch-readiness branch was deployed to production; after review the
-  corrected flow was released at code commit `c568c30` (replacing initial `674f7ad`), the
-  API remains healthy, AI flags remain disabled, Northgate remains unregistered/unbound and
-  the docs/evidence commit is in sync. OPS alert
+  charts, device images/role chips in the existing IT Infrastructure/Applications list,
+  modal and Add-wizard flow (landings remain only the two navigation cards), cleaned the
+  legacy Applications blocks and restored Rollout's dual landing cards with the
+  Plan-a-new-system guide; an inline 3D preview appears in the Enterprise Map node drawer.
+  `prove_visual_refinements.py` passed 5 functional + 36 responsive checks alongside the
+  cockpit, decision-screen, rollout, objectives, Ch2, Ch9, Enterprise Map and 96-check
+  responsive proofs. The launch-readiness branch was deployed to production; after review
+  the corrected flows were released at code commits `c568c30` and `b3a30f2` (replacing
+  initial `674f7ad`), the API remains healthy, AI flags remain disabled, Northgate remains
+  unregistered/unbound and the docs/evidence commit is in sync. OPS alert
   destination configuration is deferred by user decision. QA-05 final
   acceptance, the PILOT-03 human walkthrough and the observed human pilot are deliberately
   last. See [visual refinements](docs/visual-refinements-2026-12-25.md),
