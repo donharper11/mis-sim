@@ -1,8 +1,10 @@
-"""Advance the pilot section one round: lock the human team, drive AI rivals and advance.
+"""Advance a pilot/demo section one round: lock the human team, drive AI rivals, advance.
 
-The M2-301 team's saved round sheet is left untouched and locked as-is. Every other team
-is driven by its calibrated AI profile (median/competent/negligent) for the current round.
-All teams must be locked before the shared transformation market round runs.
+Works for ``quellis_transformation@0.8.0`` and ``@0.9.0`` sections. The human student's
+saved round sheet is left untouched and locked as-is. Every other team is driven by its
+calibrated AI profile (median/competent/negligent; on 0.9.0 the competitive model's
+authored script names) for the current round. All teams must be locked before the shared
+transformation market round runs.
 
 Usage (inside the API container):
     python scripts/advance_pilot_round.py --section C
@@ -36,7 +38,7 @@ from app.transformation.model import script_decisions  # noqa: E402
 from pilot_common import ai_profile, commands_from_decisions  # noqa: E402
 
 PACK_KEY = "quellis_transformation"
-PACK_VERSION = "0.8.0"
+SUPPORTED_PACK_VERSIONS = {"0.8.0", "0.9.0"}
 
 
 async def _load(code: str, student_id: str) -> dict[str, Any]:
@@ -45,8 +47,11 @@ async def _load(code: str, student_id: str) -> dict[str, Any]:
         if section is None:
             raise SystemExit(f"REFUSED: section {code} was not found")
         instance = await session.scalar(select(SimulationInstance).where(SimulationInstance.section_id == section.id))
-        if instance is None or (instance.pack_key, instance.pack_version) != (PACK_KEY, PACK_VERSION):
-            raise SystemExit(f"REFUSED: section {code} is not on {PACK_KEY}@{PACK_VERSION}")
+        if instance is None or instance.pack_key != PACK_KEY or instance.pack_version not in SUPPORTED_PACK_VERSIONS:
+            raise SystemExit(
+                f"REFUSED: section {code} is not on a supported {PACK_KEY} version "
+                f"(supported: {', '.join(sorted(SUPPORTED_PACK_VERSIONS))})"
+            )
         if instance.status != "active":
             raise SystemExit(f"REFUSED: section {code} is {instance.status}, not active")
         teams = list((await session.scalars(select(Team).where(Team.instance_id == instance.instance_id).order_by(Team.id))).all())
@@ -60,6 +65,7 @@ async def _load(code: str, student_id: str) -> dict[str, Any]:
             raise SystemExit(f"REFUSED: {student_id} is not assigned to a team in section {code}")
         return {
             "section_id": section.id, "instance_id": instance.instance_id,
+            "pack_version": instance.pack_version,
             "round": instance.current_round, "total_rounds": instance.total_rounds,
             "teams": [(team.id, team.name) for team in teams],
             "human_team_id": enrollment.team_id, "student_id": student_id,
@@ -69,8 +75,9 @@ async def _load(code: str, student_id: str) -> dict[str, Any]:
 def _advance(info: dict[str, Any]) -> dict[str, Any]:
     engine = make_engine()
     try:
+        pack_version = info["pack_version"]
         with Session(engine) as sync:
-            pack = resolve_runtime_pack(sync, PACK_KEY, PACK_VERSION)
+            pack = resolve_runtime_pack(sync, PACK_KEY, pack_version)
         content = pack.transformation
         service = SimulationService(engine, pack)
         instance_id = info["instance_id"]
@@ -95,8 +102,9 @@ def _advance(info: dict[str, Any]) -> dict[str, Any]:
                 continue
             revision = view.revision
             if revision == 0 and not (view.commands or []):
-                profile = ai_profile(name)
-                commands = commands_from_decisions(script_decisions(content, profile, round_number))
+                profile = ai_profile(name, pack_version)
+                decisions = script_decisions(content, profile, round_number)
+                commands = commands_from_decisions(decisions, round_number)
                 if commands:
                     patch = SheetPatchV1.model_validate({"version": 1, "replace_categories": {"transformation": commands}})
                     patched = service.patch_sheet(instance_id, team_id, round_number, 0, patch)
@@ -119,7 +127,7 @@ def _advance(info: dict[str, Any]) -> dict[str, Any]:
         summary = []
         for team_id, name in info["teams"]:
             record = results[team_id].get("transformation", {}).get("record", {})
-            profile = "HUMAN" if team_id == human_id else f"AI/{ai_profile(name)}"
+            profile = "HUMAN" if team_id == human_id else f"AI/{ai_profile(name, pack_version)}"
             summary.append({
                 "team_id": team_id, "team": name, "profile": profile,
                 "firm_score": round(float(record.get("firm_score", 0.0)), 4),
@@ -128,6 +136,7 @@ def _advance(info: dict[str, Any]) -> dict[str, Any]:
             })
         return {
             "section_id": info["section_id"], "instance_id": instance_id,
+            "pack_version": pack_version,
             "round_closed": round_number, "next_round": next_round, "status": "active" if next_round is not None else "completed",
             "human_team_id": human_id, "human_commands": human_commands,
             "human_sheet_locked": locked.get(human_id), "summary": summary,
@@ -149,9 +158,13 @@ def main() -> None:
             await async_engine.dispose()
 
     info = asyncio.run(load_and_dispose())
-    print(f"pilot section {args.section}: instance {info['instance_id']} round {info['round']}/{info['total_rounds']}")
+    print(
+        f"pilot section {args.section}: instance {info['instance_id']} "
+        f"{PACK_KEY}@{info['pack_version']} round {info['round']}/{info['total_rounds']}"
+    )
     for team_id, name in info["teams"]:
-        role = f"HUMAN {args.student}" if team_id == info["human_team_id"] else f"AI/{ai_profile(name)}"
+        role = (f"HUMAN {args.student}" if team_id == info["human_team_id"]
+                else f"AI/{ai_profile(name, info['pack_version'])}")
         print(f"  team {team_id}: {name} ({role})")
     if not args.apply:
         print("dry run only; nothing was written. Re-run with --apply to lock, drive AI rivals and advance.")

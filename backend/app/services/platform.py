@@ -13,6 +13,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.platform import Casepack, Course, Enrollment, Section, SimulationInstance, Team, User
 from app.casepack.registry import RegistryError, aresolve_runtime_pack
 
+# QA-08 measured a 10-team / 60-student section as the largest supported launch
+# cohort (paced traffic is fine; a simultaneous round-5 dashboard burst can take
+# several seconds). Refuse larger sections so the API cannot be configured past it.
+MAX_TEAMS_PER_SECTION = 10
+
 
 class PlatformNotFound(LookupError):
     pass
@@ -102,6 +107,10 @@ class SectionService:
         team_size_max = values.get("team_size_max", 6)
         if max_teams <= 0 or team_size_min < 1 or team_size_min > team_size_max:
             raise PlatformConflict("Team limits are not valid: allow at least one team, and a smallest team size of at least 1 that is no larger than the largest team size.")
+        if max_teams > MAX_TEAMS_PER_SECTION:
+            raise PlatformConflict(
+                f"This deployment supports at most {MAX_TEAMS_PER_SECTION} teams per section. Split larger cohorts across sections."
+            )
         section = Section(course_id=course_id, **values)
         session.add(section)
         await session.flush()

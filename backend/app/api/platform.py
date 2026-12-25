@@ -21,6 +21,7 @@ from app.services.platform import (
     DeletionBlocked,
     EnrollmentService,
     InstanceService,
+    MAX_TEAMS_PER_SECTION,
     PlatformConflict,
     PlatformNotFound,
     SectionService,
@@ -50,7 +51,7 @@ class CourseIn(BaseModel):
 class SectionIn(BaseModel):
     section_code: str
     section_name: str
-    max_teams: int = Field(default=8, gt=0)
+    max_teams: int = Field(default=8, gt=0, le=MAX_TEAMS_PER_SECTION)
     team_size_min: int = Field(default=2, ge=1)
     team_size_max: int = Field(default=6, ge=1)
     is_active: bool = True

@@ -200,12 +200,16 @@ def test_section_bounds_rejected_before_persistence(tmp_path):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             zero = await client.post(f"/api/courses/{data['course'].id}/sections", json={"section_code": "Z", "section_name": "Zero", "max_teams": 0}, headers=headers)
             inverted = await client.post(f"/api/courses/{data['course'].id}/sections", json={"section_code": "I", "section_name": "Inverted", "team_size_min": 4, "team_size_max": 2}, headers=headers)
-            assert zero.status_code == 422 and inverted.status_code == 422
+            oversized = await client.post(f"/api/courses/{data['course'].id}/sections", json={"section_code": "O", "section_name": "Oversized", "max_teams": 11}, headers=headers)
+            assert zero.status_code == 422 and inverted.status_code == 422 and oversized.status_code == 422
         async with factory() as session:
             with pytest.raises(PlatformConflict):
                 await SectionService.create(session, data["course"].id, section_code="S", section_name="Service", max_teams=0)
             await session.rollback()
-            assert await session.scalar(select(Section).where(Section.section_code.in_(["Z", "I", "S"]))) is None
+            with pytest.raises(PlatformConflict):
+                await SectionService.create(session, data["course"].id, section_code="O", section_name="Oversized", max_teams=11)
+            await session.rollback()
+            assert await session.scalar(select(Section).where(Section.section_code.in_(["Z", "I", "O", "S"]))) is None
         await engine.dispose()
     asyncio.run(run())
 
