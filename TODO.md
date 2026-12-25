@@ -1,9 +1,10 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-25. Current deployed launch-readiness code release: **`674f7ad`**
-(`quellis_transformation@0.9.0` live; prior audited release was `010e957`). The
-launch-readiness branch (QA-03/cap/OPS/AI/PACK/visual refinements) was deployed via
-`deploy/deploy.sh` on 2026-12-25; the post-deploy docs/evidence commit is kept in sync with
+Updated 2026-12-25. Current deployed launch-readiness code release: **`c568c30`**
+(corrected decision flow and Enterprise Map drawer preview; initial launch-readiness release
+was `674f7ad`; prior audited release was `010e957`). The launch-readiness branch
+(QA-03/cap/OPS/AI/PACK/visual refinements) was deployed via `deploy/deploy.sh` on
+2026-12-25; the docs/evidence commit for the corrected flow is kept in sync with
 production and `deploy/deploy.sh --check` reports in sync. AI flags remain disabled in
 production and the Northgate pack remains unregistered/unbound. **Section E (0.9.0 Latest)** is active round 1 of 10 for continued
 demo/observation; Sections A/B remain 0.8.0 active round 1; old Section D is archived
@@ -103,35 +104,35 @@ pilot, post-audit sign-off). See
   prior run), Section G full 10-round completed, Section H driven 5 rounds with
   `advance_pilot_round.py`. Logs:
   `findings/ai-pack-launch-2026-12-25/rerun-*.log`.
-- [x] **VISUAL REFINEMENTS — DASHBOARD, 3D DECISION STUDIO, 3D MAP — IMPLEMENTED AND
-  BUILDER-VERIFIED (2026-12-25):** 0.9 `CompetitionCockpit` dashboard now has a prominent
-  firm-index gauge, all-firm round trend (firm index and market-share modes, incumbents
-  included in share view), four perspective meters, eight operating meters, a firm bar
-  chart and stat strip; backend exposes read-only `score_trend`/`share_trend`/`closed_rounds`
-  with no engine or pack changes. IT Infrastructure and Applications now put landing cards
-  first, then a compact one-line gated-systems notice, then a lazy-loaded Three.js
-  interactive studio with SVG device cards (Dell PowerEdge, HP EliteDesk, Sage 300, Excel,
-  applications), power preview toggles, status lights/screens and quick add/remove through
-  the same saved plan model. Enterprise Map keeps its 2D default and adds a lazy-loaded 3D
-  view with orbit/zoom, 3D node selection into the existing drawer, lenses and pulse.
-  Evidence: `backend/tests/test_dashboard_trend.py` 3 passed; targeted competition/AI/pack
-  tests 62 passed; new `frontend/scripts/prove_visual_refinements.py` passed (4 functional
-  checks + 12 responsive checks at 1440/1280/1024/720); existing cockpit proof 10+12 passed,
-  decision-screens proof passed, Enterprise Map proof passed, responsive visual proof
-  96/96 passed; frontend lint/build passed; full `make check` 1154 passed / 49 skipped /
-  all guards green. Logs in `findings/visual-refinements-2026-12-25/`. Details:
+- [x] **VISUAL REFINEMENTS — DASHBOARD, DECISION IMAGES, MAP DRAWER 3D — IMPLEMENTED,
+  CORRECTED AND BUILDER-VERIFIED (2026-12-25):** 0.9 `CompetitionCockpit` dashboard has a
+  prominent firm-index gauge, all-firm round trend (firm index and market-share modes,
+  incumbents included in share view), four perspective meters, eight operating meters, a
+  firm bar chart and stat strip; backend exposes read-only
+  `score_trend`/`share_trend`/`closed_rounds` with no engine or pack changes. IT
+  Infrastructure and Applications keep the original flow — landing shows only the two
+  navigational cards; View Existing cards/modal and the Add wizard (options and selected
+  system during setup) show device images; gated-systems guidance is inside the Add
+  wizard. Enterprise Map stays a 2D map and its node drawer shows a lazy-loaded inline 3D
+  preview with power controls. Evidence: `backend/tests/test_dashboard_trend.py` 3 passed;
+  targeted competition/AI/pack tests 62 passed; updated
+  `frontend/scripts/prove_visual_refinements.py` passed 4 functional + 30 responsive
+  checks; existing cockpit 10+12, decision-screens, Enterprise Map and 96-check responsive
+  visual proofs passed; frontend lint/build passed; backend unchanged since full
+  `make check` 1154 passed / 49 skipped / all guards green. Logs/screenshots in
+  `findings/visual-refinements-2026-12-25/`. Details:
   [docs/visual-refinements-2026-12-25.md](docs/visual-refinements-2026-12-25.md).
-- [x] **PRODUCTION DEPLOYMENT — LAUNCH-READINESS BRANCH DEPLOYED (2026-12-25):**
-  authorized release of `674f7ad` executed with `deploy/deploy.sh` at
-  `2026-12-25T21:53:35+08:00` (exit 0; production before release `010e957`). Published
-  QA-03, seeded-demo/OPS tooling, AI launch surfaces, Northgate pack files and visual
-  refinements. Automatic backups: DB
-  `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay
-  `/var/www/backups/mis-sim-20261225-215350.tgz`. Verified `/version.json` = `674f7ad`
-  (then synced to the docs/evidence commit), `/api/health` = 200, `/login` = 200,
-  containers healthy, live Three.js/decision-studio assets return 200, API
+- [x] **PRODUCTION DEPLOYMENT — LAUNCH-READINESS RELEASED THEN CORRECTED FLOW DEPLOYED
+  (2026-12-25):** initial launch-readiness release `674f7ad` deployed with `deploy/deploy.sh`
+  at `2026-12-25T21:53:35+08:00` (production before release `010e957`); after review the
+  corrected decision flow and map drawer preview were released at code commit `c568c30`
+  (no backend changes) with its docs/evidence commit in sync. Automatic backups from the
+  initial release: DB `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay
+  `/var/www/backups/mis-sim-20261225-215350.tgz`. Verified `/api/health` = 200, `/login` =
+  200, containers healthy, live `DeviceStage3D`/`three.module` assets served, API
   `AI_*_ENABLED=false`, and `deploy.sh --check` in sync. Evidence:
-  `findings/visual-refinements-2026-12-25/deploy-674f7ad.log` and `SUMMARY.md`.
+  `findings/visual-refinements-2026-12-25/` (`deploy-674f7ad.log`, `SUMMARY.md`,
+  `prove-visual-refinements.log`).
 - [ ] **OPT-IN DECISIONS — USER:** AI host opt-in (`AI_*_ENABLED=true` in host `.env`),
   register/bind `northgate_appliances`, and OPS alert destination remain not enabled in
   production.

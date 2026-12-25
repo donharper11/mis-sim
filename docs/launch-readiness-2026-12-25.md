@@ -8,11 +8,12 @@ observed human pilot and post-audit sign-off).**
 
 ## Current production state
 
-- Live release: launch-readiness code release **`674f7ad`** deployed 2026-12-25 via
-  `deploy/deploy.sh` (replacing audited `010e957`); the post-deploy docs/evidence commit is
-  kept in sync and `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok;
-  `/login` 200; live `CompetitionCockpit`, `DecisionVisualStudio` and `three.module` assets
-  return 200. Backups: `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump` and
+- Live release: corrected decision-flow code release **`c568c30`** deployed 2026-12-25 via
+  `deploy/deploy.sh` (after initial launch-readiness release `674f7ad`, which replaced
+  audited `010e957`); the docs/evidence commit for the corrected flow is kept in sync and
+  `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok; `/login` 200; live
+  `CompetitionCockpit` and `DeviceStage3D`/`three.module` assets served. Release backups:
+  `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump` and
   `/var/www/backups/mis-sim-20261225-215350.tgz`. AI flags remain disabled in production;
   `northgate_appliances` remains unregistered/unbound; OPS alert destination remains
   unconfigured.
@@ -52,11 +53,11 @@ observed human pilot and post-audit sign-off).**
 | Item | Result | Evidence |
 |---|---|---|
 | 0.9 Dashboard as a real dashboard | **Done.** Added a firm-index semicircular gauge (opening, delta vs previous round, rank/standing), all-firm round trend chart with Firm index / Market share switch (incumbents included in share view), four perspective meters, eight operating meters, firm-index bar chart and stat strip. Backend adds read-only `score_trend`/`share_trend`/`closed_rounds`; no engine or pack changes. | `backend/app/transformation/competition_present.py`, `frontend/src/components/CompetitionDashboardCharts.jsx`, `backend/tests/test_dashboard_trend.py` |
-| Decisions landing order and gated notice | **Done.** Navigator landing cards are first on IT Infrastructure and Applications; the “Strategic objectives unlock specialized systems” guidance is now a compact ~64px one-line notice after them. | `frontend/src/design/livePlanMarkup.js`, `findings/visual-refinements-2026-12-25/browser/results.json` |
-| Interactive 3D decision studio | **Done.** Lazy-loaded Three.js studio on IT Infrastructure and Applications: SVG device cards (Dell PowerEdge, HP EliteDesk, Sage 300, Excel, available options/incumbents), power preview toggles, status lights/monitor screens, interactive rotate/click 3D stage and quick add/remove through the saved plan model. Power is labelled preview-only. | `frontend/src/visuals/`, `frontend/src/design/planModel.js`, `frontend/src/design/DesignScreen.jsx`, `frontend/src/design/dcRuntime.js` |
-| Enterprise Map 3D mode | **Done.** 2D map remains default; “Explore in 3D” adds an orbitable/zoomable Three.js node-and-flow view using the same nodes, lenses, pulse and drawer. | `frontend/src/components/EnterpriseMap3D.jsx`, `frontend/src/pages/EnterpriseMap.jsx` |
-| Refinement verification | **Builder-verified.** New `prove_visual_refinements.py` passed (dashboard gauge/trend/meters/bars, infrastructure/applications landing order + 3D studio + power + add/remove + Configure round-trip, Enterprise Map 3D node selection + return to 2D, 12 responsive checks); existing cockpit proof 10+12 passed; decision-screens proof passed; Enterprise Map proof passed; responsive visual proof 96/96 passed; frontend lint/build passed; full `make check` 1154 passed, 49 skipped, all guards green. | [Refinement record](visual-refinements-2026-12-25.md), `findings/visual-refinements-2026-12-25/` |
-| Production deployment | **Deployed.** `deploy/deploy.sh` released `674f7ad` on 2026-12-25 21:53 +08:00 (exit 0); DB and relay backups created; `/version.json` verified, `/api/health` 200, `/login` 200, containers healthy, new lazy assets 200, AI flags false; docs/evidence sync commit deployed and `deploy.sh --check` in sync. | `findings/visual-refinements-2026-12-25/deploy-674f7ad.log`, `SUMMARY.md` |
+| Decision landing flow and gated guidance | **Corrected.** IT Infrastructure and Applications landing shows only the two navigational cards. The “Strategic objectives unlock specialized systems” guidance is inside the Add wizard, not on the landing page. | `frontend/src/design/livePlanMarkup.js`, `findings/visual-refinements-2026-12-25/browser/results.json` |
+| Decision-screen device images | **Done.** Existing View Existing cards and detail modal show device images; Add-wizard options and the selected-system summary in setup show the image of the system being bought. Static SVG renditions cover Dell PowerEdge, HP EliteDesk, Sage 300, Excel and available systems; the original wizard/modal save flow is unchanged. | `frontend/src/visuals/deviceGlyphSvg.js`, `frontend/src/design/planModel.js`, `frontend/src/design/livePlanMarkup.js` |
+| Enterprise Map drawer 3D preview | **Done.** The map remains 2D; clicking a node opens the existing drawer, which includes a lazy-loaded inline Three.js preview (`DeviceStage3D`) with power controls, drag/click interaction and SVG fallback. The full-map 3D toggle was removed. | `frontend/src/pages/EnterpriseMap.jsx`, `frontend/src/pages/EnterpriseMap.css`, `frontend/src/visuals/DeviceStage3D.jsx` |
+| Refinement verification | **Builder-verified.** Updated `prove_visual_refinements.py` passed (dashboard; infrastructure/applications landing only two cards, image list/modal/wizard options and setup selection; Enterprise Map 2D + drawer 3D preview; 30 responsive checks); existing cockpit 10+12, decision-screens, Enterprise Map and 96-check responsive visual proofs passed; frontend lint/build passed; backend unchanged since full `make check` 1154 passed, 49 skipped, all guards green. | [Refinement record](visual-refinements-2026-12-25.md), `findings/visual-refinements-2026-12-25/` |
+| Production deployment | **Deployed and corrected.** Initial launch-readiness release `674f7ad` deployed 2026-12-25 21:53 +08:00 with DB/relay backups; corrected decision flow and Enterprise Map drawer preview released at `c568c30` with its docs/evidence commit in sync (`deploy.sh --check` in sync). Backend unchanged on correction; `/api/health` 200, `/login` 200, containers healthy, `DeviceStage3D`/`three.module` assets served, AI flags false. | `findings/visual-refinements-2026-12-25/deploy-674f7ad.log`, `SUMMARY.md` |
 
 ## Remaining before “launch/go”
 

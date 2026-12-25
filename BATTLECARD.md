@@ -48,8 +48,8 @@ Data hub, with Debrief available after advancement.
 | Area | Evidence and limit |
 |---|---|
 | Simulation (M0–M2) | Typed decision sheets, state evolution, accounting, atomic progression, scoped persistence, auth, casepack registry and scheduling. Scope/lifecycle/instructor-start gates independently accepted; legacy packs retained. |
-| Student loop (M3/M4) | Transformation design screens, four strategies, 28 options, shared add-on sliders, existing-system training, asset classes, Marketplace/Data hub actions, Marketplace hiring, ten-round browser rehearsal with competent/median/negligent paths, and the 0.9 competitive cockpit with firm-index gauge, all-firm round trend, meters and bar chart. IT Infrastructure and Applications put landing cards first and add a lazy-loaded Three.js interactive device studio with power previews and quick add/remove. |
-| Enterprise map | Dedicated `/map` graph derived from pack + team state; material MWh flows, legacy manual links, data spine, unlock blockers, analytics decision inputs; flow lenses, pulse animation, collision-placed labels, console drawer, responsive fit; optional lazy-loaded 3D view with orbit/zoom and node selection into the same drawer. |
+| Student loop (M3/M4) | Transformation design screens, four strategies, 28 options, shared add-on sliders, existing-system training, asset classes, Marketplace/Data hub actions, Marketplace hiring, ten-round browser rehearsal with competent/median/negligent paths, and the 0.9 competitive cockpit with firm-index gauge, all-firm round trend, meters and bar chart. IT Infrastructure and Applications keep landing to the two navigational cards; View Existing cards/modal and the Add wizard show device images (Dell PowerEdge, HP EliteDesk, Sage 300, Excel, etc.). |
+| Enterprise map | Dedicated `/map` graph derived from pack + team state; material MWh flows, legacy manual links, data spine, unlock blockers, analytics decision inputs; flow lenses, pulse animation, collision-placed labels, console drawer, responsive fit; the selected-node drawer includes a lazy-loaded inline 3D preview with power controls and non-WebGL fallback. |
 | Instructor operations (M5) | Course/section setup, roster CSV import/manual enrollment, pack binding, start-readiness and explicit strategies, pause/resume, lock/reopen/advance, monitoring, grade derivation/override/CSV export, section clone/reset/archive. Student self-service password change is not offered; instructor reset remains the process. |
 | AI | **AI-01–04 implemented and builder-verified (2026-12-25):** local LiteLLM adapter (`tutor`/`fast`/`embed`, all tiers disabled by default), scoped stakeholder interviews in the student `/coach` surface and Inbox, chapter-filtered `mis_textbook` coach (`POST /api/instances/{id}/coach`), grounded immutable-record debrief narration (`GET /api/instances/{id}/debrief/narration` with chapter links), deterministic 59-test AI suite, 20-response grounding audit, 15 adversarial probes, live LiteLLM/Qdrant probe and 7-check browser proof. Independent sign-off remains in the final human gates. |
 | Content (M6) | Quellis Energy Systems is the live case: `quellis_transformation` **0.9.0** (10 rounds, digest `ae8ba6c4…`) on Section E; A/B remain 0.8.0; C/S/D archived; `0.7.0` is the frozen calibration baseline. 0.9.0 supersets the 0.8.0 Laudon layers (Ch 1 objectives, Ch 2 roles/Inbox/personas, Ch 4 challenges, Ch 5 Powerhouse + IT Lab, Ch 6 governance, Ch 9 Bullwhip/CRM) with the competitive causal model. **PACK-01/03/04 implemented (2026-12-25):** light-manufacturing second vertical `northgate_appliances@0.9.0` (digest `8975b604…`), 0 validator errors/warnings, six-round deterministic replay matching the audited calibration, 41/41 calibration, persisted runtime six-round check, digest isolation and dry-run registration script (not registered/bound in production). Legacy `quellis_energy` and isolation fixture remain for compatibility/tests. |
@@ -57,7 +57,7 @@ Data hub, with Debrief available after advancement.
 | Release and operations | Production API/frontend/database deployed at audited `010e957`; backups, TLS, deploy verification, restore rehearsal and health checks in place. 2026-12-25: healthcheck now supports alert webhooks/email, auto-restart of unhealthy mis-sim containers, and Docker `restart: unless-stopped`; alert destination/credentials configuration was **deferred by the user** and remains open before launch. New sections are capped at 10 teams / 60 students (QA-08 profile). |
 | QA-03 | Closed 2026-12-25: focused backend/API tests (rollout metadata authored costs, scoped reads, locked writes, cross-instance refusal) and browser proofs (controls save/reload, host platform read-only/cross-instance/locked/720) passed; stale policy label in `controls-proof.mjs` fixed. |
 | Seeded 0.9 demo tooling | `backend/scripts/advance_pilot_round.py` now drives both 0.8.0 and 0.9.0 sections with calibrated rival scripts; new `backend/scripts/seed_demo_section_090.py` creates a six-team seeded demo section and plays calibrated rounds. Disposable SQLite and PostgreSQL runs passed round 6 (and full 10-round completion) deterministically. |
-| Visual refinements (2026-12-25) | **Builder-verified.** 0.9 dashboard gauge/trend/meters/bar chart; read-only backend `score_trend`/`share_trend`; landing-first IT Infrastructure/Applications with compact 64px gated notice and Three.js studio (Dell PowerEdge, HP EliteDesk, Sage 300, Excel, power previews, add/remove through saved plan model); Enterprise Map 3D toggle. `prove_visual_refinements.py` passed 4 functional + 12 responsive checks; existing cockpit 10+12, decision-screen, Enterprise Map and 96-check responsive visual proofs passed; lint/build passed. | [Refinements](docs/visual-refinements-2026-12-25.md), `findings/visual-refinements-2026-12-25/` |
+| Visual refinements (2026-12-25) | **Builder-verified and corrected after review.** 0.9 dashboard gauge/trend/meters/bar chart; read-only backend `score_trend`/`share_trend`; IT Infrastructure/Applications landing remains only the two navigational cards, existing list/modal and Add-wizard options/setup show device images; gated-systems guidance moved into the Add wizard; Enterprise Map stays 2D with an inline 3D preview in the node drawer. `prove_visual_refinements.py` passed 4 functional + 30 responsive checks; existing cockpit 10+12, decision-screen, Enterprise Map and 96-check responsive visual proofs passed; lint/build passed. | [Refinements](docs/visual-refinements-2026-12-25.md), `findings/visual-refinements-2026-12-25/` |
 
 ## Current verification boundary
 
@@ -68,13 +68,13 @@ Data hub, with Debrief available after advancement.
   13 guards green, 0.8 bind/responsive proofs, `prove_cockpit_090.py` 10 functional + 12
   responsive checks, 41/41 calibration, 18 prototype tests. Independent audit confirmation:
   `mis-sim-audit-cw-e0a191a/findings/competitive-wiring-2026-12-22-010e957.md` — **PASS**.
-- Live production release: the launch-readiness branch was deployed with
-  `deploy/deploy.sh` at code release `674f7ad` on 2026-12-25 21:53 +08:00 (replacing
-  `010e957`); docs/evidence sync commit deployed and `deploy/deploy.sh --check` reports in
-  sync. Public `/api/health` ok, `/login` 200, live `CompetitionCockpit`,
-  `DecisionVisualStudio` and `three.module` assets 200; `mis-sim-api-1` and
-  `mis-sim-db-1` healthy. DB backup
-  `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay backup
+- Live production release: launch-readiness was first deployed at `674f7ad` (docs sync
+  `1991248`) on 2026-12-25, then after review the corrected decision flow and Enterprise
+  Map drawer preview were released at code commit **`c568c30`** (no backend changes) with
+  the docs/evidence sync commit deployed; `deploy/deploy.sh --check` reports in sync.
+  Public `/api/health` ok, `/login` 200, live `CompetitionCockpit` and `DeviceStage3D`/
+  `three.module` assets served; `mis-sim-api-1` and `mis-sim-db-1` healthy. Release
+  backups: `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay
   `/var/www/backups/mis-sim-20261225-215350.tgz`. Production API keeps
   `AI_PRIMARY_ENABLED=false`, `AI_FALLBACK_ENABLED=false`, `AI_LOCAL_ENABLED=false`;
   Northgate remains unregistered/unbound and OPS alert destination remains unconfigured.
@@ -88,11 +88,11 @@ Data hub, with Debrief available after advancement.
   41/41 calibration and runtime/digest/isolation checks pass. Seeded 0.9 Section F/G/H rerun
   after AI/PACK changes matched prior deterministic scores. 2026-12-25 visual refinements:
   new dashboard trend test 3 passed, targeted competition/AI/pack suites 62 passed,
-  `prove_visual_refinements.py` 4 functional + 12 responsive checks passed,
+  `prove_visual_refinements.py` 4 functional + 30 responsive checks passed,
   `prove_cockpit_090.py` 10+12 passed, `prove_decision_screens.py` and
   `prove_enterprise_map.py` passed, responsive visual proof 96/96 passed, frontend
-  lint/build passed, and full `make check` passed 1154 tests (49 skipped) with all guards
-  green. Logs are in `findings/visual-refinements-2026-12-25/`,
+  lint/build passed, and backend unchanged since full `make check` passed 1154 tests
+  (49 skipped) with all guards green. Logs are in `findings/visual-refinements-2026-12-25/`,
   `findings/ai-pack-launch-2026-12-25/`, `findings/qa-03-closure-2026-12-25/` and
   `findings/competitive-0.9.0-release-2026-12-25/`.
 - **Human gates remain deliberately last:** QA-05 final acceptance, independent AI/PACK
@@ -105,7 +105,7 @@ Data hub, with Debrief available after advancement.
    recipient/credentials in `~/.config/mis-sim/alert.env` (see `deploy/alert.env.example`)
    before launch; verify alert delivery and auto-restart with a drill.
 2. **Optional production opt-ins (user):** the launch-readiness branch is deployed at code
-   release `674f7ad`; decide whether/when to opt in to the local LiteLLM fleet via host
+   release `c568c30`; decide whether/when to opt in to the local LiteLLM fleet via host
    `.env` (`AI_*_ENABLED=true`) and whether/when to register and bind the
    light-manufacturing vertical. Both remain disabled/unbound in production.
 3. **Human walkthrough/fine-tuning (PILOT-03):** user/assistant decision-by-decision play

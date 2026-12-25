@@ -78,15 +78,15 @@ older handoffs remain in the repository as history.
   - **0.9 dashboard:** a prominent firm-index gauge, all-firm round trend chart with a
     Firm index / Market share switch (incumbents included in share view), perspective and
     operating meters, a firm-index bar chart and stat strip;
-  - **Interactive decision studio** on IT Infrastructure and Applications: landing cards
-    first, a compact gated-systems notice, then lazy-loaded Three.js device cards
-    (Dell PowerEdge, HP EliteDesk, Sage 300, Excel, available options) with power-preview
-    toggles, status lights/screens, a rotatable 3D stage and quick add/remove through the
-    same saved plan model;
+  - **Decision-screen images** on IT Infrastructure and Applications keep the original
+    flow: landing shows only the View Existing and Add New cards; View Existing cards and
+    their detail modal show device images (Dell PowerEdge, HP EliteDesk, Sage 300, Excel,
+    etc.); the existing Add wizard shows images on options and on the selected system
+    during setup;
   - live **Enterprise map** at `/map` with estate/plan nodes, real volume labels (MWh per
     round, users, six master entities, 23 KPI measures), dependency blockers, flow lenses,
-    animated active/planned flows and a console drawer, plus an optional lazy-loaded
-    3D view (orbit/zoom, node selection into the same drawer).
+    animated active/planned flows and a console drawer whose selected-node view includes a
+    lazy-loaded inline 3D preview with power controls and a non-WebGL fallback.
 - **Instructor operations:** course/section setup, roster CSV import and manual enrollment,
   digest-pinned pack binding, explicit strategy start-readiness, round control
   (pause/resume, lock/reopen, advance), monitoring, grade derivation/overrides/CSV export,
@@ -112,12 +112,14 @@ older handoffs remain in the repository as history.
   deterministic replay, 41/41 calibration, runtime/digest/isolation checks, dry-run
   registration script). The seeded 0.9 demo rerun after these changes passed on disposable
   SQLite. **Visual refinements (2026-12-25)** added the 0.9 dashboard gauge/trend/meter/bar
-  charts, landing-first decision screens with the Three.js interactive studio and the
-  Enterprise Map 3D toggle; new browser proof `prove_visual_refinements.py` passed along
+  charts, device images in the existing IT Infrastructure/Applications list, modal and
+  Add-wizard flow (landing remains only the two navigation cards), and an inline 3D preview
+  in the Enterprise Map node drawer; new browser proof `prove_visual_refinements.py` passed
   with the existing cockpit, decision-screen, Enterprise Map and 96-check responsive
-  proofs. The launch-readiness branch was deployed to production with `deploy/deploy.sh` at
-  code release `674f7ad`; the API remains healthy, AI flags remain disabled, Northgate
-  remains unregistered/unbound and the docs/evidence commit is in sync. OPS alert
+  proofs. The launch-readiness branch was deployed to production; after review the
+  corrected flow was released at code commit `c568c30` (replacing initial `674f7ad`), the
+  API remains healthy, AI flags remain disabled, Northgate remains unregistered/unbound and
+  the docs/evidence commit is in sync. OPS alert
   destination configuration is deferred by user decision. QA-05 final
   acceptance, the PILOT-03 human walkthrough and the observed human pilot are deliberately
   last. See [visual refinements](docs/visual-refinements-2026-12-25.md),
