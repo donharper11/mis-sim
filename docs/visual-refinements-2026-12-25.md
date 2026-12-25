@@ -1,8 +1,10 @@
 # Dashboard, decision-studio and Enterprise Map refinements (2026-12-25)
 
-Builder implementation and local verification record. Production remains on the audited
-`010e957` build; these changes are on branch `build/launch-readiness-20261225` and are not
-deployed.
+Builder implementation, verification and production release record. The launch-readiness
+branch was deployed on 2026-12-25 via `deploy/deploy.sh`: code release commit **`674f7ad`**
+(replacing production `010e957`), with the post-deploy docs/evidence commit kept in sync
+on production. Deploy output and backup details are in
+`findings/visual-refinements-2026-12-25/`.
 
 ## Requested refinements
 

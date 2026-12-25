@@ -1,8 +1,10 @@
 # MIS Simulation — current battlecard
 
-Updated 2026-12-25. Live at <https://mis-sim.camdani.com> on pack **0.9.0** (audited release
-commit `010e957`). Current action queue: [TODO.md](TODO.md); current launch-readiness order
-and evidence: [docs/launch-readiness-2026-12-25.md](docs/launch-readiness-2026-12-25.md).
+Updated 2026-12-25. Live at <https://mis-sim.camdani.com> on pack **0.9.0**, running the
+deployed launch-readiness code release **`674f7ad`** (prior audited release `010e957`; the
+post-deploy docs/evidence commit is kept in sync). Current action queue: [TODO.md](TODO.md);
+current launch-readiness order and evidence:
+[docs/launch-readiness-2026-12-25.md](docs/launch-readiness-2026-12-25.md).
 Release record: [docs/competitive-0.9.0-release-record-2026-12-25.md](docs/competitive-0.9.0-release-record-2026-12-25.md).
 0.8.0 release evidence remains at [release gates](docs/release-gates-2026-12-16.md),
 [ten-round rehearsal](docs/rehearsal-2026-12-16.md),
@@ -66,10 +68,16 @@ Data hub, with Debrief available after advancement.
   13 guards green, 0.8 bind/responsive proofs, `prove_cockpit_090.py` 10 functional + 12
   responsive checks, 41/41 calibration, 18 prototype tests. Independent audit confirmation:
   `mis-sim-audit-cw-e0a191a/findings/competitive-wiring-2026-12-22-010e957.md` — **PASS**.
-- Live production release: production serves audited `010e957`; public `/api/health` ok;
-  `/version.json` = `010e957`. The launch-readiness branch is ahead of production (not yet
-  deployed), so `deploy/deploy.sh --check` will report local drift until an authorized
-  release.
+- Live production release: the launch-readiness branch was deployed with
+  `deploy/deploy.sh` at code release `674f7ad` on 2026-12-25 21:53 +08:00 (replacing
+  `010e957`); docs/evidence sync commit deployed and `deploy/deploy.sh --check` reports in
+  sync. Public `/api/health` ok, `/login` 200, live `CompetitionCockpit`,
+  `DecisionVisualStudio` and `three.module` assets 200; `mis-sim-api-1` and
+  `mis-sim-db-1` healthy. DB backup
+  `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay backup
+  `/var/www/backups/mis-sim-20261225-215350.tgz`. Production API keeps
+  `AI_PRIMARY_ENABLED=false`, `AI_FALLBACK_ENABLED=false`, `AI_LOCAL_ENABLED=false`;
+  Northgate remains unregistered/unbound and OPS alert destination remains unconfigured.
 - 2026-12-25 launch-readiness checks: QA-03 focused tests 15 passed; auth/cross-instance
   guards 7 passed; controls browser proof 5 checks passed; host-platform browser proof
   passed; new pilot-demo helper tests 3 passed; seeded 0.9 demo passed 6 closed rounds and a
@@ -96,10 +104,10 @@ Data hub, with Debrief available after advancement.
 1. **OPS launch configuration (deferred by user):** configure the alert webhook or SMTP
    recipient/credentials in `~/.config/mis-sim/alert.env` (see `deploy/alert.env.example`)
    before launch; verify alert delivery and auto-restart with a drill.
-2. **Review and production rollout decision:** decide when to deploy the launch-readiness
-   branch (AI + second vertical + QA-03/cap/visual refinements/docs changes), opt in to the
-   local LiteLLM fleet via host `.env`, and whether/when to register and bind the
-   light-manufacturing vertical. Production remains on audited `010e957` until authorized.
+2. **Optional production opt-ins (user):** the launch-readiness branch is deployed at code
+   release `674f7ad`; decide whether/when to opt in to the local LiteLLM fleet via host
+   `.env` (`AI_*_ENABLED=true`) and whether/when to register and bind the
+   light-manufacturing vertical. Both remain disabled/unbound in production.
 3. **Human walkthrough/fine-tuning (PILOT-03):** user/assistant decision-by-decision play
    and usability feedback.
 4. **Final acceptance gates (last):** QA-05 final acceptance, independent AI/PACK content

@@ -41,6 +41,25 @@ Enterprise Map 3D refinements. Local disposable stacks only; production remains 
 - `browser/applications-studio.jpg`
 - `browser/enterprise-map-3d.jpg`
 
+## Production deployment — 2026-12-25
+
+- Deployed code release: **`674f7ad`** via `deploy/deploy.sh` (exit 0) on 2026-12-25 at
+  `21:53:35+08:00`. Production before release: `010e957`.
+- The release includes all five launch-readiness commits ahead of `010e957`: QA-03, seeded
+  demo/OPS tooling, AI launch surfaces (all `AI_*_ENABLED=false` on the running API),
+  the Northgate pack files (not registered or bound), and the visual refinements.
+- Automatic database backup before API rebuild:
+  `/home/ubuntu/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`.
+- Automatic relay backup before frontend publish:
+  `/var/www/backups/mis-sim-20261225-215350.tgz`.
+- Verification: `/version.json` = `674f7ad`; `/api/health` = 200; `/login` = 200;
+  `deploy.sh --check` = in sync; `mis-sim-api-1` and `mis-sim-db-1` healthy; live
+  `CompetitionCockpit`, `DecisionVisualStudio`, and `three.module` assets return HTTP 200;
+  running API has `AI_PRIMARY_ENABLED=false`, `AI_FALLBACK_ENABLED=false`,
+  `AI_LOCAL_ENABLED=false`. Full deploy output: `deploy-674f7ad.log`.
+- Production M2-301 password was rotated (OPS-05), so no authenticated production login
+  smoke was performed; public/build smoke was used instead.
+
 ## Limits
 
 - 0.8.0 `Dashboard.dc.html` stays frozen; the new dashboard charts target the live 0.9

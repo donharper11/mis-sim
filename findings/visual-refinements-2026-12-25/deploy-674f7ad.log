@@ -1,0 +1,12 @@
+2026-12-25T21:53:35+08:00 releasing 674f7ad (local was none, production was 010e957)
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+backend changed since 010e957: backing up database, rebuilding API from HEAD
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+2026-12-25T21:53:53+08:00 live: local=674f7ad production=674f7ad public=674f7ad api=200

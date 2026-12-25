@@ -25,7 +25,9 @@ older handoffs remain in the repository as history.
   use `deploy/deploy.sh` (database backup before backend rebuild) and are verified with
   `deploy/deploy.sh --check`.
 - **Live case:** Quellis Energy Systems, `quellis_transformation` **0.9.0**, 10 rounds.
-  Deployed 2026-12-25 at the exact audited commit `010e957`. Production Sections A/B remain
+  The launch-readiness branch was deployed on 2026-12-25 at code release **`674f7ad`**
+  (replacing audited `010e957`); the post-deploy docs/evidence commit is kept in sync.
+  Production Sections A/B remain
   active on 0.8.0 at clean round 1; C and Showcase S remain archived on 0.8.0; old
   **Section D** (0.9.0, unplayed) was archived with its record preserved; **Section E
   (0.9.0 Latest)** is active at round 1 of 10 as the fresh demo/observation section with
@@ -113,7 +115,10 @@ older handoffs remain in the repository as history.
   charts, landing-first decision screens with the Three.js interactive studio and the
   Enterprise Map 3D toggle; new browser proof `prove_visual_refinements.py` passed along
   with the existing cockpit, decision-screen, Enterprise Map and 96-check responsive
-  proofs. OPS alert destination configuration is deferred by user decision. QA-05 final
+  proofs. The launch-readiness branch was deployed to production with `deploy/deploy.sh` at
+  code release `674f7ad`; the API remains healthy, AI flags remain disabled, Northgate
+  remains unregistered/unbound and the docs/evidence commit is in sync. OPS alert
+  destination configuration is deferred by user decision. QA-05 final
   acceptance, the PILOT-03 human walkthrough and the observed human pilot are deliberately
   last. See [visual refinements](docs/visual-refinements-2026-12-25.md),
   [launch-readiness status](docs/launch-readiness-2026-12-25.md),

@@ -1,9 +1,11 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-25. Current deployed release: **`010e957`** (independent audit **PASS**;
-`quellis_transformation@0.9.0` live). Production remains at `010e957`; the launch-readiness
-branch (QA-03/cap/AI/PACK/docs) is ahead and has not been deployed, so `deploy/deploy.sh
---check` will show local drift until an authorized release. **Section E (0.9.0 Latest)** is active round 1 of 10 for continued
+Updated 2026-12-25. Current deployed launch-readiness code release: **`674f7ad`**
+(`quellis_transformation@0.9.0` live; prior audited release was `010e957`). The
+launch-readiness branch (QA-03/cap/OPS/AI/PACK/visual refinements) was deployed via
+`deploy/deploy.sh` on 2026-12-25; the post-deploy docs/evidence commit is kept in sync with
+production and `deploy/deploy.sh --check` reports in sync. AI flags remain disabled in
+production and the Northgate pack remains unregistered/unbound. **Section E (0.9.0 Latest)** is active round 1 of 10 for continued
 demo/observation; Sections A/B remain 0.8.0 active round 1; old Section D is archived
 (data preserved) and C/S remain archived. The user accepted the 0.9 model semantics, plant
 constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`) and 41/41 calibration on
@@ -119,9 +121,20 @@ pilot, post-audit sign-off). See
   96/96 passed; frontend lint/build passed; full `make check` 1154 passed / 49 skipped /
   all guards green. Logs in `findings/visual-refinements-2026-12-25/`. Details:
   [docs/visual-refinements-2026-12-25.md](docs/visual-refinements-2026-12-25.md).
-- [ ] **ROLLOUT DECISION — USER:** production remains on audited `010e957`; decide when to
-  deploy the launch-readiness branch (including visual refinements), opt in to the local
-  LiteLLM fleet via host `.env`, and register/bind the light-manufacturing vertical.
+- [x] **PRODUCTION DEPLOYMENT — LAUNCH-READINESS BRANCH DEPLOYED (2026-12-25):**
+  authorized release of `674f7ad` executed with `deploy/deploy.sh` at
+  `2026-12-25T21:53:35+08:00` (exit 0; production before release `010e957`). Published
+  QA-03, seeded-demo/OPS tooling, AI launch surfaces, Northgate pack files and visual
+  refinements. Automatic backups: DB
+  `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay
+  `/var/www/backups/mis-sim-20261225-215350.tgz`. Verified `/version.json` = `674f7ad`
+  (then synced to the docs/evidence commit), `/api/health` = 200, `/login` = 200,
+  containers healthy, live Three.js/decision-studio assets return 200, API
+  `AI_*_ENABLED=false`, and `deploy.sh --check` in sync. Evidence:
+  `findings/visual-refinements-2026-12-25/deploy-674f7ad.log` and `SUMMARY.md`.
+- [ ] **OPT-IN DECISIONS — USER:** AI host opt-in (`AI_*_ENABLED=true` in host `.env`),
+  register/bind `northgate_appliances`, and OPS alert destination remain not enabled in
+  production.
 - [ ] **PILOT-03 HUMAN WALKTHROUGH — AFTER AI/PACK REVIEW:** user/assistant
   decision-by-decision play and usability feedback; Section E (0.9.0) is available.
 - [ ] **FINAL HUMAN ACCEPTANCE GATES — LAST:** QA-05 final acceptance, independent AI/PACK

@@ -8,10 +8,14 @@ observed human pilot and post-audit sign-off).**
 
 ## Current production state
 
-- Live release: exact audited commit `010e957`; public `/version.json` = `010e957`;
-  `/api/health` ok. The launch-readiness branch (QA-03/cap/AI/PACK/docs) is ahead of
-  production and has not been deployed; `deploy/deploy.sh --check` will report local drift
-  until an authorized release.
+- Live release: launch-readiness code release **`674f7ad`** deployed 2026-12-25 via
+  `deploy/deploy.sh` (replacing audited `010e957`); the post-deploy docs/evidence commit is
+  kept in sync and `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok;
+  `/login` 200; live `CompetitionCockpit`, `DecisionVisualStudio` and `three.module` assets
+  return 200. Backups: `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump` and
+  `/var/www/backups/mis-sim-20261225-215350.tgz`. AI flags remain disabled in production;
+  `northgate_appliances` remains unregistered/unbound; OPS alert destination remains
+  unconfigured.
 - Live pack: `quellis_transformation@0.9.0` (digest `ae8ba6c4…`), independent audit PASS.
 - Sections: A/B active on 0.8.0 round 1; C and Showcase S archived on 0.8.0; old Section D
   archived (0.9.0 data preserved); **Section E (0.9.0 Latest)** active 0.9.0 round 1 of 10
@@ -52,6 +56,7 @@ observed human pilot and post-audit sign-off).**
 | Interactive 3D decision studio | **Done.** Lazy-loaded Three.js studio on IT Infrastructure and Applications: SVG device cards (Dell PowerEdge, HP EliteDesk, Sage 300, Excel, available options/incumbents), power preview toggles, status lights/monitor screens, interactive rotate/click 3D stage and quick add/remove through the saved plan model. Power is labelled preview-only. | `frontend/src/visuals/`, `frontend/src/design/planModel.js`, `frontend/src/design/DesignScreen.jsx`, `frontend/src/design/dcRuntime.js` |
 | Enterprise Map 3D mode | **Done.** 2D map remains default; “Explore in 3D” adds an orbitable/zoomable Three.js node-and-flow view using the same nodes, lenses, pulse and drawer. | `frontend/src/components/EnterpriseMap3D.jsx`, `frontend/src/pages/EnterpriseMap.jsx` |
 | Refinement verification | **Builder-verified.** New `prove_visual_refinements.py` passed (dashboard gauge/trend/meters/bars, infrastructure/applications landing order + 3D studio + power + add/remove + Configure round-trip, Enterprise Map 3D node selection + return to 2D, 12 responsive checks); existing cockpit proof 10+12 passed; decision-screens proof passed; Enterprise Map proof passed; responsive visual proof 96/96 passed; frontend lint/build passed; full `make check` 1154 passed, 49 skipped, all guards green. | [Refinement record](visual-refinements-2026-12-25.md), `findings/visual-refinements-2026-12-25/` |
+| Production deployment | **Deployed.** `deploy/deploy.sh` released `674f7ad` on 2026-12-25 21:53 +08:00 (exit 0); DB and relay backups created; `/version.json` verified, `/api/health` 200, `/login` 200, containers healthy, new lazy assets 200, AI flags false; docs/evidence sync commit deployed and `deploy.sh --check` in sync. | `findings/visual-refinements-2026-12-25/deploy-674f7ad.log`, `SUMMARY.md` |
 
 ## Remaining before “launch/go”
 
@@ -62,12 +67,13 @@ observed human pilot and post-audit sign-off).**
      a webhook URL and/or SMTP host/credentials/recipient; run a delivery drill.
    - Auto-restart and `unless-stopped` policies are already in place and tested.
 
-2. **Production rollout decision (user)**
-   - Production remains on the audited `010e957` build. The launch-readiness branch has
-     QA-03/cap/AI/PACK and visual-refinement changes but has not been deployed, and
-     `northgate_appliances` has not been registered or bound in production.
+2. **Optional production opt-ins (user)**
+   - The launch-readiness branch (QA-03/cap/OPS/AI/PACK/visual refinements) is deployed at
+     code release `674f7ad`. `northgate_appliances` has not been registered or bound in
+     production, and live AI remains disabled.
    - Before live AI use, set the `AI_*_ENABLED`/key values in the host `.env`; keep the
-     defaults disabled in source control.
+     defaults disabled in source control. Registering/binding Northgate and configuring
+     OPS alerts remain separate decisions.
 
 ### Human walkthrough and fine-tuning
 
