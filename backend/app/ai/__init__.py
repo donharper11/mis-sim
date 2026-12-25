@@ -1,8 +1,8 @@
 """Governed, provider-neutral AI teaching-support contracts.
 
-The package contains only read-only contracts and injected provider orchestration.
-It deliberately has no network client: application wiring must supply an approved
-provider implementation explicitly.
+The contracts, grounding guard and orchestrator are read-only and provider-neutral.
+Network adapters live in explicit, injected modules (`litellm_provider` and
+`textbook`); all tiers remain disabled until application wiring opts in.
 """
 
 from .contracts import (

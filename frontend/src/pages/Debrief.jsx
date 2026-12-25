@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiClient } from "../api/client.js";
 import { ModelResults } from "./MarketPage.jsx";
 import { CompetitionDebrief } from "../components/CompetitionCockpit.jsx";
+import DebriefNarration from "../components/DebriefNarration.jsx";
 
 const TERMS = { tech: "technology", org: "organisation", mgmt: "management" };
 
@@ -44,6 +45,7 @@ export default function Debrief({ data, instanceId, transformation }) {
             <p className="components-muted">Firm score and the four perspectives, from the transformation model.</p>
           </div>
         </section>
+        <DebriefNarration instanceId={instanceId} />
         {advantage && (
           <section className="debrief-score" aria-label="Competitive advantage">
             <div><p className="eyebrow">Competitive advantage</p><strong>{advantage.label}</strong></div>

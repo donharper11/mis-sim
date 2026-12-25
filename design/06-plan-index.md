@@ -7,13 +7,16 @@ order and recovery gates; packet IDs here remain stable for scope and history.
 **8 original phases · 47 work packets · historical packet counts retained below; current delivery
 status is governed by the implementation north star.**
 
-**Current delivery status (2026-12-16):** the original packet inventory and 47-packet count
+**Current delivery status (2026-12-25):** the original packet inventory and 47-packet count
 below are historical scope. Current status is governed by [../README.md](../README.md),
 [../BATTLECARD.md](../BATTLECARD.md) and [../TODO.md](../TODO.md): M0–M4 had recorded
 completion on the earlier platform; instructor operations, roster import, scope/lifecycle/
 start, the ten-round transformation pack and design screens are implemented and locally
-verified; AI teaching surfaces (AI-01–04) and a substantive second vertical (PACK-01/03/04)
-remain open. The September 18 note that M5 was active is superseded.
+verified. AI teaching surfaces (AI-01–04) and the light-manufacturing second vertical
+(PACK-01/03/04) are implemented and builder-verified as of 2026-12-25, with independent
+sign-off and human acceptance gates still last; see
+[../docs/launch-readiness-2026-12-25.md](../docs/launch-readiness-2026-12-25.md). The
+September 18 note that M5 was active is superseded.
 
 ## Numbering
 

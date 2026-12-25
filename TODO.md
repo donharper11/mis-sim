@@ -1,8 +1,9 @@
 # MIS Simulation — prioritized work and agent handoff
 
 Updated 2026-12-25. Current deployed release: **`010e957`** (independent audit **PASS**;
-`quellis_transformation@0.9.0` live). Production `deploy/deploy.sh --check` is in sync at
-`010e957`; **Section E (0.9.0 Latest)** is active round 1 of 10 for continued
+`quellis_transformation@0.9.0` live). Production remains at `010e957`; the launch-readiness
+branch (QA-03/cap/AI/PACK/docs) is ahead and has not been deployed, so `deploy/deploy.sh
+--check` will show local drift until an authorized release. **Section E (0.9.0 Latest)** is active round 1 of 10 for continued
 demo/observation; Sections A/B remain 0.8.0 active round 1; old Section D is archived
 (data preserved) and C/S remain archived. The user accepted the 0.9 model semantics, plant
 constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`) and 41/41 calibration on
@@ -65,22 +66,49 @@ pilot, post-audit sign-off). See
   for db and api and the running containers were updated with `docker update --restart
   unless-stopped`. Alert destination/credentials remain to be configured in
   `~/.config/mis-sim/alert.env`.
-- [ ] **OPS LAUNCH CONFIG — OPEN:** configure alert webhook URL or SMTP credentials/recipient
-  and run a delivery/restart drill before launch.
-- [ ] **AI-01–04 — LAUNCH REQUIREMENTS (OPEN):** student persona interviews (AI-01),
-  chapter-filtered textbook coach (AI-02), grounded debrief narration (AI-03), refreshed
-  independent AI acceptance (AI-04). These are launch requirements, not post-launch.
-- [ ] **PACK-01/03/04 — LAUNCH REQUIREMENTS (OPEN):** choose and author a substantive second
-  vertical and verify content/calibration/explanation with independent review. PACK-01 needs
-  the user's industry choice.
-- [ ] **SEEDED DEMO RERUN — NEXT:** after AI/PACK work, rerun seeded sections through rounds
-  5–6 and a full 10-round automated check; resolve any issues before human walkthrough.
-- [ ] **PILOT-03 HUMAN WALKTHROUGH — AFTER SEEDED RUNS:** user/assistant
-  decision-by-decision play and usability feedback; Section E (0.9.0) is available for
-  this after seeded validation.
-- [ ] **FINAL HUMAN ACCEPTANCE GATES — LAST:** QA-05 final acceptance, observed human pilot
-  with real participants, and formal sign-off on post-audit production changes (parked
-  until all above are resolved).
+- [ ] **OPS LAUNCH CONFIG — DEFERRED BY USER (2026-12-25):** alert destination/credentials
+  configuration was deferred for now; healthcheck webhook/SMTP/restart plumbing remains in
+  place and tested. Configure `~/.config/mis-sim/alert.env` and run a delivery drill before
+  launch.
+- [x] **AI-01–04 — IMPLEMENTED AND BUILDER-VERIFIED (2026-12-25):** local LiteLLM adapter
+  and disabled-by-default wiring (`tutor`/`fast`/`embed`); scoped stakeholder interviews in
+  the student `/coach` surface and Inbox; chapter-filtered `mis_textbook` textbook coach
+  (`POST /api/instances/{id}/coach`) via Qdrant `embed`; grounded debrief narration from the
+  immutable latest `TransformationRoundV1` with chapter links
+  (`GET /api/instances/{id}/debrief/narration`); policy/grounding/adversarial/read-only
+  acceptance refreshed. Evidence: 59 deterministic AI tests passed, 20-response grounding
+  audit and 15 adversarial probes pass, live local-LiteLLM/Qdrant probe returned generated
+  coach/debrief/persona responses, 7-check browser proof passed, frontend lint/build
+  passed, and a live-exposed grounding regex punctuation/suffix bug was fixed with a
+  regression test. Details:
+  [docs/ai-01-04-launch-acceptance-2026-12-25.md](docs/ai-01-04-launch-acceptance-2026-12-25.md);
+  logs/artifacts: `findings/ai-pack-launch-2026-12-25/`. Independent AI acceptance remains
+  a final human gate (not self-awarded).
+- [x] **PACK-01/03/04 — LIGHT MANUFACTURING VERTICAL IMPLEMENTED (2026-12-25):** user chose
+  light manufacturing. Authored `northgate_appliances@0.9.0` (Northgate Home Appliances,
+  digest `8975b604f2f41549deccc88ea989117b832ff2e91b389f04768b23037e621553`) with
+  `backend/scripts/build_light_manufacturing_pack.py`; 0 validator errors/warnings; six-round
+  `mixed_6` deterministic replay matches the audited Quellis 0.9 numeric records; 41/41
+  calibration; persisted runtime six-round check; digest isolation from Quellis
+  0.7/0.8/0.9; no engine changes; 0 forbidden battery/energy carryover terms in student
+  content; `backend/scripts/register_northgate.py` dry-run default with bound refusal test.
+  Tests: `test_light_manufacturing_pack.py` 7 passed; pack/competitive suites 49 passed.
+  Docs: [docs/light-manufacturing-pack-2026-12-25.md](docs/light-manufacturing-pack-2026-12-25.md).
+  Not registered or bound in production; independent content/calibration review remains in
+  final human gates.
+- [x] **SEEDED DEMO RERUN — PASSED (2026-12-25):** fresh disposable SQLite replay after
+  AI/PACK changes: Section F 6 teams × 6 closed rounds (round 7 open; identical scores to
+  prior run), Section G full 10-round completed, Section H driven 5 rounds with
+  `advance_pilot_round.py`. Logs:
+  `findings/ai-pack-launch-2026-12-25/rerun-*.log`.
+- [ ] **ROLLOUT DECISION — USER:** production remains on audited `010e957`; decide when to
+  deploy the launch-readiness branch, opt in to the local LiteLLM fleet via host `.env`, and
+  register/bind the light-manufacturing vertical.
+- [ ] **PILOT-03 HUMAN WALKTHROUGH — AFTER AI/PACK REVIEW:** user/assistant
+  decision-by-decision play and usability feedback; Section E (0.9.0) is available.
+- [ ] **FINAL HUMAN ACCEPTANCE GATES — LAST:** QA-05 final acceptance, independent AI/PACK
+  review, observed human pilot with real participants, and formal sign-off on post-audit
+  production changes.
 - [x] **STUDENT PASSWORD CHANGE — DECISION (2026-12-25):** no self-service password change;
   instructor reset to student ID remains the process.
 
@@ -805,18 +833,22 @@ also passed, including restored People/Security tabs and draft preservation acro
 
 ## P2 — complete M5 teaching and onboarding
 
-- [ ] **AI-01 — LAUNCH REQUIREMENT (OPEN):** Wire scoped persona roster/turns into student
-  interview UI, verify grounded responses, authored disabled-provider fallback and read-only
-  behavior.
-- [ ] **AI-02 — LAUNCH REQUIREMENT (OPEN):** Chapter-filtered textbook coach using the
-  approved `mis_textbook` source; inspect actual retrieval service before implementing. No
-  plan recommendations.
-- [ ] **AI-03 — LAUNCH REQUIREMENT (OPEN):** Debrief narration from immutable causal evidence
-  with supported chapter links, safe fallback, grounding and advisor-policy checks.
-- [ ] **AI-04 — LAUNCH REQUIREMENT (OPEN):** Refresh independent AI acceptance against A2
-  implementation rather than September's obsolete missing-route finding. Live provider
-  availability is separate from deterministic injected-provider tests; retain
-  disabled-by-default behavior.
+- [x] **AI-01 — IMPLEMENTED AND BUILDER-VERIFIED (2026-12-25):** scoped persona roster and
+  grounded turns are wired into the student `/coach` interviews surface and Inbox; authored
+  disabled-provider fallback and read-only proofs pass. See the 2026-12-25 section above and
+  `docs/ai-01-04-launch-acceptance-2026-12-25.md`.
+- [x] **AI-02 — IMPLEMENTED AND BUILDER-VERIFIED (2026-12-25):** chapter-filtered
+  `mis_textbook` textbook coach (`POST /api/instances/{id}/coach`) uses Qdrant + LiteLLM
+  `embed` filtered by `Course.active_chapters`; advisor prompts refused; no plan
+  recommendations; read-only.
+- [x] **AI-03 — IMPLEMENTED AND BUILDER-VERIFIED (2026-12-25):** grounded debrief narration
+  (`GET /api/instances/{id}/debrief/narration`) from the latest immutable
+  `TransformationRoundV1` with causal evidence, chapter links, safe fallback and
+  grounding/policy checks.
+- [x] **AI-04 — BUILDER ACCEPTANCE REFRESHED (2026-12-25):** 59 deterministic AI tests,
+  20-response grounding audit, 15 adversarial probes, live local LiteLLM/Qdrant probe and
+  7-check browser proof pass; disabled-by-default retained. Independent acceptance remains a
+  final human gate (not self-awarded).
 - [x] **ROSTER-01 — DONE (2026-12-10, 0c99c45):** Roster CSV import on Instructor setup
   (`student_id,name,email[,team]`): preview with row-level errors saves nothing; apply re-checks
   and creates accounts, named teams, enrollments and team moves in one transaction through the
@@ -827,18 +859,21 @@ also passed, including restored People/Security tabs and draft preservation acro
 
 ## P3 — M6 content portability
 
-- [ ] **PACK-01 — LAUNCH REQUIREMENT (DECISION PENDING):** Select substantive second industry
-  (community bank, hospital, logistics or light manufacturing); requested from user
-  October 6. Needed before PACK-03 authoring.
+- [x] **PACK-01 — DECIDED (2026-12-25):** user selected **light manufacturing**; authored as
+  Northgate Home Appliances (`northgate_appliances@0.9.0`, digest `8975b604…`). See
+  `docs/light-manufacturing-pack-2026-12-25.md`.
 - [x] **PACK-02 — DONE (2026-12-09):** Done as SWAP-01 Q0 (code generalisation); Quellis runs
   on it (design/13 §3a).
-- [ ] **PACK-03 — LAUNCH REQUIREMENT (OPEN):** Author second vertical and run six rounds plus
-  deterministic replay, causal checks, digest/isolation checks with no case-specific engine
-  branches.
-- [ ] **PACK-04 — LAUNCH REQUIREMENT (OPEN):** Verify content, causal explanations and
-  calibration through seeded six-round rehearsals and independent content review. Retain the
-  authored estimate/calibration inventory; live participant pedagogical validation follows
-  readiness.
+- [x] **PACK-03 — IMPLEMENTED AND BUILDER-VERIFIED (2026-12-25):** authored the light-
+  manufacturing vertical and ran six rounds with deterministic replay, causal/bridge,
+  calibration (41/41), persisted runtime, digest and isolation checks; no case-specific
+  engine branches. `backend/scripts/register_northgate.py` is dry-run default; not
+  registered/bound in production.
+- [x] **PACK-04 — BUILDER CONTENT/CALIBRATION REVIEW (2026-12-25):** 0 forbidden carryover
+  terms in student-facing content, causal diagnostics exercised, calibration matches the
+  audited numeric baseline; independent content review remains a final human gate (not
+  self-awarded). Retain the authored estimate/calibration inventory; live participant
+  pedagogical validation follows readiness.
 
 ## P4 — presentation and performance
 

@@ -15,8 +15,8 @@ class GroundingViolation(ValueError):
 
 _NUMBER_RE = re.compile(
     r"(?<![A-Za-z0-9_])(?P<sign>[+-])?(?P<currency>[$€£¥])?"
-    r"(?P<number>\d[\d,]*(?:\.\d+)?)"
-    r"(?P<percent>%)?(?![A-Za-z0-9_])"
+    r"(?P<number>\d+(?:,\d{3})*(?:\.\d+)?)"
+    r"(?P<suffix>[A-Za-z]+)?(?P<percent>%)?(?![A-Za-z0-9_])"
 )
 
 
@@ -27,6 +27,7 @@ class _NumericToken:
     sign: str
     currency: str
     number: str
+    suffix: str
     percent: bool
 
     @property
@@ -43,6 +44,7 @@ def _number_candidates(text: str) -> list[_NumericToken]:
                 sign=match.group("sign") or "",
                 currency=match.group("currency") or "",
                 number=match.group("number"),
+                suffix=match.group("suffix") or "",
                 percent=bool(match.group("percent")),
             )
             # Validate the captured representation once, while retaining its

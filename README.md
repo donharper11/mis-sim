@@ -93,11 +93,18 @@ older handoffs remain in the repository as history.
   runner are implemented and passed rounds 1–6 plus a full 10-round automated check on
   disposable SQLite and PostgreSQL; launch operations now include alert delivery hooks,
   healthcheck auto-restart and `restart: unless-stopped` policies; new sections are capped
-  at 10 teams (60 students) based on QA-08. The remaining launch requirements are AI-01–04
-  (student persona interviews, chapter-filtered textbook coach, grounded debrief narration
-  and acceptance) and second-vertical PACK-01/03/04. QA-05 final acceptance, the PILOT-03
-  human walkthrough and the observed human pilot are deliberately last. See
-  [launch-readiness status](docs/launch-readiness-2026-12-25.md) and
+  at 10 teams (60 students) based on QA-08. **AI-01–04 are implemented and verified with
+  deterministic tests plus a live local-LiteLLM/Qdrant probe and browser proof** (student
+  `/coach` textbook coach and stakeholder interviews, grounded debrief narration, disabled
+  defaults and injected providers). **PACK-01/03/04 are implemented as the
+  `northgate_appliances` light-manufacturing second vertical** (validated pack, six-round
+  deterministic replay, 41/41 calibration, runtime/digest/isolation checks, dry-run
+  registration script). The seeded 0.9 demo rerun after these changes passed on disposable
+  SQLite; OPS alert destination configuration is deferred by user decision. QA-05 final
+  acceptance, the PILOT-03 human walkthrough and the observed human pilot are deliberately
+  last. See [launch-readiness status](docs/launch-readiness-2026-12-25.md),
+  [AI-01–04 acceptance](docs/ai-01-04-launch-acceptance-2026-12-25.md),
+  [light-manufacturing pack](docs/light-manufacturing-pack-2026-12-25.md) and
   [0.9.0 release record](docs/competitive-0.9.0-release-record-2026-12-25.md).
 
 ## Readiness scope
@@ -222,5 +229,5 @@ self-contained in this repository plus its deployment configuration.
 | M2 — platform/auth/scheduling/scope | Accepted; scope/lifecycle/start migrations verified |
 | M3 — playable browser loop | Complete for legacy and transformation packs; browser proofs pass |
 | M4 — student coverage and balance | Recorded complete; transformation calibration preserved |
-| M5 — instructor operations and teaching support | Setup/start/lifecycle/grading/roster verified; AI surfaces remain open |
-| M6 — second vertical and observed pilot | Open; second vertical and human pilot follow platform readiness |
+| M5 — instructor operations and teaching support | Setup/start/lifecycle/grading/roster verified; AI-01–04 implemented and builder-verified 2026-12-25 (independent sign-off remains a final gate) |
+| M6 — second vertical and observed pilot | Light-manufacturing second vertical `northgate_appliances@0.9.0` implemented and builder-verified 2026-12-25 (not registered/bound in production; independent review remains a final gate); observed human pilot follows launch readiness |

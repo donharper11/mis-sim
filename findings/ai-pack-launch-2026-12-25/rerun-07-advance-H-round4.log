@@ -1,0 +1,69 @@
+pilot section H: instance 5 quellis_transformation@0.9.0 round 4/10
+  team 17: Ampfield Energy (HUMAN M2-101)
+  team 18: Cellmark Power (AI/median)
+  team 19: Northstar Cell Works (AI/competent_cost_leadership)
+  team 20: Kestrel Batteries (AI/median)
+  team 21: Helio Storage (AI/negligent)
+  team 22: Brimstone Cells (AI/negligent)
+{
+  "section_id": 5,
+  "instance_id": 5,
+  "pack_version": "0.9.0",
+  "round_closed": 4,
+  "next_round": 5,
+  "status": "active",
+  "human_team_id": 17,
+  "human_commands": 0,
+  "human_sheet_locked": 0,
+  "summary": [
+    {
+      "team_id": 17,
+      "team": "Ampfield Energy",
+      "profile": "HUMAN",
+      "firm_score": 0.3601,
+      "revenue": 13.756,
+      "operating_profit": -0.496
+    },
+    {
+      "team_id": 18,
+      "team": "Cellmark Power",
+      "profile": "AI/median",
+      "firm_score": 0.4096,
+      "revenue": 13.548,
+      "operating_profit": 0.067
+    },
+    {
+      "team_id": 19,
+      "team": "Northstar Cell Works",
+      "profile": "AI/competent_cost_leadership",
+      "firm_score": 0.6278,
+      "revenue": 17.304,
+      "operating_profit": 1.658
+    },
+    {
+      "team_id": 20,
+      "team": "Kestrel Batteries",
+      "profile": "AI/median",
+      "firm_score": 0.3978,
+      "revenue": 13.824,
+      "operating_profit": -1.019
+    },
+    {
+      "team_id": 21,
+      "team": "Helio Storage",
+      "profile": "AI/negligent",
+      "firm_score": 0.3726,
+      "revenue": 11.993,
+      "operating_profit": 0.143
+    },
+    {
+      "team_id": 22,
+      "team": "Brimstone Cells",
+      "profile": "AI/negligent",
+      "firm_score": 0.3583,
+      "revenue": 14.45,
+      "operating_profit": -0.595
+    }
+  ]
+}
+pilot round 4 closed; next round=5 status=active

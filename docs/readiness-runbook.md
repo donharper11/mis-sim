@@ -212,7 +212,22 @@ alerts by webhook/SMTP, auto-restart of unhealthy mis-sim containers, and
 disposable PostgreSQL database (`OPS-02`). Restore verification records row counts and
 revision rather than trusting a dump exit code. To configure alert delivery, copy
 `deploy/alert.env.example` to `~/.config/mis-sim/alert.env` (mode 600) with the webhook URL
-and/or SMTP credentials/recipient and run a delivery drill.
+and/or SMTP credentials/recipient and run a delivery drill. **2026-12-25:** the alert
+destination is deliberately deferred by the user; the healthcheck alert/restart plumbing
+is in place and tested, but delivery configuration remains a launch prerequisite.
+
+**AI teaching support (2026-12-25):** the local LiteLLM fleet is wired through
+`AI_PRIMARY_*` / `AI_FALLBACK_*` / `AI_LOCAL_*` and `AI_EMBEDDING_*` settings (see
+`.env.example` and `docker-compose.yml`). All tiers are disabled by default; to opt in,
+set `AI_PRIMARY_ENABLED=true` (and the fallback if desired) plus the gateway key in the
+host `.env`, then run the coach/debrief/persona smoke and the AI tests. Do not commit
+credentials. Textbook retrieval requires only the `mis_textbook` Qdrant collection at
+`TEXTBOOK_QDRANT_URL`; the approved local fleet serves the `embed` alias.
+
+**Second vertical (2026-12-25):** `northgate_appliances@0.9.0` (light manufacturing) is
+built and validated in `backend/packs/northgate_appliances`; `scripts/register_northgate.py`
+is dry-run by default and refuses digest changes while bound. Do not register/bind it in
+production until the rollout decision and independent content review are recorded.
 
 OPS-05 (`M2-301` password rotation) is complete (2026-12-20); keep the host credential file
 listed in `demo-accounts.md` current. Student self-service password change is not offered;

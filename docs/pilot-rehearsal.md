@@ -6,11 +6,13 @@ observed human acceptance. Use a disposable cohort for technical rehearsals; use
 separately prepared class for an observed pilot. Keep seeded technical results distinct
 from actual human observations.
 
-**Order reminder (agreed 2026-12-25):** finish product fixes and launch requirements
-(AI-01–04, PACK-01/03/04, OPS alert destination) and run seeded demo sections with seeded
-students/teams and calibrated rivals first. Only then do the PILOT-03 walkthrough and this
-acceptance script. QA-05, the observed human pilot and formal post-audit sign-off are the
-last gates. See [launch-readiness status](launch-readiness-2026-12-25.md).
+**Order reminder (agreed 2026-12-25):** finish product fixes and launch requirements and
+run seeded demo sections with seeded students/teams and calibrated rivals first. AI-01–04
+and PACK-01/03/04 are implemented and builder-verified; the seeded 0.9 rerun passed on
+disposable SQLite. OPS alert destination configuration was deferred by the user. Only then
+do the PILOT-03 walkthrough and this acceptance script. Independent AI/PACK review, QA-05,
+the observed human pilot and formal post-audit sign-off are the last gates. See
+[launch-readiness status](launch-readiness-2026-12-25.md).
 
 **Technical rehearsal already recorded:** see
 [`rehearsal-2026-12-16.md`](rehearsal-2026-12-16.md) for the seeded ten-round

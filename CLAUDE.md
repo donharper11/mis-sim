@@ -62,14 +62,20 @@
   `prove_responsive_visual.py` (96 route/viewport checks), `prove_cockpit_090.py`,
   `prove_enterprise_map.py`, decision/training/rollout/wizard/slider proofs. Current
   evidence reports are linked from `README.md` / `TODO.md`.
-- **Launch requirements still open:** AI-01–04 (student persona interviews, chapter-filtered
-  textbook coach, grounded debrief narration and acceptance) and PACK-01/03/04 (substantive
-  second vertical, including the PACK-01 industry choice); OPS alert destination/credentials
-  configuration. Human gates are deliberately last: seeded demo rerun after AI/PACK work,
-  PILOT-03 human walkthrough, QA-05 final acceptance, observed human pilot, and formal
-  sign-off on post-audit production changes. Student password self-service is not offered;
-  instructor reset to student ID remains the process. QA-08 and OPS-05 are complete.
-  Do not claim independent acceptance from builder logs.
+- **Launch feature scope implemented (2026-12-25):** AI-01–04 are implemented and verified
+  with deterministic tests, a live local-LiteLLM/Qdrant probe and a browser proof: provider
+  adapter/wiring disabled by default, student `/coach` textbook coach (chapter-filtered
+  `mis_textbook`) and stakeholder interviews, grounded debrief narration with chapter links,
+  and refreshed grounding/policy/adversarial checks. PACK-01/03/04 are implemented as the
+  `northgate_appliances` light-manufacturing vertical with validation, six-round replay,
+  calibration and digest/isolation checks; it is not registered or bound in production.
+  **Still open:** OPS alert destination/credentials configuration (deferred by user), the
+  production rollout decision, and the human gates which remain deliberately last
+  (seeded rerun is done; PILOT-03 human walkthrough, QA-05 final acceptance, independent
+  AI/PACK review, observed human pilot and formal sign-off on post-audit production
+  changes). Student password self-service is not offered; instructor reset to student ID
+  remains the process. QA-08 and OPS-05 are complete. Do not claim independent acceptance
+  from builder logs.
 
 ## Project Overview
 Markstrat-style MIS simulation app. React frontend (Vite + Ant Design) with a Python backend.

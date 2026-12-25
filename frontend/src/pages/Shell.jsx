@@ -19,6 +19,7 @@ const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
 const LessonPage = lazy(() => import("./LessonPage.jsx"));
 const DataHubPage = lazy(() => import("./DataHubPage.jsx"));
 const MarketPage = lazy(() => import("./MarketPage.jsx"));
+const CoachPage = lazy(() => import("./Coach.jsx"));
 const EnterpriseMap = lazy(() => import("./EnterpriseMap.jsx"));
 const DesignScreen = lazy(() => import("../design/DesignScreen.jsx"));
 const DESIGN_VIEWS = new Set(["dashboard", "inbox", "research", "strategy", "infrastructure", "lab", "applications", "training", "rollout", "powerhouse", "market", "data"]);
@@ -37,6 +38,7 @@ const viewTitles = {
   lesson: "Lesson",
   data: "Data",
   market: "Marketplace",
+  coach: "Coach & interviews",
 };
 
 const viewIcons = {
@@ -53,6 +55,7 @@ const viewIcons = {
   lesson: BookOpen,
   data: Library,
   market: Store,
+  coach: BookOpen,
 };
 
 // Data each page needs on top of the shared context. Requests run in parallel.
@@ -190,9 +193,9 @@ export default function Shell({ view = "dashboard" }) {
   const title = viewTitles[view] || "Dashboard";
   const activePath = view === "dashboard" ? "/" : `/${view}`;
 
-  // Map and Debrief are React pages rather than .dc.html screens. Keep the same design-canvas
+  // Map, Debrief and Coach are React pages rather than .dc.html screens. Keep the same design-canvas
   // sidebar (including the open Decisions group) instead of falling back to the legacy shell.
-  if (state.transformation?.enabled && (view === "map" || view === "debrief")) {
+  if (state.transformation?.enabled && (view === "map" || view === "debrief" || view === "coach")) {
     return (
       <DesignShell
         transformation={state.transformation}
@@ -227,6 +230,8 @@ export default function Shell({ view = "dashboard" }) {
         return <Review data={state.review} controlsData={state.controls} instanceId={state.instance?.instance_id} />;
       case "debrief":
         return <Debrief data={state.debrief} instanceId={state.instance?.instance_id} transformation={state.transformation} />;
+      case "coach":
+        return <CoachPage instanceId={state.instance?.instance_id} transformation={state.transformation} />;
       case "market":
         return <MarketPage instanceId={state.instance?.instance_id} />;
       case "research":

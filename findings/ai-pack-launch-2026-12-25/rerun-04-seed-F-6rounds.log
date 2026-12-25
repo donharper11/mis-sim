@@ -1,0 +1,11 @@
+demo section F 'Section F (0.9.0 Seeded Demo)' on quellis_transformation@0.9.0 digest=ae8ba6c4f7e0cb70b55f10af80fe17a5eac7c7c2e41efd276337bf20f20ec66f
+  teams: Ampfield Energy (M2-101), Cellmark Power (M2-102), Northstar Cell Works (M2-103), Kestrel Batteries (M2-104), Helio Storage (M2-105), Brimstone Cells (M2-106)
+  course=MIS-PLATFORM rounds_to_close=6 leave_open_round=7
+created section id 3, instance 3, teams=[(5, 'Ampfield Energy'), (6, 'Cellmark Power'), (7, 'Northstar Cell Works'), (8, 'Kestrel Batteries'), (9, 'Helio Storage'), (10, 'Brimstone Cells')]
+  round 1 closed: Ampfield Energy=0.4618; Cellmark Power=0.4858; Northstar Cell Works=0.5602; Kestrel Batteries=0.4824; Helio Storage=0.4395; Brimstone Cells=0.3975
+  round 2 closed: Ampfield Energy=0.4422; Cellmark Power=0.4996; Northstar Cell Works=0.6116; Kestrel Batteries=0.5263; Helio Storage=0.4638; Brimstone Cells=0.3700
+  round 3 closed: Ampfield Energy=0.4634; Cellmark Power=0.5433; Northstar Cell Works=0.6280; Kestrel Batteries=0.5901; Helio Storage=0.4546; Brimstone Cells=0.3565
+  round 4 closed: Ampfield Energy=0.5750; Cellmark Power=0.5765; Northstar Cell Works=0.5869; Kestrel Batteries=0.5772; Helio Storage=0.3780; Brimstone Cells=0.3214
+  round 5 closed: Ampfield Energy=0.6992; Cellmark Power=0.6915; Northstar Cell Works=0.6446; Kestrel Batteries=0.6603; Helio Storage=0.4033; Brimstone Cells=0.2905
+  round 6 closed: Ampfield Energy=0.7209; Cellmark Power=0.7318; Northstar Cell Works=0.7065; Kestrel Batteries=0.6570; Helio Storage=0.3629; Brimstone Cells=0.2633
+demo ready: instance=3 round=7/10 status=active runs=6 sheets=42 checkpoints=42 transformation_rows=6

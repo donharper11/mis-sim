@@ -123,7 +123,11 @@ class ProviderOrchestrator:
 
         failures: list[_AttemptFailure] = []
         for tier in enabled_tiers:
-            provider = self._providers.get(tier.provider)
+            # Adapters are normally keyed by provider name.  A tier-name key lets
+            # application wiring give the same provider (for example a LiteLLM
+            # gateway) distinct endpoint/model adapters per fixed tier without
+            # changing the request contract.
+            provider = self._providers.get(tier.provider) or self._providers.get(tier.name)
             if provider is None:
                 failures.append(_AttemptFailure("provider_unavailable"))
                 continue
@@ -139,7 +143,10 @@ class ProviderOrchestrator:
                     # A cheap deterministic upper bound prevents unbounded output
                     # without pretending to measure provider tokenizer internals.
                     raise _AttemptFailure("output_budget_exceeded")
-                validate_teaching_output(text)
+                validate_teaching_output(
+                    text,
+                    allow_result_reporting=tier_request.purpose == "debrief",
+                )
                 validate_grounded_text(text, tier_request.grounding)
                 latency = payload.get("latency_ms")
                 cost = payload.get("cost_usd")

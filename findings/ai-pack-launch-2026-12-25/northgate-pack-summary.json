@@ -1,0 +1,107 @@
+{
+  "pack": {
+    "pack_key": "northgate_appliances",
+    "pack_version": "0.9.0",
+    "display_name": "Northgate Home Appliances (10-round competitive model)",
+    "vertical": "light_manufacturing",
+    "rounds": 10,
+    "digest": "8975b604f2f41549deccc88ea989117b832ff2e91b389f04768b23037e621553",
+    "validation_errors": 0,
+    "validation_warnings": 0,
+    "validator_exit": 0,
+    "quellis_090_digest": "ae8ba6c4f7e0cb70b55f10af80fe17a5eac7c7c2e41efd276337bf20f20ec66f",
+    "digest_distinct": true
+  },
+  "content_scan": {
+    "forbidden_terms": [
+      "battery",
+      "batteries",
+      "lithium",
+      "cobalt",
+      "cathode",
+      "anode",
+      "electrolyte",
+      "voltway",
+      "quellis",
+      "ampfield",
+      "cellmark",
+      "northstar",
+      "kestrel",
+      "helio",
+      "brimstone",
+      "kwh",
+      "mwh",
+      "qp-48",
+      "light-ev",
+      "energy storage"
+    ],
+    "student_facing_hits": 0,
+    "hits_sample": [],
+    "segments": {
+      "volume_oem": "Volume Retail",
+      "premium_ess": "Premium Kitchen",
+      "service_industrial": "Builder & Property",
+      "innovation_ev": "Connected Home"
+    },
+    "suppliers": {
+      "northfield": "Northfield Steel",
+      "baylin": "Baylin Coatings",
+      "corrow": "Corrow Components"
+    },
+    "rivals": [
+      "Alder Appliance Co.",
+      "Brightline Kitchens",
+      "Calderon Home Systems",
+      "Dovetail Appliances",
+      "Everwell Home",
+      "Foundry & Hearth",
+      "Granite Peak Appliances",
+      "Hearthline Manufacturing",
+      "Ironwood Home Products",
+      "Juniper Appliances"
+    ],
+    "incumbents": [
+      "Meridian Home Group",
+      "Atlas Appliance Works"
+    ],
+    "persona_names": {
+      "tom_becker": "Marcus Webb",
+      "ana_petrova": "Hannah Osei",
+      "ines_moreau": "Owen Price",
+      "grace_liu": "Priya Deshmukh",
+      "linecraft_vendor": "Coilworks Systems",
+      "dana_okafor": "Sofia Mar\u00edn",
+      "victor_hale": "Daniel Cho",
+      "helen_brandt": "Elaine Voss"
+    }
+  },
+  "six_round_replay": {
+    "scenario": "mixed_6",
+    "rounds": 6,
+    "teams": 6,
+    "deterministic": true,
+    "matches_quellis_090_numeric_records": true,
+    "records_sha256": "810ff71dfe67fb45f1c432c8841e1b3169c15d33fdf01aef7a09803789abc8c7",
+    "final_scores": {
+      "cost_a": 0.676336,
+      "cost_b": 0.676336,
+      "diff": 0.707949,
+      "intimacy": 0.721383,
+      "median": 0.355232,
+      "negligent": 0.267214
+    },
+    "diagnostic_counts": {
+      "cost_a": 14,
+      "cost_b": 14,
+      "diff": 21,
+      "intimacy": 15,
+      "median": 14,
+      "negligent": 9
+    }
+  },
+  "calibration": {
+    "passed": true,
+    "checks_total": 41,
+    "checks_failed": []
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "checks": [
+    "Seeded 0.9 student signs in",
+    "Coach route and tabs render for the student",
+    "Textbook coach returns a typed answer/fallback",
+    "Advisor prompt is refused in the student coach UI",
+    "Scoped stakeholder roster and grounded interview turn render",
+    "Debrief narration renders with causal summary and textbook chapter links",
+    "No browser console or HTTP errors"
+  ],
+  "errors": []
+}

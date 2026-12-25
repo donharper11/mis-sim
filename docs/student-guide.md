@@ -104,6 +104,12 @@ Dashboard and Enterprise map to see what changed and what still blocks progress 
 The deterministic ten-round decision, progression, grading and debrief workflow is
 available for rehearsal and class use, including the 0.9 competitive cockpit (situation
 brief, industry board, stakeholder strip, strategy/objective fit and pre-close explanation
-drawers). Live stakeholder interviews, textbook coaching and narrated AI debriefs
-(AI-01–04) are launch requirements still on the delivery queue. Use your instructor and the
-assigned course materials for conceptual support until they are released.
+drawers). The **Coach & interviews** page (`/coach`) adds a textbook coach filtered to your
+course's active chapters and a stakeholder interview roster; the Inbox conversation still
+lets you ask a request's persona for context. The **Debrief** page shows a narration card
+that explains the stored causal result and links relevant textbook chapters.
+
+AI is optional and may be switched off by your instructor or be temporarily unavailable.
+When it is off, the page shows an authored fallback and marks it clearly; narration never
+changes a score and never tells you what to buy or which strategy to pick. The coach and
+interviews explain concepts and authored stakeholder positions at any time.

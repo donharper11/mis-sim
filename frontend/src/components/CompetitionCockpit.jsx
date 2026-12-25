@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiClient } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
+import DebriefNarration from "./DebriefNarration.jsx";
 import "./CompetitionCockpit.css";
 
 const INCOME_LABELS = [
@@ -132,7 +133,7 @@ function StatementTables({ record }) {
   );
 }
 
-export function CompetitionDebrief({ transformation }) {
+export function CompetitionDebrief({ transformation, instanceId }) {
   const competition = transformation?.competition;
   const [tab, setTab] = useState("score");
   if (!competition?.enabled) return null;
@@ -148,6 +149,7 @@ export function CompetitionDebrief({ transformation }) {
   }
   return (
     <div className="cc-debrief">
+      <DebriefNarration instanceId={instanceId} />
       <section className="cc-card">
         <div className="cc-head-row">
           <div>

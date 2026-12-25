@@ -1,0 +1,5 @@
+demo section H 'Section H (0.9.0 Pilot Driver Check)' on quellis_transformation@0.9.0 digest=ae8ba6c4f7e0cb70b55f10af80fe17a5eac7c7c2e41efd276337bf20f20ec66f
+  teams: Ampfield Energy (M2-101), Cellmark Power (M2-102), Northstar Cell Works (M2-103), Kestrel Batteries (M2-104), Helio Storage (M2-105), Brimstone Cells (M2-106)
+  course=MIS-PLATFORM rounds_to_close=0 leave_open_round=1
+created section id 5, instance 5, teams=[(17, 'Ampfield Energy'), (18, 'Cellmark Power'), (19, 'Northstar Cell Works'), (20, 'Kestrel Batteries'), (21, 'Helio Storage'), (22, 'Brimstone Cells')]
+demo ready: instance=5 round=1/10 status=active runs=6 sheets=6 checkpoints=6 transformation_rows=0

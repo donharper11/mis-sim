@@ -74,6 +74,13 @@ const ICONS = {
       <path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3" />
     </>
   ),
+  coach: (
+    <>
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      <path d="M8 9h8" />
+      <path d="M8 13h5" />
+    </>
+  ),
 };
 
 const NAV_PATHS = {
@@ -91,6 +98,7 @@ const NAV_PATHS = {
   powerhouse: "/powerhouse",
   market: "/market",
   data: "/data",
+  coach: "/coach",
 };
 
 export const DESIGN_VIEW_PATHS = {
@@ -108,6 +116,7 @@ export const DESIGN_VIEW_PATHS = {
   data: "/data",
   map: "/map",
   debrief: "/debrief",
+  coach: "/coach",
 };
 
 function SideLink({ item, activePath, onNavigate }) {
@@ -148,6 +157,7 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
     debrief: { label: "Debrief", path: NAV_PATHS.debrief, icon: "debrief" },
     inbox: { label: "Inbox", path: NAV_PATHS.inbox, icon: "inbox", badge: Number(transformation?.inbox?.open_count || 0) || "" },
     research: { label: "Research", path: NAV_PATHS.research, icon: "research" },
+    coach: { label: "AI coach & interviews", path: NAV_PATHS.coach, icon: "coach" },
     strategy: { label: "Strategy", path: NAV_PATHS.strategy, sub: true },
     infrastructure: { label: "IT infrastructure", path: NAV_PATHS.infrastructure, sub: true },
     lab: { label: "IT Lab", path: NAV_PATHS.lab, sub: true },
@@ -184,6 +194,7 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
       <SideLink item={links.debrief} activePath={activePath} onNavigate={go} />
       {transformation?.inbox ? <SideLink item={links.inbox} activePath={activePath} onNavigate={go} /> : null}
       <SideLink item={links.research} activePath={activePath} onNavigate={go} />
+      <SideLink item={links.coach} activePath={activePath} onNavigate={go} />
       <details open>
         <summary className="nav">
           <NavIcon>{ICONS.decisions}</NavIcon>

@@ -1,0 +1,18 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 20260726_0001, baseline
+INFO  [alembic.runtime.migration] Running upgrade 20260726_0001 -> 20260822_0002, round runner runtime tables (module 1.6)
+INFO  [alembic.runtime.migration] Running upgrade 20260822_0002 -> 20260914_0003, Add the versioned production simulation run/checkpoint tables.
+INFO  [alembic.runtime.migration] Running upgrade 20260914_0003 -> 20260915_0004, Create the M2 platform hierarchy and identity foundation.
+INFO  [alembic.runtime.migration] Running upgrade 20260915_0004 -> 20260915_0005, Add the complete M2 runtime instance-scope foreign-key boundary.
+INFO  [alembic.runtime.migration] Running upgrade 20260915_0005 -> 20260915_0006, Add the platform-level immutable casepack registry.
+INFO  [alembic.runtime.migration] Running upgrade 20260915_0006 -> 20260915_0007, Add authentication activity timestamp.
+INFO  [alembic.runtime.migration] Running upgrade 20260915_0007 -> 20260915_0008, Add deterministic instance-scoped round schedules.
+INFO  [alembic.runtime.migration] Running upgrade 20260915_0008 -> 20261002_0009, Add grading tables for M5.5 grade derivation and export.
+INFO  [alembic.runtime.migration] Running upgrade 20261002_0009 -> 20261002_0010, Add archived to simulation_instance status CHECK constraint.
+INFO  [alembic.runtime.migration] Running upgrade 20261002_0010 -> 20261004_0011, Add host_platform and host_platform_member tables.
+INFO  [alembic.runtime.migration] Running upgrade 20261004_0011 -> 20261006_0012, Enforce host/member instance integrity without changing assignment semantics.
+INFO  [alembic.runtime.migration] Running upgrade 20261006_0012 -> 20261006_0013, Reconcile overdue presentation hosts against authoritative runs.
+INFO  [alembic.runtime.migration] Running upgrade 20261006_0013 -> 20261209_0014, Per-student progress in learning views (process walks).
+INFO  [alembic.runtime.migration] Running upgrade 20261209_0014 -> 20261210_0015, Let a migrated SQLite database store simulation_instance status 'archived'.
+INFO  [alembic.runtime.migration] Running upgrade 20261210_0015 -> 20261210_0016, P2: section-wide transformation model state (design/14).

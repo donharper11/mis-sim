@@ -51,19 +51,27 @@ _FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 
-def validate_teaching_output(text: str) -> str:
-    """Return text when it stays in the teaching boundary, else raise safely."""
+def validate_teaching_output(text: str, *, allow_result_reporting: bool = False) -> str:
+    """Return text when it stays in the teaching boundary, else raise safely.
+
+    ``allow_result_reporting`` is used only by the debrief narrator, whose
+    governed job is to describe an already-computed result.  It still rejects
+    recommendations, plan evaluations, purchase instructions and architecture
+    advice; only the blanket score/ranking vocabulary check is relaxed.
+    """
     if not isinstance(text, str) or not text.strip():
         raise PolicyViolation("empty_output")
     for reason, pattern in _FORBIDDEN_PATTERNS:
+        if allow_result_reporting and reason == "ranking_or_score":
+            continue
         if pattern.search(text):
             raise PolicyViolation(reason)
     return text
 
 
-def policy_violation_reason(text: str) -> str | None:
+def policy_violation_reason(text: str, *, allow_result_reporting: bool = False) -> str | None:
     try:
-        validate_teaching_output(text)
+        validate_teaching_output(text, allow_result_reporting=allow_result_reporting)
     except PolicyViolation as exc:
         return str(exc)
     return None

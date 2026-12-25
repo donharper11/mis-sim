@@ -53,18 +53,15 @@ class PersonaTurnOut(BaseModel):
 
 
 def get_orchestrator() -> ProviderOrchestrator:
-    """Return a ProviderOrchestrator with all tiers disabled by default.
+    """Return the configured LiteLLM orchestrator (all tiers disabled by default).
 
-    Production wiring overrides this dependency with a configured instance.
-    Tests inject fakes via ``app.dependency_overrides``.
+    The local LiteLLM fleet is wired here, but every tier stays disabled until an
+    instructor or operator explicitly enables it through the AI_* environment
+    settings.  Tests inject fakes via ``app.dependency_overrides``.
     """
-    return ProviderOrchestrator(
-        tiers=(
-            ProviderTier(name="primary", provider="none", model="none", enabled=False, timeout_ms=1000),
-            ProviderTier(name="fallback", provider="none", model="none", enabled=False, timeout_ms=1000),
-            ProviderTier(name="local", provider="none", model="none", enabled=False, timeout_ms=1000),
-        ),
-    )
+    from app.ai.wiring import build_orchestrator
+
+    return build_orchestrator()
 
 
 # ---------------------------------------------------------------------------

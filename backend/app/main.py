@@ -15,6 +15,7 @@ from app.api import (
     roster,
     runtime_components,
     runtime_controls,
+    runtime_coach,
     runtime_debrief,
     runtime_host_platform,
     runtime_learning,
@@ -83,6 +84,7 @@ def create_app() -> FastAPI:
     app.include_router(runtime_rollout.router, prefix="/api")
     app.include_router(runtime_review.router, prefix="/api")
     app.include_router(runtime_debrief.router, prefix="/api")
+    app.include_router(runtime_coach.router, prefix="/api")
     app.include_router(runtime_controls.router, prefix="/api")
     app.include_router(runtime_round_control.router, prefix="/api")
     app.include_router(runtime_persona.router, prefix="/api")

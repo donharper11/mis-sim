@@ -11,12 +11,17 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.contracts import ProviderRequestV1
+from app.ai.debrief_narration import build_debrief_evidence
 from app.api.words import humanize, word
 from app.api.deps import get_current_instance, get_current_user, get_session
+from app.api.runtime_coach import _course_chapters
+from app.api.runtime_persona import get_orchestrator
 from app.api.runtime_platform import _label, _runtime_pack, _team_for_user
-from app.models.platform import SimulationInstance, Team, User
+from app.models.platform import Course, Section, SimulationInstance, Team, User
 from app.round.models import RoundResult
 from app.simulation.models import SimulationCheckpointV1
+from app.transformation.models import TransformationRoundV1
 
 router = APIRouter(tags=["debrief-runtime"])
 
@@ -49,6 +54,27 @@ class DebriefOut(BaseModel):
     current_round: int
     total_rounds: int
     team: DebriefTeamOut | None = None
+
+
+class DebriefChapterLinkOut(BaseModel):
+    chapter: int
+    title: str
+    href: str
+
+
+class DebriefNarrationOut(BaseModel):
+    instance_id: int
+    team_id: int
+    round: int
+    text: str
+    status: str
+    provider: str
+    tier: str
+    reason: str | None = None
+    latency_ms: float | None = None
+    grounding_digest: str | None = None
+    deterministic_fallback: bool
+    sources: list[DebriefChapterLinkOut] = Field(default_factory=list)
 
 
 def _asset_names(state: Mapping[str, Any] | None, pack: Any | None) -> dict[str, str]:
@@ -144,3 +170,84 @@ async def download_debrief(instance: SimulationInstance = Depends(get_current_in
     pack = await _runtime_pack(session, instance)
     report = DebriefOut(instance_id=instance.instance_id, current_round=max(instance.current_round, 1), total_rounds=instance.total_rounds, team=await _read_team(session, instance, team, pack) if team is not None else None)
     return PlainTextResponse(_report_text(report), headers={"Content-Disposition": f'attachment; filename="mis-sim-debrief-{instance.instance_id}.txt"'})
+
+
+@router.get("/instances/{instance_id}/debrief/narration", response_model=DebriefNarrationOut)
+async def read_debrief_narration(
+    instance: SimulationInstance = Depends(get_current_instance),
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    orchestrator=Depends(get_orchestrator),
+    team_id: int | None = Query(default=None),
+) -> DebriefNarrationOut:
+    """AI-03 grounded narration of the latest immutable closed-round record."""
+    team = await _team_for_user(session, instance, current_user, team_id)
+    if team is None:
+        raise HTTPException(status_code=409, detail="Could not resolve team for user")
+    current_round = max(int(instance.current_round or 1), 1)
+    row = await session.scalar(
+        select(TransformationRoundV1)
+        .where(
+            TransformationRoundV1.instance_id == instance.instance_id,
+            TransformationRoundV1.round <= current_round,
+        )
+        .order_by(TransformationRoundV1.round.desc())
+        .limit(1)
+    )
+    if row is None:
+        raise HTTPException(status_code=409, detail="No closed round is available for narration")
+    result = (row.results or {}).get(str(team.id))
+    record = result.get("record") if isinstance(result, Mapping) else None
+    if not isinstance(record, Mapping):
+        raise HTTPException(status_code=409, detail="No closed round result is available for this team")
+
+    section = await session.get(Section, instance.section_id)
+    course = await session.get(Course, section.course_id) if section is not None else None
+    chapters = _course_chapters(course)
+    evidence = build_debrief_evidence(
+        instance_id=instance.instance_id, team_id=team.id,
+        round_number=int(row.round), record=record, active_chapters=chapters,
+    )
+    fallback = evidence["fallback"]
+    sources = [DebriefChapterLinkOut(**link) for link in evidence["chapter_links"]]
+    if not any(tier.enabled for tier in orchestrator.tiers):
+        return DebriefNarrationOut(
+            instance_id=instance.instance_id, team_id=team.id, round=int(row.round),
+            text=fallback, status="disabled", provider="disabled", tier="none",
+            reason="all_providers_disabled", deterministic_fallback=True, sources=sources,
+        )
+
+    fact_lines = evidence["fact_lines"]
+    system_prompt = (
+        "You are the debrief narrator for an MIS simulation. "
+        "Explain an already-computed round result and its causal evidence in plain language. "
+        "Rules:\n"
+        "- Do not recommend actions, evaluate a plan, rank options, or tell a team what to buy.\n"
+        "- Do not recompute or invent numbers; quote only the grounded facts supplied.\n"
+        "- Copy each numeric figure exactly as shown, including decimal places and symbols.\n"
+        "- Explain what helped or hurt the result using the causal evidence given.\n"
+        "- Refer to the listed textbook chapters where they help explain the evidence.\n"
+        "- Keep the narration to a short paragraph of three or four sentences."
+    )
+    user_prompt = (
+        "Closed-round result evidence for this team:\n"
+        + "\n".join("- " + line for line in fact_lines)
+        + "\n\nWrite a concise debrief narration that explains the computed result and its causal evidence. "
+        "Quote only the grounded figures above and cite the listed chapters."
+    )
+    result = orchestrator.generate(
+        ProviderRequestV1(
+            purpose="debrief", system_prompt=system_prompt, user_prompt=user_prompt,
+            grounding=evidence["grounding"], timeout_ms=9000, max_output_tokens=512,
+        ),
+        safe_fallback=fallback,
+    )
+    generated = result.status == "generated" and bool(result.text)
+    return DebriefNarrationOut(
+        instance_id=instance.instance_id, team_id=team.id, round=int(row.round),
+        text=result.text if generated else fallback,
+        status=result.status, provider=result.provider, tier=result.tier,
+        reason=result.reason, latency_ms=result.latency_ms,
+        grounding_digest=result.grounding_digest,
+        deterministic_fallback=not generated, sources=sources,
+    )
