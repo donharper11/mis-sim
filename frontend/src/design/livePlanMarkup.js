@@ -20,13 +20,6 @@ export const LIVE_PLAN_MARKUP = `
 </div>
 </sc-if>
 
-<sc-if value="{{planHasGated}}" hint-placeholder-val="{{ false }}">
-<div class="dc-card" style="max-width:1240px;border-left:4px solid #5E4DB2;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;box-sizing:border-box">
-<div style="flex:1 1 320px;min-width:0"><div style="font-size:14px;font-weight:700;color:#172B4D">Strategic objectives unlock specialized systems</div><div style="font-size:12px;color:#44546F;line-height:1.45">Choose up to three IS objectives in Strategy. Systems marked <strong>Needs objective</strong> become available once their objective is selected.</div></div>
-<a href="Strategy.dc.html" class="btn" style="border:1px solid #5E4DB2;background:#fff;color:#5E4DB2;text-decoration:none;display:inline-flex;align-items:center">Open Strategy</a>
-</div>
-</sc-if>
-
 <sc-if value="{{planIsLanding}}" hint-placeholder-val="{{ false }}">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;max-width:1100px;align-items:stretch">
 <button type="button" class="big" onClick="{{planViewExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:230px">
@@ -44,6 +37,13 @@ export const LIVE_PLAN_MARKUP = `
 </button>
 </sc-if>
 </div>
+<sc-if value="{{planHasGated}}" hint-placeholder-val="{{ false }}">
+<div class="dc-card" style="max-width:1240px;border-left:3px solid #5E4DB2;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:8px 12px;box-sizing:border-box;background:#FAFBFD">
+<span style="flex:1 1 260px;min-width:0;font-size:12px;color:#44546F;line-height:1.45"><strong style="color:#172B4D">Strategic objectives unlock specialized systems.</strong> Choose up to three objectives in Strategy to unlock options marked <strong>Needs objective</strong>.</span>
+<a href="Strategy.dc.html" class="btn" style="border:1px solid #B3D4FF;background:#fff;color:#0055CC;text-decoration:none;display:inline-flex;align-items:center;padding:4px 10px;font-size:12px;white-space:nowrap">Open Strategy</a>
+</div>
+</sc-if>
+<div data-dc-visual-slot="{{planVisualKind}}"></div>
 <sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{planMsg}}</p></sc-if>
 </sc-if>
 

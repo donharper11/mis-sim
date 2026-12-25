@@ -778,7 +778,7 @@ export function planVals(self, kind, opts) {
       };
     });
 
-  function persist(nextBuys, successMessage, nextTraining) {
+  function persist(nextBuys, successMessage, nextTraining, opts = {}) {
     if (locked) { self.setState({ liveError: "This round is locked." }); return; }
     if (saving) return;
     if (!self.props.onSave) { self.setState({ liveError: "Saving is not available for this screen." }); return; }
@@ -790,6 +790,11 @@ export function planVals(self, kind, opts) {
       .then((res) => {
         if (!res || res.error) {
           self.setState({ liveSaving: false, liveError: (res && res.error) || "These decisions could not be saved." });
+        } else if (opts.keepView) {
+          self.setState({
+            liveSaving: false, liveError: "", liveMsg: successMessage,
+            liveView: st.liveView || "landing",
+          });
         } else {
           self.setState({
             liveSaving: false, liveError: "", liveMsg: successMessage,
@@ -798,6 +803,63 @@ export function planVals(self, kind, opts) {
         }
       })
       .catch(() => self.setState({ liveSaving: false, liveError: "These decisions could not be saved." }));
+  }
+
+  function quickAdd(optionKey) {
+    const product = productById(optionKey);
+    if (!product || !allowedNeed(product)) {
+      self.setState({ liveError: "That system is not available on this screen." });
+      return;
+    }
+    if (product.status !== "available" || product.gateText) {
+      self.setState({ liveError: product.gateText ? `${product.gateText}. Choose it in Strategy first.` : "That system is not available yet." });
+      return;
+    }
+    if (locked || saving) return;
+    const existing = buys.find((row) => row.option === optionKey) || null;
+    const buy = {
+      ...defaults, ...(existing || {}),
+      option: optionKey,
+      rollout: (existing && existing.rollout) || defaultRollout,
+      cutover: (existing && existing.cutover) || ((cutoverOpts[0] && cutoverOpts[0].v) || ""),
+      train: existing && existing.train != null ? existing.train : 0.8,
+      licences: existing && existing.licences != null ? existing.licences : 1,
+      tier: (existing && existing.tier) || defaults.tier,
+      addons: existing && existing.addons ? existing.addons : {},
+    };
+    const nextBuys = buys.filter((row) => row.option !== optionKey).concat([buy]);
+    persist(nextBuys, `${product.name} added to the plan for this round.`, undefined, { keepView: true });
+  }
+
+  function quickRemove(optionKey) {
+    if (locked || saving) return;
+    if (!buys.some((row) => row.option === optionKey)) return;
+    const product = productById(optionKey);
+    persist(
+      buys.filter((row) => row.option !== optionKey),
+      `${product ? product.name : "System"} removed from the plan.`,
+      undefined,
+      { keepView: true },
+    );
+  }
+
+  function quickConfigure(optionKey) {
+    const product = productById(optionKey);
+    if (!product || !allowedNeed(product)) return;
+    if (product.status !== "available" || product.gateText) {
+      self.setState({ liveError: product.gateText ? `${product.gateText}. Choose it in Strategy first.` : "That system is not available yet." });
+      return;
+    }
+    self.setState({
+      liveView: "wizard", liveStep: 1, liveModal: null, liveError: "", liveMsg: "",
+      liveWizardFrom: (st.liveView || "landing") === "landing" ? "landing" : "list",
+      liveDraft: {
+        ...defaults, optionKey,
+        rollout: defaultRollout,
+        cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
+        train: 80, licences: 100,
+      },
+    });
   }
 
   function openWizard() {
@@ -1437,6 +1499,12 @@ export function planVals(self, kind, opts) {
     planBack: back,
     planViewExisting: () => self.setState({ liveView: "list", liveError: "", liveMsg: "", liveFilter: "all" }),
     planAdd: openWizard,
+    planQuickAdd: quickAdd,
+    planQuickRemove: quickRemove,
+    planQuickConfigure: quickConfigure,
+    planVisualKind: kind === "infrastructure" || kind === "applications" ? kind : "",
+    planSaving: saving,
+    planLocked: locked,
     planSteps: steps,
     planWizardTitle: cfg.wizardTitle,
     planWizardSelection: wizardSelection,

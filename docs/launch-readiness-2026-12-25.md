@@ -43,6 +43,16 @@ observed human pilot and post-audit sign-off).**
 | Seeded 0.9 rerun after AI/PACK | **Passed.** Fresh disposable SQLite run replayed Section F through six closed rounds (round 7 open), Section G through full 10-round completion, and Section H through five rounds with `advance_pilot_round.py`; scores matched the prior deterministic runs exactly. | `findings/ai-pack-launch-2026-12-25/rerun-*.log` |
 | AI provider decision | **Recorded.** Use the local LiteLLM fleet (`tutor` primary, `fast` fallback, `embed` retrieval); all tiers remain disabled by default and are enabled by host environment settings. | `.env.example`, `docker-compose.yml`, `backend/app/ai/wiring.py` |
 
+## Completed in the third launch-readiness wave — product UX refinements (2026-12-25)
+
+| Item | Result | Evidence |
+|---|---|---|
+| 0.9 Dashboard as a real dashboard | **Done.** Added a firm-index semicircular gauge (opening, delta vs previous round, rank/standing), all-firm round trend chart with Firm index / Market share switch (incumbents included in share view), four perspective meters, eight operating meters, firm-index bar chart and stat strip. Backend adds read-only `score_trend`/`share_trend`/`closed_rounds`; no engine or pack changes. | `backend/app/transformation/competition_present.py`, `frontend/src/components/CompetitionDashboardCharts.jsx`, `backend/tests/test_dashboard_trend.py` |
+| Decisions landing order and gated notice | **Done.** Navigator landing cards are first on IT Infrastructure and Applications; the “Strategic objectives unlock specialized systems” guidance is now a compact ~64px one-line notice after them. | `frontend/src/design/livePlanMarkup.js`, `findings/visual-refinements-2026-12-25/browser/results.json` |
+| Interactive 3D decision studio | **Done.** Lazy-loaded Three.js studio on IT Infrastructure and Applications: SVG device cards (Dell PowerEdge, HP EliteDesk, Sage 300, Excel, available options/incumbents), power preview toggles, status lights/monitor screens, interactive rotate/click 3D stage and quick add/remove through the saved plan model. Power is labelled preview-only. | `frontend/src/visuals/`, `frontend/src/design/planModel.js`, `frontend/src/design/DesignScreen.jsx`, `frontend/src/design/dcRuntime.js` |
+| Enterprise Map 3D mode | **Done.** 2D map remains default; “Explore in 3D” adds an orbitable/zoomable Three.js node-and-flow view using the same nodes, lenses, pulse and drawer. | `frontend/src/components/EnterpriseMap3D.jsx`, `frontend/src/pages/EnterpriseMap.jsx` |
+| Refinement verification | **Builder-verified.** New `prove_visual_refinements.py` passed (dashboard gauge/trend/meters/bars, infrastructure/applications landing order + 3D studio + power + add/remove + Configure round-trip, Enterprise Map 3D node selection + return to 2D, 12 responsive checks); existing cockpit proof 10+12 passed; decision-screens proof passed; Enterprise Map proof passed; responsive visual proof 96/96 passed; frontend lint/build passed; full `make check` 1154 passed, 49 skipped, all guards green. | [Refinement record](visual-refinements-2026-12-25.md), `findings/visual-refinements-2026-12-25/` |
+
 ## Remaining before “launch/go”
 
 ### Launch configuration
@@ -54,8 +64,8 @@ observed human pilot and post-audit sign-off).**
 
 2. **Production rollout decision (user)**
    - Production remains on the audited `010e957` build. The launch-readiness branch has
-     QA-03/cap/AI/PACK changes but has not been deployed, and `northgate_appliances` has not
-     been registered or bound in production.
+     QA-03/cap/AI/PACK and visual-refinement changes but has not been deployed, and
+     `northgate_appliances` has not been registered or bound in production.
    - Before live AI use, set the `AI_*_ENABLED`/key values in the host `.env`; keep the
      defaults disabled in source control.
 

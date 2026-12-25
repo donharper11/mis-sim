@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { apiClient } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
 import DebriefNarration from "./DebriefNarration.jsx";
+import CompetitionDashboardCharts from "./CompetitionDashboardCharts.jsx";
 import "./CompetitionCockpit.css";
 
 const INCOME_LABELS = [
@@ -903,7 +904,7 @@ export default function CompetitionCockpit({ view, context }) {
       <div className="cc-topbar">
         <div className="cc-topbar-main">
           <span className="cc-eyebrow">Competition cockpit</span>
-          <strong>{pct(currentScore)}</strong>
+          <strong>{view === "dashboard" ? `Round ${active.round} of ${active.total_rounds}` : pct(currentScore)}</strong>
           <span className="cc-muted">{ranking} · share {pct(latest?.share ?? myBoard?.start_share)}</span>
           <span className="cc-muted cc-small">Budget left {context?.transformation?.budget?.available_text || "—"}</span>
         </div>
@@ -926,6 +927,7 @@ export default function CompetitionCockpit({ view, context }) {
       {view === "dashboard" && (
         <>
           {briefOpen && <SituationBrief competition={active} context={briefContext} onClose={dismissBrief} />}
+          <CompetitionDashboardCharts competition={active} onOpenDrawer={openDrawer} />
           {!latest && (
             <section className="cc-card">
               <h3>Round 1 is open</h3>

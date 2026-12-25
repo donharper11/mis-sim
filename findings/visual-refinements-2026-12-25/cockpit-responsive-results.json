@@ -1,0 +1,245 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "The four perspectives"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 50,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 32,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Round 1 \u00b7 what the computed evidence shows",
+        "Round 1 \u00b7 firm score 49.2%"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 26,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "The four perspectives"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 50,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 32,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Round 1 \u00b7 what the computed evidence shows",
+        "Round 1 \u00b7 firm score 49.2%"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 26,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "The four perspectives"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 50,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 32,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Round 1 \u00b7 what the computed evidence shows",
+        "Round 1 \u00b7 firm score 49.2%"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 26,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "The four perspectives"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 50,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 32,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/debrief",
+      "url": "/debrief",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Debrief",
+        "Round 1 \u00b7 what the computed evidence shows",
+        "Round 1 \u00b7 firm score 49.2%"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 26,
+      "problems": []
+    }
+  ],
+  "problems": []
+}

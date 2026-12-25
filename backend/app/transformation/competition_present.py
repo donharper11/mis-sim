@@ -426,11 +426,73 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "operating_profit": latest.get("operating_profit"),
         }
 
+    # Multi-firm trend series for the dashboard: opening position plus every closed round.
+    # Firm index is only defined for student teams; market share also covers incumbents.
+    closed_rows = [row for row in sorted(rows, key=lambda r: int(r.round)) if int(row.round) < int(round_number)]
+    closed_rounds = [int(row.round) for row in closed_rows]
+    score_trend: list[dict[str, Any]] = []
+    share_trend: list[dict[str, Any]] = []
+    for team in section.teams:
+        team_id = int(team.key) if str(team.key).isdigit() else team.key
+        team_meta = {
+            "key": team.key,
+            "team_id": team_id,
+            "name": team_names.get(team.key, team.name),
+            "kind": "team",
+            "is_current_team": team.key == current_key,
+            "strategy": team.strategy,
+            "strategy_label": strategy_labels.get(team_id, team.strategy) if isinstance(team_id, int) else team.strategy,
+            "opening_profile": team.opening_profile or None,
+        }
+        opening_share = _weighted_share(team.share_history, block, index=0)
+        score_points = [{
+            "round": 0,
+            "firm_score": team.baseline_score.get("firm_score"),
+            "rank": None,
+            "share": opening_share,
+        }]
+        share_points = [{"round": 0, "share": opening_share}]
+        for index, row in enumerate(closed_rows, start=1):
+            result = (row.results or {}).get(str(team.key))
+            record = result.get("record") if isinstance(result, dict) else None
+            if not isinstance(record, dict):
+                continue
+            # Use the same base-unit-weighted share definition as the industry board,
+            # so every actor's line closes to 1.0 on each stored round.
+            share_value = _weighted_share(team.share_history, block, index=index)
+            score_points.append({
+                "round": int(row.round),
+                "firm_score": record.get("firm_score"),
+                "rank": record.get("rank"),
+                "share": share_value,
+            })
+            share_points.append({"round": int(row.round), "share": share_value})
+        score_trend.append({**team_meta, "points": score_points})
+        share_trend.append({**team_meta, "points": share_points})
+    for incumbent in section.incumbents:
+        points = [{"round": 0, "share": _weighted_share(incumbent.share_history, block, index=0)}]
+        for index, round_no in enumerate(closed_rounds, start=1):
+            points.append({"round": int(round_no), "share": _weighted_share(incumbent.share_history, block, index=index)})
+        share_trend.append({
+            "key": incumbent.key,
+            "team_id": None,
+            "name": incumbent.name,
+            "kind": "incumbent",
+            "is_current_team": False,
+            "strategy": None,
+            "strategy_label": "Incumbent",
+            "opening_profile": None,
+            "points": points,
+        })
+
     return {
         "enabled": True,
         "round": round_number,
         "total_rounds": int(block["meta"]["rounds"]),
         "team_key": current_key,
+        "closed_rounds": closed_rounds,
+        "score_trend": score_trend,
+        "share_trend": share_trend,
         "common_yardstick": {
             "perspectives": block["perspectives"],
             "note": "Every firm is scored on the same balanced-scorecard scales and weights; strategy and objectives act through fit, coherence and market outcomes.",

@@ -73,9 +73,18 @@ older handoffs remain in the repository as history.
     inherited Sage 300, Exchange, spreadsheets and SQL Server);
   - explicit cost semantics: capital is paid in equal parts over lead time from the
     commitment round; operating cost is charged per round from go-live;
+  - **0.9 dashboard:** a prominent firm-index gauge, all-firm round trend chart with a
+    Firm index / Market share switch (incumbents included in share view), perspective and
+    operating meters, a firm-index bar chart and stat strip;
+  - **Interactive decision studio** on IT Infrastructure and Applications: landing cards
+    first, a compact gated-systems notice, then lazy-loaded Three.js device cards
+    (Dell PowerEdge, HP EliteDesk, Sage 300, Excel, available options) with power-preview
+    toggles, status lights/screens, a rotatable 3D stage and quick add/remove through the
+    same saved plan model;
   - live **Enterprise map** at `/map` with estate/plan nodes, real volume labels (MWh per
     round, users, six master entities, 23 KPI measures), dependency blockers, flow lenses,
-    animated active/planned flows and a console drawer.
+    animated active/planned flows and a console drawer, plus an optional lazy-loaded
+    3D view (orbit/zoom, node selection into the same drawer).
 - **Instructor operations:** course/section setup, roster CSV import and manual enrollment,
   digest-pinned pack binding, explicit strategy start-readiness, round control
   (pause/resume, lock/reopen, advance), monitoring, grade derivation/overrides/CSV export,
@@ -100,9 +109,14 @@ older handoffs remain in the repository as history.
   `northgate_appliances` light-manufacturing second vertical** (validated pack, six-round
   deterministic replay, 41/41 calibration, runtime/digest/isolation checks, dry-run
   registration script). The seeded 0.9 demo rerun after these changes passed on disposable
-  SQLite; OPS alert destination configuration is deferred by user decision. QA-05 final
+  SQLite. **Visual refinements (2026-12-25)** added the 0.9 dashboard gauge/trend/meter/bar
+  charts, landing-first decision screens with the Three.js interactive studio and the
+  Enterprise Map 3D toggle; new browser proof `prove_visual_refinements.py` passed along
+  with the existing cockpit, decision-screen, Enterprise Map and 96-check responsive
+  proofs. OPS alert destination configuration is deferred by user decision. QA-05 final
   acceptance, the PILOT-03 human walkthrough and the observed human pilot are deliberately
-  last. See [launch-readiness status](docs/launch-readiness-2026-12-25.md),
+  last. See [visual refinements](docs/visual-refinements-2026-12-25.md),
+  [launch-readiness status](docs/launch-readiness-2026-12-25.md),
   [AI-01–04 acceptance](docs/ai-01-04-launch-acceptance-2026-12-25.md),
   [light-manufacturing pack](docs/light-manufacturing-pack-2026-12-25.md) and
   [0.9.0 release record](docs/competitive-0.9.0-release-record-2026-12-25.md).

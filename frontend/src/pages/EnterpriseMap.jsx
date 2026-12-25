@@ -1,7 +1,9 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./EnterpriseMap.css";
+
+const EnterpriseMap3D = lazy(() => import("../components/EnterpriseMap3D.jsx"));
 
 const BOARD_W = 1040;
 const BOARD_H = 620;
@@ -94,6 +96,7 @@ export default function EnterpriseMap({ transformation }) {
   const [lens, setLens] = useState("all");
   const [pulse, setPulse] = useState(true);
   const [scale, setScale] = useState(1);
+  const [view3d, setView3d] = useState(false);
   const wrapRef = useRef(null);
 
   useEffect(() => {
@@ -274,6 +277,14 @@ export default function EnterpriseMap({ transformation }) {
             <span><i className="is-inherited" />Inherited</span>
             <span><i className="is-locked" />Blocked</span>
           </div>
+          <button
+            type="button"
+            className={`em-ctrl em-ctrl--3d${view3d ? " is-on" : ""}`}
+            aria-pressed={view3d}
+            onClick={() => setView3d((value) => !value)}
+          >
+            {view3d ? "2D map" : "Explore in 3D"}
+          </button>
           <button type="button" className="em-ctrl" aria-pressed={pulse} onClick={() => setPulse((value) => !value)}>{pulse ? "Pause pulse" : "Resume pulse"}</button>
         </div>
       </div>
@@ -304,6 +315,19 @@ export default function EnterpriseMap({ transformation }) {
           </div>
           <div className="em-canvas-caption"><b>Flow labels use model quantities</b><span>MWh per round · users · master entities · KPI measures</span></div>
           <div className={"em-canvas-wrap" + (selected ? " has-drawer" : "")} ref={wrapRef}>
+            {view3d ? (
+              <Suspense fallback={<div className="em-3d-fallback">Loading 3D map…</div>}>
+                <EnterpriseMap3D
+                  nodes={nodes}
+                  edges={edges}
+                  positions={positions}
+                  selectedId={selectedId}
+                  lens={lens}
+                  running={pulse}
+                  onSelect={setSelectedId}
+                />
+              </Suspense>
+            ) : (
             <div className="em-board-frame" style={{ width: BOARD_W * scale, height: BOARD_H * scale }}>
               <div className="em-board" style={{ width: BOARD_W, height: BOARD_H, transform: `scale(${scale})` }}>
                 <svg className="em-edges" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} aria-hidden="true">
@@ -382,6 +406,7 @@ export default function EnterpriseMap({ transformation }) {
                 ))}
               </div>
             </div>
+            )}
           </div>
         </div>
 

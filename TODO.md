@@ -101,9 +101,27 @@ pilot, post-audit sign-off). See
   prior run), Section G full 10-round completed, Section H driven 5 rounds with
   `advance_pilot_round.py`. Logs:
   `findings/ai-pack-launch-2026-12-25/rerun-*.log`.
+- [x] **VISUAL REFINEMENTS — DASHBOARD, 3D DECISION STUDIO, 3D MAP — IMPLEMENTED AND
+  BUILDER-VERIFIED (2026-12-25):** 0.9 `CompetitionCockpit` dashboard now has a prominent
+  firm-index gauge, all-firm round trend (firm index and market-share modes, incumbents
+  included in share view), four perspective meters, eight operating meters, a firm bar
+  chart and stat strip; backend exposes read-only `score_trend`/`share_trend`/`closed_rounds`
+  with no engine or pack changes. IT Infrastructure and Applications now put landing cards
+  first, then a compact one-line gated-systems notice, then a lazy-loaded Three.js
+  interactive studio with SVG device cards (Dell PowerEdge, HP EliteDesk, Sage 300, Excel,
+  applications), power preview toggles, status lights/screens and quick add/remove through
+  the same saved plan model. Enterprise Map keeps its 2D default and adds a lazy-loaded 3D
+  view with orbit/zoom, 3D node selection into the existing drawer, lenses and pulse.
+  Evidence: `backend/tests/test_dashboard_trend.py` 3 passed; targeted competition/AI/pack
+  tests 62 passed; new `frontend/scripts/prove_visual_refinements.py` passed (4 functional
+  checks + 12 responsive checks at 1440/1280/1024/720); existing cockpit proof 10+12 passed,
+  decision-screens proof passed, Enterprise Map proof passed, responsive visual proof
+  96/96 passed; frontend lint/build passed; full `make check` 1154 passed / 49 skipped /
+  all guards green. Logs in `findings/visual-refinements-2026-12-25/`. Details:
+  [docs/visual-refinements-2026-12-25.md](docs/visual-refinements-2026-12-25.md).
 - [ ] **ROLLOUT DECISION — USER:** production remains on audited `010e957`; decide when to
-  deploy the launch-readiness branch, opt in to the local LiteLLM fleet via host `.env`, and
-  register/bind the light-manufacturing vertical.
+  deploy the launch-readiness branch (including visual refinements), opt in to the local
+  LiteLLM fleet via host `.env`, and register/bind the light-manufacturing vertical.
 - [ ] **PILOT-03 HUMAN WALKTHROUGH — AFTER AI/PACK REVIEW:** user/assistant
   decision-by-decision play and usability feedback; Section E (0.9.0) is available.
 - [ ] **FINAL HUMAN ACCEPTANCE GATES — LAST:** QA-05 final acceptance, independent AI/PACK

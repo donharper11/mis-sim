@@ -1,0 +1,147 @@
+{
+  "base": "http://127.0.0.1:3110",
+  "student": "M2-101",
+  "section": "Section F (0.9.0 Seeded Demo)",
+  "checks": [
+    "dashboard rendered a firm-index gauge, all-firm round trend with market-share incumbents, four perspective meters, operating meters and a firm bar chart",
+    "IT infrastructure showed landing cards first, a 64px gated notice and a live 3D studio with HP EliteDesk/Dell PowerEdge cards, power preview, add/remove of Public cloud and Configure options returning to the studio",
+    "Applications showed landing cards first, a compact gated notice and a live 3D studio with Sage 300/Excel cards, power preview and add/remove of SAP S/4HANA Cloud",
+    "Enterprise Map kept its 48-node 2D default and its 3D view rendered orbitable nodes, opened the inspector drawer on a 3D node click (Innovation lab & digital twin), and returned to 2D"
+  ],
+  "problems": [],
+  "page_errors": [],
+  "responsive": [
+    {
+      "label": "dashboard",
+      "width": 1440,
+      "path": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 54,
+      "problems": []
+    },
+    {
+      "label": "dashboard",
+      "width": 1280,
+      "path": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 54,
+      "problems": []
+    },
+    {
+      "label": "dashboard",
+      "width": 1024,
+      "path": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 54,
+      "problems": []
+    },
+    {
+      "label": "dashboard",
+      "width": 720,
+      "path": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 54,
+      "problems": []
+    },
+    {
+      "label": "infrastructure",
+      "width": 1440,
+      "path": "/infrastructure",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 65,
+      "problems": []
+    },
+    {
+      "label": "infrastructure",
+      "width": 1024,
+      "path": "/infrastructure",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 65,
+      "problems": []
+    },
+    {
+      "label": "infrastructure",
+      "width": 720,
+      "path": "/infrastructure",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 65,
+      "problems": []
+    },
+    {
+      "label": "applications",
+      "width": 1440,
+      "path": "/applications",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 71,
+      "problems": []
+    },
+    {
+      "label": "applications",
+      "width": 1024,
+      "path": "/applications",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 71,
+      "problems": []
+    },
+    {
+      "label": "applications",
+      "width": 720,
+      "path": "/applications",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 71,
+      "problems": []
+    },
+    {
+      "label": "enterprise-map-3d",
+      "width": 1440,
+      "path": "/map",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 72,
+      "problems": []
+    },
+    {
+      "label": "enterprise-map-3d",
+      "width": 1024,
+      "path": "/map",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "interactiveCount": 72,
+      "problems": []
+    }
+  ]
+}
