@@ -1,4 +1,4 @@
-"""Prove the 2026-12-25 dashboard and interactive decision-visual refinements.
+"""Prove the 2026-12-25 dashboard and decision-visual refinements.
 
 Runs against a disposable local seeded 0.9.0 stack (Section F, M2-101), for example:
 
@@ -10,11 +10,12 @@ It verifies:
 1. The 0.9 dashboard renders a firm-index gauge, all-firm round trend (firm index and
    market share including incumbents), perspective/operating meters and a firm bar chart,
    with no overflow, clipped labels or offscreen controls at 1440/1280/1024/720.
-2. IT infrastructure and Applications show their navigational landing cards first, then a
-   compact gated-systems notice, then the interactive 3D studio. The HP EliteDesk and
-   Dell PowerEdge cards, power toggles, 3D canvas and add/remove plan actions all work.
-3. The Enterprise Map keeps its 2D default and adds a working 3D view: orbitable canvas,
-   node selection opening the existing drawer, and a return to the 2D map.
+2. IT infrastructure and Applications keep the original flow: landing shows only the two
+   navigational cards; View Existing lists every item with a device image; clicking opens
+   the detail modal with its image; Add opens the existing wizard with images on the
+   options and on the selected-system summary in setup steps.
+3. The Enterprise Map stays a 2D map with the existing drawer; the drawer itself shows a
+   3D preview of the selected node with power controls.
 """
 
 from __future__ import annotations
@@ -110,10 +111,6 @@ def login(page):
     page.wait_for_timeout(1000)
 
 
-def shadow_snapshot(page, script):
-    return page.evaluate(script)
-
-
 def check_responsive(page, results, label_prefix, widths=(1440, 1280, 1024, 720)):
     problems = []
     rows = []
@@ -135,6 +132,95 @@ def check_responsive(page, results, label_prefix, widths=(1440, 1280, 1024, 720)
     page.set_viewport_size({"width": 1440, "height": 1000})
     page.wait_for_timeout(300)
     return problems
+
+
+def check_decision_flow(page, results, problems, checks, path, name, view_label, add_label, expected_installed, min_options):
+    page.goto(f"{BASE}{path}")
+    page.wait_for_selector("button.big")
+    landing = page.evaluate("""() => {
+      const roots=[document]; const walk=r=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot){roots.push(el.shadowRoot);walk(el.shadowRoot);}}}; walk(document);
+      const all=s=>roots.flatMap(r=>[...r.querySelectorAll(s)]);
+      const bigs=all('button.big');
+      return {
+        bigCount: bigs.length,
+        bigTexts: bigs.map(b=>b.innerText.replace(/\\s+/g,' ').slice(0,80)),
+        studio: all('.vis-studio').length,
+        gated: all('.dc-card').filter(d=>(d.innerText||'').includes('Strategic objectives unlock specialized systems')).length,
+        cards: all('.dc-card').length,
+      };
+    }""")
+    if landing["bigCount"] != 2:
+        problems.append(f"{name} landing should show exactly two navigational cards: {landing}")
+    if landing["studio"] != 0 or landing["gated"] != 0:
+        problems.append(f"{name} landing had extra studio/gated blocks: {landing}")
+    expect(page.get_by_role("button", name=view_label, exact=False).first).to_be_visible()
+    expect(page.get_by_role("button", name=add_label, exact=False).first).to_be_visible()
+    page.screenshot(path=str(OUT / f"{name}-landing.jpg"), type="jpeg", quality=80)
+    problems.extend(check_responsive(page, results, f"{name}-landing", widths=(1440, 1024, 720)))
+
+    # View Existing: every card has its device image.
+    page.get_by_role("button", name=view_label, exact=False).first.click()
+    page.wait_for_selector("button.dc-card")
+    list_info = page.evaluate("""() => {
+      const roots=[document]; const walk=r=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot){roots.push(el.shadowRoot);walk(el.shadowRoot);}}}; walk(document);
+      const all=s=>roots.flatMap(r=>[...r.querySelectorAll(s)]);
+      const cards=all('button.dc-card');
+      return {
+        count: cards.length,
+        withImage: cards.filter(c=>c.querySelector('img[src^="data:image/svg+xml"]')).length,
+        names: cards.map(c=>(c.innerText||'').replace(/\\s+/g,' ').trim()),
+      };
+    }""")
+    if list_info["count"] < 2 or list_info["withImage"] != list_info["count"]:
+        problems.append(f"{name} existing list missing device images: {list_info['count']} cards, {list_info['withImage']} images")
+    for expected in expected_installed:
+        if not any(expected in entry for entry in list_info["names"]):
+            problems.append(f"{name} existing list did not show {expected}")
+    page.screenshot(path=str(OUT / f"{name}-list.jpg"), type="jpeg", quality=80)
+    problems.extend(check_responsive(page, results, f"{name}-list", widths=(1440, 1024, 720)))
+
+    # Open the first existing item: the detail modal also carries the image.
+    page.locator("button.dc-card").first.click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog).to_be_visible()
+    if dialog.locator("img[src^='data:image/svg+xml']").count() < 1:
+        problems.append(f"{name} detail modal did not show its device image")
+    page.screenshot(path=str(OUT / f"{name}-modal.jpg"), type="jpeg", quality=80)
+    dialog.get_by_role("button", name="Dismiss dialog", exact=True).click()
+    expect(dialog).to_be_hidden()
+
+    # Back to the landing, then the Add wizard.
+    page.get_by_role("button", name="← Back", exact=True).click()
+    page.wait_for_selector("button.big")
+    page.get_by_role("button", name=add_label, exact=False).first.click()
+    wizard = page.get_by_role("dialog")
+    expect(wizard).to_be_visible()
+    options = wizard.locator("button[aria-pressed]")
+    option_count = options.count()
+    option_images = wizard.locator("button[aria-pressed] img[src^='data:image/svg+xml']").count()
+    if option_count < min_options or option_images != option_count:
+        problems.append(f"{name} add wizard should show an image on every option: {option_count} options, {option_images} images")
+    page.screenshot(path=str(OUT / f"{name}-wizard-options.jpg"), type="jpeg", quality=80)
+    problems.extend(check_responsive(page, results, f"{name}-wizard-options", widths=(1440, 1024, 720)))
+
+    picked = False
+    for index in range(option_count):
+        candidate = options.nth(index)
+        if "Needs objective" not in candidate.inner_text():
+            candidate.click()
+            picked = True
+            break
+    if not picked:
+        problems.append(f"{name} add wizard had no selectable option")
+    else:
+        wizard.get_by_role("button", name="Next: configure add-ons", exact=True).click()
+        expect(wizard.locator(".dc-wizard-selection img[src^='data:image/svg+xml']")).to_be_visible()
+        selected_name = wizard.locator(".dc-wizard-selection").inner_text().replace("\n", " | ")
+        page.screenshot(path=str(OUT / f"{name}-wizard-step1.jpg"), type="jpeg", quality=80)
+        problems.extend(check_responsive(page, results, f"{name}-wizard-step1", widths=(1440, 1024, 720)))
+        checks.append(f"{name}: landing showed only the two navigational cards; existing list rendered {list_info['count']} image cards; detail modal and add-wizard setup showed the selected-system image ({selected_name.split(' | ')[2] if ' | ' in selected_name else selected_name})")
+    wizard.get_by_role("button", name="Close add wizard", exact=True).click()
+    expect(wizard).to_be_hidden()
 
 
 def main() -> None:
@@ -171,15 +257,13 @@ def main() -> None:
         expect(page.locator("section[aria-label='Firm index gauge']")).to_be_visible()
         gauge = page.locator(".dash-gauge-card")
         expect(gauge.locator(".dash-gauge-arc")).to_have_count(1)
-        gauge_text = gauge.inner_text()
-        if not re.search(r"\d+(?:\.\d+)?%", gauge_text):
+        if not re.search(r"\d+(?:\.\d+)?%", gauge.inner_text()):
             problems.append("firm index gauge did not render a percentage")
         expect(page.locator(".dash-trend-card")).to_be_visible()
         expect(page.locator(".dash-perspective-meters .dash-meter")).to_have_count(4)
         expect(page.locator(".dash-bars-card")).to_be_visible()
-        team_legend = page.locator(".dash-legend-item").count()
-        if team_legend < 6:
-            problems.append(f"trend chart showed only {team_legend} firms in the firm-index view")
+        if page.locator(".dash-legend-item").count() < 6:
+            problems.append("trend chart did not list every firm in the firm-index view")
         if page.locator(".dash-trend-plot path").count() < 6:
             problems.append("trend chart did not draw a line for every firm")
         if page.locator(".dash-bar-row").count() < 6:
@@ -201,154 +285,60 @@ def main() -> None:
         problems.extend(check_responsive(page, responsive, "dashboard"))
 
         # ------------------------------------------------------------------
-        # 2. IT infrastructure: landing-first order, 3D studio, power and plan actions
+        # 2. IT infrastructure and Applications keep the original flow
         # ------------------------------------------------------------------
-        page.goto(f"{BASE}/infrastructure")
-        page.wait_for_selector(".vis-studio")
-        page.wait_for_timeout(900)
-        order = page.evaluate("""() => {
-          const roots=[document]; const walk=r=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot){roots.push(el.shadowRoot);walk(el.shadowRoot);}}}; walk(document);
-          const all=s=>roots.flatMap(r=>[...r.querySelectorAll(s)]);
-          const landing=all('.big')[0]?.getBoundingClientRect();
-          const gated=all('.dc-card').find(d=>(d.innerText||'').includes('Strategic objectives unlock specialized systems'))?.getBoundingClientRect();
-          const studio=all('.vis-studio')[0]?.getBoundingClientRect();
-          return { landingTop: landing?.top, gatedTop: gated?.top, gatedHeight: gated?.height, studioTop: studio?.top };
-        }""")
-        if order["landingTop"] is None or order["gatedTop"] is None or order["studioTop"] is None:
-            problems.append(f"infrastructure landing/gated/studio order was incomplete: {order}")
-        elif not (order["landingTop"] < order["gatedTop"] < order["studioTop"]):
-            problems.append(f"infrastructure landing cards were not first: {order}")
-        if (order["gatedHeight"] or 0) > 100:
-            problems.append(f"gated-systems notice was still a big card ({order['gatedHeight']}px)")
-        expect(page.locator(".vis-stage canvas")).to_be_visible()
-        canvas_box = page.locator(".vis-stage canvas").bounding_box()
-        if not canvas_box or canvas_box["width"] < 200 or canvas_box["height"] < 150:
-            problems.append(f"infrastructure 3D stage canvas was missing or too small: {canvas_box}")
-        infra_names = page.locator(".vis-device-card .vis-card-name").all_inner_texts()
-        for expected in ("HP EliteDesk desktop PCs", "Dell PowerEdge servers"):
-            if expected not in infra_names:
-                problems.append(f"infrastructure studio did not show {expected}")
-        hp = page.locator(".vis-device-card").filter(has_text="HP EliteDesk desktop PCs").first
-        hp.locator(".vis-device-select").click()
-        page.wait_for_timeout(250)
-        expect(page.locator(".vis-inspector")).to_contain_text("HP EliteDesk desktop PCs")
-        hp_power = hp.locator(".vis-card-actions .vis-btn--power")
-        expect(hp_power).to_have_attribute("aria-pressed", "true")
-        hp_power.click()
-        expect(hp_power).to_have_attribute("aria-pressed", "false")
-        expect(hp.locator("svg.vis-glyph")).to_have_class(re.compile(r"is-off"))
-        hp_power.click()
-        expect(hp_power).to_have_attribute("aria-pressed", "true")
-        infra_card = page.locator(".vis-device-card").filter(
-            has=page.locator(".vis-card-actions").get_by_role("button", name="Add to plan", exact=True)
-        ).first
-        added_name = infra_card.locator(".vis-card-name").inner_text()
-        infra_card.locator(".vis-card-actions").get_by_role("button", name="Add to plan", exact=True).click()
-        expect(page.locator(".vis-msg--ok").filter(has_text="added to the plan for this round")).to_be_visible()
-        added_card = page.locator(".vis-device-card").filter(
-            has=page.locator(".vis-card-name", has_text=added_name)
-        ).first
-        expect(added_card.locator(".vis-card-actions").get_by_role("button", name="Remove", exact=True)).to_be_visible()
-        added_card.locator(".vis-card-actions").get_by_role("button", name="Remove", exact=True).click()
-        expect(page.locator(".vis-msg--ok").filter(has_text="removed from the plan")).to_be_visible()
-        # Configure options opens the existing add wizard and closing it restores the studio.
-        restored_card = page.locator(".vis-device-card").filter(
-            has=page.locator(".vis-card-name", has_text=added_name)
-        ).first
-        restored_card.locator(".vis-device-select").click()
-        page.locator(".vis-inspector").get_by_role("button", name="Configure options", exact=True).click()
-        wizard = page.get_by_role("dialog", name="Add a new infrastructure")
-        expect(wizard).to_be_visible()
-        wizard.get_by_role("button", name="Close add wizard", exact=True).click()
-        expect(page.locator(".vis-studio")).to_be_visible()
-        page.locator(".vis-studio").screenshot(path=str(OUT / "infrastructure-studio.jpg"), type="jpeg", quality=80)
-        checks.append(f"IT infrastructure showed landing cards first, a {round(order['gatedHeight'] or 0)}px gated notice and a live 3D studio with HP EliteDesk/Dell PowerEdge cards, power preview, add/remove of {added_name} and Configure options returning to the studio")
-        problems.extend(check_responsive(page, responsive, "infrastructure", widths=(1440, 1024, 720)))
+        check_decision_flow(
+            page, responsive, problems, checks, "/infrastructure", "infrastructure",
+            "View existing infrastructure", "Add a new infrastructure",
+            ("HP EliteDesk desktop PCs", "Dell PowerEdge servers"), 4,
+        )
+        check_decision_flow(
+            page, responsive, problems, checks, "/applications", "applications",
+            "View existing applications", "Add a new application",
+            ("Sage 300", "Microsoft Excel and Access"), 10,
+        )
 
         # ------------------------------------------------------------------
-        # 3. Applications: same layout and actions with application systems
-        # ------------------------------------------------------------------
-        page.goto(f"{BASE}/applications")
-        page.wait_for_selector(".vis-studio")
-        page.wait_for_timeout(900)
-        app_order = page.evaluate("""() => {
-          const roots=[document]; const walk=r=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot){roots.push(el.shadowRoot);walk(el.shadowRoot);}}}; walk(document);
-          const all=s=>roots.flatMap(r=>[...r.querySelectorAll(s)]);
-          const landing=all('.big')[0]?.getBoundingClientRect();
-          const gated=all('.dc-card').find(d=>(d.innerText||'').includes('Strategic objectives unlock specialized systems'))?.getBoundingClientRect();
-          const studio=all('.vis-studio')[0]?.getBoundingClientRect();
-          return { landingTop: landing?.top, gatedTop: gated?.top, gatedHeight: gated?.height, studioTop: studio?.top };
-        }""")
-        if not (app_order["landingTop"] < app_order["gatedTop"] < app_order["studioTop"]):
-            problems.append(f"applications landing cards were not first: {app_order}")
-        if (app_order["gatedHeight"] or 0) > 100:
-            problems.append(f"applications gated notice was still a big card ({app_order['gatedHeight']}px)")
-        expect(page.locator(".vis-stage canvas")).to_be_visible()
-        app_names = page.locator(".vis-device-card .vis-card-name").all_inner_texts()
-        for expected in ("Sage 300", "Microsoft Excel and Access"):
-            if expected not in app_names:
-                problems.append(f"applications studio did not show {expected}")
-        sage = page.locator(".vis-device-card").filter(has_text="Sage 300").first
-        sage.locator(".vis-device-select").click()
-        expect(page.locator(".vis-inspector")).to_contain_text("Sage 300")
-        sage_power = sage.locator(".vis-card-actions .vis-btn--power")
-        sage_power.click()
-        expect(sage_power).to_have_attribute("aria-pressed", "false")
-        sage_power.click()
-        expect(sage_power).to_have_attribute("aria-pressed", "true")
-        app_card = page.locator(".vis-device-card").filter(
-            has=page.locator(".vis-card-actions").get_by_role("button", name="Add to plan", exact=True)
-        ).first
-        app_name = app_card.locator(".vis-card-name").inner_text()
-        app_card.locator(".vis-card-actions").get_by_role("button", name="Add to plan", exact=True).click()
-        expect(page.locator(".vis-msg--ok").filter(has_text="added to the plan for this round")).to_be_visible()
-        added_app = page.locator(".vis-device-card").filter(
-            has=page.locator(".vis-card-name", has_text=app_name)
-        ).first
-        added_app.locator(".vis-card-actions").get_by_role("button", name="Remove", exact=True).click()
-        expect(page.locator(".vis-msg--ok").filter(has_text="removed from the plan")).to_be_visible()
-        page.locator(".vis-studio").screenshot(path=str(OUT / "applications-studio.jpg"), type="jpeg", quality=80)
-        checks.append(f"Applications showed landing cards first, a compact gated notice and a live 3D studio with Sage 300/Excel cards, power preview and add/remove of {app_name}")
-        problems.extend(check_responsive(page, responsive, "applications", widths=(1440, 1024, 720)))
-
-        # ------------------------------------------------------------------
-        # 4. Enterprise Map: 2D default plus 3D view and node selection
+        # 3. Enterprise Map: 2D map + drawer with an inline 3D preview
         # ------------------------------------------------------------------
         page.goto(f"{BASE}/map")
         page.wait_for_selector(".em-node")
         nodes_2d = page.locator(".em-node").count()
         if nodes_2d < 20:
-            problems.append(f"2D enterprise map showed only {nodes_2d} nodes")
-        page.get_by_role("button", name="Explore in 3D", exact=True).click()
-        page.wait_for_selector(".em-3d-wrap canvas")
-        page.wait_for_timeout(1200)
-        map_canvas = page.locator(".em-3d-wrap canvas").bounding_box()
-        if not map_canvas or map_canvas["width"] < 500 or map_canvas["height"] < 300:
-            problems.append(f"enterprise map 3D canvas was missing or too small: {map_canvas}")
-        drawer_opened = False
-        drawer_title = ""
-        for fy in (0.5, 0.45, 0.55, 0.4, 0.6, 0.32, 0.68):
-            for fx in (0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74):
-                page.mouse.click(map_canvas["x"] + map_canvas["width"] * fx, map_canvas["y"] + map_canvas["height"] * fy)
-                page.wait_for_timeout(160)
-                if page.locator(".em-drawer").count():
-                    drawer_opened = True
-                    drawer_title = page.locator(".em-drawer-title").inner_text()
-                    break
-            if drawer_opened:
-                break
-        if not drawer_opened:
-            problems.append("clicking a 3D node in the enterprise map did not open the drawer")
+            problems.append(f"Enterprise Map showed only {nodes_2d} nodes")
+        if page.get_by_role("button", name="Explore in 3D", exact=True).count():
+            problems.append("Enterprise Map should not replace the 2D map with a full-map 3D mode")
+        node_center = page.evaluate("""() => {
+          const nodes=[...document.querySelectorAll('.em-node')].filter((el) => {
+            const r=el.getBoundingClientRect();
+            return r.width>0 && r.height>0 && r.top>360 && r.bottom<innerHeight-90 && r.left>280 && r.right<innerWidth-360;
+          });
+          const node=nodes[0] || [...document.querySelectorAll('.em-node')].find(el=>el.getBoundingClientRect().top>360);
+          if (!node) return null;
+          const r=node.getBoundingClientRect();
+          return { x: r.left + r.width/2, y: r.top + r.height/2, title: node.getAttribute('title') };
+        }""")
+        if not node_center:
+            problems.append("Enterprise Map had no clickable node in the visible map area")
         else:
+            page.mouse.click(node_center["x"], node_center["y"])
+            page.wait_for_selector(".em-drawer")
+            expect(page.locator(".em-drawer")).to_be_visible()
+            page.wait_for_selector(".em-drawer-stage canvas")
+            stage_box = page.locator(".em-drawer-stage").bounding_box()
+            if not stage_box or stage_box["width"] < 180 or stage_box["height"] < 120:
+                problems.append(f"Enterprise Map drawer 3D stage was missing or too small: {stage_box}")
+            power = page.locator(".em-drawer-stage-bar button")
+            expect(power).to_have_attribute("aria-pressed", "true")
+            power.click()
+            expect(power).to_have_attribute("aria-pressed", "false")
+            power.click()
+            expect(power).to_have_attribute("aria-pressed", "true")
+            page.screenshot(path=str(OUT / "enterprise-map-drawer.jpg"), type="jpeg", quality=80)
+            problems.extend(check_responsive(page, responsive, "enterprise-map-drawer", widths=(1440, 1024)))
             page.locator(".em-drawer-close").click()
-            page.wait_for_timeout(200)
-        page.screenshot(path=str(OUT / "enterprise-map-3d.jpg"), type="jpeg", quality=80)
-        page.get_by_role("button", name="2D map", exact=True).click()
-        page.wait_for_selector(".em-node")
-        if page.locator(".em-node").count() != nodes_2d:
-            problems.append("returning from 3D did not restore the 2D enterprise map")
-        checks.append(f"Enterprise Map kept its {nodes_2d}-node 2D default and its 3D view rendered orbitable nodes, opened the inspector drawer on a 3D node click ({drawer_title or 'hit'}), and returned to 2D")
-        problems.extend(check_responsive(page, responsive, "enterprise-map-3d", widths=(1440, 1024)))
+            expect(page.locator(".em-drawer")).to_be_hidden()
+            checks.append(f"Enterprise Map kept its {nodes_2d}-node 2D map, opened the existing drawer on node click ({node_center['title']}) and showed an inline 3D preview with power controls")
 
         browser.close()
 

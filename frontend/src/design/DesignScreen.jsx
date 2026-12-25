@@ -1,6 +1,5 @@
 /* eslint-disable react/prop-types */
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
@@ -8,8 +7,6 @@ import { mountDesignScreen } from "./dcRuntime.js";
 import DesignShell, { DesignSidebar, DESIGN_VIEW_PATHS } from "../components/DesignShell.jsx";
 import CompetitionCockpit from "../components/CompetitionCockpit.jsx";
 import { commandsFrom, mapLive } from "./marketLive.js";
-
-const DecisionVisualStudio = lazy(() => import("../visuals/DecisionVisualStudio.jsx"));
 
 const loaders = {
   dashboard: () => import("./screens/Dashboard.dc.html?raw"),
@@ -502,7 +499,6 @@ export default function DesignScreen({ view, context }) {
   const strategyName = strategyLive(context).name;
   const instanceId = context?.instance?.instance_id;
   const [loading, setLoading] = useState(true);
-  const [visualPortal, setVisualPortal] = useState(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -802,18 +798,6 @@ export default function DesignScreen({ view, context }) {
           clearAccessToken();
           navigate("/login", { replace: true });
         },
-        onVisualSlot: (slot, ctx) => {
-          if (!slot || (view !== "infrastructure" && view !== "applications")) {
-            setVisualPortal((previous) => (previous ? null : previous));
-            return;
-          }
-          setVisualPortal({
-            slot,
-            kind: view,
-            live: ctx?.props?.live || null,
-            vals: ctx?.vals || {},
-          });
-        },
       });
     }
 
@@ -828,7 +812,6 @@ export default function DesignScreen({ view, context }) {
     return () => {
       cancel = true;
       unmount();
-      setVisualPortal(null);
     };
     // liveFacts returns a new object every render. These fields are the values
     // the screen reads, so the effect does not depend on that object.
@@ -887,22 +870,9 @@ export default function DesignScreen({ view, context }) {
       </div>
     </div>
   ) : null;
-  const visualActive = visualPortal && visualPortal.kind === view
-    && (view === "infrastructure" || view === "applications");
   return (
     <div style={{ position: "relative", minHeight: "100vh", background: "#fff" }}>
       <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />
-      {visualActive ? createPortal(
-        <Suspense fallback={<div style={{ padding: "16px", fontSize: "13px", color: "#5E6B81" }}>Loading interactive visual studio…</div>}>
-          <DecisionVisualStudio
-            kind={view}
-            live={visualPortal.live}
-            vals={visualPortal.vals}
-            onOpenStrategy={() => navigate("/strategy")}
-          />
-        </Suspense>,
-        visualPortal.slot,
-      ) : null}
       {loadingPanel}
     </div>
   );

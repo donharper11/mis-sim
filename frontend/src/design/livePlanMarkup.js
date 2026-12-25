@@ -37,13 +37,6 @@ export const LIVE_PLAN_MARKUP = `
 </button>
 </sc-if>
 </div>
-<sc-if value="{{planHasGated}}" hint-placeholder-val="{{ false }}">
-<div class="dc-card" style="max-width:1240px;border-left:3px solid #5E4DB2;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:8px 12px;box-sizing:border-box;background:#FAFBFD">
-<span style="flex:1 1 260px;min-width:0;font-size:12px;color:#44546F;line-height:1.45"><strong style="color:#172B4D">Strategic objectives unlock specialized systems.</strong> Choose up to three objectives in Strategy to unlock options marked <strong>Needs objective</strong>.</span>
-<a href="Strategy.dc.html" class="btn" style="border:1px solid #B3D4FF;background:#fff;color:#0055CC;text-decoration:none;display:inline-flex;align-items:center;padding:4px 10px;font-size:12px;white-space:nowrap">Open Strategy</a>
-</div>
-</sc-if>
-<div data-dc-visual-slot="{{planVisualKind}}"></div>
 <sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{planMsg}}</p></sc-if>
 </sc-if>
 
@@ -60,10 +53,13 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planHasItems}}" hint-placeholder-val="{{ false }}">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:stretch;max-width:1240px">
 <sc-for list="{{planItems}}" as="it">
-<button type="button" class="dc-card" onClick="{{it.open}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:1px solid #DCDFE4;border-left:4px solid {{it.color}};min-height:142px">
+<button type="button" class="dc-card" onClick="{{it.open}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:1px solid #DCDFE4;border-left:4px solid {{it.color}};min-height:0;padding:0;gap:0;overflow:hidden;border-radius:10px">
+<sc-if value="{{it.glyphSrc}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;justify-content:center;width:100%;height:118px;background:linear-gradient(150deg,#F7FBFF 0%,#E8F1FC 100%);border-bottom:1px solid #E4ECF5;padding:6px 10px;box-sizing:border-box"><img src="{{it.glyphSrc}}" alt="" style="display:block;width:100%;height:106px;object-fit:contain"></span></sc-if>
+<span style="display:flex;flex-direction:column;gap:8px;padding:12px 14px 13px;width:100%;flex:1;box-sizing:border-box">
 <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;width:100%"><span style="display:flex;gap:10px;align-items:center;min-width:0"><span class="dc-tile" style="background:{{it.tint}};color:{{it.color}}">{{it.code}}</span><span style="min-width:0"><span style="display:block;font-size:15px;font-weight:700">{{it.name}}</span><span style="display:block;font-size:11px;color:#5E6B81">{{it.meta}}</span><sc-if value="{{it.roleText}}" hint-placeholder-val="{{ false }}"><span title="{{it.roleTooltip}}" style="display:block;font-size:11px;font-weight:600;color:#5E4DB2">{{it.roleText}}</span></sc-if></span></span><span class="dc-chip" style="background:{{it.statusBg}};color:{{it.statusFg}};white-space:nowrap">{{it.status}}</span></div>
 <span style="display:block;font-size:12px;color:#44546F;line-height:1.45">{{it.summary}}</span>
 <span style="display:block;font-size:11px;color:#5E6B81;margin-top:auto">{{it.footer}}</span>
+</span>
 </button>
 </sc-for>
 </div>
@@ -91,6 +87,7 @@ export const LIVE_PLAN_MARKUP = `
 </ol>
 <sc-if value="{{planWizardHasSelection}}" hint-placeholder-val="{{ false }}">
 <div class="dc-wizard-selection" style="display:flex;gap:12px;align-items:center;border:1px solid #DCDFE4;border-radius:8px;padding:10px 14px;background:#F7F8FA">
+<sc-if value="{{planWizardSelection.glyphSrc}}" hint-placeholder-val="{{ false }}"><span style="width:120px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#F7FBFF,#E8F1FC);border:1px solid #DCE3EC;border-radius:6px;overflow:hidden;padding:4px;box-sizing:border-box"><img src="{{planWizardSelection.glyphSrc}}" alt="" style="display:block;width:100%;height:100%;object-fit:contain"></span></sc-if>
 <span class="dc-tile" style="width:42px;height:42px;background:{{planWizardSelection.tint}};color:{{planWizardSelection.color}};font-size:11px">{{planWizardSelection.code}}</span>
 <div style="flex:1 1 auto;min-width:0">
 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81">{{planWizardSelection.eyebrow}}</div>
@@ -103,8 +100,11 @@ export const LIVE_PLAN_MARKUP = `
 <p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{planWizardIntro}}</p>
 <sc-if value="{{planWizardCostNote}}" hint-placeholder-val="{{ false }}"><div style="border:1px solid #DCE3EC;border-radius:8px;padding:12px 14px;background:#F7F9FC;font-size:13px;color:#44546F;line-height:1.55">{{planWizardCostNote}}</div></sc-if>
 <sc-if value="{{planStepPick}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{planHasGated}}" hint-placeholder-val="{{ false }}">
+<div style="border-left:3px solid #5E4DB2;background:#FAFBFD;border-radius:0 6px 6px 0;padding:8px 11px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between"><span style="flex:1 1 260px;font-size:12px;color:#44546F;line-height:1.45"><strong style="color:#172B4D">Strategic objectives unlock specialized systems.</strong> Choose up to three objectives in Strategy to unlock options marked <strong>Needs objective</strong>.</span><a href="Strategy.dc.html" class="btn" style="border:1px solid #B3D4FF;background:#fff;color:#0055CC;text-decoration:none;display:inline-flex;align-items:center;padding:4px 10px;font-size:12px;white-space:nowrap">Open Strategy</a></div>
+</sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">
-<sc-for list="{{planOptions}}" as="o"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{o.border}};background:{{o.bg}};border-radius:7px;padding:12px;display:flex;flex-direction:column;gap:5px"><span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="font-size:14px">{{o.name}}</strong><span class="dc-chip" style="background:{{o.statusBg}};color:{{o.statusFg}}">{{o.status}}</span></span><span style="font-size:12px;color:#5E6B81">{{o.meta}}</span><sc-if value="{{o.roleText}}" hint-placeholder-val="{{ false }}"><span title="{{o.roleTooltip}}" style="font-size:11px;font-weight:600;color:#5E4DB2">{{o.roleText}}</span></sc-if><span style="font-size:12px;color:#44546F;line-height:1.4">{{o.detail}}</span></button></sc-for>
+<sc-for list="{{planOptions}}" as="o"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{o.border}};background:{{o.bg}};border-radius:7px;padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden"><span style="display:flex;align-items:center;justify-content:center;width:100%;height:92px;background:linear-gradient(150deg,#F7FBFF 0%,#E8F1FC 100%);border-bottom:1px solid #E4ECF5;padding:5px 8px;box-sizing:border-box"><img src="{{o.glyphSrc}}" alt="" style="display:block;width:100%;height:82px;object-fit:contain"></span><span style="display:flex;flex-direction:column;gap:5px;padding:10px 12px 12px"><span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="font-size:14px">{{o.name}}</strong><span class="dc-chip" style="background:{{o.statusBg}};color:{{o.statusFg}}">{{o.status}}</span></span><span style="font-size:12px;color:#5E6B81">{{o.meta}}</span><sc-if value="{{o.roleText}}" hint-placeholder-val="{{ false }}"><span title="{{o.roleTooltip}}" style="font-size:11px;font-weight:600;color:#5E4DB2">{{o.roleText}}</span></sc-if><span style="font-size:12px;color:#44546F;line-height:1.4">{{o.detail}}</span></span></button></sc-for>
 </div>
 <sc-if value="{{planNoOptions}}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #C7CCD4;border-radius:7px;padding:14px;background:#F7F8FA;font-size:13px;color:#44546F">{{planNoOptionsText}}</div></sc-if>
 </sc-if>
@@ -193,6 +193,7 @@ export const LIVE_PLAN_MARKUP = `
 <div role="dialog" aria-modal="true" aria-label="{{planModal.title}}" class="card" style="width:min(1220px,96vw);max-height:94vh;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 20px 56px rgba(9,30,66,.30);border-top:4px solid {{planModal.accent}}">
 <header style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:18px 24px 14px;border-bottom:1px solid #DCDFE4">
 <div style="display:flex;gap:12px;align-items:flex-start;min-width:0">
+<sc-if value="{{planModal.glyphSrc}}" hint-placeholder-val="{{ false }}"><span style="width:120px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#F7FBFF,#E8F1FC);border:1px solid #DCE3EC;border-radius:6px;overflow:hidden;padding:4px;box-sizing:border-box"><img src="{{planModal.glyphSrc}}" alt="" style="display:block;width:100%;height:100%;object-fit:contain"></span></sc-if>
 <span class="dc-tile" style="width:42px;height:42px;background:{{planModal.tint}};color:{{planModal.accent}};font-size:11px">{{planModal.code}}</span>
 <div style="min-width:0">
 <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E6B81">{{planModal.eyebrow}}</div>

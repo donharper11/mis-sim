@@ -3,6 +3,8 @@
 // inherited estate) into one dual-landing / View-Existing / Add-wizard / wide-modal flow.
 // Saving writes the same model_buy decisions Marketplace writes, so every screen stays in sync.
 
+import { glyphSrcFor } from "../visuals/deviceGlyphSvg.js";
+
 const TONES = {
   1: ["#0055CC", "#E9F2FF"], 2: ["#C9372C", "#FFECEB"], 3: ["#007A78", "#E6F7F5"],
   4: ["#0C66E4", "#E9F2FF"], 5: ["#1D7AFC", "#E9F2FF"], 6: ["#A54800", "#FFF3EB"],
@@ -277,6 +279,7 @@ function inheritedItems(kind, live, cfg) {
     return [{
       id: "inherited:on-the-job", kind: "inherited",
       name: "Inherited on-the-job learning", meta: "Round 0 · no formal program",
+      glyphSrc: glyphSrcFor({ id: "on-the-job", name: "Inherited on-the-job learning", category: "Training" }),
       code: "ONJ", color: NEUTRAL[0], tint: NEUTRAL[1],
       status: "Inherited", statusBg: "#F1F2F4", statusFg: "#44546F",
       summary: `At Round 0 all learning is on the job and spreadsheet-based. Formal training coverage is ${trained}.`,
@@ -301,6 +304,7 @@ function inheritedItems(kind, live, cfg) {
       kind: "inherited", name: asset.name,
       assetClass, assetClassLabel, targetKey: asset.key,
       meta: `${category} · ${assetClassLabel} · ${asset.vendor || "Inherited"}`,
+      glyphSrc: glyphSrcFor({ id: asset.key || asset.name, name: asset.name, category, type: asset.vendor }),
       code: codeFor(asset.key || asset.name, String(asset.name || "?").slice(0, 3).toUpperCase()),
       color: tone[0], tint: tone[1],
       status: "Inherited", statusBg: "#F1F2F4", statusFg: "#44546F",
@@ -495,6 +499,7 @@ export function planVals(self, kind, opts) {
       id: `planned:${buy.option}`, kind: "planned", optionKey: buy.option,
       assetClass, assetClassLabel, targetKey: `buy:${buy.option}`,
       name: product.name, meta: `${assetClassLabel} · ${product.cat} · ${product.type}`,
+      glyphSrc: glyphSrcFor(product),
       roleTags: product.roleTags || [], roleText: (product.roleTags || []).join(" · "),
       roleTooltip: product.roleTooltip || "",
       code: product.mono || codeFor(buy.option), color: tone[0], tint: tone[1],
@@ -524,6 +529,7 @@ export function planVals(self, kind, opts) {
         id: `owned:${own.option}`, kind: "owned", optionKey: own.option,
         assetClass, assetClassLabel, targetKey: `owned:${own.option}`,
         name: product.name, meta: `${assetClassLabel} · ${product.cat} · ${product.type}`,
+        glyphSrc: glyphSrcFor(product),
         roleTags: product.roleTags || [], roleText: (product.roleTags || []).join(" · "),
         roleTooltip: product.roleTooltip || "",
         code: product.mono || codeFor(own.option), color: tone[0], tint: tone[1],
@@ -545,6 +551,7 @@ export function planVals(self, kind, opts) {
         target: info.target, trainingPlan: plan,
         assetClass: info.assetClass, assetClassLabel: info.assetClassLabel,
         name: info.name, meta: `${info.assetClassLabel} · ${info.cat} · Existing system`,
+        glyphSrc: glyphSrcFor(info.product || { id: info.target, name: info.name, cat: info.cat, assetClass: info.assetClass }),
         code: info.mono, color: tone[0], tint: tone[1],
         status: "Existing training", statusBg: "#F3F0FF", statusFg: "#5E4DB2",
         summary: `Training coverage ${trainPct}% · ${info.targetKind === "asset" ? "inherited system" : "owned system"} · ${info.cat}`,
@@ -572,6 +579,7 @@ export function planVals(self, kind, opts) {
         existingTrainingInfo: targetInfo,
         title: item.name, meta: item.meta, status: item.status,
         statusBg: item.statusBg, statusFg: item.statusFg, summary: item.modalSummary || item.summary,
+        glyphSrc: item.glyphSrc || "",
         code: item.code, color: item.color, tint: item.tint, golive: item.golive,
         facts: item.facts || (targetInfo ? [
           { k: "System", v: targetInfo.name }, { k: "Category", v: targetInfo.cat },
@@ -730,6 +738,7 @@ export function planVals(self, kind, opts) {
           : (isNew ? Math.round(Number(buy.train != null ? buy.train : 1) * 100) : 80);
         return {
           id: target.key, name: target.name,
+          glyphSrc: glyphSrcFor(target.product || { id: target.target, name: target.name, cat: target.cat, assetClass: target.assetClass }),
           meta: `${target.targetType} · ${target.assetClassLabel} · ${target.cat}${target.product ? ` · ${target.product.type}` : ""}`,
           detail: target.detail,
           status: target.targetType, statusBg: isNew ? "#E9F2FF" : "#F3F0FF", statusFg: isNew ? "#0055CC" : "#5E4DB2",
@@ -757,6 +766,7 @@ export function planVals(self, kind, opts) {
       const gated = product.status !== "available" && !!product.gateText;
       return {
         id: product.id, name: product.name,
+        glyphSrc: glyphSrcFor(product),
         roleTags: product.roleTags || [], roleText: (product.roleTags || []).join(" · "),
         roleTooltip: product.roleTooltip || "",
         meta: `${product.assetClassLabel || ""} · ${product.cat} · ${product.type} · ${product.capexText} capital`,
@@ -778,7 +788,7 @@ export function planVals(self, kind, opts) {
       };
     });
 
-  function persist(nextBuys, successMessage, nextTraining, opts = {}) {
+  function persist(nextBuys, successMessage, nextTraining) {
     if (locked) { self.setState({ liveError: "This round is locked." }); return; }
     if (saving) return;
     if (!self.props.onSave) { self.setState({ liveError: "Saving is not available for this screen." }); return; }
@@ -790,11 +800,6 @@ export function planVals(self, kind, opts) {
       .then((res) => {
         if (!res || res.error) {
           self.setState({ liveSaving: false, liveError: (res && res.error) || "These decisions could not be saved." });
-        } else if (opts.keepView) {
-          self.setState({
-            liveSaving: false, liveError: "", liveMsg: successMessage,
-            liveView: st.liveView || "landing",
-          });
         } else {
           self.setState({
             liveSaving: false, liveError: "", liveMsg: successMessage,
@@ -803,63 +808,6 @@ export function planVals(self, kind, opts) {
         }
       })
       .catch(() => self.setState({ liveSaving: false, liveError: "These decisions could not be saved." }));
-  }
-
-  function quickAdd(optionKey) {
-    const product = productById(optionKey);
-    if (!product || !allowedNeed(product)) {
-      self.setState({ liveError: "That system is not available on this screen." });
-      return;
-    }
-    if (product.status !== "available" || product.gateText) {
-      self.setState({ liveError: product.gateText ? `${product.gateText}. Choose it in Strategy first.` : "That system is not available yet." });
-      return;
-    }
-    if (locked || saving) return;
-    const existing = buys.find((row) => row.option === optionKey) || null;
-    const buy = {
-      ...defaults, ...(existing || {}),
-      option: optionKey,
-      rollout: (existing && existing.rollout) || defaultRollout,
-      cutover: (existing && existing.cutover) || ((cutoverOpts[0] && cutoverOpts[0].v) || ""),
-      train: existing && existing.train != null ? existing.train : 0.8,
-      licences: existing && existing.licences != null ? existing.licences : 1,
-      tier: (existing && existing.tier) || defaults.tier,
-      addons: existing && existing.addons ? existing.addons : {},
-    };
-    const nextBuys = buys.filter((row) => row.option !== optionKey).concat([buy]);
-    persist(nextBuys, `${product.name} added to the plan for this round.`, undefined, { keepView: true });
-  }
-
-  function quickRemove(optionKey) {
-    if (locked || saving) return;
-    if (!buys.some((row) => row.option === optionKey)) return;
-    const product = productById(optionKey);
-    persist(
-      buys.filter((row) => row.option !== optionKey),
-      `${product ? product.name : "System"} removed from the plan.`,
-      undefined,
-      { keepView: true },
-    );
-  }
-
-  function quickConfigure(optionKey) {
-    const product = productById(optionKey);
-    if (!product || !allowedNeed(product)) return;
-    if (product.status !== "available" || product.gateText) {
-      self.setState({ liveError: product.gateText ? `${product.gateText}. Choose it in Strategy first.` : "That system is not available yet." });
-      return;
-    }
-    self.setState({
-      liveView: "wizard", liveStep: 1, liveModal: null, liveError: "", liveMsg: "",
-      liveWizardFrom: (st.liveView || "landing") === "landing" ? "landing" : "list",
-      liveDraft: {
-        ...defaults, optionKey,
-        rollout: defaultRollout,
-        cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
-        train: 80, licences: 100,
-      },
-    });
   }
 
   function openWizard() {
@@ -1253,6 +1201,7 @@ export function planVals(self, kind, opts) {
         : isExistingTraining ? `${existingTrainingInfo ? existingTrainingInfo.assetClassLabel : "Existing"} · Existing system${existingTrainingInfo && existingTrainingInfo.cat ? ` · ${existingTrainingInfo.cat}` : ""}`
         : `${product.assetClassLabel ? `${product.assetClassLabel} · ` : ""}${product.cat} · ${product.type}${risk ? ` · ${risk}` : ""}`,
       accent: tone[0], tint: tone[1],
+      glyphSrc: modalRaw.glyphSrc || (product ? glyphSrcFor(product) : (existingTrainingInfo ? glyphSrcFor({ id: existingTrainingInfo.target, name: existingTrainingInfo.name, cat: existingTrainingInfo.cat, assetClass: existingTrainingInfo.assetClass }) : "")),
       code: product ? (product.mono || "SYS") : (modalRaw.code || "REC"),
       productName: product ? product.name : modalRaw.title,
       what: product ? (product.what || "") : "",
@@ -1450,6 +1399,7 @@ export function planVals(self, kind, opts) {
     : (selectedTarget && selectedTarget.assetClass === "application" ? TONES[7] : TONES[3]);
   const wizardSelection = product ? {
     name: product.name,
+    glyphSrc: glyphSrcFor(product),
     code: product.mono || codeFor(product.id),
     color: wizardTone[0], tint: wizardTone[1],
     eyebrow: kind === "training" ? "Configuring training for"
@@ -1463,6 +1413,7 @@ export function planVals(self, kind, opts) {
     readyText: `Ready in ${product.readyText}`,
   } : (draftExistingTarget ? {
     name: selectedTarget.name,
+    glyphSrc: glyphSrcFor(selectedTarget.product || { id: selectedTarget.target, name: selectedTarget.name, cat: selectedTarget.cat, assetClass: selectedTarget.assetClass }),
     code: selectedTarget.mono,
     color: wizardTone[0], tint: wizardTone[1],
     eyebrow: "Configuring training for",
@@ -1499,12 +1450,6 @@ export function planVals(self, kind, opts) {
     planBack: back,
     planViewExisting: () => self.setState({ liveView: "list", liveError: "", liveMsg: "", liveFilter: "all" }),
     planAdd: openWizard,
-    planQuickAdd: quickAdd,
-    planQuickRemove: quickRemove,
-    planQuickConfigure: quickConfigure,
-    planVisualKind: kind === "infrastructure" || kind === "applications" ? kind : "",
-    planSaving: saving,
-    planLocked: locked,
     planSteps: steps,
     planWizardTitle: cfg.wizardTitle,
     planWizardSelection: wizardSelection,

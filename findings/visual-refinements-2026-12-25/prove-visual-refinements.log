@@ -1,7 +1,7 @@
 visual refinements proof passed
 1. dashboard rendered a firm-index gauge, all-firm round trend with market-share incumbents, four perspective meters, operating meters and a firm bar chart
-2. IT infrastructure showed landing cards first, a 64px gated notice and a live 3D studio with HP EliteDesk/Dell PowerEdge cards, power preview, add/remove of Public cloud and Configure options returning to the studio
-3. Applications showed landing cards first, a compact gated notice and a live 3D studio with Sage 300/Excel cards, power preview and add/remove of SAP S/4HANA Cloud
-4. Enterprise Map kept its 48-node 2D default and its 3D view rendered orbitable nodes, opened the inspector drawer on a 3D node click (Innovation lab & digital twin), and returned to 2D
-responsive checks: 12 at 1440/1280/1024/720, zero overflow, zero clipping
+2. infrastructure: landing showed only the two navigational cards; existing list rendered 12 image cards; detail modal and add-wizard setup showed the selected-system image (Public cloud)
+3. applications: landing showed only the two navigational cards; existing list rendered 9 image cards; detail modal and add-wizard setup showed the selected-system image (SAP S/4HANA Cloud)
+4. Enterprise Map kept its 48-node 2D map, opened the existing drawer on node click (Public cloud) and showed an inline 3D preview with power controls
+responsive checks: 30 at 1440/1280/1024/720, zero overflow, zero clipping
 evidence ../findings/visual-refinements-2026-12-25/browser/results.json

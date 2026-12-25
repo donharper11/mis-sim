@@ -427,7 +427,7 @@ function trackTimers() {
   };
 }
 
-export function mountDesignScreen(host, { html, props, facts, inboxChrome = null, programsChrome = null, labChrome = null, onNavigate, onSignOut, onVisualSlot = null }) {
+export function mountDesignScreen(host, { html, props, facts, inboxChrome = null, programsChrome = null, labChrome = null, onNavigate, onSignOut }) {
   if (typeof host._dcUnmount === "function") host._dcUnmount();
   if (props) {
     props.inboxChrome = inboxChrome;
@@ -493,15 +493,6 @@ export function mountDesignScreen(host, { html, props, facts, inboxChrome = null
     ensureChrome(mount, props);
     restoreFocus(mount, saved);
     error.hidden = true;
-    if (onVisualSlot) {
-      try {
-        const slotEl = mount.querySelector("[data-dc-visual-slot]");
-        const slot = slotEl && slotEl.getAttribute("data-dc-visual-slot") ? slotEl : null;
-        onVisualSlot(slot, { vals, props: instance.props || props || {}, instance });
-      } catch (err) {
-        console.error(err);
-      }
-    }
   }
 
   instance._schedule = () => {

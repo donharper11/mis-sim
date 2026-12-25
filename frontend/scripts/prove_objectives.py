@@ -180,11 +180,11 @@ def main() -> None:
             page.get_by_role("link", name="Applications", exact=True).click()
             expect(page.get_by_role("heading", name="Applications", exact=True)).to_be_visible()
             main = page.locator("main").first
-            expect(main.get_by_text("Strategic objectives unlock specialized systems", exact=False).first).to_be_visible()
             responsive.extend(no_overflow(page, "applications objectives"))
             main.get_by_role("button", name=re.compile(r"Add a new application")).first.click()
             wizard = page.get_by_role("dialog", name="Add a new application")
             expect(wizard).to_be_visible()
+            expect(wizard.get_by_text("Strategic objectives unlock specialized systems", exact=False).first).to_be_visible()
             expect(wizard.get_by_text("Needs objective", exact=True)).to_have_count(3)
             process = wizard.get_by_role("button", name=re.compile(r"Process automation kit"))
             innovation = wizard.get_by_role("button", name=re.compile(r"Innovation lab & digital twin"))
