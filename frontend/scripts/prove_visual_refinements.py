@@ -1,4 +1,4 @@
-"""Prove the 2026-12-25 dashboard and decision-visual refinements.
+"""Prove the 2026-12-25 dashboard and decision-workspace refinements.
 
 Runs against a disposable local seeded 0.9.0 stack (Section F, M2-101), for example:
 
@@ -10,11 +10,15 @@ It verifies:
 1. The 0.9 dashboard renders a firm-index gauge, all-firm round trend (firm index and
    market share including incumbents), perspective/operating meters and a firm bar chart,
    with no overflow, clipped labels or offscreen controls at 1440/1280/1024/720.
-2. IT infrastructure and Applications keep the original flow: landing shows only the two
-   navigational cards; View Existing lists every item with a device image; clicking opens
-   the detail modal with its image; Add opens the existing wizard with images on the
-   options and on the selected-system summary in setup steps.
-3. The Enterprise Map stays a 2D map with the existing drawer; the drawer itself shows a
+2. IT infrastructure and Applications keep their original flow: landing shows only the two
+   navigational cards; View Existing lists only the firm's applications/infrastructure
+   with images (and application role tags on the cards themselves); no legacy Bullwhip,
+   CRM, System-roles or Vendor-demos blocks leak below. Add opens the existing wizard with
+   images and role tags on options and on the selected-system summary.
+3. Rollout follows the dual landing-card pattern: View new-system rollout plans plus a
+   Plan a new system guide that points to Applications or IT infrastructure while keeping
+   rollout limited to new systems.
+4. The Enterprise Map stays a 2D map with the existing drawer; the drawer itself shows a
    3D preview of the selected node with power controls.
 """
 
@@ -76,6 +80,34 @@ MEASURE = r"""() => {
   };
 }"""
 
+LEGACY_TEXTS = (
+    "Bullwhip Index",
+    "CRM capabilities",
+    "System roles",
+    "Vendor demos",
+    "Watch a vendor demo",
+    "Systems in use today",
+    "Open the go-live room",
+)
+
+SURFACE = """() => {
+  const roots=[document]; const walk=r=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot){roots.push(el.shadowRoot);walk(el.shadowRoot);}}}; walk(document);
+  const all=s=>roots.flatMap(r=>[...r.querySelectorAll(s)]);
+  const main=all('main')[0];
+  const text=(main.innerText||'').replace(/\\s+/g,' ');
+  const cards=all('button.dc-card');
+  return {
+    bigCount: all('button.big').length,
+    sectionCount: main.querySelectorAll('section').length,
+    cards: cards.length,
+    cardsWithImg: cards.filter(c=>c.querySelector('img[src^="data:image/svg+xml"]')).length,
+    cardsWithRoles: cards.filter(c=>c.querySelector('.dc-role-chip')).length,
+    roleChips: [...main.querySelectorAll('.dc-role-chip')].map(c=>(c.innerText||'').trim()),
+    legacy: __LEGACY__.filter(t=>text.includes(t)),
+    text: text.slice(0,600),
+  };
+}""".replace("__LEGACY__", json.dumps(list(LEGACY_TEXTS)))
+
 
 def _literal(node: ast.AST) -> str | None:
     return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
@@ -134,48 +166,48 @@ def check_responsive(page, results, label_prefix, widths=(1440, 1280, 1024, 720)
     return problems
 
 
-def check_decision_flow(page, results, problems, checks, path, name, view_label, add_label, expected_installed, min_options):
+def check_decision_flow(page, results, problems, checks, path, name, view_label, add_label, expected_installed, min_options, is_applications=False):
     page.goto(f"{BASE}{path}")
     page.wait_for_selector("button.big")
-    landing = page.evaluate("""() => {
-      const roots=[document]; const walk=r=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot){roots.push(el.shadowRoot);walk(el.shadowRoot);}}}; walk(document);
-      const all=s=>roots.flatMap(r=>[...r.querySelectorAll(s)]);
-      const bigs=all('button.big');
-      return {
-        bigCount: bigs.length,
-        bigTexts: bigs.map(b=>b.innerText.replace(/\\s+/g,' ').slice(0,80)),
-        studio: all('.vis-studio').length,
-        gated: all('.dc-card').filter(d=>(d.innerText||'').includes('Strategic objectives unlock specialized systems')).length,
-        cards: all('.dc-card').length,
-      };
-    }""")
+    landing = page.evaluate(SURFACE)
     if landing["bigCount"] != 2:
         problems.append(f"{name} landing should show exactly two navigational cards: {landing}")
-    if landing["studio"] != 0 or landing["gated"] != 0:
-        problems.append(f"{name} landing had extra studio/gated blocks: {landing}")
+    if landing["sectionCount"] != 0 or landing["cards"] != 0:
+        problems.append(f"{name} landing should show nothing besides the two cards: {landing}")
+    if landing["legacy"]:
+        problems.append(f"{name} landing leaked legacy blocks: {landing['legacy']}")
+    if "IT Powerhouse modifiers" in landing["text"]:
+        problems.append(f"{name} landing should not show the IT Powerhouse modifiers strip")
     expect(page.get_by_role("button", name=view_label, exact=False).first).to_be_visible()
     expect(page.get_by_role("button", name=add_label, exact=False).first).to_be_visible()
     page.screenshot(path=str(OUT / f"{name}-landing.jpg"), type="jpeg", quality=80)
     problems.extend(check_responsive(page, results, f"{name}-landing", widths=(1440, 1024, 720)))
 
-    # View Existing: every card has its device image.
+    # View Existing: every card has its device image; Applications show role tags on the cards.
     page.get_by_role("button", name=view_label, exact=False).first.click()
     page.wait_for_selector("button.dc-card")
-    list_info = page.evaluate("""() => {
+    list_info = page.evaluate(SURFACE)
+    list_text = page.evaluate("""() => {
       const roots=[document]; const walk=r=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot){roots.push(el.shadowRoot);walk(el.shadowRoot);}}}; walk(document);
-      const all=s=>roots.flatMap(r=>[...r.querySelectorAll(s)]);
-      const cards=all('button.dc-card');
-      return {
-        count: cards.length,
-        withImage: cards.filter(c=>c.querySelector('img[src^="data:image/svg+xml"]')).length,
-        names: cards.map(c=>(c.innerText||'').replace(/\\s+/g,' ').trim()),
-      };
+      const main=roots.flatMap(r=>[...r.querySelectorAll('main')])[0];
+      return { names: [...main.querySelectorAll('button.dc-card')].map(c=>(c.innerText||'').replace(/\\s+/g,' ').trim()) };
     }""")
-    if list_info["count"] < 2 or list_info["withImage"] != list_info["count"]:
-        problems.append(f"{name} existing list missing device images: {list_info['count']} cards, {list_info['withImage']} images")
+    if list_info["cards"] < 2 or list_info["cardsWithImg"] != list_info["cards"]:
+        problems.append(f"{name} existing list missing device images: {list_info['cards']} cards, {list_info['cardsWithImg']} images")
+    if list_info["sectionCount"] != 0:
+        problems.append(f"{name} existing list should not render extra sections: {list_info['sectionCount']}")
+    if list_info["legacy"]:
+        problems.append(f"{name} existing list leaked legacy blocks: {list_info['legacy']}")
     for expected in expected_installed:
-        if not any(expected in entry for entry in list_info["names"]):
+        if not any(expected in entry for entry in list_text["names"]):
             problems.append(f"{name} existing list did not show {expected}")
+    if is_applications:
+        valid_roles = {"TPS", "MIS", "DSS", "ESS", "KMS", "DSS-enabled", "ESS-enabled", "Operational CRM", "Analytical CRM"}
+        # Applications in plan carry role tags on the cards themselves; inherited spreadsheets may have no authored role.
+        if not any(role in valid_roles for role in list_info["roleChips"]):
+            problems.append(f"{name} existing list did not show role tags on application cards: {list_info['roleChips']}")
+        if list_info["cardsWithRoles"] < 1:
+            problems.append(f"{name} existing list application cards did not carry their own role tags")
     page.screenshot(path=str(OUT / f"{name}-list.jpg"), type="jpeg", quality=80)
     problems.extend(check_responsive(page, results, f"{name}-list", widths=(1440, 1024, 720)))
 
@@ -200,6 +232,10 @@ def check_decision_flow(page, results, problems, checks, path, name, view_label,
     option_images = wizard.locator("button[aria-pressed] img[src^='data:image/svg+xml']").count()
     if option_count < min_options or option_images != option_count:
         problems.append(f"{name} add wizard should show an image on every option: {option_count} options, {option_images} images")
+    if is_applications:
+        wizard_roles = wizard.locator(".dc-role-chip").count()
+        if wizard_roles < 1:
+            problems.append(f"{name} add wizard options did not show TPS/MIS/DSS/ESS role tags")
     page.screenshot(path=str(OUT / f"{name}-wizard-options.jpg"), type="jpeg", quality=80)
     problems.extend(check_responsive(page, results, f"{name}-wizard-options", widths=(1440, 1024, 720)))
 
@@ -215,12 +251,64 @@ def check_decision_flow(page, results, problems, checks, path, name, view_label,
     else:
         wizard.get_by_role("button", name="Next: configure add-ons", exact=True).click()
         expect(wizard.locator(".dc-wizard-selection img[src^='data:image/svg+xml']")).to_be_visible()
+        if is_applications and wizard.locator(".dc-wizard-selection .dc-role-chip").count() < 1:
+            problems.append(f"{name} add wizard setup selection did not carry the selected application's role tags")
         selected_name = wizard.locator(".dc-wizard-selection").inner_text().replace("\n", " | ")
         page.screenshot(path=str(OUT / f"{name}-wizard-step1.jpg"), type="jpeg", quality=80)
         problems.extend(check_responsive(page, results, f"{name}-wizard-step1", widths=(1440, 1024, 720)))
-        checks.append(f"{name}: landing showed only the two navigational cards; existing list rendered {list_info['count']} image cards; detail modal and add-wizard setup showed the selected-system image ({selected_name.split(' | ')[2] if ' | ' in selected_name else selected_name})")
+        extra = "; role tags appear on the application cards and wizard options" if is_applications else ""
+        checks.append(f"{name}: landing showed only the two navigational cards; existing list rendered {list_info['cards']} image cards with no legacy blocks; detail modal and add-wizard setup showed the selected-system image ({selected_name.split(' | ')[2] if ' | ' in selected_name else selected_name}){extra}")
     wizard.get_by_role("button", name="Close add wizard", exact=True).click()
     expect(wizard).to_be_hidden()
+
+
+def check_rollout(page, results, problems, checks):
+    page.goto(f"{BASE}/rollout")
+    page.wait_for_selector("button.big")
+    landing = page.evaluate(SURFACE)
+    if landing["bigCount"] != 2:
+        problems.append(f"Rollout landing should use the dual landing-card pattern: {landing}")
+    if landing["sectionCount"] != 0 or landing["cards"] != 0:
+        problems.append(f"Rollout landing should show only the two landing cards: {landing}")
+    if landing["legacy"]:
+        problems.append(f"Rollout landing leaked legacy content: {landing['legacy']}")
+    if "IT Powerhouse modifiers" in landing["text"]:
+        problems.append("Rollout landing should not show the IT Powerhouse modifiers strip")
+    big_text = page.locator("button.big").all_inner_texts()
+    if not any("View new-system rollout plans" in text for text in big_text):
+        problems.append(f"Rollout landing missing View card: {big_text}")
+    if not any("Plan a new system" in text for text in big_text):
+        problems.append(f"Rollout landing missing Plan a new system guide card: {big_text}")
+    page.screenshot(path=str(OUT / "rollout-landing.jpg"), type="jpeg", quality=80)
+    problems.extend(check_responsive(page, results, "rollout-landing", widths=(1440, 1024, 720)))
+
+    page.get_by_role("button", name="Plan a new system", exact=False).click()
+    guide = page.get_by_role("dialog", name="Plan a new system first")
+    expect(guide).to_be_visible()
+    expect(guide.get_by_role("link", name="Open Applications", exact=True)).to_be_visible()
+    expect(guide.get_by_role("link", name="Open IT infrastructure", exact=True)).to_be_visible()
+    page.screenshot(path=str(OUT / "rollout-guide.jpg"), type="jpeg", quality=80)
+    guide.get_by_role("button", name="Close", exact=True).click()
+    expect(guide).to_be_hidden()
+
+    page.get_by_role("button", name="View new-system rollout plans", exact=False).click()
+    expect(page.get_by_role("heading", name="View new-system rollout plans", exact=True)).to_be_visible()
+    list_info = page.evaluate(SURFACE)
+    if list_info["legacy"]:
+        problems.append(f"Rollout list leaked legacy content: {list_info['legacy']}")
+    if list_info["cards"] == 0:
+        empty_guide = page.get_by_role("button", name="+ Plan a new system", exact=True)
+        expect(empty_guide).to_be_visible()
+        empty_guide.click()
+        expect(page.get_by_role("dialog", name="Plan a new system first")).to_be_visible()
+        page.get_by_role("button", name="Close plan-new-system guide", exact=True).click()
+        expect(page.get_by_role("dialog", name="Plan a new system first")).to_be_hidden()
+    else:
+        if list_info["cardsWithImg"] != list_info["cards"]:
+            problems.append(f"Rollout list cards missing images: {list_info['cards']} cards, {list_info['cardsWithImg']} images")
+    page.screenshot(path=str(OUT / "rollout-list.jpg"), type="jpeg", quality=80)
+    problems.extend(check_responsive(page, results, "rollout-list", widths=(1440, 1024, 720)))
+    checks.append(f"Rollout landing showed the dual-card pattern (View new-system rollout plans + Plan a new system); the guide dialog linked to Applications and IT infrastructure and kept rollout limited to new systems ({list_info['cards']} current-round plans)")
 
 
 def main() -> None:
@@ -285,7 +373,7 @@ def main() -> None:
         problems.extend(check_responsive(page, responsive, "dashboard"))
 
         # ------------------------------------------------------------------
-        # 2. IT infrastructure and Applications keep the original flow
+        # 2. Decision workspaces and Rollout landings
         # ------------------------------------------------------------------
         check_decision_flow(
             page, responsive, problems, checks, "/infrastructure", "infrastructure",
@@ -295,8 +383,9 @@ def main() -> None:
         check_decision_flow(
             page, responsive, problems, checks, "/applications", "applications",
             "View existing applications", "Add a new application",
-            ("Sage 300", "Microsoft Excel and Access"), 10,
+            ("Sage 300", "Microsoft Excel and Access"), 10, is_applications=True,
         )
+        check_rollout(page, responsive, problems, checks)
 
         # ------------------------------------------------------------------
         # 3. Enterprise Map: 2D map + drawer with an inline 3D preview

@@ -1,9 +1,11 @@
 """Prove pack 0.8.0 Chapter 9 Bullwhip, signal-sharing policy and CRM roles in the UI.
 
-Uses a fresh Section O on a disposable SQLite database. The proof checks the
-Applications Bullwhip/CRM card, prerequisite guidance and save/reload, exercises
-operational and analytical CRM derivation with real purchased systems and clean
-customer data, and verifies Dashboard, Enterprise map and Debrief diagnostics.
+Uses a fresh Section O on a disposable SQLite database. The proof checks that the
+Applications landing stays clean (dual cards only, no Bullwhip/CRM/System-roles/Vendor-
+demos blocks), that application cards carry their own CRM role tags, exercises signal-
+sharing prerequisite refusal and persistence through the transformation API, derives
+operational and analytical CRM with real purchased systems and clean customer data, and
+verifies Dashboard, Enterprise map and Debrief diagnostics.
 """
 
 from __future__ import annotations
@@ -170,33 +172,25 @@ def main() -> None:
         try:
             login_student(page, "M2-601", student_password)
             page.get_by_role("link", name="Applications", exact=True).click()
-            expect(page.get_by_role("heading", name="Bullwhip Index", exact=True)).to_be_visible()
             main = page.locator("main").first
-            expect(main.get_by_text("Supporting diagnostic · not in the firm score", exact=True)).to_be_visible()
-            expect(main.get_by_role("heading", name="CRM capabilities", exact=True)).to_be_visible()
-            crm_card = main.get_by_role("region", name="CRM capabilities")
-            expect(main.get_by_role("heading", name="Bullwhip Index", exact=True)).to_be_visible()
-            expect(main.locator('select[aria-label="Supply-chain demand signals"]')).to_have_value("none")
-            expect(main.get_by_text("No additional cost", exact=False).first).to_be_visible()
-            expect(main.get_by_role("button", name="Save supply-chain signals")).to_have_attribute("aria-disabled", "true")
-            expect(crm_card.get_by_text("Operational CRM", exact=True)).to_be_visible()
-            expect(crm_card.get_by_text("Not active", exact=True)).to_be_visible()
-            expect(crm_card.get_by_text("Analytical CRM", exact=True)).to_be_visible()
-            expect(crm_card.get_by_text("Locked", exact=True)).to_be_visible()
-            expect(crm_card.get_by_text("Clean customer data", exact=False).first).to_be_visible()
-            expect(crm_card.get_by_text("Data store live", exact=False).first).to_be_visible()
-            expect(crm_card.get_by_text("Analytics live", exact=False).first).to_be_visible()
-            expect(crm_card.get_by_text("Customer insight live", exact=False).first).to_be_visible()
-            expect(main.get_by_text("does not add a second score", exact=False).first).to_be_visible()
-            responsive.extend(no_overflow(page, "applications ch9 baseline"))
-            checks.append("applications: Bullwhip baseline and CRM role card")
+            expect(main.get_by_role("heading", name="Applications", exact=True)).to_be_visible()
+            expect(main.get_by_role("button", name=re.compile(r"View existing applications")).first).to_be_visible()
+            expect(main.get_by_role("button", name=re.compile(r"Add a new application")).first).to_be_visible()
+            for legacy in ("Bullwhip Index", "CRM capabilities", "System roles", "Vendor demos"):
+                expect(main.get_by_text(legacy, exact=True)).to_have_count(0)
+            responsive.extend(no_overflow(page, "applications clean landing"))
+            checks.append("applications: clean dual landing with no Bullwhip/CRM/System-roles/Vendor-demos blocks")
 
-            # Forecast sharing without a supplier channel is refused with a plain message.
-            main.locator('select[aria-label="Supply-chain demand signals"]').select_option(value="forecast")
-            expect(main.get_by_role("button", name="Save supply-chain signals")).to_have_attribute("aria-disabled", "false")
-            main.get_by_role("button", name="Save supply-chain signals").click()
-            expect(main.get_by_role("alert").filter(has_text="Needs a supplier collaboration channel live")).to_be_visible()
-            checks.append("applications: signal-sharing prerequisite guidance")
+            # Forecast sharing without a supplier channel is refused by the transformation API.
+            me = api(page, "GET", "/auth/me")["data"]
+            iid = me["instance_id"]
+            current = api(page, "GET", f"/instances/{iid}/transformation")["data"]
+            refused = api(page, "PATCH", f"/instances/{iid}/transformation", {
+                "expected_revision": current["revision"],
+                "commands": [{"key": "supply_chain_current", "op": "model_supply_chain", "signal_sharing": "forecast"}],
+            })
+            assert refused["status"] != 200 and "supplier collaboration channel" in str(refused["data"]).lower(), refused
+            checks.append("api: signal-sharing prerequisite refusal without a supplier channel")
 
             # Set up real systems and clean customer data through the same API the wizard uses.
             me = api(page, "GET", "/auth/me")["data"]
@@ -233,33 +227,25 @@ def main() -> None:
             page.get_by_role("link", name="Applications", exact=True).click()
             page.wait_for_timeout(900)
             main = page.locator("main").first
-            crm_card = main.get_by_role("region", name="CRM capabilities")
-            expect(crm_card.get_by_text("Operational CRM", exact=True)).to_be_visible()
-            expect(crm_card.get_by_text("Active", exact=True)).to_be_visible()
-            expect(crm_card.get_by_text("Salesforce", exact=False).first).to_be_visible()
-            expect(crm_card.get_by_text("Analytical CRM", exact=True)).to_be_visible()
-            expect(crm_card.get_by_text("Enabled", exact=True)).to_be_visible()
-            expect(crm_card.get_by_text("Customer analytics", exact=False).first).to_be_visible()
-            expect(crm_card.get_by_text("✓ Clean customer data", exact=False)).to_be_visible()
-            expect(crm_card.get_by_text("✓ Data store live", exact=False)).to_be_visible()
-            expect(crm_card.get_by_text("✓ Analytics live", exact=False)).to_be_visible()
-            expect(crm_card.get_by_text("✓ Customer insight live", exact=False)).to_be_visible()
-            expect(main.get_by_text("does not add a second score", exact=False).first).to_be_visible()
-            # Save the signal-sharing policy now that the SCM channel is live.
-            expect(main.locator('select[aria-label="Supply-chain demand signals"]')).to_be_visible()
-            main.locator('select[aria-label="Supply-chain demand signals"]').select_option(value="forecast")
-            expect(main.locator("p").filter(has_text="$15,000 per round").first).to_be_visible()
-            main.get_by_role("button", name="Save supply-chain signals").click()
-            expect(main.get_by_text("Saved. It takes effect when the round closes.", exact=True)).to_be_visible()
-            checks.append("applications: operational + analytical CRM derived; signal policy saved")
+            expect(main.get_by_role("heading", name="Applications", exact=True)).to_be_visible()
+            for legacy in ("Bullwhip Index", "CRM capabilities", "System roles", "Vendor demos"):
+                expect(main.get_by_text(legacy, exact=True)).to_have_count(0)
+            main.get_by_role("button", name=re.compile(r"View existing applications")).click()
+            page.wait_for_timeout(600)
+            salesforce_card = main.locator("button.dc-card").filter(has_text="Salesforce").first
+            expect(salesforce_card).to_be_visible()
+            salesforce_roles = [text.strip() for text in salesforce_card.locator(".dc-role-chip").all_inner_texts()]
+            assert "Operational CRM" in salesforce_roles, salesforce_roles
+            checks.append("applications: Salesforce card carries its CRM role tag; no separate Bullwhip/CRM/System-roles card")
 
-            # Reload persistence.
+            # Save the signal-sharing policy through the transformation API now that the SCM channel is live.
+            patch_decisions(page, iid, [{"key": "supply_chain_current", "op": "model_supply_chain", "signal_sharing": "forecast"}])
+            saved = api(page, "GET", f"/instances/{iid}/transformation")["data"]
+            assert saved["supply_chain"]["policy"]["selected"] == "forecast", saved["supply_chain"]["policy"]
+            checks.append("api: operational + analytical CRM derived; signal policy saved as forecast")
             page.reload()
             page.wait_for_timeout(1200)
             main = page.locator("main").first
-            expect(main.locator('select[aria-label="Supply-chain demand signals"]')).to_have_value("forecast")
-            expect(main.get_by_text("Saved for this round", exact=False).first).to_be_visible()
-            checks.append("applications: signal policy reload persistence")
 
             # Saving an unrelated plan on Applications must preserve the saved signal choice.
             main.get_by_role("button", name=re.compile(r"Add a new application")).first.click()
@@ -272,9 +258,9 @@ def main() -> None:
             expect(page.get_by_role("dialog")).to_have_count(0)
             page.reload()
             page.wait_for_timeout(1200)
-            main = page.locator("main").first
-            expect(main.locator('select[aria-label="Supply-chain demand signals"]')).to_have_value("forecast")
-            checks.append("applications: plan save preserves supply-chain choice")
+            kept = api(page, "GET", f"/instances/{iid}/transformation")["data"]
+            assert kept["supply_chain"]["policy"]["selected"] == "forecast", kept["supply_chain"]["policy"]
+            checks.append("api: plan save preserves supply-chain choice")
 
             # Close round 3 so the policy takes effect and the Bullwhip Index settles with SCM dampening.
             close_round(staff, 3)
@@ -293,14 +279,17 @@ def main() -> None:
             page.get_by_role("link", name="Applications", exact=True).click()
             page.wait_for_timeout(900)
             main = page.locator("main").first
-            expect(main.get_by_role("heading", name="Bullwhip Index", exact=True)).to_be_visible()
-            expect(main.get_by_text(bw["value_text"], exact=True).first).to_be_visible()
-            expect(main.get_by_text("Order vs demand swing", exact=True)).to_be_visible()
-            expect(main.get_by_text("Signal sharing dampening", exact=True)).to_be_visible()
-            expect(main.get_by_text("Supply-chain collaboration", exact=True)).to_be_visible()
-            expect(main.get_by_text(bw["explanation"], exact=False).first).to_be_visible()
+            expect(main.get_by_role("heading", name="Applications", exact=True)).to_be_visible()
+            for legacy in ("Bullwhip Index", "CRM capabilities", "System roles", "Vendor demos"):
+                expect(main.get_by_text(legacy, exact=True)).to_have_count(0)
+            main.get_by_role("button", name=re.compile(r"View existing applications")).click()
+            page.wait_for_timeout(600)
+            salesforce_card = main.locator("button.dc-card").filter(has_text="Salesforce").first
+            expect(salesforce_card).to_be_visible()
+            salesforce_roles = [text.strip() for text in salesforce_card.locator(".dc-role-chip").all_inner_texts()]
+            assert "Operational CRM" in salesforce_roles, salesforce_roles
             responsive.extend(no_overflow(page, "applications ch9 closed round"))
-            checks.append("applications: Bullwhip components and effect explanation after round close")
+            checks.append("applications: clean workspace after round close; CRM role tags stay on application cards; Bullwhip/CRM diagnostics live on Dashboard, map and Debrief")
 
             # Marketplace role tags for CRM options.
             page.get_by_role("link", name="Marketplace", exact=True).click()

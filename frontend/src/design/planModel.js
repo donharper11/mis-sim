@@ -299,12 +299,14 @@ function inheritedItems(kind, live, cfg) {
     const assetClass = asset.asset_class || (kind === "applications" ? "application" : "infrastructure");
     const assetClassLabel = asset.asset_class_label || (assetClass === "application" ? "Application" : "Infrastructure");
     const tone = assetClass === "application" ? TONES[7] : (category === "End-user" ? ["#007A78", "#E6F7F5"] : TONES[4]);
+    const roleTags = Array.isArray(asset.role_tags) ? asset.role_tags : [];
     return {
       id: `inherited:${asset.key || index}`,
       kind: "inherited", name: asset.name,
       assetClass, assetClassLabel, targetKey: asset.key,
       meta: `${category} · ${assetClassLabel} · ${asset.vendor || "Inherited"}`,
       glyphSrc: glyphSrcFor({ id: asset.key || asset.name, name: asset.name, category, type: asset.vendor }),
+      roleTags, roleText: roleTags.join(" · "), roleTooltip: asset.role_tooltip || "",
       code: codeFor(asset.key || asset.name, String(asset.name || "?").slice(0, 3).toUpperCase()),
       color: tone[0], tint: tone[1],
       status: "Inherited", statusBg: "#F1F2F4", statusFg: "#44546F",
@@ -831,6 +833,14 @@ export function planVals(self, kind, opts) {
     });
   }
 
+  function openRolloutGuide() {
+    self.setState({ liveRolloutGuideOpen: true });
+  }
+
+  function closeRolloutGuide() {
+    self.setState({ liveRolloutGuideOpen: false });
+  }
+
   function back() {
     if (liveView === "wizard") {
       if (liveStep > 0) self.setState({ liveStep: liveStep - 1, liveError: "" });
@@ -1200,6 +1210,9 @@ export function planVals(self, kind, opts) {
       subtitle: isInherited ? modalRaw.meta
         : isExistingTraining ? `${existingTrainingInfo ? existingTrainingInfo.assetClassLabel : "Existing"} · Existing system${existingTrainingInfo && existingTrainingInfo.cat ? ` · ${existingTrainingInfo.cat}` : ""}`
         : `${product.assetClassLabel ? `${product.assetClassLabel} · ` : ""}${product.cat} · ${product.type}${risk ? ` · ${risk}` : ""}`,
+      roleTags: product ? (product.roleTags || []) : (modalRaw.roleTags || []),
+      roleText: product ? (product.roleTags || []).join(" · ") : (modalRaw.roleText || ""),
+      roleTooltip: product ? (product.roleTooltip || "") : (modalRaw.roleTooltip || ""),
       accent: tone[0], tint: tone[1],
       glyphSrc: modalRaw.glyphSrc || (product ? glyphSrcFor(product) : (existingTrainingInfo ? glyphSrcFor({ id: existingTrainingInfo.target, name: existingTrainingInfo.name, cat: existingTrainingInfo.cat, assetClass: existingTrainingInfo.assetClass }) : "")),
       code: product ? (product.mono || "SYS") : (modalRaw.code || "REC"),
@@ -1407,6 +1420,7 @@ export function planVals(self, kind, opts) {
       : kind === "infrastructure" ? "Configuring infrastructure option"
       : "Configuring application",
     meta: `${product.assetClassLabel ? `${product.assetClassLabel} · ` : ""}${product.cat} · ${product.type}${product.fitText ? ` · ${product.fitText}` : ""}`,
+    roleTags: product.roleTags || [], roleText: (product.roleTags || []).join(" · "), roleTooltip: product.roleTooltip || "",
     capexText: product.capexText,
     capexNote: product.capexNote || `capital cost, paid in equal parts over ${roundsText(product.lead)}`,
     perText: product.perText,
@@ -1445,6 +1459,11 @@ export function planVals(self, kind, opts) {
     planFilters,
     planShowAdd: cfg.showAdd !== false,
     planRolloutNewOnly: !!cfg.rolloutNewOnly,
+    planRolloutGuideEnabled: kind === "rollout",
+    planShowRolloutGuide: kind === "rollout" && baseView === "landing",
+    planRolloutGuideOpen: kind === "rollout" && !!st.liveRolloutGuideOpen,
+    planOpenRolloutGuide: openRolloutGuide,
+    planCloseRolloutGuide: closeRolloutGuide,
     planEmptyText: cfg.emptyText,
     planMsg: liveMsg, planError: liveView === "wizard" ? liveError : "",
     planBack: back,
@@ -1479,6 +1498,7 @@ export function planVals(self, kind, opts) {
     planHasGated: planHasGated,
     planNoOptions: optionChoices.length === 0,
     planProgramsLine,
+    planShowProgramsLine: !!planProgramsLine && baseView !== "landing",
     planNoOptionsText: kind === "infrastructure"
       ? "No platform, data or AI option is available to add right now. Check Marketplace for options or wait until prerequisites go live."
       : "No new system is available to add right now. Already planned or live systems are in View Existing.",
@@ -1563,15 +1583,19 @@ export function planVals(self, kind, opts) {
           ? `${product.name} · ${product.assetClassLabel || "Application"} · rollout ${labelOf(rollouts, draft.rollout)} (${planRolloutHelpFor(rollouts, draft.rollout)}) · cut-over ${labelOf(cutovers, draft.cutover)} · ${pctText(selectedLicences)} licences.`
           : `${product.name} · ${product.assetClassLabel || "Application"} · ${product.cat} · tier ${draftTierRow ? draftTierRow.label : draftTier} · add-ons ${draftAddonSummary}.`)
       : "Choose a system in step 1 to see its configuration and cost summary.",
-    planCostNote: kind === "applications" || kind === "infrastructure" || kind === "rollout"
-      ? "Capital costs are paid in equal parts over each system's lead time, starting this round. Operating costs per round start at go-live and are charged every round while the system remains live."
-      : kind === "training"
-        ? "Training costs are charged this round. System capital costs are paid over their lead time; system operating costs start at go-live."
-        : "",
-    planWizardCostNote: kind === "applications" || kind === "infrastructure" || kind === "rollout"
-      ? (product
-        ? `Capital cost ${product.capexText} is paid in equal parts over ${roundsText(product.lead)}, starting this round. Operating cost per round starts at go-live${product.goliveRound ? ` (round ${product.goliveRound})` : ""} and is charged every round while the system remains live.`
-        : "Capital cost is paid in equal parts over the lead time, starting this round. Operating cost per round starts at go-live and is charged every round while the system remains live.")
+    planCostNote: kind === "rollout"
+      ? "Rollout assets are charged this round. Training coverage and program design are set on the Training screen."
+      : kind === "applications" || kind === "infrastructure"
+        ? "Capital costs are paid in equal parts over each system's lead time, starting this round. Operating costs per round start at go-live and are charged every round while the system remains live."
+        : kind === "training"
+          ? "Training costs are charged this round. System capital costs are paid over their lead time; system operating costs start at go-live."
+          : "",
+    planWizardCostNote: kind === "rollout"
+      ? "Rollout assets are charged this round; training coverage and program design are set on the Training screen."
+      : kind === "applications" || kind === "infrastructure"
+        ? (product
+          ? `Capital cost ${product.capexText} is paid in equal parts over ${roundsText(product.lead)}, starting this round. Operating cost per round starts at go-live${product.goliveRound ? ` (round ${product.goliveRound})` : ""} and is charged every round while the system remains live.`
+          : "Capital cost is paid in equal parts over the lead time, starting this round. Operating cost per round starts at go-live and is charged every round while the system remains live.")
       : kind === "training" && !draftExistingTarget
         ? "Training cost is charged this round; system capital and operating costs follow the system plan."
         : kind === "training"

@@ -1,9 +1,9 @@
 """Prove pack 0.8.0 Chapter 2 system roles, DSS/ESS derivation and Power BI/Tableau.
 
-Fresh Section O on a disposable SQLite database. Checks the Applications System roles card
-(initial locked state and enabled state), role chips/tooltips on plan and Marketplace
-cards, Power BI and Tableau availability, real data/analytics/portal/security/sponsor
-configuration across rounds, Enterprise map diagnostics and Debrief, and responsive layout.
+Fresh Section O on a disposable SQLite database. Checks the cleaned Applications dual
+landing, role chips/tooltips on wizard options, existing application cards and Marketplace
+cards, derived DSS/ESS from real data/analytics/portal/security/sponsor configuration across
+rounds (engine/API and card chips), Enterprise map diagnostics and Debrief, and responsive layout.
 """
 
 from __future__ import annotations
@@ -162,20 +162,22 @@ def main() -> None:
         try:
             login_student(page, "M2-601", student_password)
             page.get_by_role("link", name="Applications", exact=True).click()
-            expect(page.get_by_role("heading", name="System roles", exact=True)).to_be_visible()
             main = page.locator("main").first
-            for label in ("TPS · Transaction processing system", "MIS · Management information system",
-                          "DSS · Decision support system", "ESS · Executive support system",
-                          "KMS · Knowledge management system"):
-                expect(main.get_by_text(label, exact=True)).to_be_visible()
-            expect(main.get_by_text("Data foundation live", exact=False).first).to_be_visible()
-            expect(main.get_by_text("Data foundation live — none live", exact=False).first).to_be_visible()
-            expect(main.get_by_text("Integration or master data live — none live", exact=False).first).to_be_visible()
-            expect(main.get_by_text("DSS or MIS foundation — no DSS or MIS foundation", exact=False).first).to_be_visible()
-            expect(main.get_by_text("Executive presentation live — none live", exact=False).first).to_be_visible()
-            expect(main.get_by_text("DSS is not enabled yet", exact=False).first).to_be_visible()
-            responsive.extend(no_overflow(page, "applications system roles locked"))
-            checks.append("applications: TPS/MIS/DSS/ESS/KMS role card and locked prerequisites")
+            expect(main.get_by_role("heading", name="Applications", exact=True)).to_be_visible()
+            expect(main.get_by_role("button", name=re.compile(r"View existing applications")).first).to_be_visible()
+            expect(main.get_by_role("button", name=re.compile(r"Add a new application")).first).to_be_visible()
+            for legacy in ("Bullwhip Index", "CRM capabilities", "System roles", "Vendor demos"):
+                expect(main.get_by_text(legacy, exact=True)).to_have_count(0)
+            responsive.extend(no_overflow(page, "applications landing"))
+            main.get_by_role("button", name=re.compile(r"Add a new application")).first.click()
+            wizard = page.get_by_role("dialog", name="Add a new application")
+            expect(wizard).to_be_visible()
+            chips = set(wizard.locator(".dc-role-chip").all_inner_texts())
+            for role in ("TPS", "MIS", "DSS", "ESS", "KMS"):
+                assert role in chips, f"waiting for {role} role chip on application options, saw {chips}"
+            wizard.get_by_role("button", name="Close add wizard", exact=True).click()
+            expect(wizard).to_be_hidden()
+            checks.append("applications: dual landing only and TPS/MIS/DSS/ESS/KMS role chips on application options")
 
             # Marketplace: Power BI and Tableau are real named products with MIS role tags.
             page.get_by_role("link", name="Marketplace", exact=True).click()
@@ -214,33 +216,30 @@ def main() -> None:
             checks.append("instructor closed round 1")
 
             # Round 2: systems are live; DSS and ESS are derived from real configuration.
+            live = api(page, "GET", f"/instances/{iid}/transformation")["data"]
+            role_rows = {row["key"]: row for row in live["system_types"]["roles"]}
+            assert role_rows["dss"]["status_text"] == "Enabled", role_rows["dss"]
+            assert role_rows["ess"]["status_text"] == "Enabled", role_rows["ess"]
             page.reload()
             page.wait_for_timeout(1200)
             page.get_by_role("link", name="Applications", exact=True).click()
             page.wait_for_timeout(900)
             main = page.locator("main").first
-            expect(main.get_by_role("heading", name="System roles", exact=True)).to_be_visible()
-            expect(main.get_by_text("✓ Data foundation live — Cloud warehouse", exact=True)).to_be_visible()
-            expect(main.get_by_text("✓ Integration or master data live — Integration platform", exact=True)).to_be_visible()
-            expect(main.get_by_text("✓ Analytics capability live", exact=False).first).to_be_visible()
-            expect(main.get_by_text("✓ Analytics and AI add-on or decision feature", exact=False).first).to_be_visible()
-            expect(main.get_by_text("✓ DSS or MIS foundation — DSS enabled", exact=True)).to_be_visible()
-            expect(main.get_by_text("✓ Executive presentation live — Microsoft Power BI", exact=True)).to_be_visible()
-            expect(main.get_by_text("✓ Portal or executive module — Mobile and portal add-on 60%", exact=True)).to_be_visible()
-            expect(main.get_by_text("✓ Security and SSO — Security add-on 60%", exact=True)).to_be_visible()
-            expect(main.get_by_text("✓ Executive use and support — Senior sponsorship 60%", exact=True)).to_be_visible()
-            expect(main.get_by_text("DSS is enabled by a live data foundation", exact=False).first).to_be_visible()
-            expect(main.get_by_text("ESS is enabled by an MIS or DSS foundation", exact=False).first).to_be_visible()
-            checks.append("applications: DSS and ESS derived after real configuration")
+            expect(main.get_by_role("heading", name="Applications", exact=True)).to_be_visible()
+            expect(main.get_by_text("System roles", exact=True)).to_have_count(0)
+            checks.append("engine: DSS and ESS derived after real configuration (no separate System roles card on Applications)")
 
-            # Applications plan card shows role chips with prerequisite tooltip.
+            # Applications plan card itself shows role chips with prerequisite tooltip.
             main.get_by_role("button", name=re.compile(r"View existing applications")).click()
             page.wait_for_timeout(600)
-            role_chip = main.get_by_text("MIS · DSS-enabled · ESS-enabled", exact=True).first
-            expect(role_chip).to_be_visible()
-            assert "DSS-enabled" in (role_chip.get_attribute("title") or ""), role_chip.get_attribute("title")
-            expect(main.get_by_text("Microsoft Power BI", exact=True).first).to_be_visible()
-            checks.append("applications: Power BI plan card role chips and tooltip")
+            power_card = main.locator("button.dc-card").filter(has_text="Microsoft Power BI").first
+            expect(power_card).to_be_visible()
+            role_texts = [text.strip() for text in power_card.locator(".dc-role-chip").all_inner_texts()]
+            for role in ("MIS", "DSS-enabled", "ESS-enabled"):
+                assert role in role_texts, f"Power BI plan card missing {role} chip, saw {role_texts}"
+            role_wrap = power_card.locator(".dc-role-chip").first.locator("xpath=..")
+            assert "DSS-enabled" in (role_wrap.get_attribute("title") or ""), role_wrap.get_attribute("title")
+            checks.append("applications: Power BI plan card shows MIS · DSS-enabled · ESS-enabled role chips and tooltip")
 
             # Marketplace Power BI card carries the derived role chips.
             page.get_by_role("link", name="Marketplace", exact=True).click()

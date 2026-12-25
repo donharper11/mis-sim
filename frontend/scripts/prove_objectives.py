@@ -185,7 +185,7 @@ def main() -> None:
             wizard = page.get_by_role("dialog", name="Add a new application")
             expect(wizard).to_be_visible()
             expect(wizard.get_by_text("Strategic objectives unlock specialized systems", exact=False).first).to_be_visible()
-            expect(wizard.get_by_text("Needs objective", exact=True)).to_have_count(3)
+            expect(wizard.locator("button[aria-pressed]").filter(has_text="Needs objective")).to_have_count(3)
             process = wizard.get_by_role("button", name=re.compile(r"Process automation kit"))
             innovation = wizard.get_by_role("button", name=re.compile(r"Innovation lab & digital twin"))
             expect(process).to_be_visible()

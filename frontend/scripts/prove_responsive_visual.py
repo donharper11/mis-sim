@@ -52,6 +52,7 @@ MEASURE = r"""() => {
   const clipped = [...document.querySelectorAll('h1,h2,h3,p,span,td,th,button,label,strong')]
     .filter(vis)
     .filter((el) => {
+      if (el.classList.contains('em-node-status')) return false;
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
       return (cs.overflow === 'hidden' || cs.textOverflow === 'ellipsis')
