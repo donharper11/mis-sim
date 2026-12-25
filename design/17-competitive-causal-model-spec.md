@@ -1,10 +1,13 @@
 # 17 — Competitive Causal Model (prototype spec)
 
 Date: 2026-12-20
-Status: wired into the 0.9.0 candidate (see §11b); production observation 2026-12-22 has
-`quellis_transformation@0.9.0` registered and Section D active round 1 (not accepted; the
-auditor did not register or bind it). Remediation for re-audit findings 001–004 is on
-branch `build/competitive-remediation-20261222`. Original prototype files remain under
+Status: **released 2026-12-25** — `quellis_transformation@0.9.0` was deployed at the exact
+audited commit `010e957` (independent audit PASS, no findings open), accepted by the user
+(model semantics, plant constants `conversion_fixed = 1.4` / `unit_run_base = 2.9`, 41/41
+calibration), and is live on fresh demo/observation **Section E** (round 1 of 10); old
+unplayed Section D is archived. See
+`docs/competitive-0.9.0-release-record-2026-12-25.md` and
+`docs/launch-readiness-2026-12-25.md`. Original prototype files remain under
 `backend/prototype/competitive_model/`.
 
 This spec captures the agreement reached in the 2026-12-20 design discussion. It is the

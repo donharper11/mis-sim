@@ -1,9 +1,11 @@
 # Readiness, rehearsal and release reproduction runbook
 
-Updated 2026-12-16. This runbook covers the current ten-round Quellis transformation
-platform (pack `quellis_transformation` 0.7.0) and the legacy compatibility packs. Use
-disposable local databases for all proofs. Production details and the current release
-boundary are in `../TODO.md`, `release-gates-2026-12-16.md` and `deploy/deploy.sh --check`.
+Updated 2026-12-25. This runbook covers the current ten-round Quellis transformation
+platform (live pack `quellis_transformation` 0.9.0; 0.8.0 Sections A/B remain active and
+0.7.0/0.8.0 are frozen) and the legacy compatibility packs. Use disposable local databases
+for all proofs. Production details and the current release boundary are in `../TODO.md`,
+`competitive-0.9.0-release-record-2026-12-25.md`, `launch-readiness-2026-12-25.md` and
+`deploy/deploy.sh --check`.
 
 ## Dependencies and baseline checks
 
@@ -161,6 +163,35 @@ The same environment variables can be supplied to `make check` so the full gate 
 the PostgreSQL targets instead of skipping them. Stop only the cluster you created using
 its exact data directory; never stop a shared service.
 
+## Seeded 0.9 demo sections (disposable databases only)
+
+`backend/scripts/seed_demo_section_090.py` creates a fresh 0.9.0 section (default code `F`)
+with six opening-company teams, one seeded demo student per team, round 1 initialized, and
+optionally plays calibrated rival scripts for N rounds. Dry-run is the default:
+
+```bash
+cd backend
+DATABASE_URL='sqlite+aiosqlite:////tmp/mis_sim_browser_demo090.db' \
+SECRET_KEY='local-demo090-test' PYTHONPATH=. \
+  python3 scripts/register_transformation_090.py --apply
+DATABASE_URL='sqlite+aiosqlite:////tmp/mis_sim_browser_demo090.db' \
+SECRET_KEY='local-demo090-test' PYTHONPATH=. \
+  python3 scripts/seed_demo_section_090.py --apply --rounds 6
+```
+
+For an existing active section (0.8.0 or 0.9.0) with one human student, drive one round:
+
+```bash
+cd backend
+DATABASE_URL='postgresql+asyncpg://.../disposable' SECRET_KEY='local' PYTHONPATH=. \
+  python3 scripts/advance_pilot_round.py --section E --student M2-301 --apply
+```
+
+It locks the human sheet as-is, fills rival teams from calibrated scripts, closes the
+shared market round and advances. On a disposable copy of the production dump, point the
+`casepack.path` rows at the host pack directories first so the host Python process can
+resolve the registered pack files.
+
 ## Production deployment and operations
 
 Production is live at <https://mis-sim.camdani.com>: API via Docker Compose on the build
@@ -173,15 +204,20 @@ deploy/deploy.sh          # backs up DB, rebuilds/restarts API, publishes fronte
 deploy/deploy.sh --check  # verifies local/production/public revision sync
 ```
 
-Operational controls already in place: pre-release database backups, TLS renewal on the
-relay, `deploy/healthcheck.sh` every five minutes (public `/api/health`, local API and
-container health, log `~/logs/mis-sim-health.log`, syslog tag `mis-sim-health`), and a
-restore rehearsal into a disposable PostgreSQL database (`OPS-02`). Restore verification
-records row counts and revision rather than trusting a dump exit code.
+Operational controls in place: pre-release database backups, TLS renewal on the relay,
+`deploy/healthcheck.sh` every five minutes (public `/api/health`, local API and container
+health, log `~/logs/mis-sim-health.log`, syslog tag `mis-sim-health`, failure/recovery
+alerts by webhook/SMTP, auto-restart of unhealthy mis-sim containers, and
+`restart: unless-stopped` on the API/DB containers), and a restore rehearsal into a
+disposable PostgreSQL database (`OPS-02`). Restore verification records row counts and
+revision rather than trusting a dump exit code. To configure alert delivery, copy
+`deploy/alert.env.example` to `~/.config/mis-sim/alert.env` (mode 600) with the webhook URL
+and/or SMTP credentials/recipient and run a delivery drill.
 
-Before recruiting a class, rotate the production `M2-301` password (OPS-05) and update the
-host credential file listed in `demo-accounts.md`. Never seed production accounts with
-`python -m app.seed.demo --users`; the Compose `db` host counts as local.
+OPS-05 (`M2-301` password rotation) is complete (2026-12-20); keep the host credential file
+listed in `demo-accounts.md` current. Student self-service password change is not offered;
+Instructor Setup resets a student's password to their student ID. Never seed production
+accounts with `python -m app.seed.demo --users`; the Compose `db` host counts as local.
 
 ## Independent review evidence (historical)
 

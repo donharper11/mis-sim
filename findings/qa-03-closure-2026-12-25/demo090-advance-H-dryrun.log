@@ -1,0 +1,8 @@
+pilot section H: instance 5 quellis_transformation@0.9.0 round 1/10
+  team 17: Ampfield Energy (HUMAN M2-101)
+  team 18: Cellmark Power (AI/median)
+  team 19: Northstar Cell Works (AI/competent_cost_leadership)
+  team 20: Kestrel Batteries (AI/median)
+  team 21: Helio Storage (AI/negligent)
+  team 22: Brimstone Cells (AI/negligent)
+dry run only; nothing was written. Re-run with --apply to lock, drive AI rivals and advance.

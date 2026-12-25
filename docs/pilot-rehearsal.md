@@ -1,15 +1,25 @@
 # Instructor pilot rehearsal and acceptance
 
-Updated 2026-12-16 for the ten-round transformation case (`quellis_transformation` 0.7.0).
-This is an acceptance script, not a record of observed human acceptance. Use a disposable
-cohort for technical rehearsals; use a separately prepared class for an observed pilot.
-Keep seeded technical results distinct from actual human observations.
+Updated 2026-12-25 for the ten-round transformation case (`quellis_transformation` 0.9.0;
+0.8.0 Sections A/B remain active and frozen). This is an acceptance script, not a record of
+observed human acceptance. Use a disposable cohort for technical rehearsals; use a
+separately prepared class for an observed pilot. Keep seeded technical results distinct
+from actual human observations.
+
+**Order reminder (agreed 2026-12-25):** finish product fixes and launch requirements
+(AI-01–04, PACK-01/03/04, OPS alert destination) and run seeded demo sections with seeded
+students/teams and calibrated rivals first. Only then do the PILOT-03 walkthrough and this
+acceptance script. QA-05, the observed human pilot and formal post-audit sign-off are the
+last gates. See [launch-readiness status](launch-readiness-2026-12-25.md).
 
 **Technical rehearsal already recorded:** see
 [`rehearsal-2026-12-16.md`](rehearsal-2026-12-16.md) for the seeded ten-round
 instructor/student run (competent/median/negligent paths, pause/resume, reopen, debrief,
 monitoring, grading override/export, clone/reset/archive, four-width checks and zero
-unexpected diagnostics). That is builder/local evidence, not human acceptance.
+unexpected diagnostics). That is builder/local evidence, not human acceptance. For the
+0.9.0 pack, `backend/scripts/seed_demo_section_090.py` creates a six-team seeded demo
+section and plays calibrated rounds; `backend/scripts/advance_pilot_round.py` drives the
+calibrated rival teams one round at a time on both 0.8.0 and 0.9.0 sections.
 
 ## Before inviting students
 
@@ -17,16 +27,19 @@ unexpected diagnostics). That is builder/local evidence, not human acceptance.
   `readiness-runbook.md`, including the release-gate evidence. Reconcile any failed or
   skipped check.
 - Confirm the host, account provisioning method, roster/team membership, casepack
-  version/digest (`quellis_transformation` 0.7.0), timezone, round deadlines, scheduler
-  worker and instructor access.
-- Rotate the production `M2-301` password (OPS-05) and update the host credential file
-  before creating a class.
+  version/digest (`quellis_transformation` 0.9.0, digest
+  `ae8ba6c4f7e0cb70b55f10af80fe17a5eac7c7c2e41efd276337bf20f20ec66f`), timezone, round
+  deadlines, scheduler worker and instructor access.
+- Production `M2-301` password rotation (OPS-05) is complete (2026-12-20); keep the host
+  credential file current. Student self-service password change is not offered — use
+  Instructor Setup **Reset password** (sets the student password to their student ID).
 - Demonstrate restoration from a backup on a separate database. Record restored row counts
   and immutable report identity; a successful dump alone is not proof of recovery.
 - In Instructor Setup, bind the case, create teams and assign active students (or import a
   roster CSV). Resolve all start-readiness reasons, explicitly choose each team's agreed
   initial strategy, and confirm Start simulation. Verify round 1 and student access through
   the normal UI. Existing course/team records alone do not mean a playable game has started.
+  The deployment caps new sections at 10 teams / 60 students (QA-08).
 - Provide `student-guide.md`, credentials and a route for reporting problems.
 
 ## Observed competent path

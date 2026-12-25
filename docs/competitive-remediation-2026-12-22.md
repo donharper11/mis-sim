@@ -1,13 +1,16 @@
 # Competitive 0.9.0 — remediation for re-audit findings 001–004
 
-Date: 2026-12-22. Scope: builder remediation on branch `build/competitive-remediation-20261222`
-from candidate `994306e`, addressing the four open findings in the 2026-12-22 independent
-re-audit of `ca61bd4` through `994306e`. The docs branch (`build/competitive-docs-20261222`,
-`a610997`) is merged into this branch (`5e8da8f`); the full disposable PostgreSQL gate and
-browser proofs below were run on `5e8da8f`. **This is not an audit pass, does not close
-QA-05, does not authorize production deployment, and did not touch the live 0.9.0 Section D.**
-`quellis_transformation@0.9.0` pack bytes/digest remain frozen (`ae8ba6c4…`); 0.7.0 and 0.8.0
-remain untouched.
+Date: 2026-12-22 (status updated 2026-12-25). Scope: builder remediation on branch
+`build/competitive-remediation-20261222` from candidate `994306e`, addressing the four open
+findings in the 2026-12-22 independent re-audit of `ca61bd4` through `994306e`. The docs
+branch (`build/competitive-docs-20261222`, `a610997`) is merged into this branch (`5e8da8f`);
+the full disposable PostgreSQL gate and browser proofs below were run on `5e8da8f`.
+**Status 2026-12-25:** the audit finding was fixed on docs-only successor `010e957`, which
+passed independent audit (no findings open) and was deployed with user acceptance; Section D
+was archived and fresh Section E created. See
+[the release record](competitive-0.9.0-release-record-2026-12-25.md). QA-05 and the human
+pilot remain last gates. `quellis_transformation@0.9.0` pack bytes/digest remain frozen
+(`ae8ba6c4…`); 0.7.0 and 0.8.0 remain untouched.
 
 ## Finding dispositions
 

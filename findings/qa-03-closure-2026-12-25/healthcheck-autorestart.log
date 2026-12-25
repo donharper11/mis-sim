@@ -1,0 +1,3 @@
+2026-12-25T18:06:49+08:00 RESTART mis-sim-health-dummy
+2026-12-25T18:07:04+08:00 OK public; OK local; FAIL mis-sim-health-dummy health=unhealthy; OK mis-sim-db-1 [auto-restart after: OK public; OK local; FAIL mis-sim-health-dummy health=unhealthy; OK mis-sim-db-1]
+2026-12-25T18:07:04+08:00 ALERT not configured (set webhook URL or alert email recipient)

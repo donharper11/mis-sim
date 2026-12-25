@@ -21,46 +21,37 @@
 > Adoption share (segment share × Bass adoption pool) is approved in
 > `design/09-transformation-sim-spec.md` S19 but not implemented yet; do not show it as real.
 
-## Current build state (2026-12-22)
+## Current build state (2026-12-25)
 
-- **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.8.0**, **10 rounds**;
-  production Sections A/B/C are on 0.8.0. Showcase S was archived and **Section C is a
-  six-company pilot** (M2-301 on Ampfield Energy plus five calibrated AI rivals); A/B/C are
-  clean round 1. `M2-301` password is rotated and stored host-side; Instructor Setup has a
-  password reset to student ID. QA-08 profile complete; 2026-12-20 bug sweep gate 1097
-  passed / 0 skipped and 17/17 browser proofs green.
-  `0.7.0` remains the frozen calibration baseline. 0.8.0 adds Chapter 1 IS Strategic Objectives, Chapter 2
-  system roles + Power BI/Tableau + restored Inbox/personas, Chapter 5 IT Powerhouse
-  programs and IT Lab modules (LB-01–LB-04), Chapter 4 ethics/social challenges, Chapter 6
-  governance/audit/data foundations and Chapter 9 Bullwhip/CRM. C16-9 builder
-  calibration/proofs and switch plan are complete; the independent audit of 0.8.0 at
-  `f042709` passed for new sections on 2026-12-19 with `AUD-2026-12-19-002` corrected, and
-  the post-audit user-authorized live migration/showcase is recorded in
-  `docs/live-080-migration-and-showcase-2026-12-19.md`; QA-05 final acceptance remains
-  external/open. Legacy `quellis_energy` 0.3.1 and isolation fixture remain for
-  compatibility/tests.
-- **Competitive 0.9.0 candidate (re-audit Partial; remediation branch prepared):**
-  `quellis_transformation@0.9.0` implements the competitive causal model (closed pools,
-  deterministic operating agents, derived statements, genuine opening scorecard,
-  competition cockpit). Initial audit `c47f184` produced `AUD-CW-2026-12-20-001..007`;
-  remediation `ca61bd4` re-audit passed with a 1169-test PostgreSQL gate. The 2026-12-22
-  re-audit of `ca61bd4`–`994306e` returned **Partial**: 001–007 closed, four new
-  non-blocking findings `AUD-CW-2026-12-22-001..004` open. Read-only production observation
-  2026-12-22: build `994306e`, 0.9.0 registered, Section D active round 1; A/B 0.8.0 active,
-  C/S archived. Remediation for 001–004 is consolidated on branch
-  `build/competitive-remediation-20261222` (docs merged at `5e8da8f`): full disposable
-  PostgreSQL gate 1172 passed / 13 guards green, 0.8 bind and responsive proofs green,
-  `prove_cockpit_090.py` 10 functional + 12 responsive checks, 41/41 calibration, 18
-  prototype tests, frontend lint/build. Fresh independent re-audit and human acceptance
-  remain open. See `docs/competitive-causal-model-0.9.0-2026-12-22.md` and
-  `docs/competitive-remediation-2026-12-22.md`.
+- **Live case:** Quellis Energy Systems on **`quellis_transformation` 0.9.0**, **10 rounds**,
+  deployed 2026-12-25 at the exact audited commit `010e957`. Production Sections A/B remain
+  active on 0.8.0 at clean round 1; C and Showcase S are archived on 0.8.0; old Section D is
+  archived (data preserved); **Section E (0.9.0 Latest)** is active round 1 of 10 for
+  continued demo/observation with six opening-company teams and `M2-301` on Ampfield Energy.
+  `0.7.0` remains the frozen calibration baseline; 0.8.0 remains byte-frozen. Legacy
+  `quellis_energy` 0.3.1 and isolation fixture remain for compatibility/tests.
+- **Competitive 0.9.0 released:** independent audit of `010e957` is **PASS** (no findings
+  open); user accepted model semantics, plant constants (`conversion_fixed = 1.4`,
+  `unit_run_base = 2.9`) and 41/41 calibration on 2026-12-25. See
+  `docs/competitive-0.9.0-release-record-2026-12-25.md` and
+  `docs/launch-readiness-2026-12-25.md`. `deploy/deploy.sh --check` reports in sync at
+  `010e957`.
+- **Launch-readiness first wave (2026-12-25):** QA-03 contract residues closed; 0.9
+  rival-team round helper (`backend/scripts/advance_pilot_round.py` + `pilot_common.py`)
+  and seeded demo section tool (`backend/scripts/seed_demo_section_090.py`) implemented and
+  verified through 6 rounds plus a full 10-round automated check on disposable SQLite and
+  PostgreSQL; healthcheck now supports alert webhooks/email and auto-restarts unhealthy
+  mis-sim containers, and compose/running containers use `restart: unless-stopped` (alert
+  destination/credentials still need configuration); sections are capped at 10 teams /
+  60 students based on QA-08.
 - **Student UI:** transformation views mount design-canvas screens in
   `frontend/src/design/screens/` through `DesignScreen` + `dcRuntime` (shadow root):
   Dashboard, Research, Strategy, IT infrastructure, Applications, Training, Rollout,
   Marketplace, Data hub, plus the React **Enterprise map** at `/map` and **Debrief** at
-  `/debrief`. Navigation includes Enterprise map and Debrief links. Fonts/colors: locally
-  served Inter, navy `#172b4d`, blue `#0c66e4` (Atlassian-style); no external font requests.
-  The Barlow/Google Fonts/teal notes later in this file are history.
+  `/debrief`. The 0.9 competitive section adds the `CompetitionCockpit`. Navigation
+  includes Enterprise map and Debrief links. Fonts/colors: locally served Inter, navy
+  `#172b4d`, blue `#0c66e4` (Atlassian-style); no external font requests. The
+  Barlow/Google Fonts/teal notes later in this file are history.
 - **Decision content:** four strategies; 28 options split into shared enterprise
   infrastructure vs department applications; shared add-on sliders (0–100, cost and effect
   move together); Rollout for new systems only; Training for new and existing systems;
@@ -68,18 +59,16 @@
 - **Verification:** full backend gate includes pytest + all guards + fixture matrix, with
   dedicated disposable PostgreSQL targets when env URLs are supplied; browser proofs in
   `frontend/scripts/` include `prove_b6.py` (full ten-round rehearsal),
-  `prove_responsive_visual.py` (96 route/viewport checks),
+  `prove_responsive_visual.py` (96 route/viewport checks), `prove_cockpit_090.py`,
   `prove_enterprise_map.py`, decision/training/rollout/wizard/slider proofs. Current
   evidence reports are linked from `README.md` / `TODO.md`.
-- **Open gates:** fresh independent re-audit of consolidated remediation branch
-  `build/competitive-remediation-20261222` (docs merged at `5e8da8f`; full PostgreSQL gate
-  1172 passed, 0.8 proofs green) after the 2026-12-22 Partial re-audit of `994306e`
-  (001–007 closed; four new non-blocking findings 001–004); QA-05 final acceptance decision
-  (external/user); user
-  acceptance and authorization for any 0.9.0 deploy, registration or binding (production
-  observation: build `994306e`, 0.9.0 registered, Section D active round 1, not accepted);
-  PILOT-03 human playthrough on live 0.8.0 Section C; AI-01–04; substantive second
-  vertical PACK-01/03/04; observed human pilot. QA-08 and OPS-05 are complete (2026-12-20).
+- **Launch requirements still open:** AI-01–04 (student persona interviews, chapter-filtered
+  textbook coach, grounded debrief narration and acceptance) and PACK-01/03/04 (substantive
+  second vertical, including the PACK-01 industry choice); OPS alert destination/credentials
+  configuration. Human gates are deliberately last: seeded demo rerun after AI/PACK work,
+  PILOT-03 human walkthrough, QA-05 final acceptance, observed human pilot, and formal
+  sign-off on post-audit production changes. Student password self-service is not offered;
+  instructor reset to student ID remains the process. QA-08 and OPS-05 are complete.
   Do not claim independent acceptance from builder logs.
 
 ## Project Overview

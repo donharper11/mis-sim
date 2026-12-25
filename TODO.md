@@ -1,23 +1,89 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-22. Checkpoint branch `build/readiness-2026-10-06`; current local candidate
-**`994306e`** (pushed to origin and verified 2026-12-22). Production serves `994306e` with
-`quellis_transformation@0.9.0` registered and Section D active at round 1 (read-only auditor
-observation 2026-12-22); Sections A/B remain 0.8.0 active, C and S archived; this work did
-not modify production. The 0.8.0 independent audit at code `f042709` passed for new
-sections with `AUD-2026-12-19-002` corrected. The 0.9.0 candidate completed an initial audit
-(`c47f184`, findings `AUD-CW-2026-12-20-001..007`) and remediation re-audit (`ca61bd4`,
-Pass); the 2026-12-22 re-audit of `ca61bd4`–`994306e` returned **Partial**: 001–007 closed
-and four new non-blocking findings `AUD-CW-2026-12-22-001..004` are open. Builder
-remediation is consolidated on branch `build/competitive-remediation-20261222` (docs branch
-merged at `5e8da8f`; full PostgreSQL gate 1172 passed and 0.8 browser proofs green), awaiting
-a fresh re-audit and human acceptance. Run `deploy/deploy.sh --check` for the exact
-live/build stamp (the final docs/status commit follows each code commit). User resumed
-implementation on 2026-10-07; READY-003 instructor start and later readiness items are
-recorded below. Preserve pre-existing changes; do not reset the tree.
+Updated 2026-12-25. Current deployed release: **`010e957`** (independent audit **PASS**;
+`quellis_transformation@0.9.0` live). Production `deploy/deploy.sh --check` is in sync at
+`010e957`; **Section E (0.9.0 Latest)** is active round 1 of 10 for continued
+demo/observation; Sections A/B remain 0.8.0 active round 1; old Section D is archived
+(data preserved) and C/S remain archived. The user accepted the 0.9 model semantics, plant
+constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`) and 41/41 calibration on
+2026-12-25. The 0.8.0 independent audit at `f042709` passed for new sections with
+`AUD-2026-12-19-002` corrected. Run `deploy/deploy.sh --check` for the exact live/build
+stamp. User resumed implementation on 2026-10-07; READY-003 instructor start and later
+readiness items are recorded below. Preserve pre-existing changes; do not reset the tree.
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-25 — 0.9.0 release, QA-03 closure and launch-readiness first wave
+
+Corrected launch order agreed with the user: fix/verify product issues and launch feature
+scope first → seeded demo runs with seeded students/teams and calibrated rivals → human
+walkthrough/fine-tuning → **formal human acceptance gates last** (QA-05, observed human
+pilot, post-audit sign-off). See
+[docs/launch-readiness-2026-12-25.md](docs/launch-readiness-2026-12-25.md).
+
+- [x] **0.9.0 RELEASE — DEPLOYED (2026-12-25):** exact audited commit `010e957` deployed
+  with `deploy/deploy.sh`; backups `mis_sim-20261225-154521-pre-deploy-010e957.dump` and
+  `mis_sim-20261225-154538-pre-010e957.dump`; old API image tagged
+  `mis-sim-api:pre-010e957`; public `/version.json` = `010e957`, API healthy,
+  `deploy --check` in sync. Old unplayed/unshared Section D archived (data preserved);
+  fresh Section E created active 0.9.0 round 1/10 with six opening-company teams and
+  `M2-301` on Ampfield Energy. Public smoke: competition enabled, 40% combined incumbent
+  opening share, differentiated opening indices. See
+  [release record](docs/competitive-0.9.0-release-record-2026-12-25.md).
+- [x] **QA-03 — CLOSED (2026-12-25):** 15 focused backend/API tests (authored rollout costs,
+  scoped reads, locked writes, specific-asset assignment, uninitialized-runtime refusal,
+  host/platform/review/component surfaces), 7 auth/cross-instance guards, updated controls
+  browser proof (5 checks: save/reload, revision sharing, strategy/ownership preservation,
+  Security/People preservation) and host-platform browser proof (creation, member response,
+  read-only rollout detail, cross-instance 403, locked 409, 720px) passed. Fixed the stale
+  policy label in `frontend/tests/controls-proof.mjs`. Evidence:
+  `findings/qa-03-closure-2026-12-25/`.
+- [x] **0.9 RIVAL-TEAM ROUND HELPER — DONE (2026-12-25):** generalized
+  `backend/scripts/advance_pilot_round.py` and `pilot_common.py` to drive both 0.8.0 and
+  0.9.0 sections with calibrated authored scripts; added
+  `backend/scripts/seed_demo_section_090.py` (fresh six-team seeded demo section with one
+  seeded demo student per team, dry-run default); tests `backend/tests/test_pilot_demo_090.py`
+  (3 passed).
+- [x] **SEEDED 0.9 DEMO RUNS — PASSED (2026-12-25):** disposable SQLite and PostgreSQL
+  copies played seeded Section F through round 6 (round 7 open; 6 runs, 42 sheets, 42
+  checkpoints, 6 transformation rows) and a full 10-round completed check (60 sheets, 66
+  checkpoints, 10 transformation rows, status completed); deterministic identical scores on
+  both engines; disposable production-copy Section E driven through five rounds with
+  `advance_pilot_round.py` (round 6 open). Logs: `findings/qa-03-closure-2026-12-25/` and
+  `/tmp` working logs copied to `findings/qa-03-closure-2026-12-25/`.
+- [x] **LARGE-CLASS CAP — IMPLEMENTED (2026-12-25):** `MAX_TEAMS_PER_SECTION = 10` enforced
+  in `SectionService.create` and `SectionIn`; new section creation above 10 teams returns
+  422/409; test added. Standard launch cohort is 10 teams / 60 students; QA-08 showed paced
+  traffic is fine and a simultaneous round-5 full-read burst p95 7.89s (no crashes). Use
+  ≤6 teams / 36 students for simultaneous classroom demos unless full-read optimization is
+  done first (see `docs/qa-08-cohort-load-profile-2026-12-19.md`).
+- [x] **OPS LAUNCH PLUMBING — IMPLEMENTED (2026-12-25):** `deploy/healthcheck.sh` now
+  delivers failure/recovery alerts by webhook and/or SMTP email (de-duplicated with 6h
+  re-alert), auto-restarts unhealthy mis-sim containers once, and rechecks; `deploy/send_alert.py`
+  and `deploy/alert.env.example` added; `docker-compose.yml` has `restart: unless-stopped`
+  for db and api and the running containers were updated with `docker update --restart
+  unless-stopped`. Alert destination/credentials remain to be configured in
+  `~/.config/mis-sim/alert.env`.
+- [ ] **OPS LAUNCH CONFIG — OPEN:** configure alert webhook URL or SMTP credentials/recipient
+  and run a delivery/restart drill before launch.
+- [ ] **AI-01–04 — LAUNCH REQUIREMENTS (OPEN):** student persona interviews (AI-01),
+  chapter-filtered textbook coach (AI-02), grounded debrief narration (AI-03), refreshed
+  independent AI acceptance (AI-04). These are launch requirements, not post-launch.
+- [ ] **PACK-01/03/04 — LAUNCH REQUIREMENTS (OPEN):** choose and author a substantive second
+  vertical and verify content/calibration/explanation with independent review. PACK-01 needs
+  the user's industry choice.
+- [ ] **SEEDED DEMO RERUN — NEXT:** after AI/PACK work, rerun seeded sections through rounds
+  5–6 and a full 10-round automated check; resolve any issues before human walkthrough.
+- [ ] **PILOT-03 HUMAN WALKTHROUGH — AFTER SEEDED RUNS:** user/assistant
+  decision-by-decision play and usability feedback; Section E (0.9.0) is available for
+  this after seeded validation.
+- [ ] **FINAL HUMAN ACCEPTANCE GATES — LAST:** QA-05 final acceptance, observed human pilot
+  with real participants, and formal sign-off on post-audit production changes (parked
+  until all above are resolved).
+- [x] **STUDENT PASSWORD CHANGE — DECISION (2026-12-25):** no self-service password change;
+  instructor reset to student ID remains the process.
+
 
 ## 2026-12-20/21 — competitive causal model 0.9.0 (re-audit Partial; remediation branch prepared)
 
@@ -78,11 +144,12 @@ decision.
   frontend lint/build PASS. Evidence:
   [remediation log summary](docs/competitive-remediation-2026-12-22.md). Not deployed;
   fresh independent re-audit remains open.
-- [ ] **HUMAN ACCEPTANCE + 0.9.0 RELEASE DECISION — WAITING:** user acceptance of the model
-  and plant constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`), review of the four
-  findings and consolidated remediation branch, then explicit authorization for
-  deploy/registration and new-section-only binding. QA-05 final acceptance remains
-  user/reviewer.
+- [x] **HUMAN ACCEPTANCE + 0.9.0 RELEASE DECISION — COMPLETED (2026-12-25):** user accepted
+  the model semantics, plant constants (`conversion_fixed = 1.4`, `unit_run_base = 2.9`) and
+  41/41 calibration, then authorized deployment of exact audited commit `010e957` and Option
+  C for Section D. Release executed 2026-12-25; see
+  [release record](docs/competitive-0.9.0-release-record-2026-12-25.md). QA-05 final
+  acceptance remains the last human gate.
 
 ## 2026-12-16 — rival companies, starting estate, visual redesign and pack calibration
 
@@ -618,9 +685,14 @@ A local pass is not independent audit or production acceptance.
 - [x] **QA-02 — LOCAL PASS:** final instructor-start `make check`: 885 passed, no skips, all guards green,
   including all four dedicated PostgreSQL targets. Previous host-lifecycle gate:834 passed. Frontend lint/build
   and independent browser closing checks pass; see the dated report.
-- [ ] **QA-03 — LOCAL FIXES VERIFIED; CONTRACT RESIDUES OPEN:** Review pre-existing rollout metadata/platform modal changes and
-  October infrastructure additions; verify scoped reads, actual cost fields, save/reload,
-  read-only/locked behavior and cross-team/instance refusal.
+- [x] **QA-03 — CLOSED (2026-12-25):** 15 focused backend/API tests (authored rollout
+  metadata costs/specific asset assignment, scoped reads, uninitialized/locked refusals,
+  platform/component/review surfaces, host-scope CRUD), 7 auth/cross-instance guards, the
+  updated controls browser proof (5 checks: revision sharing, strategy/ownership retention,
+  People/Security retention, save/reload) and the host-platform browser proof (creation,
+  member response, read-only rollout detail, cross-instance 403, locked 409, 720px) all
+  passed. Fixed the stale policy label in `frontend/tests/controls-proof.mjs`. Evidence:
+  `findings/qa-03-closure-2026-12-25/`.
 - [x] **QA-04 — LOCAL PASS (technical smoke; full competent/negligent seeded rehearsal still open):** Fresh seeded student/instructor browser rehearsal at 1440, 1280,
   1024 and 720 widths; login, all current routes, decisions, review/lock, six advances and
   persisted debrief; zero browser errors; screenshots and exact commands recorded.
@@ -640,6 +712,10 @@ A local pass is not independent audit or production acceptance.
   `192.168.50.220:/home/ubuntu/projects/mis-sim-audit-080-20261219/findings/audit-080-2026-12-19/REPORT.md`;
   see [0.8.0 audit response](docs/audit-response-080-2026-12-19.md)). **QA-05 final
   acceptance remains with the independent reviewer/user and is not self-awarded.**
+  **2026-12-25 update:** the 0.9.0 independent audit at `010e957` is **PASS** (no findings
+  open), QA-03 is closed and the 0.9 rival/seeded demo tooling is verified; QA-05 is
+  deliberately the final human gate after AI/PACK launch requirements, the seeded rerun and
+  the PILOT-03 walkthrough are complete. See [launch-readiness status](docs/launch-readiness-2026-12-25.md).
 
 - [x] **QA-06 — SCOPE/LIFECYCLE/START ACCEPTED:** Host scope, activation/reset and instructor start
   are closed (READY-001–003). Next repair the SQLite archive gap (QA-07), then profile slow
@@ -691,21 +767,23 @@ also passed, including restored People/Security tabs and draft preservation acro
   include competent and negligent paths and clear expected causal evidence.
 - [x] **OPS-01 — LOCAL PASS:** [Reproduction runbook](docs/readiness-runbook.md), guarded round-one seed, real migration and restore proof;
   verify against a disposable database and capture the actual migration inventory.
-- [ ] **OPS-02 — MOSTLY DONE (2026-12-10):** Production runs at https://mis-sim.camdani.com
-  (API via docker compose on the build host, frontend on the relay; CLAUDE.md "Deployment").
-  Done: domain, TLS (Let's Encrypt on the relay, renewal dry run passed 2026-12-10), deployed-
-  version verification (`deploy/deploy.sh --check`), DB backup before every backend release,
-  Alibaba budget alert (user), demo passwords rotated (docs/demo-accounts.md). Restore
-  rehearsal 2026-12-10: `mis_sim-20261210-105846-pre-b334ad7.dump` restored with pg_restore
-  into disposable Postgres on 127.0.0.1:55435 (container removed). Revision 20261210_0015;
-  1 course, 2 sections, 2 active instances (quellis_energy and quellis_isolation_fixture
-  0.3.1, round 1 of 6), 4 teams, 16 enrollments, 16 M2 students, 3 staff, 0 round results,
-  0 teams missing an instance. Production was not restored and stayed healthy. Health check
-  2026-12-10: `deploy/healthcheck.sh` every 5 minutes. It checks the public `/api/health`,
-  the local API on port 8211, and that `mis-sim-api-1` and `mis-sim-db-1` are healthy.
-  Results go to `~/logs/mis-sim-health.log`. A failure is also written to syslog as
-  `mis-sim-health`. It does not restart anything. No mail or webhook destination is
-  configured.
+- [~] **OPS-02 — LAUNCH PLUMBING IN PLACE; ALERT DESTINATION CONFIG OPEN (updated 2026-12-25):**
+  Production runs at https://mis-sim.camdani.com (API via docker compose on the build host,
+  frontend on the relay; CLAUDE.md "Deployment"). In place: domain, TLS (Let's Encrypt on the
+  relay, renewal dry run passed 2026-12-10), deployed-version verification
+  (`deploy/deploy.sh --check`), DB backup before every backend release, restore rehearsal
+  (`mis_sim-20261210-105846-pre-b334ad7.dump` restored to disposable PostgreSQL; revision
+  20261210_0015), Alibaba budget alert (user), demo passwords rotated (docs/demo-accounts.md),
+  and `deploy/healthcheck.sh` every 5 minutes (public `/api/health`, local API on 8211,
+  `mis-sim-api-1` and `mis-sim-db-1` health; log `~/logs/mis-sim-health.log`, syslog tag
+  `mis-sim-health`). **2026-12-25 additions:** healthcheck now delivers failure/recovery
+  alerts via webhook and/or SMTP email (`deploy/send_alert.py`, `deploy/alert.env.example`)
+  with 6h failure re-alert de-duplication; it auto-restarts unhealthy mis-sim containers
+  once and rechecks; `docker-compose.yml` declares `restart: unless-stopped` and the running
+  api/db containers were updated with `docker update --restart unless-stopped`. Verified:
+  webhook failure/dedupe/recovery and auto-restart branches tested locally. **Still required
+  before launch:** configure the actual alert destination/credentials in
+  `~/.config/mis-sim/alert.env` and run a delivery drill.
 - [x] **REHEARSAL-01 — LOCAL PASS (2026-12-16):** Complete seeded ten-round
   instructor/student rehearsal on a disposable SQLite database through normal UI flows:
   Section R created/bound/enrolled/started, pause/resume, lock/reopen, all 10 rounds for
@@ -727,34 +805,40 @@ also passed, including restored People/Security tabs and draft preservation acro
 
 ## P2 — complete M5 teaching and onboarding
 
-- [ ] **AI-01 — OPEN:** Wire scoped persona roster/turns into student interview UI, verify
-  grounded responses, authored disabled-provider fallback and read-only behavior.
-- [ ] **AI-02 — OPEN:** Chapter-filtered textbook coach using the approved `mis_textbook`
-  source; inspect actual retrieval service before implementing. No plan recommendations.
-- [ ] **AI-03 — OPEN:** Debrief narration from immutable causal evidence with supported
-  chapter links, safe fallback, grounding and advisor-policy checks.
-- [ ] **AI-04 — OPEN:** Refresh independent AI acceptance against A2 implementation rather
-  than September's obsolete missing-route finding. Live provider availability is separate
-  from deterministic injected-provider tests; retain disabled-by-default behavior.
+- [ ] **AI-01 — LAUNCH REQUIREMENT (OPEN):** Wire scoped persona roster/turns into student
+  interview UI, verify grounded responses, authored disabled-provider fallback and read-only
+  behavior.
+- [ ] **AI-02 — LAUNCH REQUIREMENT (OPEN):** Chapter-filtered textbook coach using the
+  approved `mis_textbook` source; inspect actual retrieval service before implementing. No
+  plan recommendations.
+- [ ] **AI-03 — LAUNCH REQUIREMENT (OPEN):** Debrief narration from immutable causal evidence
+  with supported chapter links, safe fallback, grounding and advisor-policy checks.
+- [ ] **AI-04 — LAUNCH REQUIREMENT (OPEN):** Refresh independent AI acceptance against A2
+  implementation rather than September's obsolete missing-route finding. Live provider
+  availability is separate from deterministic injected-provider tests; retain
+  disabled-by-default behavior.
 - [x] **ROSTER-01 — DONE (2026-12-10, 0c99c45):** Roster CSV import on Instructor setup
   (`student_id,name,email[,team]`): preview with row-level errors saves nothing; apply re-checks
   and creates accounts, named teams, enrollments and team moves in one transaction through the
   setup services; section owner or admin, setup only; re-applying is a no-op. Initial passwords
   are returned once as a CSV download and stored hashed. Tests `test_roster_import.py`; browser
-  `frontend/tests/roster-import-proof.mjs` (8 checks). Follow-up: students cannot change their
-  own password yet (no endpoint) — add self-service change, ideally prompted at first sign-in.
+  `frontend/tests/roster-import-proof.mjs` (8 checks). **Decision 2026-12-25:** no student
+  self-service password change; instructor password reset to student ID remains the process.
 
 ## P3 — M6 content portability
 
-- [ ] **PACK-01 — DECISION PENDING:** Select substantive second industry (community bank,
-  hospital, logistics or light manufacturing); requested from user October 6.
+- [ ] **PACK-01 — LAUNCH REQUIREMENT (DECISION PENDING):** Select substantive second industry
+  (community bank, hospital, logistics or light manufacturing); requested from user
+  October 6. Needed before PACK-03 authoring.
 - [x] **PACK-02 — DONE (2026-12-09):** Done as SWAP-01 Q0 (code generalisation); Quellis runs
   on it (design/13 §3a).
-- [ ] **PACK-03 — OPEN:** Author second vertical and run six rounds plus deterministic
-  replay, causal checks, digest/isolation checks with no case-specific engine branches.
-- [ ] **PACK-04 — OPEN:** Verify content, causal explanations and calibration through seeded
-  six-round rehearsals and independent content review. Retain the authored estimate/calibration
-  inventory; live participant pedagogical validation follows readiness.
+- [ ] **PACK-03 — LAUNCH REQUIREMENT (OPEN):** Author second vertical and run six rounds plus
+  deterministic replay, causal checks, digest/isolation checks with no case-specific engine
+  branches.
+- [ ] **PACK-04 — LAUNCH REQUIREMENT (OPEN):** Verify content, causal explanations and
+  calibration through seeded six-round rehearsals and independent content review. Retain the
+  authored estimate/calibration inventory; live participant pedagogical validation follows
+  readiness.
 
 ## P4 — presentation and performance
 
@@ -795,17 +879,30 @@ also passed, including restored People/Security tabs and draft preservation acro
   status pointers, and `CLAUDE.md` current build-state block. Historical audits/handoffs
   preserved as history; see [doc reconciliation](docs/doc-reconciliation-2026-12-16.md).
 
-## After platform readiness — not launch-readiness blockers
+## Human walkthrough and final acceptance gates — deliberately last
 
-- [~] **PILOT-03 — IN PROGRESS (prepared 2026-12-20):** production archived Showcase S and
-  rebuilt **Section C** as a six-company pilot with `M2-301` on Ampfield Energy and five
-  calibrated AI rivals (Cellmark median, Kestrel median, Northstar competent, Helio
-  negligent, Brimstone negligent). `M2-301` password rotated (OPS-05); interactive round
-  close uses `backend/scripts/advance_pilot_round.py --section C --apply` while the human
-  sheet is left untouched. Six-team round-5 persisted results matched the pure engine
-  exactly (competent 0.6217 / median 0.3700 / negligent 0.2630 firm scores). Awaiting the
-  user + assistant decision-by-decision play through about round 5 and collected usability
-  feedback; see [pilot report](docs/pilot-2026-12-19.md).
+Do not start these until the launch requirements above are resolved and the seeded 0.9 demo
+runs are clean. Formal human acceptance is the final gate, not an early filter.
+
+- [ ] **SEEDED 0.9 DEMO RERUN — AFTER AI/PACK:** replay seeded demo sections through rounds
+  5–6 and a full 10-round automated check after the remaining launch features land. The
+  2026-12-25 runs passed on disposable SQLite/PostgreSQL and are recorded in the top section
+  and `findings/qa-03-closure-2026-12-25/`.
+- [~] **PILOT-03 — HUMAN WALKTHROUGH (AFTER SEEDED RUNS):** user + assistant
+  decision-by-decision play and usability feedback. Production **Section E (0.9.0 Latest)**
+  is active round 1 of 10 for this; the generalized
+  `backend/scripts/advance_pilot_round.py --section E --student M2-301 --apply` drives the
+  five calibrated AI rivals while leaving the human sheet untouched (verified through five
+  rounds on a disposable copy of Section E on 2026-12-25). The older Section C 0.8.0 pilot
+  remains archived.
+- [ ] **QA-05 FINAL ACCEPTANCE — LAST HUMAN GATE (OPEN):** user/reviewer final acceptance of
+  the platform; not self-awarded. Model/constants/calibration acceptance on 2026-12-25 is
+  separate.
+- [ ] **OBSERVED HUMAN PILOT — LAST (OPEN):** recruit real participants/class, run the
+  competent/negligent path, complete the acceptance form, fix/retest issues and record
+  pedagogical acceptance.
+- [ ] **FORMAL SIGN-OFF ON POST-AUDIT PRODUCTION CHANGES — PARKED:** user will address after
+  all other launch items are resolved.
 
 ## Evidence and continuation rules
 

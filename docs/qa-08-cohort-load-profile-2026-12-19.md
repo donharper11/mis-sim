@@ -79,3 +79,12 @@ DATABASE_URL='postgresql+asyncpg://.../disposable' PYTHONPATH=. \
   python3 scripts/profile_cohort_load.py --teams 10 --rounds 5 --students-per-team 6 \
   --output /tmp/cohort-load-profile.json
 ```
+
+## Launch cohort cap (2026-12-25)
+
+`MAX_TEAMS_PER_SECTION = 10` is now enforced when creating a section (API and service) so a
+launch section cannot exceed the 10-team / 60-student profile measured here. Paced student
+traffic is comfortable; a simultaneous classroom demo at round 5 can see multi-second
+full-read delays (p95 4.79 s at 6 teams / 36 students, 7.89 s at 10 teams / 60 students; no
+crashes). Use a 6-team / 36-student section for simultaneous in-class demos unless full-read
+optimization or additional API workers are added first.

@@ -1,9 +1,14 @@
 # Pack 0.9.0 — competitive causal model wiring, re-audit status and local verification
 
-Date: 2026-12-22. Scope: builder status and evidence record for the local 0.9.0 candidate.
-**This document does not self-award independent audit acceptance, does not close QA-05 and
-does not authorize production registration, section binding or deployment.** The live
-experience remains pack **0.8.0**.
+Date: 2026-12-22 (released 2026-12-25). Scope: builder status and evidence record for the
+local 0.9.0 candidate. **Status update:** the docs-only successor `010e957` passed
+independent audit (no findings open); the user accepted model semantics, plant constants and
+41/41 calibration, and the release was deployed on 2026-12-25 with Section D archived and
+fresh Section E active on 0.9.0. See
+[the release record](competitive-0.9.0-release-record-2026-12-25.md) and
+[launch-readiness status](launch-readiness-2026-12-25.md). QA-05 and the observed human pilot
+remain last gates. The rest of this document records the historical 2026-12-22 candidate
+status.
 
 ## Candidate and invariants
 

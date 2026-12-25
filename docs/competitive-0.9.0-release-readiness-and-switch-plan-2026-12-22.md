@@ -1,8 +1,12 @@
 # Pack 0.9.0 — release readiness and pack-version switch plan
 
-Date: 2026-12-22. Scope: prepare the rollout path for the local competitive-model candidate
-`quellis_transformation@0.9.0` at commit `994306e`. **Nothing in this plan has been applied
-to production. Independent re-audit and explicit user authorization are preconditions.**
+Date: 2026-12-22 (executed 2026-12-25). Scope: this plan originally prepared the rollout
+path for the local candidate at commit `994306e`. **It has since been executed using the
+audited successor `010e957`: independent audit PASS, user acceptance, deploy, Section D
+archive and fresh Section E creation are recorded in
+[the release record](competitive-0.9.0-release-record-2026-12-25.md) and
+[launch-readiness status](launch-readiness-2026-12-25.md).** Preconditions below describe
+the historical gate.
 
 ## Candidate and current state
 

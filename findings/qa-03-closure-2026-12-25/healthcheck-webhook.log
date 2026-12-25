@@ -1,0 +1,5 @@
+2026-12-25T18:06:24+08:00 FAIL public unreachable; FAIL local unreachable; OK mis-sim-api-1; OK mis-sim-db-1
+2026-12-25T18:06:24+08:00 ALERT webhook sent: fail
+2026-12-25T18:06:24+08:00 FAIL public unreachable; FAIL local unreachable; OK mis-sim-api-1; OK mis-sim-db-1
+2026-12-25T18:06:24+08:00 OK public; OK local; OK mis-sim-api-1; OK mis-sim-db-1
+2026-12-25T18:06:24+08:00 ALERT webhook sent: recovered

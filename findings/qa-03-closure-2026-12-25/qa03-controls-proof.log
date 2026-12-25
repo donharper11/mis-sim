@@ -1,0 +1,5 @@
+PASS Rollout and Ownership share the current revision and retain strategy
+PASS Strategy save preserves pending ownership
+PASS People is reachable and hiring preserves rollout communication
+PASS Security and People saves share revisions and retain draft policy selections
+PASS Policy and ownership choices survive page reload

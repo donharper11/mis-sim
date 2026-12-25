@@ -1,8 +1,11 @@
 # MIS Simulation — student guide
 
-Updated 2026-12-16 for the current **ten-round transformation case**. Your instructor
-supplies the site address, student ID, password and round deadlines. Demo credentials for
-local rehearsals are listed separately in `demo-accounts.md`.
+Updated 2026-12-25 for the current **ten-round transformation case** (`quellis_transformation`
+0.9.0; the 0.9 competitive cockpit applies to the 0.9.0 section). Your instructor supplies
+the site address, student ID, password and round deadlines. Demo credentials for local
+rehearsals are listed separately in `demo-accounts.md`. If you forget your password, ask
+your instructor to reset it to your student ID; self-service password change is not
+available.
 
 ## Your task
 
@@ -99,6 +102,8 @@ Dashboard and Enterprise map to see what changed and what still blocks progress 
 ## Current availability
 
 The deterministic ten-round decision, progression, grading and debrief workflow is
-available for rehearsal and class use. Live stakeholder interviews, textbook coaching and
-narrated AI debriefs are still on the delivery queue. Use your instructor and the assigned
-course materials for conceptual support.
+available for rehearsal and class use, including the 0.9 competitive cockpit (situation
+brief, industry board, stakeholder strip, strategy/objective fit and pre-close explanation
+drawers). Live stakeholder interviews, textbook coaching and narrated AI debriefs
+(AI-01–04) are launch requirements still on the delivery queue. Use your instructor and the
+assigned course materials for conceptual support until they are released.

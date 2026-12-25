@@ -7,14 +7,14 @@ Student teams inherit Quellis Energy Systems' existing IT estate, choose a compe
 strategy and plan that estate across **ten rounds** — deciding where to invest, what to
 train, how to roll out and adopt technology, and how to respond to operational and data
 problems. The current live engine is the ten-round transformation pack
-**`quellis_transformation` 0.8.0**. Technology creates business value only when people can
+**`quellis_transformation` 0.9.0**. Technology creates business value only when people can
 use it and management makes coherent decisions:
 
 ```
 Realised Value  =  Technology Capability  ×  Organisational Readiness  ×  Management Quality
 ```
 
-**Last reconciled: 2026-12-22.** Start with [BATTLECARD.md](BATTLECARD.md) for current
+**Last reconciled: 2026-12-25.** Start with [BATTLECARD.md](BATTLECARD.md) for current
 status and [TODO.md](TODO.md) for the ordered open queue. Historical audit records and
 older handoffs remain in the repository as history.
 
@@ -24,49 +24,39 @@ older handoffs remain in the repository as history.
   Compose on the build host; React + Vite production build served from the relay. Releases
   use `deploy/deploy.sh` (database backup before backend rebuild) and are verified with
   `deploy/deploy.sh --check`.
-- **Live case:** Quellis Energy Systems, `quellis_transformation` **0.8.0**, 10 rounds.
-  Production Sections A/B/C are on 0.8.0 at clean round 1; **Showcase 0.8.0 (mid-game)** S
-  was archived after the demo, and **Section C** is now a six-company pilot with `M2-301` on
-  Ampfield Energy and five calibrated AI rivals. `0.7.0` remains the frozen calibration
-  baseline. Instructor Setup now has an instructor-controlled password reset to student ID;
-  `M2-301`'s production password was rotated (OPS-05 done) and is stored only in the host
-  credentials file. **Pack 0.8.0** adds the Chapter 1 IS Strategic Objectives layer, the Chapter 2
-  TPS/MIS/DSS/ESS/KMS system roles with Power BI/Tableau and restored Inbox/personas, the
-  Chapter 4 ethics and social challenges, the Chapter 5 IT Powerhouse + IT Lab, the
-  Chapter 6 data-governance layer and the Chapter 9 Bullwhip/CRM layer. The independent
-  audit of 0.8.0 at code `f042709` passed for new sections, with
-  `AUD-2026-12-19-002` corrected in
-  [`docs/audit-response-080-2026-12-19.md`](docs/audit-response-080-2026-12-19.md); the
-  post-audit live migration/showcase is recorded in
+- **Live case:** Quellis Energy Systems, `quellis_transformation` **0.9.0**, 10 rounds.
+  Deployed 2026-12-25 at the exact audited commit `010e957`. Production Sections A/B remain
+  active on 0.8.0 at clean round 1; C and Showcase S remain archived on 0.8.0; old
+  **Section D** (0.9.0, unplayed) was archived with its record preserved; **Section E
+  (0.9.0 Latest)** is active at round 1 of 10 as the fresh demo/observation section with
+  six opening-company teams and `M2-301` on Ampfield Energy. `0.7.0` remains the frozen
+  calibration baseline; 0.8.0 remains byte-frozen.
+- **Competitive 0.9.0 (released):** `quellis_transformation@0.9.0` (content digest
+  `ae8ba6c4f7e0…`, `transformation.yaml` sha256 `eaa262e7…`) implements the deterministic
+  competitive causal model: closed customer/supplier/internal pools, deterministic policy
+  agents, derived double-entry statements, genuine opening baseline, differentiated
+  company/incumbent profiles and the `CompetitionCockpit`. The independent audit of
+  `010e957` was **PASS** (finding `AUD-CW-2026-12-22-005` closed; no findings open). The
+  user accepted the 0.9 model semantics, plant constants (`conversion_fixed = 1.4`,
+  `unit_run_base = 2.9`) and 41/41 calibration outcomes on 2026-12-25 and authorized the
+  release and Section D disposition (Option C). See the
+  [release record](docs/competitive-0.9.0-release-record-2026-12-25.md) and
+  [launch-readiness status](docs/launch-readiness-2026-12-25.md).
+- **Instructor operations:** course/section setup, roster CSV import and manual enrollment,
+  digest-pinned pack binding, explicit strategy start-readiness, round control
+  (pause/resume, lock/reopen, advance), monitoring, grade derivation/overrides/CSV export,
+  and section clone/reset/archive lifecycle. Student self-service password change is not
+  offered; instructors reset a student password to their student ID.
+- **Pack 0.8.0** (preserved for Sections A/B and history) adds the Chapter 1 IS Strategic
+  Objectives layer, the Chapter 2 TPS/MIS/DSS/ESS/KMS system roles with Power BI/Tableau
+  and restored Inbox/personas, the Chapter 4 ethics and social challenges, the Chapter 5
+  IT Powerhouse + IT Lab, the Chapter 6 data-governance layer and the Chapter 9
+  Bullwhip/CRM layer. The independent audit of 0.8.0 at `f042709` passed for new sections
+  with `AUD-2026-12-19-002` corrected; see
+  [`docs/audit-response-080-2026-12-19.md`](docs/audit-response-080-2026-12-19.md) and
   [`docs/live-080-migration-and-showcase-2026-12-19.md`](docs/live-080-migration-and-showcase-2026-12-19.md).
-  QA-05 final acceptance remains external/open. See
-  [`docs/laudon-ch1-objectives-2026-12-19.md`](docs/laudon-ch1-objectives-2026-12-19.md),
-  [`docs/laudon-ch2-system-roles-2026-12-19.md`](docs/laudon-ch2-system-roles-2026-12-19.md),
-  [`docs/laudon-ch2-inbox-personas-2026-12-19.md`](docs/laudon-ch2-inbox-personas-2026-12-19.md),
-  [`docs/laudon-ch5-it-powerhouse-2026-12-19.md`](docs/laudon-ch5-it-powerhouse-2026-12-19.md),
-  [`docs/laudon-ch5-it-lab-2026-12-19.md`](docs/laudon-ch5-it-lab-2026-12-19.md),
-  [`docs/laudon-ch4-challenges-2026-12-19.md`](docs/laudon-ch4-challenges-2026-12-19.md),
-  [`docs/laudon-ch6-governance-2026-12-19.md`](docs/laudon-ch6-governance-2026-12-19.md) and
-  [`docs/laudon-ch9-bullwhip-crm-2026-12-19.md`](docs/laudon-ch9-bullwhip-crm-2026-12-19.md).
   The older `quellis_energy` pack and isolation fixture remain supported for compatibility
   tests and legacy proofs.
-- **Competitive 0.9.0 candidate (re-audit Partial; remediation branch prepared):**
-  `quellis_transformation@0.9.0` (content digest `ae8ba6c4f7e0…`) adds a deterministic
-  competitive causal model: closed customer/supplier/internal pools, strategy → objectives →
-  capabilities → operations → statements → common scorecard, differentiated company and
-  incumbent opening portfolios, and a competition cockpit. Initial audit at `c47f184`
-  produced `AUD-CW-2026-12-20-001..007`; remediation `ca61bd4` passed re-audit with a
-  1169-test PostgreSQL gate. The 2026-12-22 re-audit of `ca61bd4`–`994306e` returned
-  **Partial**: findings 001–007 closed again, four new non-blocking findings
-  `AUD-CW-2026-12-22-001..004` open. **Read-only production observation 2026-12-22:** public
-  build `994306e`; 0.9.0 is registered and **Section D is active at round 1**; Sections A/B
-  are 0.8.0 active, C/S archived. The auditor did not register or bind Section D, and this
-  work did not modify production. Remediation for all four findings is consolidated on
-  branch `build/competitive-remediation-20261222` (docs branch merged at `5e8da8f`; full
-  PostgreSQL gate 1172 passed, 0.8 browser proofs green) awaiting fresh re-audit and human
-  acceptance. Evidence: [0.9.0 status](docs/competitive-causal-model-0.9.0-2026-12-22.md),
-  [remediation](docs/competitive-remediation-2026-12-22.md) and
-  [release/switch plan](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md).
 - **Student experience (transformation pack):** design-canvas screens mounted in the
   authenticated shell — **Dashboard, Enterprise map, Research, Strategy, IT
   infrastructure, Applications, Training, Rollout, Marketplace, Data hub** — plus the
@@ -98,21 +88,17 @@ older handoffs remain in the repository as history.
   pytest, every `check_*.py` guard and the fixture matrix, with dedicated disposable
   PostgreSQL targets when configured. Browser proofs use disposable seeded data and
   record zero unexpected console/network diagnostics.
-- **Open boundaries:** QA-07 (SQLite archive migration) independently passed on
-  2026-12-16; the 0.8.0 independent audit at `f042709` passed for new sections on
-  2026-12-19 with `AUD-2026-12-19-002` corrected. QA-08 cohort profiling and OPS-05
-  (`M2-301` password rotation) are complete (2026-12-20). **QA-05 final acceptance remains
-  with the reviewer/user.** The 2026-12-22 re-audit of the 0.9.0 candidate
-  (`ca61bd4`–`994306e`) returned **Partial**: 001–007 closed, four non-blocking findings
-  `AUD-CW-2026-12-22-001..004` open. Remediation is consolidated on branch
-  `build/competitive-remediation-20261222` (docs branch merged at `5e8da8f`; full
-  PostgreSQL gate 1172 passed, 0.8 browser proofs green), awaiting fresh re-audit and human
-  acceptance; see [0.9.0 status](docs/competitive-causal-model-0.9.0-2026-12-22.md) and
-  [remediation](docs/competitive-remediation-2026-12-22.md). Production observation
-  2026-12-22: build `994306e`, 0.9.0 registered, Section D active round 1 (read-only; not
-  acceptance). AI
-  teaching surfaces AI-01–04, a substantive second vertical PACK-01/03/04, the PILOT-03
-  human playthrough on live 0.8.0 Section C, and the observed human pilot remain open.
+- **Launch-readiness work (2026-12-25):** QA-03 contract residues are closed with
+  focused backend/API/browser checks; the 0.9 rival-team round helper and seeded demo
+  runner are implemented and passed rounds 1–6 plus a full 10-round automated check on
+  disposable SQLite and PostgreSQL; launch operations now include alert delivery hooks,
+  healthcheck auto-restart and `restart: unless-stopped` policies; new sections are capped
+  at 10 teams (60 students) based on QA-08. The remaining launch requirements are AI-01–04
+  (student persona interviews, chapter-filtered textbook coach, grounded debrief narration
+  and acceptance) and second-vertical PACK-01/03/04. QA-05 final acceptance, the PILOT-03
+  human walkthrough and the observed human pilot are deliberately last. See
+  [launch-readiness status](docs/launch-readiness-2026-12-25.md) and
+  [0.9.0 release record](docs/competitive-0.9.0-release-record-2026-12-25.md).
 
 ## Readiness scope
 
@@ -164,6 +150,8 @@ claimed here.
 | [`docs/competitive-causal-model-0.9.0-2026-12-22.md`](docs/competitive-causal-model-0.9.0-2026-12-22.md) | 0.9.0 competitive candidate: build history, audit/re-audit status, calibration and builder verification |
 | [`docs/competitive-remediation-2026-12-22.md`](docs/competitive-remediation-2026-12-22.md) | Remediation for re-audit findings 001–004 on consolidated `build/competitive-remediation-20261222` (docs merged at `5e8da8f`) |
 | [`docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md`](docs/competitive-0.9.0-release-readiness-and-switch-plan-2026-12-22.md) | 0.9.0 preconditions, registration path, new-section-only switch path and rollback plan |
+| [`docs/competitive-0.9.0-release-record-2026-12-25.md`](docs/competitive-0.9.0-release-record-2026-12-25.md) | Authorized 0.9.0 release, backups, Section D archive and fresh Section E verification |
+| [`docs/launch-readiness-2026-12-25.md`](docs/launch-readiness-2026-12-25.md) | Corrected launch-readiness order, QA-03 closure, 0.9 seeded demo runs, OPS and remaining launch scope |
 | [`handoffs/competitive-wiring-2026-12-20/STATUS.md`](handoffs/competitive-wiring-2026-12-20/STATUS.md) | WIRE-01..05 module-to-evidence map, audit trail and active re-audit boundary |
 | [`design/15-screen-and-launch-sequence.md`](design/15-screen-and-launch-sequence.md) | Screen and launch sequence |
 | [`docs/demo-accounts.md`](docs/demo-accounts.md) | Local demo accounts and production credential note |
