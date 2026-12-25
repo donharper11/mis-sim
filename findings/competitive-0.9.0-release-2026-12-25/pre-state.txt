@@ -1,0 +1,27 @@
+=== Pre-deploy state 2026-12-25T15:45:17+08:00 ===
+--- public health/version ---
+{"status":"ok"}
+{"commit":"994306e","built_at":"2026-12-21T04:33:48+08:00"}
+
+--- DB packs/sections/instances ---
+        pack_key        | pack_version |                           pack_digest                            
+------------------------+--------------+------------------------------------------------------------------
+ quellis_transformation | 0.7.0        | 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+ quellis_transformation | 0.8.0        | 2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+ quellis_transformation | 0.9.0        | ae8ba6c4f7e0cb70b55f10af80fe17a5eac7c7c2e41efd276337bf20f20ec66f
+(3 rows)
+
+ section_id | section_code |        section_name        | instance_id | pack_version |  status  | current_round | total_rounds 
+------------+--------------+----------------------------+-------------+--------------+----------+---------------+--------------
+          1 | A            | Section A                  |           1 | 0.8.0        | active   |             1 |           10
+          2 | B            | Section B                  |           2 | 0.8.0        | active   |             1 |           10
+          3 | C            | Section C (10-round model) |           3 | 0.8.0        | archived |             1 |           10
+          4 | S            | Showcase 0.8.0 (mid-game)  |           4 | 0.8.0        | archived |             6 |           10
+          5 | D            | Section D (Latest)         |           5 | 0.9.0        | active   |             1 |           10
+(5 rows)
+
+ d_tx_rounds | d_round_results | d_teams | d_enrollments 
+-------------+-----------------+---------+---------------
+           0 |               0 |       6 |             1
+(1 row)
+

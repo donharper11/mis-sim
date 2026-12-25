@@ -1,0 +1,7 @@
+2026-12-25T15:45:32+08:00 releasing 010e957 (local was 994306e, production was 994306e)
+backend changed since 994306e: backing up database, rebuilding API from HEAD
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+2026-12-25T15:45:49+08:00 live: local=010e957 production=010e957 public=010e957 api=200

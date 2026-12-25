@@ -1,0 +1,5 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+fresh section E 'Section E (0.9.0 Latest)' on quellis_transformation@0.9.0 digest=ae8ba6c4f7e0cb70b55f10af80fe17a5eac7c7c2e41efd276337bf20f20ec66f
+teams=['Ampfield Energy', 'Cellmark Power', 'Northstar Cell Works', 'Kestrel Batteries', 'Helio Storage', 'Brimstone Cells']; human=M2-301 (user 20) -> Ampfield Energy; strategy=cost_leadership; rounds=10
+dry run: nothing written; re-run with --apply

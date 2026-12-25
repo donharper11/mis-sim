@@ -1,0 +1,77 @@
+=== Post-deploy state 2026-12-25T15:50:02+08:00 ===
+--- deploy --check ---
+HEAD=010e957 local=010e957 production=010e957
+in sync
+--- public health/version ---
+{"status":"ok"}
+{"commit":"010e957","built_at":"2026-12-25T15:45:38+08:00"}
+
+--- docker ---
+sha256:424b05de7999f10fb17073faaaa78644cc890992cccb5fa515cfdb368343951c healthy
+pre_tag=sha256:0d85476be217f6fc41720b65530b87c29b884964584d95a21356f31ca25c1bec
+--- registry/sections/instances ---
+        pack_key        | pack_version |                           pack_digest                            
+------------------------+--------------+------------------------------------------------------------------
+ quellis_transformation | 0.7.0        | 76422d01b54d70b68275b5345090712426468786fd49d8b6793de4253fcc85d3
+ quellis_transformation | 0.8.0        | 2949fd8e36ca2e6168f3b0f083c156bc7502845c0fc7a0b9441622c62456f6b1
+ quellis_transformation | 0.9.0        | ae8ba6c4f7e0cb70b55f10af80fe17a5eac7c7c2e41efd276337bf20f20ec66f
+(3 rows)
+
+ section_id | section_code |        section_name        | instance_id | pack_version |  status  | current_round | total_rounds |      digest      
+------------+--------------+----------------------------+-------------+--------------+----------+---------------+--------------+------------------
+          1 | A            | Section A                  |           1 | 0.8.0        | active   |             1 |           10 | 2949fd8e36ca2e61
+          2 | B            | Section B                  |           2 | 0.8.0        | active   |             1 |           10 | 2949fd8e36ca2e61
+          3 | C            | Section C (10-round model) |           3 | 0.8.0        | archived |             1 |           10 | 2949fd8e36ca2e61
+          4 | S            | Showcase 0.8.0 (mid-game)  |           4 | 0.8.0        | archived |             6 |           10 | 2949fd8e36ca2e61
+          5 | D            | Section D (Latest)         |           5 | 0.9.0        | archived |             1 |           10 | ae8ba6c4f7e0cb70
+          6 | E            | Section E (0.9.0 Latest)   |           6 | 0.9.0        | active   |             1 |           10 | ae8ba6c4f7e0cb70
+(6 rows)
+
+ d_tx_rounds | d_round_results | d_teams | d_enrollments | d_sheets | d_runs 
+-------------+-----------------+---------+---------------+----------+--------
+           0 |               0 |       6 |             1 |        6 |      6
+(1 row)
+
+ e_tx_rounds | e_round_results | e_teams | e_enrollments | e_sheets | e_runs | e_checkpoints 
+-------------+-----------------+---------+---------------+----------+--------+---------------
+           0 |               0 |       6 |             1 |        6 |      6 |             6
+(1 row)
+
+ id |         name         | created_by 
+----+----------------------+------------
+ 19 | Ampfield Energy      |           
+ 20 | Cellmark Power       |           
+ 21 | Northstar Cell Works |           
+ 22 | Kestrel Batteries    |           
+ 23 | Helio Storage        |           
+ 24 | Brimstone Cells      |           
+(6 rows)
+
+ id | student_id | section_id | team_id |    team_name    |  role   | is_active 
+----+------------+------------+---------+-----------------+---------+-----------
+ 20 | M2-301     |          6 |      19 | Ampfield Energy | student | t
+(1 row)
+
+ team_id |         name         | round |    strategy     
+---------+----------------------+-------+-----------------
+      19 | Ampfield Energy      |     0 | cost_leadership
+      20 | Cellmark Power       |     0 | cost_leadership
+      21 | Northstar Cell Works |     0 | cost_leadership
+      22 | Kestrel Batteries    |     0 | cost_leadership
+      23 | Helio Storage        |     0 | cost_leadership
+      24 | Brimstone Cells      |     0 | cost_leadership
+(6 rows)
+
+ instance_id | pack_version |  status  | current_round | teams | enrollments | tx_rounds | sheets 
+-------------+--------------+----------+---------------+-------+-------------+-----------+--------
+           1 | 0.8.0        | active   |             1 |     2 |           8 |         0 |      2
+           2 | 0.8.0        | active   |             1 |     2 |           8 |         0 |      2
+           3 | 0.8.0        | archived |             1 |     6 |           1 |         0 |      6
+           4 | 0.8.0        | archived |             6 |     2 |           1 |         5 |     12
+           5 | 0.9.0        | archived |             1 |     6 |           1 |         0 |      6
+           6 | 0.9.0        | active   |             1 |     6 |           1 |         0 |      6
+(6 rows)
+
+--- backup files ---
+-rw-rw-r-- 1 ubuntu ubuntu 1145651 Dec 25 15:45 /home/ubuntu/backups/mis-sim/mis_sim-20261225-154521-pre-deploy-010e957.dump
+-rw-rw-r-- 1 ubuntu ubuntu 1145651 Dec 25 15:45 /home/ubuntu/backups/mis-sim/mis_sim-20261225-154538-pre-010e957.dump
