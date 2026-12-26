@@ -173,7 +173,7 @@ def main() -> None:
         page.wait_for_timeout(700)
         main = page.locator("main").first
         expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
-        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
+        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
         expect(main.get_by_text("Microsoft Exchange email", exact=False)).to_have_count(0)
 
         assert not errors, f"page errors: {errors}"

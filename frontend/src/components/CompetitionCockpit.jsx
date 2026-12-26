@@ -421,6 +421,7 @@ function StrategyFitPanel({ competition, transformation, instanceId, onData }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [tab, setTab] = useState("strategy");
   const round = competition.round || 1;
   const currentKey = fit.strategy;
   const pendingKey = transformation?.strategy?.pending_key || "";
@@ -494,36 +495,14 @@ function StrategyFitPanel({ competition, transformation, instanceId, onData }) {
           <strong>{pct(fit.objective_coherence, 0)}</strong>
         </div>
       </div>
-      <div className="cc-grid-2">
-        <div>
-          <h3>Objective fit with this strategy</h3>
-          <table className="cc-table">
-            <thead><tr><th>Objective</th><th>Fit</th><th>What it steers</th></tr></thead>
-            <tbody>
-              {(competition.objective_catalog || []).map((row) => (
-                <tr key={row.key}>
-                  <td>
-                    <button type="button" className={`cc-objective-toggle ${selectedObjectives.includes(row.key) ? "is-selected" : ""}`}
-                            aria-pressed={selectedObjectives.includes(row.key)} onClick={() => toggleObjective(row.key)}>
-                      {selectedObjectives.includes(row.key) ? "Selected" : "Select"}
-                    </button>
-                    {row.name}
-                  </td>
-                  <td><div className="cc-fit-cell"><Bar value={row.fit} /><span>{pct(row.fit, 0)}</span></div></td>
-                  <td className="cc-muted">{row.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="cc-objective-actions">
-            <span className="cc-muted cc-small">{selectedObjectives.length} of 3 objectives selected</span>
-            <button type="button" className="cc-button" disabled={busy === "objectives" || selectedObjectives.length < 1}
-                    onClick={saveObjectives}>
-              {busy === "objectives" ? "Saving…" : "Save IS objectives"}
-            </button>
-          </div>
-        </div>
-        <div>
+      <div className="cc-tabs" role="tablist" aria-label="Strategy sections">
+        <button type="button" role="tab" aria-selected={tab === "strategy"} className={`cc-tab ${tab === "strategy" ? "is-on" : ""}`}
+                onClick={() => setTab("strategy")}>Strategy</button>
+        <button type="button" role="tab" aria-selected={tab === "objectives"} className={`cc-tab ${tab === "objectives" ? "is-on" : ""}`}
+                onClick={() => setTab("objectives")}>Objectives</button>
+      </div>
+      {tab === "strategy" ? (
+        <div className="cc-strategy-pane">
           <h3>Change strategy</h3>
           <p className="cc-muted cc-small">
             Setting a strategy is free through round {rules.free_through_round ?? 2}. One paid change (cost {money(rules.change_cost_after_free ?? 0.48)}) is allowed from round {(rules.free_through_round ?? 2) + 1} to {rules.change_until_round ?? 5}; it locks from round {lockedFrom}.
@@ -549,12 +528,44 @@ function StrategyFitPanel({ competition, transformation, instanceId, onData }) {
               );
             })}
           </div>
-          {error ? <p className="cc-alert" role="alert">{error}</p> : null}
-          {notice ? <p className="cc-notice" role="status">{notice}</p> : null}
           {!canChange ? <p className="cc-muted cc-small">The strategy is locked from round {lockedFrom}; your portfolio and objectives still shape your results.</p> : null}
           {strategies.length ? null : <p className="cc-muted cc-small">Strategy options load with this section.</p>}
         </div>
-      </div>
+      ) : (
+        <div className="cc-objectives-pane">
+          <h3>Objective fit with this strategy</h3>
+          <p className="cc-muted cc-small">Select up to three IS objectives. Their fit with the current strategy and each other shapes what the portfolio delivers.</p>
+          <div className="cc-table-wrap">
+            <table className="cc-table">
+              <thead><tr><th>Objective</th><th>Fit</th><th>What it steers</th></tr></thead>
+              <tbody>
+                {(competition.objective_catalog || []).map((row) => (
+                  <tr key={row.key}>
+                    <td>
+                      <button type="button" className={`cc-objective-toggle ${selectedObjectives.includes(row.key) ? "is-selected" : ""}`}
+                              aria-pressed={selectedObjectives.includes(row.key)} onClick={() => toggleObjective(row.key)}>
+                        {selectedObjectives.includes(row.key) ? "Selected" : "Select"}
+                      </button>
+                      {row.name}
+                    </td>
+                    <td><div className="cc-fit-cell"><Bar value={row.fit} /><span>{pct(row.fit, 0)}</span></div></td>
+                    <td className="cc-muted">{row.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="cc-objective-actions">
+            <span className="cc-muted cc-small">{selectedObjectives.length} of 3 objectives selected</span>
+            <button type="button" className="cc-button" disabled={busy === "objectives" || selectedObjectives.length < 1}
+                    onClick={saveObjectives}>
+              {busy === "objectives" ? "Saving…" : "Save IS objectives"}
+            </button>
+          </div>
+        </div>
+      )}
+      {error ? <p className="cc-alert" role="alert">{error}</p> : null}
+      {notice ? <p className="cc-notice" role="status">{notice}</p> : null}
       <h3>Why strategy matters</h3>
       <p className="cc-muted">
         Your strategy does not change the scorecard weights. It changes which customers you attract, how well each

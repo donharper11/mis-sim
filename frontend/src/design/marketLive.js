@@ -1,6 +1,8 @@
 // Maps the transformation student view onto the Marketplace prototype.
 // Prices and status come from the engine. There is no vendor-quote field.
 
+import { glyphSrcFor } from "../visuals/deviceGlyphSvg.js";
+
 const NEED_COLOR = {
   1: "#0055CC",
   2: "#C9372C",
@@ -139,6 +141,16 @@ export function mapLive(view) {
       adoption: option.adoption_text || "",
       roleTags: Array.isArray(option.role_tags) ? option.role_tags : [],
       roleTooltip: option.role_tooltip || "",
+      glyphSrc: glyphSrcFor({
+        id: option.key,
+        key: option.key,
+        name: option.label,
+        category: option.category_name || option.need_name,
+        cat: option.category_name || option.need_name,
+        needName: option.need_name,
+        type: option.kind_label,
+        assetClass: option.asset_class,
+      }),
     };
   });
   return {

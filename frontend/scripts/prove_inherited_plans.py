@@ -159,7 +159,7 @@ def main():
         page.wait_for_timeout(700)
         main_loc = page.locator("main").first
         expect(main_loc.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
-        main_loc.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
+        main_loc.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
         expect(main_loc.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
         expect(main_loc.get_by_text(re.compile(r"No new systems are planned this round"))).to_be_visible()
 

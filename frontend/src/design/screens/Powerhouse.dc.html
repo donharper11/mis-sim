@@ -127,8 +127,8 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </button>
 <button type="button" class="big" onClick="{{liveGoShop}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">+</span>
-<span style="font-size:20px;font-weight:600">Buy a program</span>
-<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the eight programs, pick a target where one is needed, and commit up to two this round.</span>
+<span style="font-size:20px;font-weight:600">Implement a program</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the programs, pick a target where one is needed, and implement up to two this round.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{limitLine}}</span>
 </button>
 </div>
@@ -139,16 +139,16 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{liveGoLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
 <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Programs</h1></div><p class="pg-desc">A program committed this round can be cancelled before the round closes at no charge. Active programs cannot be cancelled mid-duration.</p></div>
-<button type="button" class="btn primary" onClick="{{liveGoShop}}">Buy a program</button>
+<button type="button" class="btn primary" onClick="{{liveGoShop}}">Implement a program</button>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px">{{limitLine}}</div>
 </header>
 <sc-if value="{{liveMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{liveMsg}}</p></sc-if>
 <sc-if value="{{liveProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{liveProblem}}</p></sc-if>
 <section class="card" style="padding:0;overflow:hidden">
 <div style="overflow-x:auto">
-<sc-if value="{{liveRowsEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:18px;font-size:14px;color:#626F86">No programs yet. Buy a program to create a plan and a calendar event.</div></sc-if>
+<sc-if value="{{liveRowsEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:18px;font-size:14px;color:#626F86">No programs yet. Implement a program to create a plan and a calendar event.</div></sc-if>
 <table class="grid" style="min-width:920px">
-<thead><tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col">Bought</th><th scope="col">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Effect</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<thead><tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col">Committed</th><th scope="col">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Effect</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
 <tbody>
 <sc-for list="{{liveRows}}" as="r">
 <tr style="background:#fff">
@@ -174,7 +174,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{liveIsShop}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{liveGoLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Buy a program</h1></div><p class="pg-desc">Click a program to see what it involves, its target and its effect, then add it to this round's plan.</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Implement a program</h1></div><p class="pg-desc">Click a program to see what it involves, its target and its effect, then implement it in this round's plan.</p></div>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span>{{limitLine}}</span><span><span style="color:#626F86">IT budget after plan</span> <strong>{{budgetLeft}}</strong></span></div>
 </header>
 <sc-if value="{{liveMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{liveMsg}}</p></sc-if>
@@ -182,31 +182,26 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div role="group" aria-label="Program asset filter" style="display:flex;flex-wrap:wrap;gap:8px">
 <sc-for list="{{liveFilters}}" as="f"><button type="button" class="chipq" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="border:1px solid {{f.border}};background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></sc-for>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px">
 <sc-for list="{{liveCards}}" as="b">
 <button type="button" onClick="{{b.open}}" class="card" style="font:inherit;text-align:left;cursor:pointer;padding:0;border:0;overflow:hidden;display:flex;flex-direction:column;color:#172B4D;background:#fff">
-<span style="position:relative;display:block;width:100%;height:78px;background:{{b.color}};overflow:hidden">
-<span style="position:absolute;left:14px;bottom:12px;width:44px;height:44px;border-radius:4px;background:#fff;color:{{b.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">{{b.id}}</span>
-<span style="position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#172B4D">{{b.kind}}</span>
-<sc-if value="{{b.owned}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#172B4D;color:#fff">{{b.owned}}</span></sc-if>
+<span style="display:flex;align-items:center;justify-content:center;width:100%;height:94px;background:linear-gradient(150deg,#F7FBFF 0%,#E8F1FC 100%);border-bottom:1px solid #E4ECF5;box-sizing:border-box;padding:5px 10px;position:relative">
+<sc-if value="{{b.glyphSrc}}" hint-placeholder-val="{{ false }}"><img src="{{b.glyphSrc}}" alt="" style="display:block;width:100%;height:84px;object-fit:contain"></sc-if>
+<span style="position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.92);color:#172B4D">{{b.id}}</span>
+<span style="position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:{{b.color}};color:#fff">{{b.kind}}</span>
 </span>
-<span style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;width:100%;box-sizing:border-box">
-<span><span style="display:block;font-weight:600;font-size:15px">{{b.name}}</span><span style="display:block;font-size:12px;color:#626F86">{{b.book}}</span></span>
-<span style="font-size:13px;color:#44546F;line-height:1.4">{{b.what}}</span>
-<span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px;margin-top:auto">
-<span><span style="display:block;color:#626F86">Cost</span><span style="display:block;font-weight:600">{{b.cost}}</span></span>
-<span><span style="display:block;color:#626F86">Lasts</span><span style="display:block;font-weight:600">{{b.lasts}}</span></span>
-<span><span style="display:block;color:#626F86">Target</span><span style="display:block;font-weight:600">{{b.targetKind}}</span></span>
-<span><span style="display:block;color:#626F86">Program ID</span><span style="display:block;font-weight:600">{{b.id}}</span></span>
-</span>
+<span style="padding:11px 13px 12px;display:flex;flex-direction:column;gap:6px;flex:1;width:100%;box-sizing:border-box">
+<span style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><strong style="font-size:15px;line-height:1.25">{{b.name}}</strong><sc-if value="{{b.owned}}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#FFF7D6;color:#7F5F01;white-space:nowrap">{{b.owned}}</span></sc-if></span>
+<span style="font-size:12px;color:#5E6B81;line-height:1.35">{{b.cost}} · lasts {{b.lasts}}</span>
 </span>
 </button>
 </sc-for>
 </div>
 <sc-if value="{{liveModalOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
-<div role="dialog" aria-modal="true" aria-label="Program details" class="card" style="width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
-<div style="background:{{liveModal.color}};color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
+<div role="dialog" aria-modal="true" aria-label="Program details" class="card" style="width:min(920px,96vw);max-height:92vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div style="background:{{liveModal.color}};color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center">
+<sc-if value="{{liveModal.glyphSrc}}" hint-placeholder-val="{{ false }}"><span style="width:150px;height:94px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border-radius:6px;overflow:hidden;padding:4px;box-sizing:border-box"><img src="{{liveModal.glyphSrc}}" alt="" style="display:block;width:100%;height:100%;object-fit:contain"></span></sc-if>
 <div style="flex:1 1 300px"><div style="font-size:12px;opacity:.9">{{liveModal.id}} · {{liveModal.kind}} · {{liveModal.book}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{liveModal.name}}</h2></div>
 <span class="pill" style="background:rgba(255,255,255,.22);color:#fff">{{liveModal.cost}} · {{liveModal.lasts}}</span>
 </div>
@@ -237,9 +232,9 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{liveGoLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
 <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><circle cx="12" cy="16" r="2"></circle></svg></span><h1 class="pg-title">Programs on the firm calendar</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div><p class="pg-desc">Derived from your real programs and unit state. Invitations and attendance are narrative and non-scoring in this first slice.</p></div>
-<button type="button" class="btn primary" onClick="{{liveGoShop}}">Buy a program</button>
+<button type="button" class="btn primary" onClick="{{liveGoShop}}">Implement a program</button>
 </header>
-<sc-if value="{{liveCalendarEmpty}}" hint-placeholder-val="{{ false }}"><div class="card" style="max-width:760px;padding:18px;font-size:14px;color:#626F86">No programs on the calendar yet. Buy a program to create an event.</div></sc-if>
+<sc-if value="{{liveCalendarEmpty}}" hint-placeholder-val="{{ false }}"><div class="card" style="max-width:760px;padding:18px;font-size:14px;color:#626F86">No programs on the calendar yet. Implement a program to create an event.</div></sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
 <sc-for list="{{liveCalendar}}" as="e">
 <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px">
@@ -265,7 +260,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <button type="button" class="big" onClick="{{goExisting}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#E9F2FF;color:#0C66E4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
 <span style="font-size:20px;font-weight:600">View programs</span>
-<span style="font-size:14px;color:#44546F;line-height:1.5">Programs you have bought, what they target, and how many rounds they have left.</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Programs you have implemented, what they target, and how many rounds they have left.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{existingLine}}</span>
 </button>
 <button type="button" class="big" onClick="{{goEvents}}" style="border:1px solid #DCDFE4;display:flex;flex-direction:column;gap:12px;min-height:220px">
@@ -276,8 +271,8 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </button>
 <button type="button" class="big" onClick="{{goShop}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:220px">
 <span style="width:48px;height:48px;border-radius:4px;background:#0C66E4;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
-<span style="font-size:20px;font-weight:600">Buy a program</span>
-<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the eight programs, pick a target where one is needed, and buy.</span>
+<span style="font-size:20px;font-weight:600">Implement a program</span>
+<span style="font-size:14px;color:#44546F;line-height:1.5">Browse the programs, pick a target where one is needed, and implement up to two this round.</span>
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{limitLine}}</span>
 </button>
 </div>
@@ -286,14 +281,14 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{isExisting}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Programs</h1></div><p class="pg-desc">A program bought this round can be cancelled until the round closes.</p></div>
-<button type="button" class="btn primary" onClick="{{goShop}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Buy a program</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Programs</h1></div><p class="pg-desc">A program committed this round can be cancelled until the round closes.</p></div>
+<button type="button" class="btn primary" onClick="{{goShop}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Implement a program</button>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px">{{limitLine}}</div>
 </header>
 <section class="card" style="padding:0;overflow:hidden">
 <div style="overflow-x:auto">
 <table class="grid">
-<thead><tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col" title="Round it was bought">Bought</th><th scope="col" title="Rounds it works in">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<thead><tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Asset</th><th scope="col">Target</th><th scope="col" title="Round it was committed">Committed</th><th scope="col" title="Rounds it works in">Works in</th><th scope="col" class="num">Cost</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
 <tbody>
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
 <tr style="background:{{r.bg}}">
@@ -311,14 +306,14 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </tbody>
 </table>
 </div>
-<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Asset: the kind of complementary asset in Laudon's Table 1.3. Works in: the rounds the program is in effect. Buying the same program again counts for less each time.</p>
+<p style="margin:0;padding:10px 16px;font-size:12px;color:#626F86;border-top:1px solid #F1F2F4">Asset: the kind of complementary asset in Laudon's Table 1.3. Works in: the rounds the program is in effect. Implementing the same program again counts for less each time.</p>
 </section>
 </sc-if>
 
 <sc-if value="{{isShop}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Buy a program</h1></div><p class="pg-desc">Click a program to see what it involves and buy it.</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><h1 class="pg-title">Implement a program</h1></div><p class="pg-desc">Click a program to see what it involves and implement it.</p></div>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span>{{limitLine}}</span><span><span style="color:#626F86">IT budget left</span> <strong>{{budgetLeft}}</strong></span></div>
 </header>
 <div role="group" aria-label="Filter" style="display:flex;flex-wrap:wrap;gap:8px">
@@ -350,7 +345,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 
 <sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
-<div role="dialog" aria-modal="true" aria-label="Buy program" class="card" style="width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div role="dialog" aria-modal="true" aria-label="Implement program" class="card" style="width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
 <div style="background:{{md.color}};color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
 <div style="flex:1 1 300px"><div style="font-size:12px;opacity:.9">{{md.id}} · {{md.kind}} · {{md.book}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{md.name}}</h2></div>
 <span class="pill" style="background:rgba(255,255,255,.22);color:#fff">{{md.cost}} · {{md.lasts}}</span>
@@ -370,7 +365,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div style="border-top:1px solid #DCDFE4;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff">
 <span style="flex:1 1 200px;font-size:13px;color:{{md.msgFg}}">{{md.msg}}</span>
 <button type="button" class="btn" onClick="{{md.close}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">Cancel</button>
-<button type="button" class="btn" onClick="{{md.buy}}" aria-disabled="{{md.blocked}}" style="border:1px solid {{md.btnBd}};background:{{md.btnBg}};color:#fff;cursor:{{md.btnCur}}">Buy program</button>
+<button type="button" class="btn" onClick="{{md.buy}}" aria-disabled="{{md.blocked}}" style="border:1px solid {{md.btnBd}};background:{{md.btnBg}};color:#fff;cursor:{{md.btnCur}}">Implement program</button>
 </div>
 </div>
 </div>
@@ -380,8 +375,8 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{isEvents}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><circle cx="12" cy="16" r="2"></circle></svg></span><h1 class="pg-title">Programs on the firm calendar</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div><p class="pg-desc">Every program you buy becomes an event: set the date, invite the units, read the replies, hold it, and send the follow-up.</p></div>
-<button type="button" class="btn primary" onClick="{{goShop}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Buy a program</button>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><circle cx="12" cy="16" r="2"></circle></svg></span><h1 class="pg-title">Programs on the firm calendar</h1><span class="pg-tag">Laudon ch. 1, Table 1.3</span></div><p class="pg-desc">Every program you implement becomes an event: set the date, invite the units, read the replies, hold it, and send the follow-up.</p></div>
+<button type="button" class="btn primary" onClick="{{goShop}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Implement a program</button>
 </header>
 
 <div role="tablist" aria-label="Events" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
@@ -490,9 +485,9 @@ class Component extends DCLogic {
       md = { id: b.id, name: b.name, kind: K[0], book: b.book, color: K[1], what: b.what, involves: b.involves, cost: m(b.cost), lasts: b.lasts === 1 ? '1 round' : '2 rounds', works: b.lasts === 1 ? 'Round ' + (ROUND + 1) : 'Rounds ' + (ROUND + 1) + '–' + (ROUND + 2),
         needsTarget: b.target !== 'none', targetLabel: b.targetLabel || '', target: tgt, targets: [{ v: '', label: 'Choose…' }].concat(targets), setTarget: function (ev) { self.setState({ target: ev.target.value }); },
         left: m(left - b.cost), leftFg: poor ? '#C9372C' : '#1F845A',
-        repeat: times.length ? 'Bought before (round ' + times.map(function (o) { return o.round; }).join(', ') + '). Buying the same program again counts for less each time.' : '',
+        repeat: times.length ? 'Committed before (round ' + times.map(function (o) { return o.round; }).join(', ') + '). Implementing the same program again counts for less each time.' : '',
         blocked: blocked ? 'true' : 'false', btnBg: blocked ? '#8590A2' : '#0C66E4', btnBd: blocked ? '#8590A2' : '#0C66E4', btnCur: blocked ? 'not-allowed' : 'pointer',
-        msg: full ? 'You have bought 2 programs this round. Cancel one on View programs to buy another.' : poor ? 'Not enough IT budget left this round.' : noT ? 'Choose a target first.' : 'Starts when the round closes. You can cancel it until then.',
+        msg: full ? 'You have committed 2 programs this round. Cancel one on View programs to implement another.' : poor ? 'Not enough IT budget left this round.' : noT ? 'Choose a target first.' : 'Starts when the round closes. You can cancel it until then.',
         msgFg: blocked ? '#AE2E24' : '#626F86',
         close: function () { self.setState({ open: '', target: '' }); },
         buy: function () { if (blocked) return; var id = 'BO-' + ('0' + (owned.length + 1)).slice(-2); self.setState({ owned: owned.concat([{ id: id, key: b.key, target: b.target === 'none' ? 'Firm-wide' : tgt, round: ROUND, status: 'Planned' }]), open: '', target: '', view: 'existing' }); } };
@@ -523,7 +518,7 @@ class Component extends DCLogic {
         var n = rowsAll.filter(function (r) { return r.program === b.key; }).length;
         return { id: b.code, name: b.name, book: b.table_item, what: b.what, kind: b.complement_label, color: liveKindColor[b.complement] || '#44546F',
           cost: b.cost_text, lasts: b.duration_text, targetKind: b.target_kind === 'none' ? 'Firm-wide' : b.target_kind === 'unit' ? 'One unit' : 'One go-live',
-          owned: n ? 'Bought ×' + n : '', open: function () { self.setState({ open: b.key, target: '', liveMsg: '', liveProblem: '' }); } };
+          glyphSrc: b.glyphSrc || '', owned: n ? 'Committed ×' + n : '', open: function () { self.setState({ open: b.key, target: '', liveMsg: '', liveProblem: '' }); } };
       });
       var cancelProgram = function (programKey) {
         if (!self.props.onSavePrograms) return;
@@ -562,17 +557,17 @@ class Component extends DCLogic {
         var msg = full ? 'You have committed ' + livePrograms.max_per_round + ' programs this round. Cancel one on View programs before adding another.'
           : duplicate ? 'That program is already planned this round. Cancel it on View programs before adding it again.'
           : poor ? 'Not enough IT budget left this round.'
-          : noTargets ? (openItem.target_kind === 'golive' ? 'No go-live is on your plan yet. Buy a system first or choose a program without a go-live target.' : 'No target is available yet.')
+          : noTargets ? (openItem.target_kind === 'golive' ? 'No go-live is on your plan yet. Plan a system first or choose a program without a go-live target.' : 'No target is available yet.')
           : noT ? 'Choose a target first.' : 'Starts next round. You can cancel it on View programs before the round closes.';
         liveModal = { id: openItem.code, name: openItem.name, kind: openItem.complement_label, book: openItem.table_item,
-          color: liveKindColor[openItem.complement] || '#44546F', what: openItem.what, involves: openItem.involves,
+          glyphSrc: openItem.glyphSrc || '', color: liveKindColor[openItem.complement] || '#44546F', what: openItem.what, involves: openItem.involves,
           effectLabel: openItem.effect_label, cost: openItem.cost_text, lasts: openItem.duration_text,
           works: openItem.duration_rounds === 1 ? 'Round ' + (livePrograms.round + 1) : 'Rounds ' + (livePrograms.round + 1) + '–' + (livePrograms.round + openItem.duration_rounds),
           needsTarget: needsTarget, targetLabel: openItem.target_label, target: target,
           targets: (needsTarget ? [{ v: '', label: targetList.length ? 'Choose…' : 'No target available yet' }] : []).concat(targetList.map(function (o) { return { v: o.key, label: o.label }; })),
           setTarget: function (ev) { self.setState({ target: ev.target.value, liveProblem: '' }); },
           left: '$' + Math.max(0, budgetAfter - openItem.cost).toFixed(2) + 'M', leftFg: poor ? '#C9372C' : '#1F845A',
-          repeat: prior ? 'Bought before (' + prior + ' prior). Repeating counts for ' + repeatMult.toFixed(2) + '× this time.' : '',
+          repeat: prior ? 'Committed before (' + prior + ' prior). Repeating counts for ' + repeatMult.toFixed(2) + '× this time.' : '',
           blocked: blocked ? 'true' : 'false', btnBg: blocked ? '#8590A2' : '#0C66E4', btnBd: blocked ? '#8590A2' : '#0C66E4', btnCur: blocked ? 'not-allowed' : 'pointer',
           msg: msg, msgFg: blocked ? '#AE2E24' : '#626F86',
           close: function () { self.setState({ open: '', target: '', liveProblem: '' }); },
@@ -618,7 +613,7 @@ class Component extends DCLogic {
       limitLine: limitLine, budgetLeft: m(left), rows: rows,
       filters: [['all', 'All'], ['org', 'Organizational'], ['man', 'Managerial'], ['soc', 'Social']].map(function (f) { var on = st.filter === f[0]; return { label: f[1], pressed: on ? 'true' : 'false', border: on ? '#0C66E4' : '#DCDFE4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D', pick: function () { self.setState({ filter: f[0] }); } }; }),
       cards: B.filter(function (b) { return st.filter === 'all' || b.kind === st.filter; }).map(function (b) { var K = KIND[b.kind], n = owned.filter(function (o) { return o.key === b.key && o.status !== 'Cancelled'; }).length;
-        return { id: b.id, mono: b.mono, name: b.name, book: b.book, what: b.what, kind: K[0], color: K[1], cost: m(b.cost), lasts: b.lasts === 1 ? '1 round' : '2 rounds', targetKind: TK[b.target], owned: n ? 'Bought ×' + n : '',
+        return { id: b.id, mono: b.mono, name: b.name, book: b.book, what: b.what, kind: K[0], color: K[1], cost: m(b.cost), lasts: b.lasts === 1 ? '1 round' : '2 rounds', targetKind: TK[b.target], owned: n ? 'Committed ×' + n : '',
           open: function () { self.setState({ open: b.key, target: '' }); } }; }),
       modalOpen: !!md, md: md || { involves: [], targets: [] }
     };

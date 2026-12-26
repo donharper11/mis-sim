@@ -15,8 +15,8 @@ It verifies:
    with images (and application role tags on the cards themselves); no legacy Bullwhip,
    CRM, System-roles or Vendor-demos blocks leak below. Add opens the existing wizard with
    images and role tags on options and on the selected-system summary.
-3. Rollout follows the dual landing-card pattern: View new-system rollout plans plus a
-   Plan a new system guide that points to Applications or IT infrastructure while keeping
+3. Rollout follows the dual landing-card pattern: View existing rollout plans plus a
+   Plan a new rollout guide that points to Applications or IT infrastructure while keeping
    rollout limited to new systems.
 4. The Enterprise Map stays a 2D map with the existing drawer; the drawer itself shows a
    3D preview of the selected node with power controls.
@@ -275,15 +275,15 @@ def check_rollout(page, results, problems, checks):
     if "IT Powerhouse modifiers" in landing["text"]:
         problems.append("Rollout landing should not show the IT Powerhouse modifiers strip")
     big_text = page.locator("button.big").all_inner_texts()
-    if not any("View new-system rollout plans" in text for text in big_text):
+    if not any("View existing rollout plans" in text for text in big_text):
         problems.append(f"Rollout landing missing View card: {big_text}")
-    if not any("Plan a new system" in text for text in big_text):
-        problems.append(f"Rollout landing missing Plan a new system guide card: {big_text}")
+    if not any("Plan a new rollout" in text for text in big_text):
+        problems.append(f"Rollout landing missing Plan a new rollout guide card: {big_text}")
     page.screenshot(path=str(OUT / "rollout-landing.jpg"), type="jpeg", quality=80)
     problems.extend(check_responsive(page, results, "rollout-landing", widths=(1440, 1024, 720)))
 
-    page.get_by_role("button", name="Plan a new system", exact=False).click()
-    guide = page.get_by_role("dialog", name="Plan a new system first")
+    page.get_by_role("button", name="Plan a new rollout", exact=False).click()
+    guide = page.get_by_role("dialog", name="Plan a new rollout")
     expect(guide).to_be_visible()
     expect(guide.get_by_role("link", name="Open Applications", exact=True)).to_be_visible()
     expect(guide.get_by_role("link", name="Open IT infrastructure", exact=True)).to_be_visible()
@@ -291,24 +291,24 @@ def check_rollout(page, results, problems, checks):
     guide.get_by_role("button", name="Close", exact=True).click()
     expect(guide).to_be_hidden()
 
-    page.get_by_role("button", name="View new-system rollout plans", exact=False).click()
-    expect(page.get_by_role("heading", name="View new-system rollout plans", exact=True)).to_be_visible()
+    page.get_by_role("button", name="View existing rollout plans", exact=False).click()
+    expect(page.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
     list_info = page.evaluate(SURFACE)
     if list_info["legacy"]:
         problems.append(f"Rollout list leaked legacy content: {list_info['legacy']}")
     if list_info["cards"] == 0:
-        empty_guide = page.get_by_role("button", name="+ Plan a new system", exact=True)
+        empty_guide = page.get_by_role("button", name="+ Plan a new rollout", exact=True)
         expect(empty_guide).to_be_visible()
         empty_guide.click()
-        expect(page.get_by_role("dialog", name="Plan a new system first")).to_be_visible()
-        page.get_by_role("button", name="Close plan-new-system guide", exact=True).click()
-        expect(page.get_by_role("dialog", name="Plan a new system first")).to_be_hidden()
+        expect(page.get_by_role("dialog", name="Plan a new rollout")).to_be_visible()
+        page.get_by_role("button", name="Close plan-a-new-rollout guide", exact=True).click()
+        expect(page.get_by_role("dialog", name="Plan a new rollout")).to_be_hidden()
     else:
         if list_info["cardsWithImg"] != list_info["cards"]:
             problems.append(f"Rollout list cards missing images: {list_info['cards']} cards, {list_info['cardsWithImg']} images")
     page.screenshot(path=str(OUT / "rollout-list.jpg"), type="jpeg", quality=80)
     problems.extend(check_responsive(page, results, "rollout-list", widths=(1440, 1024, 720)))
-    checks.append(f"Rollout landing showed the dual-card pattern (View new-system rollout plans + Plan a new system); the guide dialog linked to Applications and IT infrastructure and kept rollout limited to new systems ({list_info['cards']} current-round plans)")
+    checks.append(f"Rollout landing showed the dual-card pattern (View existing rollout plans + Plan a new rollout); the guide dialog linked to Applications and IT infrastructure and kept rollout limited to new systems ({list_info['cards']} current-round plans)")
 
 
 def main() -> None:

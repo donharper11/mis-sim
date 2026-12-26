@@ -64,10 +64,10 @@ def main() -> None:
         page.get_by_role("link", name="Rollout", exact=True).click()
         expect(page.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
         main = page.locator("main").first
-        expect(main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).first).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"View existing rollout plans")).first).to_be_visible()
         expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
-        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
-        expect(main.get_by_role("heading", name="View new-system rollout plans", exact=True)).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
+        expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
         expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
         hubspot = main.get_by_role("button", name=re.compile(r"HubSpot")).first
         expect(hubspot).to_be_visible()

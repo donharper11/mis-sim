@@ -121,24 +121,18 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div role="group" aria-label="Category" style="display:flex;flex-wrap:wrap;gap:8px">
 <sc-for list="{{cats}}" as="c" hint-placeholder-count="8"><button type="button" class="chipq" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="border:1px solid {{c.border}};background:{{c.bg}};color:{{c.fg}}">{{c.label}}</button></sc-for>
 </div>
-<section aria-label="Products" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+<section aria-label="Products" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px">
 <sc-for list="{{cards}}" as="v" hint-placeholder-count="8">
 <button type="button" class="card" onClick="{{v.open}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:0;overflow:hidden;display:flex;flex-direction:column;outline-offset:2px">
-<span style="position:relative;display:block;height:84px;background:{{v.color}};overflow:hidden;width:100%">
-<span style="position:absolute;right:-18px;top:-22px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.18)"></span>
-<span style="position:absolute;right:38px;bottom:-30px;width:64px;height:64px;border-radius:4px;transform:rotate(18deg);background:rgba(255,255,255,.14)"></span>
-<span style="position:absolute;left:14px;bottom:12px;width:44px;height:44px;border-radius:4px;background:#fff;color:{{v.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">{{v.mono}}</span>
+<span style="position:relative;display:flex;align-items:center;justify-content:center;height:96px;background:linear-gradient(150deg,#F7FBFF 0%,#E8F1FC 100%);overflow:hidden;width:100%;border-bottom:1px solid #E4ECF5;box-sizing:border-box;padding:6px 10px">
+<sc-if value="{{v.glyphSrc}}" hint-placeholder-val="{{ false }}"><img src="{{v.glyphSrc}}" alt="" style="display:block;width:100%;height:84px;object-fit:contain"></sc-if>
+<sc-if value="{{v.noGlyph}}" hint-placeholder-val="{{ false }}"><span style="width:44px;height:44px;border-radius:6px;background:{{v.color}};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">{{v.mono}}</span></sc-if>
 <span style="position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:{{v.badgeBg}};color:{{v.badgeFg}}">{{v.badge}}</span>
 </span>
-<span style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;width:100%;box-sizing:border-box">
-<span><span style="display:block;font-weight:600;font-size:15px">{{v.name}}</span><span style="display:block;font-size:12px;color:#5E6B81">{{v.vendor}} · {{v.type}} · {{v.id}}</span><sc-if value="{{v.roles}}" hint-placeholder-val="{{ false }}"><span title="{{v.roleTooltip}}" style="display:block;font-size:11px;font-weight:600;color:#5E4DB2">{{v.roles}}</span></sc-if></span>
-<span style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:12px">
-<span><span style="display:block;color:#5E6B81">Upfront</span><strong>{{v.capex}}</strong></span>
-<span><span style="display:block;color:#5E6B81">Per round</span><strong>{{v.per}}</strong></span>
-<span><span style="display:block;color:#5E6B81">Ready in</span><strong>{{v.ready}}</strong></span>
-<span><span style="display:block;color:#5E6B81">{{scoreLabel}}</span><strong>{{v.score}}</strong></span>
-</span>
-<span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:auto"><sc-for list="{{v.units}}" as="u" hint-placeholder-count="2"><span class="code">{{u}}</span></sc-for><sc-for list="{{v.tags}}" as="tg" hint-placeholder-count="1"><span style="font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;background:#F1F2F4;color:#44546F">{{tg}}</span></sc-for></span>
+<span style="padding:11px 13px 12px;display:flex;flex-direction:column;gap:6px;flex:1;width:100%;box-sizing:border-box">
+<span><span style="display:block;font-weight:600;font-size:15px;line-height:1.25">{{v.name}}</span><span style="display:block;font-size:12px;color:#5E6B81">{{v.vendor}} · {{v.type}}</span></span>
+<sc-if value="{{v.roles}}" hint-placeholder-val="{{ false }}"><span aria-label="{{v.roles}}" title="{{v.roleTooltip}}" style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{v.roleTags}}" as="rt"><span class="dc-role-chip" style="font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;background:#F3F0FF;color:#5E4DB2">{{rt}}</span></sc-for></span></sc-if>
+<span style="font-size:12px;color:#5E6B81;line-height:1.35;margin-top:auto">{{v.capex}} upfront · {{v.per}} / round</span>
 </span>
 </button>
 </sc-for>
@@ -219,10 +213,13 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 
 <sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
-<div role="dialog" aria-modal="true" aria-label="{{md.name}}" class="card" style="width:min(1080px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div role="dialog" aria-modal="true" aria-label="{{md.name}}" class="card" style="width:min(1120px,100%);max-height:92vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
 <div style="display:flex;gap:14px;align-items:center;padding:16px 22px;border-bottom:1px solid #DCDFE4">
-<span style="width:48px;height:48px;border-radius:4px;background:{{md.color}};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none">{{md.mono}}</span>
-<div style="flex:1 1 auto;min-width:0"><div style="font-size:12px;color:#5E6B81">{{md.id}} · {{md.type}} · {{md.vendor}}</div><h2 style="margin:2px 0 0;font-size:20px;font-weight:700">{{md.name}}</h2></div>
+<sc-if value="{{md.glyphSrc}}" hint-placeholder-val="{{ false }}"><span style="width:112px;height:70px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#F7FBFF,#E8F1FC);border:1px solid #E4ECF5;border-radius:6px;overflow:hidden;padding:4px;box-sizing:border-box"><img src="{{md.glyphSrc}}" alt="" style="display:block;width:100%;height:100%;object-fit:contain"></span></sc-if>
+<sc-if value="{{md.noGlyph}}" hint-placeholder-val="{{ false }}"><span style="width:48px;height:48px;border-radius:4px;background:{{md.color}};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none">{{md.mono}}</span></sc-if>
+<div style="flex:1 1 auto;min-width:0"><div style="font-size:12px;color:#5E6B81">{{md.id}} · {{md.type}} · {{md.vendor}}</div><h2 style="margin:2px 0 0;font-size:20px;font-weight:700">{{md.name}}</h2>
+<sc-if value="{{md.roleText}}" hint-placeholder-val="{{ false }}"><div aria-label="{{md.roleText}}" title="{{md.roleTooltip}}" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px"><sc-for list="{{md.roleTags}}" as="rt"><span class="dc-role-chip" style="font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#F3F0FF;color:#5E4DB2">{{rt}}</span></sc-for></div></sc-if>
+</div>
 <span class="pill" style="background:{{md.badgeBg}};color:{{md.badgeFg}}">{{md.badge}}</span>
 </div>
 <div style="flex:1 1 auto;overflow:auto;padding:18px 22px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
@@ -433,11 +430,24 @@ class Component extends DCLogic {
       if (p.capexText) return { capex: p.capexText, per: p.perText, ready: p.readyText };
       return { capex: INUSE[p.id] ? '—' : p.capex ? m(p.capex) : '$0', per: p.per ? m(p.per) : '—', ready: INUSE[p.id] ? 'Live' : p.ready + (p.ready === 1 ? ' round' : ' rounds') };
     };
-    var cards = list.map(function (p) { var s = statusOf(p), pr = price(p), sc = scoreOf(p); return { id: p.id, name: p.name, vendor: p.vendor, type: p.type, mono: p.mono, color: p.color, roles: (p.roleTags || []).join(' · '), roleTooltip: p.roleTooltip || '', badge: s[0], badgeBg: s[1], badgeFg: s[2], capex: pr.capex, per: pr.per, ready: pr.ready, score: p.capexText ? (p.fitText || '—') : (sc === null ? '—' : sc + ' / 100'), units: p.units.slice(0, 3), tags: p.tags.slice(0, 1), open: function () { self.setState({ open: p.id, msg: '' }); } }; });
+    var cardPrice = function (p) {
+      var pr = price(p);
+      if (!p.capexText) return pr;
+      var short = function (text) {
+        var raw = String(text || '').replace(/ operating cost per round from go-live/i, '');
+        var n = Number(raw.replace(/[^0-9.]/g, ''));
+        if (!isFinite(n) || !n) return raw;
+        if (n >= 1000000) return '$' + (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M';
+        if (n >= 1000) return '$' + Math.round(n / 1000) + 'k';
+        return '$' + Math.round(n);
+      };
+      return { capex: short(pr.capex), per: short(pr.per), ready: pr.ready };
+    };
+    var cards = list.map(function (p) { var s = statusOf(p), pr = cardPrice(p), sc = scoreOf(p); return { id: p.id, name: p.name, vendor: p.vendor, type: p.type, mono: p.mono, color: p.color, glyphSrc: p.glyphSrc || '', noGlyph: !p.glyphSrc, roleTags: p.roleTags || [], roles: (p.roleTags || []).join(' · '), roleTooltip: p.roleTooltip || '', badge: s[0], badgeBg: s[1], badgeFg: s[2], capex: pr.capex, per: pr.per, ready: pr.ready, score: p.capexText ? (p.fitText || '—') : (sc === null ? '—' : sc + ' / 100'), units: p.units.slice(0, 3), tags: p.tags.slice(0, 1), open: function () { self.setState({ open: p.id, msg: '' }); } }; });
     // detail modal
     var op = byId[st.open], md = { facts: [], needs: [], reviews: [] };
     if (op) { var s0 = statusOf(op), pr0 = price(op), sc0 = scoreOf(op), q0 = quoteOf(op.id), inS = st.short.indexOf(op.id) >= 0, full = !q0 && st.quotes.length >= QMAX;
-      md = { id: op.id, name: op.name, type: op.type, vendor: op.vendor, mono: op.mono, color: op.color, badge: s0[0], badgeBg: s0[0] === 'Rent' || s0[0] === 'Buy' || s0[0] === 'Hire' ? '#F1F2F4' : s0[1], badgeFg: s0[2], what: op.what,
+      md = { id: op.id, name: op.name, type: op.type, vendor: op.vendor, mono: op.mono, color: op.color, glyphSrc: op.glyphSrc || '', noGlyph: !op.glyphSrc, roleTags: op.roleTags || [], roleText: (op.roleTags || []).join(' · '), roleTooltip: op.roleTooltip || '', badge: s0[0], badgeBg: s0[0] === 'Rent' || s0[0] === 'Buy' || s0[0] === 'Hire' ? '#F1F2F4' : s0[1], badgeFg: s0[2], what: op.what,
         facts: [{ k: 'Upfront', v: pr0.capex }, { k: 'Per round', v: pr0.per }, { k: 'Ready in', v: pr0.ready }, { k: 'Serves', v: op.units.join(' · ') }],
         needs: op.needs, today: (op.statusText ? [op.statusText, op.adoption, op.slip].filter(Boolean).join(' ') : '') || INUSE[op.id] || PENDING[op.id] || TODAY[op.id] || 'Not used at Quellis today.',
         score: sc0 === null ? 'no reviews' : sc0 + ' / 100', noReviews: !REV[op.id],

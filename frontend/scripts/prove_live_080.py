@@ -106,6 +106,7 @@ def main() -> None:
 
         open_screen(page, "Strategy", "Strategy")
         main = page.locator("main").first
+        page.get_by_role("tab", name="Objectives", exact=True).click()
         expect(main.get_by_role("heading", name="IS Strategic Objectives", exact=True)).to_be_visible()
         expect(main.get_by_text("2 of 3 selected", exact=True)).to_be_visible()
         expect(main.get_by_role("checkbox").filter(has_text="Operational Excellence")).to_have_attribute("aria-checked", "true")
@@ -177,6 +178,7 @@ def main() -> None:
 
         open_screen(page, "Strategy", "Strategy")
         main = page.locator("main").first
+        page.get_by_role("tab", name="Objectives", exact=True).click()
         expect(main.get_by_role("heading", name="IS Strategic Objectives", exact=True)).to_be_visible()
         expect(main.get_by_text("0 of 3 selected · neutral plan", exact=True)).to_be_visible()
         checks.append("clean Section C strategy: neutral 0 selected objectives at round 1")

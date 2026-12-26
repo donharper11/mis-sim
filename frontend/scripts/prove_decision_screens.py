@@ -140,8 +140,8 @@ def main() -> None:
         expect(main.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
         expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
         expect(main.get_by_text("Rollout applies to new systems only", exact=False).first).to_be_visible()
-        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
-        expect(main.get_by_role("heading", name="View new-system rollout plans", exact=True)).to_be_visible()
+        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
+        expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
         filters = main.get_by_role("group", name="Filter by asset class")
         filters.get_by_role("button", name="Applications").click()
         expect(main.get_by_text("HubSpot", exact=False).first).to_be_visible()
@@ -171,7 +171,7 @@ def main() -> None:
         page.get_by_role("link", name="Rollout", exact=True).click()
         page.wait_for_timeout(600)
         main = page.locator("main").first
-        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
+        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
         dialog = open_modal_card(main, "HubSpot")
         expect(dialog.get_by_label("Licences, percent")).to_have_value("75")
         expect(dialog.get_by_label("Senior sponsorship, percent")).to_have_value("40")
@@ -286,7 +286,7 @@ def main() -> None:
         page.get_by_role("link", name="Rollout", exact=True).click()
         page.wait_for_timeout(600)
         main = page.locator("main").first
-        main.get_by_role("button", name=re.compile(r"View new-system rollout plans")).click()
+        main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
         dialog = open_modal_card(main, "HubSpot")
         dialog.get_by_role("button", name="Remove from plan").click()
         expect(main.get_by_role("status").filter(has_text="Removed from this round's plan.")).to_be_visible()

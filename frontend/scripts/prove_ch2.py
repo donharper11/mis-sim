@@ -248,7 +248,11 @@ def main() -> None:
             search = main.get_by_placeholder("Search a product, vendor or ID")
             search.fill("Power BI")
             page.wait_for_timeout(400)
-            expect(main.get_by_text("MIS · DSS-enabled · ESS-enabled", exact=False).first).to_be_visible()
+            market_card = main.get_by_role("button", name=re.compile(r"Microsoft Power BI")).first
+            expect(market_card).to_be_visible()
+            market_roles = [text.strip() for text in market_card.locator(".dc-role-chip").all_inner_texts()]
+            for role in ("MIS", "DSS-enabled", "ESS-enabled"):
+                assert role in market_roles, f"Marketplace Power BI card missing {role} chip, saw {market_roles}"
             checks.append("marketplace: derived DSS/ESS role chips on Power BI card")
 
             # Close round 2 so the round record (and Debrief) has DSS/ESS enabled.

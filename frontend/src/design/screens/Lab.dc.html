@@ -118,13 +118,16 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </ol>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:1240px">
 <sc-for list="{{labCards}}" as="m">
-<button type="button" class="card" onClick="{{m.open}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:16px;display:flex;flex-direction:column;gap:7px;border:1px solid #DCDFE4">
+<button type="button" class="card" onClick="{{m.open}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;padding:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid #DCDFE4">
+<sc-if value="{{m.glyphSrc}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;justify-content:center;width:100%;height:106px;background:linear-gradient(150deg,#F7FBFF 0%,#E8F1FC 100%);border-bottom:1px solid #E4ECF5;box-sizing:border-box;padding:6px 10px"><img src="{{m.glyphSrc}}" alt="" style="display:block;width:100%;height:94px;object-fit:contain"></span></sc-if>
+<span style="display:flex;flex-direction:column;gap:7px;padding:14px 16px 16px;flex:1;box-sizing:border-box">
 <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill" style="background:#E9F2FF;color:#0055CC">{{m.code}}</span><span class="pill" style="background:{{m.stBg}};color:{{m.stFg}}">{{m.statusLabel}}</span></div>
-<strong style="font-size:17px">{{m.name}}</strong>
+<strong style="font-size:17px;line-height:1.25">{{m.name}}</strong>
 <span style="font-size:13px;color:#44546F;line-height:1.45">{{m.tagline}}</span>
 <span style="font-size:12px;color:#5E6B81">{{m.unitLabel}} · setup + add-ons {{m.costEstimateText}}</span>
 <span style="font-size:12px;color:{{m.prereqFg}};line-height:1.4">{{m.prereqLine}}</span>
 <span style="font-size:13px;font-weight:600;color:#0C66E4;margin-top:auto">Open lab →</span>
+</span>
 </button>
 </sc-for>
 </div>
@@ -135,6 +138,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{labBack}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← IT Lab</button>
 <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"></path><path d="M7 15h10"></path></svg></span><h1 class="pg-title">{{cur.name}}</h1></div><p class="pg-desc">{{cur.code}} · {{cur.tagline}}</p></div>
+<sc-if value="{{cur.glyphSrc}}" hint-placeholder-val="{{ false }}"><span style="width:116px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#F7FBFF,#E8F1FC);border:1px solid #DCE3EC;border-radius:6px;overflow:hidden;padding:4px;box-sizing:border-box"><img src="{{cur.glyphSrc}}" alt="" style="display:block;width:100%;height:100%;object-fit:contain"></span></sc-if>
 <span class="pill" style="background:{{cur.stBg}};color:{{cur.stFg}};font-size:13px">{{cur.statusLabel}}</span>
 </header>
 <ol aria-label="Lifecycle" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px">
@@ -1260,7 +1264,7 @@ class Component extends DCLogic {
         var failed = (m.prerequisites || []).filter(function (p) { return !p.passed && p.key !== 'jobs'; });
         var jobsPending = (m.prerequisites || []).some(function (p) { return p.key === 'jobs' && !p.passed; });
         var first = failed[0];
-        return { key: m.key, code: m.code, name: m.name, tagline: m.tagline, unitLabel: m.unit_label,
+        return { key: m.key, code: m.code, name: m.name, tagline: m.tagline, unitLabel: m.unit_label, glyphSrc: m.glyphSrc || '',
           costEstimateText: m.cost_estimate_text, statusLabel: m.status_label, stBg: S[0], stFg: S[1],
           prereqLine: first ? ('Blocked: ' + first.label + ' — ' + first.actual_text) : jobsPending ? 'Ready to buy; needs a cloud quantum job before deploy' : 'Prerequisites ready',
           prereqFg: first ? '#7F5F01' : jobsPending ? '#7F5F01' : '#216E4E', open: function () { openModule(m.key); } };
@@ -1289,7 +1293,7 @@ class Component extends DCLogic {
         var hasReplay = !!(replay && (replay.summary || replay.results));
         var dirty = !!st.labDirty;
         cur = {
-          key: sel.key, code: sel.code, name: sel.name, tagline: sel.tagline, status: sel.status, statusLabel: sel.status_label,
+          key: sel.key, code: sel.code, name: sel.name, tagline: sel.tagline, glyphSrc: sel.glyphSrc || '', status: sel.status, statusLabel: sel.status_label,
           stBg: S2[0], stFg: S2[1], purchased: !!sel.purchased, notPurchased: !sel.purchased, canBuy: !!sel.can_buy,
           canTest: !!sel.can_test, canDeploy: !!sel.can_deploy, fields: fields,
           prereqRows: (sel.prerequisites || []).map(function (p) { return { label: p.label, actual: p.actual_text, mark: p.passed ? '✓' : '○', fg: p.passed ? '#216E4E' : '#7F5F01' }; }),

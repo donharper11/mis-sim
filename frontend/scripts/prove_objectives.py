@@ -124,6 +124,9 @@ def main() -> None:
             # --- Strategy: objective selector, gates summary, derived and survival cards ---
             page.get_by_role("link", name="Strategy", exact=True).click()
             expect(page.get_by_role("heading", name="Strategy", exact=True)).to_be_visible()
+            expect(page.get_by_role("tab", name="Strategy", exact=True)).to_have_attribute("aria-selected", "true")
+            expect(page.get_by_role("tab", name="Objectives", exact=True)).to_be_visible()
+            page.get_by_role("tab", name="Objectives", exact=True).click()
             main = page.locator("main").first
             expect(page.get_by_role("heading", name="IS Strategic Objectives", exact=True)).to_be_visible()
             expect(main.get_by_text("0 of 3 selected · neutral plan", exact=True)).to_be_visible()
@@ -168,6 +171,7 @@ def main() -> None:
             # Reload survives; saved selection shows as pending for the round.
             page.reload()
             page.wait_for_timeout(1300)
+            page.get_by_role("tab", name="Objectives", exact=True).click()
             main = page.locator("main").first
             expect(page.get_by_role("heading", name="IS Strategic Objectives", exact=True)).to_be_visible()
             expect(main.get_by_text("2 of 3 selected", exact=True)).to_be_visible()
@@ -204,6 +208,7 @@ def main() -> None:
             page.wait_for_timeout(1300)
             page.get_by_role("link", name="Strategy", exact=True).click()
             page.wait_for_timeout(900)
+            page.get_by_role("tab", name="Objectives", exact=True).click()
             main = page.locator("main").first
             expect(main.get_by_text("2 of 3 selected", exact=True)).to_be_visible()
             expect(main.get_by_role("checkbox").filter(has_text="Operational Excellence")).to_have_attribute("aria-checked", "true")
@@ -262,6 +267,7 @@ def main() -> None:
             page.wait_for_timeout(1300)
             page.get_by_role("link", name="Strategy", exact=True).click()
             page.wait_for_timeout(900)
+            page.get_by_role("tab", name="Objectives", exact=True).click()
             main = page.locator("main").first
             expect(main.get_by_text("2 of 3 selected", exact=True)).to_be_visible()
             ca_card = main.get_by_role("article").filter(has_text="Competitive Advantage")

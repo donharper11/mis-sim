@@ -176,14 +176,14 @@ def main() -> None:
             main = page.locator("main").first
             expect(main.get_by_text("Programs this round: 0 of 2", exact=True).first).to_be_visible()
             expect(main.get_by_text("0 programs · 0 active · 0 planned this round", exact=True)).to_be_visible()
-            expect(main.get_by_role("button", name=re.compile("Buy a program"))).to_be_visible()
+            expect(main.get_by_role("button", name=re.compile("Implement a program"))).to_be_visible()
             checks.append("powerhouse: restored nav and live landing")
 
             # Browse 8 programs with the three Table 1.3 asset filters.
-            main.get_by_role("button", name=re.compile("Buy a program")).click()
+            main.get_by_role("button", name=re.compile("Implement a program")).click()
             page.wait_for_timeout(300)
             main = page.locator("main").first
-            expect(main.get_by_role("heading", name="Buy a program", exact=True)).to_be_visible()
+            expect(main.get_by_role("heading", name="Implement a program", exact=True)).to_be_visible()
             for code in ("PB-01", "PB-02", "PB-03", "PB-04", "PB-05", "PB-06", "PB-07", "PB-08"):
                 expect(main.get_by_text(code, exact=True).first).to_be_visible()
             expect(main.get_by_text("Process redesign sprint", exact=True)).to_be_visible()
@@ -224,7 +224,7 @@ def main() -> None:
             checks.append("powerhouse: PB-01 targeted go-live planned")
 
             # Add PB-03; the third program is blocked by the 2-per-round limit.
-            main.get_by_role("button", name="Buy a program").click()
+            main.get_by_role("button", name="Implement a program").click()
             main.get_by_role("button", name=re.compile("Executive roadshow")).click()
             dialog = page.get_by_role("dialog", name="Program details")
             dialog.get_by_role("button", name="Add program").click()
@@ -232,7 +232,7 @@ def main() -> None:
             main = page.locator("main").first
             expect(main.locator("tr", has_text="PB-03")).to_contain_text("Executive roadshow")
             expect(main.get_by_text("Programs this round: 2 of 2", exact=True)).to_be_visible()
-            main.get_by_role("button", name="Buy a program").click()
+            main.get_by_role("button", name="Implement a program").click()
             main.get_by_role("button", name=re.compile("Innovation challenge")).click()
             dialog = page.get_by_role("dialog", name="Program details")
             expect(dialog.get_by_text("You have committed 2 programs this round", exact=False)).to_be_visible()
@@ -250,7 +250,7 @@ def main() -> None:
             expect(main.get_by_text("Program cancelled before the round closed", exact=False)).to_be_visible()
             expect(main.locator("tr", has_text="PB-03")).to_have_count(0)
             expect(main.get_by_text("Programs this round: 1 of 2", exact=True)).to_be_visible()
-            main.get_by_role("button", name="Buy a program").click()
+            main.get_by_role("button", name="Implement a program").click()
             main.get_by_role("button", name=re.compile("Decision-rights workshop")).click()
             dialog = page.get_by_role("dialog", name="Program details")
             dialog.get_by_label("Program target").select_option(label="Operations")
@@ -296,10 +296,10 @@ def main() -> None:
             expect(main.locator("tr", has_text="PB-01")).to_contain_text("Active")
             expect(main.locator("tr", has_text="PB-02")).to_contain_text("Active")
             expect(main.get_by_role("button", name="Cancel")).to_have_count(0)
-            main.get_by_role("button", name="Buy a program").click()
+            main.get_by_role("button", name="Implement a program").click()
             main.get_by_role("button", name=re.compile("Process redesign sprint")).click()
             dialog = page.get_by_role("dialog", name="Program details")
-            expect(dialog.get_by_text("Bought before (1 prior)", exact=False)).to_be_visible()
+            expect(dialog.get_by_text("Committed before (1 prior)", exact=False)).to_be_visible()
             expect(dialog.get_by_text("0.60×", exact=False)).to_be_visible()
             dialog.get_by_label("Program target").select_option(label="Collaboration and email suite")
             page.wait_for_timeout(250)

@@ -105,7 +105,13 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <header class="pg-head"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span><h1 class="pg-title">Strategy</h1></div>
 <p class="pg-desc">Choose how the firm competes. The declared strategy sets the company's focus and market story; changes are saved for this round and take effect when it closes.</p>
 </header>
-<sc-if value="{{liveHasStrategies}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{liveShowTabs}}" hint-placeholder-val="{{ false }}">
+<div role="tablist" aria-label="Strategy sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4;max-width:1240px">
+<button type="button" role="tab" aria-selected="{{liveStrategyTabOn}}" onClick="{{livePickStrategyTab}}" style="font:inherit;font-size:15px;font-weight:600;padding:10px 20px;border:0;background:none;cursor:pointer;color:{{liveStrategyTabFg}};box-shadow:inset 0 -3px 0 {{liveStrategyTabBd}};margin-bottom:-2px">Strategy</button>
+<button type="button" role="tab" aria-selected="{{liveObjectivesTabOn}}" onClick="{{livePickObjectivesTab}}" style="font:inherit;font-size:15px;font-weight:600;padding:10px 20px;border:0;background:none;cursor:pointer;color:{{liveObjectivesTabFg}};box-shadow:inset 0 -3px 0 {{liveObjectivesTabBd}};margin-bottom:-2px">Objectives</button>
+</div>
+</sc-if>
+<sc-if value="{{liveShowStrategyTab}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;max-width:1240px">
 <span style="font-size:13px;color:#44546F">Current strategy: <strong>{{liveCurrentLabel}}</strong></span>
 <span style="font-size:12px;color:#5E6B81">{{liveStatusNote}}</span>
@@ -125,7 +131,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 <p style="margin:0;font-size:12px;color:#5E6B81;max-width:1240px">{{liveNote}}</p>
 </sc-if>
-<sc-if value="{{liveHasObjectives}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{liveShowObjectivesTab}}" hint-placeholder-val="{{ false }}">
 <section aria-label="IS Strategic Objectives" style="display:flex;flex-direction:column;gap:10px;max-width:1240px;margin-top:4px">
 <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px;font-weight:700">IS Strategic Objectives</h2><span class="pg-tag">Laudon ch. 1</span></div>
@@ -248,7 +254,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { cur: 'LC', sel: 'LC', group: 'C1', changed: false, confirm: false, ack: false, liveSel: '', savedKey: '', liveMsg: '', liveSaving: false, objSel: null, liveObjSaving: false, liveObjMsg: '', liveObjSaved: null, liveObjRevision: null }; }
+  constructor(props) { super(props); this.state = { cur: 'LC', sel: 'LC', group: 'C1', changed: false, confirm: false, ack: false, liveTab: 'strategy', liveSel: '', savedKey: '', liveMsg: '', liveSaving: false, objSel: null, liveObjSaving: false, liveObjMsg: '', liveObjSaved: null, liveObjRevision: null }; }
   renderVals() {
     var self = this, st = this.state, round = Number(this.props.round != null ? this.props.round : 2);
     var S = {
@@ -420,6 +426,7 @@ class Component extends DCLogic {
       }).catch(function () { self.setState({ liveSaving: false, liveMsg: 'The strategy could not be saved.' }); });
     };
     var saveLabel = st.liveSaving ? 'Saving…' : ((selKey && selKey !== effectiveKey) ? 'Save strategy change' : 'Save strategy');
+    var liveHasStrategies = liveStrategies.length > 0;
     return {
       showSample: !saved,
       showLive: !!saved,
@@ -428,6 +435,17 @@ class Component extends DCLogic {
       liveCurrentLabel: currentLabel, liveStatusNote: liveStatusNote, liveNote: liveNote,
       liveMsg: st.liveMsg || '', saveLabel: saveLabel, saveOpacity: (roundLocked || st.liveSaving) ? '.5' : '1', saveStrategy: saveStrategy,
       liveHasObjectives: liveHasObjectives, objIntro: (savedObj && savedObj.intro) || '',
+      liveShowTabs: liveHasStrategies && liveHasObjectives,
+      liveStrategyTabOn: (st.liveTab || 'strategy') !== 'objectives' ? 'true' : 'false',
+      liveObjectivesTabOn: (st.liveTab || 'strategy') === 'objectives' ? 'true' : 'false',
+      liveStrategyTabFg: (st.liveTab || 'strategy') !== 'objectives' ? '#0C66E4' : '#44546F',
+      liveObjectivesTabFg: (st.liveTab || 'strategy') === 'objectives' ? '#0C66E4' : '#44546F',
+      liveStrategyTabBd: (st.liveTab || 'strategy') !== 'objectives' ? '#0C66E4' : 'transparent',
+      liveObjectivesTabBd: (st.liveTab || 'strategy') === 'objectives' ? '#0C66E4' : 'transparent',
+      liveShowStrategyTab: liveHasStrategies && (!liveHasObjectives || (st.liveTab || 'strategy') !== 'objectives'),
+      liveShowObjectivesTab: liveHasObjectives && (!liveHasStrategies || (st.liveTab || 'strategy') === 'objectives'),
+      livePickStrategyTab: function () { self.setState({ liveTab: 'strategy' }); },
+      livePickObjectivesTab: function () { self.setState({ liveTab: 'objectives' }); },
       objCounterText: objCounterText, objCounterBg: objSelected.length ? '#E9F2FF' : '#F1F2F4', objCounterFg: objSelected.length ? '#0055CC' : '#44546F',
       objCards: objCards, objStateText: objStateText, objRuleLine: objRuleLine,
       objSaveLabel: st.liveObjSaving ? 'Saving…' : 'Save IS objectives', objSaveOpacity: objSaveDisabled ? '.5' : '1',

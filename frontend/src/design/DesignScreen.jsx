@@ -7,6 +7,44 @@ import { mountDesignScreen } from "./dcRuntime.js";
 import DesignShell, { DesignSidebar, DESIGN_VIEW_PATHS } from "../components/DesignShell.jsx";
 import CompetitionCockpit from "../components/CompetitionCockpit.jsx";
 import { commandsFrom, mapLive } from "./marketLive.js";
+import { glyphSrcFor } from "../visuals/deviceGlyphSvg.js";
+
+function programsWithGlyphs(programs) {
+  if (!programs) return programs;
+  return {
+    ...programs,
+    items: (programs.items || []).map((item) => ({
+      ...item,
+      glyphSrc: glyphSrcFor({
+        key: item.key,
+        id: item.code,
+        name: item.name,
+        category: "IT Powerhouse",
+        type: item.complement_label,
+        table_item: item.table_item,
+        tagline: item.what,
+      }),
+    })),
+  };
+}
+
+function labWithGlyphs(lab) {
+  if (!lab) return lab;
+  const modules = Array.isArray(lab.modules) ? lab.modules : Object.values(lab.modules || {});
+  return {
+    ...lab,
+    modules: modules.map((module) => ({
+      ...module,
+      glyphSrc: glyphSrcFor({
+        key: module.key,
+        id: module.code,
+        name: module.name,
+        category: "IT Lab",
+        tagline: module.tagline,
+      }),
+    })),
+  };
+}
 
 const loaders = {
   dashboard: () => import("./screens/Dashboard.dc.html?raw"),
@@ -701,7 +739,7 @@ export default function DesignScreen({ view, context }) {
             const response = await apiClient.get(`/instances/${instanceId}/transformation`);
             if (cancel) return;
             if (response.data?.enabled && response.data?.programs) {
-              screenProps.live = { ...mapLive(response.data), programs: response.data.programs };
+              screenProps.live = { ...mapLive(response.data), programs: programsWithGlyphs(response.data.programs) };
               screenProps.onSavePrograms = (commands, revision) => (
                 savePrograms(instanceId, screenProps, facts, commands, revision)
               );
@@ -722,7 +760,7 @@ export default function DesignScreen({ view, context }) {
             const response = await apiClient.get(`/instances/${instanceId}/transformation`);
             if (cancel) return;
             if (response.data?.enabled && response.data?.lab) {
-              screenProps.live = { ...mapLive(response.data), lab: response.data.lab };
+              screenProps.live = { ...mapLive(response.data), lab: labWithGlyphs(response.data.lab) };
               screenProps.onSaveLab = (commands, revision) => (
                 saveLab(instanceId, screenProps, facts, commands, revision)
               );
