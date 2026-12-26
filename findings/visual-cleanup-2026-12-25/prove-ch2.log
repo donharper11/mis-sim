@@ -1,0 +1,11 @@
+ch2 proof passed
+9 checks, 6 responsive measurements, clean diagnostics
+· applications: dual landing only and TPS/MIS/DSS/ESS/KMS role chips on application options
+· marketplace: Power BI and Tableau products with MIS role chips
+· instructor closed round 1
+· engine: DSS and ESS derived after real configuration (no separate System roles card on Applications)
+· applications: Power BI plan card shows MIS · DSS-enabled · ESS-enabled role chips and tooltip
+· marketplace: derived DSS/ESS role chips on Power BI card
+· instructor closed round 2
+· enterprise map: system-role diagnostics and Power BI node
+· debrief: system roles and prerequisites

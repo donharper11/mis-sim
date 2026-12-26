@@ -1,0 +1,8 @@
+visual refinements proof passed
+1. dashboard rendered a firm-index gauge, all-firm round trend with market-share incumbents, four perspective meters, operating meters and a firm bar chart
+2. infrastructure: landing showed only the two navigational cards; existing list rendered 12 image cards with no legacy blocks; detail modal and add-wizard setup showed the selected-system image (Public cloud)
+3. applications: landing showed only the two navigational cards; existing list rendered 9 image cards with no legacy blocks; detail modal and add-wizard setup showed the selected-system image (SAP S/4HANA Cloud); role tags appear on the application cards and wizard options
+4. Rollout landing showed the dual-card pattern (View existing rollout plans + Plan a new rollout); the guide dialog linked to Applications and IT infrastructure and kept rollout limited to new systems (0 current-round plans)
+5. Enterprise Map kept its 48-node 2D map, opened the existing drawer on node click (Public cloud) and showed an inline 3D preview with power controls
+responsive checks: 36 at 1440/1280/1024/720, zero overflow, zero clipping
+evidence /tmp/refine-final/results.json

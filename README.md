@@ -124,11 +124,18 @@ older handoffs remain in the repository as history.
   cockpit, decision-screen, rollout, objectives, Ch2, Ch9, Enterprise Map and 96-check
   responsive proofs. The launch-readiness branch was deployed to production; after review
   the corrected flows were released at code commits `c568c30` and `b3a30f2` (replacing
-  initial `674f7ad`), the API remains healthy, AI flags remain disabled, Northgate remains
+  initial `674f7ad`). **Visual cleanup (2026-12-25, deployed 2026-12-26 at `2fbdbb4`)** then
+  replaced the long-name/desktop-fallback images with purpose-drawn illustrations for
+  plants, email, spreadsheets, training, lab modules, programs and marketplace products;
+  added **Strategy | Objectives** tabs; renamed Rollout cards to **View existing rollout
+  plans** and **+ Plan a new rollout**; renamed **Implement a program** and compacted
+  Powerhouse and Marketplace cards with larger image-carrying popups; and added IT Lab
+  images. The API remains healthy, AI flags remain disabled, Northgate remains
   unregistered/unbound and the docs/evidence commit is in sync. OPS alert
   destination configuration is deferred by user decision. QA-05 final
   acceptance, the PILOT-03 human walkthrough and the observed human pilot are deliberately
   last. See [visual refinements](docs/visual-refinements-2026-12-25.md),
+  [visual cleanup](docs/visual-cleanup-2026-12-25.md),
   [launch-readiness status](docs/launch-readiness-2026-12-25.md),
   [AI-01–04 acceptance](docs/ai-01-04-launch-acceptance-2026-12-25.md),
   [light-manufacturing pack](docs/light-manufacturing-pack-2026-12-25.md) and

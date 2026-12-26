@@ -1,6 +1,6 @@
 # Launch-readiness status and corrected order (2026-12-25)
 
-Updated 2026-12-25. This is the working launch-readiness checklist after the 0.9.0 release.
+Updated 2026-12-26. This is the working launch-readiness checklist after the 0.9.0 release.
 It follows the order agreed with the user: **fix/verify product issues and complete launch
 feature scope first → run seeded demo sections with seeded students/teams and calibrated
 rivals → human walkthrough/fine-tuning → formal human acceptance gates last (QA-05,
@@ -8,14 +8,16 @@ observed human pilot and post-audit sign-off).**
 
 ## Current production state
 
-- Live release: Applications-cleanup/Rollout-dual-landing code release **`b3a30f2`**
-  deployed 2026-12-25 via `deploy/deploy.sh` (after corrected-flow release `c568c30` and
-  initial launch-readiness release `674f7ad`, which replaced audited `010e957`); the
-  docs/evidence commit for the latest correction is kept in sync and
-  `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok; `/login` 200; live
-  `CompetitionCockpit` and `DeviceStage3D`/`three.module` assets served. Release backups:
-  `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump` and
-  `/var/www/backups/mis-sim-20261225-215350.tgz`. AI flags remain disabled in production;
+- Live release: visual-cleanup code release **`2fbdbb4`** deployed 2026-12-26 via
+  `deploy/deploy.sh` (after Applications-cleanup/Rollout dual landing `b3a30f2`, corrected
+  flow `c568c30`, and initial launch-readiness release `674f7ad`, which replaced audited
+  `010e957`); the docs/evidence commit for the latest correction is kept in sync and
+  `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok; `/login` 200;
+  `/version.json` = `2fbdbb4`; live `CompetitionCockpit`, `DeviceStage3D`/`three.module`
+  and cleanup templates served. Release backups:
+  `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`,
+  `/var/www/backups/mis-sim-20261225-215350.tgz` and visual-cleanup relay backup
+  `/var/www/backups/mis-sim-20261226-143335.tgz`. AI flags remain disabled in production;
   `northgate_appliances` remains unregistered/unbound; OPS alert destination remains
   unconfigured.
 - Live pack: `quellis_transformation@0.9.0` (digest `ae8ba6c4…`), independent audit PASS.
@@ -55,11 +57,13 @@ observed human pilot and post-audit sign-off).**
 |---|---|---|
 | 0.9 Dashboard as a real dashboard | **Done.** Added a firm-index semicircular gauge (opening, delta vs previous round, rank/standing), all-firm round trend chart with Firm index / Market share switch (incumbents included in share view), four perspective meters, eight operating meters, firm-index bar chart and stat strip. Backend adds read-only `score_trend`/`share_trend`/`closed_rounds`; no engine or pack changes. | `backend/app/transformation/competition_present.py`, `frontend/src/components/CompetitionDashboardCharts.jsx`, `backend/tests/test_dashboard_trend.py` |
 | Decision landing flow and gated guidance | **Corrected.** IT Infrastructure and Applications landing shows only the two navigational cards; the IT Powerhouse modifiers strip appears only in list/wizard views. The “Strategic objectives unlock specialized systems” guidance is inside the Add wizard. A second cleanup removed the legacy Applications Bullwhip/CRM/System-roles/Vendor-demos blocks; Applications View Existing shows only in-place/in-plan apps, each carrying its own role chips where pack-provided. | `frontend/src/design/livePlanMarkup.js`, `frontend/src/design/screens/Applications.dc.html`, `findings/visual-refinements-2026-12-25/browser/results.json` |
-| Decision-screen device images and role tags | **Done.** Existing View Existing cards and detail modal show device images and role chips; Add-wizard options and the selected-system summary in setup show the image and role chips of the system being bought. Static SVG renditions cover Dell PowerEdge, HP EliteDesk, Sage 300, Excel and available systems; the original wizard/modal save flow is unchanged. | `frontend/src/visuals/deviceGlyphSvg.js`, `frontend/src/design/planModel.js`, `frontend/src/design/livePlanMarkup.js` |
-| Rollout dual landing cards | **Restored.** Rollout landing now shows View new-system rollout plans + **Plan a new system**. The second card opens a guide dialog explaining new systems are planned on Applications or IT infrastructure (links to both), and the empty state offers the same guide; Rollout remains new-systems-only. | `frontend/src/design/planModel.js`, `frontend/src/design/livePlanMarkup.js`, `findings/visual-refinements-2026-12-25/browser/rollout-guide.jpg` |
+| Decision-screen device images and role tags | **Done and cleaned up.** Existing cards, modals and Add-wizard options/setup show purpose-drawn illustrations and role chips; item names are no longer drawn inside images, and long names wrap safely. Illustrations now cover plants/robot cells, email, spreadsheets, training, lab modules, programs and marketplace products instead of falling back to a desktop. Static SVG renditions include Dell PowerEdge, HP EliteDesk, Sage 300, Excel/Access and available systems; the original wizard/modal save flow is unchanged. | `frontend/src/visuals/deviceGlyphSvg.js`, `frontend/src/design/planModel.js`, `frontend/src/design/livePlanMarkup.js`, `findings/visual-cleanup-2026-12-25/browser/applications-list.jpg` |
+| Rollout dual landing cards | **Restored, then relabelled.** Rollout landing shows **View existing rollout plans** + **+ Plan a new rollout**. The second card opens a guide dialog explaining new systems are planned on Applications or IT infrastructure (links to both), and the empty state offers the same guide; Rollout remains new-systems-only. | `frontend/src/design/planModel.js`, `frontend/src/design/livePlanMarkup.js`, `findings/visual-refinements-2026-12-25/browser/rollout-guide.jpg` |
+| Strategy and other cleanup pages | **Done.** Strategy page uses **Strategy \| Objectives** tabs (0.9 cockpit and 0.8 Strategy screen), showing choices one category at a time. IT Powerhouse renamed **Implement a program**, uses compact image cards and a larger 920 px image-carrying popup. Marketplace cards show essentials only with details in the 1120 px popup. IT Lab list/detail cards carry LB-01..LB-04 illustrations. | `frontend/src/components/CompetitionCockpit.jsx`, `frontend/src/design/screens/Strategy.dc.html`, `Powerhouse.dc.html`, `Market.dc.html`, `Lab.dc.html`, `findings/visual-cleanup-2026-12-25/browser/` |
 | Enterprise Map drawer 3D preview | **Done.** The map remains 2D; clicking a node opens the existing drawer, which includes a lazy-loaded inline Three.js preview (`DeviceStage3D`) with power controls, drag/click interaction and SVG fallback. The full-map 3D toggle was removed. | `frontend/src/pages/EnterpriseMap.jsx`, `frontend/src/pages/EnterpriseMap.css`, `frontend/src/visuals/DeviceStage3D.jsx` |
 | Refinement verification | **Builder-verified.** Updated `prove_visual_refinements.py` passed 5 functional + 36 responsive checks (dashboard; landing-only dual cards; image/role list/modal/wizard; Rollout dual cards + guide; Enterprise Map 2D + drawer 3D preview); cockpit 10+12, decision-screens, rollout, objectives 9+9, Ch2 9+6, Ch9 13+9, Enterprise Map and 96-check responsive visual proofs passed; lint/build passed; backend unchanged since full `make check` 1154 passed, 49 skipped, all guards green. | [Refinement record](visual-refinements-2026-12-25.md), `findings/visual-refinements-2026-12-25/` |
-| Production deployment | **Deployed and corrected.** Initial launch-readiness release `674f7ad` deployed 2026-12-25 21:53 +08:00 with DB/relay backups; corrected decision flow and Enterprise Map drawer preview released at `c568c30`; Applications cleanup/Rollout dual landing released at `b3a30f2`, each with docs/evidence commit in sync (`deploy.sh --check` in sync). Backend unchanged on corrections; `/api/health` 200, `/login` 200, containers healthy, `DeviceStage3D`/`three.module` assets served, AI flags false. | `findings/visual-refinements-2026-12-25/deploy-674f7ad.log`, `SUMMARY.md` |
+| Cleanup verification | **Builder-verified.** Visual cleanup proved on disposable SQLite stacks: visual refinements 5+36, Powerhouse 11+6, IT Lab 10+6, objectives 9+9 (tabs), cockpit 10+12 (tabs), Ch2 9+6 (Marketplace role chips) and rollout proofs passed; an image/card DOM sweep confirmed all images loaded, no item names inside SVG text and no card/modal overflow; lint/build clean; backend unchanged. | [Cleanup record](visual-cleanup-2026-12-25.md), `findings/visual-cleanup-2026-12-25/` |
+| Production deployment | **Deployed and corrected.** Initial launch-readiness release `674f7ad` deployed 2026-12-25 21:53 +08:00 with DB/relay backups; corrected decision flow and Enterprise Map drawer preview released at `c568c30`; Applications cleanup/Rollout dual landing released at `b3a30f2`; visual cleanup released at `2fbdbb4` on 2026-12-26, each with docs/evidence commit in sync (`deploy.sh --check` in sync). Backend unchanged on corrections; `/api/health` 200, `/login` 200, `/version.json` = `2fbdbb4`, containers healthy, `DeviceStage3D`/`three.module` and cleanup templates served, AI flags false. Visual cleanup relay backup: `/var/www/backups/mis-sim-20261226-143335.tgz`. | `findings/visual-refinements-2026-12-25/deploy-674f7ad.log`, `findings/visual-cleanup-2026-12-25/deploy-2fbdbb4.log`, `SUMMARY.md` |
 
 ## Remaining before “launch/go”
 
