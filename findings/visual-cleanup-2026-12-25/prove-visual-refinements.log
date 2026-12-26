@@ -5,4 +5,4 @@ visual refinements proof passed
 4. Rollout landing showed the dual-card pattern (View existing rollout plans + Plan a new rollout); the guide dialog linked to Applications and IT infrastructure and kept rollout limited to new systems (0 current-round plans)
 5. Enterprise Map kept its 48-node 2D map, opened the existing drawer on node click (Public cloud) and showed an inline 3D preview with power controls
 responsive checks: 36 at 1440/1280/1024/720, zero overflow, zero clipping
-evidence /tmp/refine-final/results.json
+evidence /tmp/refine-bugfix/results.json

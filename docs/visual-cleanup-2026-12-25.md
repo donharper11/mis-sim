@@ -60,7 +60,7 @@ future content change, not a visual cleanup.
 
 ### 8. IT Powerhouse
 
-- **Buy a program** became **Implement a program** on the landing card, Programs page,
+- **Buy a program** became **Implement a new program** on the landing card, Programs page,
   Programs on the calendar page and the empty-state copy; remaining purchase wording
   (“bought”, “buying”) in both live and sample copy was changed to committed/implementing.
 - Program cards were reduced to essential information: illustration, code, asset type,
@@ -86,7 +86,7 @@ All browser evidence was captured against disposable SQLite stacks.
 |---|---|
 | `npm run lint` / `npm run build` | Clean; build succeeds (Three.js remains a lazy chunk). |
 | `prove_visual_refinements.py` | Passed: 5 functional checks + 36 responsive checks at 1440/1280/1024/720; zero overflow/clipping. Covers new images on Applications/Infrastructure list, modal and wizard, Rollout dual cards/guide, Enterprise Map, dashboard. |
-| `prove_powerhouse.py` | Passed 11 checks + 6 responsive measurements; Implement-a-program labels, 9 program cards, larger modal, repeat/active/expired lifecycle, Debrief. |
+| `prove_powerhouse.py` | Passed 11 checks + 6 responsive measurements (bugfix rerun); **Implement a new program** labels, 9 program cards on 0.9, larger modal, repeat/active/expired lifecycle, Debrief, plus image checks on shop cards, existing rows, calendar cards and post-save shop cards. |
 | `prove_lab.py` | Passed 10 checks + 6 responsive measurements; LB-01..LB-04 images, lifecycle, prerequisites, replay, map diagnostics and Debrief. |
 | `prove_objectives.py` | Passed 9 checks + 9 responsive measurements; Strategy/Objectives tab switching, save/reload, gates, derived advantage on Strategy/Dashboard/Debrief. |
 | `prove_cockpit_090.py` | Passed 10 functional + 12 responsive checks; 0.9 cockpit Strategy/Objectives tabs, save objective and strategy change, round close, drawers and Debrief. |
@@ -98,6 +98,35 @@ All browser evidence was captured against disposable SQLite stacks.
 Evidence: `findings/visual-cleanup-2026-12-25/` (`SUMMARY.md`, logs, responsive JSON and
 screenshots in `browser/`).
 
+## Follow-up bugfix — 2026-12-26 (`35b1561`)
+
+After review, three defects were fixed:
+
+1. **Rollout guide 404.** The guide dialog and Strategy/Applications links in shared live
+   markup still used prototype filenames (`Applications.dc.html`, `Platform.dc.html`,
+   `Strategy.dc.html`). The guide now uses real SPA routes (`/applications`,
+   `/infrastructure`) and the Strategy/Marketplace links use `/strategy`, `/applications`
+   and `/infrastructure`. `prove_visual_refinements.py` now clicks both guide links and
+   asserts the real Applications and IT infrastructure landing pages load.
+2. **Powerhouse label.** All user-visible calls to action now read **Implement a new
+   program** (landing card, Programs page, calendar page, empty states and sample copy).
+   No purchase wording remains in the Powerhouse UI.
+3. **Powerhouse images.** Saving a program replaced `props.live.programs` with the raw API
+   response, dropping the client-side `glyphSrc` values; the same overwrite existed for IT
+   Lab saves. `savePrograms` and `saveLab` now re-enrich the response with
+   `programsWithGlyphs` / `labWithGlyphs`, so card, modal, table and calendar images stay
+   visible after saves. In addition, the **View programs** table and **Programs on the
+   firm calendar** cards now carry their program illustrations (shop cards and detail
+   popup already did).
+
+Verification for the bugfix: `prove_visual_refinements.py` passed (now including guide
+link navigation), `prove_powerhouse.py` passed with new assertions that all shop cards,
+existing table rows, calendar cards and post-save shop cards have loaded images, and
+`prove_lab.py` passed after the save-merge fix. A local browser sweep confirmed `Implement
+a new program` on the landing page, 9/9 shop images, 3/3 existing-row images, 1/1
+calendar-card image, and `/applications` + `/infrastructure` navigation without 404 or
+page errors.
+
 ## Production release
 
 - Code release **`2fbdbb4`** was deployed with `deploy/deploy.sh` on **2026-12-26
@@ -106,7 +135,15 @@ screenshots in `browser/`).
 - Post-deploy checks: `/version.json` returned
   `{"commit":"2fbdbb4","built_at":"2026-12-26T14:33:35+08:00"}`, `/api/health` 200,
   `/login` 200, and the served `DesignScreen`, `Powerhouse.dc` and `Market.dc` assets
-  contained the new labels/templates (`View existing rollout plans`, `Implement a
-  program`, compact Marketplace markup). The docs/evidence sync commit was deployed after
-  this record and `deploy/deploy.sh --check` reports in sync. AI flags remain disabled;
-  Northgate remains unregistered/unbound; OPS alert destination remains unconfigured.
+  contained the new labels/templates (`View existing rollout plans`, compact Marketplace
+  markup).
+- **Follow-up bugfix release `35b1561`** was deployed with `deploy/deploy.sh` on
+  **2026-12-26 15:30:58 +08:00** (production before: `6698909`); backend unchanged, relay
+  backup `/var/www/backups/mis-sim-20261226-153105.tgz`. `/version.json` = `35b1561`,
+  `/api/health` 200, `/login` 200; the served `DesignScreen` asset contains
+  `href="/applications"` and `href="/infrastructure"` and the `Powerhouse.dc` asset
+  contains 10 `Implement a new program` labels, 0 purchase labels, and the
+  `glyphByKey`/`glyphSrc` enrichment for list and calendar images. The docs/evidence sync
+  commit was deployed after this record and `deploy/deploy.sh --check` reports in sync.
+  AI flags remain disabled; Northgate remains unregistered/unbound; OPS alert destination
+  remains unconfigured.

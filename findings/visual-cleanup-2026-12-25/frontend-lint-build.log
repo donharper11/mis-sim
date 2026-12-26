@@ -3,6 +3,7 @@
 > eslint src --max-warnings=0
 
 
+
 > mis-sim-frontend@0.2.0 build
 > vite build
 
@@ -23,43 +24,43 @@ dist/assets/index-0qEjU7VT.css                           90.20 kB │ gzip:  14.
 dist/assets/ContextBanner-BxH4dKqS.js                     0.29 kB │ gzip:   0.22 kB
 dist/assets/PageTabs-D5HF4yFL.js                          0.35 kB │ gzip:   0.26 kB
 dist/assets/OptionRow-C-cj6QM2.js                         0.60 kB │ gzip:   0.34 kB
-dist/assets/StrategyPage-BEFtQNvZ.js                      0.70 kB │ gzip:   0.43 kB
+dist/assets/StrategyPage-ixxQiZGH.js                      0.70 kB │ gzip:   0.43 kB
 dist/assets/OptionCard-B2036Edt.js                        0.71 kB │ gzip:   0.35 kB
 dist/assets/DetailTable-BnMemUYB.js                       0.78 kB │ gzip:   0.40 kB
-dist/assets/DevComponents-D8DWPpGz.js                     3.34 kB │ gzip:   1.23 kB
-dist/assets/Review-QT3gQsck.js                            3.96 kB │ gzip:   1.58 kB
-dist/assets/LessonPage-Cx33O8Jc.js                        4.48 kB │ gzip:   1.75 kB
-dist/assets/DataHubPage-DaTkLsxE.js                       4.66 kB │ gzip:   1.63 kB
-dist/assets/Coach-wgSfAdmz.js                             6.32 kB │ gzip:   2.11 kB
-dist/assets/InstructorRegistry-CAN-f7yV.js                6.89 kB │ gzip:   2.14 kB
-dist/assets/InstructorGrading-D1pOJFHB.js                 9.49 kB │ gzip:   3.06 kB
-dist/assets/InstructorRoundControl-I2luzjX5.js            9.57 kB │ gzip:   2.80 kB
-dist/assets/InstructorMonitoring-Doibu4ve.js             11.49 kB │ gzip:   3.39 kB
-dist/assets/Debrief-CIB6Fgp2.js                          16.51 kB │ gzip:   4.36 kB
-dist/assets/MarketPage-Cc-IrR_q.js                       17.39 kB │ gzip:   4.87 kB
-dist/assets/EnterpriseMap-SVXdcoWd.js                    17.99 kB │ gzip:   6.16 kB
-dist/assets/Controls-DUQSMDyk.js                         19.38 kB │ gzip:   4.94 kB
-dist/assets/InfrastructurePage-R4taMHes.js               22.47 kB │ gzip:   6.10 kB
-dist/assets/ApplicationsPage-CgZpmCTH.js                 23.04 kB │ gzip:   6.82 kB
-dist/assets/InstructorSetup-7wQatv-w.js                  25.08 kB │ gzip:   6.92 kB
-dist/assets/ResearchPage-BFAFRea8.js                     32.34 kB │ gzip:  11.23 kB
-dist/assets/Rollout-t3x7ILJ2.js                          36.84 kB │ gzip:  13.12 kB
-dist/assets/index-xxtY1rD9.js                            46.82 kB │ gzip:  13.70 kB
+dist/assets/DevComponents-6ycvyjD4.js                     3.34 kB │ gzip:   1.23 kB
+dist/assets/Review-nCZzRyON.js                            3.96 kB │ gzip:   1.58 kB
+dist/assets/LessonPage-DeneDuY-.js                        4.48 kB │ gzip:   1.75 kB
+dist/assets/DataHubPage-B3VQs8eo.js                       4.66 kB │ gzip:   1.63 kB
+dist/assets/Coach-BIYE9i9F.js                             6.32 kB │ gzip:   2.11 kB
+dist/assets/InstructorRegistry-YGIEc9G-.js                6.89 kB │ gzip:   2.13 kB
+dist/assets/InstructorGrading-DK76PvPR.js                 9.49 kB │ gzip:   3.06 kB
+dist/assets/InstructorRoundControl-L5wv58sb.js            9.57 kB │ gzip:   2.80 kB
+dist/assets/InstructorMonitoring-B66YHLZ3.js             11.49 kB │ gzip:   3.39 kB
+dist/assets/Debrief-BqpicU_U.js                          16.51 kB │ gzip:   4.36 kB
+dist/assets/MarketPage-DDl6xGbr.js                       17.39 kB │ gzip:   4.87 kB
+dist/assets/EnterpriseMap-CZJvqG52.js                    17.99 kB │ gzip:   6.16 kB
+dist/assets/Controls--5zMXwkL.js                         19.38 kB │ gzip:   4.94 kB
+dist/assets/InfrastructurePage-mX_A1Nup.js               22.47 kB │ gzip:   6.10 kB
+dist/assets/ApplicationsPage--b6XR1ku.js                 23.04 kB │ gzip:   6.82 kB
+dist/assets/InstructorSetup-BZsdWvM1.js                  25.08 kB │ gzip:   6.92 kB
+dist/assets/ResearchPage-BHbJhAir.js                     32.34 kB │ gzip:  11.23 kB
+dist/assets/Rollout-Cm-hi0ov.js                          36.84 kB │ gzip:  13.12 kB
+dist/assets/index-B0e6kBoh.js                            46.82 kB │ gzip:  13.71 kB
 dist/assets/Strategy.dc-B4Fan831.js                      52.05 kB │ gzip:  13.76 kB
-dist/assets/CompetitionCockpit-20dl2dvL.js               57.42 kB │ gzip:  15.16 kB
+dist/assets/CompetitionCockpit-CgJLuNNn.js               57.42 kB │ gzip:  15.16 kB
 dist/assets/Data.dc-C0mUWsRr.js                          66.67 kB │ gzip:  17.98 kB
 dist/assets/Inbox.dc-D8ltuYWn.js                         76.93 kB │ gzip:  19.23 kB
 dist/assets/Dashboard.dc-B10IX7y0.js                     77.86 kB │ gzip:  20.50 kB
 dist/assets/Training.dc-yUimN9HR.js                      78.11 kB │ gzip:  19.41 kB
 dist/assets/Rollout.dc-DJfwiIk6.js                       79.62 kB │ gzip:  20.97 kB
-dist/assets/Powerhouse.dc-DeW3gC0N.js                    81.43 kB │ gzip:  18.14 kB
 dist/assets/Applications.dc-PS6N0kQb.js                  82.03 kB │ gzip:  25.63 kB
-dist/assets/Market.dc-BEcto3PZ.js                        85.09 kB │ gzip:  23.29 kB
+dist/assets/Powerhouse.dc-k1ApqrPr.js                    82.65 kB │ gzip:  18.30 kB
+dist/assets/Market.dc-CHSd4i8m.js                        85.07 kB │ gzip:  23.29 kB
 dist/assets/Platform.dc-LP5Dn1et.js                     104.14 kB │ gzip:  27.29 kB
 dist/assets/Lab.dc-5oiIaZVy.js                          180.18 kB │ gzip:  44.32 kB
 dist/assets/Research.dc-Qh47Zz6Y.js                     186.71 kB │ gzip:  43.89 kB
 dist/assets/index-b6AlLCiy.js                           204.75 kB │ gzip:  70.21 kB
-dist/assets/DesignScreen-BuNKMl8v.js                    226.24 kB │ gzip:  50.23 kB
+dist/assets/DesignScreen-BZwnOyKy.js                    226.16 kB │ gzip:  50.22 kB
 dist/assets/vendor-DhewvGQ6.js                          295.45 kB │ gzip:  96.59 kB
 dist/assets/DevTokens-6Eekk_uv.js                       433.06 kB │ gzip: 133.48 kB
 dist/assets/DeviceStage3D-CkzjFf2m.js                   563.21 kB │ gzip: 142.23 kB
@@ -68,4 +69,4 @@ dist/assets/DeviceStage3D-CkzjFf2m.js                   563.21 kB │ gzip: 142.
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 4.33s
+✓ built in 4.59s

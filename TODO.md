@@ -1,8 +1,10 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-26. Current deployed launch-readiness code release: **`2fbdbb4`**
-(visual cleanup: purpose-drawn images, Strategy/Objectives tabs, Rollout labels,
-Implement-a-program, compact Powerhouse/Marketplace cards, IT Lab images; previous
+Updated 2026-12-26. Current deployed launch-readiness code release: **`35b1561`**
+(bugfix: Rollout guide links, Powerhouse "Implement a new program", image persistence and
+list/calendar program images; visual cleanup was `2fbdbb4`: purpose-drawn images,
+Strategy/Objectives tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab
+images; previous
 Applications cleanup/Rollout dual landing was `b3a30f2`; corrected flow `c568c30`;
 initial launch-readiness release `674f7ad`; prior audited release `010e957`). The
 launch-readiness branch (QA-03/cap/OPS/AI/PACK/visual refinements and cleanup) was
@@ -136,30 +138,33 @@ pilot, post-audit sign-off). See
   (no item names drawn inside images; long names wrap in cards/wizard options); added
   `Strategy | Objectives` tabs on both 0.9 cockpit and 0.8 Strategy screens; renamed
   Rollout cards to **View existing rollout plans** / **+ Plan a new rollout**; renamed
-  Powerhouse **Implement a program** with compact image cards and a 920 px image-carrying
+  Powerhouse **Implement a new program** with compact image cards and a 920 px image-carrying
   popup; compacted Marketplace cards to essentials with a 1120 px detail popup; added
   LB-01..LB-04 list/detail art. **Microsoft Excel and Access** stays one digest-bound
   0.9 baseline asset; splitting it is deferred to a future pack-version change. Evidence:
   `prove_visual_refinements.py` 5+36, Powerhouse 11+6, Lab 10+6, objectives 9+9, cockpit
   10+12, Ch2 9+6 and rollout proofs passed; image/card DOM sweep and frontend lint/build
-  clean; backend unchanged. Logs/screenshots in `findings/visual-cleanup-2026-12-25/`.
-  Details: [docs/visual-cleanup-2026-12-25.md](docs/visual-cleanup-2026-12-25.md).
+  clean; backend unchanged. Bugfix `35b1561` then fixed Rollout guide 404 links, kept
+  program/Lab images through saves, added images to View programs and the calendar, and
+  finalised **Implement a new program**. Logs/screenshots in
+  `findings/visual-cleanup-2026-12-25/`. Details:
+  [docs/visual-cleanup-2026-12-25.md](docs/visual-cleanup-2026-12-25.md).
 - [x] **PRODUCTION DEPLOYMENT — LAUNCH-READINESS RELEASED THEN CORRECTED FLOW DEPLOYED
   (2026-12-25):** initial launch-readiness release `674f7ad` deployed with `deploy/deploy.sh`
   at `2026-12-25T21:53:35+08:00` (production before release `010e957`); after review the
   corrected decision flow and map drawer preview were released at code commit `c568c30`
   (no backend changes), the Applications cleanup/Rollout dual-landing follow-up at
-  `b3a30f2`, and the visual cleanup at `2fbdbb4` on 2026-12-26, each with its
-  docs/evidence commit in sync. Automatic backups from the initial release: DB
-  `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay
-  `/var/www/backups/mis-sim-20261225-215350.tgz`; visual cleanup relay backup
-  `/var/www/backups/mis-sim-20261226-143335.tgz`. Verified `/api/health` = 200, `/login` =
-  200, `/version.json` = `2fbdbb4`, containers healthy, live
-  `DeviceStage3D`/`three.module` and cleanup templates served, API
-  `AI_*_ENABLED=false`, and `deploy.sh --check` in sync. Evidence:
-  `findings/visual-refinements-2026-12-25/` and
-  `findings/visual-cleanup-2026-12-25/` (`deploy-2fbdbb4.log`, `SUMMARY.md`, proof logs
-  and screenshots).
+  `b3a30f2`, the visual cleanup at `2fbdbb4`, and the Powerhouse/Rollout bugfix at
+  `35b1561` on 2026-12-26, each with its docs/evidence commit in sync. Automatic backups
+  from the initial release: DB `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`;
+  relay `/var/www/backups/mis-sim-20261225-215350.tgz`; visual cleanup relay backups
+  `/var/www/backups/mis-sim-20261226-143335.tgz` and
+  `/var/www/backups/mis-sim-20261226-153105.tgz`. Verified `/api/health` = 200, `/login` =
+  200, `/version.json` = `35b1561`, containers healthy, live `DeviceStage3D`/`three.module`
+  and cleanup templates served, API `AI_*_ENABLED=false`, and `deploy.sh --check` in sync.
+  Evidence: `findings/visual-refinements-2026-12-25/` and
+  `findings/visual-cleanup-2026-12-25/` (`deploy-2fbdbb4.log`, `deploy-35b1561.log`,
+  `SUMMARY.md`, proof logs and screenshots).
 - [ ] **OPT-IN DECISIONS — USER:** AI host opt-in (`AI_*_ENABLED=true` in host `.env`),
   register/bind `northgate_appliances`, and OPS alert destination remain not enabled in
   production.
