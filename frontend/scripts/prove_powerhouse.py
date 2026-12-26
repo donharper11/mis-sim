@@ -176,16 +176,21 @@ def main() -> None:
             main = page.locator("main").first
             expect(main.get_by_text("Programs this round: 0 of 2", exact=True).first).to_be_visible()
             expect(main.get_by_text("0 programs · 0 active · 0 planned this round", exact=True)).to_be_visible()
-            expect(main.get_by_role("button", name=re.compile("Implement a program"))).to_be_visible()
+            expect(main.get_by_role("button", name=re.compile("Implement a new program"))).to_be_visible()
             checks.append("powerhouse: restored nav and live landing")
 
             # Browse 8 programs with the three Table 1.3 asset filters.
-            main.get_by_role("button", name=re.compile("Implement a program")).click()
+            main.get_by_role("button", name=re.compile("Implement a new program")).click()
             page.wait_for_timeout(300)
             main = page.locator("main").first
-            expect(main.get_by_role("heading", name="Implement a program", exact=True)).to_be_visible()
+            expect(main.get_by_role("heading", name="Implement a new program", exact=True)).to_be_visible()
             for code in ("PB-01", "PB-02", "PB-03", "PB-04", "PB-05", "PB-06", "PB-07", "PB-08"):
                 expect(main.get_by_text(code, exact=True).first).to_be_visible()
+            shop_cards = main.locator("button.card")
+            shop_imgs = shop_cards.locator("img")
+            expect(shop_imgs.first).to_be_visible()
+            assert shop_cards.count() >= 8 and shop_imgs.count() == shop_cards.count(), f"shop cards missing images: {shop_imgs.count()} of {shop_cards.count()}"
+            assert shop_imgs.first.evaluate("img => img.complete && img.naturalWidth > 0"), "shop card image not loaded"
             expect(main.get_by_text("Process redesign sprint", exact=True)).to_be_visible()
             expect(main.get_by_text("Industry standards group", exact=True)).to_be_visible()
             main.get_by_role("button", name="Organizational", exact=True).click()
@@ -217,6 +222,8 @@ def main() -> None:
             expect(main.get_by_role("heading", name="Programs", exact=True)).to_be_visible()
             row_pb01 = main.locator("tr", has_text="PB-01")
             expect(row_pb01).to_contain_text("Process redesign sprint")
+            expect(row_pb01.locator("img")).to_be_visible()
+            assert row_pb01.locator("img").evaluate("img => img.complete && img.naturalWidth > 0"), "existing program row image not loaded"
             expect(row_pb01).to_contain_text("Collaboration and email suite")
             expect(row_pb01).to_contain_text("Planned for next round")
             expect(row_pb01).to_contain_text("Round 2")
@@ -224,7 +231,13 @@ def main() -> None:
             checks.append("powerhouse: PB-01 targeted go-live planned")
 
             # Add PB-03; the third program is blocked by the 2-per-round limit.
-            main.get_by_role("button", name="Implement a program").click()
+            main.get_by_role("button", name="Implement a new program").click()
+            page.wait_for_timeout(250)
+            main = page.locator("main").first
+            after_save_cards = main.locator("button.card")
+            after_save_imgs = after_save_cards.locator("img")
+            expect(after_save_imgs.first).to_be_visible()
+            assert after_save_cards.count() >= 8 and after_save_imgs.count() == after_save_cards.count(), f"shop images lost after saving a program: {after_save_imgs.count()} of {after_save_cards.count()}"
             main.get_by_role("button", name=re.compile("Executive roadshow")).click()
             dialog = page.get_by_role("dialog", name="Program details")
             dialog.get_by_role("button", name="Add program").click()
@@ -232,7 +245,7 @@ def main() -> None:
             main = page.locator("main").first
             expect(main.locator("tr", has_text="PB-03")).to_contain_text("Executive roadshow")
             expect(main.get_by_text("Programs this round: 2 of 2", exact=True)).to_be_visible()
-            main.get_by_role("button", name="Implement a program").click()
+            main.get_by_role("button", name="Implement a new program").click()
             main.get_by_role("button", name=re.compile("Innovation challenge")).click()
             dialog = page.get_by_role("dialog", name="Program details")
             expect(dialog.get_by_text("You have committed 2 programs this round", exact=False)).to_be_visible()
@@ -250,7 +263,7 @@ def main() -> None:
             expect(main.get_by_text("Program cancelled before the round closed", exact=False)).to_be_visible()
             expect(main.locator("tr", has_text="PB-03")).to_have_count(0)
             expect(main.get_by_text("Programs this round: 1 of 2", exact=True)).to_be_visible()
-            main.get_by_role("button", name="Implement a program").click()
+            main.get_by_role("button", name="Implement a new program").click()
             main.get_by_role("button", name=re.compile("Decision-rights workshop")).click()
             dialog = page.get_by_role("dialog", name="Program details")
             dialog.get_by_label("Program target").select_option(label="Operations")
@@ -275,6 +288,9 @@ def main() -> None:
             expect(main.get_by_text("Starting next round", exact=True).first).to_be_visible()
             expect(main.get_by_text("Invited:", exact=False).first).to_be_visible()
             expect(main.get_by_text("narrative and non-scoring", exact=False).first).to_be_visible()
+            cal_img = main.locator("section.card img").first
+            expect(cal_img).to_be_visible()
+            assert cal_img.evaluate("img => img.complete && img.naturalWidth > 0"), "calendar event image not loaded"
             checks.append("powerhouse: derived non-scoring calendar")
 
             staff = browser.new_page(viewport={"width": 1440, "height": 1000})
@@ -296,7 +312,7 @@ def main() -> None:
             expect(main.locator("tr", has_text="PB-01")).to_contain_text("Active")
             expect(main.locator("tr", has_text="PB-02")).to_contain_text("Active")
             expect(main.get_by_role("button", name="Cancel")).to_have_count(0)
-            main.get_by_role("button", name="Implement a program").click()
+            main.get_by_role("button", name="Implement a new program").click()
             main.get_by_role("button", name=re.compile("Process redesign sprint")).click()
             dialog = page.get_by_role("dialog", name="Program details")
             expect(dialog.get_by_text("Committed before (1 prior)", exact=False)).to_be_visible()

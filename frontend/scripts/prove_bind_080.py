@@ -188,8 +188,8 @@ def main() -> None:
         page.wait_for_timeout(900)
         main = page.locator("main").first
         expect(main.get_by_role("heading", name="IT Powerhouse", exact=True)).to_be_visible()
-        main.get_by_role("button", name=re.compile("Implement a program")).click()
-        expect(main.get_by_role("heading", name="Implement a program", exact=True)).to_be_visible()
+        main.get_by_role("button", name=re.compile("Implement a new program")).click()
+        expect(main.get_by_role("heading", name="Implement a new program", exact=True)).to_be_visible()
         for code in ("PB-01", "PB-02", "PB-03", "PB-04", "PB-05", "PB-06", "PB-07", "PB-08"):
             expect(main.get_by_text(code, exact=True).first).to_be_visible()
 

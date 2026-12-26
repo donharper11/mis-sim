@@ -480,7 +480,7 @@ async function savePrograms(instanceId, props, facts, programCommands, revision)
     props.live = {
       ...props.live,
       ...mapLive(view),
-      programs: view.programs || props.live.programs,
+      programs: programsWithGlyphs(view.programs || props.live.programs),
     };
     if (view.budget?.available_text) facts.budget = view.budget.available_text;
     return { ok: true, data: view };
@@ -508,7 +508,7 @@ async function saveLab(instanceId, props, facts, labCommands, revision) {
     props.live = {
       ...props.live,
       ...mapLive(view),
-      lab: view.lab || props.live.lab,
+      lab: labWithGlyphs(view.lab || props.live.lab),
     };
     if (view.budget?.available_text) facts.budget = view.budget.available_text;
     return { ok: true, data: view };
