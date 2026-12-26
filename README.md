@@ -84,9 +84,12 @@ older handoffs remain in the repository as history.
     chips (`TPS`, `MIS`, `DSS`, `ESS`, `KMS`, CRM tags) where the pack provides them, with
     no separate Bullwhip/CRM/System-roles/Vendor-demos blocks; the existing Add wizard
     shows images and role chips on options and on the selected system during setup;
-  - **Rollout** follows the dual landing-card pattern: **View new-system rollout plans** and
-    **+ Plan a new system**, with the second card opening a guide that links to Applications
-    and IT infrastructure while keeping rollout limited to new systems;
+  - **Rollout** follows the dual landing-card pattern: **View existing rollout plans** and
+    **+ Plan a new rollout**. The second opens a three-step wizard: choose **Application**
+    or **IT infrastructure**, pick an available or already-planned system from a dropdown,
+    then configure rollout approach, cut-over, licences and complementary rollout assets
+    before reviewing and saving. Rollout remains tied to systems planned this round;
+    training coverage and program design stay on Training;
   - live **Enterprise map** at `/map` with estate/plan nodes, real volume labels (MWh per
     round, users, six master entities, 23 KPI measures), dependency blockers, flow lenses,
     animated active/planned flows and a console drawer whose selected-node view includes a
@@ -132,7 +135,9 @@ older handoffs remain in the repository as history.
   Powerhouse and Marketplace cards with larger image-carrying popups; and added IT Lab
   images. Bugfix release `35b1561` fixed the Rollout guide 404 links, kept program and
   Lab images through saves, added program images to View programs and the program
-  calendar, and set the Powerhouse CTA to **Implement a new program**. The API remains
+  calendar, and set the Powerhouse CTA to **Implement a new program**. Follow-up
+  **`8dc9009`** replaced the Rollout guide with the step-by-step planning wizard and
+  carried a large module illustration onto the IT Lab detail screen. The API remains
   healthy, AI flags remain disabled, Northgate remains
   unregistered/unbound and the docs/evidence commit is in sync. OPS alert
   destination configuration is deferred by user decision. QA-05 final

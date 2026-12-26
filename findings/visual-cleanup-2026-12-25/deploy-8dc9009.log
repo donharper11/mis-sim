@@ -1,0 +1,7 @@
+2026-12-26T17:27:23+08:00 releasing 8dc9009 (local was none, production was c3cea1b)
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+2026-12-26T17:27:32+08:00 live: local=8dc9009 production=8dc9009 public=8dc9009 api=200

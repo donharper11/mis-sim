@@ -6,7 +6,7 @@
     "dashboard rendered a firm-index gauge, all-firm round trend with market-share incumbents, four perspective meters, operating meters and a firm bar chart",
     "infrastructure: landing showed only the two navigational cards; existing list rendered 12 image cards with no legacy blocks; detail modal and add-wizard setup showed the selected-system image (Public cloud)",
     "applications: landing showed only the two navigational cards; existing list rendered 9 image cards with no legacy blocks; detail modal and add-wizard setup showed the selected-system image (SAP S/4HANA Cloud); role tags appear on the application cards and wizard options",
-    "Rollout landing showed the dual-card pattern (View existing rollout plans + Plan a new rollout); the guide dialog linked to Applications and IT infrastructure and kept rollout limited to new systems (0 current-round plans)",
+    "Rollout landing showed the dual-card pattern (View existing rollout plans + Plan a new rollout); the wizard used Application / IT infrastructure radios, a dropdown picker and rollout settings before review (0 current-round plans)",
     "Enterprise Map kept its 48-node 2D map, opened the existing drawer on node click (Public cloud) and showed an inline 3D preview with power controls"
   ],
   "problems": [],
@@ -361,7 +361,7 @@
       "bodyOverflow": 0,
       "offscreen": [],
       "clipped": [],
-      "interactiveCount": 20,
+      "interactiveCount": 21,
       "problems": []
     },
     {
@@ -372,7 +372,7 @@
       "bodyOverflow": 0,
       "offscreen": [],
       "clipped": [],
-      "interactiveCount": 20,
+      "interactiveCount": 21,
       "problems": []
     },
     {
@@ -383,7 +383,7 @@
       "bodyOverflow": 0,
       "offscreen": [],
       "clipped": [],
-      "interactiveCount": 20,
+      "interactiveCount": 21,
       "problems": []
     },
     {

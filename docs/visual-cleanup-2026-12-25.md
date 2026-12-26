@@ -147,3 +147,51 @@ page errors.
   commit was deployed after this record and `deploy/deploy.sh --check` reports in sync.
   AI flags remain disabled; Northgate remains unregistered/unbound; OPS alert destination
   remains unconfigured.
+
+## Follow-up — Rollout planning wizard and Lab detail illustration (2026-12-26, `8dc9009`)
+
+After review, two follow-up items were implemented:
+
+1. **IT Lab detail illustration.** Selecting a Lab module now carries its illustration
+   onto the module detail screen as a large 190 px banner (166 px artwork) below the
+   header, replacing the 116 × 72 thumbnail. The image comes from the existing
+   `glyphSrc` enrichment (`labWithGlyphs`), so it also persists after Lab saves.
+   `prove_lab.py` now asserts every opened module detail shows a loaded illustration of
+   at least 100 px height.
+2. **Rollout `Plan a new rollout` wizard.** The guide dialog and its links to
+   Applications / IT infrastructure were removed. **+ Plan a new rollout** now opens a
+   three-step wizard directly inside Rollout:
+   - **Step 1:** radio buttons choose **Application** or **IT infrastructure**; choosing
+     one reveals a dropdown picker of systems available to plan this round (plus systems
+     already planned this round, labelled accordingly).
+   - **Step 2:** configure rollout approach, cut-over, licences and complementary rollout
+     assets, with training coverage noted as managed on Training.
+   - **Step 3:** review and **Save rollout plan**. Saving adds or updates the round's
+     `model_buy` decision (preserving tier, add-ons and training fields when updating an
+     already-planned system), so the plan appears in **View existing rollout plans** with
+     its image and editable modal. Rollout remains tied to systems planned this round;
+     inherited and already-live systems are not rollout plans.
+
+Verification: `prove_visual_refinements.py` passed 5 functional + 36 responsive checks
+(Rollout wizard radios, dropdown, settings, review, close; no Applications / IT
+infrastructure links); `prove_rollout.py` passed including a full wizard save on the 0.7
+stack, verifying the saved card image and modal; `prove_lab.py` passed 11 checks + 6
+responsive measurements including the detail illustration assertion; `npm run lint` and
+`npm run build` passed. Backend unchanged.
+
+## Production release `8dc9009`
+
+- Code release **`8dc9009`** was deployed with `deploy/deploy.sh` on **2026-12-26
+  17:27:23 +08:00** (production before: `c3cea1b`). Backend was unchanged, so the API was
+  not rebuilt; relay backup `/var/www/backups/mis-sim-20261226-172729.tgz`. Log:
+  `findings/visual-cleanup-2026-12-25/deploy-8dc9009.log`.
+- Post-deploy smoke: `/version.json` returned
+  `{"commit":"8dc9009","built_at":"2026-12-26T17:27:29+08:00"}`, `/api/health` 200,
+  `/login` 200; deployed `DesignScreen-Cnjn8pCF.js` served 200 and contained
+  `Save rollout plan`, `Select an application` and `Select IT infrastructure` (and no
+  `Open Applications` / `Open IT infrastructure` guide links), `Rollout.dc` and
+  `Lab.dc` served 200, and `Lab.dc-BCVGzcHQ.js` contained `Lab illustration`.
+  Smoke log: `findings/visual-cleanup-2026-12-25/smoke-8dc9009.log`.
+- The docs/evidence sync commit was deployed after this record and
+  `deploy/deploy.sh --check` reports in sync. AI flags remain disabled; Northgate remains
+  unregistered/unbound; OPS alert destination remains unconfigured.

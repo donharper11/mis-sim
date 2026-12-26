@@ -59,6 +59,7 @@ Data hub, with Debrief available after advancement.
 | Seeded 0.9 demo tooling | `backend/scripts/advance_pilot_round.py` now drives both 0.8.0 and 0.9.0 sections with calibrated rival scripts; new `backend/scripts/seed_demo_section_090.py` creates a six-team seeded demo section and plays calibrated rounds. Disposable SQLite and PostgreSQL runs passed round 6 (and full 10-round completion) deterministically. |
 | Visual refinements (2026-12-25) | **Builder-verified and corrected after review.** 0.9 dashboard gauge/trend/meters/bar chart; read-only backend `score_trend`/`share_trend`; IT Infrastructure/Applications landing only the two navigational cards with the Powerhouse strip moved to list views; Applications cleaned of legacy Bullwhip/CRM/System-roles/Vendor-demos blocks, with device images and own role chips on existing cards, modal and Add-wizard options/setup; Rollout restored to dual landing cards (View + Plan a new system guide); Enterprise Map stays 2D with an inline 3D preview in the node drawer. `prove_visual_refinements.py` passed 5 functional + 36 responsive checks; cockpit 10+12, decision-screen, rollout, objectives 9+9, Ch2 9+6, Ch9 13+9, Enterprise Map and 96-check responsive proofs passed; lint/build passed. | [Refinements](docs/visual-refinements-2026-12-25.md), `findings/visual-refinements-2026-12-25/` |
 | Visual cleanup (2026-12-25, deployed 2026-12-26 `2fbdbb4`, bugfix `35b1561`) | **Builder-verified.** Purpose-drawn SVG illustrations replace the desktop fallback and all in-image item names across Applications, Infrastructure, Training, Rollout, IT Lab, Powerhouse and Marketplace; long names wrap safely. **Strategy \| Objectives** tabs added to both the 0.9 cockpit and 0.8 Strategy screen. Rollout labels are **View existing rollout plans** / **+ Plan a new rollout**. IT Powerhouse renamed **Implement a new program** with compact image cards and a larger image-carrying popup; Marketplace cards compacted to essentials with a 1120 px detail popup. IT Lab cards/detail gained module art. Proofs passed: visual refinements 5+36, Powerhouse 11+6, Lab 10+6, objectives 9+9, cockpit 10+12, Ch2 9+6, rollout, plus image/card DOM sweep and lint/build; backend unchanged. Bugfix `35b1561` fixed Rollout guide 404 links, kept images through Powerhouse/Lab saves, added images to View programs and the calendar, and finalised the **Implement a new program** CTA. | [Cleanup](docs/visual-cleanup-2026-12-25.md), `findings/visual-cleanup-2026-12-25/` |
+| Rollout wizard + Lab detail (2026-12-26, deployed `8dc9009`) | **Builder-verified.** **+ Plan a new rollout** now opens a three-step wizard directly on Rollout: Application / IT infrastructure radio → dropdown picker of available or already-planned systems → rollout approach, cut-over, licences and complementary rollout assets → review and **Save rollout plan**. Saving adds or updates the round's `model_buy` (preserving tier/add-ons/training when updating a planned system) and the plan appears with its image and editable modal; the guide dialog and Applications / IT infrastructure links were removed. IT Lab module detail now shows a large 190 px illustration carried from the list. Proofs: visual refinements 5+36, Rollout proof including full wizard save and saved-card image/modal, IT Lab 11+6, lint/build; backend unchanged. | [Cleanup](docs/visual-cleanup-2026-12-25.md), `findings/visual-cleanup-2026-12-25/` |
 
 ## Current verification boundary
 
@@ -73,14 +74,16 @@ Data hub, with Debrief available after advancement.
   `1991248`) on 2026-12-25, then after review the corrected decision flow and Enterprise
   Map drawer preview were released at code commit **`c568c30`** (no backend changes), and
   the Applications cleanup/Rollout dual-landing follow-up at **`b3a30f2`**, and the visual
-  cleanup at **`2fbdbb4`** and bugfix **`35b1561`** on 2026-12-26, each with its docs/evidence sync commit deployed;
+  cleanup at **`2fbdbb4`**, bugfix **`35b1561`**, and Rollout wizard / Lab detail follow-up
+  **`8dc9009`** on 2026-12-26, each with its docs/evidence sync commit deployed;
   `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok, `/login` 200, live
   `CompetitionCockpit` and `DeviceStage3D`/`three.module` assets served; `mis-sim-api-1`
   and `mis-sim-db-1` healthy. Release backups:
   `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`; relay
   `/var/www/backups/mis-sim-20261225-215350.tgz`, visual cleanup relay backup
   `/var/www/backups/mis-sim-20261226-143335.tgz`, and bugfix relay backup
-  `/var/www/backups/mis-sim-20261226-153105.tgz`. Production API keeps
+  `/var/www/backups/mis-sim-20261226-153105.tgz`, and Rollout wizard relay backup
+  `/var/www/backups/mis-sim-20261226-172729.tgz`. Production API keeps
   `AI_PRIMARY_ENABLED=false`, `AI_FALLBACK_ENABLED=false`, `AI_LOCAL_ENABLED=false`;
   Northgate remains unregistered/unbound and OPS alert destination remains unconfigured.
 - 2026-12-25 launch-readiness checks: QA-03 focused tests 15 passed; auth/cross-instance
@@ -101,8 +104,11 @@ Data hub, with Debrief available after advancement.
   passed 1154 tests (49 skipped) with all guards green. 2026-12-25/26 visual cleanup:
   purpose-drawn images and no in-image item names, Strategy/Objectives tabs, renamed
   Rollout labels, Implement-a-new-program, compact Powerhouse/Marketplace cards, and IT Lab
-  images; `prove_visual_refinements.py` 5+36, Powerhouse 11+6, Lab 10+6, objectives 9+9,
-  cockpit 10+12, Ch2 9+6 and rollout proofs passed; lint/build clean; logs are in
+  images; follow-up `8dc9009` added the Rollout planning wizard (radio → dropdown →
+  rollout settings → save) and the large IT Lab detail illustration;
+  `prove_visual_refinements.py` 5+36, Powerhouse 11+6, Lab 11+6, objectives 9+9,
+  cockpit 10+12, Ch2 9+6 and rollout (including wizard save) proofs passed; lint/build
+  clean; logs are in
   `findings/visual-refinements-2026-12-25/`, `findings/visual-cleanup-2026-12-25/`,
   `findings/ai-pack-launch-2026-12-25/`, `findings/qa-03-closure-2026-12-25/` and
   `findings/competitive-0.9.0-release-2026-12-25/`.
