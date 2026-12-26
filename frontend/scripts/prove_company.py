@@ -139,13 +139,13 @@ def main() -> None:
         page.get_by_role("link", name="Rollout", exact=True).click()
         expect(page.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
         main = page.locator("main").first
-        for text in ("View existing rollout plans", "Rollout applies to new systems only"):
+        for text in ("View existing rollout plans", "Review rollout plans for applications and IT infrastructure"):
             expect(main.get_by_text(text, exact=False).first).to_be_visible()
-        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
+        expect(main.get_by_role("button", name=re.compile(r"Plan a new rollout")).first).to_be_visible()
         main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
         expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
-        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
-        expect(main.get_by_text("No new systems are planned this round.", exact=False).first).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Plan a new rollout")).first).to_be_visible()
+        expect(main.get_by_text("No rollout plans yet.", exact=False).first).to_be_visible()
         for inherited_card in ("Dell PowerEdge servers", "Sage 300", "Perimeter firewall", "Microsoft Exchange email"):
             expect(main.get_by_role("button", name=re.compile(inherited_card))).to_have_count(0)
 

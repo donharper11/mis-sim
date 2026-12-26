@@ -16,8 +16,8 @@ It verifies:
    CRM, System-roles or Vendor-demos blocks leak below. Add opens the existing wizard with
    images and role tags on options and on the selected-system summary.
 3. Rollout follows the dual landing-card pattern: View existing rollout plans plus a
-   Plan a new rollout guide that points to Applications or IT infrastructure while keeping
-   rollout limited to new systems.
+   Plan a new rollout step-by-step wizard (Application / IT infrastructure radios, a
+   dropdown picker, then rollout settings and review).
 4. The Enterprise Map stays a 2D map with the existing drawer; the drawer itself shows a
    3D preview of the selected node with power controls.
 """
@@ -278,36 +278,54 @@ def check_rollout(page, results, problems, checks):
     if not any("View existing rollout plans" in text for text in big_text):
         problems.append(f"Rollout landing missing View card: {big_text}")
     if not any("Plan a new rollout" in text for text in big_text):
-        problems.append(f"Rollout landing missing Plan a new rollout guide card: {big_text}")
+        problems.append(f"Rollout landing missing Plan a new rollout wizard card: {big_text}")
     page.screenshot(path=str(OUT / "rollout-landing.jpg"), type="jpeg", quality=80)
     problems.extend(check_responsive(page, results, "rollout-landing", widths=(1440, 1024, 720)))
 
     page.get_by_role("button", name="Plan a new rollout", exact=False).click()
-    guide = page.get_by_role("dialog", name="Plan a new rollout")
-    expect(guide).to_be_visible()
-    expect(guide.get_by_role("link", name="Open Applications", exact=True)).to_be_visible()
-    expect(guide.get_by_role("link", name="Open IT infrastructure", exact=True)).to_be_visible()
-    page.screenshot(path=str(OUT / "rollout-guide.jpg"), type="jpeg", quality=80)
-    guide.get_by_role("button", name="Close", exact=True).click()
-    expect(guide).to_be_hidden()
+    wizard = page.get_by_role("dialog", name="Plan a new rollout")
+    expect(wizard).to_be_visible()
+    expect(wizard.get_by_role("link", name="Open Applications", exact=True)).to_have_count(0)
+    expect(wizard.get_by_role("link", name="Open IT infrastructure", exact=True)).to_have_count(0)
+    expect(wizard.get_by_role("radio", name=re.compile("Application"))).to_be_visible()
+    expect(wizard.get_by_role("radio", name=re.compile("IT infrastructure"))).to_be_visible()
+    expect(wizard.get_by_role("combobox")).to_have_count(0)
+    wizard.get_by_role("radio", name=re.compile("Application")).click()
+    app_pick = wizard.get_by_role("combobox", name="Select an application")
+    expect(app_pick).to_be_visible()
+    if app_pick.locator("option").count() < 2:
+        problems.append("Rollout application picker has no options")
+    else:
+        app_pick.select_option(index=1)
+        page.wait_for_timeout(300)
+        selected_img = wizard.locator(".dc-wizard-selection img")
+        expect(selected_img).to_be_visible()
+        if not selected_img.evaluate("img => img.complete && img.naturalWidth > 0"):
+            problems.append("Rollout selected system image did not load")
+    page.screenshot(path=str(OUT / "rollout-wizard-step1.jpg"), type="jpeg", quality=80)
+    wizard.get_by_role("button", name=re.compile("Next: rollout settings")).click()
+    expect(wizard.get_by_text("Rollout approach", exact=False).first).to_be_visible()
+    expect(wizard.get_by_text("Cut-over", exact=False).first).to_be_visible()
+    expect(wizard.get_by_text("Licences, percent", exact=False).first).to_be_visible()
+    expect(wizard.locator(".dc-wizard-selection img")).to_be_visible()
+    page.screenshot(path=str(OUT / "rollout-wizard-step2.jpg"), type="jpeg", quality=80)
+    wizard.get_by_role("button", name="Next: review").click()
+    expect(wizard.get_by_role("button", name="Save rollout plan")).to_be_visible()
+    page.screenshot(path=str(OUT / "rollout-wizard-step3.jpg"), type="jpeg", quality=80)
+    wizard.get_by_role("button", name="Close", exact=True).click()
+    expect(wizard).to_be_hidden()
 
-    # The guide links must land on the real SPA routes (not a 404 prototype filename).
+    # IT infrastructure uses the same radio -> dropdown -> rollout settings flow.
     page.get_by_role("button", name="Plan a new rollout", exact=False).click()
-    guide = page.get_by_role("dialog", name="Plan a new rollout")
-    expect(guide).to_be_visible()
-    guide.get_by_role("link", name="Open Applications", exact=True).click()
-    page.wait_for_url("**/applications")
-    expect(page.get_by_role("button", name=re.compile("View existing applications")).first).to_be_visible()
-    page.goto(f"{BASE}/rollout")
-    page.wait_for_timeout(1100)
-    page.get_by_role("button", name="Plan a new rollout", exact=False).click()
-    guide = page.get_by_role("dialog", name="Plan a new rollout")
-    expect(guide).to_be_visible()
-    guide.get_by_role("link", name="Open IT infrastructure", exact=True).click()
-    page.wait_for_url("**/infrastructure")
-    expect(page.get_by_role("button", name=re.compile("View existing infrastructure")).first).to_be_visible()
-    page.goto(f"{BASE}/rollout")
-    page.wait_for_timeout(1100)
+    wizard = page.get_by_role("dialog", name="Plan a new rollout")
+    expect(wizard).to_be_visible()
+    wizard.get_by_role("radio", name=re.compile("IT infrastructure")).click()
+    infra_pick = wizard.get_by_role("combobox", name="Select IT infrastructure")
+    expect(infra_pick).to_be_visible()
+    if infra_pick.locator("option").count() < 2:
+        problems.append("Rollout IT infrastructure picker has no options")
+    wizard.get_by_role("button", name="Close", exact=True).click()
+    expect(wizard).to_be_hidden()
 
     page.get_by_role("button", name="View existing rollout plans", exact=False).click()
     expect(page.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
@@ -315,18 +333,18 @@ def check_rollout(page, results, problems, checks):
     if list_info["legacy"]:
         problems.append(f"Rollout list leaked legacy content: {list_info['legacy']}")
     if list_info["cards"] == 0:
-        empty_guide = page.get_by_role("button", name="+ Plan a new rollout", exact=True)
-        expect(empty_guide).to_be_visible()
-        empty_guide.click()
+        empty_add = page.get_by_role("button", name="+ Plan a new rollout", exact=True).first
+        expect(empty_add).to_be_visible()
+        empty_add.click()
         expect(page.get_by_role("dialog", name="Plan a new rollout")).to_be_visible()
-        page.get_by_role("button", name="Close plan-a-new-rollout guide", exact=True).click()
+        page.get_by_role("dialog", name="Plan a new rollout").get_by_role("button", name="Close", exact=True).click()
         expect(page.get_by_role("dialog", name="Plan a new rollout")).to_be_hidden()
     else:
         if list_info["cardsWithImg"] != list_info["cards"]:
             problems.append(f"Rollout list cards missing images: {list_info['cards']} cards, {list_info['cardsWithImg']} images")
     page.screenshot(path=str(OUT / "rollout-list.jpg"), type="jpeg", quality=80)
     problems.extend(check_responsive(page, results, "rollout-list", widths=(1440, 1024, 720)))
-    checks.append(f"Rollout landing showed the dual-card pattern (View existing rollout plans + Plan a new rollout); the guide dialog linked to Applications and IT infrastructure and kept rollout limited to new systems ({list_info['cards']} current-round plans)")
+    checks.append(f"Rollout landing showed the dual-card pattern (View existing rollout plans + Plan a new rollout); the wizard used Application / IT infrastructure radios, a dropdown picker and rollout settings before review ({list_info['cards']} current-round plans)")
 
 
 def main() -> None:

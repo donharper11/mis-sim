@@ -153,6 +153,11 @@ def open_lab(page, main) -> None:
 def open_module(main, code: str, name: str) -> None:
     main.get_by_role("button", name=re.compile(rf"{code}.*{re.escape(name)}")).click()
     expect(main.get_by_role("heading", name=name, exact=True)).to_be_visible()
+    illustration = main.locator("section[aria-label='Lab illustration'] img")
+    expect(illustration).to_be_visible()
+    assert illustration.evaluate("img => img.complete && img.naturalWidth > 0"), f"{code} detail illustration did not load"
+    box = illustration.bounding_box()
+    assert box and box["height"] >= 100, f"{code} detail illustration is too small: {box}"
 
 
 def back_to_lab(main) -> None:
@@ -209,6 +214,7 @@ def main() -> None:
 
             # LB-01 full lifecycle with config-change-clears-Tested.
             open_module(main, "LB-01", "Server virtualization")
+            checks.append("lab: selected module carries its illustration onto the detail screen")
             expect(main.get_by_text("✓ On-premises refresh or Hybrid platform live", exact=False)).to_be_visible()
             expect(main.get_by_text("round 3", exact=False).first).to_be_visible()
             main.get_by_role("button", name="Buy LB-01").click()

@@ -36,14 +36,6 @@ export const LIVE_PLAN_MARKUP = `
 <span style="font-size:13px;color:#626F86;margin-top:auto">{{planAddMeta}}</span>
 </button>
 </sc-if>
-<sc-if value="{{planShowRolloutGuide}}" hint-placeholder-val="{{ false }}">
-<button type="button" class="big" onClick="{{planOpenRolloutGuide}}" style="border:2px dashed #85B8FF;display:flex;flex-direction:column;gap:12px;min-height:230px">
-<span class="dc-tile" style="width:46px;height:46px;background:#0C66E4;color:#fff;font-size:22px">+</span>
-<span style="font-size:22px;font-weight:700">+ Plan a new rollout</span>
-<span style="font-size:14px;color:#44546F;line-height:1.5">New systems are planned on Applications or IT infrastructure. Add one there, then return here to plan its rollout, cut-over and rollout assets.</span>
-<span style="font-size:13px;color:#626F86;margin-top:auto">Rollout applies to new systems only</span>
-</button>
-</sc-if>
 </div>
 <sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{planMsg}}</p></sc-if>
 </sc-if>
@@ -73,7 +65,7 @@ export const LIVE_PLAN_MARKUP = `
 </div>
 </sc-if>
 <sc-if value="{{planNoItems}}" hint-placeholder-val="{{ false }}">
-<div class="dc-card" style="max-width:760px;border-style:dashed;background:#F7F8FA;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">0</span><p role="status" style="margin:0;font-size:14px;line-height:1.5;color:#172B4D;flex:1 1 300px">{{planEmptyText}}</p><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if><sc-if value="{{planRolloutGuideEnabled}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planOpenRolloutGuide}}">+ Plan a new rollout</button></sc-if></div>
+<div class="dc-card" style="max-width:760px;border-style:dashed;background:#F7F8FA;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="dc-tile" style="background:#E9F2FF;color:#0C66E4">0</span><p role="status" style="margin:0;font-size:14px;line-height:1.5;color:#172B4D;flex:1 1 300px">{{planEmptyText}}</p><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if></div>
 </sc-if>
 <sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:13px;color:#216E4E">{{planMsg}}</p></sc-if>
 </sc-if>
@@ -109,6 +101,25 @@ export const LIVE_PLAN_MARKUP = `
 <p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{planWizardIntro}}</p>
 <sc-if value="{{planWizardCostNote}}" hint-placeholder-val="{{ false }}"><div style="border:1px solid #DCE3EC;border-radius:8px;padding:12px 14px;background:#F7F9FC;font-size:13px;color:#44546F;line-height:1.55">{{planWizardCostNote}}</div></sc-if>
 <sc-if value="{{planStepPick}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{planStepPickRollout}}" hint-placeholder-val="{{ false }}">
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+<legend style="font-size:14px;font-weight:700;color:#172B4D;padding:0;margin-bottom:8px">What are you planning a rollout for?</legend>
+<div role="radiogroup" aria-label="Rollout system type" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">
+<sc-for list="{{planRolloutClassOptions}}" as="c"><button type="button" role="radio" aria-checked="{{c.checked}}" onClick="{{c.pick}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{c.border}};background:{{c.bg}};border-radius:7px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px"><span style="width:18px;height:18px;border-radius:50%;border:2px solid {{c.ring}};background:#fff;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px;box-sizing:border-box"><span style="width:8px;height:8px;border-radius:50%;background:{{c.dot}}"></span></span><span><strong style="display:block;font-size:15px">{{c.label}}</strong><span style="display:block;font-size:12px;color:#5E6B81;line-height:1.4">{{c.description}}</span></span></button></sc-for>
+</div>
+</fieldset>
+<sc-if value="{{planRolloutHasClass}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px;max-width:560px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#172B4D">{{planRolloutPickLabel}}
+<select aria-label="{{planRolloutPickLabel}}" value="{{planDraft.optionKey}}" onChange="{{planSetRolloutOption}}" style="font:inherit;font-size:14px;font-weight:400;min-height:40px;border:1px solid #C7CCD4;border-radius:4px;padding:0 8px;background:#fff;color:#172B4D"><option value="">Choose…</option><sc-for list="{{planRolloutPickOptions}}" as="o"><option value="{{o.v}}">{{o.label}}</option></sc-for></select>
+</label>
+<sc-if value="{{planRolloutPickEmpty}}" hint-placeholder-val="{{ false }}"><div role="status" style="border:1px dashed #C7CCD4;border-radius:7px;padding:12px 14px;background:#F7F8FA;font-size:13px;color:#44546F">{{planRolloutPickEmptyText}}</div></sc-if>
+<div style="font-size:12px;color:#5E6B81;line-height:1.45">{{planRolloutPickNote}}</div>
+</div>
+</sc-if>
+<sc-if value="{{planRolloutNoClass}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#5E6B81">Choose Application or IT infrastructure above to open the system picker.</div></sc-if>
+</sc-if>
+<sc-if value="{{planStepPickCards}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{planHasGated}}" hint-placeholder-val="{{ false }}">
 <div style="border-left:3px solid #5E4DB2;background:#FAFBFD;border-radius:0 6px 6px 0;padding:8px 11px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between"><span style="flex:1 1 260px;font-size:12px;color:#44546F;line-height:1.45"><strong style="color:#172B4D">Strategic objectives unlock specialized systems.</strong> Choose up to three objectives in Strategy to unlock options marked <strong>Needs objective</strong>.</span><a href="/strategy" class="btn" style="border:1px solid #B3D4FF;background:#fff;color:#0055CC;text-decoration:none;display:inline-flex;align-items:center;padding:4px 10px;font-size:12px;white-space:nowrap">Open Strategy</a></div>
 </sc-if>
@@ -116,6 +127,7 @@ export const LIVE_PLAN_MARKUP = `
 <sc-for list="{{planOptions}}" as="o"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{o.border}};background:{{o.bg}};border-radius:7px;padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden"><span style="display:flex;align-items:center;justify-content:center;width:100%;height:92px;background:linear-gradient(150deg,#F7FBFF 0%,#E8F1FC 100%);border-bottom:1px solid #E4ECF5;padding:5px 8px;box-sizing:border-box"><img src="{{o.glyphSrc}}" alt="" style="display:block;width:100%;height:82px;object-fit:contain"></span><span style="display:flex;flex-direction:column;gap:5px;padding:10px 12px 12px"><span style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><strong style="font-size:14px;line-height:1.25;overflow-wrap:anywhere;min-width:0;flex:1">{{o.name}}</strong><span class="dc-chip" style="background:{{o.statusBg}};color:{{o.statusFg}};white-space:nowrap;flex:none">{{o.status}}</span></span><span style="font-size:12px;color:#5E6B81">{{o.meta}}</span><sc-if value="{{o.roleText}}" hint-placeholder-val="{{ false }}"><span aria-label="{{o.roleText}}" title="{{o.roleTooltip}}" style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{o.roleTags}}" as="rt"><span class="dc-role-chip" style="font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;background:#F3F0FF;color:#5E4DB2">{{rt}}</span></sc-for></span></sc-if><span style="font-size:12px;color:#44546F;line-height:1.4">{{o.detail}}</span></span></button></sc-for>
 </div>
 <sc-if value="{{planNoOptions}}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #C7CCD4;border-radius:7px;padding:14px;background:#F7F8FA;font-size:13px;color:#44546F">{{planNoOptionsText}}</div></sc-if>
+</sc-if>
 </sc-if>
 <sc-if value="{{planStepConfig}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{planWizardShowDelivery}}" hint-placeholder-val="{{ false }}">
@@ -417,26 +429,6 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planModal.inheritedPlan}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planModal.saveReplacement}}" style="opacity:{{planModal.saveReplacementOpacity}}">{{planModal.saveReplacementLabel}}</button></sc-if>
 <sc-if value="{{planModal.editable}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planModal.save}}" style="opacity:{{planModal.saveOpacity}}">{{planModal.saveLabel}}</button></sc-if>
 </footer>
-</div>
-</div>
-</sc-if>
-<sc-if value="{{planRolloutGuideOpen}}" hint-placeholder-val="{{ false }}">
-<div style="position:fixed;inset:0;background:rgba(9,30,66,.58);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60">
-<div role="dialog" aria-modal="true" aria-label="Plan a new rollout" class="card" style="width:min(620px,96vw);max-height:92vh;overflow:auto;padding:22px 24px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 20px 56px rgba(9,30,66,.30);border-top:4px solid #0C66E4">
-<header style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start">
-<div>
-<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E6B81">Rollout · new systems only</div>
-<h2 style="margin:2px 0 0;font-size:21px;font-weight:700;line-height:1.25;color:#172B4D">Plan a new rollout</h2>
-</div>
-<button type="button" aria-label="Close plan-a-new-rollout guide" onClick="{{planCloseRolloutGuide}}" style="font:inherit;border:1px solid #DCDFE4;background:#fff;color:#44546F;border-radius:6px;width:32px;height:32px;cursor:pointer;font-size:18px;line-height:1;flex:none">×</button>
-</header>
-<p style="margin:0;font-size:14px;color:#44546F;line-height:1.55">Rollout plans are set up for systems newly planned in this round. Add the application or IT infrastructure investment first; it will then appear in View existing rollout plans with its rollout approach, cut-over, licences and complementary assets ready to configure.</p>
-<p style="margin:0;font-size:13px;color:#5E6B81;line-height:1.5">Inherited systems and systems already live from earlier rounds are not rollout plans.</p>
-<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;border-top:1px solid #DCDFE4;padding-top:14px">
-<button type="button" class="btn" onClick="{{planCloseRolloutGuide}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Close</button>
-<a href="/applications" class="btn primary" style="text-decoration:none">Open Applications</a>
-<a href="/infrastructure" class="btn" style="border:1px solid #B3D4FF;background:#fff;color:#0055CC;text-decoration:none">Open IT infrastructure</a>
-</div>
 </div>
 </div>
 </sc-if>

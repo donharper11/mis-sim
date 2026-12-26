@@ -138,8 +138,8 @@ def main() -> None:
         # Rollout: new systems only; same saved decision appears with its delivery details.
         page.get_by_role("link", name="Rollout", exact=True).click()
         expect(main.get_by_role("heading", name="Rollout", exact=True)).to_be_visible()
-        expect(main.get_by_role("button", name=re.compile(r"Add a new rollout plan"))).to_have_count(0)
-        expect(main.get_by_text("Rollout applies to new systems only", exact=False).first).to_be_visible()
+        expect(main.get_by_role("button", name=re.compile(r"Plan a new rollout")).first).to_be_visible()
+        expect(main.get_by_text("Review rollout plans for applications and IT infrastructure", exact=False).first).to_be_visible()
         main.get_by_role("button", name=re.compile(r"View existing rollout plans")).click()
         expect(main.get_by_role("heading", name="View existing rollout plans", exact=True)).to_be_visible()
         filters = main.get_by_role("group", name="Filter by asset class")

@@ -39,13 +39,13 @@ const CONFIG = {
   rollout: {
     title: "Rollout", tag: "Laudon ch. 1, Table 1.3",
     viewLabel: "View existing rollout plans", addLabel: "Plan a new rollout",
-    needs: null, inherited: "none", rolloutNewOnly: true, showAdd: false,
-    viewDesc: "Rollout plans for systems newly planned this round across Applications and IT infrastructure. Open one to set its rollout approach, cut-over, licences and rollout assets.",
-    addDesc: "Plan a new rollout by adding an application or IT infrastructure investment first. Rollout applies to new systems only.",
-    addMeta: "Rollout applies to new systems only",
-    landingDesc: "Review rollout plans for newly planned systems, or plan a new rollout. Rollout applies to new systems only; inherited and already-live systems are not rollout plans.",
-    listDesc: "New systems planned this round. Choose one to set its rollout approach, cut-over, licences and rollout assets.",
-    emptyText: "No new systems are planned this round. Plan a new rollout by adding an application or IT infrastructure investment first, then return here to set its rollout.",
+    needs: null, inherited: "none", rolloutNewOnly: false, showAdd: true,
+    viewDesc: "Rollout plans for applications and IT infrastructure planned this round. Open one to set its rollout approach, cut-over, licences and rollout assets.",
+    addDesc: "Choose whether you are planning an application or IT infrastructure rollout, pick the system, then configure its rollout settings.",
+    addMeta: "3 short steps · saved for this round",
+    landingDesc: "Review rollout plans for applications and IT infrastructure, or plan a new rollout in three steps.",
+    listDesc: "Rollout plans planned this round. Choose one to set its rollout approach, cut-over, licences and rollout assets.",
+    emptyText: "No rollout plans yet. Plan a new rollout to choose an application or IT infrastructure item and configure its rollout settings.",
     wizardTitle: "Plan a new rollout",
   },
   infrastructure: {
@@ -637,7 +637,7 @@ export function planVals(self, kind, opts) {
 
   const draft = st.liveDraft || {
     ...defaults,
-    optionKey: "", rollout: defaultRollout,
+    optionKey: "", rollout: defaultRollout, rolloutType: "",
     cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
     train: kind === "training" ? 100 : 80, licences: 100,
   };
@@ -790,6 +790,57 @@ export function planVals(self, kind, opts) {
       };
     });
 
+  // Rollout wizard step 1: choose Application or IT infrastructure, then pick from a
+  // dropdown of systems available to plan this round (plus any already planned this round).
+  const rolloutType = draft.rolloutType || "";
+  const rolloutPlannedIds = new Set(buys.map((row) => row.option));
+  const rolloutClasses = [
+    { key: "application", label: "Application", description: "Department applications such as ERP, CRM, BI and collaboration." },
+    { key: "infrastructure", label: "IT infrastructure", description: "Shared platforms, data, AI, network, edge and knowledge services." },
+  ].map((row) => {
+    const on = rolloutType === row.key;
+    return {
+      key: row.key, label: row.label, description: row.description,
+      checked: on ? "true" : "false",
+      border: on ? "2px solid #0C66E4" : "1px solid #DCDFE4",
+      bg: on ? "#E9F2FF" : "#fff",
+      ring: on ? "#0C66E4" : "#8590A2",
+      dot: on ? "#0C66E4" : "transparent",
+      pick: () => {
+        if (rolloutType === row.key) return;
+        self.setState({ liveDraft: { ...draft, rolloutType: row.key, optionKey: "" }, liveError: "" });
+      },
+    };
+  });
+  const rolloutPickPool = products.filter((p) => {
+    if ((p.assetClass || "application") !== rolloutType) return false;
+    return rolloutPlannedIds.has(p.id) || p.status === "available";
+  }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const rolloutPickOptions = rolloutPickPool.map((p) => ({
+    v: p.id,
+    label: `${p.name}${rolloutPlannedIds.has(p.id) ? " · planned this round" : ""}`,
+  }));
+  const setRolloutOption = (event) => {
+    const value = String(event.target.value || "");
+    const existing = buys.find((row) => row.option === value) || null;
+    const patch = { optionKey: value };
+    if (existing) {
+      patch.rollout = existing.rollout || draft.rollout;
+      patch.cutover = existing.cutover || draft.cutover;
+      patch.train = String(Math.round(Number(existing.train != null ? existing.train : 0.8) * 100));
+      patch.licences = String(Math.round(Number(existing.licences != null ? existing.licences : 1) * 100));
+      for (const row of rolloutAssetOptions) {
+        const field = `rollout_${row.key}`;
+        patch[field] = String(existing[field] != null ? existing[field] : 0);
+      }
+    } else {
+      patch.train = "80";
+      patch.licences = "100";
+      for (const row of rolloutAssetOptions) patch[`rollout_${row.key}`] = "0";
+    }
+    self.setState({ liveDraft: { ...draft, ...patch }, liveError: "" });
+  };
+
   function persist(nextBuys, successMessage, nextTraining) {
     if (locked) { self.setState({ liveError: "This round is locked." }); return; }
     if (saving) return;
@@ -819,7 +870,7 @@ export function planVals(self, kind, opts) {
       liveWizardFrom: from,
       liveDraft: {
         ...defaults,
-        optionKey: "", rollout: defaultRollout,
+        optionKey: "", rollout: defaultRollout, rolloutType: "",
         cutover: (cutoverOpts[0] && cutoverOpts[0].v) || "",
         train: kind === "training" ? 100 : 80, licences: 100,
       },
@@ -831,14 +882,6 @@ export function planVals(self, kind, opts) {
       liveView: st.liveWizardFrom || "landing", liveStep: 0, liveDraft: null,
       liveError: "", liveMsg: "",
     });
-  }
-
-  function openRolloutGuide() {
-    self.setState({ liveRolloutGuideOpen: true });
-  }
-
-  function closeRolloutGuide() {
-    self.setState({ liveRolloutGuideOpen: false });
   }
 
   function back() {
@@ -853,14 +896,20 @@ export function planVals(self, kind, opts) {
   function wizardNext() {
     if (liveView !== "wizard") return;
     if (liveStep === 0 && !draft.optionKey) {
-      self.setState({ liveError: "Choose a system before continuing." });
+      const message = kind === "rollout"
+        ? (draft.rolloutType ? "Choose a system from the dropdown before continuing." : "Select Application or IT infrastructure before continuing.")
+        : "Choose a system before continuing.";
+      self.setState({ liveError: message });
       return;
     }
     self.setState({ liveStep: Math.min(2, liveStep + 1), liveError: "" });
   }
 
   function wizardSave() {
-    if (!draft.optionKey) { self.setState({ liveError: "Choose a system before saving." }); return; }
+    if (!draft.optionKey) {
+      self.setState({ liveError: kind === "rollout" ? "Choose an application or IT infrastructure item before saving." : "Choose a system before saving." });
+      return;
+    }
     if (kind === "training" && selectedTarget) {
       const training = {
         train: clampPct(draft.train) / 100,
@@ -890,17 +939,19 @@ export function planVals(self, kind, opts) {
       persist(buys, "Training program saved for this round.", nextTraining);
       return;
     }
+    const currentBuy = kind === "rollout" ? (buys.find((row) => row.option === draft.optionKey) || null) : null;
     const buy = {
       ...defaults,
+      ...(currentBuy || {}),
       option: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
-      train: clampPct(draft.train) / 100, licences: clampPct(draft.licences) / 100,
-      tier: draft.tier || defaults.tier,
-      addons: sanitizeAddons(decisionFields, draft.addons, selectedProduct),
-      training_format: draft.training_format || defaults.training_format,
-      training_provider: draft.training_provider || defaults.training_provider,
-      training_hours: intInRange(draft.training_hours, 2, 40),
-      training_practice: intInRange(draft.training_practice, 0, 100),
-      training_coach: intInRange(draft.training_coach, 0, 100),
+      train: currentBuy ? currentBuy.train : clampPct(draft.train) / 100, licences: clampPct(draft.licences) / 100,
+      tier: (currentBuy && currentBuy.tier) || draft.tier || defaults.tier,
+      addons: currentBuy && currentBuy.addons ? currentBuy.addons : sanitizeAddons(decisionFields, draft.addons, selectedProduct),
+      training_format: (currentBuy && currentBuy.training_format) || draft.training_format || defaults.training_format,
+      training_provider: (currentBuy && currentBuy.training_provider) || draft.training_provider || defaults.training_provider,
+      training_hours: currentBuy && currentBuy.training_hours != null ? currentBuy.training_hours : intInRange(draft.training_hours, 2, 40),
+      training_practice: currentBuy && currentBuy.training_practice != null ? currentBuy.training_practice : intInRange(draft.training_practice, 0, 100),
+      training_coach: currentBuy && currentBuy.training_coach != null ? currentBuy.training_coach : intInRange(draft.training_coach, 0, 100),
       rollout_redesign: intInRange(draft.rollout_redesign, 0, 100),
       rollout_rights: intInRange(draft.rollout_rights, 0, 100),
       rollout_project_team: intInRange(draft.rollout_project_team, 0, 100),
@@ -909,7 +960,12 @@ export function planVals(self, kind, opts) {
       rollout_incentives: intInRange(draft.rollout_incentives, 0, 100),
     };
     const nextBuys = buys.filter((row) => row.option !== draft.optionKey).concat([buy]);
-    persist(nextBuys, kind === "training" ? "Training program saved for this round." : `${selectedProduct ? selectedProduct.name : "Plan"} saved for this round.`);
+    const success = kind === "training"
+      ? "Training program saved for this round."
+      : kind === "rollout"
+        ? `${selectedProduct ? selectedProduct.name + " rollout plan" : "Rollout plan"} saved for this round.`
+        : `${selectedProduct ? selectedProduct.name : "Plan"} saved for this round.`;
+    persist(nextBuys, success);
   }
 
   const modalRaw = st.liveModal || null;
@@ -1345,7 +1401,7 @@ export function planVals(self, kind, opts) {
     : kind === "training"
       ? ["1 Select system", "2 Training coverage", "3 Review and save"]
       : kind === "rollout"
-        ? ["1 Select system", "2 Rollout approach", "3 Review and save"]
+        ? ["1 Select application or IT infrastructure", "2 Rollout settings", "3 Review and save"]
         : ["1 Select capability", "2 Tier and add-ons", "3 Review and save"];
   const steps = stepLabels.map((label, index) => {
     const done = index < liveStep;
@@ -1458,12 +1514,16 @@ export function planVals(self, kind, opts) {
     planShowFilters: showFilters,
     planFilters,
     planShowAdd: cfg.showAdd !== false,
-    planRolloutNewOnly: !!cfg.rolloutNewOnly,
-    planRolloutGuideEnabled: kind === "rollout",
-    planShowRolloutGuide: kind === "rollout" && baseView === "landing",
-    planRolloutGuideOpen: kind === "rollout" && !!st.liveRolloutGuideOpen,
-    planOpenRolloutGuide: openRolloutGuide,
-    planCloseRolloutGuide: closeRolloutGuide,
+    planRolloutNewOnly: false,
+    planRolloutClassOptions: rolloutClasses,
+    planRolloutType: rolloutType,
+    planRolloutHasClass: rolloutType === "application" || rolloutType === "infrastructure",
+    planRolloutNoClass: !rolloutType,
+    planRolloutPickLabel: rolloutType === "application" ? "Select an application" : "Select IT infrastructure",
+    planRolloutPickOptions: rolloutPickOptions,
+    planRolloutPickEmpty: !!(rolloutType && rolloutPickOptions.length === 0),
+    planRolloutPickEmptyText: rolloutType === "application" ? "No application is available to plan this round." : "No IT infrastructure option is available to plan this round.",
+    planRolloutPickNote: "Saving adds the selected system to this round's plan with the standard tier and default training; tier, add-ons and training remain editable on their own screens.",
     planEmptyText: cfg.emptyText,
     planMsg: liveMsg, planError: liveView === "wizard" ? liveError : "",
     planBack: back,
@@ -1472,14 +1532,16 @@ export function planVals(self, kind, opts) {
     planSteps: steps,
     planWizardTitle: cfg.wizardTitle,
     planWizardSelection: wizardSelection,
-    planWizardHasSelection: !!wizardSelection && liveStep > 0,
+    planWizardHasSelection: !!wizardSelection && (liveStep > 0 || kind === "rollout"),
     planWizardEyebrow: `${cfg.title} · new decision`,
     planWizardStepLine: `Step ${liveStep + 1} of 3`,
     planWizardClose: closeWizard,
     planWizardIntro: liveStep === 0
       ? (kind === "training"
         ? "Choose a new system planned this round or an existing inherited/owned system to train."
-        : `Choose the ${kind === "infrastructure" ? "shared enterprise option" : "department application"} to add for the next round.${uniqueNeedHint ? ` Available here: ${uniqueNeedHint}.` : ""}`)
+        : kind === "rollout"
+          ? "Choose whether you are planning an application or IT infrastructure rollout, then pick the system from the dropdown."
+          : `Choose the ${kind === "infrastructure" ? "shared enterprise option" : "department application"} to add for the next round.${uniqueNeedHint ? ` Available here: ${uniqueNeedHint}.` : ""}`)
       : liveStep === 1
         ? (kind === "training" && draftExistingTarget
           ? "Set training coverage and program design for this existing system. Rollout and cut-over do not apply; only training is charged this round."
@@ -1492,6 +1554,8 @@ export function planVals(self, kind, opts) {
               : "Set the infrastructure tier and add-on slider levels. Rollout, cut-over, training and licences are configured on their own screens.")
         : "Check the details. Saving records the decision for this round; it takes effect when the round closes.",
     planStepPick: liveView === "wizard" && liveStep === 0,
+    planStepPickCards: liveView === "wizard" && liveStep === 0 && kind !== "rollout",
+    planStepPickRollout: liveView === "wizard" && liveStep === 0 && kind === "rollout",
     planStepConfig: liveView === "wizard" && liveStep === 1,
     planStepReview: liveView === "wizard" && liveStep === 2,
     planOptions: optionChoices,
@@ -1550,6 +1614,7 @@ export function planVals(self, kind, opts) {
     planSetTrainingCoach: (event) => setDraft({ training_coach: String(intInRange(event.target.value, 0, 100)) }),
     planRolloutOpts: rolloutOpts, planCutoverOpts: cutoverOpts,
     planSetRollout: (event) => self.setState({ liveDraft: { ...draft, rollout: event.target.value }, liveError: "" }),
+    planSetRolloutOption: setRolloutOption,
     planSetCutover: (event) => self.setState({ liveDraft: { ...draft, cutover: event.target.value }, liveError: "" }),
     planSetTrain: (event) => self.setState({ liveDraft: { ...draft, train: String(clampPct(event.target.value)) }, liveError: "" }),
     planSetLicences: (event) => self.setState({ liveDraft: { ...draft, licences: String(clampPct(event.target.value)) }, liveError: "" }),
@@ -1611,12 +1676,12 @@ export function planVals(self, kind, opts) {
     planNextLabel: liveStep === 0
       ? (draft.optionKey
         ? (kind === "training" ? "Next: training coverage"
-          : kind === "rollout" ? "Next: rollout approach"
+          : kind === "rollout" ? "Next: rollout settings"
             : "Next: configure add-ons")
         : "Choose a system")
       : "Next: review",
     planNextOpacity: liveStep === 0 && !draft.optionKey ? ".55" : "1",
-    planSaveLabel: saving ? "Saving…" : "Save for this round",
+    planSaveLabel: saving ? "Saving…" : (kind === "rollout" ? "Save rollout plan" : "Save for this round"),
     planSaveOpacity: saving ? ".5" : "1",
     planModalOpen: !!planModal,
     planModal,
