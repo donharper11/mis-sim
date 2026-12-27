@@ -124,15 +124,15 @@ then use the Enterprise map to see what still blocks progress next round.
 The deterministic ten-round decision, progression and grading workflow is available for
 rehearsal and class use, including the 0.9 competitive cockpit: one-time Orientation,
 Dashboard tabs (Overview, Industry, Stakeholders, Reports), unit KPIs current vs target,
-strategy/objective fit and opening-snapshot reports before the first close. The **Coach &
-interviews** page (`/coach`) adds a textbook coach filtered to your course's active chapters
-and a stakeholder interview roster. **AI coach & interviews** stays in the navigation on
-every page. The **Stakeholder interviews** tab lists the 8 authored case stakeholders (Tom
-Becker, Ana Petrova, Ines Moreau, Grace Liu and others); picking one shows a reply grounded
-in your team's current state. Replies are non-scoring and are not Inbox requests. The 0.9
-student Inbox is now **Ethics & challenges** and contains only the 13 ethics/social
-challenges; the authored management-level request messages are hidden. Grounded narration
-appears inside **Dashboard → Reports** after a close and links relevant textbook chapters.
+strategy/objective fit and opening-snapshot reports before the first close. The **AI coach**
+page (`/coach`) adds a textbook coach filtered to your course's active chapters. In 0.9.0
+the navigation item is **AI coach** and the page shows **Textbook coach** only;
+Stakeholder interviews is not part of the 0.9 student view. 0.8 sections keep their
+Inbox-era **AI coach & interviews** tab with the 8 authored case stakeholders. AI replies
+are non-scoring and never recommend a decision. The 0.9 student Inbox is now **Ethics &
+challenges** and contains only the 13 ethics/social challenges; the authored management-level
+request messages are hidden. Grounded narration appears inside **Dashboard → Reports**
+after a close and links relevant textbook chapters.
 
 AI is optional and may be switched off by your instructor or be temporarily unavailable.
 When it is off, the page shows an authored fallback and marks it clearly; narration never

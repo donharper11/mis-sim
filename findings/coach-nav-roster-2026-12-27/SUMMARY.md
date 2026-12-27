@@ -1,5 +1,7 @@
 # AI coach navigation and stakeholder interview roster — 2026-12-27
 
+> Follow-up `5d67f2f` removed Stakeholder interviews from the 0.9 student view per instructor decision; 0.8 keeps it. See `findings/ai-coach-09-only-2026-12-27/SUMMARY.md`.
+
 ## Root causes
 
 - **AI coach menu unstable:** React pages (`DesignShell`) rendered the **AI coach & interviews**
