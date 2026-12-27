@@ -1,6 +1,6 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-27. Current deployed code release: **`a51b889`** (UI headers, Business Units and Ethics layout). Prior releases: `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
+Updated 2026-12-27. Current deployed code release: **`956de03`** (AI coach nav stability + Stakeholder interviews roster). Prior releases: `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
 program images), `2fbdbb4` (visual cleanup: purpose-drawn images, Strategy/Objectives
 tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab images), `b3a30f2`
 (Applications cleanup/Rollout dual landing), `c568c30` (corrected decision flow),
@@ -20,6 +20,16 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-27 — AI coach nav stability and Stakeholder interviews roster
+
+- [x] **AI COACH / STAKEHOLDER INTERVIEWS — DEPLOYED (2026-12-27, `956de03`):** inject
+  **AI coach & interviews** into embedded `.dc.html` sidebars and route `Coach.dc.html` to
+  `/coach` so navigation is stable across React and embedded pages; keep the 8 authored
+  personas in the 0.9 hidden-requests Inbox payload so Stakeholder interviews shows its
+  roster; deterministic persona replies no longer reference hidden Inbox requests.
+  Backend targeted 43 passed; proof 16 functional + 34 responsive/tab checks; lint/build;
+  production `956de03`. Evidence: `findings/coach-nav-roster-2026-12-27/`.
 
 ## 2026-12-27 — UI headers, Business Units, Ethics & challenges layout
 

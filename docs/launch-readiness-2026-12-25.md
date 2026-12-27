@@ -8,13 +8,13 @@ observed human pilot and post-audit sign-off).**
 
 ## Current production state
 
-- Live release: UI headers, Business Units and Ethics layout code release **`a51b889`** deployed
-  2026-12-27 via `deploy/deploy.sh`. Prior releases: 0.9 Inbox cleanup / Ethics & challenges `dd4cf9e` (2026-12-27), Dashboard/Reports refinement `5c1811f` (2026-12-27), Rollout wizard / Lab detail `8dc9009` (2026-12-26),
+- Live release: AI coach nav stability + Stakeholder interviews roster code release **`956de03`** deployed
+  2026-12-27 via `deploy/deploy.sh`. Prior releases: UI headers/Business Units/Ethics layout `a51b889` (docs sync `b24b6f9`), 0.9 Inbox cleanup / Ethics & challenges `dd4cf9e` (2026-12-27), Dashboard/Reports refinement `5c1811f` (2026-12-27), Rollout wizard / Lab detail `8dc9009` (2026-12-26),
   visual-cleanup bugfix `35b1561`, visual cleanup `2fbdbb4`, Applications-cleanup/Rollout dual
   landing `b3a30f2`, corrected flow `c568c30`, initial launch-readiness `674f7ad`, and the
   prior audited release `010e957`. The docs/evidence commit for the latest correction is kept
   in sync and `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok;
-  `/login` 200 (HTML `Cache-Control: no-store, no-cache, must-revalidate`); `/version.json` = `a51b889`; live `CompetitionCockpit` and updated
+  `/login` 200 (HTML `Cache-Control: no-store, no-cache, must-revalidate`); `/version.json` = `956de03`; live `CompetitionCockpit` and updated
   Dashboard/Reports, Data quality & governance, Business Units and Ethics & challenges templates served. Release backups:
   `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`,
   `/var/www/backups/mis-sim-20261225-215350.tgz`, visual-cleanup relay backup

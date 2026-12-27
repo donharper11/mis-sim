@@ -37,9 +37,13 @@ while you are editing. If a save reports that the round changed, reload before c
 - **Enterprise map** — live picture of systems, units, costs, flows, dependencies and
   blockers. Click any node to open its details; click another node to switch.
 - **Ethics & challenges** — the Chapter 4 ethics and social challenges that arrive with
-  each round. Choose a response and record your reasoning; responses apply when the round
-  closes. The old authored manager request messages are hidden in 0.9.0, and there is no
-  navigation badge.
+  each round: 13 in total across rounds 1–10 (1, 1, 2, 1, 1, 1, 2, 1, 2, 1). They accumulate
+  as rounds advance, and unanswered challenges stay open. Responses are saved for your
+  **team**, not for an individual student: any team member's saved response applies the
+  tradeoff to the shared firm when the round closes, and optional notes are non-scoring
+  narration. Challenge responses are not separately graded per student; the instructor's
+  grade comes from the team result (with instructor overrides). The old authored manager
+  request messages are hidden in 0.9.0, and there is no navigation badge.
 - **Business Units** — **Business Unit Profiles** and **Department briefs** (what each unit
   does, what it uses today and what it is judged on) and process walks for Quellis.
 - **Strategy** — the competitive strategy your team intends to follow.
@@ -122,10 +126,13 @@ rehearsal and class use, including the 0.9 competitive cockpit: one-time Orienta
 Dashboard tabs (Overview, Industry, Stakeholders, Reports), unit KPIs current vs target,
 strategy/objective fit and opening-snapshot reports before the first close. The **Coach &
 interviews** page (`/coach`) adds a textbook coach filtered to your course's active chapters
-and a stakeholder interview roster. The 0.9 student Inbox is now **Ethics & challenges**
-and contains only the 13 ethics/social challenges; the authored management-level request
-messages are hidden. Grounded narration appears inside **Dashboard → Reports** after a
-close and links relevant textbook chapters.
+and a stakeholder interview roster. **AI coach & interviews** stays in the navigation on
+every page. The **Stakeholder interviews** tab lists the 8 authored case stakeholders (Tom
+Becker, Ana Petrova, Ines Moreau, Grace Liu and others); picking one shows a reply grounded
+in your team's current state. Replies are non-scoring and are not Inbox requests. The 0.9
+student Inbox is now **Ethics & challenges** and contains only the 13 ethics/social
+challenges; the authored management-level request messages are hidden. Grounded narration
+appears inside **Dashboard → Reports** after a close and links relevant textbook chapters.
 
 AI is optional and may be switched off by your instructor or be temporarily unavailable.
 When it is off, the page shows an authored fallback and marks it clearly; narration never
