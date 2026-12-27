@@ -365,9 +365,17 @@ export default function EnterpriseMap({ transformation }) {
                       <g key={edge.id} className={`em-edge is-${edge.lens} is-${edge.state}`} style={{ opacity }}>
                         <path d={edge.d} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dashed ? "6 5" : undefined} markerEnd={edgeMarker(edge)} filter={connected ? "url(#em-glow)" : undefined} />
                         {animate ? (
-                          <circle r={connected ? 3.6 : 2.5} fill={packetColor} opacity={edge.state === "legacy" ? 0.65 : 1}>
-                            <animateMotion dur={`${packetDuration(edge, edge.index)}s`} begin={`${(edge.index % 5) * 0.45}s`} repeatCount="indefinite" path={edge.d} />
-                          </circle>
+                          <>
+                            <path d={edge.d} fill="none" stroke={packetColor} strokeWidth={connected ? 2 : 1.25}
+                                  strokeDasharray="1.5 10" strokeLinecap="round" opacity={connected ? 0.9 : 0.64}
+                                  className="em-edge-trace" />
+                            <circle r={connected ? 6.5 : 4.4} fill={packetColor} opacity={0.18}>
+                              <animateMotion dur={`${packetDuration(edge, edge.index)}s`} begin={`${(edge.index % 5) * 0.45}s`} repeatCount="indefinite" path={edge.d} />
+                            </circle>
+                            <circle r={connected ? 3.6 : 2.5} fill={packetColor} opacity={edge.state === "legacy" ? 0.65 : 1}>
+                              <animateMotion dur={`${packetDuration(edge, edge.index)}s`} begin={`${(edge.index % 5) * 0.45}s`} repeatCount="indefinite" path={edge.d} />
+                            </circle>
+                          </>
                         ) : null}
                       </g>
                     );

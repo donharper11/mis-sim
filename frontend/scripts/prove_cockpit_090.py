@@ -550,6 +550,28 @@ def main() -> None:
         brief.get_by_role("button", name="Close", exact=True).click()
         checks.append("Business Units > Department briefs shows unit overview columns and dialog without the old static KPI table")
 
+        # Business Units > Process walk floor facelift keeps the existing controls/data.
+        page.goto(f"{BASE}/research")
+        page.wait_for_timeout(1000)
+        page.get_by_text("Walk a process", exact=True).first.click()
+        page.wait_for_timeout(900)
+        page.get_by_role("tab", name=re.compile("Walk the floor")).click()
+        page.wait_for_timeout(900)
+        expect(page.locator(".walk-floor-card")).to_be_visible()
+        expect(page.locator(".walk-floor-stage")).to_be_visible()
+        expect(page.locator(".walk-floor-svg")).to_be_visible()
+        if page.locator(".walk-pin").count() < 1:
+            raise SystemExit("Process walk floor has no pin controls")
+        if page.locator(".walk-route").count() < 1:
+            raise SystemExit("Process walk floor has no route segments")
+        expect(page.locator(".walk-truck")).to_have_count(1)
+        expect(page.get_by_role("button", name="Start the walk again", exact=True)).to_be_visible()
+        page.get_by_role("tab", name=re.compile("The process")).click()
+        page.wait_for_timeout(400)
+        expect(page.get_by_role("button", name="Play the order", exact=True)).to_be_visible()
+        expect(page.get_by_role("group", name="Speed", exact=True)).to_be_visible()
+        checks.append("Process walk floor facelift preserves existing playback/speed/step controls and adds depth, route flow and tactile pins")
+
         # 0.9 hides authored Inbox requests and shows only Ethics & challenges.
         page.goto(f"{BASE}/inbox")
         page.wait_for_timeout(1000)
@@ -605,7 +627,16 @@ def main() -> None:
         expect(page.get_by_text("Enterprise Nervous System", exact=True)).to_have_count(0)
         expect(page.locator(".design-shell__topbar")).to_contain_text("IT budget")
         expect(page.locator(".design-shell__topbar")).to_contain_text("Decisions lock")
-        checks.append("Enterprise map uses the standard topbar and blue-icon page header")
+        expect(page.locator(".em-node").first).to_be_visible()
+        if page.locator(".em-edge-trace").count() < 1:
+            raise SystemExit("Enterprise map flow traces missing while pulse is running")
+        expect(page.get_by_role("button", name="Pause pulse", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Pause pulse", exact=True).click()
+        expect(page.locator(".em-edge-trace")).to_have_count(0)
+        page.get_by_role("button", name="Resume pulse", exact=True).click()
+        if page.locator(".em-edge-trace").count() < 1:
+            raise SystemExit("Enterprise map flow traces did not return after resuming pulse")
+        checks.append("Enterprise map uses the standard topbar/header and animated flow traces respond to the existing pulse control")
 
         # Responsive sweep across the 0.9 cockpit routes and Dashboard tabs.
         def layout_problems(info):

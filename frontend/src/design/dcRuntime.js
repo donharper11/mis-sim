@@ -221,6 +221,25 @@ input[type="range"].dc-range:focus-visible{outline:2px solid #85B8FF;outline-off
 @keyframes dcBlink{0%,100%{opacity:1}50%{opacity:.55}}
 @keyframes dcScan{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
 @keyframes dcDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea{transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+select:hover,input:not([type=checkbox]):not([type=radio]):not([type=range]):hover,textarea:hover{border-color:#85B8FF}
+select:focus-visible,input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible,textarea:focus-visible{outline:2px solid #85B8FF;outline-offset:1px}
+input[type="range"]{accent-color:#0C66E4}
+input[type="range"].dc-range::-webkit-slider-thumb{transition:transform .14s ease,box-shadow .14s ease}
+input[type="range"].dc-range:hover::-webkit-slider-thumb{transform:scale(1.12);box-shadow:0 2px 8px rgba(12,102,228,.42)}
+input[type="range"].dc-range:active::-webkit-slider-thumb{transform:scale(1.04)}
+input[type="range"].dc-range::-moz-range-thumb{transition:transform .14s ease,box-shadow .14s ease}
+input[type="range"].dc-range:hover::-moz-range-thumb{transform:scale(1.12);box-shadow:0 2px 8px rgba(12,102,228,.42)}
+.btn,.chipq,.tier,.lnk{transition:transform .12s ease,box-shadow .14s ease,border-color .16s ease,background-color .16s ease,color .16s ease}
+.btn:not([aria-disabled="true"]):not(:disabled):hover,.chipq:hover,.tier:hover{box-shadow:0 3px 8px rgba(9,30,66,.12)}
+.btn:not([aria-disabled="true"]):not(:disabled):active,.chipq:active,.tier:active{transform:translateY(1px)}
+.opt,.mod,.big{transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
+@media (prefers-reduced-motion: no-preference){
+  .opt:hover,.mod:hover,.big:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(9,30,66,.12)}
+}
+@media (prefers-reduced-motion: reduce){
+  select,input,textarea,.btn,.chipq,.tier,.lnk,.opt,.mod,.big,input[type="range"].dc-range::-webkit-slider-thumb,input[type="range"].dc-range::-moz-range-thumb{transition:none}
+}
 `;
   return { wrapper, css, Component };
 }
