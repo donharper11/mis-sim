@@ -83,7 +83,7 @@ export function ScoreGauge({ value, opening, delta, roundLabel, rank, advantage,
         <span className="dash-round-chip">{roundLabel}</span>
       </div>
       <div className="dash-gauge-wrap">
-        <svg viewBox="0 0 284 178" role="img" aria-label={`Firm index ${pct(fraction)}${rank ? `, rank ${rank}` : ""}`}>
+        <svg viewBox="0 0 284 152" role="img" aria-label={`Firm index ${pct(fraction)}${rank ? `, rank ${rank}` : ""}`}>
           <defs>
             <linearGradient id={`gauge-${gradientId}`} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#FF8B00" />

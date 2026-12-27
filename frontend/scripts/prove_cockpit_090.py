@@ -313,6 +313,11 @@ def main() -> None:
         expect(page.get_by_role("tab", name="Overview", exact=True)).to_have_attribute("aria-selected", "true")
         for heading in ("Where the firm stands", "Balanced Scorecard", "Industry Overview"):
             expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+        gauge = page.locator("section[aria-label='Firm index gauge']")
+        hub_box = gauge.locator("svg circle").first.bounding_box()
+        value_box = gauge.locator(".dash-gauge-value strong").bounding_box()
+        if not hub_box or not value_box or hub_box["y"] + hub_box["height"] > value_box["y"] + 1:
+            raise SystemExit(f"Firm index gauge pointer hub overlaps value: hub={hub_box} value={value_box}")
         expect(page.locator(".dash-stat-strip")).to_contain_text("Revenue")
         expect(page.locator(".dash-stat-strip")).not_to_contain_text("—")
         checks.append("first login showed the one-time Orientation; Dashboard opened to Overview with Firm index, Trend, Balanced Scorecard and Industry Overview and none of the removed round/opening/strategy sections")
