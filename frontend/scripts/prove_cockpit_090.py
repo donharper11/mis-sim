@@ -270,7 +270,13 @@ def main() -> None:
         page.wait_for_function("() => location.pathname !== '/login'")
         page.wait_for_timeout(900)
         expect(page.locator("[data-competition-cockpit]")).to_be_visible()
-        expect(page.get_by_text("Competition cockpit", exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", name="Dashboard", exact=True)).to_be_visible()
+        expect(page.locator(".design-page-head__icon")).to_be_visible()
+        expect(page.locator(".design-page-head__desc")).to_contain_text("Firm performance")
+        expect(page.locator(".design-shell__topbar")).to_contain_text("IT budget")
+        expect(page.locator(".design-shell__topbar")).to_contain_text("Decisions lock")
+        expect(page.locator(".design-shell__topbar")).to_contain_text("Round 1 of 10")
+        expect(page.get_by_text("Competition cockpit", exact=False)).to_have_count(0)
 
         orient = page.get_by_role("dialog", name="Orientation", exact=True)
         expect(orient).to_be_visible()
@@ -286,6 +292,13 @@ def main() -> None:
             expect(page.get_by_text(removed, exact=False)).to_have_count(0)
         expect(page.get_by_role("link", name="Debrief", exact=True)).to_have_count(0)
         expect(page.get_by_role("link", name="Ethics & challenges", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Business Units", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Research", exact=True)).to_have_count(0)
+        nav_links = [text.strip() for text in page.locator("nav.side a.nav").all_inner_texts()]
+        if "Business Units" not in nav_links or "Marketplace" not in nav_links:
+            raise SystemExit(f"Business Units or Marketplace missing from nav: {nav_links}")
+        if nav_links.index("Business Units") < nav_links.index("Marketplace"):
+            raise SystemExit(f"Business Units should follow Marketplace: {nav_links}")
         expect(page.get_by_role("link", name="Data quality & governance", exact=True)).to_be_visible()
         expect(page.get_by_role("tab", name="Overview", exact=True)).to_have_attribute("aria-selected", "true")
         for heading in ("Where the firm stands", "Balanced Scorecard", "Industry Overview"):
@@ -334,15 +347,15 @@ def main() -> None:
         expect(first_unit).to_contain_text("85.0%")
         expect(first_unit).to_contain_text("Target 99.0%")
         expect(first_unit).to_contain_text("Gap")
-        first_unit.get_by_role("button", name="Case brief", exact=True).click()
-        brief_dialog = page.get_by_role("dialog", name="Case brief: Inbound logistics", exact=True)
+        first_unit.get_by_role("button", name="Department brief", exact=True).click()
+        brief_dialog = page.get_by_role("dialog", name="Department brief: Inbound logistics", exact=True)
         expect(brief_dialog).to_be_visible()
         expect(brief_dialog.get_by_text("Uses today", exact=True)).to_be_visible()
         expect(brief_dialog.get_by_text("Judged on", exact=True)).to_be_visible()
         expect(brief_dialog.get_by_text("Measures it owns", exact=False)).to_have_count(0)
         brief_dialog.get_by_role("button", name="Close", exact=True).click()
         expect(brief_dialog).to_be_hidden()
-        checks.append("Reports > Unit KPIs showed nine unit cards with current vs target values and a Case brief dialog without static KPI tables")
+        checks.append("Reports > Unit KPIs showed nine unit cards with current vs target values and a Department brief dialog without static KPI tables")
 
         for tab, markers in (
             ("Score", ("Firm performance measures", "Measure drivers", "Standing")),
@@ -374,6 +387,13 @@ def main() -> None:
         # Strategy fit editing: choose an objective, save, and change strategy while free.
         page.get_by_role("link", name="Strategy", exact=True).first.click()
         page.wait_for_function("() => location.pathname === '/strategy'")
+        expect(page.get_by_role("heading", name="Strategy", exact=True)).to_be_visible()
+        expect(page.locator(".design-page-head__icon")).to_be_visible()
+        expect(page.locator(".design-page-head__desc")).to_contain_text("Choose how the firm competes")
+        expect(page.locator(".cc-topbar")).to_have_count(0)
+        expect(page.get_by_text("Competition cockpit", exact=False)).to_have_count(0)
+        expect(page.get_by_text("Budget left", exact=False)).to_have_count(0)
+        expect(page.locator(".design-shell__topbar")).to_contain_text("IT budget")
         fit = page.locator("section[aria-label='Strategy and objective fit']")
         expect(fit).to_be_visible()
         expect(page.get_by_role("tab", name="Strategy", exact=True)).to_have_attribute("aria-selected", "true")
@@ -492,25 +512,28 @@ def main() -> None:
         expect(page.get_by_text("System security and monitoring are configured separately", exact=False).first).to_be_visible()
         checks.append("Data quality & governance sits under Decisions with Data quality and Governance tabs, entity dependencies and no query/clean console")
 
-        # Research > Case briefs: overview only, no static KPI table.
+        # Business Units > Department briefs: overview only, no static KPI table.
         page.goto(f"{BASE}/research")
         page.wait_for_timeout(1200)
-        page.get_by_text("Case briefs", exact=True).first.click()
+        expect(page.get_by_role("heading", name="Business Unit Profiles", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Business Units", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Research", exact=True)).to_have_count(0)
+        page.get_by_text("Department briefs", exact=True).first.click()
         page.wait_for_timeout(400)
-        expect(page.get_by_role("heading", name="Case briefs", exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", name="Department briefs", exact=True)).to_be_visible()
         headers = [text.strip().lower() for text in page.locator("table thead th").all_inner_texts()]
         for needed in ("code", "unit", "what it does", "uses today", "judged on"):
             if needed not in headers:
-                raise SystemExit(f"Research Case briefs missing column {needed}: {headers}")
+                raise SystemExit(f"Department briefs missing column {needed}: {headers}")
         if "manager" in headers or "staff" in headers:
-            raise SystemExit(f"Research Case briefs kept staffing columns: {headers}")
+            raise SystemExit(f"Department briefs kept staffing columns: {headers}")
         page.locator("table tbody tr button").first.click()
-        brief = page.get_by_role("dialog", name="Case brief")
+        brief = page.get_by_role("dialog", name="Department brief")
         expect(brief).to_be_visible()
         expect(brief.get_by_text("Judged on", exact=True)).to_be_visible()
         expect(brief.get_by_text("Measures it owns", exact=False)).to_have_count(0)
         brief.get_by_role("button", name="Close", exact=True).click()
-        checks.append("Research > Case briefs shows unit overview columns and dialog without the old static KPI table")
+        checks.append("Business Units > Department briefs shows unit overview columns and dialog without the old static KPI table")
 
         # 0.9 hides authored Inbox requests and shows only Ethics & challenges.
         page.goto(f"{BASE}/inbox")
@@ -523,8 +546,29 @@ def main() -> None:
         expect(page.get_by_role("group", name="Inbox filters", exact=True)).to_have_count(0)
         expect(page.get_by_role("heading", name="Ethics & social challenges", exact=True)).to_have_count(0)
         expect(page.get_by_text("Cameras and facial recognition on Line 2", exact=False).first).to_be_visible()
+        expect(page.locator(".challenge-page-head")).to_be_visible()
+        expect(page.locator(".challenge-card").first).to_be_visible()
+        expect(page.locator(".challenge-scenario").first).to_contain_text("Scenario")
+        expect(page.locator(".challenge-scenario").first).to_contain_text("Cameras and facial recognition on Line 2")
+        expect(page.locator(".challenge-response").first).to_contain_text("Your response")
+        expect(page.locator(".challenge-response").first).to_contain_text("Choose a response")
+        scenario_box = page.locator(".challenge-scenario").first.bounding_box()
+        response_box = page.locator(".challenge-response").first.bounding_box()
+        if not scenario_box or not response_box or response_box["x"] <= scenario_box["x"] + 100:
+            raise SystemExit(f"Challenge scenario and response are not separated into two panes: {scenario_box} {response_box}")
         expect(page.locator("nav .badge")).to_have_count(0)
         checks.append("0.9 navigation shows Ethics & challenges only: authored Inbox requests hidden, ethics/social challenges retained, no nav badge")
+
+        # Enterprise map uses the same standard topbar and blue-icon page header.
+        page.goto(f"{BASE}/map")
+        page.wait_for_timeout(1200)
+        expect(page.get_by_role("heading", name="Enterprise map", exact=True)).to_be_visible()
+        expect(page.locator(".design-page-head__icon")).to_be_visible()
+        expect(page.locator(".design-page-head__desc")).to_contain_text("Live operating picture")
+        expect(page.get_by_text("Enterprise Nervous System", exact=True)).to_have_count(0)
+        expect(page.locator(".design-shell__topbar")).to_contain_text("IT budget")
+        expect(page.locator(".design-shell__topbar")).to_contain_text("Decisions lock")
+        checks.append("Enterprise map uses the standard topbar and blue-icon page header")
 
         # Responsive sweep across the 0.9 cockpit routes and Dashboard tabs.
         def layout_problems(info):
@@ -571,7 +615,7 @@ def main() -> None:
                     problems.append(f"/ [tab {tab}] @ {width}: {'; '.join(row_problems)}")
                 responsive.append({"width": width, "path": f"/ [tab {tab}]", **info, "problems": row_problems})
             if width in (1440, 720):
-                for path in ("/data", "/research", "/inbox"):
+                for path in ("/data", "/research", "/inbox", "/map"):
                     page.goto(f"{BASE}{path}")
                     page.wait_for_timeout(1000)
                     info = page.evaluate(MEASURE)

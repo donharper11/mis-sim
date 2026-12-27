@@ -74,6 +74,40 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 .lnk{font:inherit;font-weight:600;color:#0C66E4;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
 .lnk:hover{text-decoration:underline}
 .sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
+.challenge-page-head{max-width:1080px;padding:18px 20px;box-sizing:border-box}
+.challenge-section{display:flex;flex-direction:column;gap:14px;max-width:1080px}
+.challenge-list{display:flex;flex-direction:column;gap:14px}
+.challenge-card{overflow:hidden}
+.challenge-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:stretch}
+.challenge-scenario{padding:20px 22px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.challenge-response{padding:18px 20px;background:#F7F8F9;border-left:1px solid #DCDFE4;display:flex;flex-direction:column;gap:10px;min-width:0}
+.challenge-metadata{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.challenge-title{margin:0;font-size:18px;font-weight:700;line-height:1.35;color:#172B4D;overflow-wrap:anywhere}
+.challenge-round{font-size:12px;color:#626F86}
+.challenge-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#5E6B81;margin-top:2px}
+.challenge-prompt{margin:0;font-size:14px;line-height:1.6;color:#253858}
+.challenge-facts{margin:0;padding-left:18px;font-size:13px;color:#44546F;line-height:1.55}
+.challenge-saved{border:1px solid #DCDFE4;border-radius:4px;padding:11px 12px;background:#fff;display:flex;flex-direction:column;gap:4px;min-width:0}
+.challenge-saved-heading{font-size:11px;font-weight:700;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em}
+.challenge-saved-choice{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.challenge-saved-effect,.challenge-saved-tradeoff{font-size:12px;color:#44546F;line-height:1.45}
+.challenge-saved-note,.challenge-saved-status{font-size:12px;color:#5E6B81;line-height:1.45;overflow-wrap:anywhere}
+.challenge-answer-set{border:0;margin:0;padding:0;min-width:0}
+.challenge-answer-set legend{font-size:13px;font-weight:600;padding:0;margin-bottom:7px;color:#172B4D}
+.challenge-choices{display:flex;flex-direction:column;gap:8px}
+.challenge-choice{font:inherit;text-align:left;cursor:pointer;border-radius:4px;color:#172B4D;padding:10px 11px;display:flex;flex-direction:column;gap:3px;min-width:0;white-space:normal}
+.challenge-choice:hover{border-color:#85B8FF!important}
+.challenge-choice-label{font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.challenge-choice-detail{font-size:12px;color:#44546F;line-height:1.45}
+.challenge-choice-tradeoff{font-size:12px;color:#7F5F01;line-height:1.45}
+.challenge-choice-effect{font-size:12px;color:#5E6B81;line-height:1.45}
+.challenge-note-label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#172B4D}
+.challenge-note-label textarea{font:inherit;font-size:12px;font-weight:400;border:1px solid #C7CCD4;border-radius:3px;padding:7px;line-height:1.45;resize:vertical;width:100%;box-sizing:border-box}
+.challenge-save-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.challenge-save-msg{font-size:12px;color:#216E4E}
+.challenge-problem{margin:0;font-size:12px;color:#AE2E24}
+.challenge-footnote{margin:0;font-size:12px;color:#626F86;line-height:1.5}
+@media (max-width:900px){.challenge-grid{grid-template-columns:1fr}.challenge-response{border-left:0;border-top:1px solid #DCDFE4}}
 </style>
 </helmet>
 <div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
@@ -84,7 +118,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <a class="nav" href="Debrief.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>Debrief</a>
 
 <a class="nav on" href="Inbox.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>Inbox<span class="badge" aria-label="4 unread">4</span></a>
-<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Research</a>
+<a class="nav" href="Research.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path><path d="M9 10h.01M15 10h.01"></path></svg>Business Units</a>
 <details open><summary class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Decisions<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></summary>
 <a class="nav sub" href="Strategy.dc.html">Strategy</a>
 <a class="nav sub" href="Platform.dc.html">IT infrastructure</a>
@@ -198,61 +232,72 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 </sc-if>
 <sc-if value="{{requestsHidden}}" hint-placeholder-val="{{ false }}">
-<header class="pg-head">
-<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"></path><path d="M9 12l2 2 4-4"></path></svg></span><h1 class="pg-title">Ethics &amp; challenges</h1><span class="pg-tag">Laudon ch. 4</span></div><p class="pg-desc">{{challengeIntro}}</p></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip">Open {{challengeOpen}}</span><span class="chip">Saved {{challengePending}}</span><span class="chip">Answered {{challengeAnswered}}</span></div>
+<header class="pg-head pg-bar challenge-page-head">
+<div style="flex:1 1 340px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"></path><path d="M9 12l2 2 4-4"></path></svg></span><h1 class="pg-title">Ethics &amp; challenges</h1><span class="pg-tag">Laudon ch. 4</span></div><p class="pg-desc">{{challengeIntro}}</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="chip">Open {{challengeOpen}}</span><span class="chip">Saved {{challengePending}}</span><span class="chip">Answered {{challengeAnswered}}</span></div>
 </header>
 </sc-if>
 <sc-if value="{{challengeHas}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Ethics and social challenges" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
+<section class="challenge-section" aria-label="Ethics and social challenges">
 <sc-if value="{{showRequests}}" hint-placeholder-val="{{ true }}">
 <header class="card" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">
 <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:3px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:700">Ethics &amp; social challenges</h2><span class="pill" style="background:#F3F0FF;color:#5E4DB2">Laudon ch. 4</span></div><p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{challengeIntro}}</p></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="chip">Open {{challengeOpen}}</span><span class="chip">Saved {{challengePending}}</span><span class="chip">Answered {{challengeAnswered}}</span></div>
 </header>
 </sc-if>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
+<div class="challenge-list">
 <sc-for list="{{challengeCards}}" as="c">
-<article class="card" aria-label="{{c.title}}" style="padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;box-sizing:border-box">
-<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="pill" style="background:#E9F2FF;color:#0055CC">{{c.chapter}}</span><span class="pill" style="background:#F3F0FF;color:#5E4DB2">{{c.dimensionLabel}}</span><span class="pill" style="background:#F1F2F4;color:#44546F">{{c.levelLabel}}</span><span class="pill" style="margin-left:auto;background:{{c.statusBg}};color:{{c.statusFg}}">{{c.statusLabel}}</span></div>
-<h3 style="margin:0;font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere">{{c.title}}</h3>
-<div style="font-size:12px;color:#626F86">Round {{c.round}} · {{c.linkedChapter}}</div>
-<p style="margin:0;font-size:13px;color:#44546F;line-height:1.55">{{c.prompt}}</p>
-<sc-if value="{{c.hasFacts}}" hint-placeholder-val="{{ false }}"><ul style="margin:0;padding-left:18px;font-size:12px;color:#5E6B81;line-height:1.5"><sc-for list="{{c.facts}}" as="f"><li>{{f}}</li></sc-for></ul></sc-if>
+<article class="card challenge-card" aria-label="{{c.title}}">
+<div class="challenge-grid">
+<div class="challenge-scenario">
+<div class="challenge-metadata"><span class="pill" style="background:#E9F2FF;color:#0055CC">{{c.chapter}}</span><span class="pill" style="background:#F3F0FF;color:#5E4DB2">{{c.dimensionLabel}}</span><span class="pill" style="background:#F1F2F4;color:#44546F">{{c.levelLabel}}</span><span class="pill" style="margin-left:auto;background:{{c.statusBg}};color:{{c.statusFg}}">{{c.statusLabel}}</span></div>
+<h3 class="challenge-title">{{c.title}}</h3>
+<div class="challenge-round">Round {{c.round}} · {{c.linkedChapter}}</div>
+<div class="challenge-label">Scenario</div>
+<p class="challenge-prompt">{{c.prompt}}</p>
+<sc-if value="{{c.hasFacts}}" hint-placeholder-val="{{ false }}">
+<div class="challenge-label">Facts</div>
+<ul class="challenge-facts"><sc-for list="{{c.facts}}" as="f"><li>{{f}}</li></sc-for></ul>
+</sc-if>
+</div>
+<div class="challenge-response">
+<div class="challenge-label">Your response</div>
 <sc-if value="{{c.hasSavedResponse}}" hint-placeholder-val="{{ false }}">
-<div style="border:1px solid #DCDFE4;border-radius:4px;padding:10px 12px;background:#F7F8F9;display:flex;flex-direction:column;gap:4px;min-width:0">
-<div style="font-size:11px;font-weight:700;color:#5E6B81;text-transform:uppercase;letter-spacing:.04em">{{c.savedHeader}}</div>
-<div style="font-size:13px;font-weight:600;overflow-wrap:anywhere">{{c.savedChoice}}</div>
-<div style="font-size:12px;color:#44546F;line-height:1.45">{{c.savedEffect}}</div>
-<div style="font-size:12px;color:#5E6B81;line-height:1.45">{{c.savedTradeoff}}</div>
-<sc-if value="{{c.savedNote}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5E6B81;overflow-wrap:anywhere">{{c.savedNote}}</div></sc-if>
-<div style="font-size:12px;color:#5E6B81">{{c.savedStatus}}</div>
+<div class="challenge-saved">
+<div class="challenge-saved-heading">{{c.savedHeader}}</div>
+<div class="challenge-saved-choice">{{c.savedChoice}}</div>
+<div class="challenge-saved-effect">{{c.savedEffect}}</div>
+<div class="challenge-saved-tradeoff">{{c.savedTradeoff}}</div>
+<sc-if value="{{c.savedNote}}" hint-placeholder-val="{{ false }}"><div class="challenge-saved-note">{{c.savedNote}}</div></sc-if>
+<div class="challenge-saved-status">{{c.savedStatus}}</div>
 </div>
 </sc-if>
 <sc-if value="{{c.canAnswer}}" hint-placeholder-val="{{ false }}">
-<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:13px;font-weight:600;padding:0;margin-bottom:6px">Choose a response</legend>
-<div role="radiogroup" aria-label="Responses for {{c.title}}" style="display:flex;flex-direction:column;gap:7px">
+<fieldset class="challenge-answer-set"><legend>Choose a response</legend>
+<div role="radiogroup" aria-label="Responses for {{c.title}}" class="challenge-choices">
 <sc-for list="{{c.choices}}" as="o">
-<button type="button" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="font:inherit;text-align:left;cursor:pointer;border:1px solid {{o.border}};border-radius:4px;background:{{o.bg}};color:#172B4D;padding:10px 11px;display:flex;flex-direction:column;gap:3px;min-width:0;white-space:normal">
-<span style="font-weight:600;font-size:13px;overflow-wrap:anywhere">{{o.label}}</span>
-<span style="font-size:12px;color:#44546F;line-height:1.45">{{o.detail}}</span>
-<span style="font-size:12px;color:#7F5F01;line-height:1.45"><strong>Tradeoff:</strong> {{o.tradeoff}}</span>
-<span style="font-size:12px;color:#5E6B81;line-height:1.45">{{o.costLine}} · {{o.effectText}}</span>
+<button type="button" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" class="challenge-choice" style="border:1px solid {{o.border}};background:{{o.bg}}">
+<span class="challenge-choice-label">{{o.label}}</span>
+<span class="challenge-choice-detail">{{o.detail}}</span>
+<span class="challenge-choice-tradeoff"><strong>Tradeoff:</strong> {{o.tradeoff}}</span>
+<span class="challenge-choice-effect">{{o.costLine}} · {{o.effectText}}</span>
 </button>
 </sc-for>
 </div></fieldset>
-<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#172B4D">Optional note (non-scoring)
-<textarea aria-label="Challenge note for {{c.title}}" rows="2" value="{{c.noteVal}}" onInput="{{c.noteInput}}" maxlength="{{c.noteMax}}" placeholder="Add a short note for yourself. It is saved with the response and never changes the score." style="font:inherit;font-size:12px;font-weight:400;border:1px solid #C7CCD4;border-radius:3px;padding:7px;line-height:1.45;resize:vertical;width:100%;box-sizing:border-box"></textarea></label>
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<label class="challenge-note-label">Optional note (non-scoring)
+<textarea aria-label="Challenge note for {{c.title}}" rows="2" value="{{c.noteVal}}" onInput="{{c.noteInput}}" maxlength="{{c.noteMax}}" placeholder="Add a short note for yourself. It is saved with the response and never changes the score."></textarea></label>
+<div class="challenge-save-row">
 <button type="button" class="btn primary" onClick="{{c.save}}" aria-disabled="{{c.saveDisabled}}" style="opacity:{{c.saveOpacity}};font-size:13px;min-height:34px">{{c.saveLabel}}</button>
-<span role="status" style="font-size:12px;color:#216E4E">{{c.msg}}</span>
+<span role="status" class="challenge-save-msg">{{c.msg}}</span>
 </div>
-<sc-if value="{{c.problem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:12px;color:#AE2E24">{{c.problem}}</p></sc-if>
+<sc-if value="{{c.problem}}" hint-placeholder-val="{{ false }}"><p role="alert" class="challenge-problem">{{c.problem}}</p></sc-if>
 </sc-if>
+</div>
+</div>
 </article>
 </sc-for>
 </div>
-<p style="margin:0;font-size:12px;color:#626F86;line-height:1.5">{{inboxChallengeNote}}</p>
+<p class="challenge-footnote">{{inboxChallengeNote}}</p>
 </section>
 </sc-if>
 </sc-if>

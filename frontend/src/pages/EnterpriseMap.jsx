@@ -2,6 +2,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { deviceModelFor } from "../visuals/deviceModels.js";
+import { DesignPageHeader } from "../components/DesignShell.jsx";
 import "./EnterpriseMap.css";
 
 const DeviceStage3D = lazy(() => import("../visuals/DeviceStage3D.jsx"));
@@ -269,6 +270,11 @@ export default function EnterpriseMap({ transformation }) {
   if (!map || !nodes.length) {
     return (
       <div className="em-page">
+        <DesignPageHeader
+          icon="map"
+          title="Enterprise map"
+          subtitle="Live operating picture of systems, units, flows and dependencies. Click any node to inspect it, or click another node to switch."
+        />
         <section className="em-empty">
           <h2>Enterprise map is not available yet</h2>
           <p>This case does not carry the transformation map data.</p>
@@ -285,11 +291,12 @@ export default function EnterpriseMap({ transformation }) {
 
   return (
     <div className="em-page">
+      <DesignPageHeader
+        icon="map"
+        title="Enterprise map"
+        subtitle="Live operating picture of systems, units, flows and dependencies. Click any node to inspect it, or click another node to switch."
+      />
       <div className="em-head">
-        <div className="em-head-title">
-          <h2>Enterprise Nervous System</h2>
-          <p>Live operating picture · click any node to inspect it, or click another node to switch</p>
-        </div>
         <div className="em-lenses" role="group" aria-label="Flow lens">
           {LENSES.map(([key, label]) => (
             <button key={key} type="button" aria-pressed={lens === key} className={lens === key ? "is-on" : ""} onClick={() => setLens(key)}>{label}</button>

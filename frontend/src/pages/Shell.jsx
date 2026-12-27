@@ -33,7 +33,7 @@ const viewTitles = {
   review: "Review & Budget",
   debrief: "Debrief",
   challenges: "Challenges",
-  research: "Research",
+  research: "Business Units",
   lesson: "Lesson",
   data: "Data quality & governance",
   market: "Marketplace",

@@ -2,8 +2,8 @@
 .cc-page {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: #172B4D;
-  padding: 20px 24px 48px;
-  max-width: 1360px;
+  padding: 0;
+  max-width: none;
   width: 100%;
   box-sizing: border-box;
 }
@@ -130,7 +130,7 @@
   .cc-grid-2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .cc-page { padding: 12px; }
+  .cc-page { padding: 0; }
   .cc-brief-grid, .cc-stakeholder-grid, .cc-statement-grid, .cc-strategy-grid,
   .cc-perspective-grid { grid-template-columns: 1fr; }
   .cc-drawer { width: 100vw; }

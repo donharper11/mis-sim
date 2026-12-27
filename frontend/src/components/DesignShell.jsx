@@ -43,8 +43,17 @@ const ICONS = {
   ),
   research: (
     <>
-      <circle cx="11" cy="11" r="7" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      <path d="M3 21h18" />
+      <path d="M5 21V7l7-4 7 4v14" />
+      <path d="M9 21v-6h6v6" />
+      <path d="M9 10h.01M15 10h.01" />
+    </>
+  ),
+  strategy: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="2" />
     </>
   ),
   decisions: (
@@ -155,7 +164,7 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
     dashboard: { label: "Dashboard", path: NAV_PATHS.dashboard, icon: "dashboard" },
     map: { label: "Enterprise map", path: NAV_PATHS.map, icon: "map" },
     inbox: { label: transformation?.inbox?.requests_hidden ? "Ethics & challenges" : "Inbox", path: NAV_PATHS.inbox, icon: "inbox" },
-    research: { label: "Research", path: NAV_PATHS.research, icon: "research" },
+    research: { label: "Business Units", path: NAV_PATHS.research, icon: "research" },
     coach: { label: "AI coach & interviews", path: NAV_PATHS.coach, icon: "coach" },
     strategy: { label: "Strategy", path: NAV_PATHS.strategy, sub: true },
     data: { label: "Data quality & governance", path: NAV_PATHS.data, sub: true },
@@ -192,7 +201,6 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
       <SideLink item={links.dashboard} activePath={activePath} onNavigate={go} />
       <SideLink item={links.map} activePath={activePath} onNavigate={go} />
       {transformation?.inbox ? <SideLink item={links.inbox} activePath={activePath} onNavigate={go} /> : null}
-      <SideLink item={links.research} activePath={activePath} onNavigate={go} />
       <SideLink item={links.coach} activePath={activePath} onNavigate={go} />
       <details open>
         <summary className="nav">
@@ -203,32 +211,52 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
         {decisions.map((item) => <SideLink key={item.path} item={item} activePath={activePath} onNavigate={go} />)}
       </details>
       <SideLink item={links.market} activePath={activePath} onNavigate={go} />
+      <SideLink item={links.research} activePath={activePath} onNavigate={go} />
       <button type="button" className="nav dc-signout" onClick={signOut}>Sign out</button>
     </nav>
   );
 }
 
-export default function DesignShell({ transformation, activePath, pageTitle, instance, schedule, dashboard, onSignOut, children }) {
+export function DesignPageHeader({ icon, title, subtitle, children }) {
+  return (
+    <header className="design-page-head">
+      <div className="design-page-head__row">
+        <span className="design-page-head__icon"><NavIcon>{ICONS[icon]}</NavIcon></span>
+        <h1 className="design-page-head__title">{title}</h1>
+      </div>
+      {subtitle ? <p className="design-page-head__desc">{subtitle}</p> : null}
+      {children}
+    </header>
+  );
+}
+
+export default function DesignShell({ transformation, activePath, instance, schedule, dashboard, onSignOut, children }) {
   const team = dashboard?.teams?.find((item) => item.id === dashboard?.selected_team_id) || dashboard?.teams?.[0];
   const round = instance ? Math.max(instance.current_round, 1) : null;
   const totalRounds = instance?.total_rounds || null;
+  const caseLabel = transformation?.baseline?.industry || "Quellis Energy Systems";
+  const teamLine = team?.name ? (team.strategy_label ? `${team.name} · ${team.strategy_label}` : team.name) : "";
+  const budgetText = transformation?.budget?.available_text || "—";
+  const lockText = instance?.status === "completed" ? "Completed" : instance?.status === "paused" ? "Paused"
+    : schedule?.decisions_locked || team?.status === "locked" ? "Locked" : "Open";
   return (
     <div className="design-shell">
       <DesignSidebar transformation={transformation} activePath={activePath} onSignOut={onSignOut} />
       <div className="product-shell__workspace design-shell__workspace">
         <header className="product-shell__topbar design-shell__topbar">
-          <h1>{pageTitle}</h1>
-          {instance && (
-            <div className="product-shell__topbar-meta">
-              <span className="product-shell__topbar-stat"><span>Budget</span><strong>{transformation?.budget?.available_text || "—"}</strong></span>
-              <span className="product-shell__topbar-stat"><span>Status</span><strong>{instance?.status === "completed" ? "Completed" : instance?.status === "paused" ? "Paused" : schedule?.decisions_locked || team?.status === "locked" ? "Locked" : "Open"}</strong></span>
-              <div className="product-shell__round" aria-label={round ? `Round ${round} of ${totalRounds}` : "Round unavailable"}>
-                <span className="product-shell__round-label">Round</span>
-                <strong>{round ? `${round} of ${totalRounds}` : "—"}</strong>
-              </div>
-              {team?.name && <span className="product-shell__topbar-team">{team.name}</span>}
-            </div>
-          )}
+          <span className="design-shell__case">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 21h18" /><path d="M5 21V8l6-4v17" /><path d="M11 21V10l8 4v7" /><path d="M8 11v.01M8 15v.01M15 16v.01" />
+            </svg>
+            {caseLabel}
+          </span>
+          {teamLine ? <span className="design-shell__team">{teamLine}</span> : null}
+          <span className="design-shell__topbar-spacer" />
+          <span className="design-shell__topbar-item">IT budget <strong>{budgetText}</strong></span>
+          <span className="design-shell__topbar-item">Decisions lock <strong>{lockText}</strong></span>
+          {round && totalRounds ? (
+            <span className="design-shell__round-chip" aria-label={`Round ${round} of ${totalRounds}`}>Round {round} of {totalRounds}</span>
+          ) : null}
         </header>
         <main className="product-shell__content design-shell__content">{children}</main>
       </div>

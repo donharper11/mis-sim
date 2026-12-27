@@ -1,12 +1,11 @@
 .em-page {
-  height: calc(100vh - 64px);
-  min-height: 640px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 22px 18px;
-  margin: calc(var(--space-2xl) * -1) calc(var(--space-3xl) * -1) calc(var(--space-4xl) * -1);
-  background: #f3f6fa;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
   box-sizing: border-box;
 }
 .em-head {
@@ -14,10 +13,8 @@
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 2px 2px 0;
+  padding: 0 2px;
 }
-.em-head-title h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: #172b4d; }
-.em-head-title p { margin: 2px 0 0; font-size: 12px; color: #6b7a90; }
 .em-lenses { display: flex; gap: 3px; background: #fff; border: 1px solid #dce3ec; border-radius: 999px; padding: 3px; margin-left: 4px; }
 .em-lenses button { font: inherit; font-size: 11px; font-weight: 700; border: 0; background: transparent; color: #5e6b81; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .em-lenses button.is-on { background: #0c66e4; color: #fff; }
@@ -31,7 +28,7 @@
 .em-legend i.is-inherited { background: #8993a4; }
 .em-legend i.is-locked { background: #e2a03f; }
 .em-ctrl { font: inherit; font-size: 11px; font-weight: 700; border: 1px solid #dce3ec; background: #fff; color: #344563; padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
-.em-body { display: flex; gap: 12px; min-height: 0; flex: 1; align-items: stretch; }
+.em-body { display: flex; gap: 12px; min-height: 560px; flex: 1; align-items: stretch; }
 .em-canvas-card { position: relative; flex: 1; min-width: 0; background: #fff; border: 1px solid #d6dfea; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 18px rgba(23, 43, 77, 0.06); }
 .em-canvas-card::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#edf2f7 1px, transparent 1px), linear-gradient(90deg, #edf2f7 1px, transparent 1px); background-size: 24px 24px; opacity: 0.8; pointer-events: none; }
 .em-canvas-hint { position: absolute; left: 12px; top: 10px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: rgba(255, 255, 255, 0.94); border: 1px solid #dce3ec; border-radius: 8px; padding: 5px 10px; font-size: 10.5px; font-weight: 600; color: #6b7a90; }
@@ -141,14 +138,11 @@
   .em-ticker { display: none; }
 }
 @media (max-width: 860px) {
-  .em-page { margin: 0; padding: 8px 0 14px; height: auto; min-height: 0; background: transparent; }
   .em-head { gap: 8px; }
-  .em-head-title { flex: 1 1 100%; }
   .em-lenses { margin-left: 0; max-width: 100%; overflow-x: auto; }
   .em-head-tools { margin-left: 0; }
-  .em-body { flex-direction: column; }
+  .em-body { flex-direction: column; min-height: 0; }
   .em-drawer { width: auto; max-height: 300px; }
-  .em-page { height: auto; min-height: 720px; }
   .em-canvas-card { min-height: 440px; }
   .em-footer { flex-wrap: wrap; height: auto; padding: 8px 10px; }
 }

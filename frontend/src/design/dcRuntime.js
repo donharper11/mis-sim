@@ -394,6 +394,16 @@ function ensureChrome(root, props = {}) {
     inboxLink.querySelectorAll(".badge").forEach((badge) => badge.remove());
   }
   nav.querySelectorAll("a.nav .badge").forEach((badge) => badge.remove());
+  const researchLink = nav.querySelector('a[href="Research.dc.html"]');
+  if (researchLink) {
+    relabel(researchLink, "Business Units");
+    const svg = researchLink.querySelector("svg");
+    if (svg) {
+      svg.innerHTML = '<path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path><path d="M9 10h.01M15 10h.01"></path>';
+    }
+    const marketLink = nav.querySelector('a[href="Market.dc.html"]');
+    if (marketLink) marketLink.after(researchLink);
+  }
   const dataLink = nav.querySelector('a[href="Data.dc.html"]');
   if (dataLink) {
     const decisions = nav.querySelector("details");

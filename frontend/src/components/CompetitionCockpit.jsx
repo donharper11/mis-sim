@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { apiClient } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
 import DebriefNarration from "./DebriefNarration.jsx";
+import { DesignPageHeader } from "./DesignShell.jsx";
 import CompetitionDashboardCharts, { FirmKpiMeters, StakeholderTrends } from "./CompetitionDashboardCharts.jsx";
 import "./CompetitionCockpit.css";
 
@@ -447,7 +448,7 @@ function OrientationModal({ onClose, budgetText }) {
           </article>
           <article>
             <h3>Find opportunities in the reports</h3>
-            <p className="cc-muted">Use Firm index, Balanced Scorecard, Industry Overview, Stakeholder trends and Unit KPIs to locate gaps across the whole firm. Process walks and case briefs explain how each unit works.</p>
+            <p className="cc-muted">Use Firm index, Balanced Scorecard, Industry Overview, Stakeholder trends and Unit KPIs to locate gaps across the whole firm. Process walks and department briefs explain how each unit works.</p>
           </article>
           <article>
             <h3>How change reaches results</h3>
@@ -1060,12 +1061,12 @@ function UnitBriefModal({ brief, onClose }) {
         className="cc-card cc-unit-brief"
         role="dialog"
         aria-modal="true"
-        aria-label={`Case brief: ${brief.name}`}
+        aria-label={`Department brief: ${brief.name}`}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="cc-head-row">
           <div>
-            <p className="cc-eyebrow">Case brief · {brief.code}</p>
+            <p className="cc-eyebrow">Department brief · {brief.code}</p>
             <h2>{brief.name}</h2>
             {brief.head ? <p className="cc-muted cc-small">{brief.head}</p> : null}
           </div>
@@ -1153,7 +1154,7 @@ function ReportsPanel({ competition, latest, instanceId, onOpenKpi }) {
                     <article key={unit.key} className="cc-unit-card" aria-label={`${unit.name} KPIs`}>
                       <div className="cc-unit-card-head">
                         <h4>{unit.name}</h4>
-                        {brief ? <button type="button" className="cc-button cc-button--ghost cc-button--small" onClick={() => setActiveBrief(brief)}>Case brief</button> : null}
+                        {brief ? <button type="button" className="cc-button cc-button--ghost cc-button--small" onClick={() => setActiveBrief(brief)}>Department brief</button> : null}
                       </div>
                       {(unit.kpis || []).length ? (
                         <div className="cc-unit-kpi-list">
@@ -1240,20 +1241,21 @@ export default function CompetitionCockpit({ view, context }) {
     setSearchParams(next, { replace: true });
   };
   const openDrawer = (value) => setDrawer(value);
-  const myBoard = (active.industry_board || []).find((row) => row.is_current_team);
-  const currentScore = latest?.firm_score ?? active.baseline?.opening_index ?? active.baseline?.common_index;
-  const ranking = myBoard?.rank ? `Rank ${myBoard.rank}` : "Full competition report";
-  const currentShare = latest?.share ?? myBoard?.share ?? active.baseline?.start_share;
   return (
     <div className="cc-cockpit" data-competition-cockpit>
-      <div className="cc-topbar">
-        <div className="cc-topbar-main">
-          <span className="cc-eyebrow">Competition cockpit</span>
-          <strong>{view === "dashboard" ? `Round ${active.round} of ${active.total_rounds}` : pct(currentScore)}</strong>
-          <span className="cc-muted">{ranking} · share {pct(currentShare)}</span>
-          <span className="cc-muted cc-small">Budget left {context?.transformation?.budget?.available_text || "—"}</span>
-        </div>
-      </div>
+      {view === "dashboard" ? (
+        <DesignPageHeader
+          icon="dashboard"
+          title="Dashboard"
+          subtitle="Firm performance, industry standing, stakeholder trends and reports. Use the tabs below to move from overview to detail."
+        />
+      ) : (
+        <DesignPageHeader
+          icon="strategy"
+          title="Strategy"
+          subtitle="Choose how the firm competes. The declared strategy sets the company's focus and market story; changes are saved for this round and take effect when it closes."
+        />
+      )}
 
       {orientOpen && view === "dashboard" && (
         <OrientationModal onClose={dismissOrientation} budgetText={context?.transformation?.budget?.per_round_text} />

@@ -87,7 +87,7 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
           </div>
           <div className="product-shell__nav-label">Learn</div>
           <div className="product-shell__nav-group">
-            <NavItem label="Research" to="/research" icon={Footprints} active={activePath === "/research"} />
+            <NavItem label="Business Units" to="/research" icon={Footprints} active={activePath === "/research"} />
             <NavItem label="Lesson" to="/lesson" icon={BookOpen} active={activePath === "/lesson"} />
             <NavItem label="Data quality & governance" to="/data" icon={Library} active={activePath === "/data"} />
           </div>
