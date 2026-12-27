@@ -299,6 +299,16 @@ def main() -> None:
             raise SystemExit(f"Business Units or Marketplace missing from nav: {nav_links}")
         if nav_links.index("Business Units") < nav_links.index("Marketplace"):
             raise SystemExit(f"Business Units should follow Marketplace: {nav_links}")
+        top_links = [text.strip() for text in page.locator("nav.side > a.nav").all_inner_texts()]
+        if "Ethics & challenges" not in top_links or "Marketplace" not in top_links:
+            raise SystemExit(f"Ethics & challenges or Marketplace missing from top nav: {top_links}")
+        if top_links.index("Ethics & challenges") != top_links.index("Marketplace") - 1:
+            raise SystemExit(f"Ethics & challenges should sit immediately above Marketplace: {top_links}")
+        decisions_links = [text.strip() for text in page.locator("nav.side details a.nav").all_inner_texts()]
+        expected_decisions = ["Strategy", "IT infrastructure", "Applications", "Data quality & governance",
+                              "Training", "Rollout", "IT Powerhouse", "IT Lab"]
+        if decisions_links != expected_decisions:
+            raise SystemExit(f"Decisions order mismatch: {decisions_links} expected {expected_decisions}")
         expect(page.get_by_role("link", name="Data quality & governance", exact=True)).to_be_visible()
         expect(page.get_by_role("tab", name="Overview", exact=True)).to_have_attribute("aria-selected", "true")
         for heading in ("Where the firm stands", "Balanced Scorecard", "Industry Overview"):
@@ -562,6 +572,14 @@ def main() -> None:
         # AI coach nav is stable on embedded pages; 0.9 shows Textbook coach only.
         expect(page.get_by_role("link", name="AI coach", exact=True)).to_be_visible()
         expect(page.get_by_role("link", name="AI coach & interviews", exact=True)).to_have_count(0)
+        embedded_top = [text.strip() for text in page.locator("nav.side > a.nav").all_inner_texts()]
+        if "Ethics & challenges" not in embedded_top or "Marketplace" not in embedded_top:
+            raise SystemExit(f"Embedded top nav missing Ethics/Marketplace: {embedded_top}")
+        if embedded_top.index("Ethics & challenges") != embedded_top.index("Marketplace") - 1:
+            raise SystemExit(f"Embedded Ethics & challenges should sit immediately above Marketplace: {embedded_top}")
+        embedded_decisions = [text.strip() for text in page.locator("nav.side details a.nav").all_inner_texts()]
+        if embedded_decisions != expected_decisions:
+            raise SystemExit(f"Embedded Decisions order mismatch: {embedded_decisions} expected {expected_decisions}")
         page.get_by_role("link", name="AI coach", exact=True).click()
         page.wait_for_function("() => location.pathname === '/coach'")
         page.wait_for_timeout(600)

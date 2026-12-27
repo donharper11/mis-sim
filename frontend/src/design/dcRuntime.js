@@ -401,12 +401,11 @@ function ensureChrome(root, props = {}) {
     coachLink.setAttribute("href", "Coach.dc.html");
     const coachLabel = inboxData?.requests_hidden ? "AI coach" : "AI coach & interviews";
     coachLink.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path></svg>' + coachLabel;
-    const inboxLinkAfter = nav.querySelector('a[href="Inbox.dc.html"]');
-    if (inboxLinkAfter && inboxLinkAfter.isConnected) inboxLinkAfter.after(coachLink);
-    else {
-      const mapLink = nav.querySelector('a[href="Map.dc.html"]');
-      if (mapLink) mapLink.after(coachLink); else nav.prepend(coachLink);
-    }
+    const mapLink = nav.querySelector('a[href="Map.dc.html"]');
+    const decisionsBlock = nav.querySelector("details");
+    if (mapLink) mapLink.after(coachLink);
+    else if (decisionsBlock) decisionsBlock.before(coachLink);
+    else nav.prepend(coachLink);
   }
   const researchLink = nav.querySelector('a[href="Research.dc.html"]');
   if (researchLink) {
@@ -418,18 +417,26 @@ function ensureChrome(root, props = {}) {
     const marketLink = nav.querySelector('a[href="Market.dc.html"]');
     if (marketLink) marketLink.after(researchLink);
   }
+  const decisions = nav.querySelector("details");
   const dataLink = nav.querySelector('a[href="Data.dc.html"]');
-  if (dataLink) {
-    const decisions = nav.querySelector("details");
-    if (decisions) {
-      relabel(dataLink, "Data quality & governance");
-      dataLink.querySelector("svg")?.remove();
-      dataLink.classList.add("sub");
-      const strategyLink = decisions.querySelector('a[href="Strategy.dc.html"]');
-      if (strategyLink) strategyLink.after(dataLink);
-      else decisions.append(dataLink);
+  if (dataLink && decisions) {
+    relabel(dataLink, "Data quality & governance");
+    dataLink.querySelector("svg")?.remove();
+    dataLink.classList.add("sub");
+    decisions.append(dataLink);
+  }
+  if (decisions) {
+    const desiredOrder = [
+      "Strategy.dc.html", "Platform.dc.html", "Applications.dc.html", "Data.dc.html",
+      "Training.dc.html", "Rollout.dc.html", "Powerhouse.dc.html", "Lab.dc.html",
+    ];
+    for (const href of desiredOrder) {
+      const link = decisions.querySelector(`a[href="${href}"]`);
+      if (link) decisions.append(link);
     }
   }
+  const inboxAfterDetails = nav.querySelector('a[href="Inbox.dc.html"]');
+  if (decisions && inboxAfterDetails) decisions.after(inboxAfterDetails);
   const button = document.createElement("button");
   button.type = "button";
   button.className = "nav dc-signout";

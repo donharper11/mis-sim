@@ -178,13 +178,13 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
   };
   const decisions = [
     links.strategy,
-    links.data,
     links.infrastructure,
-    ...(transformation?.lab ? [links.lab] : []),
     links.applications,
+    links.data,
     links.training,
     links.rollout,
     ...(transformation?.programs ? [links.powerhouse] : []),
+    ...(transformation?.lab ? [links.lab] : []),
   ];
   return (
     <nav aria-label="Simulation screens" className="side">
@@ -200,7 +200,6 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
       </div>
       <SideLink item={links.dashboard} activePath={activePath} onNavigate={go} />
       <SideLink item={links.map} activePath={activePath} onNavigate={go} />
-      {transformation?.inbox ? <SideLink item={links.inbox} activePath={activePath} onNavigate={go} /> : null}
       <SideLink item={links.coach} activePath={activePath} onNavigate={go} />
       <details open>
         <summary className="nav">
@@ -210,6 +209,7 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
         </summary>
         {decisions.map((item) => <SideLink key={item.path} item={item} activePath={activePath} onNavigate={go} />)}
       </details>
+      {transformation?.inbox ? <SideLink item={links.inbox} activePath={activePath} onNavigate={go} /> : null}
       <SideLink item={links.market} activePath={activePath} onNavigate={go} />
       <SideLink item={links.research} activePath={activePath} onNavigate={go} />
       <button type="button" className="nav dc-signout" onClick={signOut}>Sign out</button>
