@@ -36,9 +36,10 @@ while you are editing. If a save reports that the round changed, reload before c
   statements, adoption and suppliers, plus grounded narration after a close).
 - **Enterprise map** — live picture of systems, units, costs, flows, dependencies and
   blockers. Click any node to open its details; click another node to switch.
-- **Stakeholder signals** — optional requests and events from managers and executives.
-  Use the reports, strategy, KPIs and Data quality to decide priorities; each response
-  records one tradeoff. There is no unread badge in the navigation.
+- **Ethics & challenges** — the Chapter 4 ethics and social challenges that arrive with
+  each round. Choose a response and record your reasoning; responses apply when the round
+  closes. The old authored manager request messages are hidden in 0.9.0, and there is no
+  navigation badge.
 - **Research** — **Case briefs** (what each unit does, what it uses today and what it is
   judged on) and process walks for Quellis.
 - **Strategy** — the competitive strategy your team intends to follow.
@@ -121,8 +122,9 @@ rehearsal and class use, including the 0.9 competitive cockpit: one-time Orienta
 Dashboard tabs (Overview, Industry, Stakeholders, Reports), unit KPIs current vs target,
 strategy/objective fit and opening-snapshot reports before the first close. The **Coach &
 interviews** page (`/coach`) adds a textbook coach filtered to your course's active chapters
-and a stakeholder interview roster; **Stakeholder signals** still lets you ask a request's
-persona for context. Grounded narration appears inside **Dashboard → Reports** after a
+and a stakeholder interview roster. The 0.9 student Inbox is now **Ethics & challenges**
+and contains only the 13 ethics/social challenges; the authored management-level request
+messages are hidden. Grounded narration appears inside **Dashboard → Reports** after a
 close and links relevant textbook chapters.
 
 AI is optional and may be switched off by your instructor or be temporarily unavailable.

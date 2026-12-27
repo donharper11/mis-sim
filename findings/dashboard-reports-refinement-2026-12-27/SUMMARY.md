@@ -1,5 +1,7 @@
 # Dashboard, Reports, Research, Signals and Data Hub refinement — 2026-12-27
 
+> Follow-up `dd4cf9e` (see `findings/ethics-challenges-2026-12-27/SUMMARY.md`) superseded the Stakeholder signals presentation: all 10 authored Inbox requests are hidden for 0.9.0 and the student view is **Ethics & challenges**, retaining the 13 ethics/social challenges.
+
 ## Decisions locked with the user
 
 - Remove the standalone student **Debrief** menu item and fold causal explanations,

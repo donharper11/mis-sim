@@ -1,0 +1,12 @@
+2026-12-27T20:48:54+08:00 releasing dd4cf9e (local was none, production was dacca1f)
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+backend changed since dacca1f: backing up database, rebuilding API from HEAD
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+2026-12-27T20:49:12+08:00 live: local=dd4cf9e production=dd4cf9e public=dd4cf9e api=200

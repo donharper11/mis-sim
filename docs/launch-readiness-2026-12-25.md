@@ -8,14 +8,14 @@ observed human pilot and post-audit sign-off).**
 
 ## Current production state
 
-- Live release: Dashboard/Reports refinement code release **`5c1811f`** deployed 2026-12-27
-  via `deploy/deploy.sh`. Prior releases: Rollout wizard / Lab detail `8dc9009` (2026-12-26),
+- Live release: 0.9 Inbox cleanup / Ethics & challenges code release **`dd4cf9e`** deployed
+  2026-12-27 via `deploy/deploy.sh`. Prior releases: Dashboard/Reports refinement `5c1811f` (2026-12-27), Rollout wizard / Lab detail `8dc9009` (2026-12-26),
   visual-cleanup bugfix `35b1561`, visual cleanup `2fbdbb4`, Applications-cleanup/Rollout dual
   landing `b3a30f2`, corrected flow `c568c30`, initial launch-readiness `674f7ad`, and the
   prior audited release `010e957`. The docs/evidence commit for the latest correction is kept
   in sync and `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok;
-  `/login` 200; `/version.json` = `5c1811f`; live `CompetitionCockpit` and updated
-  Dashboard/Reports, Data quality & governance, Case briefs and Stakeholder signals templates served. Release backups:
+  `/login` 200; `/version.json` = `dd4cf9e`; live `CompetitionCockpit` and updated
+  Dashboard/Reports, Data quality & governance, Case briefs and Ethics & challenges templates served. Release backups:
   `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`,
   `/var/www/backups/mis-sim-20261225-215350.tgz`, visual-cleanup relay backup
   `/var/www/backups/mis-sim-20261226-143335.tgz`, bugfix relay backup

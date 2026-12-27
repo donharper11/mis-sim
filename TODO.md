@@ -1,9 +1,6 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-27. Current deployed code release: **`5c1811f`** (Dashboard/Reports
-refinement, Case briefs, Stakeholder signals and Data quality & governance). Prior
-releases: `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail
-illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
+Updated 2026-12-27. Current deployed code release: **`dd4cf9e`** (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges). Prior releases: `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
 program images), `2fbdbb4` (visual cleanup: purpose-drawn images, Strategy/Objectives
 tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab images), `b3a30f2`
 (Applications cleanup/Rollout dual landing), `c568c30` (corrected decision flow),
@@ -24,6 +21,19 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
 
+## 2026-12-27 — 0.9 Inbox cleanup: authored requests hidden, Ethics & challenges
+
+- [x] **0.9 INBOX CLEANUP — DEPLOYED (2026-12-27, `dd4cf9e`):** hide all 10 authored Inbox request
+  messages from the 0.9.0 student view at the application layer (`include_requests=False` for
+  competition packs in `inbox.build_view`), while preserving the 13 ethics/social challenges;
+  rename 0.9 navigation/page to **Ethics & challenges**; keep 0.8.0 Inbox requests/label.
+  Orientation no longer mentions Stakeholder signals. `quellis_transformation@0.9.0` content
+  and digest unchanged. Backend targeted 26 passed; `prove_cockpit_090.py` 14 functional + 30
+  responsive/tab checks; lint/build; production `dd4cf9e` deployed with `/api/health` 200 and
+  `/login` 200. Evidence: `findings/ethics-challenges-2026-12-27/`.
+- [x] **Legacy 0.8 proof refresh — closed as not required:** 0.8.0 is frozen historical content;
+  legacy proof-script label drift is test debt only, not launch work.
+
 ## 2026-12-27 — Dashboard/Reports, Case briefs, Stakeholder signals and Data quality & governance
 
 - [x] **DASHBOARD/REPORTS REFINEMENT — DEPLOYED (2026-12-27, `5c1811f`):** Dashboard restructured
@@ -39,9 +49,6 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
   `prove_cockpit_090.py` 14 functional + 30 responsive/tab checks, lint/build, production smoke
   `/version.json` = `5c1811f`; files in
   `findings/dashboard-reports-refinement-2026-12-27/`. 0.9.0 pack digest unchanged.
-- [ ] **Legacy 0.8 proof refresh (follow-up):** older 0.8.0 proof scripts that assert the removed
-  Debrief nav item, `Data hub` label or Query/Clean supplier tabs need updating to the new
-  navigation when the 0.8 regression suite is next run.
 
 ## 2026-12-25 — 0.9.0 release, QA-03 closure and launch-readiness first wave
 
