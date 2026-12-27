@@ -213,13 +213,31 @@ def build_view(
     if raw is None:
         return None
     if not include_requests:
+        persona_rows = []
+        for key, meta in personas(content).items():
+            level = meta.get("management_level") or "operational"
+            persona_rows.append({
+                "key": key,
+                "name": meta.get("name") or key.replace("_", " ").title(),
+                "role": meta.get("role") or "",
+                "unit": meta.get("unit") or "",
+                "function": meta.get("function") or "",
+                "management_level": level,
+                "level_label": (levels(content).get(level) or {}).get("label") or level.title(),
+                "system_role": (levels(content).get(level) or {}).get("system_role") or "",
+                "communication_style": meta.get("communication_style") or "",
+                "ground_facts": list(meta.get("ground_facts") or []),
+                "active_request": "",
+                "active_request_key": "",
+                "open_count": 0,
+            })
         return {
             "intro": raw.get("intro") or "",
             "note": raw.get("note") or "",
             "note_max": int(raw.get("note_max") or 400),
             "round": round_number,
             "levels": [],
-            "personas": [],
+            "personas": persona_rows,
             "requests": [],
             "open_count": 0,
             "pending_count": 0,
@@ -491,7 +509,11 @@ def deterministic_reply(
     level_label = (levels(content).get(level) or {}).get("label") or level.title()
     fact = (meta.get("ground_facts") or [""])[0]
     budget = float(team.budget_left) + float(content["budget_per_round"])
-    state_parts = [f"In round {round_number}, the team has ${budget:.2f}M available and {int(inbox_view.get('open_count') or 0)} open Inbox request(s)."]
+    requests_hidden = bool(inbox_view.get("requests_hidden"))
+    if requests_hidden:
+        state_parts = [f"In round {round_number}, the team has ${budget:.2f}M available."]
+    else:
+        state_parts = [f"In round {round_number}, the team has ${budget:.2f}M available and {int(inbox_view.get('open_count') or 0)} open Inbox request(s)."]
     if getattr(team, "kpi_hist", None):
         last = team.kpi_hist[-1]
         score = last.get("firm_score")
@@ -504,7 +526,9 @@ def deterministic_reply(
         entity_name = (((content.get("display") or {}).get("entities") or {}).get(worst_entity) or {}).get("name") or worst_entity.replace("_", " ").title()
         state_parts.append(f"The highest open data error is {entity_name} at {worst * 100:.1f}%.")
     request_rows = [row for row in inbox_view.get("requests") or [] if row.get("persona") == persona_key]
-    if request_rows:
+    if requests_hidden:
+        state_parts.append("The dashboard reports, strategy and KPI gaps show where the firm should improve; use me for context only.")
+    elif request_rows:
         active = next((row for row in request_rows if row.get("status") == "open"), None) or request_rows[0]
         response = active.get("response") or {}
         if active.get("status") == "answered":

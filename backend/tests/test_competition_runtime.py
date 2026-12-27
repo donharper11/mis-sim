@@ -371,6 +371,10 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert view["inbox"]["requests"] == []
                 assert view["inbox"]["total_count"] == 0
                 assert view["inbox"]["open_count"] == 0
+                # Coach interviews use the persona roster even when Inbox requests are hidden.
+                assert len(view["inbox"]["personas"]) == 8
+                assert any(row["key"] == "tom_becker" for row in view["inbox"]["personas"])
+                assert all(row["active_request"] == "" for row in view["inbox"]["personas"])
                 assert view["challenges"]["challenges"]
                 assert view["challenges"]["challenges"][0]["title"]
                 assert view["budget"]["problem"] is None

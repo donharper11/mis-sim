@@ -12,6 +12,7 @@ const HREF_TO_PATH = {
   "Map.dc.html": "/map",
   "Debrief.dc.html": "/debrief",
   "Inbox.dc.html": "/inbox",
+  "Coach.dc.html": "/coach",
   "Research.dc.html": "/research",
   "Strategy.dc.html": "/strategy",
   "Platform.dc.html": "/infrastructure",
@@ -394,6 +395,18 @@ function ensureChrome(root, props = {}) {
     inboxLink.querySelectorAll(".badge").forEach((badge) => badge.remove());
   }
   nav.querySelectorAll("a.nav .badge").forEach((badge) => badge.remove());
+  if (!nav.querySelector('a[href="Coach.dc.html"]')) {
+    const coachLink = document.createElement("a");
+    coachLink.className = "nav";
+    coachLink.setAttribute("href", "Coach.dc.html");
+    coachLink.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path></svg>AI coach & interviews';
+    const inboxLinkAfter = nav.querySelector('a[href="Inbox.dc.html"]');
+    if (inboxLinkAfter && inboxLinkAfter.isConnected) inboxLinkAfter.after(coachLink);
+    else {
+      const mapLink = nav.querySelector('a[href="Map.dc.html"]');
+      if (mapLink) mapLink.after(coachLink); else nav.prepend(coachLink);
+    }
+  }
   const researchLink = nav.querySelector('a[href="Research.dc.html"]');
   if (researchLink) {
     relabel(researchLink, "Business Units");
