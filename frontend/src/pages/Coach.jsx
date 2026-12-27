@@ -16,7 +16,8 @@ function chapterFromLocation() {
 
 export default function Coach({ instanceId, transformation }) {
   const initialChapter = useMemo(() => chapterFromLocation(), []);
-  const personas = transformation?.inbox?.personas || [];
+  const interviewsEnabled = Boolean(transformation?.inbox && !transformation.inbox.requests_hidden);
+  const personas = interviewsEnabled ? (transformation?.inbox?.personas || []) : [];
   const [tab, setTab] = useState("book");
   const [question, setQuestion] = useState("");
   const [coach, setCoach] = useState({ loading: false, data: null, error: "" });
@@ -61,9 +62,9 @@ export default function Coach({ instanceId, transformation }) {
           <p className="coach-eyebrow">AI teaching support · non-scoring</p>
           <h2>Ask for an explanation, not a recommendation</h2>
           <p className="coach-muted">
-            The textbook coach explains concepts from your course&apos;s active chapters. Stakeholder interviews
-            role-play authored case characters from your team&apos;s current state. Neither changes a score or tells
-            you what to choose.
+            {interviewsEnabled
+              ? "The textbook coach explains concepts from your course's active chapters. Stakeholder interviews role-play authored case characters from your team's current state. Neither changes a score or tells you what to choose."
+              : "The textbook coach explains concepts from your course's active chapters. It never changes a score or tells you what to choose."}
           </p>
         </div>
         {initialChapter && (
@@ -74,14 +75,16 @@ export default function Coach({ instanceId, transformation }) {
         )}
       </section>
 
-      <div className="coach-tabs" role="tablist" aria-label="AI teaching tools">
-        <button type="button" role="tab" aria-selected={tab === "book"} className={`coach-tab${tab === "book" ? " is-on" : ""}`} onClick={() => setTab("book")}>
-          Textbook coach
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "people"} className={`coach-tab${tab === "people" ? " is-on" : ""}`} onClick={() => setTab("people")}>
-          Stakeholder interviews {personas.length ? <span className="coach-count">{personas.length}</span> : null}
-        </button>
-      </div>
+      {interviewsEnabled && (
+        <div className="coach-tabs" role="tablist" aria-label="AI teaching tools">
+          <button type="button" role="tab" aria-selected={tab === "book"} className={`coach-tab${tab === "book" ? " is-on" : ""}`} onClick={() => setTab("book")}>
+            Textbook coach
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "people"} className={`coach-tab${tab === "people" ? " is-on" : ""}`} onClick={() => setTab("people")}>
+            Stakeholder interviews {personas.length ? <span className="coach-count">{personas.length}</span> : null}
+          </button>
+        </div>
+      )}
 
       {tab === "book" && (
         <section className="coach-card" aria-label="Textbook coach">

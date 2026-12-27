@@ -165,7 +165,7 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
     map: { label: "Enterprise map", path: NAV_PATHS.map, icon: "map" },
     inbox: { label: transformation?.inbox?.requests_hidden ? "Ethics & challenges" : "Inbox", path: NAV_PATHS.inbox, icon: "inbox" },
     research: { label: "Business Units", path: NAV_PATHS.research, icon: "research" },
-    coach: { label: "AI coach & interviews", path: NAV_PATHS.coach, icon: "coach" },
+    coach: { label: transformation?.inbox?.requests_hidden ? "AI coach" : "AI coach & interviews", path: NAV_PATHS.coach, icon: "coach" },
     strategy: { label: "Strategy", path: NAV_PATHS.strategy, sub: true },
     data: { label: "Data quality & governance", path: NAV_PATHS.data, sub: true },
     infrastructure: { label: "IT infrastructure", path: NAV_PATHS.infrastructure, sub: true },

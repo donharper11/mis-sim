@@ -559,27 +559,19 @@ def main() -> None:
         expect(page.locator("nav .badge")).to_have_count(0)
         checks.append("0.9 navigation shows Ethics & challenges only: authored Inbox requests hidden, ethics/social challenges retained, no nav badge")
 
-        # AI coach nav is stable on embedded pages; Stakeholder interviews keeps the 0.9 roster.
-        expect(page.get_by_role("link", name="AI coach & interviews", exact=True)).to_be_visible()
-        page.get_by_role("link", name="AI coach & interviews", exact=True).click()
+        # AI coach nav is stable on embedded pages; 0.9 shows Textbook coach only.
+        expect(page.get_by_role("link", name="AI coach", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="AI coach & interviews", exact=True)).to_have_count(0)
+        page.get_by_role("link", name="AI coach", exact=True).click()
         page.wait_for_function("() => location.pathname === '/coach'")
         page.wait_for_timeout(600)
         expect(page.get_by_role("heading", name="Ask for an explanation, not a recommendation", exact=True)).to_be_visible()
-        people_tab = page.get_by_role("tab", name=re.compile("Stakeholder interviews"))
-        expect(people_tab).to_be_visible()
-        if "8" not in people_tab.inner_text():
-            raise SystemExit(f"Stakeholder interviews roster count missing: {people_tab.inner_text()!r}")
-        people_tab.click()
-        expect(page.get_by_text("Interview roster", exact=True)).to_be_visible()
-        expect(page.get_by_text("This case has no interview roster", exact=False)).to_have_count(0)
-        persona_buttons = page.locator(".coach-persona")
-        if persona_buttons.count() != 8:
-            raise SystemExit(f"Stakeholder interviews roster expected 8 personas, got {persona_buttons.count()}")
-        persona_buttons.filter(has_text="Tom Becker").first.click()
-        expect(page.get_by_role("article", name="Stakeholder reply")).to_be_visible()
-        expect(page.get_by_text("Authored fallback", exact=False).first).to_be_visible()
-        expect(page.get_by_role("link", name="AI coach & interviews", exact=True)).to_be_visible()
-        checks.append("AI coach & interviews stays in embedded navigation; Stakeholder interviews shows the 8-person roster and a grounded non-scoring reply")
+        expect(page.get_by_role("tab", name=re.compile("Stakeholder interviews"))).to_have_count(0)
+        expect(page.get_by_text("Stakeholder interviews", exact=False)).to_have_count(0)
+        expect(page.locator("#coach-question")).to_be_visible()
+        expect(page.get_by_role("button", name="Ask the coach", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="AI coach", exact=True)).to_be_visible()
+        checks.append("AI coach stays in embedded navigation; 0.9 shows Textbook coach only with Stakeholder interviews removed")
 
         # Enterprise map uses the same standard topbar and blue-icon page header.
         page.goto(f"{BASE}/map")
