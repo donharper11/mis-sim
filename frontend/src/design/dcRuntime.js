@@ -508,7 +508,49 @@ export function mountDesignScreen(host, { html, props, facts, inboxChrome = null
   let mounted = false;
   let queued = false;
   let rangeDragging = null;
+  let walk3d = null;
+  let walk3dLoader = null;
+  let walk3dPending = null;
   const restoreTimers = trackTimers();
+
+  function syncWalk3D(mountEl, vals) {
+    const host = mountEl.querySelector("[data-walk3d]");
+    const world = vals && vals.pw && vals.pw.world;
+    if (!host || !world) {
+      if (walk3d) walk3d.setActive(false);
+      return;
+    }
+    walk3dPending = world;
+    const attach = (instance) => {
+      const currentHost = mount.querySelector("[data-walk3d]");
+      if (!currentHost || !walk3dPending) return;
+      currentHost.appendChild(instance.canvas);
+      const stage = currentHost.closest(".walk-floor-stage");
+      if (stage) stage.classList.add("is-3d");
+      instance.setActive(true);
+      instance.update(walk3dPending);
+    };
+    if (walk3d) {
+      attach(walk3d);
+      return;
+    }
+    if (!walk3dLoader) {
+      walk3dLoader = import("../visuals/ProcessWalk3D.js").then((mod) => {
+        if (!alive) return;
+        let instance = null;
+        try {
+          instance = mod.createProcessWalk3D();
+        } catch (err) {
+          console.warn("Process Walk 3D unavailable", err);
+        }
+        if (!instance) return;
+        walk3d = instance;
+        attach(walk3d);
+      }).catch((err) => {
+        console.warn("Process Walk 3D failed to load", err);
+      });
+    }
+  }
 
   function fail(err) {
     error.hidden = false;
@@ -548,6 +590,7 @@ export function mountDesignScreen(host, { html, props, facts, inboxChrome = null
     }
     applyFacts(mount, facts);
     ensureChrome(mount, props);
+    syncWalk3D(mount, vals);
     restoreFocus(mount, saved);
     error.hidden = true;
   }
@@ -615,6 +658,10 @@ export function mountDesignScreen(host, { html, props, facts, inboxChrome = null
       }
     }
     restoreTimers();
+    if (walk3d) {
+      try { walk3d.dispose(); } catch { /* already disposed */ }
+      walk3d = null;
+    }
     shadow.removeEventListener("pointerdown", onRangeDown, true);
     window.removeEventListener("pointerup", onRangeUp, true);
     window.removeEventListener("pointercancel", onRangeUp, true);

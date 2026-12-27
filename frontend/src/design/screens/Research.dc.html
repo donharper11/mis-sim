@@ -100,6 +100,25 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
   .walk-route,.walk-pin[aria-current="step"],.walk-handoff{animation:none!important}
   .walk-pin,.walk-badge{transition:none}
 }
+
+/* 3D Process Walk: floor gets full width; stop details sit below as a compact card. */
+.walk-layout { flex-direction: column !important; flex-wrap: nowrap !important; align-items: stretch !important; }
+.walk-layout .walk-floor-card { flex: 0 0 auto !important; width: auto !important; max-width: 100%; box-sizing: border-box; overflow: hidden !important; }
+.walk-layout .walk-stop-card { flex: 0 0 auto !important; width: auto !important; max-width: 100%; box-sizing: border-box; max-height: 420px; overflow: auto; }
+.walk-floor-stage { min-width: 0 !important; }
+.walk-3d-host { position: absolute; inset: 0; z-index: 6; }
+.walk-3d-host canvas { display: block; width: 100%; height: 100%; }
+.walk-floor-stage.is-3d .walk-floor-svg,
+.walk-floor-stage.is-3d .walk-pin,
+.walk-floor-stage.is-3d .walk-badge,
+.walk-floor-stage.is-3d .walk-handoff,
+.walk-floor-stage.is-3d .walk-token,
+.walk-floor-stage.is-3d .walk-fly,
+.walk-floor-stage.is-3d .walk-out { display: none !important; }
+.walk-floor-stage.is-3d::after { display: none; }
+@media (max-width: 760px) {
+  .walk-layout .walk-stop-card { max-height: 480px; }
+}
 </style>
 </helmet>
 <div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">
@@ -329,7 +348,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <sc-if value="{{pw.isMapOrWalk}}" hint-placeholder-val="{{ true }}">
-<sc-if value="{{pw.isMap}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{pw.isMapOrWalk}}" hint-placeholder-val="{{ true }}">
 <section class="card" style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
 <button type="button" class="btn primary" onClick="{{pw.play}}">{{pw.playLabel}}</button>
 <button type="button" class="btn" onClick="{{pw.prev}}" aria-label="Previous step" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">←</button><button type="button" class="btn" onClick="{{pw.next}}" aria-label="Next step" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">→</button>
@@ -343,7 +362,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <ol aria-label="Stops" style="list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{pw.stopChips}}" as="c" hint-placeholder-count="8"><li><button type="button" onClick="{{c.go}}" aria-current="{{c.cur}}" style="font:inherit;font-size:12px;font-weight:600;min-height:30px;padding:0 10px;border-radius:999px;cursor:pointer;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}}">{{c.label}}</button></li></sc-for></ol>
 </sc-if>
 
-<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div class="walk-layout" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
 <section class="card walk-floor-card" aria-label="Floor plan" style="flex:3 1 600px;min-width:0;padding:0;overflow-x:auto">
 <div class="walk-floor-stage" style="position:relative;width:100%;min-width:900px;aspect-ratio:1000/560">
 
@@ -351,12 +370,13 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-for list="{{pw.hand}}" as="h" hint-placeholder-count="6"><span class="walk-handoff" title="{{h.title}}" aria-label="{{h.title}}" style="position:absolute;left:{{h.left}};top:{{h.top}};width:18px;height:18px;transform:rotate(45deg);background:#FFF7D6;border:1.5px solid #B38600"></span></sc-for>
 <sc-for list="{{pw.pins}}" as="p" hint-placeholder-count="8"><button type="button" class="walk-pin" aria-current="{{p.active}}" onClick="{{p.go}}" aria-label="Step {{p.n}}: {{p.label}}" title="{{p.label}}" style="position:absolute;left:{{p.left}};top:{{p.top}};width:30px;height:30px;border-radius:50%;border:{{p.bd}};background:{{p.bg}};color:{{p.fg}};font:inherit;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(9,30,66,.25)">{{p.n}}</button></sc-for><sc-for list="{{pw.badges}}" as="k" hint-placeholder-count="8"><span class="walk-badge" title="{{k.title}}" style="position:absolute;left:{{k.left}};top:{{k.top}};width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid {{k.fg}};color:{{k.fg}};display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(9,30,66,.2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.icon}}"></path></svg></span></sc-for>
 <span class="walk-token" aria-hidden="true" style="position:absolute;left:{{pw.tokLeft}};top:{{pw.tokTop}};transition:left {{pw.tokDur}} linear,top {{pw.tokDur}} linear;z-index:2;display:flex;align-items:center;gap:5px;padding:4px 8px 4px 5px;border-radius:14px;background:{{pw.tokBg}};color:#fff;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(9,30,66,.3);pointer-events:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{pw.tokPath}}"></path></svg>{{pw.tokText}}</span><sc-for list="{{pw.tiles}}" as="ti" hint-placeholder-count="6"><div title="{{ti.title}}" style="position:absolute;left:{{ti.left}};top:{{ti.top}};width:{{ti.w}};height:{{ti.h}};box-sizing:border-box;border-radius:5px;border:2px solid {{ti.bd}};background:{{ti.bg}};box-shadow:{{ti.glow}};transition:border-color .4s,box-shadow .4s,background .4s;padding:4px 7px;overflow:hidden;color:#172B4D"><div style="display:flex;gap:5px;align-items:center;font-weight:700;font-size:11px;color:{{ti.fg}};white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ti.icon}}"></path></svg>{{ti.name}}</div><sc-for list="{{ti.lines}}" as="tl" hint-placeholder-count="3"><span style="display:block;width:{{tl.w}};max-width:100%;overflow:hidden;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.45;color:{{tl.fg}};font-weight:{{tl.wt}};transition:width {{tl.dur}} steps({{tl.n}}) {{tl.delay}}">{{tl.t}}</span></sc-for></div></sc-for><span class="walk-fly" aria-hidden="true" style="position:absolute;z-index:3;left:{{pw.fly.left}};top:{{pw.fly.top}};opacity:{{pw.fly.op}};transition:left 1.3s ease-in-out,top 1.3s ease-in-out,opacity .3s;display:flex;align-items:center;gap:4px;padding:3px 7px 3px 4px;border-radius:3px;background:#fff;border:1.5px solid #0C66E4;color:#0055CC;font-size:11px;font-weight:700;box-shadow:0 2px 6px rgba(9,30,66,.3);pointer-events:none;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h5"></path></svg>{{pw.fly.label}}</span><span class="walk-out" aria-hidden="true" style="position:absolute;z-index:2;left:{{pw.out.left}};top:{{pw.out.top}};opacity:{{pw.out.op}};transition:opacity .5s;max-width:230px;padding:3px 8px;border-radius:3px;background:#F3F0FF;border:1px solid #6E5DC6;color:#352C63;font-size:11px;font-weight:600;line-height:1.35;pointer-events:none">Output: {{pw.out.t}}</span>
+<div class="walk-3d-host" data-walk3d></div>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:14px;padding:8px 14px;border-top:1px solid #EBECF0;font-size:12px;color:#44546F"><span><span style="display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:#FFF7D6;border:1.5px solid #B38600;margin-right:4px"></span>hand-off between units (hover for how)</span><span>Ring and shirt colour = unit: {{pw.legend}}</span><span>Small badge = where that step’s data is stored (hover for the system)</span><span>Bottom strip = Quellis systems: each lights up when a step uses it; red lines are where the mistake enters the data</span></div>
 </section>
 
 <sc-if value="{{pw.isWalk}}" hint-placeholder-val="{{ false }}">
-<section class="card" style="flex:2 1 420px;min-width:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<section class="card walk-stop-card" style="flex:2 1 420px;min-width:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
 <div><div style="font-size:12px;color:#5E6B81">Stop {{pw.stop.n}} · {{pw.stop.zone}} · {{pw.stop.unit}}</div><h2 style="margin:2px 0 0;font-size:18px;font-weight:700">{{pw.stop.label}}</h2><div style="font-size:13px;color:#44546F">{{pw.stop.who}} · {{pw.stop.system}}</div><sc-if value="{{pw.stop.handoff}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#7F5F01;margin-top:2px">Arrived by: {{pw.stop.handoff}}</div></sc-if></div>
 <div style="border:1px solid #C7CCD4;border-radius:4px;overflow:hidden">
 <div style="display:flex;gap:8px;align-items:center;padding:7px 12px;background:#F7F8F9;border-bottom:1px solid #DCDFE4"><span style="font-size:10px;font-weight:800;color:#fff;background:{{pw.stop.kindBg}};padding:2px 6px;border-radius:2px;text-transform:uppercase">{{pw.stop.kindLabel}}</span><span style="font-size:13px;font-weight:600">{{pw.stop.title}}</span></div>
@@ -668,7 +688,7 @@ class Component extends DCLogic {
     var hand = steps.filter(function (s, i) { return i > 0 && s.handoff; }).map(function (s) { var L = legOf(s.n - 1), a = L[Math.floor((L.length - 1) / 2)], b = L[Math.floor(L.length / 2)]; return { left: 'calc(' + ((a[0] + b[0]) / 2) + '% - 9px)', top: 'calc(' + Yp((a[1] + b[1]) / 2) + '% - 9px)', title: 'Hand-off: ' + s.handoff }; });
     var mode = W.tab;
     var pins = steps.map(function (s, i) { var on = (mode === 'walk' ? W.stop : cur) === i, ck = !!checked[s.n];
-      return { n: String(s.n), left: 'calc(' + s.x + '% - 15px)', top: 'calc(' + Yp(s.y) + '% - 15px)', bg: on ? '#0C66E4' : ck ? '#DCFFF1' : '#fff', fg: on ? '#fff' : '#172B4D', bd: '2px solid ' + (UC[s.unit] || '#626F86'), active: on ? 'step' : 'false', label: s.label, go: function () { if (mode === 'walk') { set({ stop: i }); return; } clearTimeout(self.p2pTimer); set({ at: i, playing: false, wp: null }); } }; });
+      return { n: String(s.n), left: 'calc(' + s.x + '% - 15px)', top: 'calc(' + Yp(s.y) + '% - 15px)', bg: on ? '#0C66E4' : ck ? '#DCFFF1' : '#fff', fg: on ? '#fff' : '#172B4D', bd: '2px solid ' + (UC[s.unit] || '#626F86'), active: on ? 'step' : 'false', label: s.label, go: function () { clearTimeout(self.p2pTimer); if (mode === 'walk') { set({ stop: i, at: i, playing: false, wp: null }); return; } set({ at: i, playing: false, wp: null }); } }; });
     var tok = steps[mode === 'walk' ? Math.max(0, Math.min(steps.length - 1, W.stop)) : cur];
     var ICON = { email: ['M3 6h18v12H3z M3 6l9 7 9-7', '#0C66E4', 'Email'], po: ['M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7', '#0C66E4', 'PO-3312'], pdf: ['M6 3h9l4 4v14H6z M15 3v4h4 M9 13h6 M9 17h4', '#C9372C', 'PDF confirmation'], truck: ['M2 7h12v9H2z M14 10h4l3 3v3h-7z M4 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0', '#1F845A', '3,000 kg'], drum: ['M6 5c0-1.5 12-1.5 12 0v14c0 1.5-12 1.5-12 0z M6 5c0 1.5 12 1.5 12 0 M6 10h12 M6 15h12', '#E56910', 'Lot L-88'], sheet: ['M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16', '#1F845A', 'Stock: 6,400 kg'], invoice: ['M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6 M9 16h3', '#6E5DC6', 'Invoice $55,200'], pay: ['M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 7v10 M15 9.5c-.5-1-1.6-1.5-3-1.5-1.6 0-2.7.8-2.7 2s1.1 1.6 2.7 2 2.7.8 2.7 2-1.1 2-2.7 2c-1.4 0-2.5-.5-3-1.5', '#6E5DC6', '$55,200 paid'], you: ['M9 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M6 21c0-4 2.7-7 6-7s6 3 6 7', '#172B4D', 'You are here'], pack: ['M3 7h16v10H3z M19 10h2v4h-2 M7 10v4 M11 10v4', '#E56910', 'Packs'] };
     var ic = ICON[mode === 'walk' ? 'you' : tok.carrier] || ICON.po;
@@ -696,8 +716,8 @@ class Component extends DCLogic {
         runActs(k); dataPh(k); }
       var tick = function (n) { if (n >= F.length) { set({ playing: false, wp: null, ph: null }); return; }
         var fr = F[n], sp = SPEED[self.state.p2p.speed] || 38, fct = Math.max(0.45, 38 / sp), dur = fr.len ? fr.len / sp : 0.8;
-        set(Object.assign({}, fr.st, { dur: dur, sdur: fr.st.sdur < 0 ? dur : fr.st.sdur * fct })); self.p2pTimer = setTimeout(function () { tick(n + 1); }, fr.len ? dur * 1000 : fr.ms * fct); };
-      set(Object.assign({ playing: true }, F[0].st, { ph: null })); self.p2pTimer = setTimeout(function () { tick(0); }, 600); };
+        var fst = Object.assign({}, fr.st, { dur: dur, sdur: fr.st.sdur < 0 ? dur : fr.st.sdur * fct }); if (mode === 'walk' && fst.at != null) fst.stop = fst.at; set(fst); self.p2pTimer = setTimeout(function () { tick(n + 1); }, fr.len ? dur * 1000 : fr.ms * fct); };
+      var initSt = Object.assign({ playing: true }, F[0].st, { ph: null }); if (mode === 'walk' && initSt.at != null) initSt.stop = initSt.at; set(initSt); self.p2pTimer = setTimeout(function () { tick(0); }, 600); };
     var SYS = D.systems, sysBy = {}; SYS.forEach(function (y) { sysBy[y.id] = y; });
     var SICON = { email: 'M3 6h18v12H3z M3 6l9 7 9-7', sheet: 'M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16', app: 'M3 4h18v14H3z M3 8h18 M8 21h8 M12 18v3', db: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3', cloud: 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z', paper: 'M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h5' };
     var BOX = [['input', '1 Input', '#0C66E4', '#E9F2FF', '#CCE0FF'], ['processing', '2 Processing', '#C25100', '#FFF3EB', '#FEDEC8'], ['storage', '3 Storage', '#216E4E', '#DCFFF1', '#BAF3DB'], ['output', '4 Output', '#5E4DB2', '#F3F0FF', '#DFD8FD']];
@@ -705,7 +725,7 @@ class Component extends DCLogic {
       boxes: BOX.map(function (b, bi) { return { k: b[1], t: x.ipos[b[0]], fg: b[2], bg: b[3], bd: b[4], glow: hi.indexOf(bi) >= 0 ? '0 0 0 3px ' + b[2] : 'none' }; }),
       sys: SYS.map(function (y) { var used = x.systems.indexOf(y.id) >= 0, st = x.stores === y.id;
         return { name: y.name, pid: y.pid, holds: y.holds, icon: SICON[y.kind], tag: st ? 'Data stored here' : used ? 'Used at this step' : 'Not used here', op: used ? '1' : '0.45', bd: st ? '#1F845A' : used ? '#0C66E4' : '#DCDFE4', bg: st ? '#DCFFF1' : used ? '#E9F2FF' : '#fff', fg: st ? '#164B35' : used ? '#09326C' : '#44546F' }; }) }; };
-    var PL = !!W.playing && mode === 'map', ph = PL ? W.ph : 3, fct = Math.max(0.45, 38 / (SPEED[W.speed] || 38));
+    var PL = !!W.playing, ph = PL ? W.ph : 3, fct = Math.max(0.45, 38 / (SPEED[W.speed] || 38));
     var at2 = mode === 'walk' ? Math.max(0, Math.min(steps.length - 1, W.stop)) : cur, st2 = steps[at2];
     var SS = PL && W.sg ? W.sg : fold(at2), sdur = PL ? Math.max(0.2, W.sdur || 0.8) : 1.5;
     var goodsL = []; Object.keys(SG.goods).forEach(function (g) { var G = SG.goods[g], n = SS.goods[g] || 0; G.slots.forEach(function (p, i) { goodsL.push({ x: String(p[0]), y: String(p[1]), op: i < n ? '1' : '0', drumOp: G.kind === 'drum' ? '1' : '0', crateOp: G.kind === 'crate' ? '1' : '0', badOp: G.kind === 'bad' ? '1' : '0' }); }); });
@@ -741,30 +761,31 @@ class Component extends DCLogic {
     return {
       saveLine: saveLine, saveFg: saveLine.indexOf('Saved') === 0 ? '#216E4E' : '#AE2E24',
       floorNote: (!LIVEP || D.id === 'P2P' || D.id === 'O2C') ? '' : 'The drawn rooms on this screen are only for procure-to-pay and order-to-cash. The stops and the documents are this process.',
-      tabs: [['units', '1 · Know the units'], ['map', '2 · The process'], ['walk', '3 · Walk the floor']].map(function (x) { var on = mode === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { clearTimeout(self.p2pTimer); set({ tab: x[0], playing: false, wp: null }); } }; }),
+      tabs: [['units', '1 · Know the units'], ['map', '2 · The process'], ['walk', '3 · Walk the floor']].map(function (x) { var on = mode === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { clearTimeout(self.p2pTimer); var patch = { tab: x[0], playing: false, wp: null }; if (x[0] === 'walk') { patch.stop = W.at; patch.at = W.at; } set(patch); } }; }),
       isUnits: mode === 'units', isMap: mode === 'map', isWalk: mode === 'walk', isMapOrWalk: mode !== 'units',
       name: D.name, summary: D.summary, trigger: D.trigger, outcome: D.outcome,
       units: D.units.map(function (u) { return { code: u.code, name: u.name, head: u.head, staff: String(u.staff), role: u.role, inp: u.in.join(', '), out: u.out.join(', '), systems: u.systems.join(' · '), judged: u.judged.join(' · '), color: UC[u.code] }; }),
-      zones: zones, segs: segs, hand: hand, pins: pins, tokLeft: 'calc(' + (mode === 'map' && W.wp ? W.wp[0] : tok.x) + '% + 10px)', tokTop: 'calc(' + Yp(mode === 'map' && W.wp ? W.wp[1] : tok.y) + '% + 8px)', tokDur: W.playing && mode === 'map' ? (W.dur || 0.8).toFixed(2) + 's' : '1.5s',
+      zones: zones, segs: segs, hand: hand, pins: pins, tokLeft: 'calc(' + (PL && W.wp ? W.wp[0] : tok.x) + '% + 10px)', tokTop: 'calc(' + Yp(PL && W.wp ? W.wp[1] : tok.y) + '% + 8px)', tokDur: PL ? (W.dur || 0.8).toFixed(2) + 's' : '1.5s',
       trX: String(trP[0]), trY: String(trP[1]), trR: String(trP[2]), trDur: sdur.toFixed(2) + 's', trOp: SS.truck ? '1' : '0', trDoors: SS.doors ? '1' : '0',
       goods: goodsL, lift0: liftOf(0), lift1: liftOf(1), tiles: tiles, dispP2P: D.id === 'P2P' ? 'inline' : 'none', dispO2C: D.id === 'O2C' ? 'inline' : 'none',
       procs: (LIVEP ? Object.keys(PROCS).map(function (id) { return [id, (PROCS[id] && PROCS[id].name) || id]; }) : [['P2P', 'Procure-to-pay'], ['O2C', 'Order-to-cash']]).map(function (x) { var on = D.id === x[0]; return { label: x[1], pressed: on ? 'true' : 'false', bd: on ? '#0C66E4' : '#C7CCD4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D', go: function () { if (on) return; clearTimeout(self.p2pTimer); var cw = self.state.p2p, sv = Object.assign({}, cw.saved || {}); sv[D.id] = { at: cw.at, stop: cw.stop, flags: cw.flags, checked: cw.checked };
         var nx = sv[x[0]] || { at: 0, stop: 0, flags: {}, checked: {} }; set(Object.assign({ proc: x[0], saved: sv, playing: false, wp: null, ph: null, sg: null }, nx)); } }; }),
       sceneLabel: 'Floor plan: ' + D.zones.map(function (z) { return z.label; }).join(', ') + ', with the route of the order',
+      world: { id: D.id, name: D.name, zones: D.zones, steps: steps, systems: SYS, stage: SG, snapshot: SS, wp: PL ? W.wp : null, playing: !!W.playing, mode: mode, at: cur, stop: Math.max(0, Math.min(steps.length - 1, W.stop)), speed: W.speed || 'slow', onPickStep: function (i) { clearTimeout(self.p2pTimer); i = Math.max(0, Math.min(steps.length - 1, Number(i) || 0)); if (mode === 'walk') { set({ stop: i, at: i, playing: false, wp: null }); } else { set({ at: i, playing: false, wp: null }); } } },
       whoLine: D.units.length + ' units and the ' + OUT.toLowerCase(), legend: D.units.map(function (u) { return u.name + ' ' + UCN[u.code]; }).join(' · '),
       fly: { left: 'calc(' + flyPt[0] + '% - 10px)', top: 'calc(' + flyPt[1] + '% - 10px)', op: PL && (ph === 0 || ph === 1) ? '1' : '0', label: st2.inDoc },
       out: { left: 'calc(' + st2.x + '% - 20px)', top: 'calc(' + Yp(st2.y) + '% + 40px)', op: PL && ph === 3 ? '1' : '0', t: st2.ipos.output },
       hasPhase: !!PHT, phaseLine: PHT ? PHT[1] : '', phFg: PHT ? PHT[2] : '#172B4D',
       ip: ipOf(steps[cur], PL && ph !== null ? [[0], [0], [1, 2], [3]][ph] : []), badges: steps.map(function (x) { var y = sysBy[x.stores]; return { left: 'calc(' + x.x + '% + 7px)', top: 'calc(' + Yp(x.y) + '% - 27px)', icon: SICON[y.kind], fg: '#1F845A', title: 'Step ' + x.n + ': data stored in ' + y.name }; }),
       speeds: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']].map(function (v) { var on = (W.speed || 'slow') === v[0]; return { label: v[1], pressed: on ? 'true' : 'false', bd: on ? '#0C66E4' : '#C7CCD4', bg: on ? '#E9F2FF' : '#fff', fg: on ? '#0055CC' : '#172B4D', pick: function () { set({ speed: v[0] }); } }; }), tokPath: ic[0], tokBg: ic[1], tokText: mode === 'walk' ? ic[2] : (tok.token || ic[2]) + ' · day ' + cumDays[cur], caption: W.playing && W.wp ? 'On the way to step ' + (cur + 2) + ': ' + (steps[cur + 1].handoff || 'moves on') + '.' : steps[cur].caption, atN: String(cur + 1),
-      prev: function () { clearTimeout(self.p2pTimer); set({ at: Math.max(0, W.at - 1), playing: false, wp: null }); }, next: function () { clearTimeout(self.p2pTimer); set({ at: Math.min(steps.length - 1, W.at + 1), playing: false, wp: null }); },
+      prev: function () { clearTimeout(self.p2pTimer); var pi = Math.max(0, W.at - 1); set(mode === 'walk' ? { at: pi, stop: pi, playing: false, wp: null } : { at: pi, playing: false, wp: null }); }, next: function () { clearTimeout(self.p2pTimer); var ni = Math.min(steps.length - 1, W.at + 1); set(mode === 'walk' ? { at: ni, stop: ni, playing: false, wp: null } : { at: ni, playing: false, wp: null }); },
       day: String(cumDays[cur]), total: String(total), playLabel: W.playing ? 'Pause' : 'Play the order', play: play,
       rows: steps.map(function (x, i) { var on = i === cur; return { n: String(x.n), label: x.label, unit: x.unit || OUT, uFg: UC[x.unit], who: x.who, system: x.system, days: String(x.days), cum: 'Day ' + cumDays[i], handoff: x.handoff || '—', store: sysBy[x.stores].name, bg: on ? '#E9F2FF' : 'transparent', go: function () { clearTimeout(self.p2pTimer); set({ at: i, playing: false, wp: null }); } }; }),
       nHand: String(steps.filter(function (x) { return x.handoff; }).length), nSteps: String(steps.length),
       stop: { n: String(s.n), label: s.label, who: s.who, unit: s.unit || OUT, zone: D.zones.filter(function (z) { return z.id === s.zone; })[0].label, system: s.system, title: s.artefact.title, kindLabel: kd[1], kindBg: kd[0], lines: lines, checked: sk, notChecked: !sk,
         check: function () { var c = Object.assign({}, self.state.p2p.checked); c[s.n] = true; set({ checked: c }); },
-        next: function () { set({ stop: Math.min(steps.length - 1, W.stop + 1) }); }, hasNext: W.stop < steps.length - 1, handoff: s.handoff || '', ip: ipOf(s) },
-      stopChips: steps.map(function (x, i) { var on = i === W.stop, ck = !!checked[x.n]; return { label: x.n + '. ' + x.label, cur: on ? 'step' : 'false', bg: on ? '#0C66E4' : ck ? '#DCFFF1' : '#fff', fg: on ? '#fff' : '#172B4D', bd: on ? '#0C66E4' : '#C7CCD4', go: function () { set({ stop: i }); } }; }),
+        next: function () { var ni = Math.min(steps.length - 1, W.stop + 1); set(mode === 'walk' ? { stop: ni, at: ni } : { stop: ni }); }, hasNext: W.stop < steps.length - 1, handoff: s.handoff || '', ip: ipOf(s) },
+      stopChips: steps.map(function (x, i) { var on = i === W.stop, ck = !!checked[x.n]; return { label: x.n + '. ' + x.label, cur: on ? 'step' : 'false', bg: on ? '#0C66E4' : ck ? '#DCFFF1' : '#fff', fg: on ? '#fff' : '#172B4D', bd: on ? '#0C66E4' : '#C7CCD4', go: function () { clearTimeout(self.p2pTimer); set({ stop: i, at: i, playing: false, wp: null }); } }; }),
       score: { checked: String(nChecked), found: String(found.length), possible: String(realAll.filter(inChecked).length), falseAl: String(falseAl.length), missed: String(missed.length) },
       hasNote: found.length > 0, note: Object.keys(byUnit).sort().map(function (u) { return { unit: u, color: UC[u] || '#626F86', items: byUnit[u] }; }),
       chain: D.chain.map(function (c) { var ok = found.indexOf(c.from) >= 0 && found.indexOf(c.to) >= 0; return { from: 'Step ' + spotBy[c.from].step, to: 'Step ' + spotBy[c.to].step, text: ok ? c.text : 'Spot both ends to connect these two steps.', fg: ok ? '#172B4D' : '#8590A2', bd: ok ? '#0C66E4' : '#DCDFE4', mk: ok ? '→' : '·' }; }),

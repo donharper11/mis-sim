@@ -6,6 +6,7 @@ import { DesignPageHeader } from "../components/DesignShell.jsx";
 import "./EnterpriseMap.css";
 
 const DeviceStage3D = lazy(() => import("../visuals/DeviceStage3D.jsx"));
+const EnterpriseMap3D = lazy(() => import("./EnterpriseMap3D.jsx"));
 
 const BOARD_W = 1040;
 const BOARD_H = 620;
@@ -98,6 +99,7 @@ export default function EnterpriseMap({ transformation }) {
   const [lens, setLens] = useState("all");
   const [pulse, setPulse] = useState(true);
   const [scale, setScale] = useState(1);
+  const [scene3dFailed, setScene3dFailed] = useState(false);
   const [drawerPowered, setDrawerPowered] = useState(true);
   const wrapRef = useRef(null);
 
@@ -339,6 +341,7 @@ export default function EnterpriseMap({ transformation }) {
           </div>
           <div className="em-canvas-caption"><b>Flow labels use model quantities</b><span>MWh per round · users · master entities · KPI measures</span></div>
           <div className={"em-canvas-wrap" + (selected ? " has-drawer" : "")} ref={wrapRef}>
+            {scene3dFailed ? (
             <div className="em-board-frame" style={{ width: BOARD_W * scale, height: BOARD_H * scale }}>
               <div className="em-board" style={{ width: BOARD_W, height: BOARD_H, transform: `scale(${scale})` }}>
                 <svg className="em-edges" viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} aria-hidden="true">
@@ -425,7 +428,39 @@ export default function EnterpriseMap({ transformation }) {
                 ))}
               </div>
             </div>
+            ) : (
+              <Suspense fallback={<div className="em-map3d-loading">Loading interactive 3D map…</div>}>
+                <EnterpriseMap3D
+                  nodes={nodes}
+                  edges={edgePaths}
+                  positions={positions}
+                  visibleLabels={visibleLabels}
+                  lens={lens}
+                  lensNodes={lensNodes}
+                  selectedId={selectedId}
+                  neighborIds={neighborIds}
+                  running={running}
+                  onSelect={setSelectedId}
+                  onFail={() => setScene3dFailed(true)}
+                />
+              </Suspense>
+            )}
           </div>
+          {!scene3dFailed ? (
+            <div className="em-a11y-nodes" aria-label="Map nodes">
+              {nodes.map((node) => (
+                <button
+                  key={node.id}
+                  type="button"
+                  className="em-a11y-node"
+                  aria-pressed={selectedId === node.id}
+                  onClick={() => setSelectedId(node.id)}
+                >
+                  {node.label} — {node.status_label}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         {selected ? (

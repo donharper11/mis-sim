@@ -550,27 +550,39 @@ def main() -> None:
         brief.get_by_role("button", name="Close", exact=True).click()
         checks.append("Business Units > Department briefs shows unit overview columns and dialog without the old static KPI table")
 
-        # Business Units > Process walk floor facelift keeps the existing controls/data.
+        # Business Units > Process Walk: real 3D floor, full-width layout and existing controls on Walk the floor.
         page.goto(f"{BASE}/research")
         page.wait_for_timeout(1000)
         page.get_by_text("Walk a process", exact=True).first.click()
         page.wait_for_timeout(900)
         page.get_by_role("tab", name=re.compile("Walk the floor")).click()
-        page.wait_for_timeout(900)
+        page.wait_for_timeout(2200)
         expect(page.locator(".walk-floor-card")).to_be_visible()
-        expect(page.locator(".walk-floor-stage")).to_be_visible()
-        expect(page.locator(".walk-floor-svg")).to_be_visible()
-        if page.locator(".walk-pin").count() < 1:
-            raise SystemExit("Process walk floor has no pin controls")
-        if page.locator(".walk-route").count() < 1:
-            raise SystemExit("Process walk floor has no route segments")
-        expect(page.locator(".walk-truck")).to_have_count(1)
+        expect(page.locator(".walk-floor-stage")).to_have_class(re.compile(r"\bis-3d\b"))
+        expect(page.locator(".walk-3d-host canvas")).to_be_visible()
         expect(page.get_by_role("button", name="Start the walk again", exact=True)).to_be_visible()
-        page.get_by_role("tab", name=re.compile("The process")).click()
-        page.wait_for_timeout(400)
         expect(page.get_by_role("button", name="Play the order", exact=True)).to_be_visible()
         expect(page.get_by_role("group", name="Speed", exact=True)).to_be_visible()
-        checks.append("Process walk floor facelift preserves existing playback/speed/step controls and adds depth, route flow and tactile pins")
+        if not page.locator(".walk-3d-host canvas").evaluate("el => !!(el.getContext('webgl2') || el.getContext('webgl'))"):
+            raise SystemExit("Process walk 3D canvas has no WebGL context")
+        floor_box = page.locator(".walk-floor-card").bounding_box()
+        stop_box = page.locator(".walk-stop-card").bounding_box()
+        stage_box = page.locator(".walk-floor-stage").bounding_box()
+        if not floor_box or not stop_box or stop_box["y"] < floor_box["y"] + floor_box["height"] - 2:
+            raise SystemExit(f"Walk floor and stop details are not stacked: floor={floor_box} stop={stop_box}")
+        if stop_box["height"] > 430:
+            raise SystemExit(f"Walk stop details panel too tall: {stop_box['height']}")
+        if not stage_box or stage_box["width"] < floor_box["width"] - 8:
+            raise SystemExit(f"Walk floor stage does not use the card width: stage={stage_box} card={floor_box}")
+        page.get_by_role("button", name=re.compile(r"^4\. Goods arrive at the dock$")).click()
+        page.wait_for_timeout(500)
+        expect(page.get_by_role("heading", name="Goods arrive at the dock", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Play the order", exact=True).click()
+        page.wait_for_timeout(900)
+        expect(page.get_by_role("button", name="Pause", exact=True)).to_be_visible()
+        expect(page.locator(".walk-3d-host canvas")).to_have_count(1)
+        page.get_by_role("button", name="Pause", exact=True).click()
+        checks.append("Process walk uses an interactive 3D floor, full-width stage, compact stacked stop details and existing playback controls on Walk the floor")
 
         # 0.9 hides authored Inbox requests and shows only Ethics & challenges.
         page.goto(f"{BASE}/inbox")
@@ -627,16 +639,33 @@ def main() -> None:
         expect(page.get_by_text("Enterprise Nervous System", exact=True)).to_have_count(0)
         expect(page.locator(".design-shell__topbar")).to_contain_text("IT budget")
         expect(page.locator(".design-shell__topbar")).to_contain_text("Decisions lock")
-        expect(page.locator(".em-node").first).to_be_visible()
-        if page.locator(".em-edge-trace").count() < 1:
-            raise SystemExit("Enterprise map flow traces missing while pulse is running")
+        expect(page.locator(".em-map3d canvas")).to_be_visible()
+        if not page.locator(".em-map3d canvas").evaluate("el => !!(el.getContext('webgl2') || el.getContext('webgl'))"):
+            raise SystemExit("Enterprise map 3D canvas has no WebGL context")
+        expect(page.locator(".em-a11y-node")).to_have_count(49)
+        page.locator(".em-a11y-node").first.evaluate("el => el.click()")
+        page.wait_for_timeout(600)
+        expect(page.locator(".em-drawer")).to_be_visible()
+        body_box = page.locator(".em-body").bounding_box()
+        card_box = page.locator(".em-canvas-card").bounding_box()
+        drawer_box = page.locator(".em-drawer").bounding_box()
+        if not body_box or not card_box or not drawer_box:
+            raise SystemExit("Enterprise map body/canvas/drawer boxes missing")
+        if drawer_box["height"] > body_box["height"] + 2:
+            raise SystemExit(f"Enterprise map drawer stretches the canvas: drawer={drawer_box} body={body_box}")
+        if abs(card_box["height"] - body_box["height"]) > 2:
+            raise SystemExit(f"Enterprise map canvas height changed with drawer: card={card_box} body={body_box}")
+        page.locator(".em-drawer-close").click()
+        page.wait_for_timeout(300)
+        expect(page.locator(".em-drawer")).to_have_count(0)
         expect(page.get_by_role("button", name="Pause pulse", exact=True)).to_be_visible()
         page.get_by_role("button", name="Pause pulse", exact=True).click()
-        expect(page.locator(".em-edge-trace")).to_have_count(0)
+        expect(page.get_by_role("button", name="Resume pulse", exact=True)).to_be_visible()
         page.get_by_role("button", name="Resume pulse", exact=True).click()
-        if page.locator(".em-edge-trace").count() < 1:
-            raise SystemExit("Enterprise map flow traces did not return after resuming pulse")
-        checks.append("Enterprise map uses the standard topbar/header and animated flow traces respond to the existing pulse control")
+        page.get_by_role("button", name="Material", exact=True).click()
+        expect(page.get_by_role("button", name="Material", exact=True)).to_have_attribute("aria-pressed", "true")
+        page.get_by_role("button", name="All flows", exact=True).click()
+        checks.append("Enterprise map renders interactive 3D canvas, keeps drawer capped/fixed to map height and preserves pulse/lens controls")
 
         # Responsive sweep across the 0.9 cockpit routes and Dashboard tabs.
         def layout_problems(info):
