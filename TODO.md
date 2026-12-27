@@ -1,13 +1,13 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-26. Current deployed launch-readiness code release: **`8dc9009`**
-(Rollout step-by-step planning wizard replacing the guide links, plus the large IT Lab
-detail illustration; previous bugfix `35b1561`: Powerhouse "Implement a new program",
-image persistence and list/calendar program images; visual cleanup `2fbdbb4`:
-purpose-drawn images, Strategy/Objectives tabs, Rollout labels, compact
-Powerhouse/Marketplace cards, IT Lab images; previous
-Applications cleanup/Rollout dual landing was `b3a30f2`; corrected flow `c568c30`;
-initial launch-readiness release `674f7ad`; prior audited release `010e957`). The
+Updated 2026-12-27. Current deployed code release: **`5c1811f`** (Dashboard/Reports
+refinement, Case briefs, Stakeholder signals and Data quality & governance). Prior
+releases: `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail
+illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
+program images), `2fbdbb4` (visual cleanup: purpose-drawn images, Strategy/Objectives
+tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab images), `b3a30f2`
+(Applications cleanup/Rollout dual landing), `c568c30` (corrected decision flow),
+`674f7ad` (initial launch-readiness), and prior audited `010e957`. The
 launch-readiness branch (QA-03/cap/OPS/AI/PACK/visual refinements and cleanup) was
 deployed via `deploy/deploy.sh`; the docs/evidence commit for the latest correction is
 kept in sync with production and `deploy/deploy.sh --check` reports in sync. AI flags
@@ -23,6 +23,25 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-27 — Dashboard/Reports, Case briefs, Stakeholder signals and Data quality & governance
+
+- [x] **DASHBOARD/REPORTS REFINEMENT — DEPLOYED (2026-12-27, `5c1811f`):** Dashboard restructured
+  into Overview | Industry | Stakeholders | Reports; Balanced Scorecard and Industry Overview
+  renames; cleaned firm-only Industry Board; six per-firm stakeholder trends; Reports with unit
+  KPIs current vs target, opening-snapshot score/share/profit/statements/adoption/suppliers and
+  narration; one-time first-login Orientation; student Debrief nav removed and `/debrief` redirects
+  to Reports; Inbox reframed as Stakeholder signals with no nav badge; Research Case briefs replace
+  Unit profiles without static KPIs; Data quality & governance moved under Decisions with Data
+  quality/Governance tabs and entity dependency hints; Query console, Clean supplier data and legacy
+  DataHubPage removed. SQL/transactional lab deferred until real transactional data exists.
+  Evidence: full `make check` green (1154 passed, 49 skipped; all guards green),
+  `prove_cockpit_090.py` 14 functional + 30 responsive/tab checks, lint/build, production smoke
+  `/version.json` = `5c1811f`; files in
+  `findings/dashboard-reports-refinement-2026-12-27/`. 0.9.0 pack digest unchanged.
+- [ ] **Legacy 0.8 proof refresh (follow-up):** older 0.8.0 proof scripts that assert the removed
+  Debrief nav item, `Data hub` label or Query/Clean supplier tabs need updating to the new
+  navigation when the 0.8 regression suite is next run.
 
 ## 2026-12-25 — 0.9.0 release, QA-03 closure and launch-readiness first wave
 

@@ -1,6 +1,6 @@
 # Launch-readiness status and corrected order (2026-12-25)
 
-Updated 2026-12-26. This is the working launch-readiness checklist after the 0.9.0 release.
+Updated 2026-12-27. This is the working launch-readiness checklist after the 0.9.0 release.
 It follows the order agreed with the user: **fix/verify product issues and complete launch
 feature scope first → run seeded demo sections with seeded students/teams and calibrated
 rivals → human walkthrough/fine-tuning → formal human acceptance gates last (QA-05,
@@ -8,14 +8,14 @@ observed human pilot and post-audit sign-off).**
 
 ## Current production state
 
-- Live release: Rollout wizard / Lab detail follow-up code release **`8dc9009`** deployed
-  2026-12-26 via `deploy/deploy.sh` (after visual-cleanup bugfix `35b1561`, visual cleanup
-  `2fbdbb4`, Applications-cleanup/Rollout dual landing `b3a30f2`, corrected flow
-  `c568c30`, and initial launch-readiness release `674f7ad`, which replaced audited
-  `010e957`); the docs/evidence commit for the latest correction is kept in sync and
-  `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok; `/login` 200;
-  `/version.json` = `8dc9009`; live `CompetitionCockpit`, `DeviceStage3D`/`three.module`
-  and cleanup templates served. Release backups:
+- Live release: Dashboard/Reports refinement code release **`5c1811f`** deployed 2026-12-27
+  via `deploy/deploy.sh`. Prior releases: Rollout wizard / Lab detail `8dc9009` (2026-12-26),
+  visual-cleanup bugfix `35b1561`, visual cleanup `2fbdbb4`, Applications-cleanup/Rollout dual
+  landing `b3a30f2`, corrected flow `c568c30`, initial launch-readiness `674f7ad`, and the
+  prior audited release `010e957`. The docs/evidence commit for the latest correction is kept
+  in sync and `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok;
+  `/login` 200; `/version.json` = `5c1811f`; live `CompetitionCockpit` and updated
+  Dashboard/Reports, Data quality & governance, Case briefs and Stakeholder signals templates served. Release backups:
   `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`,
   `/var/www/backups/mis-sim-20261225-215350.tgz`, visual-cleanup relay backup
   `/var/www/backups/mis-sim-20261226-143335.tgz`, bugfix relay backup

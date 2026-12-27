@@ -14,7 +14,7 @@ use it and management makes coherent decisions:
 Realised Value  =  Technology Capability  ×  Organisational Readiness  ×  Management Quality
 ```
 
-**Last reconciled: 2026-12-25.** Start with [BATTLECARD.md](BATTLECARD.md) for current
+**Last reconciled: 2026-12-27.** Start with [BATTLECARD.md](BATTLECARD.md) for current
 status and [TODO.md](TODO.md) for the ordered open queue. Historical audit records and
 older handoffs remain in the repository as history.
 
@@ -44,6 +44,7 @@ older handoffs remain in the repository as history.
   release and Section D disposition (Option C). See the
   [release record](docs/competitive-0.9.0-release-record-2026-12-25.md) and
   [launch-readiness status](docs/launch-readiness-2026-12-25.md).
+- **Dashboard/Reports and navigation refinement (2026-12-27, deployed `5c1811f`):** **Builder-verified.** Dashboard restructured into **Overview | Industry | Stakeholders | Reports**; **Balanced Scorecard** and **Industry Overview** renames; cleaned firm-only Industry Board; six per-firm stakeholder trends; Reports with unit KPIs current vs target, opening-snapshot score/share/profit/statements/adoption/suppliers and narration; one-time first-login Orientation; student **Debrief** nav removed with `/debrief` redirecting to Reports; Inbox reframed as optional **Stakeholder signals** without a nav badge; Research Unit profiles replaced by **Case briefs**; Data Hub moved under **Decisions** as **Data quality & governance** with Data quality and Governance tabs, entity dependency hints and legacy query/clean console removed. Full backend gate green (1154 passed, 49 skipped; all guards green), `prove_cockpit_090.py` passed 14 functional + 30 responsive/tab checks, lint/build passed; 0.9.0 pack digest unchanged. SQL/transactional data lab deferred until real row-level data exists. See [summary](findings/dashboard-reports-refinement-2026-12-27/SUMMARY.md).
 - **Instructor operations:** course/section setup, roster CSV import and manual enrollment,
   digest-pinned pack binding, explicit strategy start-readiness, round control
   (pause/resume, lock/reopen, advance), monitoring, grade derivation/overrides/CSV export,
@@ -137,7 +138,7 @@ older handoffs remain in the repository as history.
   Lab images through saves, added program images to View programs and the program
   calendar, and set the Powerhouse CTA to **Implement a new program**. Follow-up
   **`8dc9009`** replaced the Rollout guide with the step-by-step planning wizard and
-  carried a large module illustration onto the IT Lab detail screen. The API remains
+  carried a large module illustration onto the IT Lab detail screen. Follow-up code release `5c1811f` on 2026-12-27 restructured the competitive Dashboard/Reports, removed the student Debrief nav entry in favour of Reports, reframed Inbox as Stakeholder signals and cleaned Research Case briefs and Data quality & governance. The API remains
   healthy, AI flags remain disabled, Northgate remains
   unregistered/unbound and the docs/evidence commit is in sync. OPS alert
   destination configuration is deferred by user decision. QA-05 final

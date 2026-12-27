@@ -1,0 +1,15 @@
+cockpit 090 proof passed
+1. instructor created Section K, auto-named teams Ampfield Energy/Cellmark Power, renamed to Northstar Cell Works in setup, and started 10 rounds
+2. first login showed the one-time Orientation; Dashboard opened to Overview with Firm index, Trend, Balanced Scorecard and Industry Overview and none of the removed round/opening/strategy sections
+3. Industry tab showed the cleaned firm-only Industry Board with single-line rows and opening standing
+4. Stakeholders tab showed six round-series charts for the active firm using opening data
+5. Reports > Unit KPIs showed nine unit cards with current vs target values and a Case brief dialog without static KPI tables
+6. Reports Score, Share, Profit, Statements, Adoption and Suppliers all rendered opening data with no empty-state copy
+7. Strategy screen saved an IS objective and changed strategy to Differentiation in round 1
+8. instructor locked all teams and advanced from round 1 to round 2
+9. round-1 results rendered in Overview, Industry and Stakeholders tabs and populated all seven Reports sections
+10. Debrief nav item is removed and /debrief redirects to Dashboard Reports
+11. Data quality & governance sits under Decisions with Data quality and Governance tabs, entity dependencies and no query/clean console
+12. Research > Case briefs shows unit overview columns and dialog without the old static KPI table
+13. Inbox is reframed as optional Stakeholder signals without a nav badge
+14. responsive sweep passed for 30 cockpit route/tab/viewport checks at 1440/1280/1024/720

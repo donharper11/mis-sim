@@ -1,12 +1,18 @@
 # Frontend Debrief
 
-## Current state (2026-12-16)
+## Current state (2026-12-27)
 
-The live transformation **Debrief** is reachable from the design-screen navigation and
-renders the transformation history through `ModelResults` (firm score, four perspectives,
-market and measures) rather than the legacy runtime payload. The legacy React Debrief
-projection/download contract below still serves older packs. The seeded ten-round rehearsal
-verifies normal-navigation Debrief for competent, median and negligent teams.
+The standalone student **Debrief** navigation item has been removed. Causal explanations,
+score/share/profit bridges, statements, adoption, supplier allocation and grounded
+narration now live in **Dashboard → Reports** (`CompetitionReports` inside
+`CompetitionCockpit.jsx`), populated from the opening snapshot before the first close and
+from closed-round records afterwards. `/debrief` redirects to `/?tab=reports`.
+
+The student navigation (design shell and live design screens) no longer renders a Debrief
+link. The legacy React Debrief page and the read-only debrief APIs/download/narration
+endpoints remain in the backend for instructor, end-of-game or older-pack compatibility;
+they are not part of the student menu. The one-time first-login **Orientation** modal
+replaces the old Situation Brief checklist.
 
 ---
 

@@ -22,17 +22,25 @@ coherent decisions. Buying more software alone does not guarantee a better resul
 
 Sign in with **Student ID** and **Password**. If you belong to more than one section,
 choose your class section. Confirm the team, budget and round in the header (for example,
-**Round 1 of 10**). Before the instructor advances the first round there are no results.
+**Round 1 of 10**). The first login opens a one-time **Orientation** modal with the task and
+where to find opportunities; dismiss it to start work.
 
 Decisions are shared by your team. Coordinate saves: another member may change the plan
 while you are editing. If a save reports that the round changed, reload before continuing.
 
 ## Navigation
 
-- **Dashboard** — company situation, results from completed rounds, scorecard and trends.
+- **Dashboard** — four tabs: **Overview** (Firm index, Trend, Balanced Scorecard, Industry
+  Overview), **Industry** (clean firm-only Industry Board), **Stakeholders** (trend charts
+  for the active firm) and **Reports** (unit KPIs current vs target, score, share, profit,
+  statements, adoption and suppliers, plus grounded narration after a close).
 - **Enterprise map** — live picture of systems, units, costs, flows, dependencies and
   blockers. Click any node to open its details; click another node to switch.
-- **Research** — unit briefs and process walks for Quellis.
+- **Stakeholder signals** — optional requests and events from managers and executives.
+  Use the reports, strategy, KPIs and Data quality to decide priorities; each response
+  records one tradeoff. There is no unread badge in the navigation.
+- **Research** — **Case briefs** (what each unit does, what it uses today and what it is
+  judged on) and process walks for Quellis.
 - **Strategy** — the competitive strategy your team intends to follow.
 - **IT infrastructure** — shared enterprise infrastructure: platforms, data foundations,
   Integration, MDM, collaboration/email and knowledge/content.
@@ -42,8 +50,10 @@ while you are editing. If a save reports that the round changed, reload before c
   already own.
 - **Rollout** — rollout and cut-over plans for **new systems only**.
 - **Marketplace** — the shared catalogue for options and hiring actions.
-- **Data hub** — data-quality actions and the business capabilities they unlock.
-- **Debrief** — results and explanations after rounds are advanced.
+- **Data quality & governance** (under **Decisions**) — audit and cleanse data entities,
+  see which applications depend on each entity, and set enterprise data governance policy.
+- The former standalone **Debrief** page has been removed; its explanations are in
+  **Dashboard → Reports** (the old `/debrief` link opens Reports).
 
 ## Costs and availability
 
@@ -60,8 +70,10 @@ while you are editing. If a save reports that the round changed, reload before c
 
 ## Work through your decisions
 
-1. **Read the situation:** open Dashboard and Research, then use **Enterprise map** to see
-   what you inherited and what is missing.
+1. **Read the situation:** open Dashboard (Overview, Industry, Stakeholders and Reports),
+   Research > Case briefs and walks, then use **Enterprise map** to see what you inherited
+   and what is missing. Use the reports to identify firm-wide gaps rather than relying on
+   a single message.
 2. **Choose a strategy:** open **Strategy**, choose the approach your team intends to
    follow, and save it. Use the strategy to guide your infrastructure, application,
    training and rollout choices.
@@ -74,9 +86,11 @@ while you are editing. If a save reports that the round changed, reload before c
    strengthen skills on existing systems. Open **Rollout** to set rollout, training and
    cut-over choices for newly planned systems. Check the costs shown; they come from the
    selected options.
-5. **Use Marketplace and Data hub:** Marketplace exposes the shared catalogue and hiring
-   options. Data hub records data-quality actions on business entities; use it when data
-   quality blocks a capability or the Enterprise map shows a data dependency.
+5. **Use Marketplace and Data quality & governance:** Marketplace exposes the shared
+   catalogue and hiring options. Under Decisions, **Data quality & governance** records
+   audits and cleansing on data entities, shows the applications that depend on each entity,
+   and sets enterprise-wide governance policy. Use it when data quality blocks a capability
+   or the Enterprise map shows a data dependency.
 6. **Review before the round locks:** check the budget and whole-round estimate in the
    headers and save each screen. You can return and edit while the round is open. A warning
    is teaching information; read it and adjust the plan if needed.
@@ -87,9 +101,10 @@ Your instructor (or the round deadline) locks the round. When the round is locke
 is closed until the instructor advances or reopens it. If you save while another member
 changed the plan, reload to see the current sheet before continuing.
 
-After the instructor advances the round, open **Debrief** from the navigation. Read the
-firm score, the four perspectives, market results and measures together. Then use the
-Dashboard and Enterprise map to see what changed and what still blocks progress next round.
+After the instructor advances the round, open **Dashboard → Reports** and read the
+score, share, profit, statements, adoption, suppliers and unit KPIs together (with
+narration when available). Use Overview, Industry and Stakeholders for the quick trend,
+then use the Enterprise map to see what still blocks progress next round.
 
 ## Discuss with your team
 
@@ -101,13 +116,14 @@ Dashboard and Enterprise map to see what changed and what still blocks progress 
 
 ## Current availability
 
-The deterministic ten-round decision, progression, grading and debrief workflow is
-available for rehearsal and class use, including the 0.9 competitive cockpit (situation
-brief, industry board, stakeholder strip, strategy/objective fit and pre-close explanation
-drawers). The **Coach & interviews** page (`/coach`) adds a textbook coach filtered to your
-course's active chapters and a stakeholder interview roster; the Inbox conversation still
-lets you ask a request's persona for context. The **Debrief** page shows a narration card
-that explains the stored causal result and links relevant textbook chapters.
+The deterministic ten-round decision, progression and grading workflow is available for
+rehearsal and class use, including the 0.9 competitive cockpit: one-time Orientation,
+Dashboard tabs (Overview, Industry, Stakeholders, Reports), unit KPIs current vs target,
+strategy/objective fit and opening-snapshot reports before the first close. The **Coach &
+interviews** page (`/coach`) adds a textbook coach filtered to your course's active chapters
+and a stakeholder interview roster; **Stakeholder signals** still lets you ask a request's
+persona for context. Grounded narration appears inside **Dashboard → Reports** after a
+close and links relevant textbook chapters.
 
 AI is optional and may be switched off by your instructor or be temporarily unavailable.
 When it is off, the page shows an authored fallback and marks it clearly; narration never

@@ -1,8 +1,7 @@
 # MIS Simulation — current battlecard
 
-Updated 2026-12-25. Live at <https://mis-sim.camdani.com> on pack **0.9.0**, running the
-deployed launch-readiness code release **`674f7ad`** (prior audited release `010e957`; the
-post-deploy docs/evidence commit is kept in sync). Current action queue: [TODO.md](TODO.md);
+Updated 2026-12-27. Live at <https://mis-sim.camdani.com> on pack **0.9.0**, running the
+deployed code release **`5c1811f`** (Dashboard/Reports refinement; prior releases included `8dc9009`, `674f7ad` and audited `010e957`; the docs/evidence commit is kept in sync). Current action queue: [TODO.md](TODO.md);
 current launch-readiness order and evidence:
 [docs/launch-readiness-2026-12-25.md](docs/launch-readiness-2026-12-25.md).
 Release record: [docs/competitive-0.9.0-release-record-2026-12-25.md](docs/competitive-0.9.0-release-record-2026-12-25.md).
@@ -61,6 +60,7 @@ Data hub, with Debrief available after advancement.
 | Visual cleanup (2026-12-25, deployed 2026-12-26 `2fbdbb4`, bugfix `35b1561`) | **Builder-verified.** Purpose-drawn SVG illustrations replace the desktop fallback and all in-image item names across Applications, Infrastructure, Training, Rollout, IT Lab, Powerhouse and Marketplace; long names wrap safely. **Strategy \| Objectives** tabs added to both the 0.9 cockpit and 0.8 Strategy screen. Rollout labels are **View existing rollout plans** / **+ Plan a new rollout**. IT Powerhouse renamed **Implement a new program** with compact image cards and a larger image-carrying popup; Marketplace cards compacted to essentials with a 1120 px detail popup. IT Lab cards/detail gained module art. Proofs passed: visual refinements 5+36, Powerhouse 11+6, Lab 10+6, objectives 9+9, cockpit 10+12, Ch2 9+6, rollout, plus image/card DOM sweep and lint/build; backend unchanged. Bugfix `35b1561` fixed Rollout guide 404 links, kept images through Powerhouse/Lab saves, added images to View programs and the calendar, and finalised the **Implement a new program** CTA. | [Cleanup](docs/visual-cleanup-2026-12-25.md), `findings/visual-cleanup-2026-12-25/` |
 | Rollout wizard + Lab detail (2026-12-26, deployed `8dc9009`) | **Builder-verified.** **+ Plan a new rollout** now opens a three-step wizard directly on Rollout: Application / IT infrastructure radio → dropdown picker of available or already-planned systems → rollout approach, cut-over, licences and complementary rollout assets → review and **Save rollout plan**. Saving adds or updates the round's `model_buy` (preserving tier/add-ons/training when updating a planned system) and the plan appears with its image and editable modal; the guide dialog and Applications / IT infrastructure links were removed. IT Lab module detail now shows a large 190 px illustration carried from the list. Proofs: visual refinements 5+36, Rollout proof including full wizard save and saved-card image/modal, IT Lab 11+6, lint/build; backend unchanged. | [Cleanup](docs/visual-cleanup-2026-12-25.md), `findings/visual-cleanup-2026-12-25/` |
 
+| Dashboard/Reports, Case briefs, Signals, Data quality & governance (2026-12-27, deployed `5c1811f`) | **Builder-verified.** Dashboard tabs **Overview | Industry | Stakeholders | Reports**; Firm index, Trend, Balanced Scorecard, Industry Overview; cleaned firm-only Industry Board; six stakeholder trends; unit KPIs current vs target with case briefs; baseline reports before close and closed-round reports after; one-time Orientation; Debrief nav removed and `/debrief` redirects to Reports; Inbox reframed as optional Stakeholder signals with no badge; Research Case briefs without static KPIs; Data quality & governance under Decisions with Data quality and Governance tabs, entity dependency hints and no Query/Clean console. Full backend `make check` green (1154 passed, 49 skipped; all guards green); `prove_cockpit_090.py` 14 functional + 30 responsive/tab checks; lint/build passed. | [Summary](findings/dashboard-reports-refinement-2026-12-27/SUMMARY.md), `findings/dashboard-reports-refinement-2026-12-27/` |
 ## Current verification boundary
 
 - Full backend gate (`make check`) is green for the audited 010e957 tree; final release-gate
@@ -112,6 +112,7 @@ Data hub, with Debrief available after advancement.
   `findings/visual-refinements-2026-12-25/`, `findings/visual-cleanup-2026-12-25/`,
   `findings/ai-pack-launch-2026-12-25/`, `findings/qa-03-closure-2026-12-25/` and
   `findings/competitive-0.9.0-release-2026-12-25/`.
+- 2026-12-27 release `5c1811f`: full backend gate green (1154 passed, 49 skipped; all guards green); `prove_cockpit_090.py` passed 14 functional + 30 responsive/tab checks at 1440/1280/1024/720; frontend lint/build passed; production `/version.json` = `5c1811f`, `/api/health` 200, `/login` 200; evidence in `findings/dashboard-reports-refinement-2026-12-27/`. 0.9.0 pack digest unchanged. Older 0.8.0 proof scripts that still assert the removed Debrief nav item, `Data hub` label or Query/Clean supplier tabs were not rewritten in this change.
 - **Human gates remain deliberately last:** QA-05 final acceptance, independent AI/PACK
   sign-off, the PILOT-03 human walkthrough, the observed human pilot and formal sign-off on
   post-audit production changes are not claimed by builder evidence.
