@@ -154,11 +154,11 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
   const links = {
     dashboard: { label: "Dashboard", path: NAV_PATHS.dashboard, icon: "dashboard" },
     map: { label: "Enterprise map", path: NAV_PATHS.map, icon: "map" },
-    debrief: { label: "Debrief", path: NAV_PATHS.debrief, icon: "debrief" },
-    inbox: { label: "Inbox", path: NAV_PATHS.inbox, icon: "inbox", badge: Number(transformation?.inbox?.open_count || 0) || "" },
+    inbox: { label: "Stakeholder signals", path: NAV_PATHS.inbox, icon: "inbox" },
     research: { label: "Research", path: NAV_PATHS.research, icon: "research" },
     coach: { label: "AI coach & interviews", path: NAV_PATHS.coach, icon: "coach" },
     strategy: { label: "Strategy", path: NAV_PATHS.strategy, sub: true },
+    data: { label: "Data quality & governance", path: NAV_PATHS.data, sub: true },
     infrastructure: { label: "IT infrastructure", path: NAV_PATHS.infrastructure, sub: true },
     lab: { label: "IT Lab", path: NAV_PATHS.lab, sub: true },
     applications: { label: "Applications", path: NAV_PATHS.applications, sub: true },
@@ -166,10 +166,10 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
     rollout: { label: "Rollout", path: NAV_PATHS.rollout, sub: true },
     powerhouse: { label: "IT Powerhouse", path: NAV_PATHS.powerhouse, sub: true },
     market: { label: "Marketplace", path: NAV_PATHS.market, icon: "market" },
-    data: { label: "Data hub", path: NAV_PATHS.data, icon: "data" },
   };
   const decisions = [
     links.strategy,
+    links.data,
     links.infrastructure,
     ...(transformation?.lab ? [links.lab] : []),
     links.applications,
@@ -191,7 +191,6 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
       </div>
       <SideLink item={links.dashboard} activePath={activePath} onNavigate={go} />
       <SideLink item={links.map} activePath={activePath} onNavigate={go} />
-      <SideLink item={links.debrief} activePath={activePath} onNavigate={go} />
       {transformation?.inbox ? <SideLink item={links.inbox} activePath={activePath} onNavigate={go} /> : null}
       <SideLink item={links.research} activePath={activePath} onNavigate={go} />
       <SideLink item={links.coach} activePath={activePath} onNavigate={go} />
@@ -204,7 +203,6 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
         {decisions.map((item) => <SideLink key={item.path} item={item} activePath={activePath} onNavigate={go} />)}
       </details>
       <SideLink item={links.market} activePath={activePath} onNavigate={go} />
-      <SideLink item={links.data} activePath={activePath} onNavigate={go} />
       <button type="button" className="nav dc-signout" onClick={signOut}>Sign out</button>
     </nav>
   );

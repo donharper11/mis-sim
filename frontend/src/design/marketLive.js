@@ -177,6 +177,7 @@ export function mapLive(view) {
       audited: Boolean(row.audited),
       cleansing: Boolean(row.cleansing),
       governed: Boolean(row.governed),
+      linked_systems: Array.isArray(row.linked_systems) ? row.linked_systems : [],
     })),
     actions: {
       auditCost: view?.data_actions?.audit?.cost_text || "",

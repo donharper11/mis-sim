@@ -1,9 +1,9 @@
 /* eslint-disable react/prop-types */
 import { NavLink, useNavigate } from "react-router-dom";
-import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, ClipboardCheck, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store, LogOut, Network, Inbox as InboxIcon, FlaskConical } from "lucide-react";
+import { Layers, LayoutDashboard, Compass, Server, AppWindow, Rocket, Zap, BarChart3, Settings, Radio, Eye, GraduationCap, Database, Footprints, BookOpen, Library, Store, LogOut, Network, Inbox as InboxIcon, FlaskConical } from "lucide-react";
 import { clearAccessToken } from "../api/client.js";
 
-const resultItems = ["Dashboard", "Challenges", "Debrief"];
+const resultItems = ["Dashboard", "Challenges"];
 
 const phases = [
   { num: 1, label: "Strategy", to: "/strategy" },
@@ -17,7 +17,6 @@ function resultPath(item) {
   if (item === "Dashboard") return "/";
   if (item === "Challenges") return "/challenges";
   if (item === "Review & Budget") return "/review";
-  if (item === "Debrief") return "/debrief";
   return undefined;
 }
 
@@ -25,7 +24,6 @@ const resultIcons = {
   Dashboard: LayoutDashboard,
   Challenges: Zap,
   "Review & Budget": BarChart3,
-  Debrief: ClipboardCheck,
 };
 
 function NavItem({ label, active, to, icon: Icon }) {
@@ -61,7 +59,7 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
   const staff = me?.role === "instructor" || me?.role === "admin";
   const model = Boolean(transformation?.enabled);
   const decisionPhases = model ? [{ num: 1, label: "Marketplace", to: "/market", icon: Store }] : phases;
-  const shownResults = model ? ["Dashboard", "Debrief"] : resultItems;
+  const shownResults = model ? ["Dashboard"] : resultItems;
   const round = instance ? Math.max(instance.current_round, 1) : null;
   const totalRounds = instance?.total_rounds || null;
   const team = dashboard?.teams?.find((item) => item.id === dashboard.selected_team_id) || dashboard?.teams?.[0];
@@ -81,9 +79,9 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
           {!staff && <>
           <div className="product-shell__nav-label">Results</div>
           <div className="product-shell__nav-group">
-            {shownResults.map((item) => <NavItem key={item} label={item} to={resultPath(item)} icon={resultIcons[item]} active={(item === "Dashboard" && activePath === "/") || (item === "Challenges" && activePath === "/challenges") || (item === "Review & Budget" && activePath === "/review") || (item === "Debrief" && activePath === "/debrief")} />)}
+            {shownResults.map((item) => <NavItem key={item} label={item} to={resultPath(item)} icon={resultIcons[item]} active={(item === "Dashboard" && activePath === "/") || (item === "Challenges" && activePath === "/challenges") || (item === "Review & Budget" && activePath === "/review")} />)}
             {model && <NavItem label="Enterprise map" to="/map" icon={Network} active={activePath === "/map"} />}
-            {transformation?.inbox && <NavItem label={`Inbox${transformation.inbox.open_count ? ` (${transformation.inbox.open_count})` : ""}`} to="/inbox" icon={InboxIcon} active={activePath === "/inbox"} />}
+            {transformation?.inbox && <NavItem label="Stakeholder signals" to="/inbox" icon={InboxIcon} active={activePath === "/inbox"} />}
             {transformation?.programs && <NavItem label="IT Powerhouse" to="/powerhouse" icon={Zap} active={activePath === "/powerhouse"} />}
             {transformation?.lab && <NavItem label="IT Lab" to="/lab" icon={FlaskConical} active={activePath === "/lab"} />}
           </div>
@@ -91,7 +89,7 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
           <div className="product-shell__nav-group">
             <NavItem label="Research" to="/research" icon={Footprints} active={activePath === "/research"} />
             <NavItem label="Lesson" to="/lesson" icon={BookOpen} active={activePath === "/lesson"} />
-            <NavItem label="Data" to="/data" icon={Library} active={activePath === "/data"} />
+            <NavItem label="Data quality & governance" to="/data" icon={Library} active={activePath === "/data"} />
           </div>
           <div className="product-shell__nav-label">Your Decisions</div>
           <div className="product-shell__nav-group">

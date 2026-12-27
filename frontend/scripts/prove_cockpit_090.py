@@ -272,68 +272,104 @@ def main() -> None:
         expect(page.locator("[data-competition-cockpit]")).to_be_visible()
         expect(page.get_by_text("Competition cockpit", exact=True)).to_be_visible()
 
-        brief = page.locator("section[aria-label='Situation brief']")
-        expect(brief).to_be_visible()
-        expect(brief.get_by_text("Round 1 situation brief", exact=True)).to_be_visible()
-        expect(brief.get_by_role("heading", name="Your starting position", exact=True)).to_be_visible()
-        expect(brief.get_by_text("Opening baseline", exact=True)).to_be_visible()
-        expect(brief.get_by_text("Teams with identical starting profiles begin level.", exact=False)).to_be_visible()
-        expect(brief.get_by_text("Transformation budget each round", exact=False)).to_be_visible()
-        brief.get_by_role("button", name="Dismiss brief", exact=True).click()
-        expect(brief).to_be_hidden()
-        expect(page.get_by_role("heading", name="Round 1 is open", exact=True)).to_be_visible()
-        check_populated = page.get_by_role("heading", name="Round 1 is open", exact=True)
-        expect(check_populated).to_be_visible()
-        checks.append("first login showed the Situation Brief with opening baseline and budget, dismissible to the open-round card")
+        orient = page.get_by_role("dialog", name="Orientation", exact=True)
+        expect(orient).to_be_visible()
+        expect(orient.get_by_role("heading", name="Your firm and your task", exact=True)).to_be_visible()
+        expect(orient.get_by_text("Transformation budget each round", exact=False)).to_be_visible()
+        orient.get_by_role("button", name="Start", exact=True).click()
+        expect(orient).to_be_hidden()
+        page.reload()
+        page.wait_for_timeout(900)
+        expect(page.locator("[data-competition-cockpit]")).to_be_visible()
+        expect(page.get_by_role("dialog", name="Orientation", exact=True)).to_have_count(0)
+        for removed in ("Round 1 is open", "Situation brief", "Opening baseline", "What to review before round 1", "Metric meters", "Bar chart"):
+            expect(page.get_by_text(removed, exact=False)).to_have_count(0)
+        expect(page.get_by_role("link", name="Debrief", exact=True)).to_have_count(0)
+        expect(page.get_by_role("link", name="Stakeholder signals", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Data quality & governance", exact=True)).to_be_visible()
+        expect(page.get_by_role("tab", name="Overview", exact=True)).to_have_attribute("aria-selected", "true")
+        for heading in ("Where the firm stands", "Balanced Scorecard", "Industry Overview"):
+            expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+        expect(page.locator(".dash-stat-strip")).to_contain_text("Revenue")
+        expect(page.locator(".dash-stat-strip")).not_to_contain_text("—")
+        checks.append("first login showed the one-time Orientation; Dashboard opened to Overview with Firm index, Trend, Balanced Scorecard and Industry Overview and none of the removed round/opening/strategy sections")
 
+        page.get_by_role("tab", name="Industry", exact=True).click()
         board = page.locator("section[aria-label='Industry board']")
         expect(board).to_be_visible()
-        expect(board.get_by_role("heading", name="Where every firm stands", exact=True)).to_be_visible()
-        expect(board.get_by_text("Meridian Energy Group", exact=True)).to_be_visible()
-        expect(board.get_by_text("Atlas Power Cells", exact=True)).to_be_visible()
-        expect(board.get_by_text("Ampfield Energy", exact=True)).to_be_visible()
-        expect(board.get_by_text("Northstar Cell Works", exact=True)).to_be_visible()
-        expect(board.get_by_text("Volume cost leader", exact=True)).to_be_visible()
-        expect(board.get_by_text("Innovation and exclusive-product specialist", exact=True)).to_be_visible()
-        if board.get_by_text("Incumbent", exact=True).count() < 2:
-            raise SystemExit("industry board did not show two incumbent rows")
+        expect(board.get_by_role("columnheader", name=re.compile("^Firm$", re.I))).to_be_visible()
+        expect(board.get_by_role("columnheader", name=re.compile("Firm and market position", re.I))).to_have_count(0)
+        for name in ("Ampfield Energy", "Northstar Cell Works", "Meridian Energy Group", "Atlas Power Cells"):
+            expect(board.get_by_text(name, exact=True)).to_be_visible()
+        expect(board.get_by_text("Incumbent", exact=True)).to_have_count(2)
         if board.locator("tbody tr").count() < 4:
             raise SystemExit("industry board did not include both student teams plus incumbents")
-        expect(board.get_by_text("Same balanced scorecard for every firm", exact=False)).to_be_visible()
-        expect(board.get_by_text("identical starting profiles begin level", exact=False)).to_be_visible()
-        expect(board.get_by_text("Round 1 has not closed yet", exact=False)).to_be_visible()
-        checks.append("industry board showed Ampfield Energy and Northstar Cell Works opening portfolios plus two differentiated incumbents")
+        board_text = board.inner_text()
+        for forbidden in ("Volume cost leader", "Innovation and exclusive-product specialist", "★ exclusive", "· premium", "Volume OEM"):
+            if forbidden in board_text:
+                raise SystemExit(f"industry board still contains market-position detail: {forbidden}")
+        if "— · —" in board_text or " · —" in board_text:
+            raise SystemExit("industry board row lacked opening standing or rank")
+        expect(board.get_by_text(re.compile(r"#\d+ · (Leader|Contender|Follower)")).first).to_be_visible()
+        checks.append("Industry tab showed the cleaned firm-only Industry Board with single-line rows and opening standing")
 
-        strip = page.locator("section[aria-label='Stakeholders']")
-        expect(strip).to_be_visible()
+        page.get_by_role("tab", name="Stakeholders", exact=True).click()
+        trends = page.locator(".dash-stakeholder-trends")
+        expect(trends).to_be_visible()
+        expect(page.locator(".dash-stakeholder-card")).to_have_count(6)
         for group in ("Customers", "Suppliers", "Employees", "Internal units", "Owners and board", "Regulators and community"):
-            expect(strip.get_by_role("heading", name=group, exact=True)).to_be_visible()
-        owners = strip.locator("article.cc-stakeholder-card").filter(has_text="Owners and board")
-        expect(owners.get_by_text("Statements start after round 1", exact=False)).to_be_visible()
-        expect(owners.get_by_text("Budget available this round", exact=False)).to_be_visible()
-        expect(owners.get_by_text("$1.50M", exact=False).first).to_be_visible()
-        customers = strip.locator("article.cc-stakeholder-card").filter(has_text="Customers")
-        chips = [text.strip() for text in customers.locator(".cc-mini-list .cc-chip").all_inner_texts()]
-        if len(chips) != 4 or len(set(chips)) < 2:
-            raise SystemExit(f"stakeholder segment chips were missing or flat: {chips}")
-        checks.append(f"stakeholder strip showed six groups, open budget $1.50M and distinct segment start shares {chips}")
+            card = page.locator(f"section[aria-label='{group} trend']")
+            expect(card).to_be_visible()
+            expect(card.locator("svg")).to_be_visible()
+        expect(page.get_by_text("Statements start after round 1", exact=False)).to_have_count(0)
+        expect(page.get_by_text("Budget available this round", exact=False)).to_have_count(0)
+        checks.append("Stakeholders tab showed six round-series charts for the active firm using opening data")
 
-        pre_close_drawers = [
-            ("Explain score", "Why the firm score moved"),
-            ("Share bridge", "Why market share moved"),
-            ("Profit bridge", "Why profit moved"),
-            ("Statements", "Financial statements"),
-            ("Internal adoption", "Internal adoption"),
-            ("Suppliers", "Supplier allocation"),
-        ]
-        for button, title in pre_close_drawers:
-            page.get_by_role("button", name=button, exact=True).click()
-            drawer = page.get_by_role("dialog", name=title, exact=True)
-            expect(drawer).to_be_visible()
-            expect(drawer.get_by_text("No round has closed yet", exact=False).first).to_be_visible()
-            drawer.get_by_role("button", name="Close", exact=True).click()
-            expect(drawer).to_be_hidden()
-        checks.append("all six explanation drawers opened and showed the pre-close empty state, then closed")
+        page.get_by_role("tab", name="Reports", exact=True).click()
+        expect(page.get_by_role("tablist", name="Report sections")).to_be_visible()
+        expect(page.get_by_role("tab", name="Unit KPIs", exact=True)).to_have_attribute("aria-selected", "true")
+        expect(page.locator(".cc-unit-card")).to_have_count(9)
+        first_unit = page.locator("article[aria-label='Inbound logistics KPIs']")
+        expect(first_unit).to_contain_text("Inventory record accuracy")
+        expect(first_unit).to_contain_text("85.0%")
+        expect(first_unit).to_contain_text("Target 99.0%")
+        expect(first_unit).to_contain_text("Gap")
+        first_unit.get_by_role("button", name="Case brief", exact=True).click()
+        brief_dialog = page.get_by_role("dialog", name="Case brief: Inbound logistics", exact=True)
+        expect(brief_dialog).to_be_visible()
+        expect(brief_dialog.get_by_text("Uses today", exact=True)).to_be_visible()
+        expect(brief_dialog.get_by_text("Judged on", exact=True)).to_be_visible()
+        expect(brief_dialog.get_by_text("Measures it owns", exact=False)).to_have_count(0)
+        brief_dialog.get_by_role("button", name="Close", exact=True).click()
+        expect(brief_dialog).to_be_hidden()
+        checks.append("Reports > Unit KPIs showed nine unit cards with current vs target values and a Case brief dialog without static KPI tables")
+
+        for tab, markers in (
+            ("Score", ("Firm performance measures", "Measure drivers", "Standing")),
+            ("Share", ("Market share", "Total share", "Demand potential")),
+            ("Profit", ("Profit", "Revenue", "Operating profit")),
+            ("Statements", ("Financial statements", "Balance sheet balances", "Cash flow reconciles")),
+            ("Adoption", ("Internal adoption", "Using new way")),
+            ("Suppliers", ("Supplier allocation", "Allocation share")),
+        ):
+            page.get_by_role("tab", name=tab, exact=True).click()
+            panel = page.locator(".cc-report-panel")
+            expect(panel).to_be_visible()
+            text = panel.inner_text()
+            text_lower = text.lower()
+            for marker in markers:
+                if marker.lower() not in text_lower:
+                    raise SystemExit(f"Reports {tab} missing {marker}")
+            if "No round has closed yet" in text or "No results yet" in text:
+                raise SystemExit(f"Reports {tab} still showed empty-state copy before close")
+            if tab == "Statements":
+                expect(panel.get_by_text("Balance sheet balances", exact=True)).to_be_visible()
+                expect(panel.get_by_text("Cash flow reconciles", exact=True)).to_be_visible()
+            if tab == "Adoption" and panel.locator("tbody tr").count() < 9:
+                raise SystemExit("opening adoption table did not list nine units")
+            if tab == "Suppliers" and panel.locator("tbody tr").count() < 3:
+                raise SystemExit("opening supplier table did not list three suppliers")
+        checks.append("Reports Score, Share, Profit, Statements, Adoption and Suppliers all rendered opening data with no empty-state copy")
 
         # Strategy fit editing: choose an objective, save, and change strategy while free.
         page.get_by_role("link", name="Strategy", exact=True).first.click()
@@ -371,75 +407,141 @@ def main() -> None:
         expect(staff.get_by_text("2 of 10", exact=True)).to_be_visible()
         checks.append("instructor locked all teams and advanced from round 1 to round 2")
 
-        # Student sees round-1 results and populated explanation surfaces.
+        # Student sees round-1 results in Overview, Industry, Stakeholders and Reports.
         page.goto(f"{BASE}/")
-        expect(page.get_by_text("Round 1 results", exact=True)).to_be_visible()
-        expect(page.get_by_role("heading", name=re.compile("firm index")).first).to_be_visible()
-        if page.locator(".cc-kpi").count() < 10:
-            raise SystemExit("score summary did not render the KPI grid")
-        page.get_by_role("button", name="Why did my score move?", exact=True).click()
-        score_drawer = page.get_by_role("dialog", name="Why the firm score moved", exact=True)
-        expect(score_drawer).to_be_visible()
-        expect(score_drawer.get_by_role("heading", name="Measure drivers", exact=True)).to_be_visible()
-        expect(score_drawer.get_by_role("heading", name="Standing", exact=True)).to_be_visible()
-        if score_drawer.locator("tbody tr").count() < 3:
-            raise SystemExit("score explanation did not list measure drivers")
-        score_drawer.get_by_role("button", name="Close", exact=True).click()
-        expect(score_drawer).to_be_hidden()
+        page.wait_for_timeout(700)
+        expect(page.locator(".dash-round-chip")).to_contain_text("After round 1")
+        expect(page.get_by_role("heading", name="Balanced Scorecard", exact=True)).to_be_visible()
+        expect(page.get_by_text("Round 1 results", exact=False)).to_have_count(0)
+        expect(page.locator(".dash-kpi-card")).to_have_count(0)
+        expect(page.locator(".dash-stat-strip")).not_to_contain_text("—")
+        expect(page.locator(".dash-stat-strip")).to_contain_text("#")
 
-        for button, title, marker in (
-            ("Share bridge", "Why market share moved", "Why share changed"),
-            ("Profit bridge", "Why profit moved", "Profit bridge"),
-            ("Statements", "Financial statements", "Round 1 financial statements"),
-            ("Internal adoption", "Internal adoption", "Using new way"),
-            ("Suppliers", "Supplier allocation", "Allocation share"),
+        page.get_by_role("tab", name="Industry", exact=True).click()
+        board = page.locator("section[aria-label='Industry board']")
+        expect(board).to_be_visible()
+        expect(board.get_by_text(re.compile(r"#\d+ · (Leader|Contender|Follower)")).first).to_be_visible()
+        board_text = board.inner_text()
+        for forbidden in ("★ exclusive", "· premium", "Volume OEM"):
+            if forbidden in board_text:
+                raise SystemExit(f"industry board still contains market-position detail after close: {forbidden}")
+
+        page.get_by_role("tab", name="Stakeholders", exact=True).click()
+        customers_trend = page.locator("section[aria-label='Customers trend']")
+        expect(customers_trend).to_be_visible()
+        trend_label = customers_trend.locator("svg").get_attribute("aria-label") or ""
+        if "round 1" not in trend_label:
+            raise SystemExit(f"stakeholder trend did not include round 1: {trend_label}")
+        expect(page.locator(".dash-stakeholder-dot")).to_have_count(12)
+
+        page.get_by_role("tab", name="Reports", exact=True).click()
+        expect(page.get_by_role("tablist", name="Report sections")).to_be_visible()
+        for tab, markers in (
+            ("Score", ("Firm performance measures", "Measure drivers", "Standing")),
+            ("Share", ("Why share changed", "Total share change")),
+            ("Profit", ("Profit bridge", "Change vs last round")),
+            ("Statements", ("Round 1 financial statements", "Balance sheet balances", "Cash flow reconciles")),
+            ("Adoption", ("Internal adoption", "Using new way")),
+            ("Suppliers", ("Supplier allocation", "Allocation share")),
         ):
-            page.get_by_role("button", name=button, exact=True).click()
-            drawer = page.get_by_role("dialog", name=title, exact=True)
-            expect(drawer).to_be_visible()
-            expect(drawer.get_by_text(marker, exact=False).first).to_be_visible()
-            if button == "Statements":
-                expect(drawer.get_by_text("Balance sheet balances", exact=True)).to_be_visible()
-                expect(drawer.get_by_text("Cash flow reconciles", exact=True)).to_be_visible()
-            if button == "Suppliers":
-                expect(drawer.get_by_text("Northfield Cathode", exact=True)).to_be_visible()
-            drawer.get_by_role("button", name="Close", exact=True).click()
-            expect(drawer).to_be_hidden()
-        owners = page.locator("article.cc-stakeholder-card").filter(has_text="Owners and board")
-        expect(owners.get_by_text("Round 1 budget left", exact=False)).to_be_visible()
-        expect(owners.get_by_text("Budget available this round", exact=False)).to_be_visible()
-        checks.append("round-1 results showed KPI grid, statement balance/reconciliation and populated score/share/profit/units/suppliers drawers")
+            page.get_by_role("tab", name=tab, exact=True).click()
+            panel = page.locator(".cc-report-panel")
+            expect(panel).to_be_visible()
+            text = panel.inner_text()
+            text_lower = text.lower()
+            for marker in markers:
+                if marker.lower() not in text_lower:
+                    raise SystemExit(f"post-close Reports {tab} missing {marker}")
+            if tab == "Score":
+                expect(panel.get_by_role("heading", name="Measure drivers", exact=True)).to_be_visible()
+                expect(panel.get_by_role("heading", name="Standing", exact=True)).to_be_visible()
+                if panel.locator("tbody tr").count() < 3:
+                    raise SystemExit("score explanation did not list measure drivers")
+            if tab == "Share":
+                expect(panel.locator("thead")).to_contain_text(re.compile("Share last round", re.I))
+            if tab == "Statements":
+                expect(panel.get_by_text("Balance sheet balances", exact=True)).to_be_visible()
+                expect(panel.get_by_text("Cash flow reconciles", exact=True)).to_be_visible()
+            if tab == "Adoption" and panel.locator("tbody tr").count() < 9:
+                raise SystemExit("post-close adoption table did not list nine units")
+            if tab == "Suppliers" and panel.locator("tbody tr").count() < 3:
+                raise SystemExit("post-close supplier table did not list three suppliers")
+        checks.append("round-1 results rendered in Overview, Industry and Stakeholders tabs and populated all seven Reports sections")
 
-        page.get_by_role("link", name="Debrief", exact=True).first.click()
-        page.wait_for_function("() => location.pathname === '/debrief'")
-        expect(page.get_by_role("heading", name=re.compile(r"Round 1 · firm score")).first).to_be_visible()
-        expect(page.locator("nav[aria-label='Simulation screens']").get_by_text("Decisions", exact=True)).to_be_visible()
-        for tab in ("Why the score moved", "Why share moved", "Profit bridge", "Statements", "Decisions and diagnostics"):
-            expect(page.get_by_role("button", name=tab, exact=True)).to_be_visible()
-        page.get_by_role("button", name="Statements", exact=True).click()
-        expect(page.get_by_text("Round 1 financial statements", exact=False).first).to_be_visible()
-        page.get_by_role("button", name="Decisions and diagnostics", exact=True).click()
-        expect(page.get_by_role("heading", name="What was saved this round", exact=True)).to_be_visible()
-        expect(page.get_by_role("heading", name="What it meant", exact=True)).to_be_visible()
-        checks.append("competitive Debrief showed score/share/profit/statements/trace tabs with the Decisions sidebar")
+        # Debrief is no longer a student menu item; its deep link opens Dashboard Reports.
+        page.goto(f"{BASE}/debrief")
+        page.wait_for_function("() => location.pathname === '/'")
+        page.wait_for_timeout(700)
+        expect(page.get_by_role("link", name="Debrief", exact=True)).to_have_count(0)
+        expect(page.get_by_role("tablist", name="Report sections")).to_be_visible()
+        checks.append("Debrief nav item is removed and /debrief redirects to Dashboard Reports")
 
-        # Responsive sweep across the 0.9 cockpit routes.
+        # Data quality & governance screen under Decisions.
+        page.goto(f"{BASE}/data")
+        page.wait_for_timeout(1200)
+        expect(page.get_by_role("heading", name="Data quality & governance", exact=True)).to_be_visible()
+        data_tabs = page.get_by_role("tablist", name="Data quality and governance sections")
+        expect(data_tabs.get_by_role("tab", name="Data quality", exact=True)).to_be_visible()
+        expect(data_tabs.get_by_role("tab", name="Governance", exact=True)).to_be_visible()
+        expect(page.get_by_role("tab", name="Query console", exact=True)).to_have_count(0)
+        expect(page.get_by_role("tab", name="Clean supplier data", exact=True)).to_have_count(0)
+        expect(page.get_by_text("Data-dependent apps", exact=False).first).to_be_visible()
+        expect(page.locator("details", has_text="Decisions").get_by_role("link", name="Data quality & governance", exact=True)).to_be_visible()
+        page.get_by_role("tab", name="Governance", exact=True).click()
+        expect(page.get_by_role("heading", name="Data governance policy", exact=True)).to_be_visible()
+        expect(page.get_by_text("System security and monitoring are configured separately", exact=False).first).to_be_visible()
+        checks.append("Data quality & governance sits under Decisions with Data quality and Governance tabs, entity dependencies and no query/clean console")
+
+        # Research > Case briefs: overview only, no static KPI table.
+        page.goto(f"{BASE}/research")
+        page.wait_for_timeout(1200)
+        page.get_by_text("Case briefs", exact=True).first.click()
+        page.wait_for_timeout(400)
+        expect(page.get_by_role("heading", name="Case briefs", exact=True)).to_be_visible()
+        headers = [text.strip().lower() for text in page.locator("table thead th").all_inner_texts()]
+        for needed in ("code", "unit", "what it does", "uses today", "judged on"):
+            if needed not in headers:
+                raise SystemExit(f"Research Case briefs missing column {needed}: {headers}")
+        if "manager" in headers or "staff" in headers:
+            raise SystemExit(f"Research Case briefs kept staffing columns: {headers}")
+        page.locator("table tbody tr button").first.click()
+        brief = page.get_by_role("dialog", name="Case brief")
+        expect(brief).to_be_visible()
+        expect(brief.get_by_text("Judged on", exact=True)).to_be_visible()
+        expect(brief.get_by_text("Measures it owns", exact=False)).to_have_count(0)
+        brief.get_by_role("button", name="Close", exact=True).click()
+        checks.append("Research > Case briefs shows unit overview columns and dialog without the old static KPI table")
+
+        # Inbox is reframed as optional Stakeholder signals with no nav badge.
+        page.goto(f"{BASE}/inbox")
+        page.wait_for_timeout(1000)
+        expect(page.get_by_role("heading", name="Stakeholder signals", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Stakeholder signals", exact=True)).to_be_visible()
+        expect(page.get_by_text("Optional requests and events", exact=False).first).to_be_visible()
+        expect(page.locator("nav .badge")).to_have_count(0)
+        checks.append("Inbox is reframed as optional Stakeholder signals without a nav badge")
+
+        # Responsive sweep across the 0.9 cockpit routes and Dashboard tabs.
+        def layout_problems(info):
+            found = []
+            if info["overflow"] > 1 or info["bodyOverflow"] > 1:
+                found.append(f"overflow {info['overflow']}/{info['bodyOverflow']}")
+            if info["offscreen"]:
+                found.append(f"offscreen {info['offscreen'][:3]}")
+            if info["clipped"]:
+                found.append(f"clipped {info['clipped'][:3]}")
+            return found
+
         for width in (1440, 1280, 1024, 720):
             height = 900 if width >= 1280 else 1000
             page.set_viewport_size({"width": width, "height": height})
-            for path in ("/", "/strategy", "/debrief"):
+            for path in ("/", "/strategy"):
                 page.goto(f"{BASE}{path}")
-                page.wait_for_timeout(950)
+                page.wait_for_timeout(900)
                 info = page.evaluate(MEASURE)
                 name = path.strip("/") or "dashboard"
                 page.screenshot(path=str(OUT / f"{name}-{width}.png"), full_page=False)
-                row_problems = []
-                if info["overflow"] > 1 or info["bodyOverflow"] > 1:
-                    row_problems.append(f"overflow {info['overflow']}/{info['bodyOverflow']}")
-                if info["offscreen"]:
-                    row_problems.append(f"offscreen {info['offscreen'][:3]}")
-                if info["clipped"]:
-                    row_problems.append(f"clipped {info['clipped'][:3]}")
+                row_problems = layout_problems(info)
                 if not info["sidebar"]:
                     row_problems.append("design sidebar missing")
                 if not info["decisionsOpen"]:
@@ -451,7 +553,28 @@ def main() -> None:
                 if row_problems:
                     problems.append(f"{path} @ {width}: {'; '.join(row_problems)}")
                 responsive.append({"width": width, "path": path, **info, "problems": row_problems})
-        checks.append(f"responsive sweep passed for {len(responsive)} cockpit route/viewport checks at 1440/1280/1024/720")
+            page.goto(f"{BASE}/")
+            page.wait_for_timeout(800)
+            for tab in ("Overview", "Industry", "Stakeholders", "Reports"):
+                page.get_by_role("tab", name=tab, exact=True).click()
+                page.wait_for_timeout(450 if tab == "Reports" else 220)
+                info = page.evaluate(MEASURE)
+                row_problems = layout_problems(info)
+                if not info["sidebar"]:
+                    row_problems.append("design sidebar missing")
+                if row_problems:
+                    problems.append(f"/ [tab {tab}] @ {width}: {'; '.join(row_problems)}")
+                responsive.append({"width": width, "path": f"/ [tab {tab}]", **info, "problems": row_problems})
+            if width in (1440, 720):
+                for path in ("/data", "/research", "/inbox"):
+                    page.goto(f"{BASE}{path}")
+                    page.wait_for_timeout(1000)
+                    info = page.evaluate(MEASURE)
+                    row_problems = layout_problems(info)
+                    if row_problems:
+                        problems.append(f"{path} @ {width}: {'; '.join(row_problems)}")
+                    responsive.append({"width": width, "path": path, **info, "problems": row_problems})
+        checks.append(f"responsive sweep passed for {len(responsive)} cockpit route/tab/viewport checks at 1440/1280/1024/720")
 
         staff_context.close()
         student_context.close()

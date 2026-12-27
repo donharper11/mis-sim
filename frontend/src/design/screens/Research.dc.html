@@ -163,7 +163,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{isUnits}}" hint-placeholder-val="{{ false }}">
 <header class="pg-head pg-bar">
 <button type="button" class="btn" onClick="{{goLanding}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Unit profiles</h1></div><p class="pg-desc">{{unitsDesc}}</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><h1 class="pg-title">Case briefs</h1></div><p class="pg-desc">{{unitsDesc}}</p></div>
 </header>
 <sc-if value="{{showIv}}" hint-placeholder-val="{{ true }}">
 <section class="card" style="padding:0;overflow:hidden">
@@ -191,15 +191,15 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <section class="card" style="padding:0;overflow:hidden">
 <div style="overflow-x:auto">
 <table class="grid">
-<thead><tr><th scope="col">Code</th><th scope="col">Unit</th><th scope="col">Manager</th><th scope="col" class="num">Staff</th><th scope="col">Uses today</th></tr></thead>
+<thead><tr><th scope="col">Code</th><th scope="col">Unit</th><th scope="col">What it does</th><th scope="col">Uses today</th><th scope="col">Judged on</th></tr></thead>
 <tbody>
 <sc-for list="{{unitRows}}" as="u" hint-placeholder-count="9">
 <tr style="background:{{u.bg}}">
 <td><span class="code">{{u.code}}</span></td>
 <td><button type="button" class="lnk" onClick="{{u.open}}">{{u.name}}</button></td>
-<td>{{u.mgr}}</td>
-<td class="num">{{u.staff}}</td>
-<td class="clip" style="max-width:360px" title="{{u.today}}">{{u.today}}</td>
+<td style="white-space:normal;min-width:150px;max-width:230px">{{u.work}}</td>
+<td style="white-space:normal;min-width:190px;max-width:290px">{{u.today}}</td>
+<td style="white-space:normal;min-width:150px;max-width:230px">{{u.judged}}</td>
 </tr>
 </sc-for>
 </tbody>
@@ -210,7 +210,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 
 <sc-if value="{{profOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position:fixed;inset:0;background:rgba(9,30,66,.54);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
-<div role="dialog" aria-modal="true" aria-label="Unit profile" class="card" style="width:min(940px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
+<div role="dialog" aria-modal="true" aria-label="Case brief" class="card" style="width:min(940px,100%);max-height:90vh;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden">
 <div style="background:#fff;color:#172B4D;border-bottom:1px solid #DCDFE4;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
 <div style="flex:1 1 300px"><div style="font-size:12px;color:#5E6B81">{{pf.who}}</div><h2 style="margin:2px 0 0;font-size:22px;font-weight:600">{{pf.name}}</h2></div>
 </div>
@@ -229,10 +229,6 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 <sc-if value="{{showCase}}" hint-placeholder-val="{{ false }}">
 <div><div class="sect" style="margin-bottom:8px">Judged on</div><p style="margin:0;font-size:14px;line-height:1.5">{{pf.judged}}</p></div>
-<div><div class="sect" style="margin-bottom:8px">Measures it owns</div>
-<table class="grid" style="min-width:0"><thead><tr><th scope="col">Measure</th><th scope="col">Start</th><th scope="col">Best case</th></tr></thead>
-<tbody><sc-for list="{{pf.kpis}}" as="k" hint-placeholder-count="2"><tr><td>{{k.name}}</td><td>{{k.start}}</td><td>{{k.best}}</td></tr></sc-for></tbody></table>
-</div>
 <div><div class="sect" style="margin-bottom:8px">Where it acts</div>
 <sc-if value="{{pf.noProcs}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#626F86">This unit has no step in the four process walks.</p></sc-if>
 <sc-for list="{{pf.procs}}" as="pr" hint-placeholder-count="1"><div style="font-size:14px;line-height:1.5;margin-bottom:8px"><strong>{{pr.name}}</strong><div>{{pr.role}}</div></div></sc-for>
@@ -538,7 +534,7 @@ class Component extends DCLogic {
     var view = {
       showIv: !LIVE, showCase: LIVE, showSampleNote: !LIVE,
       intro: LIVE ? (live.lede || '') : ('Find out what each unit needs before you build. Interviews take managers’ time: ' + LIMIT + ' a round.'),
-      unitsDesc: LIVE ? 'Click a unit to see what it does, what it uses, and what the case judges it on.' : 'Click a unit to see what it does, what it uses, its needs, and what your interviews found.',
+      unitsDesc: LIVE ? 'What each unit does, what it uses today, what the case judges it on, and where it acts.' : 'Click a unit to see what it does, what it uses, its needs, and what your interviews found.',
       isLanding: st.view === 'landing', isInbox: st.view === 'inbox', isUnits: st.view === 'units', isInterview: st.view === 'interview', isP2p: st.view === 'p2p', pw: self.p2pVals(startIv),
       goLanding: function () { self.setState({ view: 'landing', prof: '' }); }, goInterview: function () { startIv(''); },
       ivLimit: String(LIMIT), ivLeftLine: ivLeftLine,
@@ -577,11 +573,16 @@ class Component extends DCLogic {
       view.isInbox = false;
       view.isInterview = false;
       view.landCards = [
-        { icon: 'BU', iconBg: '#F3F0FF', iconFg: '#5E4DB2', title: 'Unit profiles', text: 'What each of the nine units does, who runs it, what it uses today, and what it is judged on.', line: briefs.length + ' units', go: function () { self.setState({ view: 'units' }); } },
+        { icon: 'BU', iconBg: '#F3F0FF', iconFg: '#5E4DB2', title: 'Case briefs', text: 'What each business unit does, the systems it uses today and what the case judges it on.', line: briefs.length + ' units', go: function () { self.setState({ view: 'units' }); } },
         { icon: 'P2P', iconBg: '#DCFFF1', iconFg: '#216E4E', title: 'Walk a process', text: 'Follow one case from the start of the process to the end. See what each unit does, then walk the floor and spot the problems.', line: procNames.length + ' processes · ' + procNames.join(', '), go: function () { self.setState({ view: 'p2p' }); } }
       ];
       view.unitRows = briefs.map(function (u) {
-        return { code: u.code, name: u.name, mgr: u.head || 'No named head', staff: String(u.headcount), today: (u.systems || []).join(' · '), known: '', knownPct: '0', ivd: '', bg: '#fff', open: function () { self.setState({ prof: u.code }); } };
+        return {
+          code: u.code, name: u.name, mgr: u.head || 'No named head', staff: String(u.headcount),
+          work: u.work || '', today: (u.systems || []).join(' · '),
+          judged: (u.judged || []).join(' · '), known: '', knownPct: '0', ivd: '', bg: '#fff',
+          open: function () { self.setState({ prof: u.code }); }
+        };
       });
       if (st.prof) {
         var bu = briefs.filter(function (x) { return x.code === st.prof; })[0];
@@ -589,11 +590,11 @@ class Component extends DCLogic {
           var here = (bu.processes || []).map(function (p) { return { name: p.name, role: p.role || '' }; });
           view.profOpen = true;
           view.pf = {
-            code: bu.code, name: bu.name, who: bu.code + ' · ' + (bu.head || 'No named head') + ' · ' + bu.headcount + ' staff · ' + (bu.system_users || 0) + ' system users',
+            code: bu.code, name: bu.name, who: bu.code + ' · ' + (bu.head || 'No named head'),
             mgr: bu.head || 'No named head', role: '', first: '', staff: String(bu.headcount), does: bu.work || '',
             today: (bu.systems || []).join(' · ') || 'None named',
-            judged: (bu.judged && bu.judged.length) ? bu.judged.join(' · ') : 'See the measures below.',
-            needs: [], notes: [], noNotes: true, kpis: bu.kpis || [], procs: here, noProcs: !here.length, source: live.source || '',
+            judged: (bu.judged && bu.judged.length) ? bu.judged.join(' · ') : 'See the case brief.',
+            needs: [], notes: [], noNotes: true, kpis: [], procs: here, noProcs: !here.length, source: live.source || '',
             close: function () { self.setState({ prof: '' }); }, interview: function () {}
           };
         }

@@ -1,6 +1,7 @@
 """Student-facing competitive payload (baseline, industry board, stakeholder strip, bridges)."""
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 from app.transformation import competition_explain as explain
@@ -62,6 +63,7 @@ def _start_demand_by_segment(block: dict[str, Any], firm: Any) -> dict[str, floa
 
 def _baseline_view(block: dict[str, Any], firm: Any) -> dict[str, Any]:
     score = firm.baseline_score
+    snapshot = firm.baseline_snapshot or {}
     return {
         "opening_index": score["firm_score"],
         # Compatibility alias for older clients/tests that still read common_index.
@@ -74,6 +76,21 @@ def _baseline_view(block: dict[str, Any], firm: Any) -> dict[str, Any]:
         "start_shares": _start_shares(block, firm),
         "start_demand_by_segment": _start_demand_by_segment(block, firm),
         "start_revenue": firm.start_revenue,
+        "rank": snapshot.get("rank"),
+        "shares": copy.deepcopy(snapshot.get("shares") or _start_shares(block, firm)),
+        "demand_by_segment": copy.deepcopy(snapshot.get("demand_by_segment") or _start_demand_by_segment(block, firm)),
+        "revenue": snapshot.get("revenue", firm.start_revenue),
+        "operating_profit": snapshot.get("operating_profit"),
+        "income_statement": copy.deepcopy(snapshot.get("income_statement") or {}),
+        "balance_sheet": copy.deepcopy(snapshot.get("balance_sheet") or {}),
+        "cash_flow": copy.deepcopy(snapshot.get("cash_flow") or {}),
+        "units": copy.deepcopy(snapshot.get("units") or {}),
+        "suppliers": copy.deepcopy(snapshot.get("suppliers") or {}),
+        "supplier_evidence": copy.deepcopy(snapshot.get("supplier_evidence") or {}),
+        "ops": copy.deepcopy(snapshot.get("ops") or {}),
+        "budget_left": snapshot.get("budget_left"),
+        "competitive_advantage": copy.deepcopy(snapshot.get("competitive_advantage") or {}),
+        "kpi_contributions": copy.deepcopy(snapshot.get("kpi_contributions") or []),
     }
 
 
@@ -220,6 +237,99 @@ def _stakeholder_strip(block: dict[str, Any], record: dict[str, Any] | None, fir
     ]
 
 
+UNIT_KPI_KEYS: dict[str, tuple[str, ...]] = {
+    "inbound_logistics": ("inventory_accuracy", "inventory_turns"),
+    "operations": ("yield", "cost_kwh"),
+    "outbound_logistics": ("on_time", "fill"),
+    "sales_marketing": ("revenue_growth", "share", "churn"),
+    "service": ("nps",),
+    "procurement": ("supplier_fill", "ap_match"),
+    "technology": ("uptime", "dq_index"),
+    "human_resources": ("trained", "turnover", "trust", "change_health"),
+    "finance": ("op_margin", "close_days", "forecast_accuracy"),
+}
+
+
+def _stakeholder_metrics(block: dict[str, Any], record: dict[str, Any], firm: Any, *, opening: bool = False) -> dict[str, Any]:
+    k = record.get("kpis") or firm.baseline_kpis
+    share = firm.start_share if opening else float(record.get("share", firm.start_share))
+    units = record.get("units") or {}
+    unit_rows = list(units.values()) if isinstance(units, dict) else []
+    unit_adoption = sum(float(row.get("adoption", 0.0) or 0.0) for row in unit_rows) / len(unit_rows) if unit_rows else 0.0
+    unit_trust = sum(float(row.get("trust", 0.0) or 0.0) for row in unit_rows) / len(unit_rows) if unit_rows else None
+    suppliers = record.get("suppliers") or {}
+    supplier_rows = list(suppliers.values()) if isinstance(suppliers, dict) else []
+    supplier_standing = sum(float(row.get("standing", 0.0) or 0.0) for row in supplier_rows) / len(supplier_rows) if supplier_rows else None
+    evidence = record.get("supplier_evidence") or {}
+    balance = record.get("balance_sheet") or {}
+    return {
+        "customers": {
+            "share": share, "fill": k.get("fill"), "on_time": k.get("on_time"),
+            "nps": k.get("nps"), "churn": k.get("churn"),
+        },
+        "suppliers": {
+            "supplier_fill": k.get("supplier_fill"), "ap_match": k.get("ap_match"),
+            "standing": supplier_standing,
+        },
+        "employees": {
+            "trained": k.get("trained"), "turnover": k.get("turnover"),
+            "trust": k.get("trust"), "change_health": k.get("change_health"),
+        },
+        "internal_units": {"adoption": unit_adoption, "trust": unit_trust},
+        "owners_board": {
+            "revenue": record.get("revenue"), "op_margin": k.get("op_margin"),
+            "operating_profit": record.get("operating_profit"),
+            "cash": balance.get("cash"), "equity": balance.get("equity"),
+            "budget_left": record.get("budget_left"),
+        },
+        "regulators_community": {
+            "dq_index": k.get("dq_index"),
+            "compliance": (evidence or {}).get("compliance", 0.0),
+            "uptime": k.get("uptime"),
+        },
+    }
+
+
+def _stakeholder_history(block: dict[str, Any], firm: Any, history: list[tuple[int, dict[str, Any]]]) -> list[dict[str, Any]]:
+    opening = firm.baseline_snapshot or {"kpis": firm.baseline_kpis, "units": {}, "suppliers": {}, "balance_sheet": {}}
+    rows = [{"round": 0, "metrics": _stakeholder_metrics(block, opening, firm, opening=True)}]
+    for round_no, record in history:
+        rows.append({"round": int(round_no), "metrics": _stakeholder_metrics(block, record, firm)})
+    return rows
+
+
+def _unit_kpi_report(block: dict[str, Any], firm: Any, record: dict[str, Any] | None) -> list[dict[str, Any]]:
+    current = record if isinstance(record, dict) and record else (firm.baseline_snapshot or {})
+    values = current.get("kpis") or firm.baseline_kpis
+    indices = current.get("kpi_indices") or firm.baseline_score.get("kpi_indices") or {}
+    specs = block.get("kpis") or {}
+    rows: list[dict[str, Any]] = []
+    for unit_key, unit in (block.get("unit_groups") or {}).items():
+        kpis = []
+        for kpi_key in UNIT_KPI_KEYS.get(unit_key, ()):
+            spec = specs.get(kpi_key)
+            if not spec or kpi_key not in values or values[kpi_key] is None:
+                continue
+            raw = float(values[kpi_key])
+            high = float(spec["high"])
+            relative = spec.get("relative")
+            if relative == "revenue":
+                target = firm.start_revenue * high
+            elif relative == "share":
+                target = firm.start_share * high
+            else:
+                target = high
+            higher = bool(spec.get("higher_is_better", True))
+            kpis.append({
+                "key": kpi_key, "name": spec.get("name", kpi_key),
+                "raw": raw, "target": target, "index": indices.get(kpi_key),
+                "higher_is_better": higher, "relative": relative,
+                "on_target": raw >= target if higher else raw <= target,
+            })
+        rows.append({"key": unit_key, "name": unit.get("name", unit_key.replace("_", " ").title()), "kpis": kpis})
+    return rows
+
+
 def build_competition_view(content: dict[str, Any], *, teams: list[Any], current_team: Any,
                            rows: list[Any], prior: Any, round_number: int,
                            commands: list[dict[str, Any]], strategies_by_id: dict[int, str],
@@ -287,8 +397,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "strategy": team.strategy,
             "strategy_label": strategy_labels.get(team_id, team.strategy) if isinstance(team_id, int) else team.strategy,
             "firm_score": record["firm_score"] if record else team.baseline_score["firm_score"],
-            "rank": record["rank"] if record else None,
-            "competitive_advantage": record["competitive_advantage"] if record else None,
+            "rank": record["rank"] if record else (team.baseline_snapshot or {}).get("rank"),
+            "competitive_advantage": record["competitive_advantage"] if record else (team.baseline_snapshot or {}).get("competitive_advantage"),
             "perspectives": record["perspectives"] if record else team.baseline_score["perspectives"],
             "share": record["share"] if record else team.start_share,
             "start_share": team.start_share,
@@ -503,6 +613,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             block, latest, firm, team_names,
             open_budget=_round_budget(block, round_number, firm), round_number=round_number,
         ),
+        "stakeholder_history": _stakeholder_history(block, firm, history),
+        "unit_kpis": _unit_kpi_report(block, firm, latest),
         "latest": latest_payload,
         "history": history_payload,
         "strategy_fit": strategy_fit,

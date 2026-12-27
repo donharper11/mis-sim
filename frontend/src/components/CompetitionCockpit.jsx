@@ -1,9 +1,10 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { apiClient } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
 import DebriefNarration from "./DebriefNarration.jsx";
-import CompetitionDashboardCharts from "./CompetitionDashboardCharts.jsx";
+import CompetitionDashboardCharts, { FirmKpiMeters, StakeholderTrends } from "./CompetitionDashboardCharts.jsx";
 import "./CompetitionCockpit.css";
 
 const INCOME_LABELS = [
@@ -68,14 +69,14 @@ function Bar({ value }) {
 }
 
 function StatementTables({ record }) {
-  if (!record) return <p className="cc-muted">No round has closed yet, so there are no statements to show.</p>;
+  if (!record) return <p className="cc-muted">No financial statements are available.</p>;
   const income = record.income_statement || {};
   const balance = record.balance_sheet || {};
   const cash = record.cash_flow || {};
   return (
     <div className="cc-statements">
       <div className="cc-statement-head">
-        <h4>Round {record.round} financial statements</h4>
+        <h4>{record.round === 0 || record.round == null ? "Financial statements" : `Round ${record.round} financial statements`}</h4>
         <div className="cc-badges">
           <span className={`cc-badge ${balance.balanced ? "cc-badge--ok" : "cc-badge--warn"}`}>
             Balance sheet {balance.balanced ? "balances" : "out of balance"}
@@ -276,9 +277,50 @@ function ScoreDelta({ value }) {
   return <span className={`cc-delta ${tone}`}>{signed(value, 4)}</span>;
 }
 
-export function ShareBridgeView({ record }) {
+export function ShareBridgeView({ record, competition }) {
   const total = record?.bridges?.share?.total || {};
   const segments = record?.bridges?.share?.segments || {};
+  if (!Object.keys(total).length) {
+    const shares = record?.shares || record?.start_shares || {};
+    const demand = record?.demand_by_segment || record?.start_demand_by_segment || {};
+    const keys = (competition?.segments || []).length
+      ? competition.segments.map((seg) => seg.key)
+      : Object.keys(shares);
+    const names = Object.fromEntries((competition?.segments || []).map((seg) => [seg.key, seg.name]));
+    const totalDemand = Object.values(demand).reduce((sum, value) => sum + (Number(value) || 0), 0);
+    return (
+      <div>
+        <h3>Market share</h3>
+        <p className="cc-muted">Share of segment demand and total demand potential at the reporting point.</p>
+        <div className="cc-bridge-cards">
+          <article className="cc-bridge-card">
+            <span className="cc-muted cc-small">Total share</span>
+            <strong>{pct(record?.share ?? record?.start_share)}</strong>
+            <span className="cc-muted cc-small">Across all segments</span>
+          </article>
+          <article className="cc-bridge-card">
+            <span className="cc-muted cc-small">Demand potential</span>
+            <strong>{num(totalDemand, 1)} MWh</strong>
+            <span className="cc-muted cc-small">Market pool</span>
+          </article>
+        </div>
+        <div className="cc-table-wrap">
+          <table className="cc-table cc-table--numbers">
+            <thead><tr><th>Segment</th><th>Share</th><th>Demand potential (MWh)</th></tr></thead>
+            <tbody>
+              {keys.map((segment) => (
+                <tr key={segment}>
+                  <td>{names[segment] || segment.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</td>
+                  <td>{pct(shares[segment])}</td>
+                  <td>{num(demand[segment], 1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
   return (
     <div>
       <h3>Why share changed</h3>
@@ -300,22 +342,24 @@ export function ShareBridgeView({ record }) {
           </article>
         ))}
       </div>
-      <table className="cc-table cc-table--numbers">
-        <thead>
-          <tr><th>Segment</th><th>Share last round</th><th>Share now</th><th>Your move</th><th>Rivals</th><th>Incumbents</th><th>Inertia</th><th>Change</th></tr>
-        </thead>
-        <tbody>
-          {Object.entries(segments).map(([segment, row]) => (
-            <tr key={segment}>
-              <td>{segment.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</td>
-              <td>{pct(row.share_prev)}</td><td>{pct(row.share)}</td>
-              <td>{signed(row.own, 4)}</td><td>{signed(row.rival_teams, 4)}</td>
-              <td>{signed(row.incumbents, 4)}</td><td>{signed(row.inertia, 4)}</td>
-              <td><ScoreDelta value={row.actual_delta} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="cc-table-wrap">
+        <table className="cc-table cc-table--numbers">
+          <thead>
+            <tr><th>Segment</th><th>Share last round</th><th>Share now</th><th>Your move</th><th>Rivals</th><th>Incumbents</th><th>Inertia</th><th>Change</th></tr>
+          </thead>
+          <tbody>
+            {Object.entries(segments).map(([segment, row]) => (
+              <tr key={segment}>
+                <td>{segment.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</td>
+                <td>{pct(row.share_prev)}</td><td>{pct(row.share)}</td>
+                <td>{signed(row.own, 4)}</td><td>{signed(row.rival_teams, 4)}</td>
+                <td>{signed(row.incumbents, 4)}</td><td>{signed(row.inertia, 4)}</td>
+                <td><ScoreDelta value={row.actual_delta} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="cc-muted cc-small">
         Segment demand moved by {signed(record?.bridges?.demand?.delta ?? 0, 1)} MWh:
         market pool growth {signed(record?.bridges?.demand?.pool_growth ?? 0, 1)} and share change {signed(record?.bridges?.demand?.share_effect ?? 0, 1)}.
@@ -326,6 +370,29 @@ export function ShareBridgeView({ record }) {
 
 export function PlBridgeView({ record }) {
   const bridge = record?.bridges?.pl || {};
+  const rows = Object.entries(bridge).filter(([key]) => key !== "check");
+  if (!rows.length) {
+    const income = record?.income_statement || {};
+    const available = INCOME_LABELS.filter(([key]) => income[key] != null);
+    return (
+      <div>
+        <h3>Profit</h3>
+        <p className="cc-muted">Operating result and income statement lines at the reporting point.</p>
+        {available.length ? (
+          <table className="cc-table cc-table--numbers">
+            <thead><tr><th>Line</th><th>Value</th></tr></thead>
+            <tbody>
+              {available.map(([key, text]) => (
+                <tr key={key} className={key.startsWith("operating_profit") || key === "net_income" ? "cc-row-strong" : ""}>
+                  <td>{text}</td><td>{money(income[key])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : <p className="cc-muted">No profit statement data is available.</p>}
+      </div>
+    );
+  }
   return (
     <div>
       <h3>Profit bridge</h3>
@@ -333,7 +400,7 @@ export function PlBridgeView({ record }) {
       <table className="cc-table cc-table--numbers">
         <thead><tr><th>Line</th><th>Change vs last round</th></tr></thead>
         <tbody>
-          {Object.entries(bridge).filter(([key]) => key !== "check").map(([key, value]) => {
+          {rows.map(([key, value]) => {
             const found = INCOME_LABELS.find(([code]) => code === key);
             return <tr key={key}><td>{found ? found[1] : label({}, key)}</td><td>{signed(value)}</td></tr>;
           })}
@@ -358,59 +425,41 @@ function DecisionTrace({ record, competition }) {
   return <ul className="cc-notes">{decisions.map((text, index) => <li key={index}>{text}</li>)}</ul>;
 }
 
-function SituationBrief({ competition, context, onClose }) {
-  const rules = competition.strategy_rules || {};
-  const objectives = competition.strategy_fit?.objectives || [];
-  const checklist = [
-    ["Confirm your strategy and objectives", "/strategy", objectives.length ? `${competition.strategy_fit.strategy_name} · ${objectives.length} objective(s)` : "Not chosen yet"],
-    ["Review your data", "/data", "Govern, cleanse and audit records"],
-    ["Plan applications and infrastructure", "/applications", "Choose systems that fit your strategy"],
-    ["Plan rollout and adoption", "/rollout", "Training, cutover and support"],
-    ["Check messages and choices", "/inbox", "Inbox requests and challenges"],
-    ["Advance the round", "/debrief", "See results and the debrief"],
-  ];
+function OrientationModal({ onClose, budgetText }) {
   return (
-    <section className="cc-card cc-brief" aria-label="Situation brief">
-      <div className="cc-head-row">
-        <div>
-          <p className="cc-eyebrow">Round 1 situation brief</p>
-          <h2>Your starting position</h2>
-          <p className="cc-muted">
-            Every firm starts from the same inherited battery operation and the same balanced-scorecard yardstick.
-            Incumbents begin with different strengths and market shares. Your choices decide where you compete and how capabilities become results.
-          </p>
+    <div className="cc-modal-backdrop cc-orientation-backdrop" role="presentation">
+      <section className="cc-card cc-orientation" role="dialog" aria-modal="true" aria-label="Orientation">
+        <div className="cc-head-row">
+          <div>
+            <p className="cc-eyebrow">Orientation</p>
+            <h2>Your firm and your task</h2>
+            <p className="cc-muted">
+              You are managing an ongoing battery manufacturer. The firm already has customers, suppliers,
+              systems and data. Your task is to improve its competitive position across the remaining rounds.
+            </p>
+          </div>
+          <button type="button" className="cc-button cc-button--ghost" onClick={onClose}>Dismiss</button>
         </div>
-        <button type="button" className="cc-button cc-button--ghost" onClick={onClose}>Dismiss brief</button>
-      </div>
-      <div className="cc-brief-grid">
-        <article>
-          <h3>Opening baseline</h3>
-          <p className="cc-big">{pct(competition.baseline?.opening_index ?? competition.baseline?.common_index)}</p>
-          <p className="cc-muted">Firm index at the opening position on the shared scorecard. Teams with identical starting profiles begin level.</p>
-          <div className="cc-budget-line">Transformation budget each round: <strong>{context?.transformation?.budget?.per_round_text || "—"}</strong></div>
-        </article>
-        <article>
-          <h3>Your strategy</h3>
-          <p className="cc-big">{competition.strategy_fit?.strategy_name || "Not chosen"}</p>
-          <p className="cc-muted">
-            {objectives.length
-              ? `Objectives: ${objectives.map((item) => item.name).join(", ")}. Fit: ${pct(competition.strategy_fit?.objective_coherence, 0)}.`
-              : "Choose a strategy and up to three IS objectives on the Strategy screen before you commit your first plan."}
-          </p>
-          <p className="cc-muted cc-small">
-            Strategy is free to set through round {rules.free_through_round ?? 2}; one paid change is allowed from round {(rules.free_through_round ?? 2) + 1} to {rules.change_until_round ?? 5}, and it locks from round {rules.lock_round ?? 6}.
-          </p>
-        </article>
-        <article>
-          <h3>What to review before round 1</h3>
-          <ul className="cc-checklist">
-            {checklist.map(([text, href, hint]) => (
-              <li key={text}><a href={href}>{text}</a><span className="cc-muted cc-small">{hint}</span></li>
-            ))}
-          </ul>
-        </article>
-      </div>
-    </section>
+        <div className="cc-brief-grid">
+          <article>
+            <h3>The decision loop</h3>
+            <p className="cc-muted">Each round, read the firm&apos;s reports, set strategy and objectives, and choose improvements across data, IT infrastructure, applications, training and rollout. Save your plan before the round locks.</p>
+          </article>
+          <article>
+            <h3>Find opportunities in the reports</h3>
+            <p className="cc-muted">Use Firm index, Balanced Scorecard, Industry Overview, Stakeholder trends and Unit KPIs to locate gaps across the whole firm. Process walks and case briefs explain how each unit works; Stakeholder signals are optional context, not a task list.</p>
+          </article>
+          <article>
+            <h3>How change reaches results</h3>
+            <p className="cc-muted">Investments arrive after their lead time. Applications and data quality affect the capabilities that units use; adoption and rollout determine how much of that capability becomes results.</p>
+            {budgetText ? <div className="cc-budget-line">Transformation budget each round: <strong>{budgetText}</strong></div> : null}
+          </article>
+        </div>
+        <div className="cc-orientation-actions">
+          <button type="button" className="cc-button" onClick={onClose}>Start</button>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -603,10 +652,10 @@ export function IndustryBoard({ competition }) {
         </div>
       </div>
       <div className="cc-table-wrap">
-        <table className="cc-table cc-table--numbers">
+        <table className="cc-table cc-table--numbers cc-table--nowrap">
           <thead>
             <tr>
-              <th>Firm and market position</th><th>Type</th><th>Strategy</th>
+              <th>Firm</th><th>Type</th><th>Strategy</th>
               <th>Share start</th><th>Share now</th><th>Revenue</th><th>Op margin</th>
               <th>Firm index</th><th>Rank / standing</th>
             </tr>
@@ -616,18 +665,6 @@ export function IndustryBoard({ competition }) {
               <tr key={row.key} className={row.is_current_team ? "cc-row-self" : ""}>
                 <td>
                   <strong>{row.name}</strong>{row.is_current_team ? <span className="cc-chip">you</span> : null}
-                  {row.kind === "team" && row.opening_label ? (
-                    <span className="cc-board-role">{row.opening_label}</span>
-                  ) : null}
-                  {(row.segments || []).length > 0 && (
-                    <div className="cc-board-segments">
-                      {(row.segments || []).map((seg) => (
-                        <span key={seg.key} className={`cc-seg-chip ${seg.exclusive ? "is-exclusive" : ""}`}>
-                          {seg.name} {pct(seg.share, 0)} · {seg.price_position}{seg.exclusive ? " ★ exclusive" : ""}
-                        </span>
-                      ))}
-                    </div>
-                  )}
                 </td>
                 <td>{row.kind === "incumbent" ? "Incumbent" : "Team"}</td>
                 <td>{row.kind === "incumbent" ? "Incumbent offer" : row.strategy_label || label({}, row.strategy)}</td>
@@ -642,15 +679,9 @@ export function IndustryBoard({ competition }) {
           </tbody>
         </table>
       </div>
-      {competition.latest ? (
-        <p className="cc-muted cc-small">
-          Scores and standing use the same scorecard scales and weights for every firm, measured from each firm&apos;s own opening position.
-        </p>
-      ) : (
-        <p className="cc-muted cc-small">
-          Round 1 has not closed yet; the board shows each company&apos;s opening portfolio, price points and opening scorecard index.
-        </p>
-      )}
+      <p className="cc-muted cc-small">
+        Scores and standing use the same scorecard scales and weights for every firm, measured from each firm&apos;s own opening position.
+      </p>
     </section>
   );
 }
@@ -786,8 +817,49 @@ function ExplanationDrawer({ kind, competition, record, onClose, onKind }) {
 }
 
 function ScoreExplanation({ competition, record, onKind }) {
-  const bridge = record.bridges?.score || {};
-  const latest = record;
+  const bridge = record?.bridges?.score || {};
+  const latest = record || {};
+  const contributions = bridge.kpi_contributions || [];
+  const isOpening = !contributions.length && bridge.previous_score == null;
+  if (isOpening) {
+    const kpis = latest.kpis || {};
+    const indices = latest.kpi_indices || {};
+    return (
+      <div>
+        <p className="cc-muted">
+          Firm score {pct(latest.firm_score)} · rank {latest.rank ?? "—"} · {latest.competitive_advantage?.label || "Standing"}.
+        </p>
+        <div className="cc-bridge-cards">
+          {Object.entries(latest.perspectives || {}).map(([key, value]) => (
+            <article key={key} className="cc-bridge-card">
+              <span className="cc-muted cc-small">{perspectiveName(key)}</span>
+              <strong>{pct(value)}</strong>
+              <span className="cc-muted cc-small">Perspective score</span>
+            </article>
+          ))}
+        </div>
+        <h4>Measure drivers</h4>
+        <p className="cc-muted cc-small">Each measure at its scale position on the shared balanced scorecard.</p>
+        <table className="cc-table cc-table--numbers">
+          <thead><tr><th>Measure</th><th>Raw value</th><th>Scale position</th></tr></thead>
+          <tbody>
+            {Object.entries(kpis).map(([key, value]) => (
+              <tr key={key}>
+                <td>{label(competition.kpi_names, key)}<br /><span className="cc-muted cc-small">{perspectiveName(competition.kpi_perspectives?.[key])}</span></td>
+                <td>{num(value, 3)}</td>
+                <td>{pct(indices[key], 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <h4>Standing</h4>
+        <p className="cc-muted">
+          Rank {latest.rank ?? "—"} · {latest.competitive_advantage?.label || "—"} · share {pct(latest.share)} ·
+          {" "}market pool demand {num(latest.ops?.demand_potential, 1)} MWh · sold {num(latest.ops?.sold, 1)} MWh.
+        </p>
+      </div>
+    );
+  }
   return (
     <div>
       <p className="cc-muted">
@@ -807,13 +879,13 @@ function ScoreExplanation({ competition, record, onKind }) {
       <table className="cc-table cc-table--numbers">
         <thead><tr><th>Measure</th><th>Raw value</th><th>Scale position</th><th>Contribution</th><th /></tr></thead>
         <tbody>
-          {(bridge.kpi_contributions || []).map((row) => (
-            <tr key={row.kpi} className="cc-row-click" onClick={() => onKind({ kind: "kpi", kpi: row.kpi })}>
+          {contributions.map((row) => (
+            <tr key={row.kpi} className="cc-row-click" onClick={() => onKind?.({ kind: "kpi", kpi: row.kpi })}>
               <td>{label(competition.kpi_names, row.kpi)}<br /><span className="cc-muted cc-small">{perspectiveName(row.perspective)}</span></td>
               <td>{num(row.raw, 3)}</td>
               <td>{pct(row.index, 0)} <span className="cc-muted cc-small">({signed(row.delta_index, 3)})</span></td>
               <td><ScoreDelta value={row.contribution} /></td>
-              <td><button type="button" className="cc-button cc-button--ghost" onClick={(event) => { event.stopPropagation(); onKind({ kind: "kpi", kpi: row.kpi }); }}>Why?</button></td>
+              <td><button type="button" className="cc-button cc-button--ghost" onClick={(event) => { event.stopPropagation(); onKind?.({ kind: "kpi", kpi: row.kpi }); }}>Why?</button></td>
             </tr>
           ))}
         </tbody>
@@ -873,62 +945,319 @@ function KpiExplanation({ competition, record, kpi, onKind }) {
   );
 }
 
+function openingReportRecord(competition) {
+  const baseline = competition?.baseline;
+  if (!baseline) return null;
+  return {
+    round: 0,
+    firm_score: baseline.firm_score,
+    perspectives: baseline.perspectives || {},
+    kpis: baseline.kpis || {},
+    kpi_indices: baseline.kpi_indices || {},
+    share: baseline.start_share ?? baseline.share,
+    shares: baseline.shares || baseline.start_shares || {},
+    demand_by_segment: baseline.demand_by_segment || baseline.start_demand_by_segment || {},
+    revenue: baseline.revenue ?? baseline.start_revenue,
+    operating_profit: baseline.operating_profit,
+    income_statement: baseline.income_statement || {},
+    balance_sheet: baseline.balance_sheet || {},
+    cash_flow: baseline.cash_flow || {},
+    units: baseline.units || {},
+    suppliers: baseline.suppliers || {},
+    supplier_evidence: baseline.supplier_evidence || {},
+    rank: baseline.rank,
+    competitive_advantage: baseline.competitive_advantage || {},
+    ops: baseline.ops || {},
+    budget_left: baseline.budget_left,
+    in_flight: [],
+  };
+}
+
+const UNIT_KPI_PERCENT = new Set([
+  "op_margin", "share", "fill", "on_time", "churn", "yield", "ap_match", "forecast_accuracy",
+  "uptime", "supplier_fill", "inventory_accuracy", "trained", "turnover", "trust", "dq_index", "change_health",
+]);
+const UNIT_KPI_NAMES = {
+  revenue_growth: "Revenue",
+  share: "Market share",
+  cost_kwh: "Cost per good kWh",
+  op_margin: "Operating margin",
+};
+
+function formatUnitKpi(key, value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  if (key === "revenue_growth") return `$${value.toFixed(1)}M`;
+  if (key === "cost_kwh") return `$${value.toFixed(1)}/kWh`;
+  if (key === "close_days") return `${value.toFixed(0)} days`;
+  if (key === "nps") return `${value.toFixed(0)} pts`;
+  if (key === "inventory_turns") return `${value.toFixed(1)}×`;
+  if (UNIT_KPI_PERCENT.has(key)) return `${(value * 100).toFixed(1)}%`;
+  return num(value, 2);
+}
+
+function AdoptionTable({ record, competition }) {
+  const units = record?.units || {};
+  if (!Object.keys(units).length) return <p className="cc-muted">No unit adoption data is available.</p>;
+  return (
+    <>
+      <h3>Internal adoption</h3>
+      <p className="cc-muted">Internal units are the first customers of new capability. Adoption is capped by change capacity, support and licence coverage.</p>
+      <div className="cc-table-wrap">
+        <table className="cc-table cc-table--numbers cc-table--nowrap">
+          <thead><tr><th>Unit</th><th>Using new way</th><th>Workaround</th><th>Potential</th><th>Available</th><th>Stalled</th><th>Unused</th><th>Trust</th><th>Change load</th><th>Fatigue</th></tr></thead>
+          <tbody>
+            {Object.entries(units).map(([unit, row]) => (
+              <tr key={unit}>
+                <td>{label(competition?.unit_names, unit)}</td>
+                <td>{pct(row.adoption)}</td><td>{pct(row.workaround_share)}</td>
+                <td>{pct(row.potential)}</td><td>{pct(row.available)}</td>
+                <td>{pct(row.stalled)}</td><td>{pct(row.unused)}</td>
+                <td>{pct(row.trust, 0)}</td>
+                <td>{num(row.change_load, 0)} / {num(row.change_capacity, 0)}</td>
+                <td>{num(row.fatigue, 2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function SuppliersTable({ record, competition }) {
+  const suppliers = record?.suppliers || {};
+  if (!Object.keys(suppliers).length) return <p className="cc-muted">No supplier allocation data is available.</p>;
+  return (
+    <>
+      <h3>Supplier allocation</h3>
+      <p className="cc-muted">Suppliers share finite capacity. Your visibility, payment behaviour, stability and compliance decide your standing and terms.</p>
+      <div className="cc-table-wrap">
+        <table className="cc-table cc-table--numbers cc-table--nowrap">
+          <thead><tr><th>Supplier</th><th>Capacity</th><th>Wanted</th><th>Allocated</th><th>Allocation share</th><th>Standing</th><th>Price multiplier</th><th>Market</th></tr></thead>
+          <tbody>
+            {Object.entries(suppliers).map(([key, row]) => {
+              const supplier = (competition?.suppliers || []).find((item) => item.key === key);
+              return (
+                <tr key={key}>
+                  <td>{supplier?.name || label({}, key)}</td>
+                  <td>{num(row.capacity, 0)}</td><td>{num(row.want, 1)}</td><td>{num(row.allocation, 1)}</td>
+                  <td>{pct(row.allocation_share)}</td><td>{num(row.standing, 2)}</td>
+                  <td>{num(row.price_multiplier, 3)}</td><td>{row.tight ? "Tight" : "Available"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function UnitBriefModal({ brief, onClose }) {
+  return (
+    <div className="cc-modal-backdrop" role="presentation" onClick={onClose}>
+      <section
+        className="cc-card cc-unit-brief"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Case brief: ${brief.name}`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="cc-head-row">
+          <div>
+            <p className="cc-eyebrow">Case brief · {brief.code}</p>
+            <h2>{brief.name}</h2>
+            {brief.head ? <p className="cc-muted cc-small">{brief.head}</p> : null}
+          </div>
+          <button type="button" className="cc-button cc-button--ghost" onClick={onClose}>Close</button>
+        </div>
+        <p className="cc-muted">{brief.work}</p>
+        <div className="cc-grid-2">
+          <div>
+            <h4>Uses today</h4>
+            <ul className="cc-brief-list">{(brief.systems || []).map((item) => <li key={item}>{item}</li>)}</ul>
+          </div>
+          <div>
+            <h4>Judged on</h4>
+            <ul className="cc-brief-list">{(brief.judged || []).map((item) => <li key={item}>{item}</li>)}</ul>
+          </div>
+        </div>
+        {(brief.processes || []).length > 0 ? (
+          <>
+            <h4>Where this unit acts</h4>
+            <div className="cc-brief-processes">
+              {brief.processes.map((process) => (
+                <article key={process.id}>
+                  <strong>{process.name}</strong>
+                  <span className="cc-muted cc-small">{process.role}</span>
+                </article>
+              ))}
+            </div>
+          </>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+const REPORT_SECTIONS = [
+  ["unit-kpis", "Unit KPIs"],
+  ["score", "Score"],
+  ["share", "Share"],
+  ["profit", "Profit"],
+  ["statements", "Statements"],
+  ["adoption", "Adoption"],
+  ["suppliers", "Suppliers"],
+];
+
+function ReportsPanel({ competition, latest, instanceId, onOpenKpi }) {
+  const [section, setSection] = useState("unit-kpis");
+  const [briefs, setBriefs] = useState([]);
+  const [activeBrief, setActiveBrief] = useState(null);
+  const opening = useMemo(() => openingReportRecord(competition), [competition]);
+  const record = latest || opening;
+  const briefByUnit = useMemo(() => Object.fromEntries((briefs || []).map((item) => [item.unit, item])), [briefs]);
+  const unitReports = competition?.unit_kpis || [];
+
+  useEffect(() => {
+    if (!instanceId) return undefined;
+    let cancelled = false;
+    apiClient.get(`/instances/${instanceId}/learning/unit-briefs`)
+      .then((response) => { if (!cancelled) setBriefs(response.data?.units || []); })
+      .catch(() => { if (!cancelled) setBriefs([]); });
+    return () => { cancelled = true; };
+  }, [instanceId]);
+
+  return (
+    <div className="cc-reports" aria-label="Reports">
+      {latest ? <DebriefNarration instanceId={instanceId} /> : null}
+      <div className="cc-tabs cc-subtabs" role="tablist" aria-label="Report sections">
+        {REPORT_SECTIONS.map(([key, text]) => (
+          <button key={key} type="button" role="tab" aria-selected={section === key} className={`cc-tab ${section === key ? "is-on" : ""}`} onClick={() => setSection(key)}>{text}</button>
+        ))}
+      </div>
+      <section className="cc-card cc-report-panel" aria-label={`Report: ${REPORT_SECTIONS.find(([key]) => key === section)?.[1] || "Reports"}`}>
+        {section === "unit-kpis" && (
+          <>
+            <div className="cc-head-row">
+              <div>
+                <h3>Unit KPIs</h3>
+                <p className="cc-muted">Current results against each unit&apos;s target. Targets stay fixed; current values update with each close.</p>
+              </div>
+            </div>
+            {unitReports.length ? (
+              <div className="cc-unit-grid">
+                {unitReports.map((unit) => {
+                  const brief = briefByUnit[unit.key];
+                  return (
+                    <article key={unit.key} className="cc-unit-card" aria-label={`${unit.name} KPIs`}>
+                      <div className="cc-unit-card-head">
+                        <h4>{unit.name}</h4>
+                        {brief ? <button type="button" className="cc-button cc-button--ghost cc-button--small" onClick={() => setActiveBrief(brief)}>Case brief</button> : null}
+                      </div>
+                      {(unit.kpis || []).length ? (
+                        <div className="cc-unit-kpi-list">
+                          {(unit.kpis || []).map((row) => (
+                            <div key={row.key} className={`cc-unit-kpi ${row.on_target ? "is-hit" : ""}`}>
+                              <div className="cc-unit-kpi-top">
+                                <span className="cc-unit-kpi-name">{UNIT_KPI_NAMES[row.key] || row.name}</span>
+                                <strong>{formatUnitKpi(row.key, row.raw)}</strong>
+                              </div>
+                              <div className="cc-unit-kpi-bottom">
+                                <span className="cc-muted cc-small">Target {formatUnitKpi(row.key, row.target)}</span>
+                                <span className={`cc-kpi-status ${row.on_target ? "is-hit" : "is-gap"}`}>{row.on_target ? "At target" : "Gap"}</span>
+                              </div>
+                              <div className="cc-bar" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(100, Math.round((Number(row.index) || 0) * 100)))}%` }} /></div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : <p className="cc-muted cc-small">No measures mapped to this unit.</p>}
+                    </article>
+                  );
+                })}
+              </div>
+            ) : <p className="cc-muted">No unit KPI data is available.</p>}
+          </>
+        )}
+        {section === "score" && (
+          <>
+            <FirmKpiMeters competition={competition} />
+            <ScoreExplanation competition={competition} record={record} onKind={latest ? onOpenKpi : undefined} />
+          </>
+        )}
+        {section === "share" && <ShareBridgeView record={record} competition={competition} />}
+        {section === "profit" && <PlBridgeView record={record} />}
+        {section === "statements" && (
+          latest && (competition.history || []).length > 1
+            ? <StatementsWithPicker history={competition.history} />
+            : <StatementTables record={record} />
+        )}
+        {section === "adoption" && <AdoptionTable record={record} competition={competition} />}
+        {section === "suppliers" && <SuppliersTable record={record} competition={competition} />}
+      </section>
+      {activeBrief ? <UnitBriefModal brief={activeBrief} onClose={() => setActiveBrief(null)} /> : null}
+    </div>
+  );
+}
+
 export default function CompetitionCockpit({ view, context }) {
   const transformation = context?.transformation;
   const competition = transformation?.competition;
   const [localView, setLocalView] = useState(transformation);
   const [drawer, setDrawer] = useState(null);
-  const [briefOpen, setBriefOpen] = useState(false);
+  const [orientOpen, setOrientOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
   useEffect(() => {
     setLocalView(transformation);
   }, [transformation]);
   const active = localView?.competition || competition;
   const instanceId = context?.instance?.instance_id;
-  const round = active?.round || context?.instance?.current_round || 1;
   const latest = active?.latest;
-  const briefContext = useMemo(() => ({ ...context, transformation: localView }), [context, localView]);
 
   useEffect(() => {
     if (!active?.enabled) return;
     let dismissed = false;
     try {
-      dismissed = window.localStorage.getItem(`mis-sim:brief:${instanceId}:${active.team_key}`) === "1";
-    } catch { /* storage unavailable: show brief */ }
-    setBriefOpen(round <= 1 && !dismissed);
-  }, [active?.enabled, active?.team_key, instanceId, round]);
+      dismissed = window.localStorage.getItem(`mis-sim:orientation:${instanceId}:${active.team_key}`) === "1";
+    } catch { /* storage unavailable: show orientation */ }
+    setOrientOpen(!dismissed);
+  }, [active?.enabled, active?.team_key, instanceId]);
 
   if (!active?.enabled) return null;
   if (!["dashboard", "strategy"].includes(view)) return null;
 
-  const dismissBrief = () => {
-    setBriefOpen(false);
+  const dismissOrientation = () => {
+    setOrientOpen(false);
     try {
-      window.localStorage.setItem(`mis-sim:brief:${instanceId}:${active.team_key}`, "1");
+      window.localStorage.setItem(`mis-sim:orientation:${instanceId}:${active.team_key}`, "1");
     } catch { /* storage unavailable */ }
+  };
+  const requestedTab = searchParams.get("tab");
+  const dashTab = ["overview", "industry", "stakeholders", "reports"].includes(requestedTab) ? requestedTab : "overview";
+  const setDashTab = (tab) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", tab);
+    setSearchParams(next, { replace: true });
   };
   const openDrawer = (value) => setDrawer(value);
   const myBoard = (active.industry_board || []).find((row) => row.is_current_team);
   const currentScore = latest?.firm_score ?? active.baseline?.opening_index ?? active.baseline?.common_index;
   const ranking = myBoard?.rank ? `Rank ${myBoard.rank}` : "Full competition report";
+  const currentShare = latest?.share ?? myBoard?.share ?? active.baseline?.start_share;
   return (
     <div className="cc-cockpit" data-competition-cockpit>
       <div className="cc-topbar">
         <div className="cc-topbar-main">
           <span className="cc-eyebrow">Competition cockpit</span>
           <strong>{view === "dashboard" ? `Round ${active.round} of ${active.total_rounds}` : pct(currentScore)}</strong>
-          <span className="cc-muted">{ranking} · share {pct(latest?.share ?? myBoard?.start_share)}</span>
+          <span className="cc-muted">{ranking} · share {pct(currentShare)}</span>
           <span className="cc-muted cc-small">Budget left {context?.transformation?.budget?.available_text || "—"}</span>
         </div>
-        <div className="cc-topbar-actions">
-          <button type="button" className="cc-button cc-button--ghost" onClick={() => setBriefOpen(true)}>Situation brief</button>
-          <button type="button" className="cc-button cc-button--ghost" onClick={() => openDrawer({ kind: "score" })}>Explain score</button>
-          <button type="button" className="cc-button cc-button--ghost" onClick={() => openDrawer({ kind: "share" })}>Share bridge</button>
-          <button type="button" className="cc-button cc-button--ghost" onClick={() => openDrawer({ kind: "pl" })}>Profit bridge</button>
-          <button type="button" className="cc-button cc-button--ghost" onClick={() => openDrawer({ kind: "statements" })}>Statements</button>
-          <button type="button" className="cc-button cc-button--ghost" onClick={() => openDrawer({ kind: "units" })}>Internal adoption</button>
-          <button type="button" className="cc-button cc-button--ghost" onClick={() => openDrawer({ kind: "suppliers" })}>Suppliers</button>
-        </div>
       </div>
+
+      {orientOpen && view === "dashboard" && (
+        <OrientationModal onClose={dismissOrientation} budgetText={context?.transformation?.budget?.per_round_text} />
+      )}
 
       {view === "strategy" && (
         <StrategyFitPanel competition={active} transformation={localView} instanceId={instanceId}
@@ -937,57 +1266,28 @@ export default function CompetitionCockpit({ view, context }) {
 
       {view === "dashboard" && (
         <>
-          {briefOpen && <SituationBrief competition={active} context={briefContext} onClose={dismissBrief} />}
-          <CompetitionDashboardCharts competition={active} onOpenDrawer={openDrawer} />
-          {!latest && (
-            <section className="cc-card">
-              <h3>Round 1 is open</h3>
-              <p className="cc-muted">
-                No market round has closed yet. Confirm your strategy and objectives, review your data and systems, save your plan,
-                and lock the sheet when ready. After the round closes, this cockpit explains what moved and what did not.
-              </p>
-            </section>
+          <div className="cc-dashboard-tabs" role="tablist" aria-label="Dashboard sections">
+            {[["overview", "Overview"], ["industry", "Industry"], ["stakeholders", "Stakeholders"], ["reports", "Reports"]].map(([key, text]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={dashTab === key}
+                className={`cc-dashboard-tab ${dashTab === key ? "is-on" : ""}`}
+                onClick={() => setDashTab(key)}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+          {dashTab === "overview" && (
+            <CompetitionDashboardCharts competition={active} onOpenReports={() => setDashTab("reports")} />
           )}
-          {latest && (
-            <section className="cc-card" aria-label="Score summary">
-              <div className="cc-head-row">
-                <div>
-                  <p className="cc-eyebrow">Round {latest.round} results</p>
-                  <h2>{pct(latest.firm_score)} firm index · rank {latest.rank ?? "—"} · {latest.competitive_advantage?.label || "Standing"}</h2>
-                  <p className="cc-muted">Shared scorecard, relative to your own starting baseline and peer firms.</p>
-                </div>
-                <button type="button" className="cc-button" onClick={() => openDrawer({ kind: "score" })}>Why did my score move?</button>
-              </div>
-              <div className="cc-perspective-grid">
-                {["financial", "customer", "internal", "learning"].map((key) => (
-                  <article key={key}>
-                    <span className="cc-muted cc-small">{perspectiveName(key)}</span>
-                    <strong>{pct(latest.perspectives?.[key])}</strong>
-                    <Bar value={latest.perspectives?.[key]} />
-                  </article>
-                ))}
-              </div>
-              <div className="cc-kpi-grid">
-                {Object.entries(latest.kpis || {}).map(([key, value]) => {
-                  const row = (latest.bridges?.score?.kpi_contributions || []).find((item) => item.kpi === key);
-                  return (
-                    <button key={key} type="button" className="cc-kpi" onClick={() => openDrawer({ kind: "kpi", kpi: key })}>
-                      <span className="cc-muted cc-small">{label(active.kpi_names, key)}</span>
-                      <strong>{num(value, key === "cost_kwh" ? 1 : 3)}</strong>
-                      <span className="cc-muted cc-small">scale {pct(latest.kpi_indices?.[key], 0)} · {signed(row?.contribution ?? 0, 3)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {(latest.in_flight || []).length > 0 && (
-                <p className="cc-muted cc-small">
-                  In flight: {(latest.in_flight || []).map((row) => `${label(active.option_names, row.option)} (goes live round ${row.go_live})`).join(" · ")}.
-                </p>
-              )}
-            </section>
+          {dashTab === "industry" && <IndustryBoard competition={active} />}
+          {dashTab === "stakeholders" && <StakeholderTrends competition={active} />}
+          {dashTab === "reports" && (
+            <ReportsPanel competition={active} latest={latest} instanceId={instanceId} onOpenKpi={openDrawer} />
           )}
-          <IndustryBoard competition={active} />
-          <StakeholderStrip competition={active} />
         </>
       )}
 

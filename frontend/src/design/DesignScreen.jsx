@@ -63,7 +63,7 @@ const loaders = {
 
 const SCREEN_LABELS = {
   dashboard: "Dashboard",
-  inbox: "Inbox",
+  inbox: "Stakeholder signals",
   research: "Research",
   strategy: "Strategy",
   infrastructure: "IT infrastructure",
@@ -73,7 +73,7 @@ const SCREEN_LABELS = {
   rollout: "Rollout & Adoption",
   powerhouse: "IT Powerhouse",
   market: "Marketplace",
-  data: "Data hub",
+  data: "Data quality & governance",
 };
 
 let screensPrefetched = false;

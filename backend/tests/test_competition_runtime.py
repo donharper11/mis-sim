@@ -345,6 +345,27 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert [s["key"] for s in comp["stakeholder_strip"]] == [
                     "customers", "suppliers", "employees", "internal_units", "owners_board", "regulators_community"]
                 assert comp["latest"] is None
+                # Opening snapshot powers the Dashboard tabs and Reports before the first close.
+                baseline = comp["baseline"]
+                assert len(baseline["income_statement"]) > 0
+                assert baseline["revenue"] > 0
+                assert len(baseline["units"]) == 9
+                assert len(baseline["suppliers"]) == 3
+                assert baseline["rank"] >= 1
+                assert all(b["rank"] is not None for b in comp["industry_board"] if b["kind"] == "team")
+                assert len(comp["stakeholder_history"]) == 1
+                assert comp["stakeholder_history"][0]["round"] == 0
+                assert set(comp["stakeholder_history"][0]["metrics"]) == {
+                    "customers", "suppliers", "employees", "internal_units", "owners_board", "regulators_community"}
+                unit_kpis = comp["unit_kpis"]
+                assert len(unit_kpis) == 9
+                operations = next(u for u in unit_kpis if u["key"] == "operations")
+                yield_kpi = next(k for k in operations["kpis"] if k["key"] == "yield")
+                assert yield_kpi["raw"] > 0
+                assert yield_kpi["target"] > yield_kpi["raw"]
+                assert (yield_kpi["on_target"] is False) or yield_kpi["raw"] >= yield_kpi["target"]
+                data_by_entity = {row["entity"]: row for row in view["data"]}
+                assert data_by_entity["vendor"]["linked_systems"]
                 assert view["budget"]["problem"] is None
                 assert len(comp["objective_catalog"]) == 4
                 # Finding 004: round-1 stakeholders use the open budget and segment start shares.
@@ -394,6 +415,10 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert comp["latest"]["diagnostics"]
                 assert comp["latest"]["decision_trace"]
                 assert len(comp["history"]) == 1
+                assert [row["round"] for row in comp["stakeholder_history"]] == [0, 1]
+                assert comp["stakeholder_history"][1]["metrics"]["owners_board"]["op_margin"] is not None
+                assert len(comp["unit_kpis"]) == 9
+                assert all(k["target"] > 0 for u in comp["unit_kpis"] for k in u["kpis"])
                 assert len(comp["stakeholder_strip"]) == 6
                 owners = next(g for g in comp["stakeholder_strip"] if g["key"] == "owners_board")
                 assert "Round 1 budget left" in owners["status"]

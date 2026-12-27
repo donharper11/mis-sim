@@ -375,30 +375,36 @@ function ensureChrome(root, props = {}) {
   if (!nav || nav.querySelector(".dc-signout")) return;
   const liveInbox = props?.live?.inbox || null;
   const inboxEnabled = Boolean(liveInbox || props?.inboxChrome);
-  const openCount = Number(liveInbox?.open_count ?? props?.inboxChrome?.open_count ?? 0);
   const programsEnabled = Boolean(props?.live?.programs || props?.programsChrome);
   const labEnabled = Boolean(props?.live?.lab || props?.labChrome);
-  // Prototype-only destinations stay hidden. Inbox, IT Powerhouse and IT Lab are restored for pack 0.8.0.
-  const hidden = ['a[href="People.dc.html"]'];
+  const relabel = (link, label) => {
+    const icon = link.querySelector("svg");
+    link.replaceChildren(...(icon ? [icon] : []), document.createTextNode(label));
+  };
+  // Prototype-only destinations and the standalone Debrief stay hidden. Inbox, IT Powerhouse and IT Lab are restored for pack 0.8.0.
+  const hidden = ['a[href="People.dc.html"]', 'a[href="Debrief.dc.html"]'];
   if (!inboxEnabled) hidden.push('a[href="Inbox.dc.html"]');
   if (!programsEnabled) hidden.push('a[href="Powerhouse.dc.html"]');
   if (!labEnabled) hidden.push('a[href="Lab.dc.html"]');
   nav.querySelectorAll(hidden.join(", ")).forEach((link) => link.remove());
   const inboxLink = nav.querySelector('a[href="Inbox.dc.html"]');
   if (inboxEnabled && inboxLink) {
-    const badge = inboxLink.querySelector(".badge");
-    if (badge) {
-      if (openCount > 0) {
-        badge.textContent = String(openCount);
-        badge.setAttribute("aria-label", `${openCount} open Inbox request${openCount === 1 ? "" : "s"}`);
-      } else {
-        badge.remove();
-      }
+    relabel(inboxLink, "Stakeholder signals");
+    inboxLink.querySelectorAll(".badge").forEach((badge) => badge.remove());
+  }
+  nav.querySelectorAll("a.nav .badge").forEach((badge) => badge.remove());
+  const dataLink = nav.querySelector('a[href="Data.dc.html"]');
+  if (dataLink) {
+    const decisions = nav.querySelector("details");
+    if (decisions) {
+      relabel(dataLink, "Data quality & governance");
+      dataLink.querySelector("svg")?.remove();
+      dataLink.classList.add("sub");
+      const strategyLink = decisions.querySelector('a[href="Strategy.dc.html"]');
+      if (strategyLink) strategyLink.after(dataLink);
+      else decisions.append(dataLink);
     }
   }
-  nav.querySelectorAll("a.nav .badge").forEach((badge) => {
-    if (!inboxEnabled || !badge.closest('a[href="Inbox.dc.html"]')) badge.remove();
-  });
   const button = document.createElement("button");
   button.type = "button";
   button.className = "nav dc-signout";

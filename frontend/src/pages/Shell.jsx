@@ -17,7 +17,6 @@ const InfrastructurePage = lazy(() => import("./InfrastructurePage.jsx"));
 const ApplicationsPage = lazy(() => import("./ApplicationsPage.jsx"));
 const ResearchPage = lazy(() => import("./ResearchPage.jsx"));
 const LessonPage = lazy(() => import("./LessonPage.jsx"));
-const DataHubPage = lazy(() => import("./DataHubPage.jsx"));
 const MarketPage = lazy(() => import("./MarketPage.jsx"));
 const CoachPage = lazy(() => import("./Coach.jsx"));
 const EnterpriseMap = lazy(() => import("./EnterpriseMap.jsx"));
@@ -36,7 +35,7 @@ const viewTitles = {
   challenges: "Challenges",
   research: "Research",
   lesson: "Lesson",
-  data: "Data",
+  data: "Data quality & governance",
   market: "Marketplace",
   coach: "Coach & interviews",
 };
@@ -238,8 +237,6 @@ export default function Shell({ view = "dashboard" }) {
         return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><ResearchPage learning={state.learning} instanceId={state.instance?.instance_id} /></Suspense>;
       case "lesson":
         return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><LessonPage instanceId={state.instance?.instance_id} /></Suspense>;
-      case "data":
-        return <Suspense fallback={<div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div>}><DataHubPage instanceId={state.instance?.instance_id} /></Suspense>;
       case "challenges":
         return <Controls data={state.controls} instanceId={state.instance?.instance_id} section="challenges" />;
       default:

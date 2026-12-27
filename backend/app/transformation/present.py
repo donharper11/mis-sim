@@ -133,6 +133,26 @@ def _slip_text(content: dict[str, Any], key: str, hires: dict[str, int]) -> str 
     return f"This slips by {extra} {unit} unless the team has {' and '.join(names)}."
 
 
+def _data_links(content: dict[str, Any]) -> dict[str, list[str]]:
+    """Application/option names whose capabilities depend on each data entity."""
+    entities = list(content["data"]["entities"])
+    out: dict[str, list[str]] = {entity: [] for entity in entities}
+    caps = content["data"].get("cap_entity") or {}
+    for option in content["options"].values():
+        name = option.get("name")
+        if not name:
+            continue
+        for cap, level in (option.get("caps") or {}).items():
+            if not level:
+                continue
+            deps = caps.get(cap) or []
+            targets = entities if "ALL" in deps else [entity for entity in deps if entity in out]
+            for entity in targets:
+                if name not in out[entity]:
+                    out[entity].append(name)
+    return {entity: sorted(names) for entity, names in out.items()}
+
+
 def _data_actions(content: dict[str, Any]) -> dict[str, dict[str, str]]:
     data = content["data"]
     audit = dollar_text(whole_dollars(data["audit_cost"]))
@@ -520,6 +540,7 @@ def build_student_view(
                 "audited": entity in team.audited,
                 "cleansing": entity in team.cleansing,
                 "governed": entity in team.governed,
+                "linked_systems": _data_links(content).get(entity, []),
             }
             for entity in content["data"]["entities"]
         ],

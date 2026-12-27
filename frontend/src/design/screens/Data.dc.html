@@ -102,11 +102,11 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div class="topbar"><span class="case"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V8l6-4v17"></path><path d="M11 21V10l8 4v7"></path><path d="M8 11v.01M8 15v.01M15 16v.01"></path></svg>Quellis Energy Systems</span><span>Team Volt · Low-cost leadership</span><span style="flex:1"></span><span>IT budget <strong>$1.80M</strong></span><span>Decisions lock <strong>Fri 17:00</strong></span><span class="chip blue">Round 1 of 10</span></div>
 
 <header class="pg-head pg-bar">
-<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg></span><h1 class="pg-title">Data hub</h1><span class="pg-tag">Laudon ch. 6</span></div><p class="pg-desc">Where Quellis's data lives, how good it is, and what you can do with it. Until you audit a data set you only see symptoms.</p></div>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"></path><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"></path></svg></span><h1 class="pg-title">Data quality &amp; governance</h1><span class="pg-tag">Laudon ch. 6</span></div><p class="pg-desc">Inspect data quality, run audits and cleansing, and set enterprise data governance. Until you audit a data set you only see symptoms; data quality affects the applications and capabilities that depend on it.</p></div>
 <div style="padding:10px 14px;border-radius:4px;background:#fff;border:1px solid #DCDFE4;font-size:13px;display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#5E6B81">{{statALabel}}</span> <strong>{{statA}}</strong></span><span><span style="color:#5E6B81">{{statBLabel}}</span> <strong style="font-variant-numeric:tabular-nums">{{statB}}</strong></span></div>
 </header>
 
-<div role="tablist" aria-label="Data hub sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
+<div role="tablist" aria-label="Data quality and governance sections" style="display:flex;flex-wrap:wrap;border-bottom:2px solid #DCDFE4">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.go}}" style="font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border:0;background:none;cursor:pointer;color:{{t.fg}};box-shadow:inset 0 -2px 0 {{t.bd}};margin-bottom:-2px">{{t.label}}</button></sc-for>
 </div>
 <sc-if value="{{showSave}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="btn primary" onClick="{{save}}">{{saveLabel}}</button><span style="font-size:13px;color:#5E6B81">{{saveMsg}}</span></div></sc-if>
@@ -122,6 +122,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="{{e.name}} {{e.scoreName}} {{e.scoreLabel}}" style="flex:none"><circle cx="28" cy="28" r="23" fill="none" stroke="#EBECF0" stroke-width="7"></circle><circle cx="28" cy="28" r="23" fill="none" stroke="{{e.ring}}" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{e.dash}}" transform="rotate(-90 28 28)"></circle><text x="28" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#172B4D">{{e.scoreLabel}}</text></svg>
 <div style="min-width:0"><div style="font-weight:600;font-size:15px"><sc-if value="{{e.unit}}"><span class="code">{{e.unit}}</span> </sc-if>{{e.name}}</div><div style="font-size:12px;color:#5E6B81">{{e.where}}</div></div>
 </div>
+<sc-if value="{{e.hasUsedBy}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#44546F;line-height:1.45" title="{{e.usedByTitle}}"><strong>Data-dependent apps ({{e.usedByCount}}):</strong> {{e.usedBy}}</div></sc-if>
 <sc-if value="{{e.audited}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:6px">
 <sc-for list="{{e.dims}}" as="d" hint-placeholder-count="3"><div style="font-size:12px"><div style="display:flex;justify-content:space-between"><span>{{d.k}}</span><strong>{{d.v}}</strong></div><div style="height:5px;background:#EBECF0;border-radius:3px;margin-top:3px"><div style="height:5px;border-radius:3px;width:{{d.w}}%;background:{{d.c}}"></div></div></div></sc-for>
@@ -139,65 +140,6 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 </sc-for>
 </section>
-
-<sc-if value="{{liveHasGovernance}}" hint-placeholder-val="{{ false }}">
-<section aria-label="Data governance policy" class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
-<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0;font-size:16px;font-weight:600">Data governance policy</h2><span style="font-size:12px;color:#5E6B81">{{govCostText}}</span></div>
-<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{govIntro}}</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-<sc-for list="{{govFields}}" as="f">
-<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#172B4D">{{f.label}}
-<select aria-label="{{f.label}}" value="{{f.value}}" onChange="{{f.set}}" style="font:inherit;font-size:13px;font-weight:400;min-height:36px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{f.options}}" as="o"><option value="{{o.key}}">{{o.label}}</option></sc-for></select>
-<span style="font-weight:400;font-size:12px;color:#5E6B81;line-height:1.4">{{f.help}}</span>
-<sc-if value="{{f.selectedDesc}}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;font-size:12px;color:#44546F;line-height:1.4">{{f.selectedDesc}}</span></sc-if>
-<sc-if value="{{f.requiresText}}" hint-placeholder-val="{{ false }}"><span style="font-weight:600;font-size:11px;color:#7F5F01">{{f.requiresText}}</span></sc-if>
-</label>
-</sc-for>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-<button type="button" class="btn primary" onClick="{{saveGovernance}}" aria-disabled="{{govSaveOff}}" style="opacity:{{govSaveOpacity}}">{{govSaveLabel}}</button>
-<a class="btn" href="Market.dc.html" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D;text-decoration:none;display:inline-flex;align-items:center">Browse data stores and tools in Marketplace</a>
-<span role="status" style="font-size:13px;color:#216E4E">{{govMsg}}</span>
-</div>
-<sc-if value="{{govProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{govProblem}}</p></sc-if>
-<p style="margin:0;font-size:12px;color:#5E6B81">Policy changes apply when the round closes. The cost shown is charged every round while the policy is active.</p>
-</section>
-<section aria-label="Recurring data-quality audit" class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
-<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0;font-size:16px;font-weight:600">Latest data-quality audit</h2><span style="font-size:12px;color:#5E6B81">{{govAuditRoundLine}}</span></div>
-<sc-if value="{{govHasAudit}}" hint-placeholder-val="{{ false }}">
-<p style="margin:0;font-size:13px;color:#172B4D"><strong>{{govAuditSummary}}</strong></p>
-<p style="margin:0;font-size:12px;color:#5E6B81;line-height:1.45">{{govAuditSampleNote}}</p>
-<div style="display:flex;flex-direction:column;gap:8px">
-<sc-for list="{{govAuditEntities}}" as="a">
-<div style="border-top:1px solid #EBECF0;padding-top:8px;display:flex;flex-direction:column;gap:4px">
-<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><strong style="font-size:13px">{{a.name}}</strong><span class="pill" style="background:{{a.statusBg}};color:{{a.statusFg}}">{{a.statusText}}</span></div>
-<sc-if value="{{a.checked}}" hint-placeholder-val="{{ false }}">
-<div style="font-size:12px;color:#44546F">Error rate {{a.errorText}} · {{a.dimsText}} · {{a.changeText}}</div>
-<sc-if value="{{a.issue}}" hint-placeholder-val="{{ false }}">
-<div style="font-size:12px;color:#7F5F01">Found: {{a.issuesText}}</div>
-<div style="font-size:12px;color:#44546F">Suggested fix: {{a.remediation}}</div>
-</sc-if>
-</sc-if>
-</div>
-</sc-for>
-</div>
-</sc-if>
-<sc-if value="{{govNoAudit}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:13px;color:#5E6B81;line-height:1.5">{{govNoReportText}}</p></sc-if>
-</section>
-<section aria-label="File-environment problems" class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
-<h2 style="margin:0;font-size:16px;font-weight:600">{{govFileSiloHeading}}</h2>
-<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{govFileSiloIntro}}</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px">
-<sc-for list="{{govFileSilo}}" as="d">
-<div style="border:1px solid #DCDFE4;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px">
-<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong style="font-size:13px">{{d.label}}</strong><span class="pill" style="background:{{d.bg}};color:{{d.fg}}">{{d.statusText}}</span></div>
-<div style="font-size:12px;color:#44546F;line-height:1.45">{{d.evidence}}</div>
-<div style="font-size:12px;color:#5E6B81;line-height:1.45"><strong>Fix:</strong> {{d.fix}}</div>
-</div>
-</sc-for>
-</div>
-</section>
-</sc-if>
 
 <sc-if value="{{showActions}}" hint-placeholder-val="{{ false }}">
 <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px">
@@ -290,6 +232,65 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <sc-if value="{{isGov}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{showGovPolicy}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Data governance policy" class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0;font-size:16px;font-weight:600">Data governance policy</h2><span style="font-size:12px;color:#5E6B81">{{govCostText}}</span></div>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{govIntro}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<sc-for list="{{govFields}}" as="f">
+<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#172B4D">{{f.label}}
+<select aria-label="{{f.label}}" value="{{f.value}}" onChange="{{f.set}}" style="font:inherit;font-size:13px;font-weight:400;min-height:36px;border:1px solid #C7CCD4;border-radius:3px;padding:0 8px;background:#fff;color:#172B4D"><sc-for list="{{f.options}}" as="o"><option value="{{o.key}}">{{o.label}}</option></sc-for></select>
+<span style="font-weight:400;font-size:12px;color:#5E6B81;line-height:1.4">{{f.help}}</span>
+<sc-if value="{{f.selectedDesc}}" hint-placeholder-val="{{ false }}"><span style="font-weight:400;font-size:12px;color:#44546F;line-height:1.4">{{f.selectedDesc}}</span></sc-if>
+<sc-if value="{{f.requiresText}}" hint-placeholder-val="{{ false }}"><span style="font-weight:600;font-size:11px;color:#7F5F01">{{f.requiresText}}</span></sc-if>
+</label>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button type="button" class="btn primary" onClick="{{saveGovernance}}" aria-disabled="{{govSaveOff}}" style="opacity:{{govSaveOpacity}}">{{govSaveLabel}}</button>
+<a class="btn" href="Market.dc.html" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D;text-decoration:none;display:inline-flex;align-items:center">Browse data stores and tools in Marketplace</a>
+<span role="status" style="font-size:13px;color:#216E4E">{{govMsg}}</span>
+</div>
+<sc-if value="{{govProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{govProblem}}</p></sc-if>
+<p style="margin:0;font-size:12px;color:#5E6B81">Policy changes apply when the round closes. The cost shown is charged every round while the policy is active.</p>
+</section>
+<section aria-label="Recurring data-quality audit" class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0;font-size:16px;font-weight:600">Latest data-quality audit</h2><span style="font-size:12px;color:#5E6B81">{{govAuditRoundLine}}</span></div>
+<sc-if value="{{govHasAudit}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:13px;color:#172B4D"><strong>{{govAuditSummary}}</strong></p>
+<p style="margin:0;font-size:12px;color:#5E6B81;line-height:1.45">{{govAuditSampleNote}}</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{govAuditEntities}}" as="a">
+<div style="border-top:1px solid #EBECF0;padding-top:8px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><strong style="font-size:13px">{{a.name}}</strong><span class="pill" style="background:{{a.statusBg}};color:{{a.statusFg}}">{{a.statusText}}</span></div>
+<sc-if value="{{a.checked}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:12px;color:#44546F">Error rate {{a.errorText}} · {{a.dimsText}} · {{a.changeText}}</div>
+<sc-if value="{{a.issue}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:12px;color:#7F5F01">Found: {{a.issuesText}}</div>
+<div style="font-size:12px;color:#44546F">Suggested fix: {{a.remediation}}</div>
+</sc-if>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{govNoAudit}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:13px;color:#5E6B81;line-height:1.5">{{govNoReportText}}</p></sc-if>
+</section>
+<section aria-label="File-environment problems" class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">{{govFileSiloHeading}}</h2>
+<p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{govFileSiloIntro}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px">
+<sc-for list="{{govFileSilo}}" as="d">
+<div style="border:1px solid #DCDFE4;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong style="font-size:13px">{{d.label}}</strong><span class="pill" style="background:{{d.bg}};color:{{d.fg}}">{{d.statusText}}</span></div>
+<div style="font-size:12px;color:#44546F;line-height:1.45">{{d.evidence}}</div>
+<div style="font-size:12px;color:#5E6B81;line-height:1.45"><strong>Fix:</strong> {{d.fix}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{showGovSample}}" hint-placeholder-val="{{ false }}">
 <p style="margin:0;font-size:14px;color:#44546F;max-width:880px">{{govIntro}}</p>
 <section class="card" style="padding:0;overflow:hidden">
 <sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
@@ -301,6 +302,8 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-for>
 </section>
 </sc-if>
+</sc-if>
+
 
 <p style="margin:0;font-size:12px;color:#5E6B81">{{foot}}</p>
 </main>
@@ -366,6 +369,9 @@ class Component extends DCLogic {
       var held = !!(live.locked || st.saving);
       return {
         unit: '', name: e.name, where: seen ? 'Audited' : 'Not audited yet', symptom: e.symptom, audited: seen, hidden: !seen,
+        usedBy: (e.linked_systems || []).slice(0, 3).join(' · ') + ((e.linked_systems || []).length > 3 ? ' · +' + ((e.linked_systems || []).length - 3) + ' more' : ''),
+        usedByTitle: (e.linked_systems || []).join(' · '), usedByCount: String((e.linked_systems || []).length),
+        hasUsedBy: !!((e.linked_systems || []).length),
         scoreName: seen ? 'error' : 'not audited', scoreLabel: seen && err != null ? Math.round(err) + '%' : '?',
         ring: ring, dash: seen && err != null ? (err / 100 * C).toFixed(1) + ' ' + C.toFixed(1) : '0 ' + C.toFixed(1),
         dims: seen ? [{ k: 'Error rate', v: e.errorText, w: String(err || 0), c: ring }] : [],
@@ -477,11 +483,11 @@ class Component extends DCLogic {
         });
       }).catch(function () { self.setState({ govSaving: false, govMsg: '', govProblem: 'The governance policy could not be saved.' }); });
     };
-    var tabDefs = [['over', 'Overview'], ['query', 'Query console'], ['clean', 'Clean supplier data'], ['gov', 'Governance']];
-    if (liveHasGovernance) tabDefs = tabDefs.filter(function (x) { return x[0] !== 'gov'; });
+    var tabDefs = LIVE ? (liveHasGovernance ? [['over', 'Data quality'], ['gov', 'Governance']] : [['over', 'Data quality']]) : [['over', 'Overview'], ['gov', 'Governance']];
     var out = {
       tabs: tabDefs.map(function (x) { var on = view === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ view: x[0] }); } }; }),
-      isOver: view === 'over', isQuery: view === 'query', isClean: view === 'clean', isGov: view === 'gov' && !liveHasGovernance,
+      isOver: view === 'over', isQuery: false, isClean: false, isGov: view === 'gov',
+      showGovPolicy: LIVE && liveHasGovernance, showGovSample: !liveHasGovernance,
       statALabel: 'Audits this round', statA: LIVE ? String((st.plan.data || []).filter(function (row) { return row.action === 'audit'; }).length) : '$' + (audits * 25) + 'k',
       statBLabel: LIVE ? 'Cleansing this round' : 'Rows moved today', statB: LIVE ? String((st.plan.data || []).filter(function (row) { return row.action === 'cleanse'; }).length) : (184000 + t * 1270).toLocaleString('en-US'),
       showSave: LIVE && !live.locked, saveLabel: st.saving ? 'Saving…' : 'Save', saveMsg: st.msg || '',
@@ -501,7 +507,7 @@ class Component extends DCLogic {
       lockedNote: LIVE && !!live.locked,
       showActions: LIVE, auditEffect: LIVE ? live.actions.auditEffect : '', cleanseEffect: LIVE ? live.actions.cleanseEffect : '', governEffect: LIVE ? live.actions.governEffect : '',
       liveHasGovernance: liveHasGovernance,
-      govIntro: (govData && govData.intro) || '',
+      govIntro: LIVE && liveHasGovernance ? ((govData && govData.intro) ? govData.intro + ' ' : '') + 'System security and monitoring are configured separately on each platform or application.' : (govData && govData.intro) || '',
       govFields: govFields, govCostText: govCostText,
       govSaveLabel: st.govSaving ? 'Saving…' : 'Save governance policy',
       govSaveOff: govSaveDisabled ? 'true' : 'false', govSaveOpacity: govSaveDisabled ? '.5' : '1',
@@ -515,10 +521,9 @@ class Component extends DCLogic {
       govFileSiloIntro: (govData && govData.file_silo_intro) || '',
       govFileSilo: siloRows,
       showLandscape: !LIVE, showConsole: !LIVE, showCleanGame: !LIVE, liveHold: LIVE,
-      queryNote: 'This case has no query console. Audits, cleansing, and governance are on Overview.',
-      cleanNote: LIVE ? live.actions.cleanseEffect : '',
-      govIntro: LIVE ? live.actions.governEffect + ' Turn governance on for a data set. It applies when the round closes.' : 'Rules for who owns, changes, keeps and sees Quellis\'s data. Each one has a cost and a benefit; they apply when the round closes.',
-      foot: LIVE ? 'Error rates and costs on this page are the case. The query console and the supplier-pair exercise are not part of this case.' : 'Prototype · sample records and scores (first guesses) · supplier names, tax IDs and bank details are fictional · Quellis Energy Systems is fictional.',
+      queryNote: '',
+      cleanNote: '',
+      foot: LIVE ? 'Error rates, costs and governance policy on this page are the case.' : 'Prototype · sample records and scores (first guesses) · supplier names, tax IDs and bank details are fictional · Quellis Energy Systems is fictional.',
       entities: entities, owners: OWN,
       stores: [
         { name: 'Operational databases', glyph: 'OLTP', color: '#626F86', fg: '#216E4E', status: 'Live · 6 systems', note: 'Oracle Fusion for Finance; SQL Server 2016 for stock; Access and Excel elsewhere. Good for transactions, poor for reports across units.' },

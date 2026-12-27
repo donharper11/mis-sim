@@ -106,6 +106,7 @@ class FirmState:
     start_demand_by_segment: dict[str, float] = field(default_factory=dict)
     baseline_kpis: dict[str, float] = field(default_factory=dict)
     baseline_score: dict[str, Any] = field(default_factory=dict)
+    baseline_snapshot: dict[str, Any] = field(default_factory=dict)
     share_history: dict[str, list[float]] = field(default_factory=dict)
     unit_state: dict[str, dict[str, Any]] = field(default_factory=dict)
     records: list[dict[str, Any]] = field(default_factory=list)
@@ -629,6 +630,21 @@ def _initialize_baseline(section: SectionState) -> None:
         record = opening_records[team.key]
         team.baseline_kpis = dict(record["kpis"])
         team.baseline_score = _baseline_score(pack, team.baseline_kpis, _firm_start(team))
+        team.baseline_snapshot = _opening_snapshot(record)
+
+
+_OPENING_SNAPSHOT_KEYS = (
+    "firm_score", "perspectives", "kpis", "kpi_indices", "share", "shares",
+    "demand_by_segment", "revenue", "operating_profit", "income_statement",
+    "balance_sheet", "cash_flow", "units", "suppliers", "supplier_evidence",
+    "rank", "competitive_advantage", "perspective_ranks", "ops", "budget_left",
+    "kpi_contributions", "value_ledger",
+)
+
+
+def _opening_snapshot(record: dict[str, Any]) -> dict[str, Any]:
+    """Compact opening-position record shown on the Dashboard before round 1 closes."""
+    return copy.deepcopy({key: record[key] for key in _OPENING_SNAPSHOT_KEYS if key in record})
 
 
 def _firm_start(firm: FirmState) -> dict[str, float]:
