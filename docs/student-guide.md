@@ -30,6 +30,8 @@ while you are editing. If a save reports that the round changed, reload before c
 
 ## Navigation
 
+Sidebar order in 0.9: Dashboard, Enterprise map, AI coach, Decisions (Strategy, IT infrastructure, Applications, Data quality & governance, Training, Rollout, IT Powerhouse, IT Lab), Ethics & challenges, Marketplace, Business Units.
+
 - **Dashboard** — four tabs: **Overview** (Firm index, Trend, Balanced Scorecard, Industry
   Overview), **Industry** (clean firm-only Industry Board), **Stakeholders** (trend charts
   for the active firm) and **Reports** (unit KPIs current vs target, score, share, profit,

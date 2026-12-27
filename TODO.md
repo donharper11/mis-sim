@@ -1,6 +1,6 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-27. Current deployed code release: **`5d67f2f`** (0.9 AI coach only; Stakeholder interviews removed from 0.9). Prior releases: `956de03` (AI coach nav stability + persona roster retained for future), `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
+Updated 2026-12-27. Current deployed code release: **`9c7cd2e`** (sidebar reorder). Prior releases: `5d67f2f` (0.9 AI coach only; Stakeholder interviews removed), `956de03` (AI coach nav stability + persona roster retained for future), `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
 program images), `2fbdbb4` (visual cleanup: purpose-drawn images, Strategy/Objectives
 tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab images), `b3a30f2`
 (Applications cleanup/Rollout dual landing), `c568c30` (corrected decision flow),
@@ -20,6 +20,10 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-27 — Sidebar order
+
+- [x] **SIDEBAR ORDER — DEPLOYED (2026-12-27, `9c7cd2e`):** Decisions order Strategy, IT infrastructure, Applications, Data quality & governance, Training, Rollout, IT Powerhouse, IT Lab; Ethics & challenges immediately above Marketplace; Business Units after Marketplace; React and embedded sidebars aligned. Proof 16 functional + 34 responsive/tab checks; lint/build; production `9c7cd2e`. Evidence: `findings/sidebar-order-2026-12-27/`.
 
 ## 2026-12-27 — 0.9 AI coach only (Stakeholder interviews removed)
 
