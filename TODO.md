@@ -1,6 +1,6 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-27. Current deployed code release: **`dd4cf9e`** (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges). Prior releases: `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
+Updated 2026-12-27. Current deployed code release: **`a51b889`** (UI headers, Business Units and Ethics layout). Prior releases: `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
 program images), `2fbdbb4` (visual cleanup: purpose-drawn images, Strategy/Objectives
 tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab images), `b3a30f2`
 (Applications cleanup/Rollout dual landing), `c568c30` (corrected decision flow),
@@ -20,6 +20,20 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-27 — UI headers, Business Units, Ethics & challenges layout
+
+- [x] **UI POLISH — DEPLOYED (2026-12-27, `a51b889`):** Ethics & challenges page redesigned
+  with a compact page header and 1080 px two-pane cards (Scenario + Facts | Your response +
+  choices); standard `.dc.html`-matching topbar for React pages; blue-icon standard page
+  headers added to Dashboard, Strategy and Enterprise map, with old `cc-topbar` and
+  `Enterprise Nervous System` heading removed; Research moved below Marketplace as
+  **Business Units**, page header **Business Unit Profiles**, unit view **Department
+  briefs**, Reports dialog/button and Orientation copy updated. Relayed nginx HTML cache
+  headers set to `no-store, no-cache, must-revalidate` (hashed assets still immutable).
+  Proof: 15 functional + 32 responsive/tab checks at 1440/1280/1024/720, lint/build;
+  production `a51b889` live, `/api/health` 200, `/login` 200 with no-store cache header.
+  Evidence: `findings/ui-headers-business-units-ethics-2026-12-27/`.
 
 ## 2026-12-27 — 0.9 Inbox cleanup: authored requests hidden, Ethics & challenges
 

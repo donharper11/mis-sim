@@ -1,7 +1,7 @@
 # MIS Simulation — current battlecard
 
 Updated 2026-12-27. Live at <https://mis-sim.camdani.com> on pack **0.9.0**, running the
-deployed code release **`dd4cf9e`** (0.9 Inbox cleanup / Ethics & challenges; prior releases included `5c1811f`, `8dc9009`, `674f7ad` and audited `010e957`; the docs/evidence commit is kept in sync). Current action queue: [TODO.md](TODO.md);
+deployed code release **`a51b889`** (UI headers, Business Units and Ethics layout; prior releases included `dd4cf9e`, `5c1811f`, `8dc9009`, `674f7ad` and audited `010e957`; the docs/evidence commit is kept in sync). Current action queue: [TODO.md](TODO.md);
 current launch-readiness order and evidence:
 [docs/launch-readiness-2026-12-25.md](docs/launch-readiness-2026-12-25.md).
 Release record: [docs/competitive-0.9.0-release-record-2026-12-25.md](docs/competitive-0.9.0-release-record-2026-12-25.md).
@@ -25,7 +25,7 @@ profiles and `CompetitionCockpit`). Production Sections A/B remain active on 0.8
 C and Showcase S are archived on 0.8.0; old Section D is archived; **Section E (0.9.0
 Latest)** is active round 1 of 10 for continued demo/observation with six opening-company
 teams and `M2-301` on Ampfield Energy. The student navigation is Dashboard, Enterprise map,
-Research, Strategy, IT infrastructure, Applications, Training, Rollout, Marketplace and
+Business Units, Strategy, IT infrastructure, Applications, Training, Rollout, Marketplace and
 Data hub, with Debrief available after advancement.
 
 - Four authored competitive strategies.
@@ -62,6 +62,7 @@ Data hub, with Debrief available after advancement.
 
 | Dashboard/Reports, Case briefs, Signals, Data quality & governance (2026-12-27, deployed `5c1811f`) | **Builder-verified.** Dashboard tabs **Overview | Industry | Stakeholders | Reports**; Firm index, Trend, Balanced Scorecard, Industry Overview; cleaned firm-only Industry Board; six stakeholder trends; unit KPIs current vs target with case briefs; baseline reports before close and closed-round reports after; one-time Orientation; Debrief nav removed and `/debrief` redirects to Reports; Inbox reframed without a badge (later replaced by **Ethics & challenges** in `dd4cf9e`); Research Case briefs without static KPIs; Data quality & governance under Decisions with Data quality and Governance tabs, entity dependency hints and no Query/Clean console. Full backend `make check` green (1154 passed, 49 skipped; all guards green); `prove_cockpit_090.py` 14 functional + 30 responsive/tab checks; lint/build passed. | [Summary](findings/dashboard-reports-refinement-2026-12-27/SUMMARY.md), `findings/dashboard-reports-refinement-2026-12-27/` |
 | 0.9 Inbox cleanup — Ethics & challenges (2026-12-27, deployed `dd4cf9e`) | **Builder-verified.** All 10 authored Inbox request messages hidden for 0.9.0 student view at the application layer; `quellis_transformation@0.9.0` digest unchanged. Navigation/page **Ethics & challenges** in 0.9.0 retains the 13 ethics/social challenges; 0.8.0 keeps original Inbox requests/label. Orientation Stakeholder signals mention removed. Backend targeted 26 passed; `prove_cockpit_090.py` 14 functional + 30 responsive/tab checks; lint/build passed; production `/version.json` = `dd4cf9e`. | [Summary](findings/ethics-challenges-2026-12-27/SUMMARY.md), `findings/ethics-challenges-2026-12-27/` |
+| UI headers, Business Units, Ethics layout (2026-12-27, deployed `a51b889`) | **Builder-verified.** Ethics & challenges two-pane Scenario/Facts | Your response layout in a 1080 px column with compact standard header; standard topbar + blue-icon page header on Dashboard, Strategy and Enterprise map (old Competition cockpit and Enterprise Nervous System headers removed); Research moved below Marketplace as **Business Units**, headers **Business Unit Profiles**/**Department briefs**, Reports brief renamed Department brief. Proof 15 functional + 32 responsive/tab checks, lint/build; production `/version.json` = `a51b889`, HTML no-store/no-cache. | [Summary](findings/ui-headers-business-units-ethics-2026-12-27/SUMMARY.md), `findings/ui-headers-business-units-ethics-2026-12-27/` |
 ## Current verification boundary
 
 - Full backend gate (`make check`) is green for the audited 010e957 tree; final release-gate

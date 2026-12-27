@@ -40,8 +40,8 @@ while you are editing. If a save reports that the round changed, reload before c
   each round. Choose a response and record your reasoning; responses apply when the round
   closes. The old authored manager request messages are hidden in 0.9.0, and there is no
   navigation badge.
-- **Research** — **Case briefs** (what each unit does, what it uses today and what it is
-  judged on) and process walks for Quellis.
+- **Business Units** — **Business Unit Profiles** and **Department briefs** (what each unit
+  does, what it uses today and what it is judged on) and process walks for Quellis.
 - **Strategy** — the competitive strategy your team intends to follow.
 - **IT infrastructure** — shared enterprise infrastructure: platforms, data foundations,
   Integration, MDM, collaboration/email and knowledge/content.
@@ -72,7 +72,7 @@ while you are editing. If a save reports that the round changed, reload before c
 ## Work through your decisions
 
 1. **Read the situation:** open Dashboard (Overview, Industry, Stakeholders and Reports),
-   Research > Case briefs and walks, then use **Enterprise map** to see what you inherited
+   Business Units > Department briefs and walks, then use **Enterprise map** to see what you inherited
    and what is missing. Use the reports to identify firm-wide gaps rather than relying on
    a single message.
 2. **Choose a strategy:** open **Strategy**, choose the approach your team intends to

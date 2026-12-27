@@ -1,0 +1,4 @@
+version: {"commit":"a51b889","built_at":"2026-12-27T21:40:26+08:00"}
+health: 200
+login: 200
+cache-control: no-store, no-cache, must-revalidate
