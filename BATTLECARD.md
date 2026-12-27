@@ -1,7 +1,7 @@
 # MIS Simulation — current battlecard
 
 Updated 2026-12-27. Live at <https://mis-sim.camdani.com> on pack **0.9.0**, running the
-deployed code release **`9c7cd2e`** (sidebar reorder; prior releases included `5d67f2f`, `956de03`, `a51b889`, `dd4cf9e`, `5c1811f`, `8dc9009`, `674f7ad` and audited `010e957`; the docs/evidence commit is kept in sync). Current action queue: [TODO.md](TODO.md);
+deployed code release **`e10865a`** (Dashboard gauge pointer fix; prior releases included `9c7cd2e`, `5d67f2f`, `956de03`, `a51b889`, `dd4cf9e`, `5c1811f`, `8dc9009`, `674f7ad` and audited `010e957`; the docs/evidence commit is kept in sync). Current action queue: [TODO.md](TODO.md);
 current launch-readiness order and evidence:
 [docs/launch-readiness-2026-12-25.md](docs/launch-readiness-2026-12-25.md).
 Release record: [docs/competitive-0.9.0-release-record-2026-12-25.md](docs/competitive-0.9.0-release-record-2026-12-25.md).
@@ -66,6 +66,7 @@ Data hub, with Debrief available after advancement.
 | AI coach nav + Stakeholder roster (2026-12-27, deployed `956de03`) | **Builder-verified.** AI coach & interviews injected into embedded `.dc.html` sidebars so navigation is stable on every page; 0.9 hidden-requests Inbox keeps 8 authored personas for Stakeholder interviews; persona replies grounded, non-scoring, and no longer reference Inbox requests when hidden. Backend targeted 43 passed; proof 16 functional + 34 responsive/tab checks; lint/build; production `/version.json` = `956de03`. | [Summary](findings/coach-nav-roster-2026-12-27/SUMMARY.md), `findings/coach-nav-roster-2026-12-27/` |
 | 0.9 AI coach only (2026-12-27, deployed `5d67f2f`) | **Builder-verified.** Stakeholder interviews removed from 0.9 student view; 0.9 nav says **AI coach** and page shows Textbook coach only. 0.8 keeps Inbox-era AI coach & interviews; backend persona roster retained for future signals. Proof 16 functional + 34 responsive/tab checks; lint/build; production `/version.json` = `5d67f2f`. | [Summary](findings/ai-coach-09-only-2026-12-27/SUMMARY.md), `findings/ai-coach-09-only-2026-12-27/` |
 | Sidebar reorder (2026-12-27, deployed `9c7cd2e`) | **Builder-verified.** Decisions order Strategy, IT infrastructure, Applications, Data quality & governance, Training, Rollout, IT Powerhouse, IT Lab; Ethics & challenges immediately above Marketplace; Marketplace then Business Units; embedded and React sidebars aligned. Proof 16 functional + 34 responsive/tab checks; lint/build; production `/version.json` = `9c7cd2e`. | [Summary](findings/sidebar-order-2026-12-27/SUMMARY.md), `findings/sidebar-order-2026-12-27/` |
+| Dashboard gauge pointer fix (2026-12-27, deployed `e10865a`) | **Builder-verified.** Firm index gauge value moves below the SVG so the needle hub/pointer centre is no longer hidden behind the percentage; proof verifies hub clears value text. Proof 16 functional + 34 responsive/tab checks; lint/build; production `/version.json` = `e10865a`. | [Summary](findings/gauge-pointer-2026-12-27/SUMMARY.md), `findings/gauge-pointer-2026-12-27/` |
 ## Current verification boundary
 
 - Full backend gate (`make check`) is green for the audited 010e957 tree; final release-gate
