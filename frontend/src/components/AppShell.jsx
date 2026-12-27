@@ -81,7 +81,7 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
           <div className="product-shell__nav-group">
             {shownResults.map((item) => <NavItem key={item} label={item} to={resultPath(item)} icon={resultIcons[item]} active={(item === "Dashboard" && activePath === "/") || (item === "Challenges" && activePath === "/challenges") || (item === "Review & Budget" && activePath === "/review")} />)}
             {model && <NavItem label="Enterprise map" to="/map" icon={Network} active={activePath === "/map"} />}
-            {transformation?.inbox && <NavItem label="Stakeholder signals" to="/inbox" icon={InboxIcon} active={activePath === "/inbox"} />}
+            {transformation?.inbox && <NavItem label={transformation.inbox.requests_hidden ? "Ethics & challenges" : "Inbox"} to="/inbox" icon={InboxIcon} active={activePath === "/inbox"} />}
             {transformation?.programs && <NavItem label="IT Powerhouse" to="/powerhouse" icon={Zap} active={activePath === "/powerhouse"} />}
             {transformation?.lab && <NavItem label="IT Lab" to="/lab" icon={FlaskConical} active={activePath === "/lab"} />}
           </div>

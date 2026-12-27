@@ -154,7 +154,7 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
   const links = {
     dashboard: { label: "Dashboard", path: NAV_PATHS.dashboard, icon: "dashboard" },
     map: { label: "Enterprise map", path: NAV_PATHS.map, icon: "map" },
-    inbox: { label: "Stakeholder signals", path: NAV_PATHS.inbox, icon: "inbox" },
+    inbox: { label: transformation?.inbox?.requests_hidden ? "Ethics & challenges" : "Inbox", path: NAV_PATHS.inbox, icon: "inbox" },
     research: { label: "Research", path: NAV_PATHS.research, icon: "research" },
     coach: { label: "AI coach & interviews", path: NAV_PATHS.coach, icon: "coach" },
     strategy: { label: "Strategy", path: NAV_PATHS.strategy, sub: true },

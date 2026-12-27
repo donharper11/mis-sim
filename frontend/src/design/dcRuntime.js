@@ -389,7 +389,8 @@ function ensureChrome(root, props = {}) {
   nav.querySelectorAll(hidden.join(", ")).forEach((link) => link.remove());
   const inboxLink = nav.querySelector('a[href="Inbox.dc.html"]');
   if (inboxEnabled && inboxLink) {
-    relabel(inboxLink, "Stakeholder signals");
+    const inboxData = liveInbox || props?.inboxChrome || null;
+    relabel(inboxLink, inboxData?.requests_hidden ? "Ethics & challenges" : "Inbox");
     inboxLink.querySelectorAll(".badge").forEach((badge) => badge.remove());
   }
   nav.querySelectorAll("a.nav .badge").forEach((badge) => badge.remove());

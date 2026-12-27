@@ -282,10 +282,10 @@ def main() -> None:
         page.wait_for_timeout(900)
         expect(page.locator("[data-competition-cockpit]")).to_be_visible()
         expect(page.get_by_role("dialog", name="Orientation", exact=True)).to_have_count(0)
-        for removed in ("Round 1 is open", "Situation brief", "Opening baseline", "What to review before round 1", "Metric meters", "Bar chart"):
+        for removed in ("Round 1 is open", "Situation brief", "Opening baseline", "What to review before round 1", "Metric meters", "Bar chart", "Stakeholder signals"):
             expect(page.get_by_text(removed, exact=False)).to_have_count(0)
         expect(page.get_by_role("link", name="Debrief", exact=True)).to_have_count(0)
-        expect(page.get_by_role("link", name="Stakeholder signals", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Ethics & challenges", exact=True)).to_be_visible()
         expect(page.get_by_role("link", name="Data quality & governance", exact=True)).to_be_visible()
         expect(page.get_by_role("tab", name="Overview", exact=True)).to_have_attribute("aria-selected", "true")
         for heading in ("Where the firm stands", "Balanced Scorecard", "Industry Overview"):
@@ -512,14 +512,19 @@ def main() -> None:
         brief.get_by_role("button", name="Close", exact=True).click()
         checks.append("Research > Case briefs shows unit overview columns and dialog without the old static KPI table")
 
-        # Inbox is reframed as optional Stakeholder signals with no nav badge.
+        # 0.9 hides authored Inbox requests and shows only Ethics & challenges.
         page.goto(f"{BASE}/inbox")
         page.wait_for_timeout(1000)
-        expect(page.get_by_role("heading", name="Stakeholder signals", exact=True)).to_be_visible()
-        expect(page.get_by_role("link", name="Stakeholder signals", exact=True)).to_be_visible()
-        expect(page.get_by_text("Optional requests and events", exact=False).first).to_be_visible()
+        expect(page.get_by_role("heading", name="Ethics & challenges", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Ethics & challenges", exact=True)).to_be_visible()
+        expect(page.get_by_text("Stock count mismatch on the dock", exact=False)).to_have_count(0)
+        expect(page.get_by_text("Tom Becker", exact=False)).to_have_count(0)
+        expect(page.get_by_text("Stakeholder signals", exact=False)).to_have_count(0)
+        expect(page.get_by_role("group", name="Inbox filters", exact=True)).to_have_count(0)
+        expect(page.get_by_role("heading", name="Ethics & social challenges", exact=True)).to_have_count(0)
+        expect(page.get_by_text("Cameras and facial recognition on Line 2", exact=False).first).to_be_visible()
         expect(page.locator("nav .badge")).to_have_count(0)
-        checks.append("Inbox is reframed as optional Stakeholder signals without a nav badge")
+        checks.append("0.9 navigation shows Ethics & challenges only: authored Inbox requests hidden, ethics/social challenges retained, no nav badge")
 
         # Responsive sweep across the 0.9 cockpit routes and Dashboard tabs.
         def layout_problems(info):

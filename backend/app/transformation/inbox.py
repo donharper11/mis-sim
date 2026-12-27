@@ -201,11 +201,32 @@ def build_view(
     team: Any,
     round_number: int,
     commands: list[Any] | None = None,
+    *,
+    include_requests: bool = True,
 ) -> dict[str, Any] | None:
-    """The student-facing Inbox payload for arrived requests and persona cards."""
+    """The student-facing Inbox payload for arrived requests and persona cards.
+
+    Competition sections (0.9.0) hide the authored management-level requests while
+    retaining the separate ethics/social challenge layer; older packs keep the Inbox.
+    """
     raw = block(content)
     if raw is None:
         return None
+    if not include_requests:
+        return {
+            "intro": raw.get("intro") or "",
+            "note": raw.get("note") or "",
+            "note_max": int(raw.get("note_max") or 400),
+            "round": round_number,
+            "levels": [],
+            "personas": [],
+            "requests": [],
+            "open_count": 0,
+            "pending_count": 0,
+            "answered_count": 0,
+            "total_count": 0,
+            "requests_hidden": True,
+        }
     pending: dict[str, dict[str, Any]] = {}
     for command in commands or []:
         row = _command_dict(command)
@@ -315,6 +336,7 @@ def build_view(
         "pending_count": pending_count,
         "answered_count": answered_count,
         "total_count": len(rows),
+        "requests_hidden": False,
     }
 
 

@@ -366,6 +366,13 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert (yield_kpi["on_target"] is False) or yield_kpi["raw"] >= yield_kpi["target"]
                 data_by_entity = {row["entity"]: row for row in view["data"]}
                 assert data_by_entity["vendor"]["linked_systems"]
+                # Competition sections hide authored Inbox requests but keep ethics/social challenges.
+                assert view["inbox"]["requests_hidden"] is True
+                assert view["inbox"]["requests"] == []
+                assert view["inbox"]["total_count"] == 0
+                assert view["inbox"]["open_count"] == 0
+                assert view["challenges"]["challenges"]
+                assert view["challenges"]["challenges"][0]["title"]
                 assert view["budget"]["problem"] is None
                 assert len(comp["objective_catalog"]) == 4
                 # Finding 004: round-1 stakeholders use the open budget and segment start shares.

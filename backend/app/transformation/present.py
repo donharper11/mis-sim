@@ -282,7 +282,8 @@ def build_student_view(
         probe_team = copy.deepcopy(trial if projected is not None else team)
         probe_E, _probe_fit = effective_use(content, probe_team, round_number)
     system_types_view = ch2.role_state(content, team, round_number, probe_E) if ch2.block(content) is not None else None
-    inbox_view = inbox.build_view(content, team, round_number, commands) if inbox.block(content) is not None else None
+    inbox_view = (inbox.build_view(content, team, round_number, commands, include_requests=not competition_mode)
+                  if inbox.block(content) is not None else None)
     challenges_view = challenges.build_view(content, team, round_number, commands) if challenges.block(content) is not None else None
     lab_team = trial if projected is not None else copy.deepcopy(team)
     if lab.block(content) is not None:

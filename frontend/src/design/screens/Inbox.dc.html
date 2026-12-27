@@ -109,8 +109,9 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 
 <sc-if value="{{liveInbox}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{showRequests}}" hint-placeholder-val="{{ true }}">
 <header class="pg-head pg-bar">
-<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg></span><h1 class="pg-title">Stakeholder signals</h1><span class="pg-tag">Laudon ch. 2</span></div>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg></span><h1 class="pg-title">{{inboxTitle}}</h1><span class="pg-tag">Laudon ch. 2</span></div>
 <p class="pg-desc">{{inboxIntro}}</p></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip">Open {{inboxOpen}}</span><span class="chip">Answered {{inboxAnswered}}</span></div>
 </header>
@@ -123,10 +124,10 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 </sc-for>
 </div>
-<div role="group" aria-label="Signal filters" style="display:flex;flex-wrap:wrap;gap:8px">
+<div role="group" aria-label="Inbox filters" style="display:flex;flex-wrap:wrap;gap:8px">
 <sc-for list="{{inboxFilters}}" as="f"><button type="button" class="chipq" onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="border:1px solid {{f.border}};background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></sc-for>
 </div>
-<section class="card" aria-label="Stakeholder signals" style="padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(270px,380px) minmax(0,1fr);min-height:540px">
+<section class="card" aria-label="Inbox requests" style="padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(270px,380px) minmax(0,1fr);min-height:540px">
 <div style="border-right:1px solid #DCDFE4;overflow:auto;max-height:720px">
 <sc-if value="{{inboxListEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:18px;font-size:13px;color:#5E6B81;line-height:1.5">{{inboxEmptyText}}</div></sc-if>
 <sc-for list="{{inboxList}}" as="r">
@@ -195,13 +196,21 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 <sc-if value="{{noCurrentRequest}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#626F86">Choose a request on the left to read it and respond.</p></sc-if>
 </div>
-</section>
+</sc-if>
+<sc-if value="{{requestsHidden}}" hint-placeholder-val="{{ false }}">
+<header class="pg-head">
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px"><div class="pg-row"><span class="pg-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"></path><path d="M9 12l2 2 4-4"></path></svg></span><h1 class="pg-title">Ethics &amp; challenges</h1><span class="pg-tag">Laudon ch. 4</span></div><p class="pg-desc">{{challengeIntro}}</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip">Open {{challengeOpen}}</span><span class="chip">Saved {{challengePending}}</span><span class="chip">Answered {{challengeAnswered}}</span></div>
+</header>
+</sc-if>
 <sc-if value="{{challengeHas}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Ethics and social challenges" style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
+<sc-if value="{{showRequests}}" hint-placeholder-val="{{ true }}">
 <header class="card" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">
 <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:3px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:700">Ethics &amp; social challenges</h2><span class="pill" style="background:#F3F0FF;color:#5E4DB2">Laudon ch. 4</span></div><p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{challengeIntro}}</p></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="chip">Open {{challengeOpen}}</span><span class="chip">Saved {{challengePending}}</span><span class="chip">Answered {{challengeAnswered}}</span></div>
 </header>
+</sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
 <sc-for list="{{challengeCards}}" as="c">
 <article class="card" aria-label="{{c.title}}" style="padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;box-sizing:border-box">
@@ -694,7 +703,13 @@ class Component extends DCLogic {
       });
       liveVals = {
         showLiveNoInbox: false, liveInbox: true,
-        inboxIntro: 'Optional requests and events from managers and executives as rounds unfold. Use the Dashboard reports, strategy, KPI gaps and Data quality to decide where the firm should improve; each response records one operational, tactical or strategic tradeoff.', inboxNote: liveInbox.note || '',
+        showRequests: !liveInbox.requests_hidden,
+        requestsHidden: !!liveInbox.requests_hidden,
+        inboxTitle: liveInbox.requests_hidden ? 'Ethics & challenges' : 'Inbox',
+        inboxIntro: liveInbox.requests_hidden
+          ? ((liveChallenges && liveChallenges.intro) || 'Ethics and social challenges that arrive as rounds unfold. Choose a response and record your reasoning.')
+          : 'Optional requests and events from managers and executives as rounds unfold. Use the Dashboard reports, strategy, KPI gaps and Data quality to decide where the firm should improve; each response records one operational, tactical or strategic tradeoff.',
+        inboxNote: liveInbox.note || '',
         inboxOpen: String(liveInbox.open_count || 0), inboxAnswered: String(liveInbox.answered_count || 0),
         inboxLevels: liveLevels, inboxFilters: liveFilters, inboxList: liveList,
         inboxListEmpty: !liveList.length, inboxEmptyText: reqs.length ? 'No signals match this filter.' : 'No signals have arrived yet. They arrive as rounds unfold.',

@@ -447,7 +447,7 @@ function OrientationModal({ onClose, budgetText }) {
           </article>
           <article>
             <h3>Find opportunities in the reports</h3>
-            <p className="cc-muted">Use Firm index, Balanced Scorecard, Industry Overview, Stakeholder trends and Unit KPIs to locate gaps across the whole firm. Process walks and case briefs explain how each unit works; Stakeholder signals are optional context, not a task list.</p>
+            <p className="cc-muted">Use Firm index, Balanced Scorecard, Industry Overview, Stakeholder trends and Unit KPIs to locate gaps across the whole firm. Process walks and case briefs explain how each unit works.</p>
           </article>
           <article>
             <h3>How change reaches results</h3>

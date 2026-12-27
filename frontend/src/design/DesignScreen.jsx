@@ -63,7 +63,7 @@ const loaders = {
 
 const SCREEN_LABELS = {
   dashboard: "Dashboard",
-  inbox: "Stakeholder signals",
+  inbox: "Ethics & challenges",
   research: "Research",
   strategy: "Strategy",
   infrastructure: "IT infrastructure",
