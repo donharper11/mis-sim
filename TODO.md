@@ -1,6 +1,6 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-27. Current deployed code release: **`e10865a`** (Dashboard gauge pointer fix). Prior releases: `9c7cd2e` (sidebar reorder), `5d67f2f` (0.9 AI coach only; Stakeholder interviews removed), `956de03` (AI coach nav stability + persona roster retained for future), `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
+Updated 2026-12-28. Current deployed code release: **`e8abebb`** (spatial facelift for map, Process Walk and existing controls). Prior releases: `e10865a` (Dashboard gauge pointer fix), `9c7cd2e` (sidebar reorder), `5d67f2f` (0.9 AI coach only; Stakeholder interviews removed), `956de03` (AI coach nav stability + persona roster retained for future), `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
 program images), `2fbdbb4` (visual cleanup: purpose-drawn images, Strategy/Objectives
 tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab images), `b3a30f2`
 (Applications cleanup/Rollout dual landing), `c568c30` (corrected decision flow),
@@ -20,6 +20,10 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-28 — Spatial facelift (map, Process Walk, existing controls)
+
+- [x] **FACELIFT — DEPLOYED (2026-12-28, `e8abebb`):** frontend-only polish of existing screens: Enterprise map flow traces/halos tied to existing pulse control, canvas depth and tactile nodes; Process Walk framed stage, route flow, active pin glow, handoff pulse and depth cues; shared slider/select/input/button/card hover-focus-active transitions. No new routes, controls, fields, backend or scoring changes. Proof 17 functional + 34 responsive/tab checks; lint/build; production `e8abebb`. Evidence: `findings/facelift-map-walk-controls-2026-12-27/`.
 
 ## 2026-12-27 — Dashboard gauge pointer fix
 
