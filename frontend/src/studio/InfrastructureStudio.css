@@ -1441,3 +1441,87 @@
 .studio-settings-modal__body .studio-console__toolbar {
   display: none;
 }
+
+.workbench-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.workbench-plan-actions .studio-remove {
+  background: #ffffff;
+  color: #172b4d;
+  border-color: #b9cde3;
+}
+
+.workbench-plan-actions .studio-remove:hover {
+  background: #f1f5fa;
+}
+
+.workbench-error {
+  margin: 0;
+  max-width: 280px;
+  text-align: right;
+}
+
+.workbench-top__side {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 8px;
+}
+
+/* Compact add-ons rail: only the add-on cards, no internal vertical scroll. */
+.studio-console .studio-console__toolbar {
+  margin-bottom: 6px;
+}
+
+.studio-console .studio-section {
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+.studio-console .studio-module {
+  padding: 5px 7px;
+}
+
+.studio-console .studio-modules {
+  gap: 5px;
+}
+
+.studio-console .studio-module__head strong {
+  font-size: 11px;
+}
+
+.studio-console .studio-module__head small {
+  font-size: 9px;
+}
+
+.studio-console .studio-module input[type="range"] {
+  margin: 3px 0 2px;
+}
+
+.studio-console .studio-module__level {
+  gap: 0;
+}
+
+.studio-console .studio-module__level span {
+  font-size: 10px;
+}
+
+.studio-console .studio-module__level small {
+  font-size: 9.5px;
+  line-height: 1.25;
+}
+
+.studio-console .studio-module__level small:not(.studio-module__cost) {
+  display: none;
+}
+
+.studio-settings-modal__body .studio-module__level small:not(.studio-module__cost) {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}

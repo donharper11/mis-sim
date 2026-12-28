@@ -352,3 +352,7 @@ it arrives — then save exactly as today.
 ### Optional large settings modal (2026-12-28)
 
 - IT Infrastructure Add/upgrade keeps the right rail but adds an optional large settings dialog for module sliders/costs and purchase fields; both views share the same state. Selection does not auto-open the modal, so browsing live/locked platforms remains uninterrupted.
+
+### Add-ons-only rail/modal (2026-12-28)
+
+- IT Infrastructure configuration rail/modal is strictly add-ons (module cards/sliders/costs + compact platform header). Plan actions live in the workbench header; legacy rollout/tier/dependency/facts/apps sections are removed from the rail; hidden buy defaults follow case-engine values so saves remain valid.

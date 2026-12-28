@@ -336,6 +336,16 @@ def main():
         expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
         expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
         expect(page.locator(".workbench-apps")).to_contain_text("Applications unlock when this platform is online")
+        expect(page.get_by_role("button", name="Add to plan", exact=True)).to_be_visible()
+        rail_text = page.locator(".studio-console").inner_text()
+        for legacy in ("Chassis tier", "Rollout & plan fields", "Dependencies & gates", "Platform facts", "People trained", "Licences"):
+            if legacy in rail_text:
+                problems.append(f"Add/upgrade right rail still shows legacy section/item: {legacy}")
+        if page.locator(".studio-console").get_by_role("button", name="Add to plan", exact=True).count():
+            problems.append("Add to plan is still inside the add-ons rail instead of the workbench header")
+        rail_scroll = page.locator(".studio-console").evaluate("el => el.scrollHeight - el.clientHeight")
+        if rail_scroll > 2:
+            problems.append(f"Add/upgrade add-ons rail still needs vertical scrolling: {rail_scroll}px")
         checks.append(f"Add or upgrade opens the close-up configuration workbench: {part_count} platforms in {len(GROUP_NAMES)} locked groups, base hosting = {sorted(base_keys)}, data mart stays an application, no POC strings; Add canvas {round(canvas_box['width'])}×{round(canvas_box['height'])} px")
 
         # Shared data platform bench.
@@ -344,9 +354,8 @@ def main():
         expect(page.locator(".studio-console__title")).to_have_text("Data lake")
         expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
         expect(page.locator(".studio-module")).to_have_count(5)
-        expect(page.locator(".studio-console__meta")).to_contain_text("Tier:")
         expect(page.locator(".workbench-apps")).to_contain_text("Application hosting uses a base platform")
-        checks.append("shared platform (Data lake) opens a large component bench with its 5 installable modules, tier and lead time, separate from base hosting apps")
+        checks.append("shared platform (Data lake) opens a large component bench with its 5 installable add-on modules, separate from base hosting apps")
 
         # Base hosting server: click-to-install in 3D, level bands, tier, save/lifecycle.
         page.locator('.studio-part[data-option-key="cloud"]').click()
@@ -354,7 +363,6 @@ def main():
         expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
         expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
         expect(page.locator(".studio-module")).to_have_count(4)
-        expect(page.locator(".studio-console__meta")).to_contain_text("Tier:")
         expect(page.locator(".workbench-apps")).to_contain_text("Applications unlock when this platform is online")
         box = page.locator(".workbench-stage canvas").first.bounding_box()
         installed_before = page.locator('.studio-addon-toggle[aria-pressed="true"]').count()
@@ -391,9 +399,6 @@ def main():
         page.get_by_label("Analytics and AI level").fill("75")
         page.wait_for_timeout(200)
         expect(ana_card.locator(".studio-module__cost")).to_contain_text("Cost at 75%: $60,000 capital · $6,000 per round")
-        page.locator(".studio-console").get_by_role("group", name="Tier").get_by_role("button").filter(has_text="Advanced").click()
-        page.wait_for_timeout(400)
-        expect(page.locator(".studio-console__meta")).to_contain_text("Tier: Advanced")
         expect(page.locator(".studio-console")).to_contain_text("75% · Advanced")
         expect(page.locator(".workbench-legend")).to_contain_text("Integration and master data 50%")
         expect(page.locator(".workbench-legend")).to_contain_text("Analytics and AI 75%")
@@ -408,15 +413,8 @@ def main():
         modal.get_by_role("button", name="Done", exact=True).click()
         page.wait_for_timeout(300)
         expect(page.locator(".studio-settings-modal")).to_have_count(0)
-        checks.append(f"base server setup: 3D canvas click installed a module at {clicked_3d}; DOM toggles/sliders install Integration 50% (cost $30k/$3k) and Analytics 75% (cost $60k/$6k) at 0% $0; optional large settings modal opens 2-column modules with live costs and closes with Done; tier switch works; existing apps stay locked until online")
+        checks.append(f"base server setup: 3D canvas click installed a module at {clicked_3d}; DOM toggles/sliders install Integration 50% (cost $30k/$3k) and Analytics 75% (cost $60k/$6k) at 0% $0; optional large settings modal opens 2-column modules with live costs and closes with Done; rail contains add-ons only; existing apps stay locked until online")
 
-        page.get_by_role("button", name="Add to plan", exact=True).click()
-        page.wait_for_timeout(200)
-        expect(page.locator(".studio-error")).to_contain_text("Choose a rollout")
-        page.locator(".studio-console").get_by_role("group", name="Rollout").get_by_role("button").first.click()
-        page.locator(".studio-console").get_by_role("group", name="Cut-over").get_by_role("button").first.click()
-        page.get_by_label("People trained, percent").fill("70")
-        page.get_by_label("Licences, percent").fill("90")
         page.get_by_role("button", name="Add to plan", exact=True).click()
         page.wait_for_timeout(300)
         cloud_plan = page.locator('.studio-plan-list li[data-option-key="cloud"]')
@@ -440,17 +438,19 @@ def main():
             problems.append(f"saved cloud buy not found exactly once: {len(buys)}")
         else:
             buy = buys[0]
-            if buy.get("tier") != "advanced":
-                problems.append(f"saved cloud tier mismatch: {buy.get('tier')}")
+            if buy.get("tier") != "standard":
+                problems.append(f"saved cloud default tier mismatch: {buy.get('tier')}")
             if buy.get("addons") != {"integration": 50, "analytics": 75}:
                 problems.append(f"saved cloud add-ons mismatch: {buy.get('addons')}")
-            if abs(float(buy.get("train", 0)) - 0.7) > 0.001 or abs(float(buy.get("licences", 0)) - 0.9) > 0.001:
-                problems.append(f"saved cloud train/licences mismatch: {buy}")
+            if buy.get("rollout") != "role" or buy.get("cutover") != "phased":
+                problems.append(f"saved cloud hidden rollout/cut-over defaults mismatch: rollout={buy.get('rollout')} cutover={buy.get('cutover')}")
+            if abs(float(buy.get("train", 0)) - 1.0) > 0.001 or abs(float(buy.get("licences", 0)) - 1.0) > 0.001:
+                problems.append(f"saved cloud hidden train/licences defaults mismatch: {buy}")
         after_preserved = non_infra_commands(after.get("decisions"), infra_keys)
         dropped = [row for row in before_preserved if row not in after_preserved]
         if dropped:
             problems.append(f"saving the studio dropped existing non-infrastructure decisions: {dropped[:2]}")
-        checks.append("save persisted model_buy (cloud, rollout, cut-over, train 0.7, licences 0.9, advanced tier, integration 50, analytics 75); server moved to Provisioning · ready round; apps stayed locked; existing decisions preserved")
+        checks.append("save persisted model_buy (cloud, default standard tier, hidden role/phased/100%/100% purchase fields, integration 50, analytics 75); server moved to Provisioning · ready round; apps stayed locked; existing decisions preserved")
 
         page.locator(".studio-modebar").get_by_role("button", name="View estate", exact=True).click()
         page.wait_for_timeout(900)
@@ -493,7 +493,7 @@ def main():
         expect(page.locator(".firm-panel")).to_have_count(0)
         if page.locator('.firm-a11y-btn[data-key="opt:cloud"]').count():
             problems.append("removed cloud buy still appears in View estate")
-        checks.append("View estate showed saved Public cloud as Provisioning with as-built Advanced tier, Integration 50% and Analytics 75%, and apps locked; reload kept it; remove + save persisted removal without dropping other decisions")
+        checks.append("View estate showed saved Public cloud as Provisioning with as-built Integration 50% and Analytics 75%, and apps locked; reload kept it; remove + save persisted removal without dropping other decisions")
 
         # Responsive sweep: View estate and Add/upgrade modes.
         for width, height in ((1440, 1000), (1366, 768), (1280, 900), (1024, 820), (720, 900)):
@@ -559,8 +559,9 @@ def main():
         fallback_page.wait_for_timeout(300)
         expect(fallback_page.locator(".studio-console__title")).to_have_text("Public cloud")
         expect(fallback_page.locator('.studio-addon-toggle[aria-pressed="true"]')).to_have_count(1)
-        expect(fallback_page.locator(".studio-console").get_by_role("group", name="Rollout")).to_be_visible()
-        checks.append("WebGL fallback keeps View estate selection usable and Add/upgrade platform list + module controls functional")
+        expect(fallback_page.locator(".studio-console")).to_contain_text("Add-ons")
+        expect(fallback_page.locator(".studio-console")).not_to_contain_text("Rollout & plan fields")
+        checks.append("WebGL fallback keeps View estate selection usable and Add/upgrade platform list + add-on controls functional")
         fallback_context.close()
         browser.close()
 

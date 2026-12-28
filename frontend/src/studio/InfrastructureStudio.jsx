@@ -69,13 +69,6 @@ function addonCostAt(addon, level) {
   return `${moneyWhole(capex)} capital · ${moneyWhole(opex)} per round`;
 }
 
-function depStateText(dep) {
-  if (dep.state === "blocked") return "Blocked";
-  if (dep.state === "legacy") return "Legacy";
-  if (dep.state === "planned") return "Planned";
-  return "Connected";
-}
-
 export default function InfrastructureStudio({ live, onSave }) {
   const navigate = useNavigate();
   const model = useMemo(() => buildStudioModel(live), [live]);
@@ -175,7 +168,6 @@ export default function InfrastructureStudio({ live, onSave }) {
     : null;
   const isHosting = Boolean(selectedOption?.hosting);
   const appsUnlocked = isHosting && lifecycle === "online";
-  const tierLabel = selectedOption?.tiers.find((row) => row.key === tierKey)?.label || tierKey || "Standard";
 
   function selectOption(key) {
     setSelectedKey(key);
@@ -195,20 +187,32 @@ export default function InfrastructureStudio({ live, onSave }) {
     updateAddon(key, current > 0 ? 0 : 50);
   }
 
+  function defaultRolloutKey() {
+    const rows = live?.rollouts || [];
+    return rows.some((row) => row.key === "role") ? "role" : (rows[0]?.key || "");
+  }
+
+  function defaultCutoverKey() {
+    const rows = live?.cutovers || [];
+    return rows.some((row) => row.key === "phased") ? "phased" : (rows[0]?.key || "");
+  }
+
   function addOrUpdatePlan() {
     if (!selectedOption || held || !selectedOption.editable) return;
-    const trainShare = shareOf(train);
-    const licenceShare = shareOf(licences);
-    if (!rollout || !cutover || trainShare == null || licenceShare == null) {
-      setLocalError("Choose a rollout, a cut-over, the percent of people trained, and the percent of licences.");
+    const trainShare = shareOf(train) ?? 1;
+    const licenceShare = shareOf(licences) ?? 1;
+    const rolloutValue = rollout || defaultRolloutKey();
+    const cutoverValue = cutover || defaultCutoverKey();
+    if (!rolloutValue || !cutoverValue) {
+      setLocalError("This case has no rollout or cut-over options.");
       return;
     }
     const existing = buyForOption(plan, selectedOption.id) || {};
     const nextBuy = {
       ...existing,
       option: selectedOption.id,
-      rollout,
-      cutover,
+      rollout: rolloutValue,
+      cutover: cutoverValue,
       train: trainShare,
       licences: licenceShare,
     };
@@ -290,209 +294,69 @@ export default function InfrastructureStudio({ live, onSave }) {
   function renderSettings() {
     return (
       <>
-              <div className="studio-console__head">
-                <span className="studio-kicker">{selectedOption.hosting ? "Base hosting platform" : "Shared platform"}</span>
-                <h2 className="studio-console__title">{selectedOption.label}</h2>
-                <div className="studio-console__meta">
-                  <span>{selectedOption.category}</span>
-                  <span>Tier: {tierLabel}</span>
-                  <span className={`studio-badge is-${lifecycle}`} data-lifecycle={lifecycle}>{LIFECYCLE_LABEL[lifecycle]}</span>
-                </div>
-                {selectedOption.statusText ? <p className="studio-status-text">{selectedOption.statusText}</p> : null}
-                {selectedOption.summary ? <p className="studio-summary">{selectedOption.summary}</p> : null}
-                {selectedOption.blocker ? <p className="studio-warn">Blocked: {selectedOption.blocker}</p> : null}
-              </div>
+        <div className="studio-console__head">
+          <span className="studio-kicker">{selectedOption.hosting ? "Base hosting platform" : "Shared platform"}</span>
+          <h2 className="studio-console__title">{selectedOption.label}</h2>
+          <div className="studio-console__meta">
+            <span className={`studio-badge is-${lifecycle}`} data-lifecycle={lifecycle}>{LIFECYCLE_LABEL[lifecycle]}</span>
+            {selectedOption.statusText ? <span>{selectedOption.statusText}</span> : null}
+          </div>
+          {selectedOption.blocker ? <p className="studio-warn">Blocked: {selectedOption.blocker}</p> : null}
+        </div>
 
-              <section className="studio-section" aria-label="Platform lifecycle">
-                <h3>Lifecycle</h3>
-                <p className={`studio-lifecyclebox is-${lifecycle}`}>{lifecycleText()}</p>
-                {lifecycle === "provisioning" ? (
-                  <p className="studio-muted">Approved and installing. It cannot run applications until it returns online in round {lifecycleReadyRound ?? "—"}.</p>
-                ) : lifecycle === "online" ? (
-                  <p className="studio-muted">Platform is online and ready. The application layer is unlocked below.</p>
-                ) : lifecycle === "draft" ? (
-                  <p className="studio-muted">Draft setup in the plan tray. Save the plan to approve provisioning.</p>
-                ) : lifecycle === "available" ? (
-                  <p className="studio-muted">Configure the chassis and modules, then add it to this round&apos;s plan. Approval starts provisioning; it comes online at round {lifecycleReadyRound ?? "—"}.</p>
-                ) : null}
-              </section>
-
-              {selectedOption.status !== "live" && selectedOption.status !== "locked" ? (
-                <section className="studio-section" aria-label="Modules and configuration">
-                  <h3>Install modules</h3>
-                  <fieldset className="studio-fields" disabled={held || !selectedOption.editable}>
-                    <div className="studio-modules">
-                      {(selectedOption.addons || []).map((addon) => {
-                        const level = Number(addons?.[addon.key] || 0);
-                        const band = addonBand(addon, level);
-                        return (
-                          <div key={addon.key} className={`studio-module${level > 0 ? " is-on" : ""}`}>
-                            <div className="studio-module__head">
-                              <button
-                                type="button"
-                                className="studio-addon-toggle"
-                                aria-pressed={level > 0}
-                                aria-label={`${level > 0 ? "Remove" : "Install"} ${addon.label}`}
-                                onClick={() => toggleAddon(addon.key)}
-                              >
-                                <i style={{ background: ADDON_COLOR[addon.key] || "#5b8def" }} />
-                                {level > 0 ? "Installed" : "Install"}
-                              </button>
-                              <div>
-                                <strong>{addon.label}</strong>
-                                <small>{MODULE_VISUAL[addon.key] || "Platform module"}</small>
-                              </div>
-                            </div>
-                            <input
-                              type="range"
-                              aria-label={`${addon.label} level`}
-                              min={selectedOption.addonScale.min}
-                              max={selectedOption.addonScale.max}
-                              step={selectedOption.addonScale.step}
-                              value={level}
-                              onChange={(event) => updateAddon(addon.key, Number(event.target.value))}
-                            />
-                            <div className="studio-module__level">
-                              <span>{level}%{band ? ` · ${band.label}` : ""}</span>
-                              <small className="studio-module__cost">Cost at {level}%: {addonCostAt(addon, level)}</small>
-                              <small>{band ? band.description : addon.description}</small>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {selectedOption.tiers.length ? (
-                      <div className="studio-field">
-                        <span className="studio-label">Chassis tier</span>
-                        <div className="studio-chips" role="group" aria-label="Tier">
-                          {selectedOption.tiers.map((tier) => (
-                            <button
-                              key={tier.key}
-                              type="button"
-                              className={`studio-chip${tierKey === tier.key ? " is-on" : ""}`}
-                              aria-pressed={tierKey === tier.key}
-                              onClick={() => setTierKey(tier.key)}
-                            >
-                              {tier.label} · {tier.cost_text}
-                            </button>
-                          ))}
+        {selectedOption.status === "locked" ? (
+          <section className="studio-section">
+            <h3>Locked platform</h3>
+            <p className="studio-warn">{selectedOption.statusText || selectedOption.blocker || "This platform is not available yet."}</p>
+          </section>
+        ) : (
+          <section className="studio-section" aria-label="Modules and configuration">
+            <h3>Add-ons</h3>
+            <fieldset className="studio-fields" disabled={held || !selectedOption.editable}>
+              <div className="studio-modules">
+                {(selectedOption.addons || []).map((addon) => {
+                  const level = Number(addons?.[addon.key] || 0);
+                  const band = addonBand(addon, level);
+                  return (
+                    <div key={addon.key} className={`studio-module${level > 0 ? " is-on" : ""}`}>
+                      <div className="studio-module__head">
+                        <button
+                          type="button"
+                          className="studio-addon-toggle"
+                          aria-pressed={level > 0}
+                          aria-label={`${level > 0 ? "Remove" : "Install"} ${addon.label}`}
+                          onClick={() => toggleAddon(addon.key)}
+                        >
+                          <i style={{ background: ADDON_COLOR[addon.key] || "#5b8def" }} />
+                          {level > 0 ? "Installed" : "Install"}
+                        </button>
+                        <div>
+                          <strong>{addon.label}</strong>
+                          <small>{MODULE_VISUAL[addon.key] || "Platform module"}</small>
                         </div>
                       </div>
-                    ) : null}
-                  </fieldset>
-                  <div className="studio-actions">
-                    <button type="button" className="studio-add" disabled={held || !selectedOption.editable} onClick={addOrUpdatePlan}>
-                      {selectedBuy ? "Update plan item" : "Add to plan"}
-                    </button>
-                    {selectedBuy ? (
-                      <button type="button" className="studio-remove" disabled={held} onClick={removeFromPlan}>Remove from plan</button>
-                    ) : null}
-                  </div>
-                  {localError ? <p className="studio-error" role="alert">{localError}</p> : null}
-                </section>
-              ) : selectedOption.status === "locked" ? (
-                <section className="studio-section">
-                  <h3>Locked platform</h3>
-                  <p className="studio-warn">{selectedOption.statusText || selectedOption.blocker || "This platform is not available yet."}</p>
-                </section>
-              ) : (
-                <section className="studio-section">
-                  <h3>Online platform</h3>
-                  <p className="studio-muted">This platform is already online in the firm.</p>
-                </section>
-              )}
-
-              {selectedOption.editable || selectedBuy ? (
-                <section className="studio-section" aria-label="Purchase fields">
-                  <h3>Rollout &amp; plan fields</h3>
-                  <fieldset className="studio-fields" disabled={held || !selectedOption.editable}>
-                    <div className="studio-field">
-                      <span className="studio-label">Rollout</span>
-                      <div className="studio-chips" role="group" aria-label="Rollout">
-                        {(live?.rollouts || []).map((row) => (
-                          <button key={row.key} type="button" className={`studio-chip${rollout === row.key ? " is-on" : ""}`} aria-pressed={rollout === row.key} onClick={() => setRollout(row.key)}>
-                            {row.label}{row.training_text ? ` · ${row.training_text}` : ""}
-                          </button>
-                        ))}
+                      <input
+                        type="range"
+                        aria-label={`${addon.label} level`}
+                        min={selectedOption.addonScale.min}
+                        max={selectedOption.addonScale.max}
+                        step={selectedOption.addonScale.step}
+                        value={level}
+                        onChange={(event) => updateAddon(addon.key, Number(event.target.value))}
+                      />
+                      <div className="studio-module__level">
+                        <span>{level}%{band ? ` · ${band.label}` : ""}</span>
+                        <small className="studio-module__cost">Cost at {level}%: {addonCostAt(addon, level)}</small>
+                        <small>{band ? band.description : addon.description}</small>
                       </div>
                     </div>
-                    <div className="studio-field">
-                      <span className="studio-label">Cut-over</span>
-                      <div className="studio-chips" role="group" aria-label="Cut-over">
-                        {(live?.cutovers || []).map((row) => (
-                          <button key={row.key} type="button" className={`studio-chip${cutover === row.key ? " is-on" : ""}`} aria-pressed={cutover === row.key} onClick={() => setCutover(row.key)}>
-                            {row.label}{row.capital_text ? ` · ${row.capital_text}` : ""}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="studio-field studio-field--pair">
-                      <label>
-                        <span className="studio-label">People trained, percent</span>
-                        <input type="number" inputMode="decimal" min="0" max="100" step="1" aria-label="People trained, percent" value={train} onChange={(event) => setTrain(event.target.value)} />
-                      </label>
-                      <label>
-                        <span className="studio-label">Licences, percent</span>
-                        <input type="number" inputMode="decimal" min="0" max="100" step="1" aria-label="Licences, percent" value={licences} onChange={(event) => setLicences(event.target.value)} />
-                      </label>
-                    </div>
-                  </fieldset>
-                </section>
-              ) : null}
-
-              {selectedOption.deps.length || selectedOption.objectiveGate || selectedOption.requiresObjectives.length ? (
-                <section className="studio-section" aria-label="Platform dependencies">
-                  <h3>Dependencies &amp; gates</h3>
-                  {selectedOption.deps.length ? (
-                    <ul className="studio-deps">
-                      {selectedOption.deps.map((dep, index) => (
-                        <li key={`${dep.id}-${index}`} className={`is-${dep.state}`}>
-                          <span>{dep.incoming ? "Linked from" : "Links to"} <strong>{dep.otherLabel}</strong></span>
-                          <em>{depStateText(dep)}{dep.label ? ` · ${dep.label}` : ""}</em>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {selectedOption.objectiveGate || selectedOption.requiresObjectives.length ? (
-                    <div className="studio-gate">
-                      <div>
-                        <strong>Strategy gate</strong>
-                        <span>{selectedOption.objectiveGate || selectedOption.requiresObjectives.join(", ")}</span>
-                      </div>
-                      <button type="button" className="studio-link" onClick={() => navigate("/strategy")}>Open in Strategy</button>
-                    </div>
-                  ) : null}
-                </section>
-              ) : null}
-
-              {isHosting ? (
-                <section className="studio-section" aria-label="Hosted applications">
-                  <h3>Applications on this platform</h3>
-                  {appsUnlocked ? (
-                    <>
-                      <div className="studio-apps">
-                        {model.hostedApps.length ? model.hostedApps.map((app) => (
-                          <span key={app.id} className={`is-${app.status}`}>{app.label} · {app.status === "inherited" ? "Inherited" : app.status === "live" ? "Live" : "On order"}</span>
-                        )) : <span>No applications live or on order yet.</span>}
-                      </div>
-                      <button type="button" className="studio-add" onClick={() => navigate("/applications")}>Install application</button>
-                    </>
-                  ) : (
-                    <p className="studio-muted">Applications can be installed once this platform is online in round {lifecycleReadyRound ?? "—"}.</p>
-                  )}
-                </section>
-              ) : null}
-
-              <section className="studio-section" aria-label="Platform facts">
-                <h3>Platform facts</h3>
-                <dl className="studio-facts">
-                  {selectedOption.capexText ? <div><dt>Capital</dt><dd>{selectedOption.capexText}</dd></div> : null}
-                  {selectedOption.opexText ? <div><dt>Operating</dt><dd>{selectedOption.opexText}</dd></div> : null}
-                  {selectedOption.leadText ? <div><dt>Lead time</dt><dd>{selectedOption.leadText}</dd></div> : null}
-                  {selectedOption.riskLabel ? <div><dt>Risk</dt><dd>{selectedOption.riskLabel}</dd></div> : null}
-                  {selectedOption.roleTags.length ? <div><dt>Role contribution</dt><dd>{selectedOption.roleTags.join(" · ")}{selectedOption.roleTooltip ? ` — ${selectedOption.roleTooltip}` : ""}</dd></div> : null}
-                </dl>
-              </section>
+                  );
+                })}
+              </div>
+            </fieldset>
+            {!(selectedOption.addons || []).length ? <p className="studio-muted">No add-ons are available for this platform.</p> : null}
+          </section>
+        )}
       </>
     );
   }
@@ -576,6 +440,21 @@ export default function InfrastructureStudio({ live, onSave }) {
                   Show configuration
                 </button>
               ) : null}
+              {selectedOption && (selectedOption.editable || selectedBuy) ? (
+                <div className="workbench-plan-actions">
+                  {selectedOption.editable ? (
+                    <button type="button" className="studio-add" disabled={held} onClick={addOrUpdatePlan}>
+                      {selectedBuy ? "Update plan item" : "Add to plan"}
+                    </button>
+                  ) : null}
+                  {selectedBuy ? (
+                    <button type="button" className="studio-remove" disabled={held} onClick={removeFromPlan}>
+                      Remove from plan
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              {localError ? <p className="studio-error workbench-error" role="alert">{localError}</p> : null}
             </div>
           </div>
 

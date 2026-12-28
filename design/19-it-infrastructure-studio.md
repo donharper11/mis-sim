@@ -226,3 +226,10 @@ The old 3-storey Enterprise Map cutaway (`EnterpriseMap3D.jsx`) is retired. Conv
 - Left-rail selection still opens the persistent right rail; an `Open settings in large panel` button opens a 960px (max) modal showing the same settings in a roomier two-column module grid; rail and modal share one draft state.
 - Modal has header platform name + visible blue `× Close`, Done button, Escape/backdrop close, and closes on mode switches. Auto-modal on every rail click was rejected to avoid interrupting browsing/comparison of live/locked platforms.
 - Rail Close and `Open settings in large panel` share one toolbar row (no absolute floating close overlapping the expand button).
+
+### §9.6 Add-ons-only rail/modal (2026-12-28)
+
+- The right rail and large modal now contain only the compact platform header (name/status) and add-on module cards (install toggle, level slider, band, dynamic cost).
+- Removed from rail/modal: chassis tier, Add/Update/Remove plan actions, rollout/cut-over/train/licences fields, dependencies & gates, hosted applications, platform facts and lifecycle section.
+- Add/Update/Remove plan actions moved to the workbench header; tier uses saved value or `standard`; hidden required `model_buy` rollout fields default to the case engine values (`role`, `phased`, `1.0`, `1.0`) and preserve saved values on existing buys. No backend/schema/rule changes.
+- Rail module cards are compacted (module descriptions shown in the modal only) so the rail has no vertical scroll at desktop size.
