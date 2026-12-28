@@ -16,7 +16,7 @@
 
 .studio-command {
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr) 304px;
+  grid-template-columns: 244px minmax(0, 1fr) 304px;
   gap: 10px;
   align-items: stretch;
   height: clamp(420px, calc(100vh - 390px), 720px);
@@ -86,8 +86,9 @@
 .studio-part {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "name status" "meta status";
-  gap: 2px 5px;
+  grid-template-areas: "name status";
+  align-items: center;
+  gap: 5px;
   width: 100%;
   min-width: 0;
   text-align: left;
@@ -96,7 +97,7 @@
   background: #162e4a;
   border: 1px solid #294a6e;
   border-radius: 8px;
-  padding: 6px 7px;
+  padding: 7px 7px;
   cursor: pointer;
 }
 
@@ -126,10 +127,13 @@
 
 .studio-part__name {
   grid-area: name;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .studio-part__meta {
@@ -1044,7 +1048,7 @@
 
 @media (max-width: 1024px) {
   .studio-command {
-    grid-template-columns: 188px minmax(0, 1fr);
+    grid-template-columns: 244px minmax(0, 1fr);
     grid-template-areas:
       "rail world"
       "console console";
@@ -1131,7 +1135,7 @@
 }
 
 .studio-command.is-console-closed {
-  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-columns: 244px minmax(0, 1fr);
 }
 
 .workbench-top__side {
@@ -1203,7 +1207,7 @@
 
 @media (max-width: 1024px) {
   .studio-command.is-console-closed {
-    grid-template-columns: 188px minmax(0, 1fr);
+    grid-template-columns: 244px minmax(0, 1fr);
     grid-template-areas: "rail world";
   }
 }
@@ -1213,4 +1217,9 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "world" "rail";
   }
+}
+
+.studio-module__cost {
+  color: #ffd79d !important;
+  font-weight: 700;
 }

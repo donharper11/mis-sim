@@ -344,3 +344,7 @@ it arrives — then save exactly as today.
 ### Add/upgrade console close control (2026-12-28)
 
 - The Add or upgrade workbench reuses the same visible `× Close` control for its right configuration console; closing frees the third grid column for the workbench and a `Show configuration` control restores it without losing edits.
+
+### Platform cards & slider-scaled module costs (2026-12-28)
+
+- Infrastructure platform cards are single-line, meta-free labels (short UI names; pack names unchanged). Module costs scale with the 0–100 level slider from a $0 baseline, using pack capex/opex fractions — no fixed costs in descriptions.

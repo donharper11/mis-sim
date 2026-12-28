@@ -214,3 +214,9 @@ The old 3-storey Enterprise Map cutaway (`EnterpriseMap3D.jsx`) is retired. Conv
 - The Add or upgrade configuration console (`.studio-console`) now has the same visible blue `× Close` pill as the inspector.
 - Closing it removes the third grid column so the 3D workbench expands into the freed width; selection, edits and the plan tray are preserved. A `Show configuration` button in the workbench header restores the console.
 - Responsive layouts keep rail + workbench at 1024px and stack at 760px; no backend, save or lifecycle changes.
+
+### §9.4 Platform cards & slider-scaled module costs (2026-12-28)
+
+- Platform cards show only the display name and status badge; category/risk meta lines are removed. UI-only short labels: On-premises, Cloud warehouse, Data lake, NoSQL, Big data (Hadoop), Integration platform, Master data management, Collaboration/Email, Knowledge management, Extranet, Edge server. Names are one line, unclipped; rail widened to 244px on desktop/1024.
+- Integration platform (middleware connecting data/ERP systems) and Master data management (governed shared records) remain pack options because prerequisites/roles reference them; removal requires a pack/governance decision.
+- Module cards show no fixed cost in the description. A dynamic line shows `Cost at N%: $X capital · $Y per round`, scaled linearly from the pack addon capex/opex by level/100 (0% → $0), matching the server calculation; saved addons levels remain unchanged.

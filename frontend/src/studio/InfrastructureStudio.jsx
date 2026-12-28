@@ -58,6 +58,17 @@ function addonBand(addon, level) {
   return (addon?.levels || []).find((row) => level >= row.min && level <= row.max) || null;
 }
 
+function moneyWhole(amount) {
+  return `$${Math.round(Number(amount || 0)).toLocaleString("en-US")}`;
+}
+
+function addonCostAt(addon, level) {
+  const ratio = Math.max(0, Math.min(100, Number(level || 0))) / 100;
+  const capex = Math.round(Number(addon?.capex || 0) * 1_000_000 * ratio);
+  const opex = Math.round(Number(addon?.opex || 0) * 1_000_000 * ratio);
+  return `${moneyWhole(capex)} capital · ${moneyWhole(opex)} per round`;
+}
+
 function depStateText(dep) {
   if (dep.state === "blocked") return "Blocked";
   if (dep.state === "legacy") return "Legacy";
@@ -313,8 +324,7 @@ export default function InfrastructureStudio({ live, onSave }) {
                       data-group={option.group}
                       onClick={() => selectOption(option.id)}
                     >
-                      <span className="studio-part__name">{option.label}</span>
-                      <span className="studio-part__meta">{option.category}{option.riskLabel ? ` · ${option.riskLabel} risk` : ""}</span>
+                      <span className="studio-part__name" title={option.fullLabel || option.label}>{option.label}</span>
                       <span className={`studio-part__status is-${option.status}`}>{badge}</span>
                     </button>
                   );
@@ -484,7 +494,7 @@ export default function InfrastructureStudio({ live, onSave }) {
                               </button>
                               <div>
                                 <strong>{addon.label}</strong>
-                                <small>{MODULE_VISUAL[addon.key] || "Platform module"} · {addon.capex_text} capital · {addon.opex_text}</small>
+                                <small>{MODULE_VISUAL[addon.key] || "Platform module"}</small>
                               </div>
                             </div>
                             <input
@@ -498,6 +508,7 @@ export default function InfrastructureStudio({ live, onSave }) {
                             />
                             <div className="studio-module__level">
                               <span>{level}%{band ? ` · ${band.label}` : ""}</span>
+                              <small className="studio-module__cost">Cost at {level}%: {addonCostAt(addon, level)}</small>
                               <small>{band ? band.description : addon.description}</small>
                             </div>
                           </div>

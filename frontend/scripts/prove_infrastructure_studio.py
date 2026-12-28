@@ -285,6 +285,31 @@ def main():
         if page.locator('.studio-part[data-option-key="data_mart"]').count():
             problems.append("department data mart (application) appears in the infrastructure platform rail")
         infra_keys = set(page.locator(".studio-part").evaluate_all("els => els.map((el) => el.getAttribute('data-option-key'))"))
+        if page.locator(".studio-part__meta").count():
+            problems.append("platform cards still show category/risk descriptor lines")
+        expected_card_labels = {
+            "onprem": "On-premises",
+            "warehouse": "Cloud warehouse",
+            "nosql_store": "NoSQL",
+            "hadoop_platform": "Big data (Hadoop)",
+            "collab": "Collaboration/Email",
+            "knowledge": "Knowledge management",
+            "edge_kit": "Edge server",
+            "supplier_exchange": "Extranet",
+        }
+        for key, label in expected_card_labels.items():
+            actual = page.locator(f'.studio-part[data-option-key="{key}"] .studio-part__name').inner_text()
+            if actual != label:
+                problems.append(f"platform card label mismatch for {key}: {actual!r} != {label!r}")
+        card_lines = page.locator(".studio-part__name").evaluate_all("""els => els.map((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return { text: el.innerText, rects: range.getClientRects().length,
+                     clipped: el.scrollWidth > el.clientWidth + 1, white: getComputedStyle(el).whiteSpace };
+        })""")
+        bad_cards = [row for row in card_lines if row["rects"] != 1 or row["clipped"] or row["white"] != "nowrap"]
+        if bad_cards:
+            problems.append(f"platform card names not on one unclipped line: {bad_cards}")
         expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
         expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
         expect(page.locator(".workbench-apps")).to_contain_text("Applications unlock when this platform is online")
@@ -328,18 +353,28 @@ def main():
         page.wait_for_timeout(250)
         page.locator('.studio-part[data-option-key="cloud"]').click()
         page.wait_for_timeout(400)
-        page.locator(".studio-module").filter(has_text="Integration and master data").locator(".studio-addon-toggle").click()
+        header_small = " ".join(page.locator(".studio-module__head small").all_inner_texts())
+        if "$" in header_small or "capital" in header_small:
+            problems.append(f"module descriptions still contain static cost references: {header_small}")
+        int_card = page.locator(".studio-module").filter(has_text="Integration and master data")
+        ana_card = page.locator(".studio-module").filter(has_text="Analytics and AI")
+        expect(int_card.locator(".studio-module__cost")).to_contain_text("Cost at 0%: $0 capital · $0 per round")
+        int_card.locator(".studio-addon-toggle").click()
         page.wait_for_timeout(200)
-        page.locator(".studio-module").filter(has_text="Analytics and AI").locator(".studio-addon-toggle").click()
+        expect(int_card.locator(".studio-module__cost")).to_contain_text("Cost at 50%: $30,000 capital · $3,000 per round")
+        ana_card.locator(".studio-addon-toggle").click()
         page.wait_for_timeout(200)
+        expect(ana_card.locator(".studio-module__cost")).to_contain_text("Cost at 50%: $40,000 capital · $4,000 per round")
         page.get_by_label("Analytics and AI level").fill("75")
+        page.wait_for_timeout(200)
+        expect(ana_card.locator(".studio-module__cost")).to_contain_text("Cost at 75%: $60,000 capital · $6,000 per round")
         page.locator(".studio-console").get_by_role("group", name="Tier").get_by_role("button").filter(has_text="Advanced").click()
         page.wait_for_timeout(400)
         expect(page.locator(".studio-console__meta")).to_contain_text("Tier: Advanced")
         expect(page.locator(".studio-console")).to_contain_text("75% · Advanced")
         expect(page.locator(".workbench-legend")).to_contain_text("Integration and master data 50%")
         expect(page.locator(".workbench-legend")).to_contain_text("Analytics and AI 75%")
-        checks.append(f"base server setup: 3D canvas click installed a module at {clicked_3d}; DOM toggles/sliders install Integration 50% and Analytics 75% (Advanced band); tier switch works; existing apps stay locked until online")
+        checks.append(f"base server setup: 3D canvas click installed a module at {clicked_3d}; DOM toggles/sliders install Integration 50% (cost $30k/$3k) and Analytics 75% (cost $60k/$6k) at 0% $0; tier switch works; existing apps stay locked until online")
 
         page.get_by_role("button", name="Add to plan", exact=True).click()
         page.wait_for_timeout(200)

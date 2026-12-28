@@ -1,6 +1,17 @@
 // Adapter for the IT Infrastructure Studio. Reads only the existing
 // transformation payload; no new rules or calculations.
 
+export const INFRA_SHORT_LABELS = {
+  onprem: "On-premises",
+  warehouse: "Cloud warehouse",
+  nosql_store: "NoSQL",
+  hadoop_platform: "Big data (Hadoop)",
+  collab: "Collaboration/Email",
+  knowledge: "Knowledge management",
+  edge_kit: "Edge server",
+  supplier_exchange: "Extranet",
+};
+
 function list(value) {
   return Array.isArray(value) ? value : [];
 }
@@ -98,7 +109,8 @@ export function buildStudioModel(live) {
     return {
       id: product.id,
       key: product.id,
-      label: product.name || product.id,
+      label: INFRA_SHORT_LABELS[product.id] || product.name || product.id,
+      fullLabel: product.name || product.id,
       needId: product.needId,
       needName: product.needName || "Platform",
       category: product.cat || product.type || "Infrastructure",
