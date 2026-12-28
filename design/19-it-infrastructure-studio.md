@@ -208,3 +208,9 @@ The old 3-storey Enterprise Map cutaway (`EnterpriseMap3D.jsx`) is retired. Conv
 - Desktop fit: View estate height is `clamp(380px, calc(100vh - 310px), 740px)` and Add/upgrade command height `clamp(420px, calc(100vh - 390px), 720px)`; studio/firm pages lock the desktop shell to `100vh` so the body has no phantom scroll (verified at 1440×1000, 1440×900, 1366×768, 1280×900).
 - Removed all standing rack-bay dividers/uprights; zone labels are low floor plaques, so components can fill any pad without occlusion.
 - Added sparse command-center dressing with no fabricated data: abstract 4×2 wall monitor bank (canvas UI panels), wall control panel/LEDs, extinguisher, cooling unit, UPS cabinet and floor cable vents.
+
+### §9.3 Add/upgrade console close control (2026-12-28)
+
+- The Add or upgrade configuration console (`.studio-console`) now has the same visible blue `× Close` pill as the inspector.
+- Closing it removes the third grid column so the 3D workbench expands into the freed width; selection, edits and the plan tray are preserved. A `Show configuration` button in the workbench header restores the console.
+- Responsive layouts keep rail + workbench at 1024px and stack at 760px; no backend, save or lifecycle changes.

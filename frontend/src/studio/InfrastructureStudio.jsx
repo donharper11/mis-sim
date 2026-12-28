@@ -85,6 +85,7 @@ export default function InfrastructureStudio({ live, onSave }) {
   const [localError, setLocalError] = useState("");
   const [sceneFailed, setSceneFailed] = useState(false);
   const [mode, setMode] = useState("view");
+  const [consoleOpen, setConsoleOpen] = useState(true);
 
   useEffect(() => {
     setPlan(studioPlanFromLive(live));
@@ -284,7 +285,7 @@ export default function InfrastructureStudio({ live, onSave }) {
         />
       ) : (
       <>
-      <div className="studio-command">
+      <div className={`studio-command${consoleOpen ? "" : " is-console-closed"}`}>
         <aside className="studio-rail" aria-label="Infrastructure platforms">
           <div className="studio-rail__head">
             <span className="studio-kicker">Platforms</span>
@@ -329,12 +330,19 @@ export default function InfrastructureStudio({ live, onSave }) {
               <span className="studio-kicker">Architecture workbench</span>
               <strong className="workbench-title">{selectedOption ? selectedOption.label : "No platform selected"}</strong>
             </div>
-            {selectedOption ? (
-              <div className="workbench-status">
-                <span className={`workbench-state is-${lifecycle}`}>{lifecycleText()}</span>
-                <span className="workbench-current">Current firm platform: {model.currentPlatformLabel}</span>
-              </div>
-            ) : null}
+            <div className="workbench-top__side">
+              {selectedOption ? (
+                <div className="workbench-status">
+                  <span className={`workbench-state is-${lifecycle}`}>{lifecycleText()}</span>
+                  <span className="workbench-current">Current firm platform: {model.currentPlatformLabel}</span>
+                </div>
+              ) : null}
+              {!consoleOpen ? (
+                <button type="button" className="workbench-reopen" onClick={() => setConsoleOpen(true)}>
+                  Show configuration
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div className="workbench-lifecycle" role="group" aria-label="Platform lifecycle">
@@ -421,7 +429,9 @@ export default function InfrastructureStudio({ live, onSave }) {
           )}
         </main>
 
+        {consoleOpen ? (
         <aside className="studio-console" aria-label="Platform configuration">
+          <button type="button" className="studio-console__close" aria-label="Close configuration" onClick={() => setConsoleOpen(false)}>× Close</button>
           {selectedOption ? (
             <>
               <div className="studio-console__head">
@@ -635,6 +645,7 @@ export default function InfrastructureStudio({ live, onSave }) {
             </div>
           )}
         </aside>
+        ) : null}
       </div>
 
       <section className="studio-tray" aria-label="Plan tray">

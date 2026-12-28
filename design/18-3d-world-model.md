@@ -340,3 +340,7 @@ it arrives — then save exactly as today.
 
 - No standing dividers in the rack room; floor plaques name zones so bays can fill without occlusion. Sparse set dressing (abstract monitor wall, control panel, extinguisher, cooling unit, UPS, floor vents) may decorate but must not carry fabricated data or numbers.
 - Inspector rails are explicitly hidden until selection everywhere and use a high-contrast `× Close` control; desktop layout is sized to fit the window without body scroll.
+
+### Add/upgrade console close control (2026-12-28)
+
+- The Add or upgrade workbench reuses the same visible `× Close` control for its right configuration console; closing frees the third grid column for the workbench and a `Show configuration` control restores it without losing edits.

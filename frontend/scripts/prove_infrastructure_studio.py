@@ -254,6 +254,25 @@ def main():
         canvas_box = page.locator(".workbench-stage canvas").first.bounding_box()
         if not canvas_box or canvas_box["width"] < 560 or canvas_box["height"] < 480:
             problems.append(f"3D workbench canvas is not dominant/large enough at desktop fit: {canvas_box}")
+        # Add/upgrade console is closeable and re-openable, giving the workbench the freed width.
+        console_close = page.locator(".studio-console__close")
+        expect(console_close).to_be_visible()
+        expect(console_close).to_contain_text("Close")
+        console_close_box = console_close.bounding_box()
+        console_close_bg = console_close.evaluate("el => getComputedStyle(el).backgroundColor")
+        if not console_close_box or console_close_box["height"] < 24 or console_close_bg in ("rgba(0, 0, 0, 0)", "transparent"):
+            problems.append(f"Add/upgrade console close button is not visibly styled: box={console_close_box} bg={console_close_bg}")
+        open_canvas_width = canvas_box["width"]
+        console_close.click()
+        page.wait_for_timeout(700)
+        expect(page.locator(".studio-console")).to_have_count(0)
+        wide_box = page.locator(".workbench-stage canvas").first.bounding_box()
+        if not wide_box or wide_box["width"] <= open_canvas_width + 80:
+            problems.append(f"closing Add/upgrade console did not give the workbench more width: open={open_canvas_width} closed={wide_box}")
+        page.get_by_role("button", name="Show configuration", exact=True).click()
+        page.wait_for_timeout(600)
+        expect(page.locator(".studio-console")).to_be_visible()
+        expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
         group_names = [row.strip().upper() for row in page.locator(".studio-group h2").all_inner_texts()]
         if group_names != GROUP_NAMES:
             problems.append(f"platform taxonomy groups mismatch: {group_names}")
