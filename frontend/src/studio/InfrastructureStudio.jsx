@@ -97,6 +97,20 @@ export default function InfrastructureStudio({ live, onSave }) {
   const [sceneFailed, setSceneFailed] = useState(false);
   const [mode, setMode] = useState("view");
   const [consoleOpen, setConsoleOpen] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    setSettingsOpen(false);
+  }, [mode]);
+
+  useEffect(() => {
+    if (!settingsOpen) return undefined;
+    function onKeyDown(event) {
+      if (event.key === "Escape") setSettingsOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [settingsOpen]);
 
   useEffect(() => {
     setPlan(studioPlanFromLive(live));
@@ -273,177 +287,9 @@ export default function InfrastructureStudio({ live, onSave }) {
     if (available) setSelectedKey(available.id);
   }
 
-  return (
-    <div className="studio-page">
-      <DesignPageHeader
-        icon="infrastructure"
-        title="IT infrastructure"
-        subtitle="View the firm's shared platforms as-built in the rack room, or switch to Add or upgrade to configure a new hosting server or shared platform."
-      />
-
-      <div className="studio-modebar" role="group" aria-label="Infrastructure mode">
-        <button type="button" className={mode === "view" ? "is-on" : ""} aria-pressed={mode === "view"} onClick={() => setMode("view")}>View estate</button>
-        <button type="button" className={mode === "add" ? "is-on" : ""} aria-pressed={mode === "add"} onClick={enterAdd}>Add or upgrade</button>
-      </div>
-
-      {mode === "view" ? (
-        <FirmBuildingExplorer
-          lens="infrastructure"
-          estate={estate}
-          ops={ops}
-          onAdd={enterAdd}
-          addLabel={estate.currentHost?.lifecycle === "legacy" ? "Set up a hosting platform" : "Add or upgrade platform"}
-        />
-      ) : (
+  function renderSettings() {
+    return (
       <>
-      <div className={`studio-command${consoleOpen ? "" : " is-console-closed"}`}>
-        <aside className="studio-rail" aria-label="Infrastructure platforms">
-          <div className="studio-rail__head">
-            <span className="studio-kicker">Platforms</span>
-            <span className="studio-rail__sub">{model.options.length} live infrastructure options</span>
-          </div>
-          {model.groups.map((group) => (
-            <section key={group.key} className="studio-group" aria-label={group.name}>
-              <h2>{group.name}</h2>
-              <div className="studio-part-list">
-                {group.options.map((option) => {
-                  const buy = buyForOption(plan, option.id);
-                  const saved = buyForOption(livePlan, option.id) || option.buy;
-                  const badge = option.status === "live" ? "Live"
-                    : option.status === "locked" ? "Locked"
-                      : saved ? "Provisioning"
-                        : buy ? "Draft" : "Available";
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={`studio-part is-${option.status}${selectedKey === option.id ? " is-selected" : ""}`}
-                      aria-pressed={selectedKey === option.id}
-                      data-option-key={option.id}
-                      data-status={option.status}
-                      data-group={option.group}
-                      onClick={() => selectOption(option.id)}
-                    >
-                      <span className="studio-part__name" title={option.fullLabel || option.label}>{option.label}</span>
-                      <span className={`studio-part__status is-${option.status}`}>{badge}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </aside>
-
-        <main className="studio-world">
-          <div className="workbench-top">
-            <div>
-              <span className="studio-kicker">Architecture workbench</span>
-              <strong className="workbench-title">{selectedOption ? selectedOption.label : "No platform selected"}</strong>
-            </div>
-            <div className="workbench-top__side">
-              {selectedOption ? (
-                <div className="workbench-status">
-                  <span className={`workbench-state is-${lifecycle}`}>{lifecycleText()}</span>
-                  <span className="workbench-current">Current firm platform: {model.currentPlatformLabel}</span>
-                </div>
-              ) : null}
-              {!consoleOpen ? (
-                <button type="button" className="workbench-reopen" onClick={() => setConsoleOpen(true)}>
-                  Show configuration
-                </button>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="workbench-lifecycle" role="group" aria-label="Platform lifecycle">
-            {[
-              ["configure", "Configure", ["available", "draft", "locked"]],
-              ["provisioning", "Provisioning", ["provisioning"]],
-              ["online", "Online · Ready", ["online"]],
-            ].map(([key, label, states]) => (
-              <span key={key} className={`workbench-step${states.includes(lifecycle) ? " is-current" : ""}`} aria-current={states.includes(lifecycle) ? "step" : undefined}>
-                {label}
-              </span>
-            ))}
-            {selectedOption && lifecycle === "provisioning" ? (
-              <span className="studio-golive">Scheduled go-live: round {lifecycleReadyRound ?? "—"}</span>
-            ) : null}
-          </div>
-
-          {sceneFailed ? (
-            <div className="studio-fallback" role="region" aria-label="Platform workbench fallback">
-              <div>
-                <h2>Platforms</h2>
-                <div className="studio-fallback__list">
-                  {model.options.map((option) => (
-                    <button key={option.id} type="button" onClick={() => selectOption(option.id)}>{option.label} · {option.status}</button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <h2>{selectedOption ? `${selectedOption.label} modules` : "Modules"}</h2>
-                {selectedOption ? (
-                  <div className="studio-fallback__list">
-                    {selectedOption.addons.map((addon) => (
-                      <button key={addon.key} type="button" onClick={() => toggleAddon(addon.key)}>
-                        {Number(addons?.[addon.key] || 0) > 0 ? "Installed" : "Install"}: {addon.label} · {Number(addons?.[addon.key] || 0)}%
-                      </button>
-                    ))}
-                  </div>
-                ) : <p>Select a platform.</p>}
-              </div>
-            </div>
-          ) : (
-            <div className="workbench-wrap">
-              <PlatformWorkbench3D
-                option={selectedOption}
-                tierKey={tierKey}
-                addons={addons}
-                lifecycle={lifecycle || "available"}
-                onToggleAddon={toggleAddon}
-                onFail={() => setSceneFailed(true)}
-              />
-              {selectedOption ? (
-                <div className="workbench-legend" aria-label="Installed modules">
-                  {(selectedOption.addons || []).map((addon) => {
-                    const level = Number(addons?.[addon.key] || 0);
-                    return (
-                      <span key={addon.key} className={level > 0 ? "is-on" : ""}>
-                        <i style={{ background: ADDON_COLOR[addon.key] || "#5b8def" }} />
-                        {addon.label} <b>{level > 0 ? `${level}%` : "not installed"}</b>
-                      </span>
-                    );
-                  })}
-                </div>
-              ) : null}
-              {selectedOption ? (
-                <div className="workbench-apps" aria-label="Application layer">
-                  <strong>Applications</strong>
-                  {appsUnlocked ? (
-                    <>
-                      <div className="workbench-apps__list">
-                        {model.hostedApps.length ? model.hostedApps.slice(0, 6).map((app) => (
-                          <span key={app.id}>{app.label} · {app.status === "inherited" ? "Inherited" : app.status === "live" ? "Live" : "On order"}</span>
-                        )) : <span>No applications live or on order yet.</span>}
-                      </div>
-                      <button type="button" className="studio-link" onClick={() => navigate("/applications")}>Open Applications</button>
-                    </>
-                  ) : (
-                    <span className="workbench-apps__locked">
-                      {isHosting ? "Applications unlock when this platform is online." : "Application hosting uses a base platform."}
-                    </span>
-                  )}
-                </div>
-              ) : null}
-            </div>
-          )}
-        </main>
-
-        {consoleOpen ? (
-        <aside className="studio-console" aria-label="Platform configuration">
-          <button type="button" className="studio-console__close" aria-label="Close configuration" onClick={() => setConsoleOpen(false)}>× Close</button>
-          {selectedOption ? (
-            <>
               <div className="studio-console__head">
                 <span className="studio-kicker">{selectedOption.hosting ? "Base hosting platform" : "Shared platform"}</span>
                 <h2 className="studio-console__title">{selectedOption.label}</h2>
@@ -647,8 +493,185 @@ export default function InfrastructureStudio({ live, onSave }) {
                   {selectedOption.roleTags.length ? <div><dt>Role contribution</dt><dd>{selectedOption.roleTags.join(" · ")}{selectedOption.roleTooltip ? ` — ${selectedOption.roleTooltip}` : ""}</dd></div> : null}
                 </dl>
               </section>
-            </>
+      </>
+    );
+  }
+
+  return (
+    <div className="studio-page">
+      <DesignPageHeader
+        icon="infrastructure"
+        title="IT infrastructure"
+        subtitle="View the firm's shared platforms as-built in the rack room, or switch to Add or upgrade to configure a new hosting server or shared platform."
+      />
+
+      <div className="studio-modebar" role="group" aria-label="Infrastructure mode">
+        <button type="button" className={mode === "view" ? "is-on" : ""} aria-pressed={mode === "view"} onClick={() => setMode("view")}>View estate</button>
+        <button type="button" className={mode === "add" ? "is-on" : ""} aria-pressed={mode === "add"} onClick={enterAdd}>Add or upgrade</button>
+      </div>
+
+      {mode === "view" ? (
+        <FirmBuildingExplorer
+          lens="infrastructure"
+          estate={estate}
+          ops={ops}
+          onAdd={enterAdd}
+          addLabel={estate.currentHost?.lifecycle === "legacy" ? "Set up a hosting platform" : "Add or upgrade platform"}
+        />
+      ) : (
+      <>
+      <div className={`studio-command${consoleOpen ? "" : " is-console-closed"}`}>
+        <aside className="studio-rail" aria-label="Infrastructure platforms">
+          <div className="studio-rail__head">
+            <span className="studio-kicker">Platforms</span>
+            <span className="studio-rail__sub">{model.options.length} live infrastructure options</span>
+          </div>
+          {model.groups.map((group) => (
+            <section key={group.key} className="studio-group" aria-label={group.name}>
+              <h2>{group.name}</h2>
+              <div className="studio-part-list">
+                {group.options.map((option) => {
+                  const buy = buyForOption(plan, option.id);
+                  const saved = buyForOption(livePlan, option.id) || option.buy;
+                  const badge = option.status === "live" ? "Live"
+                    : option.status === "locked" ? "Locked"
+                      : saved ? "Provisioning"
+                        : buy ? "Draft" : "Available";
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={`studio-part is-${option.status}${selectedKey === option.id ? " is-selected" : ""}`}
+                      aria-pressed={selectedKey === option.id}
+                      data-option-key={option.id}
+                      data-status={option.status}
+                      data-group={option.group}
+                      onClick={() => selectOption(option.id)}
+                    >
+                      <span className="studio-part__name" title={option.fullLabel || option.label}>{option.label}</span>
+                      <span className={`studio-part__status is-${option.status}`}>{badge}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </aside>
+
+        <main className="studio-world">
+          <div className="workbench-top">
+            <div>
+              <span className="studio-kicker">Architecture workbench</span>
+              <strong className="workbench-title">{selectedOption ? selectedOption.label : "No platform selected"}</strong>
+            </div>
+            <div className="workbench-top__side">
+              {selectedOption ? (
+                <div className="workbench-status">
+                  <span className={`workbench-state is-${lifecycle}`}>{lifecycleText()}</span>
+                  <span className="workbench-current">Current firm platform: {model.currentPlatformLabel}</span>
+                </div>
+              ) : null}
+              {!consoleOpen ? (
+                <button type="button" className="workbench-reopen" onClick={() => setConsoleOpen(true)}>
+                  Show configuration
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="workbench-lifecycle" role="group" aria-label="Platform lifecycle">
+            {[
+              ["configure", "Configure", ["available", "draft", "locked"]],
+              ["provisioning", "Provisioning", ["provisioning"]],
+              ["online", "Online · Ready", ["online"]],
+            ].map(([key, label, states]) => (
+              <span key={key} className={`workbench-step${states.includes(lifecycle) ? " is-current" : ""}`} aria-current={states.includes(lifecycle) ? "step" : undefined}>
+                {label}
+              </span>
+            ))}
+            {selectedOption && lifecycle === "provisioning" ? (
+              <span className="studio-golive">Scheduled go-live: round {lifecycleReadyRound ?? "—"}</span>
+            ) : null}
+          </div>
+
+          {sceneFailed ? (
+            <div className="studio-fallback" role="region" aria-label="Platform workbench fallback">
+              <div>
+                <h2>Platforms</h2>
+                <div className="studio-fallback__list">
+                  {model.options.map((option) => (
+                    <button key={option.id} type="button" onClick={() => selectOption(option.id)}>{option.label} · {option.status}</button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h2>{selectedOption ? `${selectedOption.label} modules` : "Modules"}</h2>
+                {selectedOption ? (
+                  <div className="studio-fallback__list">
+                    {selectedOption.addons.map((addon) => (
+                      <button key={addon.key} type="button" onClick={() => toggleAddon(addon.key)}>
+                        {Number(addons?.[addon.key] || 0) > 0 ? "Installed" : "Install"}: {addon.label} · {Number(addons?.[addon.key] || 0)}%
+                      </button>
+                    ))}
+                  </div>
+                ) : <p>Select a platform.</p>}
+              </div>
+            </div>
           ) : (
+            <div className="workbench-wrap">
+              <PlatformWorkbench3D
+                option={selectedOption}
+                tierKey={tierKey}
+                addons={addons}
+                lifecycle={lifecycle || "available"}
+                onToggleAddon={toggleAddon}
+                onFail={() => setSceneFailed(true)}
+              />
+              {selectedOption ? (
+                <div className="workbench-legend" aria-label="Installed modules">
+                  {(selectedOption.addons || []).map((addon) => {
+                    const level = Number(addons?.[addon.key] || 0);
+                    return (
+                      <span key={addon.key} className={level > 0 ? "is-on" : ""}>
+                        <i style={{ background: ADDON_COLOR[addon.key] || "#5b8def" }} />
+                        {addon.label} <b>{level > 0 ? `${level}%` : "not installed"}</b>
+                      </span>
+                    );
+                  })}
+                </div>
+              ) : null}
+              {selectedOption ? (
+                <div className="workbench-apps" aria-label="Application layer">
+                  <strong>Applications</strong>
+                  {appsUnlocked ? (
+                    <>
+                      <div className="workbench-apps__list">
+                        {model.hostedApps.length ? model.hostedApps.slice(0, 6).map((app) => (
+                          <span key={app.id}>{app.label} · {app.status === "inherited" ? "Inherited" : app.status === "live" ? "Live" : "On order"}</span>
+                        )) : <span>No applications live or on order yet.</span>}
+                      </div>
+                      <button type="button" className="studio-link" onClick={() => navigate("/applications")}>Open Applications</button>
+                    </>
+                  ) : (
+                    <span className="workbench-apps__locked">
+                      {isHosting ? "Applications unlock when this platform is online." : "Application hosting uses a base platform."}
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          )}
+        </main>
+
+        {consoleOpen ? (
+        <aside className="studio-console" aria-label="Platform configuration">
+          <button type="button" className="studio-console__close" aria-label="Close configuration" onClick={() => setConsoleOpen(false)}>× Close</button>
+          {selectedOption && selectedOption.status !== "live" && selectedOption.status !== "locked" ? (
+            <button type="button" className="studio-console__expand" onClick={() => setSettingsOpen(true)}>
+              Open settings in large panel
+            </button>
+          ) : null}
+          {selectedOption ? renderSettings() : (
             <div className="studio-console__empty">
               <span className="studio-kicker">Configuration</span>
               <h2>Select a platform</h2>
@@ -699,6 +722,31 @@ export default function InfrastructureStudio({ live, onSave }) {
           </div>
         ) : null}
       </section>
+
+      {settingsOpen && selectedOption ? (
+        <div
+          className="studio-settings-overlay"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSettingsOpen(false);
+          }}
+        >
+          <div className="studio-settings-modal" role="dialog" aria-modal="true" aria-label="Platform settings">
+            <div className="studio-settings-modal__head">
+              <div>
+                <span className="studio-kicker">Platform settings</span>
+                <h2>{selectedOption.label}</h2>
+              </div>
+              <button type="button" className="studio-settings-modal__close" aria-label="Close settings" onClick={() => setSettingsOpen(false)}>× Close</button>
+            </div>
+            <div className="studio-settings-modal__body">{renderSettings()}</div>
+            <div className="studio-settings-modal__foot">
+              <span>Changes stay in this round&apos;s draft until you save the plan.</span>
+              <button type="button" className="studio-settings-modal__done" onClick={() => setSettingsOpen(false)}>Done</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       </>
       )}
     </div>

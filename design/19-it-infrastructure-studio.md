@@ -220,3 +220,8 @@ The old 3-storey Enterprise Map cutaway (`EnterpriseMap3D.jsx`) is retired. Conv
 - Platform cards show only the display name and status badge; category/risk meta lines are removed. UI-only short labels: On-premises, Cloud warehouse, Data lake, NoSQL, Big data (Hadoop), Integration platform, Master data management, Collaboration/Email, Knowledge management, Extranet, Edge server. Names are one line, unclipped; rail widened to 244px on desktop/1024.
 - Integration platform (middleware connecting data/ERP systems) and Master data management (governed shared records) remain pack options because prerequisites/roles reference them; removal requires a pack/governance decision.
 - Module cards show no fixed cost in the description. A dynamic line shows `Cost at N%: $X capital · $Y per round`, scaled linearly from the pack addon capex/opex by level/100 (0% → $0), matching the server calculation; saved addons levels remain unchanged.
+
+### §9.5 Optional large settings modal (2026-12-28)
+
+- Left-rail selection still opens the persistent right rail; an `Open settings in large panel` button opens a 960px (max) modal showing the same settings in a roomier two-column module grid; rail and modal share one draft state.
+- Modal has header platform name + visible blue `× Close`, Done button, Escape/backdrop close, and closes on mode switches. Auto-modal on every rail click was rejected to avoid interrupting browsing/comparison of live/locked platforms.

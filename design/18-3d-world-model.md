@@ -348,3 +348,7 @@ it arrives — then save exactly as today.
 ### Platform cards & slider-scaled module costs (2026-12-28)
 
 - Infrastructure platform cards are single-line, meta-free labels (short UI names; pack names unchanged). Module costs scale with the 0–100 level slider from a $0 baseline, using pack capex/opex fractions — no fixed costs in descriptions.
+
+### Optional large settings modal (2026-12-28)
+
+- IT Infrastructure Add/upgrade keeps the right rail but adds an optional large settings dialog for module sliders/costs and purchase fields; both views share the same state. Selection does not auto-open the modal, so browsing live/locked platforms remains uninterrupted.
