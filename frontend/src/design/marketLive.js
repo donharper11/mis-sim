@@ -140,7 +140,9 @@ export function mapLive(view) {
       slip: option.slip_text || "",
       adoption: option.adoption_text || "",
       roleTags: Array.isArray(option.role_tags) ? option.role_tags : [],
+      systemRoles: Array.isArray(option.system_roles) ? option.system_roles : [],
       roleTooltip: option.role_tooltip || "",
+      riskLabel: option.risk_label || "",
       glyphSrc: glyphSrcFor({
         id: option.key,
         key: option.key,

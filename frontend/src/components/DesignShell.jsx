@@ -20,6 +20,13 @@ const ICONS = {
       <rect x="3" y="16" width="7" height="5" rx="1" />
     </>
   ),
+  infrastructure: (
+    <>
+      <polygon points="12 2 22 7 12 12 2 7 12 2" />
+      <polyline points="2 12 12 17 22 12" />
+      <polyline points="2 17 12 22 22 17" />
+    </>
+  ),
   map: (
     <>
       <circle cx="18" cy="5" r="3" />

@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient, clearAccessToken } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
@@ -8,6 +8,8 @@ import DesignShell, { DesignSidebar, DESIGN_VIEW_PATHS } from "../components/Des
 import CompetitionCockpit from "../components/CompetitionCockpit.jsx";
 import { commandsFrom, mapLive } from "./marketLive.js";
 import { glyphSrcFor } from "../visuals/deviceGlyphSvg.js";
+
+const InfrastructureStudio = lazy(() => import("../studio/InfrastructureStudio.jsx"));
 
 function programsWithGlyphs(programs) {
   if (!programs) return programs;
@@ -328,7 +330,14 @@ async function saveMarket(instanceId, props, facts, plan) {
       expected_revision: props.live.revision,
       commands,
     });
-    const next = { ...props.live, ...mapLive(response.data) };
+    const next = {
+      ...props.live,
+      ...mapLive(response.data),
+      ...(props.live?.map && response.data?.map ? {
+        map: response.data.map,
+        systemTypes: response.data.system_types || response.data.map?.diagnostics?.system_types || props.live.systemTypes,
+      } : {}),
+    };
     props.live = next;
     if (next.budget?.available_text) facts.budget = next.budget.available_text;
     return next;
@@ -537,6 +546,19 @@ export default function DesignScreen({ view, context }) {
   const strategyName = strategyLive(context).name;
   const instanceId = context?.instance?.instance_id;
   const [loading, setLoading] = useState(true);
+  const [infraState, setInfraState] = useState(null);
+  const infraRef = useRef(null);
+  infraRef.current = infraState?.live || null;
+
+  async function handleInfraSave(plan) {
+    const current = infraRef.current;
+    if (!current) return { error: "IT infrastructure could not be saved." };
+    const holder = { live: current };
+    const result = await saveMarket(instanceId, holder, facts, plan);
+    if (!result || result.error) return result;
+    setInfraState({ live: result });
+    return result;
+  }
 
   useEffect(() => {
     const host = hostRef.current;
@@ -544,6 +566,7 @@ export default function DesignScreen({ view, context }) {
     let cancel = false;
     let unmount = () => {};
     const loader = loaders[view] || loaders.dashboard;
+    setInfraState(null);
     setLoading(true);
     prefetchScreenChunks();
 
@@ -785,9 +808,21 @@ export default function DesignScreen({ view, context }) {
             showProblem(host, "This case does not include IT infrastructure.");
             return;
           }
-          const platform = mapLive(response.data).platform || "—";
-          screenProps.live = { ...mapLive(response.data), baseline: response.data.baseline || null, platform };
+          const mapped = mapLive(response.data);
+          const platform = mapped.platform || "—";
+          screenProps.live = {
+            ...mapped,
+            baseline: response.data.baseline || null,
+            platform,
+            map: response.data.map || null,
+            systemTypes: response.data.system_types || response.data.map?.diagnostics?.system_types || null,
+          };
           screenProps.onSave = (plan) => saveMarket(instanceId, screenProps, facts, plan);
+          if (!cancel) {
+            setInfraState({ live: screenProps.live });
+            setLoading(false);
+            return;
+          }
         } catch (error) {
           if (!cancel) showProblem(host, errorMessage(error, "IT infrastructure could not be loaded."));
           return;
@@ -876,6 +911,25 @@ export default function DesignScreen({ view, context }) {
         <div className="cc-page">
           <CompetitionCockpit view={view} context={context} />
         </div>
+      </DesignShell>
+    );
+  }
+  if (view === "infrastructure" && infraState?.live) {
+    return (
+      <DesignShell
+        transformation={context?.transformation}
+        activePath={DESIGN_VIEW_PATHS[view] || "/infrastructure"}
+        instance={context?.instance}
+        schedule={context?.schedule}
+        dashboard={context?.dashboard}
+        onSignOut={() => {
+          clearAccessToken();
+          navigate("/login", { replace: true });
+        }}
+      >
+        <Suspense fallback={<div className="studio-loading" role="status">Loading IT infrastructure studio…</div>}>
+          <InfrastructureStudio live={infraState.live} onSave={handleInfraSave} />
+        </Suspense>
       </DesignShell>
     );
   }
