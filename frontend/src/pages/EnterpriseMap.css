@@ -233,3 +233,13 @@
   .em-canvas-card { height: auto; min-height: 440px; }
   .em-drawer { max-height: 300px; width: auto; align-self: stretch; }
 }
+
+/* Living cutaway view controls and role inspector. */
+.em-layers { display: flex; flex-wrap: wrap; gap: 3px; background: #fff; border: 1px solid #dce3ec; border-radius: 999px; padding: 3px; }
+.em-layers button { font: inherit; font-size: 11px; font-weight: 700; border: 0; background: transparent; color: #5e6b81; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.em-layers button.is-on { background: #44546f; color: #fff; }
+.em-layers button:focus-visible { outline: 2px solid #85b8ff; outline-offset: 2px; }
+.em-role-drawer { border-left-color: #7b61ff; }
+@media (max-width: 1120px) {
+  .em-layers { order: 3; }
+}

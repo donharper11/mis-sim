@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { deviceModelFor } from "../visuals/deviceModels.js";
 import { DesignPageHeader } from "../components/DesignShell.jsx";
+import { CUTAWAY_LAYERS, buildFirmWorld } from "../world/worldModel.js";
 import "./EnterpriseMap.css";
 
 const DeviceStage3D = lazy(() => import("../visuals/DeviceStage3D.jsx"));
@@ -10,7 +11,6 @@ const EnterpriseMap3D = lazy(() => import("./EnterpriseMap3D.jsx"));
 
 const BOARD_W = 1040;
 const BOARD_H = 620;
-const VISIBLE_STATUSES = new Set(["live", "inherited", "planned"]);
 const LENSES = [
   ["all", "All flows"],
   ["material", "Material"],
@@ -105,20 +105,14 @@ function mention(items) {
 export default function EnterpriseMap({ transformation }) {
   const navigate = useNavigate();
   const map = transformation?.map;
-  const rawNodes = useMemo(() => mention(map?.nodes), [map]);
-  const rawEdges = useMemo(() => mention(map?.edges), [map]);
-  const nodes = useMemo(
-    () => rawNodes.filter((node) => node.cluster !== "decision" && VISIBLE_STATUSES.has(node.status)),
-    [rawNodes],
-  );
-  const nodeIds = useMemo(() => new Set(nodes.map((node) => node.id)), [nodes]);
-  const edges = useMemo(
-    () => rawEdges.filter((edge) => nodeIds.has(edge.from) && nodeIds.has(edge.to)),
-    [rawEdges, nodeIds],
-  );
+  const world = useMemo(() => buildFirmWorld(map), [map]);
+  const nodes = world.nodes;
+  const edges = world.edges;
   const nodeMap = useMemo(() => Object.fromEntries(nodes.map((node) => [node.id, node])), [nodes]);
   const positions = useMemo(() => layoutNodes(nodes), [nodes]);
   const [selectedId, setSelectedId] = useState(null);
+  const [selectedRoleKey, setSelectedRoleKey] = useState(null);
+  const [layer, setLayer] = useState("all");
   const [lens, setLens] = useState("all");
   const [pulse, setPulse] = useState(true);
   const [scale, setScale] = useState(1);
@@ -139,8 +133,15 @@ export default function EnterpriseMap({ transformation }) {
   }, [nodeMap, selectedId]);
 
   useEffect(() => {
+    if (selectedRoleKey && !world.roles.some((role) => role.key === selectedRoleKey)) setSelectedRoleKey(null);
+  }, [world.roles, selectedRoleKey]);
+
+  useEffect(() => {
     function onKey(event) {
-      if (event.key === "Escape") setSelectedId(null);
+      if (event.key === "Escape") {
+        setSelectedId(null);
+        setSelectedRoleKey(null);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -163,6 +164,12 @@ export default function EnterpriseMap({ transformation }) {
   }, [selectedId, nodes.length]);
 
   const selected = selectedId ? nodeMap[selectedId] : null;
+  const selectedRole = selectedRoleKey ? world.roles.find((role) => role.key === selectedRoleKey) || null : null;
+  const changeLayer = (key) => {
+    setLayer(key);
+    setSelectedId(null);
+    setSelectedRoleKey(null);
+  };
   const selectedDevice = useMemo(() => {
     if (!selected) return null;
     const model = deviceModelFor({
@@ -329,7 +336,7 @@ export default function EnterpriseMap({ transformation }) {
       <DesignPageHeader
         icon="map"
         title="Enterprise map"
-        subtitle="Live operating picture of systems, units, flows and dependencies. Click any node to inspect it, or click another node to switch."
+        subtitle="Live operating picture of the firm's flow floor, systems hall and control gallery. Click any node or management role to inspect it."
       />
       <div className="em-head">
         <div className="em-lenses" role="group" aria-label="Flow lens">
@@ -337,6 +344,13 @@ export default function EnterpriseMap({ transformation }) {
             <button key={key} type="button" aria-pressed={activeLens === key} className={activeLens === key ? "is-on" : ""} onClick={() => setLens(key)}>{label}</button>
           ))}
         </div>
+        {!scene3dFailed ? (
+          <div className="em-layers" role="group" aria-label="Cutaway layer">
+            {CUTAWAY_LAYERS.map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={layer === key} className={layer === key ? "is-on" : ""} onClick={() => changeLayer(key)}>{label}</button>
+            ))}
+          </div>
+        ) : null}
         <div className="em-head-tools">
           <div className="em-legend" aria-label="Status legend">
             <span><i className="is-live" />Live</span>
@@ -356,7 +370,7 @@ export default function EnterpriseMap({ transformation }) {
             <span>{transformation.budget?.available_text || "—"} budget</span>
           </div>
           <div className="em-canvas-caption"><b>Flow labels use model quantities</b><span>MWh per round · users · master entities · KPI measures</span></div>
-          <div className={"em-canvas-wrap" + (selected ? " has-drawer" : "")} ref={wrapRef}>
+          <div className={"em-canvas-wrap" + (selected || selectedRole ? " has-drawer" : "")} ref={wrapRef}>
             {scene3dFailed ? (
             <div className="em-board-frame" style={{ width: BOARD_W * scale, height: BOARD_H * scale }}>
               <div className="em-board" style={{ width: BOARD_W, height: BOARD_H, transform: `scale(${scale})` }}>
@@ -447,36 +461,54 @@ export default function EnterpriseMap({ transformation }) {
             ) : (
               <Suspense fallback={<div className="em-map3d-loading">Loading interactive 3D map…</div>}>
                 <EnterpriseMap3D
-                  nodes={nodes}
-                  edges={edgePaths}
-                  positions={positions}
-                  visibleLabels={visibleLabels}
+                  world={world}
                   lens={activeLens}
                   lensNodes={lensNodes}
                   selectedId={selectedId}
                   neighborIds={neighborIds}
+                  selectedRoleKey={selectedRoleKey}
+                  layer={layer}
                   running={running}
-                  onSelect={setSelectedId}
+                  onSelect={(id) => { setSelectedRoleKey(null); setSelectedId(id); }}
+                  onSelectRole={(key) => { setSelectedId(null); setSelectedRoleKey((current) => (current === key ? null : key)); }}
                   onFail={() => setScene3dFailed(true)}
                 />
               </Suspense>
             )}
           </div>
           {!scene3dFailed ? (
-            <div className="em-a11y-nodes" aria-label="Map nodes">
-              {nodes.map((node) => (
-                <button
-                  key={node.id}
-                  type="button"
-                  className="em-a11y-node"
-                  aria-pressed={selectedId === node.id}
-                  data-status={node.status}
-                  onClick={() => setSelectedId(node.id)}
-                >
-                  {node.label} — {node.status_label}
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="em-a11y-nodes" aria-label="Map nodes">
+                {nodes.map((node) => (
+                  <button
+                    key={node.id}
+                    type="button"
+                    className="em-a11y-node"
+                    aria-pressed={selectedId === node.id}
+                    data-status={node.status}
+                    onClick={() => { setSelectedRoleKey(null); setSelectedId(node.id); }}
+                  >
+                    {node.label} — {node.status_label}
+                  </button>
+                ))}
+              </div>
+              {world.roles.length ? (
+                <div className="em-a11y-nodes" aria-label="Control gallery roles">
+                  {world.roles.map((role) => (
+                    <button
+                      key={role.key}
+                      type="button"
+                      className="em-a11y-node em-a11y-role"
+                      aria-pressed={selectedRoleKey === role.key}
+                      data-role={role.key}
+                      onClick={() => { setSelectedId(null); setSelectedRoleKey(role.key); }}
+                    >
+                      {role.label} — {role.statusText}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </>
           ) : null}
         </div>
 
@@ -566,6 +598,57 @@ export default function EnterpriseMap({ transformation }) {
                 <button type="button" className="em-primary" onClick={() => navigate(selected.action.route)}>{selected.action.label}</button>
               ) : null}
               <div className="em-hint">Click another node to switch · Esc closes</div>
+            </div>
+          </aside>
+        ) : null}
+
+        {selectedRole ? (
+          <aside className="em-drawer em-role-drawer" role="dialog" aria-label={selectedRole.name}>
+            <div className="em-drawer-head">
+              <span className="em-node-tile">{selectedRole.label}</span>
+              <div className="em-drawer-title-wrap">
+                <div className="em-drawer-title">{selectedRole.name}</div>
+                <div className="em-drawer-sub">Control gallery · {selectedRole.statusText}</div>
+              </div>
+              <button type="button" className="em-drawer-close" aria-label="Close role details" onClick={() => setSelectedRoleKey(null)}>×</button>
+            </div>
+            <div className="em-drawer-body">
+              <span className={`em-status-pill ${selectedRole.active ? "is-live" : ""}`}><i />{selectedRole.statusText}</span>
+              {selectedRole.description ? <p className="em-summary">{selectedRole.description}</p> : null}
+              {selectedRole.effect ? (
+                <div>
+                  <div className="em-small-label">What it does</div>
+                  <p className="em-summary">{selectedRole.effect}</p>
+                </div>
+              ) : null}
+              {selectedRole.note ? <p className="em-summary">{selectedRole.note}</p> : null}
+              {selectedRole.sources.length ? (
+                <div>
+                  <div className="em-small-label">Fed by</div>
+                  <div className="em-chips">{selectedRole.sources.map((source) => <span key={source}>{source}</span>)}</div>
+                </div>
+              ) : null}
+              {selectedRole.prerequisites.length ? (
+                <div>
+                  <div className="em-small-label">Requirements</div>
+                  <div className="em-flow-list">
+                    {selectedRole.prerequisites.map((row, index) => (
+                      <div key={`${row.label}-${index}`} className={`em-flow-row ${row.passed ? "" : "is-blocked"}`}>
+                        <span>{row.passed ? "✓" : "○"} {row.label}</span>
+                        <strong>{row.actual}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : selectedRole.failed.length ? (
+                <div>
+                  <div className="em-small-label">Still missing</div>
+                  <div className="em-chips">{selectedRole.failed.map((item) => <span key={item}>{item}</span>)}</div>
+                </div>
+              ) : null}
+            </div>
+            <div className="em-drawer-foot">
+              <div className="em-hint">Click another role to switch · Esc closes</div>
             </div>
           </aside>
         ) : null}
