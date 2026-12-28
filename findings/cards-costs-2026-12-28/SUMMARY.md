@@ -1,5 +1,7 @@
 # Platform cards & dynamic module costs — 2026-12-28
 
+**Production:** code release `85e66e9`; `/version.json` = `85e66e9`, health/login 200, `deploy/deploy.sh --check` in sync. Deploy/smoke logs: `deploy-85e66e9.log`, `smoke-85e66e9.log`.
+
 ## (1) Add/Upgrade platform cards
 
 - Removed the category / risk descriptor line under every platform card (`.studio-part__meta` no longer rendered). Cards now show only the platform name and status badge.
