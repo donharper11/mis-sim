@@ -1,0 +1,9 @@
+infrastructure studio proof passed
+1. studio lists 13 live infrastructure options in need groups ['PLATFORM', 'SUPPLY CHAIN', 'DATA'], statuses ['available', 'live', 'locked', 'ordered'], no POC catalogue strings
+2. live option (Integration platform) shows existing dependency edges and status, no purchase action and no fabricated metrics
+3. locked option (supplier_exchange) shows its existing Strategy gate and cannot be added
+4. available option (Data lake) validates required rollout/cut-over/train/licences, shows existing tier/add-ons, drafts in plan tray and switches Now/Plan/At go-live
+5. studio save persisted the existing model_buy contract (rollout, cut-over, train, licences, tier, add-ons) and preserved non-infrastructure decisions
+6. reload showed the saved plan; remove + save persisted removal without touching other decisions
+7. studio responsive sweep passed at 1440/1280/1024/720 with no overflow, offscreen controls or clipped text
+8. WebGL fallback workbench renders current estate and blueprint bay and keeps live selection + purchase fields usable
