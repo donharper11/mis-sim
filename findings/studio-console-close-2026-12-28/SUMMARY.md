@@ -2,6 +2,8 @@
 
 Follow-up to the inspector close work: the Add or upgrade page now also has a visible, closeable right rail.
 
+**Production:** code release `2fc9c71`; `/version.json` = `2fc9c71`, health/login 200, `deploy/deploy.sh --check` in sync. Deploy/smoke logs: `deploy-2fc9c71.log`, `smoke-2fc9c71.log`.
+
 ## What changed
 
 - Added a high-contrast **`× Close`** button on the Add/upgrade right configuration console (`.studio-console`), styled identically to the View estate / Enterprise Map inspector close control: blue pill, white text, white border, shadow, hover/focus states.
