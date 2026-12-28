@@ -2,6 +2,8 @@
 
 Follow-up fixes after review of the closeable-inspector build.
 
+**Production:** code release `aa4ca39`; `/version.json` = `aa4ca39`, health/login 200, `deploy/deploy.sh --check` in sync. Deploy/smoke logs: `deploy-aa4ca39.log`, `smoke-aa4ca39.log`.
+
 ## Fixes
 
 ### (a) Close button now clearly visible

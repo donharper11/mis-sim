@@ -1,0 +1,7 @@
+2026-12-29T04:26:59+08:00 releasing aa4ca39 (local was none, production was f09c4ec)
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+2026-12-29T04:27:08+08:00 live: local=aa4ca39 production=aa4ca39 public=aa4ca39 api=200
