@@ -141,6 +141,7 @@ export function mapLive(view) {
       adoption: option.adoption_text || "",
       roleTags: Array.isArray(option.role_tags) ? option.role_tags : [],
       systemRoles: Array.isArray(option.system_roles) ? option.system_roles : [],
+      hostingPlatform: option.platform || "",
       roleTooltip: option.role_tooltip || "",
       riskLabel: option.risk_label || "",
       glyphSrc: glyphSrcFor({

@@ -1,17 +1,20 @@
-"""Prove the Phase 3 IT Infrastructure Studio on the live option payload.
+"""Prove the IT Infrastructure server workbench on the live option payload.
 
 Run against disposable local services built from the seeded 0.9 demo database:
     DESIGN_BASE='http://127.0.0.1:3004' \\
     RESPONSIVE_OUT='/tmp/mis-sim-responsive-studio' \\
     python3 scripts/prove_infrastructure_studio.py
 
-The proof uses Section F (0.9 seeded demo), student M2-101. It checks:
-1. live infrastructure options grouped by live needs, no POC catalogue;
-2. live/locked/available inspection and existing dependency/gate text;
-3. existing purchase fields, validation, draft plan, tier/add-ons, save contract;
-4. persistence, non-infrastructure decisions preserved, remove + save;
-5. Now / Plan / At go-live modes;
-6. responsive sweep at 1440/1280/1024/720 and WebGL fallback workbench.
+Checks:
+1. Platform taxonomy: Base hosting platforms vs shared platforms; add-ons are modules;
+   no retired POC catalogue strings.
+2. Large close-up 3D server workbench canvas (not the Enterprise Map cutaway).
+3. Live hosting platform: Online / Ready lifecycle and unlocked application layer.
+4. Available server: tier, click-to-install modules with level bands, required rollout
+   fields, draft plan, save, provisioning state and persistence; optional tier/add-ons
+   persisted through existing model_buy; non-infrastructure decisions preserved.
+5. Shared platform component bench (Data lake).
+6. Responsive sweep at 1440/1280/1024/720 and WebGL fallback workbench.
 """
 
 from __future__ import annotations
@@ -30,6 +33,13 @@ STUDENT = os.environ.get("STUDIO_STUDENT", "M2-101")
 PASSWORD = os.environ.get("STUDIO_PASSWORD", "StudentPass!2026")
 SECTION_NAME = os.environ.get("STUDIO_SECTION", "Section F (0.9.0 Seeded Demo)")
 POC_STRINGS = ("VMware vSphere", "Wix", "Amazon EC2", "Add a new infrastructure", "View existing infrastructure")
+GROUP_NAMES = [
+    "BASE PLATFORM (HOSTING)",
+    "SHARED DATA PLATFORMS",
+    "INTEGRATION & MASTER DATA",
+    "COLLABORATION & KNOWLEDGE",
+    "EDGE & SUPPLIER EXCHANGE",
+]
 
 MEASURE = r"""() => {
   const vis = (el) => {
@@ -88,7 +98,7 @@ def sign_in(page):
     button.first.click()
     page.wait_for_timeout(900)
     page.wait_for_function("() => location.pathname !== '/login'")
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(500)
 
 
 def transformation_path(captured):
@@ -145,163 +155,154 @@ def main():
         page.wait_for_timeout(2400)
         expect(page.get_by_role("heading", name="IT infrastructure", exact=True)).to_be_visible()
         expect(page.locator(".studio-command")).to_be_visible()
-        expect(page.locator(".studio-stage canvas")).to_have_count(1)
+        expect(page.locator(".workbench-stage canvas")).to_have_count(1)
         expect(page.locator(".studio-console")).to_be_visible()
         expect(page.locator(".studio-tray")).to_be_visible()
         body = page.locator("body").inner_text()
         found_poc = [text for text in POC_STRINGS if text in body]
         if found_poc:
             problems.append(f"retired POC catalogue strings still rendered: {found_poc}")
-        groups = page.locator(".studio-group h2").all_inner_texts()
-        for need in ("PLATFORM", "SUPPLY CHAIN", "DATA"):
-            if need not in [row.upper() for row in groups]:
-                problems.append(f"live need group missing: {need}")
-        parts = page.locator(".studio-part")
-        part_count = parts.count()
-        statuses = parts.evaluate_all("els => els.map((el) => el.getAttribute('data-status'))")
-        if part_count < 10:
-            problems.append(f"too few live infrastructure options: {part_count}")
-        for status in ("available", "live", "locked"):
-            if status not in statuses:
-                problems.append(f"live option status absent: {status}")
-        infra_keys = set(parts.evaluate_all("els => els.map((el) => el.getAttribute('data-option-key'))"))
-        checks.append(f"studio lists {part_count} live infrastructure options in need groups {groups}, statuses {sorted(set(statuses))}, no POC catalogue strings")
 
-        # Live option inspection.
-        page.locator('.studio-part[data-option-key="integration"]').click()
-        page.wait_for_timeout(500)
-        expect(page.locator(".studio-console__title")).to_have_text("Integration platform")
-        expect(page.locator(".studio-console .studio-badge")).to_have_text("Live")
-        if page.locator(".studio-deps li").count() < 1:
-            problems.append("live option shows no existing dependency edges")
-        if page.get_by_role("button", name="Add to plan", exact=True).count():
-            problems.append("live option offers Add to plan")
-        if page.get_by_role("group", name="Rollout").count():
-            problems.append("live option offers purchase fields")
-        console_text = page.locator(".studio-console").inner_text()
-        for invented in ("ROI", "latency", "throughput", "probability"):
-            if invented.lower() in console_text.lower():
-                problems.append(f"console shows fabricated metric: {invented}")
-        checks.append("live option (Integration platform) shows existing dependency edges and status, no purchase action and no fabricated metrics")
+        group_names = [row.strip().upper() for row in page.locator(".studio-group h2").all_inner_texts()]
+        if group_names != GROUP_NAMES:
+            problems.append(f"platform taxonomy groups mismatch: {group_names}")
+        base_keys = page.locator('.studio-part[data-group="base"]').evaluate_all("els => els.map((el) => el.getAttribute('data-option-key'))")
+        if sorted(base_keys) != ["cloud", "hybrid_plat", "onprem"]:
+            problems.append(f"base hosting platform set mismatch: {base_keys}")
+        part_count = page.locator(".studio-part").count()
+        if part_count != 13:
+            problems.append(f"expected 13 live infrastructure platforms, got {part_count}")
+        if page.locator('.studio-part[data-option-key="data_mart"]').count():
+            problems.append("department data mart (application) appears in the infrastructure platform rail")
+        infra_keys = set(page.locator(".studio-part").evaluate_all("els => els.map((el) => el.getAttribute('data-option-key'))"))
 
-        # Locked option inspection.
-        locked = page.locator('.studio-part[data-status="locked"]').first
-        locked_key = locked.get_attribute("data-option-key")
-        locked.click()
+        canvas_box = page.locator(".workbench-stage canvas").first.bounding_box()
+        if not canvas_box or canvas_box["width"] < 560 or canvas_box["height"] < 560:
+            problems.append(f"3D workbench canvas is not dominant/large enough: {canvas_box}")
+        checks.append(f"taxonomy locked: {part_count} live platforms in {len(GROUP_NAMES)} groups; base hosting = {sorted(base_keys)}; data mart stays an application; no POC catalogue strings")
+
+        # Current live hosting platform -> Online + application layer unlocked.
+        expect(page.locator(".studio-console__title")).to_have_text("Hybrid platform")
+        expect(page.locator(".workbench-state")).to_contain_text("Online · Ready")
+        expect(page.get_by_role("button", name="Open Applications", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="Install application", exact=True)).to_be_visible()
+        expect(page.locator(".workbench-apps__list")).to_contain_text("Sage 300")
+        checks.append(f"live hosting platform (Hybrid platform) shows Online · Ready and unlocks the application layer with existing apps; workbench canvas is {round(canvas_box['width'])}×{round(canvas_box['height'])} px")
+
+        # Shared data platform bench.
+        page.locator('.studio-part[data-option-key="lake"]').click()
+        page.wait_for_timeout(600)
+        expect(page.locator(".studio-console__title")).to_have_text("Data lake")
+        expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
+        expect(page.locator(".studio-module")).to_have_count(5)
+        expect(page.locator(".studio-console__meta")).to_contain_text("Tier:")
+        expect(page.locator(".workbench-apps")).to_contain_text("Application hosting uses a base platform")
+        checks.append("shared platform (Data lake) opens a large component bench with its 5 installable modules, tier and lead time, separate from base hosting apps")
+
+        # Base hosting server: click-to-install in 3D, level bands, tier, save/lifecycle.
+        page.locator('.studio-part[data-option-key="cloud"]').click()
+        page.wait_for_timeout(600)
+        expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
+        expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
+        expect(page.locator(".studio-module")).to_have_count(4)
+        expect(page.locator(".studio-console__meta")).to_contain_text("Tier:")
+        expect(page.locator(".workbench-apps")).to_contain_text("Applications unlock when this platform is online")
+        box = page.locator(".workbench-stage canvas").first.bounding_box()
+        installed_before = page.locator('.studio-addon-toggle[aria-pressed="true"]').count()
+        clicked_3d = None
+        for fy in (0.38, 0.48, 0.58, 0.66, 0.74, 0.82):
+            for fx in (0.25, 0.35, 0.45, 0.55, 0.65, 0.75):
+                page.mouse.click(box["x"] + box["width"] * fx, box["y"] + box["height"] * fy)
+                page.wait_for_timeout(100)
+                installed_now = page.locator('.studio-addon-toggle[aria-pressed="true"]').count()
+                if installed_now != installed_before:
+                    clicked_3d = (round(fx, 2), round(fy, 2), installed_now)
+                    break
+            if clicked_3d:
+                break
+        if not clicked_3d:
+            problems.append("clicking 3D server bays/modules did not install a module")
+        # Reset draft by switching away and back.
+        page.locator('.studio-part[data-option-key="lake"]').click()
+        page.wait_for_timeout(250)
+        page.locator('.studio-part[data-option-key="cloud"]').click()
         page.wait_for_timeout(400)
-        expect(page.locator(".studio-console .studio-badge")).to_have_text("Locked")
-        if page.get_by_role("button", name="Add to plan", exact=True).count():
-            problems.append("locked option offers Add to plan")
-        gate_text = page.locator(".studio-gate").inner_text()
-        if "strategy gate" not in gate_text.lower():
-            problems.append(f"locked option does not show its existing Strategy gate: {gate_text[:160]}")
-        expect(page.get_by_role("button", name="Open in Strategy", exact=True)).to_be_visible()
-        checks.append(f"locked option ({locked_key}) shows its existing Strategy gate and cannot be added")
+        page.locator(".studio-module").filter(has_text="Integration and master data").locator(".studio-addon-toggle").click()
+        page.wait_for_timeout(200)
+        page.locator(".studio-module").filter(has_text="Analytics and AI").locator(".studio-addon-toggle").click()
+        page.wait_for_timeout(200)
+        page.get_by_label("Analytics and AI level").fill("75")
+        page.locator(".studio-console").get_by_role("group", name="Tier").get_by_role("button").filter(has_text="Advanced").click()
+        page.wait_for_timeout(400)
+        expect(page.locator(".studio-console__meta")).to_contain_text("Tier: Advanced")
+        expect(page.locator(".studio-console")).to_contain_text("75% · Advanced")
+        expect(page.locator(".workbench-legend")).to_contain_text("Integration and master data 50%")
+        expect(page.locator(".workbench-legend")).to_contain_text("Analytics and AI 75%")
+        checks.append(f"base server setup: 3D canvas click installed a module at {clicked_3d}; DOM toggles/sliders install Integration 50% and Analytics 75% (Advanced band); tier switch works; existing apps stay locked until online")
 
-        # Available option: validation, purchase fields, draft plan, modes, save.
-        available_keys = page.locator('.studio-part[data-status="available"]').evaluate_all("els => els.map((el) => el.getAttribute('data-option-key'))")
-        option_key = "lake" if "lake" in available_keys else (available_keys[0] if available_keys else None)
-        if not option_key:
-            raise SystemExit("No available infrastructure option in the seeded studio")
-        page.locator(f'.studio-part[data-option-key="{option_key}"]').click()
-        page.wait_for_timeout(500)
-        option_title = page.locator(".studio-console__title").inner_text()
-        expect(page.locator(".studio-console .studio-badge")).to_have_text("Available")
-        expect(page.locator(".studio-console").get_by_role("group", name="Rollout")).to_be_visible()
-        expect(page.locator(".studio-console").get_by_role("group", name="Cut-over")).to_be_visible()
-        expect(page.get_by_label("People trained, percent")).to_be_visible()
-        expect(page.get_by_label("Licences, percent")).to_be_visible()
-        if page.locator(".studio-console").get_by_role("group", name="Tier").count() < 1:
-            problems.append("existing tier decision fields are not shown")
-        addons = page.locator(".studio-addon input[type=range]")
-        if addons.count() < 1:
-            problems.append("existing add-on decision fields are not shown")
         page.get_by_role("button", name="Add to plan", exact=True).click()
         page.wait_for_timeout(200)
         expect(page.locator(".studio-error")).to_contain_text("Choose a rollout")
         page.locator(".studio-console").get_by_role("group", name="Rollout").get_by_role("button").first.click()
         page.locator(".studio-console").get_by_role("group", name="Cut-over").get_by_role("button").first.click()
-        page.get_by_label("People trained, percent").fill("60")
-        page.get_by_label("Licences, percent").fill("80")
-        tier_group = page.locator(".studio-console").get_by_role("group", name="Tier")
-        if tier_group.count():
-            standard = tier_group.get_by_role("button").filter(has_text="Standard")
-            if standard.count():
-                standard.first.click()
-        addon_key = None
-        if addons.count():
-            addon_key = addons.first.get_attribute("aria-label")
-            addons.first.fill("50")
+        page.get_by_label("People trained, percent").fill("70")
+        page.get_by_label("Licences, percent").fill("90")
         page.get_by_role("button", name="Add to plan", exact=True).click()
         page.wait_for_timeout(300)
-        expect(page.get_by_role("button", name="Update plan item", exact=True)).to_be_visible()
-        plan_item = page.locator(f'.studio-plan-list li[data-option-key="{option_key}"]')
-        expect(plan_item).to_contain_text("Draft")
-        expect(page.get_by_role("button", name="Save plan", exact=True)).to_be_enabled()
-
-        # Modes: Now / At go-live / Plan.
-        page.get_by_role("button", name="At go-live", exact=True).click()
-        expect(page.get_by_role("button", name="At go-live", exact=True)).to_have_attribute("aria-pressed", "true")
-        expect(page.locator(".studio-golive")).to_contain_text("Scheduled go-live:")
-        expect(page.locator(".studio-stage canvas")).to_have_count(1)
-        page.get_by_role("button", name="Now", exact=True).click()
-        expect(page.get_by_role("button", name="Now", exact=True)).to_have_attribute("aria-pressed", "true")
-        page.get_by_role("button", name="Plan", exact=True).click()
-        expect(page.get_by_role("button", name="Plan", exact=True)).to_have_attribute("aria-pressed", "true")
-        checks.append(f"available option ({option_title}) validates required rollout/cut-over/train/licences, shows existing tier/add-ons, drafts in plan tray and switches Now/Plan/At go-live")
-
+        cloud_plan = page.locator('.studio-plan-list li[data-option-key="cloud"]')
+        expect(cloud_plan).to_contain_text("Draft")
+        expect(cloud_plan).to_contain_text("Ready round")
+        expect(page.locator(".workbench-state")).to_contain_text("Draft configuration")
         before = fetch_transformation(page, transformation_path(captured))
         before_preserved = non_infra_commands(before.get("decisions"), infra_keys)
 
         page.get_by_role("button", name="Save plan", exact=True).click()
         page.wait_for_timeout(1500)
         expect(page.locator(".studio-status")).to_contain_text("Saved for this round")
-        expect(plan_item).to_contain_text("In plan")
-        expect(page.locator(".studio-console .studio-badge")).to_have_text("On order")
+        expect(page.locator(".workbench-state")).to_contain_text("Provisioning / installing · ready round")
+        expect(page.locator(".studio-golive")).to_contain_text("Scheduled go-live: round")
+        expect(cloud_plan).to_contain_text("Provisioning")
+        expect(page.locator(".workbench-apps")).to_contain_text("Applications unlock when this platform is online")
 
         after = fetch_transformation(page, transformation_path(captured))
-        buys = [row for row in (after.get("decisions") or []) if row.get("op") == "model_buy" and row.get("option") == option_key]
+        buys = [row for row in (after.get("decisions") or []) if row.get("op") == "model_buy" and row.get("option") == "cloud"]
         if len(buys) != 1:
-            problems.append(f"saved infrastructure buy not found exactly once for {option_key}: {len(buys)}")
+            problems.append(f"saved cloud buy not found exactly once: {len(buys)}")
         else:
             buy = buys[0]
-            for field in ("rollout", "cutover", "train", "licences"):
-                if buy.get(field) in (None, ""):
-                    problems.append(f"saved buy missing required field {field}: {buy}")
-            if abs(float(buy.get("train", 0)) - 0.6) > 0.001 or abs(float(buy.get("licences", 0)) - 0.8) > 0.001:
-                problems.append(f"saved buy train/licences mismatch: {buy}")
-            if buy.get("tier") != "standard":
-                problems.append(f"saved buy tier mismatch: {buy.get('tier')}")
-            if not buy.get("addons"):
-                problems.append(f"saved buy did not persist add-on levels: {buy}")
+            if buy.get("tier") != "advanced":
+                problems.append(f"saved cloud tier mismatch: {buy.get('tier')}")
+            if buy.get("addons") != {"integration": 50, "analytics": 75}:
+                problems.append(f"saved cloud add-ons mismatch: {buy.get('addons')}")
+            if abs(float(buy.get("train", 0)) - 0.7) > 0.001 or abs(float(buy.get("licences", 0)) - 0.9) > 0.001:
+                problems.append(f"saved cloud train/licences mismatch: {buy}")
         after_preserved = non_infra_commands(after.get("decisions"), infra_keys)
         dropped = [row for row in before_preserved if row not in after_preserved]
         if dropped:
             problems.append(f"saving the studio dropped existing non-infrastructure decisions: {dropped[:2]}")
-        checks.append("studio save persisted the existing model_buy contract (rollout, cut-over, train, licences, tier, add-ons) and preserved non-infrastructure decisions")
+        checks.append("save persisted model_buy (cloud, rollout, cut-over, train 0.7, licences 0.9, advanced tier, integration 50, analytics 75); server moved to Provisioning · ready round; apps stayed locked; existing decisions preserved")
 
-        # Reload persistence and remove + save.
         page.reload()
         page.wait_for_timeout(2300)
-        expect(page.locator(f'.studio-plan-list li[data-option-key="{option_key}"]')).to_contain_text("In plan")
-        page.locator(f'.studio-part[data-option-key="{option_key}"]').click()
-        page.wait_for_timeout(400)
-        expect(page.locator(".studio-console .studio-badge")).to_have_text("On order")
+        expect(page.locator('.studio-plan-list li[data-option-key="cloud"]')).to_contain_text("Provisioning")
+        page.locator('.studio-part[data-option-key="cloud"]').click()
+        page.wait_for_timeout(500)
+        expect(page.locator(".workbench-state")).to_contain_text("Provisioning / installing · ready round")
         page.get_by_role("button", name="Remove from plan", exact=True).click()
         page.wait_for_timeout(250)
         page.get_by_role("button", name="Save plan", exact=True).click()
         page.wait_for_timeout(1500)
         expect(page.locator(".studio-status")).to_contain_text("Saved for this round")
-        if page.locator(f'.studio-plan-list li[data-option-key="{option_key}"]').count():
-            problems.append("removed infrastructure buy still appears in the plan tray")
+        if page.locator('.studio-plan-list li[data-option-key="cloud"]').count():
+            problems.append("removed cloud plan item still appears")
         after_remove = fetch_transformation(page, transformation_path(captured))
-        if any(row.get("op") == "model_buy" and row.get("option") == option_key for row in (after_remove.get("decisions") or [])):
-            problems.append("removed infrastructure buy still persisted")
+        if any(row.get("op") == "model_buy" and row.get("option") == "cloud" for row in (after_remove.get("decisions") or [])):
+            problems.append("removed cloud buy still persisted")
         remove_preserved = non_infra_commands(after_remove.get("decisions"), infra_keys)
         dropped = [row for row in before_preserved if row not in remove_preserved]
         if dropped:
-            problems.append(f"removing the infrastructure buy dropped existing non-infrastructure decisions: {dropped[:2]}")
-        checks.append("reload showed the saved plan; remove + save persisted removal without touching other decisions")
+            problems.append(f"removing the cloud buy dropped existing decisions: {dropped[:2]}")
+        checks.append("reload showed the provisioning server; remove + save persisted removal without dropping other decisions")
 
         # Responsive sweep.
         for width, height in ((1440, 1000), (1280, 900), (1024, 820), (720, 900)):
@@ -316,9 +317,9 @@ def main():
                 problems.append(f"/infrastructure offscreen controls at {width}: {measure['offscreen'][:4]}")
             if measure["clipped"]:
                 problems.append(f"/infrastructure clipped text at {width}: {measure['clipped'][:4]}")
-            if page.locator(".studio-stage canvas").count() != 1:
+            if page.locator(".workbench-stage canvas").count() != 1:
                 problems.append(f"/infrastructure 3D canvas missing at {width}")
-        checks.append("studio responsive sweep passed at 1440/1280/1024/720 with no overflow, offscreen controls or clipped text")
+        checks.append("workbench responsive sweep passed at 1440/1280/1024/720 with no overflow, offscreen controls or clipped text")
 
         if page_errors:
             problems.append(f"page errors during studio checks: {page_errors[:4]}")
@@ -340,13 +341,16 @@ def main():
         fallback_page.goto(BASE + "/infrastructure")
         fallback_page.wait_for_timeout(2300)
         expect(fallback_page.locator(".studio-fallback")).to_be_visible()
-        if fallback_page.locator(".studio-stage canvas").count():
+        if fallback_page.locator(".workbench-stage canvas").count():
             problems.append("WebGL fallback still rendered a canvas")
-        fallback_page.locator(".studio-fallback button").filter(has_text="Data lake").first.click()
-        fallback_page.wait_for_timeout(400)
-        expect(fallback_page.locator(".studio-console__title")).to_have_text("Data lake")
+        fallback_page.locator(".studio-fallback button").filter(has_text="Public cloud").first.click()
+        fallback_page.wait_for_timeout(300)
+        fallback_page.locator(".studio-fallback button").filter(has_text="Integration and master data").first.click()
+        fallback_page.wait_for_timeout(300)
+        expect(fallback_page.locator(".studio-console__title")).to_have_text("Public cloud")
+        expect(fallback_page.locator('.studio-addon-toggle[aria-pressed="true"]')).to_have_count(1)
         expect(fallback_page.locator(".studio-console").get_by_role("group", name="Rollout")).to_be_visible()
-        checks.append("WebGL fallback workbench renders current estate and blueprint bay and keeps live selection + purchase fields usable")
+        checks.append("WebGL fallback renders the platform list and module controls, keeping selection/install/purchase fields usable")
         fallback_context.close()
         browser.close()
 

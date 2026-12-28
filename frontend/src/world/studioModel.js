@@ -1,5 +1,5 @@
 // Adapter for the IT Infrastructure Studio. Reads only the existing
-// transformation payload; never computes new financial or role outcomes.
+// transformation payload; no new rules or calculations.
 
 function list(value) {
   return Array.isArray(value) ? value : [];
@@ -21,13 +21,35 @@ function roleMatches(role, tags) {
   });
 }
 
+function roundInText(text, fallback) {
+  const match = String(text || "").match(/round\s+(\d+)/i);
+  return match ? Number(match[1]) : fallback;
+}
+
+function groupFor(product) {
+  if (product.hostingPlatform) return "base";
+  if (product.id === "integration" || product.id === "mdm") return "integration";
+  if (product.needId === 7) return "data";
+  if (product.id === "collab" || product.id === "knowledge") return "collab";
+  return "edge";
+}
+
+function applianceFor(group, product) {
+  if (group === "base") return "server";
+  if (group === "data") return "storage";
+  if (group === "integration") return "hub";
+  if (group === "collab") return "appliance";
+  if (product.id === "edge_kit") return "edge";
+  return "gateway";
+}
+
 export function buildStudioModel(live) {
   const rawMap = live?.map || {};
   const rawNodes = list(rawMap.nodes);
   const rawEdges = list(rawMap.edges);
   const nodeById = Object.fromEntries(rawNodes.map((node) => [node.id, node]));
-  const products = list(live?.products).filter((product) => product.assetClass === "infrastructure");
-  const productByKey = Object.fromEntries(products.map((product) => [product.id, product]));
+  const allProducts = list(live?.products);
+  const products = allProducts.filter((product) => product.assetClass === "infrastructure");
   const roles = list(live?.systemTypes?.roles || rawMap?.diagnostics?.system_types?.roles);
   const buys = list(live?.buys);
   const buyByOption = Object.fromEntries(buys.map((buy) => [buy.option, buy]));
@@ -35,36 +57,26 @@ export function buildStudioModel(live) {
   const tiers = list(decisionFields.tiers);
   const addons = list(decisionFields.addons);
   const addonScale = decisionFields.addon_scale || { min: 0, max: 100, step: 5 };
-
-  const currentSystems = rawNodes.filter((node) => {
-    if (!["live", "inherited", "planned"].includes(node.status)) return false;
-    if (["unit", "external", "decision"].includes(node.cluster)) return false;
-    if (node.kind === "inherited") return true;
-    return node.asset_class === "infrastructure" || productByKey[node.key]?.assetClass === "infrastructure";
-  });
-  const currentIds = new Set(currentSystems.map((node) => node.id));
-  const currentEdges = rawEdges.filter((edge) => currentIds.has(edge.from) && currentIds.has(edge.to));
+  const round = Number(live?.round || 1);
   const units = rawNodes.filter((node) => node.cluster === "unit");
 
   const options = products.map((product) => {
     const nodeId = `opt:${product.id}`;
     const mapNode = nodeById[nodeId] || null;
     const buy = buyByOption[product.id] || null;
+    const hosting = Boolean(product.hostingPlatform) || mapNode?.cluster === "platform";
+    const group = hosting ? "base" : groupFor(product);
     const deps = rawEdges.filter((edge) => edge.from === nodeId || edge.to === nodeId).map((edge) => {
       const incoming = edge.to === nodeId;
       const otherId = incoming ? edge.from : edge.to;
       const otherNode = nodeById[otherId] || null;
       return {
         id: edge.id,
-        from: edge.from,
-        to: edge.to,
         incoming,
         otherId,
         otherLabel: otherNode?.label || otherId.replace(/^opt:/, ""),
         otherKey: otherNode?.key || otherId.replace(/^opt:/, ""),
-        otherKind: otherNode?.kind || "",
         state: edge.state || "active",
-        lens: edge.lens || "data",
         label: edge.label || "",
         volume: edge.volume_label || "",
       };
@@ -78,17 +90,20 @@ export function buildStudioModel(live) {
     const roleTags = [...list(product.roleTags), ...list(product.systemRoles)];
     const roleKeys = roles.filter((role) => roleMatches(role, roleTags)).map((role) => role.key);
     const status = product.status || "locked";
+    const lead = Number(product.lead || 1);
+    const readyRound = status === "live" || status === "ordered"
+      ? roundInText(product.statusText, status === "live" ? null : round + lead)
+      : round + lead;
     const locked = Boolean(live?.locked);
-    const unitsText = unitLabels.length ? unitLabels.join(", ") : "No units listed";
     return {
       id: product.id,
       key: product.id,
       label: product.name || product.id,
       needId: product.needId,
-      needName: product.needName || "Other",
+      needName: product.needName || "Platform",
       category: product.cat || product.type || "Infrastructure",
       kindLabel: product.type || "Infrastructure",
-      riskLabel: product.riskLabel || list(product.tags).find((tag) => /risk/i.test(tag)) || "",
+      riskLabel: product.riskLabel || "",
       status,
       statusText: product.statusText || status,
       summary: mapNode?.summary || product.what || "",
@@ -99,15 +114,17 @@ export function buildStudioModel(live) {
       capabilities: list(product.needs || product.capabilities),
       units: unitLabels,
       unitIds,
-      unitsText,
+      unitsText: unitLabels.length ? unitLabels.join(", ") : "No units listed",
       roleKeys,
       roleTooltip: product.roleTooltip || "",
       roleTags,
       capexText: product.capexText || "",
       opexText: product.perText || "",
-      leadText: product.readyText || (product.lead ? `${product.lead} round${product.lead === 1 ? "" : "s"}` : ""),
-      lead: Number(product.lead || 1),
+      leadText: product.readyText || (lead === 1 ? "1 round" : `${lead} rounds`),
+      lead,
       goliveRound: product.goliveRound,
+      readyRound,
+      liveRound: status === "live" ? roundInText(product.statusText, null) : null,
       fitText: product.fitText || "",
       slipText: product.slip || "",
       adoptionText: product.adoption || "",
@@ -116,17 +133,11 @@ export function buildStudioModel(live) {
       addable: status === "available" && !locked,
       editable: (status === "available" || status === "ordered") && !locked,
       owned: status === "live",
+      hosting,
+      hostingPlatform: product.hostingPlatform || (hosting ? product.id : ""),
+      group,
+      appliance: applianceFor(group, product),
       deps,
-      node: mapNode || {
-        id: nodeId,
-        key: product.id,
-        label: product.name || product.id,
-        short_label: product.name || product.id,
-        kind: "option",
-        status,
-        cluster: "operations",
-        asset_class: "infrastructure",
-      },
       tiers,
       addons: addons.filter((addon) => !list(addon.exclude_needs).includes(product.needId)),
       addonScale,
@@ -134,51 +145,55 @@ export function buildStudioModel(live) {
   });
 
   const optionByKey = Object.fromEntries(options.map((option) => [option.key, option]));
-  const needOrder = list(live?.needs);
-  const groups = [];
-  const seen = new Set();
-  for (const need of needOrder) {
-    const rows = options.filter((option) => option.needId === need.id);
-    if (rows.length) {
-      groups.push({ id: need.id, name: need.name, options: rows });
-      seen.add(need.id);
-    }
-  }
-  for (const option of options) {
-    if (seen.has(option.needId)) continue;
-    let group = groups.find((row) => row.id === option.needId);
-    if (!group) {
-      group = { id: option.needId, name: option.needName, options: [] };
-      groups.push(group);
-    }
-    group.options.push(option);
-  }
+  const groupDefs = [
+    ["base", "Base platform (hosting)"],
+    ["data", "Shared data platforms"],
+    ["integration", "Integration & master data"],
+    ["collab", "Collaboration & knowledge"],
+    ["edge", "Edge & supplier exchange"],
+  ];
+  const groups = groupDefs.map(([key, name]) => ({
+    key,
+    name,
+    options: options.filter((option) => option.group === key),
+  })).filter((group) => group.options.length);
 
-  const decisionHub = nodeById["decision:hub"] || null;
-  const kpis = {
-    metrics: list(decisionHub?.metrics),
-    meta: {
-      demand: rawMap?.meta?.material_volume_text || "",
-      kpiMeasures: rawMap?.meta?.kpi_measures != null ? String(rawMap.meta.kpi_measures) : "",
-      entities: rawMap?.meta?.entity_count != null ? String(rawMap.meta.entity_count) : "",
-    },
-  };
+  const baseOptions = options.filter((option) => option.hosting);
+  const currentBase = baseOptions.find((option) => option.status === "live")
+    || baseOptions.find((option) => option.status === "ordered")
+    || null;
+  const currentPlatformLabel = live?.platform || "Legacy server room";
+
+  const inheritedApps = list(live?.baseline?.assets)
+    .filter((asset) => asset.asset_class === "application")
+    .map((asset) => ({ id: asset.key, label: asset.name, status: "inherited", statusText: "Inherited", inherited: true }));
+  const productApps = allProducts
+    .filter((product) => product.assetClass === "application" && ["live", "ordered"].includes(product.status))
+    .map((product) => ({
+      id: product.id,
+      label: product.name || product.id,
+      status: product.status,
+      statusText: product.statusText || product.status,
+      inherited: false,
+    }));
+  const hostedApps = [...inheritedApps, ...productApps];
 
   return {
     options,
     optionByKey,
     groups,
-    currentSystems,
-    currentEdges,
-    units,
+    baseOptions,
+    currentBase,
+    currentPlatformLabel,
+    hostedApps,
+    applications: productApps,
     roles,
-    kpis,
     rawMap,
     meta: rawMap?.meta || {},
     tiers,
     addons,
     addonScale,
-    needs: needOrder,
+    round,
   };
 }
 
