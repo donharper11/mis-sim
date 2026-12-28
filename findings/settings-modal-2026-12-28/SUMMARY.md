@@ -1,5 +1,7 @@
 # Add/upgrade large settings modal — 2026-12-28
 
+**Production:** code release `10753f9`; `/version.json` = `10753f9`, health/login 200, `deploy/deploy.sh --check` in sync. Deploy/smoke logs: `deploy-10753f9.log`, `smoke-10753f9.log`.
+
 ## Decision
 
 Chose the **optional large-panel modal** over auto-opening a modal on every left-rail click.
