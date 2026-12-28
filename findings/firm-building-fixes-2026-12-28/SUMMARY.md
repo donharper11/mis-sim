@@ -2,6 +2,8 @@
 
 Correction after first firm-building review (Ampfield Energy case).
 
+**Production:** code release `8c32515`; `/version.json` = `8c32515`, health/login 200, `deploy/deploy.sh --check` in sync. Deploy/smoke logs: `deploy-8c32515.log`, `smoke-8c32515.log`.
+
 ## Fixes
 
 ### (a) Click a 3D component → clearly enlarge and zoom
