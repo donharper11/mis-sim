@@ -43,45 +43,74 @@ function collectMaterials(group) {
   return rows;
 }
 
-function buildShell(root) {
-  // Building shell: floor, back wall with workshop windows, partial side walls and roof frame.
-  const floorMat = stdShell(0xe7f0fa, 0.82, 0.08);
-  const wallMat = stdShell(0xdbe8f5, 0.78, 0.1);
-  const frameMat = stdShell(0x8fa8c1, 0.42, 0.5);
-  const glassMat = stdShell(0x24476b, 0.25, 0.55, { emissive: 0x18324f, emissiveIntensity: 0.25 });
-  const floor = addBox(root, 12.4, 0.18, 7.6, floorMat, 0, -0.1, 0.05);
-  floor.receiveShadow = false;
-  const grid = new THREE.GridHelper(12, 20, 0xc5d7e9, 0xd9e6f2);
+function buildShell(root, firmName) {
+  // Server-room cutaway shell: floor, solid walls, ceiling soffit, cable trays, lights and the firm sign.
+  const floorMat = stdShell(0xdde8f3, 0.82, 0.08);
+  const wallMat = stdShell(0xe6eef7, 0.78, 0.1);
+  const lowerWall = stdShell(0x9db2c8, 0.7, 0.2);
+  const trimMat = stdShell(0x7d97b2, 0.45, 0.45);
+  const darkMetal = stdShell(0x405a75, 0.55, 0.45);
+  const glassMat = stdShell(0x284d73, 0.22, 0.55, { emissive: 0x17324e, emissiveIntensity: 0.25 });
+
+  addBox(root, 12.6, 0.18, 7.8, floorMat, 0, -0.1, 0.05);
+  const grid = new THREE.GridHelper(12, 20, 0xb9cee2, 0xcfe0ef);
   grid.position.set(0, 0.005, 0.05);
-  grid.scale.z = 0.62;
+  grid.scale.z = 0.64;
   grid.material.transparent = true;
-  grid.material.opacity = 0.55;
+  grid.material.opacity = 0.65;
   root.add(grid);
-  // Back wall + window band.
-  addBox(root, 12.4, 4.35, 0.18, wallMat, 0, 2.08, -3.55);
-  addBox(root, 9.6, 1.05, 0.06, glassMat, 0, 2.7, -3.44);
-  for (let i = 0; i < 7; i += 1) addBox(root, 0.09, 1.15, 0.12, frameMat, -4.8 + i * 1.6, 2.7, -3.4);
-  addBox(root, 9.9, 0.1, 0.14, frameMat, 0, 3.28, -3.4);
-  addBox(root, 9.9, 0.1, 0.14, frameMat, 0, 2.12, -3.4);
-  for (let i = 0; i <= 8; i += 1) addBox(root, 0.12, 4.35, 0.22, frameMat, -6.1 + i * 1.525, 2.08, -3.5);
-  // Low side walls for a cutaway-building read.
-  addBox(root, 0.18, 1.15, 6.7, wallMat, -6.14, 0.55, 0.05);
-  addBox(root, 0.18, 1.15, 6.7, wallMat, 6.14, 0.55, 0.05);
-  // Roof frame beams.
-  for (const x of [-6.05, -4.0, -2.0, 0, 2.0, 4.0, 6.05]) {
-    addBox(root, 0.12, 0.14, 6.4, frameMat, x, 4.4, -0.25);
+
+  // Back wall with baseboard, panel seams and top trim.
+  addBox(root, 12.6, 4.35, 0.28, wallMat, 0, 2.08, -3.7);
+  addBox(root, 12.6, 0.42, 0.12, lowerWall, 0, 0.28, -3.53);
+  addBox(root, 12.6, 0.14, 0.18, trimMat, 0, 4.27, -3.55);
+  for (const x of [-4.2, -2.1, 2.1, 4.2]) addBox(root, 0.055, 3.5, 0.05, stdShell(0xc4d4e4), x, 2.2, -3.55);
+
+  // Solid side walls with cutaway front opening.
+  addBox(root, 0.25, 3.45, 7.45, wallMat, -6.3, 1.72, 0.08);
+  addBox(root, 0.25, 3.45, 7.45, wallMat, 6.3, 1.72, 0.08);
+  addBox(root, 0.27, 0.42, 7.45, lowerWall, -6.29, 0.28, 0.08);
+  addBox(root, 0.27, 0.42, 7.45, lowerWall, 6.29, 0.28, 0.08);
+  addBox(root, 0.28, 0.14, 7.45, trimMat, -6.28, 3.43, 0.08);
+  addBox(root, 0.28, 0.14, 7.45, trimMat, 6.28, 3.43, 0.08);
+  // Door on the left wall and a glazed panel on the right wall.
+  addBox(root, 0.07, 2.15, 1.02, darkMetal, -6.15, 1.18, 1.8);
+  addBox(root, 0.09, 0.05, 0.2, stdShell(0xd8e4f0, 0.3, 0.7), -6.1, 1.12, 2.18);
+  addBox(root, 0.07, 1.05, 2.1, glassMat, 6.15, 2.05, -0.6);
+  for (const z of [-1.65, -0.6, 0.45]) addBox(root, 0.09, 1.14, 0.08, trimMat, 6.12, 2.05, z);
+
+  // Ceiling soffits around the cutaway and recessed light strips.
+  addBox(root, 12.4, 0.16, 0.62, trimMat, 0, 4.13, -3.36);
+  addBox(root, 0.46, 0.16, 7.2, trimMat, -6.02, 4.13, 0.1);
+  addBox(root, 0.46, 0.16, 7.2, trimMat, 6.02, 4.13, 0.1);
+  for (const x of [-3.7, 0, 3.7]) {
+    addBox(root, 2.35, 0.07, 0.24, stdShell(0xf6fbff, 0.25, 0.05, { emissive: 0xffffff, emissiveIntensity: 0.75 }), x, 4.0, -1.35);
+    addBox(root, 2.45, 0.06, 0.32, darkMetal, x, 4.07, -1.35);
   }
-  addBox(root, 12.3, 0.16, 0.18, frameMat, 0, 4.4, -3.45);
-  addBox(root, 12.3, 0.16, 0.18, frameMat, 0, 4.4, 2.95);
-  const sign = makeLabel("QUELLIS ENERGY SYSTEMS · FIRM BUILDING", {
-    fontSize: 23,
-    color: "#172B4D",
+
+  // Wall-mounted cable trays and ventilation units.
+  addBox(root, 11.5, 0.09, 0.34, darkMetal, 0, 3.16, -3.35);
+  addBox(root, 11.5, 0.07, 0.22, stdShell(0xbfcfdf, 0.4, 0.5), 0, 3.27, -3.37);
+  const cableColors = [0x2f80ed, 0x1f9f9a, 0xe2a03f, 0x7a5af5];
+  for (let i = 0; i < 8; i += 1) {
+    addBox(root, 1.1, 0.035, 0.08, stdShell(cableColors[i % cableColors.length], 0.5, 0.2), -4.6 + i * 1.32, 3.22, -3.27);
+  }
+  for (const x of [-5.15, 5.15]) {
+    addBox(root, 0.82, 0.46, 0.12, stdShell(0xc9d7e6, 0.55, 0.35), x, 3.32, -3.5);
+    for (let i = 0; i < 4; i += 1) addBox(root, 0.66, 0.035, 0.04, darkMetal, x, 3.2 + i * 0.085, -3.43);
+  }
+
+  // Firm name sign mounted on the back wall.
+  const title = firmName ? firmName.toUpperCase() : "FIRM SERVER ROOM";
+  const sign = makeLabel(title, {
+    fontSize: 26,
+    color: "#17324F",
     border: "#9db8d6",
-    background: "rgba(255,255,255,.94)",
-    heightWorld: 0.34,
-    maxWidth: 560,
+    background: "rgba(255,255,255,.96)",
+    heightWorld: 0.42,
+    maxWidth: 640,
   });
-  sign.position.set(0, 4.0, -3.36);
+  sign.position.set(0, 3.66, -3.5);
   root.add(sign);
 }
 
@@ -117,11 +146,11 @@ function spreadGrid(count, padW, padD) {
   return positions;
 }
 
-export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelect, onFail }) {
+export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKey, onSelect, onFail }) {
   const hostRef = useRef(null);
   const apiRef = useRef(null);
   const latestRef = useRef({});
-  latestRef.current = { lens, estate, ops, selectedKey, onSelect };
+  latestRef.current = { lens, estate, ops, firmName, selectedKey, onSelect };
 
   useEffect(() => {
     const host = hostRef.current;
@@ -194,40 +223,50 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
     function buildInfrastructure(data) {
       const model = data.estate;
       for (const zone of model?.zones || []) {
-        const padMat = stdShell(0xc8dbed, 0.78, 0.15);
+        const padMat = stdShell(0xb9cde2, 0.82, 0.18);
         addBox(root, zone.w, 0.14, zone.d, padMat, zone.x, 0.02, zone.z);
+        addBox(root, zone.w, 0.02, 0.06, stdShell(0xe2a03f, 0.5, 0.2, { emissive: 0xe2a03f, emissiveIntensity: 0.15 }), zone.x, 0.11, zone.z + zone.d / 2 - 0.08);
         const edge = new THREE.LineSegments(
           new THREE.EdgesGeometry(new THREE.BoxGeometry(zone.w, 0.14, zone.d)),
           new THREE.LineBasicMaterial({ color: zone.color, transparent: true, opacity: 0.85 }),
         );
         edge.position.set(zone.x, 0.02, zone.z);
         root.add(edge);
-        addBox(root, zone.w * 0.86, 0.035, 0.07, stdShell(zone.color, 0.45, 0.3, { emissive: zone.color, emissiveIntensity: 0.2 }), zone.x, 0.11, zone.z + zone.d / 2 - 0.2);
+
+        // Open server-rack bay behind each zone's models.
+        const rackMat = stdShell(0x334960, 0.55, 0.42);
+        const backPanel = stdShell(0x3f5873, 0.72, 0.28);
+        const bayZ = zone.z - zone.d * 0.34;
+        addBox(root, zone.w * 0.74, 1.52, 0.08, backPanel, zone.x, 1.04, bayZ);
+        for (const dx of [-zone.w * 0.37, zone.w * 0.37]) addBox(root, 0.085, 1.62, 0.12, rackMat, zone.x + dx, 1.03, bayZ + 0.02);
+        addBox(root, zone.w * 0.78, 0.085, 0.16, rackMat, zone.x, 1.86, bayZ + 0.02);
+        addBox(root, zone.w * 0.64, 0.045, 0.06, stdShell(zone.color, 0.4, 0.25, { emissive: zone.color, emissiveIntensity: 0.4 }), zone.x, 1.81, bayZ + 0.1);
+
         const count = zone.options.length;
         const label = makeLabel(`${zone.label}${count ? "" : " · EMPTY"}`, {
-          fontSize: 21,
+          fontSize: 20,
           color: "#172B4D",
           border: hexColor(zone.color),
           background: "rgba(255,255,255,.95)",
-          heightWorld: 0.27,
+          heightWorld: 0.25,
           maxWidth: 330,
         });
-        label.position.set(zone.x, 1.72, zone.z - zone.d / 2 + 0.18);
+        label.position.set(zone.x, 2.28, zone.z - zone.d / 2 + 0.12);
         root.add(label);
 
         if (!count) continue;
         const offsets = spreadGrid(count, zone.w, zone.d);
         zone.options.forEach((item, index) => {
           const [dx, dz] = offsets[index];
-          const basePos = new THREE.Vector3(zone.x + dx, 0.25, zone.z + dz - 0.06);
+          const basePos = new THREE.Vector3(zone.x + dx, 0.25, zone.z + dz - 0.04);
           if (item.legacy) {
             const legacyGroup = new THREE.Group();
             legacyRack(legacyGroup, -0.36, 0, 0x7a8796);
             legacyRack(legacyGroup, 0.36, 0, 0x7a8796);
             legacyGroup.position.copy(basePos);
-            legacyGroup.scale.setScalar(0.78);
+            legacyGroup.scale.setScalar(0.86);
             root.add(legacyGroup);
-            registerObject("legacy", legacyGroup, 0.78, basePos, { hitW: 1.5, hitH: 1.0, hitD: 0.7, hitY: 0.45 });
+            registerObject("legacy", legacyGroup, 0.86, basePos, { hitW: 1.85, hitH: 1.25, hitD: 0.95, hitY: 0.6 });
             return;
           }
           const built = buildChassis(
@@ -237,12 +276,12 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
           );
           const group = built.group;
           group.position.copy(basePos);
-          group.scale.setScalar(0.3);
+          group.scale.setScalar(0.38);
           root.add(group);
-          registerObject(item.key, group, 0.3, basePos, { hitW: 0.95, hitH: 1.05, hitD: 0.78, hitY: 0.55, item });
+          registerObject(item.key, group, 0.38, basePos, { hitW: 1.3, hitH: 1.3, hitD: 1.02, hitY: 0.66, item });
           if (item.lifecycle === "provisioning") {
             const ring = new THREE.Mesh(
-              new THREE.TorusGeometry(0.46, 0.028, 8, 32),
+              new THREE.TorusGeometry(0.52, 0.03, 8, 32),
               new THREE.MeshBasicMaterial({ color: 0xe2a03f, transparent: true, opacity: 0.8 }),
             );
             ring.rotation.x = Math.PI / 2;
@@ -252,7 +291,6 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
           }
         });
       }
-      // Show "no owned platforms yet" prompt as a physical empty core? Already legacy item in base zone.
     }
 
     function buildOperations(data) {
@@ -290,7 +328,7 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
         group.scale.setScalar(0.78);
         root.add(group);
         positions.set(node.id, pos);
-        registerObject(node.id, group, 0.78, pos, { hitW: 0.95, hitH: 1.0, hitD: 0.9, hitY: 0.45, kind: "unit", node });
+        registerObject(node.id, group, 0.78, pos, { hitW: 1.15, hitH: 1.2, hitD: 1.05, hitY: 0.55, kind: "unit", node });
       });
       // External gates at the front edge.
       const externals = model.externals || [];
@@ -303,7 +341,7 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
         group.scale.setScalar(0.62);
         root.add(group);
         positions.set(node.id, pos);
-        registerObject(node.id, group, 0.62, pos, { hitW: 0.9, hitH: 0.75, hitD: 0.7, hitY: 0.35, kind: "external", node });
+        registerObject(node.id, group, 0.62, pos, { hitW: 1.05, hitH: 0.9, hitD: 0.85, hitY: 0.42, kind: "external", node });
       });
       // Systems and applications along the rear rows.
       const systems = model.systems || [];
@@ -322,7 +360,7 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
         built.group.scale.setScalar(0.46);
         root.add(built.group);
         positions.set(node.id, pos);
-        registerObject(node.id, built.group, 0.46, pos, { hitW: 0.72, hitH: 0.72, hitD: 0.65, hitY: 0.36, kind: "system", node });
+        registerObject(node.id, built.group, 0.46, pos, { hitW: 0.88, hitH: 0.88, hitD: 0.8, hitY: 0.44, kind: "system", node });
       });
       // Control room roles on the raised platform.
       const roles = model.roles || [];
@@ -336,7 +374,7 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
         root.add(group);
         const key = `role:${role.key}`;
         positions.set(key, pos);
-        registerObject(key, group, 0.78, pos, { hitW: 0.9, hitH: 0.9, hitD: 0.78, hitY: 0.45, kind: "role", role });
+        registerObject(key, group, 0.78, pos, { hitW: 1.05, hitH: 1.05, hitD: 0.92, hitY: 0.52, kind: "role", role });
       });
       // Material flow lanes with real MWh labels kept for the panel; tokens animate along the lanes.
       for (const edge of model.flows || []) {
@@ -371,12 +409,12 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
 
     function build(data) {
       clearRoot();
-      buildShell(root);
+      buildShell(root, data.firmName);
       if (data.lens === "operations") buildOperations(data);
       else buildInfrastructure(data);
       selectionRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.56, 0.032, 8, 44),
-        new THREE.MeshBasicMaterial({ color: 0x0c66e4, transparent: true, opacity: 0.95 }),
+        new THREE.TorusGeometry(0.68, 0.036, 8, 44),
+        new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.95 }),
       );
       selectionRing.rotation.x = Math.PI / 2;
       selectionRing.visible = false;
@@ -384,7 +422,7 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
       const estateSig = data.lens === "infrastructure"
         ? (data.estate?.items || []).map((row) => `${row.id}:${row.lifecycle}:${row.asBuilt?.tier}`).join(",")
         : [(data.ops?.units || []).length, (data.ops?.systems || []).length, (data.ops?.roles || []).length].join(",");
-      builtKey = `${data.lens}|${estateSig}`;
+      builtKey = `${data.lens}|${data.firmName || ""}|${estateSig}`;
     }
 
     function apply() {
@@ -393,20 +431,20 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
       for (const obj of objects.values()) {
         const isSelected = obj.key === data.selectedKey;
         const dim = Boolean(data.selectedKey) && !isSelected;
-        const scale = obj.baseScale * (isSelected ? 1.55 : 1);
+        const scale = obj.baseScale * (isSelected ? 1.95 : 1);
         obj.group.scale.setScalar(scale);
-        const lift = isSelected ? 0.1 : 0;
+        const lift = isSelected ? 0.16 : 0;
         obj.group.position.y = obj.basePos.y + lift;
         for (const row of obj.materials) {
           row.material.transparent = dim || row.transparent;
-          row.material.opacity = row.opacity * (dim ? 0.16 : 1);
+          row.material.opacity = row.opacity * (dim ? 0.1 : 1);
         }
       }
       if (selectionRing) {
         if (selected) {
           selectionRing.visible = true;
           selectionRing.position.set(selected.basePos.x, 0.14, selected.basePos.z);
-          selectionRing.scale.setScalar(selected.key === "legacy" ? 1.45 : 1);
+          selectionRing.scale.setScalar(selected.key === "legacy" ? 1.7 : 1.35);
         } else {
           selectionRing.visible = false;
         }
@@ -441,7 +479,7 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
         const estateSig = next.lens === "infrastructure"
           ? (next.estate?.items || []).map((row) => `${row.id}:${row.lifecycle}:${row.asBuilt?.tier}`).join(",")
           : [(next.ops?.units || []).length, (next.ops?.systems || []).length, (next.ops?.roles || []).length].join(",");
-        const key = `${next.lens}|${estateSig}`;
+        const key = `${next.lens}|${next.firmName || ""}|${estateSig}`;
         if (key !== builtKey) build(next);
         apply();
       },
@@ -460,8 +498,8 @@ export default function FirmBuilding3D({ lens, estate, ops, selectedKey, onSelec
   }, []);
 
   useEffect(() => {
-    apiRef.current?.update({ lens, estate, ops, selectedKey, onSelect });
-  }, [lens, estate, ops, selectedKey, onSelect]);
+    apiRef.current?.update({ lens, estate, ops, firmName, selectedKey, onSelect });
+  }, [lens, estate, ops, firmName, selectedKey, onSelect]);
 
   return <div className="firm-stage" ref={hostRef} />;
 }

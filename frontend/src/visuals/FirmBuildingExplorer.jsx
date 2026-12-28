@@ -43,13 +43,29 @@ export default function FirmBuildingExplorer({
   const [sceneFailed, setSceneFailed] = useState(false);
 
   useEffect(() => {
+    setSelectedKey(null);
     setCloseup(false);
-    if (lens === "infrastructure") {
-      setSelectedKey((current) => (current && estate?.byKey?.[current] ? current : estate?.currentHost?.key || null));
-    } else {
-      setSelectedKey(null);
-    }
+  }, [lens]);
+
+  useEffect(() => {
+    setSelectedKey((current) => {
+      if (!current) return null;
+      if (lens === "infrastructure") return estate?.byKey?.[current] ? current : null;
+      if (current.startsWith("role:")) return ops?.roles?.some((role) => `role:${role.key}` === current) ? current : null;
+      return ops?.nodeById?.[current] ? current : null;
+    });
   }, [lens, estate, ops]);
+
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        setSelectedKey(null);
+        setCloseup(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const infraItems = useMemo(() => (lens === "infrastructure" ? estate?.zones.flatMap((zone) => zone.options) || [] : []), [lens, estate]);
   const opsObjects = useMemo(() => {
@@ -66,13 +82,16 @@ export default function FirmBuildingExplorer({
   const selectedNode = lens === "operations" && selectedKey && !selectedKey.startsWith("role:") ? ops?.nodeById?.[selectedKey] || null : null;
   const selectedRole = lens === "operations" && selectedKey?.startsWith("role:") ? ops?.roles.find((role) => `role:${role.key}` === selectedKey) || null : null;
   const canCloseup = lens === "infrastructure" && selectedItem && !selectedItem.legacy;
+  const hasPanel = Boolean(selectedItem || selectedNode || selectedRole);
+  const firmName = estate?.firmName || ops?.firmName || "";
 
   function selectKey(key) {
-    if (lens === "infrastructure" && key === selectedKey && canCloseup) {
-      setCloseup((value) => !value);
-      return;
-    }
     setSelectedKey(key);
+    setCloseup(false);
+  }
+
+  function closePanel() {
+    setSelectedKey(null);
     setCloseup(false);
   }
 
@@ -89,7 +108,7 @@ export default function FirmBuildingExplorer({
         <div className="firm-canvas">
           <div className="firm-overlay-top">
             <div>
-              <span className="firm-kicker">{lens === "infrastructure" ? "Firm building · Infrastructure lens" : "Firm building · Operations lens"}</span>
+              <span className="firm-kicker">{firmName ? `${firmName} · ` : ""}{lens === "infrastructure" ? "Infrastructure lens" : "Operations lens"}</span>
               <strong>
                 {lens === "infrastructure"
                   ? selectedItem ? selectedItem.label : "Shared infrastructure estate"
@@ -132,6 +151,7 @@ export default function FirmBuildingExplorer({
               lens={lens}
               estate={estate}
               ops={ops}
+              firmName={firmName}
               selectedKey={selectedKey}
               onSelect={selectKey}
               onFail={() => setSceneFailed(true)}
@@ -168,7 +188,7 @@ export default function FirmBuildingExplorer({
                 </div>
               )}
               <span className="firm-hint">
-                {lens === "infrastructure" ? "Click a component to zoom · click again for close-up" : "Click a unit, system or control role to zoom"}
+                {lens === "infrastructure" ? "Click a component to zoom and inspect it" : "Click a unit, system or control role to inspect it"}
               </span>
             </div>
           ) : null}
@@ -190,7 +210,9 @@ export default function FirmBuildingExplorer({
           </div>
         </div>
 
+        {hasPanel ? (
         <aside className="firm-panel" aria-label={lens === "infrastructure" ? "Platform state" : "Operations detail"}>
+          <button type="button" className="firm-panel__close" aria-label="Close details" onClick={closePanel}>×</button>
           {lens === "infrastructure" ? (
             selectedItem ? (
               <>
@@ -209,15 +231,28 @@ export default function FirmBuildingExplorer({
                 {selectedItem.legacy ? (
                   <section className="firm-section">
                     <h3>Inherited baseline</h3>
-                    <p className="firm-muted">Current firm platform: {estate.currentPlatformLabel}. These inherited assets are live from the baseline.</p>
+                    <p className="firm-muted">No managed shared platforms yet. The firm still runs on its inherited server room.</p>
                     <ul className="firm-list">
-                      {(selectedItem.baselineInfra || []).map((asset) => (
+                      {(selectedItem.baselineInfra || []).slice(0, 3).map((asset) => (
                         <li key={asset.key}>
                           <strong>{asset.name}</strong>
                           <span>{asset.category}{asset.vendor ? ` · ${asset.vendor}` : ""}</span>
                         </li>
                       ))}
                     </ul>
+                    {(selectedItem.baselineInfra || []).length > 3 ? (
+                      <details className="firm-details">
+                        <summary>View {selectedItem.baselineInfra.length - 3} more inherited assets</summary>
+                        <ul className="firm-list">
+                          {selectedItem.baselineInfra.slice(3).map((asset) => (
+                            <li key={asset.key}>
+                              <strong>{asset.name}</strong>
+                              <span>{asset.category}{asset.vendor ? ` · ${asset.vendor}` : ""}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
                   </section>
                 ) : (
                   <>
@@ -236,28 +271,26 @@ export default function FirmBuildingExplorer({
                       ) : <p className="firm-muted">No add-on modules recorded for this platform.</p>}
                     </section>
                     <section className="firm-section">
-                      <h3>Integrations</h3>
+                      <h3>Live integrations</h3>
                       {selectedItem.integrations?.length ? (
                         <ul className="firm-list">
                           {selectedItem.integrations.map((dep, index) => (
                             <li key={`${dep.id}-${index}`}>
                               <strong>{dep.otherLabel}</strong>
-                              <span>{dep.state === "blocked" ? "Blocked" : "Connected"}{dep.label ? ` · ${dep.label}` : ""}</span>
+                              <span>Live · {dep.state === "blocked" ? "Blocked" : "Connected"}{dep.label ? ` · ${dep.label}` : ""}</span>
                             </li>
                           ))}
                         </ul>
-                      ) : <p className="firm-muted">No dependencies recorded to other owned platforms.</p>}
+                      ) : <p className="firm-muted">No live integrations to other owned platforms.</p>}
                     </section>
                     {selectedItem.hosting ? (
                       <section className="firm-section">
                         <h3>Applications</h3>
                         {selectedItem.lifecycle === "online" ? (
                           <>
-                            <div className="firm-apps">
-                              {(estate.hostedApps || []).length ? estate.hostedApps.map((app) => (
-                                <span key={app.id}>{app.label} · {app.status === "inherited" ? "Inherited" : app.status === "live" ? "Live" : "On order"}</span>
-                              )) : <span>No applications live or on order yet.</span>}
-                            </div>
+                            <p className="firm-muted">
+                              {estate.hostedAppSummary?.live || 0} live · {estate.hostedAppSummary?.inherited || 0} inherited · {estate.hostedAppSummary?.onOrder || 0} on order
+                            </p>
                             <button type="button" className="firm-btn firm-btn--primary" onClick={() => navigate("/applications")}>Open Applications</button>
                           </>
                         ) : (
@@ -275,7 +308,7 @@ export default function FirmBuildingExplorer({
                     {selectedItem.opexText ? <div><dt>Operating</dt><dd>{selectedItem.opexText}</dd></div> : null}
                     {selectedItem.leadText ? <div><dt>Lead time</dt><dd>{selectedItem.leadText}</dd></div> : null}
                     {selectedItem.riskLabel ? <div><dt>Risk</dt><dd>{selectedItem.riskLabel}</dd></div> : null}
-                    <div><dt>Current firm platform</dt><dd>{estate.currentPlatformLabel}</dd></div>
+                    <div><dt>Firm platform</dt><dd>{estate.currentPlatformLabel}</dd></div>
                   </dl>
                 </section>
 
@@ -417,6 +450,7 @@ export default function FirmBuildingExplorer({
             </>
           )}
         </aside>
+        ) : null}
       </div>
     </div>
   );

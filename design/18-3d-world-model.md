@@ -329,3 +329,9 @@ it arrives — then save exactly as today.
 - Enterprise Map and IT Infrastructure View estate now share one firm-building world with two lenses: **Operations** (units, material flows, systems/apps, control room) and **Infrastructure** (rack-room with five zoning bays, owned/provisioning platforms as-built).
 - Progressive focus replaces the three-storey cutaway: overview shows 3-5 large zone labels only; clicking zooms/enlarges the selected object and dims the rest; the right panel carries details/integrations; infrastructure close-up reuses the read-only platform workbench.
 - Unowned/Available catalogue items are excluded from the building; they live in Add or upgrade.
+
+### Firm building review correction (2026-12-28)
+
+- The right inspector is hidden until a component is clicked and is closeable (`×`/Escape); closing restores a full-width canvas. Clicking zooms/enlarges the selected object (1.95×) and dims the rest.
+- Only the firm's own live integrations and an application status summary appear in the rail; unowned/planned items and individual app lists do not.
+- The building is a solid cutaway server room (walls, cable trays, ventilation, ceiling soffits/lights, rack bays) and signs the current team's firm name from `map.company`; the hardcoded Quellis sign is gone.

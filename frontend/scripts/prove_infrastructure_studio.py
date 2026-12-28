@@ -158,32 +158,73 @@ def main():
         expect(page.locator(".studio-modebar").get_by_role("button", name="View estate", exact=True)).to_have_attribute("aria-pressed", "true")
         expect(page.locator(".firm-explorer")).to_be_visible()
         expect(page.locator(".firm-canvas canvas")).to_have_count(1)
+        expect(page.locator(".firm-panel")).to_have_count(0)
         canvas_box = page.locator(".firm-canvas canvas").first.bounding_box()
-        if not canvas_box or canvas_box["width"] < 560 or canvas_box["height"] < 560:
-            problems.append(f"View estate building canvas is not dominant/large enough: {canvas_box}")
+        if not canvas_box or canvas_box["width"] < 1000 or canvas_box["height"] < 560:
+            problems.append(f"View estate building canvas is not dominant/large enough with the panel closed: {canvas_box}")
         body = page.locator("body").inner_text()
         found_poc = [text for text in POC_STRINGS if text in body]
         if found_poc:
             problems.append(f"retired POC catalogue strings still rendered: {found_poc}")
+        if "Quellis Energy Systems" in body:
+            problems.append("hardcoded legacy firm sign text still appears in View estate")
+        expect(page.locator(".firm-overlay-top .firm-kicker")).to_contain_text("Ampfield Energy")
         zone_names = [row.strip().upper() for row in page.locator(".firm-zonechip").all_inner_texts()]
         for zone_label in ("HOSTING CORE", "DATA VAULT", "INTEGRATION SPINE", "COLLABORATION FLOOR", "EDGE & SUPPLIER DOCK"):
             if zone_label not in " ".join(zone_names):
                 problems.append(f"estate rack-room zone missing: {zone_label}")
-        expect(page.locator(".firm-panel h2")).to_have_text("Hybrid platform")
-        expect(page.locator(".firm-panel")).to_contain_text("Online · Ready")
-        expect(page.locator(".firm-panel")).to_contain_text("As-built configuration")
-        expect(page.locator(".firm-panel")).to_contain_text("Integrations")
-        expect(page.get_by_role("button", name="Open Applications", exact=True)).to_be_visible()
-        expect(page.locator(".firm-apps")).to_contain_text("Sage 300")
         if page.locator(".studio-module").count():
             problems.append("View estate unexpectedly shows module configuration controls")
         view_keys = page.locator(".firm-a11y-btn").evaluate_all("els => els.map((el) => el.getAttribute('data-key'))")
         if "opt:cloud" in view_keys:
             problems.append(f"View estate shows unowned available platform cloud: {view_keys}")
+
+        # A real pointer click on a 3D component must open the right panel (selection + zoom).
+        picked = None
+        for gy in range(3, 17):
+            for gx in range(3, 21):
+                x = canvas_box["x"] + canvas_box["width"] * gx / 22
+                y = canvas_box["y"] + canvas_box["height"] * gy / 18
+                page.mouse.click(x, y)
+                page.wait_for_timeout(40)
+                if page.locator(".firm-panel").count():
+                    picked = page.locator(".firm-panel h2").inner_text()
+                    break
+            if picked:
+                break
+        if not picked:
+            problems.append("clicking a 3D estate component did not open the inspector panel")
+        else:
+            page.wait_for_timeout(600)
+            open_box = page.locator(".firm-canvas canvas").bounding_box()
+            if not open_box or open_box["width"] >= canvas_box["width"] - 80:
+                problems.append(f"right panel did not give way to the building canvas: closed={canvas_box} open={open_box}")
+            page.get_by_role("button", name="Close details", exact=True).click()
+            page.wait_for_timeout(500)
+            expect(page.locator(".firm-panel")).to_have_count(0)
+            closed_again = page.locator(".firm-canvas canvas").bounding_box()
+            if not closed_again or closed_again["width"] < 1000:
+                problems.append(f"closing the inspector did not restore full-width building canvas: {closed_again}")
+
+        # As-built hosting platform (via accessible component button) and close-up.
+        page.locator('.firm-a11y-btn[data-key="opt:hybrid_plat"]').evaluate("el => el.click()")
+        page.wait_for_timeout(600)
+        expect(page.locator(".firm-panel h2")).to_have_text("Hybrid platform")
+        expect(page.locator(".firm-panel")).to_contain_text("Online · Ready")
+        expect(page.locator(".firm-panel")).to_contain_text("As-built configuration")
+        expect(page.locator(".firm-panel")).to_contain_text("Live integrations")
+        expect(page.get_by_role("button", name="Open Applications", exact=True)).to_be_visible()
+        panel_text = page.locator(".firm-panel").inner_text()
+        if "Sage 300" in panel_text:
+            problems.append("View estate right rail still lists individual hosted applications")
+        page.get_by_role("button", name="Close details", exact=True).click()
+        page.wait_for_timeout(400)
         page.locator('.firm-a11y-btn[data-key="opt:integration"]').evaluate("el => el.click()")
         page.wait_for_timeout(600)
         expect(page.locator(".firm-panel h2")).to_have_text("Integration platform")
         expect(page.locator(".firm-panel")).to_contain_text("As-built configuration")
+        if "Master data management" in page.locator(".firm-panel").inner_text():
+            problems.append("right rail shows an on-order platform as a live integration")
         page.get_by_role("button", name="Inspect close-up", exact=True).click()
         page.wait_for_timeout(700)
         expect(page.locator(".firm-closeup__stage canvas")).to_have_count(1)
@@ -191,7 +232,10 @@ def main():
         page.get_by_role("button", name="Back to building", exact=True).first.click()
         page.wait_for_timeout(500)
         expect(page.locator(".firm-canvas canvas")).to_have_count(1)
-        checks.append(f"View estate rack-room building lists {len(view_keys)} owned/provisioning platforms in 5 zones, shows Hybrid platform Online · Ready as-built with Sage 300 hosted apps, opens read-only close-up, and hides unowned catalogue items; canvas {round(canvas_box['width'])}×{round(canvas_box['height'])} px")
+        page.get_by_role("button", name="Close details", exact=True).click()
+        page.wait_for_timeout(400)
+        expect(page.locator(".firm-panel")).to_have_count(0)
+        checks.append(f"View estate rack-room building shows {len(view_keys)} owned/provisioning platforms in 5 firm-named zones with no default panel; 3D click opened {picked} and enlarged it, close restored {round(canvas_box['width'])}×{round(canvas_box['height'])} canvas, Hybrid Online · Ready as-built/apps summary, live-only integrations and read-only close-up")
 
         # Switch to Add or upgrade: the existing close-up configuration workbench.
         page.locator(".studio-modebar").get_by_role("button", name="Add or upgrade", exact=True).click()

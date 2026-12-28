@@ -194,3 +194,10 @@ Enterprise Map is merged into the same firm building world with two lenses:
 - **Infrastructure lens** — the same rack-room estate, with `Open IT Infrastructure`.
 
 The old 3-storey Enterprise Map cutaway (`EnterpriseMap3D.jsx`) is retired. Conventions: large DOM/3D zone labels only, no per-node tiny labels; overview camera auto-fits canvas aspect; no backend/schema/rule changes; routes and navigation unchanged.
+
+### §9.1 Review correction (2026-12-28)
+
+- **No default inspector:** View estate and both Enterprise Map lenses open with no right rail; the building canvas takes the full page width. Selecting a component (3D click or accessible button) opens the right inspector, zooms and scales the component (1.95×) and dims the rest. `× Close details` (or Escape) closes it and restores the overview/full width. `Inspect close-up` is an explicit button, not click-again.
+- **Truthful right rail:** only online/owned integrations are listed; hosted applications are summarised by status (`live · inherited · on order`) with `Open Applications` rather than listing every app; legacy baseline shows 3 key assets plus a collapsed disclosure for the rest.
+- **Firm name sign:** the back-wall sign and overlay kicker use `map.company` (the team's firm name, e.g. Ampfield Energy) instead of a hardcoded Quellis sign.
+- **Server-room shell:** solid back/side walls, baseboard, panel seams, cable trays, coloured cables, ventilation units, door/glazed panel, ceiling soffits and recessed light strips replace the open frame; each zone has an open rack bay with uprights/back panel/top rail, and models sit in the bays at larger scale.

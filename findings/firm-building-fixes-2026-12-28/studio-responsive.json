@@ -1,0 +1,74 @@
+[
+  {
+    "route": "/infrastructure (view)",
+    "width": 1440,
+    "height": 1000,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "offscreen": [],
+    "clipped": []
+  },
+  {
+    "route": "/infrastructure (add)",
+    "width": 1440,
+    "height": 1000,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "offscreen": [],
+    "clipped": []
+  },
+  {
+    "route": "/infrastructure (view)",
+    "width": 1280,
+    "height": 900,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "offscreen": [],
+    "clipped": []
+  },
+  {
+    "route": "/infrastructure (add)",
+    "width": 1280,
+    "height": 900,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "offscreen": [],
+    "clipped": []
+  },
+  {
+    "route": "/infrastructure (view)",
+    "width": 1024,
+    "height": 820,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "offscreen": [],
+    "clipped": []
+  },
+  {
+    "route": "/infrastructure (add)",
+    "width": 1024,
+    "height": 820,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "offscreen": [],
+    "clipped": []
+  },
+  {
+    "route": "/infrastructure (view)",
+    "width": 720,
+    "height": 900,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "offscreen": [],
+    "clipped": []
+  },
+  {
+    "route": "/infrastructure (add)",
+    "width": 720,
+    "height": 900,
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "offscreen": [],
+    "clipped": []
+  }
+]

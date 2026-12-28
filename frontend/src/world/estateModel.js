@@ -33,6 +33,7 @@ export function buildEstateModel(live) {
   const buys = list(live?.buys);
   const addonDefs = Object.fromEntries(list(studio.addons).map((row) => [row.key, row]));
   const round = Number(live?.round || studio.round || 1);
+  const firmName = String(live?.map?.company || live?.baseline?.company || live?.company || "").trim();
 
   const items = studio.options.map((option) => {
     const owned = ownedByOption[option.id] || null;
@@ -75,16 +76,23 @@ export function buildEstateModel(live) {
   });
 
   const ownedItems = items.filter((item) => item.included);
-  const includedKeys = new Set(ownedItems.map((item) => item.optionKey));
+  const ownedByOptionKey = new Map(ownedItems.map((item) => [item.optionKey, item]));
   for (const item of ownedItems) {
+    // Only show integrations to other owned platforms that are actually online (live),
+    // never available catalogue items or planned/on-order platforms.
     item.integrations = list(item.deps).filter((dep) => {
       const otherKey = dep.otherId?.startsWith("opt:") ? dep.otherId.slice(4) : "";
-      return otherKey && includedKeys.has(otherKey) && otherKey !== item.optionKey;
-    }).map((dep) => ({
-      ...dep,
-      otherLabel: studio.optionByKey[dep.otherId?.slice(4)]?.label || dep.otherLabel,
-      otherKey: dep.otherId.slice(4),
-    }));
+      const other = ownedByOptionKey.get(otherKey);
+      return other && other.lifecycle === "online" && otherKey !== item.optionKey;
+    }).map((dep) => {
+      const otherKey = dep.otherId.slice(4);
+      return {
+        ...dep,
+        otherLabel: ownedByOptionKey.get(otherKey)?.label || studio.optionByKey[otherKey]?.label || dep.otherLabel,
+        otherKey,
+        otherLifecycle: ownedByOptionKey.get(otherKey)?.lifecycle || "online",
+      };
+    });
   }
 
   const baseItems = ownedItems.filter((item) => item.hosting);
@@ -118,6 +126,13 @@ export function buildEstateModel(live) {
   const currentHost = ownedItems.find((item) => item.hosting && item.lifecycle === "online")
     || ownedItems.find((item) => item.hosting)
     || legacy;
+  const hostedApps = studio.hostedApps || [];
+  const hostedAppSummary = {
+    total: hostedApps.length,
+    live: hostedApps.filter((app) => app.status === "live").length,
+    inherited: hostedApps.filter((app) => app.status === "inherited").length,
+    onOrder: hostedApps.filter((app) => app.status === "ordered").length,
+  };
 
   return {
     items: ownedItems,
@@ -125,8 +140,10 @@ export function buildEstateModel(live) {
     zones,
     legacy,
     currentHost,
+    firmName,
     currentPlatformLabel: live?.platform || "Legacy server room",
-    hostedApps: studio.hostedApps || [],
+    hostedApps,
+    hostedAppSummary,
     addonDefs,
     round,
   };
@@ -134,6 +151,7 @@ export function buildEstateModel(live) {
 
 export function buildBuildingOperations(live) {
   const world = buildFirmWorld(live?.map);
+  const firmName = String(live?.map?.company || live?.baseline?.company || live?.company || "").trim();
   const units = world.nodes.filter((node) => node.cluster === "unit");
   const externals = world.nodes.filter((node) => node.cluster === "external");
   const systems = world.nodes.filter((node) => node.cluster !== "unit" && node.cluster !== "external");
@@ -147,6 +165,7 @@ export function buildBuildingOperations(live) {
     }
   }
   return {
+    firmName,
     nodes: world.nodes,
     nodeById: Object.fromEntries(world.nodes.map((node) => [node.id, node])),
     units,
