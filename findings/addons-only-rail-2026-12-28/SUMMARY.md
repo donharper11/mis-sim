@@ -1,5 +1,7 @@
 # Add-ons-only right rail/modal — 2026-12-28
 
+**Production:** code release `7c08ca1`; `/version.json` = `7c08ca1`, health/login 200, `deploy/deploy.sh --check` in sync. Deploy/smoke logs: `deploy-7c08ca1.log`, `smoke-7c08ca1.log`.
+
 ## What was removed from the add-ons rail and large modal
 
 The add-ons rail/modal now contains only the selected platform's compact header (name/status) and its **add-on module cards** (install toggle, level slider, band, dynamic cost).
