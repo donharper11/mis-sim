@@ -1,6 +1,6 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-28. Current deployed code release: **`86798cb`** (IT Infrastructure server/platform workbench course correction). Prior releases: `e39c631` (first Phase 3 studio), `2556e9e` (Phase 1 shared 3D world kernel + living-cutaway Enterprise Map), `35dad45` (current-estate map, tracked walk item, interactive systems), `9e40405` (real Three.js 3D Enterprise map and Process Walk), `e8abebb` (spatial facelift for map, Process Walk and existing controls), `e10865a` (Dashboard gauge pointer fix), `9c7cd2e` (sidebar reorder), `5d67f2f` (0.9 AI coach only; Stakeholder interviews removed), `956de03` (AI coach nav stability + persona roster retained for future), `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
+Updated 2026-12-28. Current deployed code release: **`49dd167`** (IT Infrastructure distinct procedural 3D platform models). Prior releases: `86798cb` (server/platform workbench correction), `e39c631` (first Phase 3 studio), `2556e9e` (Phase 1 shared 3D world kernel + living-cutaway Enterprise Map), `35dad45` (current-estate map, tracked walk item, interactive systems), `9e40405` (real Three.js 3D Enterprise map and Process Walk), `e8abebb` (spatial facelift for map, Process Walk and existing controls), `e10865a` (Dashboard gauge pointer fix), `9c7cd2e` (sidebar reorder), `5d67f2f` (0.9 AI coach only; Stakeholder interviews removed), `956de03` (AI coach nav stability + persona roster retained for future), `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
 program images), `2fbdbb4` (visual cleanup: purpose-drawn images, Strategy/Objectives
 tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab images), `b3a30f2`
 (Applications cleanup/Rollout dual landing), `c568c30` (corrected decision flow),
@@ -20,6 +20,10 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-28 — IT Infrastructure distinct 3D platform models
+
+- [x] **DEPLOYED (2026-12-28, `49dd167`):** replaced generic grey/black platform boxes with custom procedural Three.js models/themes for all 13 platforms (distinct cloud rack, on-prem tower, hybrid twin-stack, warehouse rack, data lake basin, NoSQL node arc, abstract Hadoop-style cluster without logo, multiport hub, MDM crystal registry, collaboration station, knowledge library, edge sensor kit, supplier exchange). Refined add-on module hardware (NIC/GPU/PLC/security/wireless), bay sockets, LEDs, outlined edges, gradient backdrop and accent lights. Visual only; proof 8/8 + cockpit regression; production `49dd167`. Evidence: `findings/infrastructure-visuals-2026-12-28/`, blueprint `design/19-it-infrastructure-studio.md` §8.
 
 ## 2026-12-28 — IT Infrastructure server & platform workbench (course correction)
 

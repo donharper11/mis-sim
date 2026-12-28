@@ -8,13 +8,13 @@ observed human pilot and post-audit sign-off).**
 
 ## Current production state
 
-- Live release: IT Infrastructure server/platform workbench course correction code release **`86798cb`** deployed
-  2026-12-28 via `deploy/deploy.sh`. Prior releases: first Phase 3 IT Infrastructure Studio `e39c631`, Phase 1 shared 3D world kernel + living-cutaway Enterprise Map `2556e9e`, Current-estate map/walk refinements `35dad45`, Real 3D map/walk `9e40405`, Spatial facelift `e8abebb`, Dashboard gauge pointer fix `e10865a` (docs sync `f9fbbfb`), Sidebar reorder `9c7cd2e` (docs sync `8ce1488`), 0.9 AI coach only / Stakeholder interviews removed `5d67f2f` (docs sync `a7d8157`), AI coach nav stability + roster `956de03` (docs sync `49fa004`), UI headers/Business Units/Ethics layout `a51b889` (docs sync `b24b6f9`), 0.9 Inbox cleanup / Ethics & challenges `dd4cf9e` (2026-12-27), Dashboard/Reports refinement `5c1811f` (2026-12-27), Rollout wizard / Lab detail `8dc9009` (2026-12-26),
+- Live release: IT Infrastructure distinct procedural 3D platform models code release **`49dd167`** deployed
+  2026-12-28 via `deploy/deploy.sh`. Prior releases: server/platform workbench correction `86798cb`, first Phase 3 IT Infrastructure Studio `e39c631`, Phase 1 shared 3D world kernel + living-cutaway Enterprise Map `2556e9e`, Current-estate map/walk refinements `35dad45`, Real 3D map/walk `9e40405`, Spatial facelift `e8abebb`, Dashboard gauge pointer fix `e10865a` (docs sync `f9fbbfb`), Sidebar reorder `9c7cd2e` (docs sync `8ce1488`), 0.9 AI coach only / Stakeholder interviews removed `5d67f2f` (docs sync `a7d8157`), AI coach nav stability + roster `956de03` (docs sync `49fa004`), UI headers/Business Units/Ethics layout `a51b889` (docs sync `b24b6f9`), 0.9 Inbox cleanup / Ethics & challenges `dd4cf9e` (2026-12-27), Dashboard/Reports refinement `5c1811f` (2026-12-27), Rollout wizard / Lab detail `8dc9009` (2026-12-26),
   visual-cleanup bugfix `35b1561`, visual cleanup `2fbdbb4`, Applications-cleanup/Rollout dual
   landing `b3a30f2`, corrected flow `c568c30`, initial launch-readiness `674f7ad`, and the
   prior audited release `010e957`. The docs/evidence commit for the latest correction is kept
   in sync and `deploy/deploy.sh --check` reports in sync. Public `/api/health` ok;
-  `/login` 200 (HTML `Cache-Control: no-store, no-cache, must-revalidate`); `/version.json` = `86798cb`; live `CompetitionCockpit` and updated
+  `/login` 200 (HTML `Cache-Control: no-store, no-cache, must-revalidate`); `/version.json` = `49dd167`; live `CompetitionCockpit` and updated
   Dashboard/Reports, Data quality & governance, Business Units and Ethics & challenges templates served. Release backups:
   `~/backups/mis-sim/mis_sim-20261225-215341-pre-674f7ad.dump`,
   `/var/www/backups/mis-sim-20261225-215350.tgz`, visual-cleanup relay backup
