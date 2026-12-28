@@ -1,0 +1,9 @@
+infrastructure studio proof passed
+1. taxonomy locked: 13 live platforms in 5 groups; base hosting = ['cloud', 'hybrid_plat', 'onprem']; data mart stays an application; no POC catalogue strings
+2. live hosting platform (Hybrid platform) shows Online · Ready and unlocks the application layer with existing apps; workbench canvas is 621×638 px
+3. shared platform (Data lake) opens a large component bench with its 5 installable modules, tier and lead time, separate from base hosting apps
+4. base server setup: 3D canvas click installed a module at (0.45, 0.58, 1); DOM toggles/sliders install Integration 50% and Analytics 75% (Advanced band); tier switch works; existing apps stay locked until online
+5. save persisted model_buy (cloud, rollout, cut-over, train 0.7, licences 0.9, advanced tier, integration 50, analytics 75); server moved to Provisioning · ready round; apps stayed locked; existing decisions preserved
+6. reload showed the provisioning server; remove + save persisted removal without dropping other decisions
+7. workbench responsive sweep passed at 1440/1280/1024/720 with no overflow, offscreen controls or clipped text
+8. WebGL fallback renders the platform list and module controls, keeping selection/install/purchase fields usable
