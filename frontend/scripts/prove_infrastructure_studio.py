@@ -214,6 +214,13 @@ def main():
         expect(page.locator(".firm-panel")).to_contain_text("As-built configuration")
         expect(page.locator(".firm-panel")).to_contain_text("Live integrations")
         expect(page.get_by_role("button", name="Open Applications", exact=True)).to_be_visible()
+        close_btn = page.locator(".firm-panel__close")
+        expect(close_btn).to_be_visible()
+        expect(close_btn).to_contain_text("Close")
+        close_box = close_btn.bounding_box()
+        close_bg = close_btn.evaluate("el => getComputedStyle(el).backgroundColor")
+        if not close_box or close_box["height"] < 24 or close_bg in ("rgba(0, 0, 0, 0)", "transparent"):
+            problems.append(f"inspector close button is not visibly styled: box={close_box} bg={close_bg}")
         panel_text = page.locator(".firm-panel").inner_text()
         if "Sage 300" in panel_text:
             problems.append("View estate right rail still lists individual hosted applications")
@@ -245,8 +252,8 @@ def main():
         expect(page.locator(".studio-console")).to_be_visible()
         expect(page.locator(".studio-tray")).to_be_visible()
         canvas_box = page.locator(".workbench-stage canvas").first.bounding_box()
-        if not canvas_box or canvas_box["width"] < 560 or canvas_box["height"] < 560:
-            problems.append(f"3D workbench canvas is not dominant/large enough: {canvas_box}")
+        if not canvas_box or canvas_box["width"] < 560 or canvas_box["height"] < 480:
+            problems.append(f"3D workbench canvas is not dominant/large enough at desktop fit: {canvas_box}")
         group_names = [row.strip().upper() for row in page.locator(".studio-group h2").all_inner_texts()]
         if group_names != GROUP_NAMES:
             problems.append(f"platform taxonomy groups mismatch: {group_names}")
@@ -395,12 +402,13 @@ def main():
             problems.append(f"removing the cloud buy dropped existing decisions: {dropped[:2]}")
         page.locator(".studio-modebar").get_by_role("button", name="View estate", exact=True).click()
         page.wait_for_timeout(700)
+        expect(page.locator(".firm-panel")).to_have_count(0)
         if page.locator('.firm-a11y-btn[data-key="opt:cloud"]').count():
             problems.append("removed cloud buy still appears in View estate")
         checks.append("View estate showed saved Public cloud as Provisioning with as-built Advanced tier, Integration 50% and Analytics 75%, and apps locked; reload kept it; remove + save persisted removal without dropping other decisions")
 
         # Responsive sweep: View estate and Add/upgrade modes.
-        for width, height in ((1440, 1000), (1280, 900), (1024, 820), (720, 900)):
+        for width, height in ((1440, 1000), (1366, 768), (1280, 900), (1024, 820), (720, 900)):
             page.set_viewport_size({"width": width, "height": height})
             page.goto(BASE + "/infrastructure")
             page.wait_for_timeout(2300)
@@ -419,6 +427,14 @@ def main():
                 canvas_selector = ".firm-canvas canvas" if mode_name == "view" else ".workbench-stage canvas"
                 if page.locator(canvas_selector).count() != 1:
                     problems.append(f"/infrastructure {mode_name} 3D canvas missing at {width}")
+                if mode_name == "view" and width >= 1280:
+                    fit = page.evaluate("""() => {
+                        const w = document.querySelector('.design-shell__workspace');
+                        return { page: document.documentElement.scrollHeight - window.innerHeight,
+                                 workspace: w ? w.scrollHeight - w.clientHeight : 0 };
+                    }""")
+                    if fit["page"] > 2 or fit["workspace"] > 2:
+                        problems.append(f"View estate still requires desktop scrolling at {width}x{height}: {fit}")
         checks.append("View estate and Add/upgrade responsive sweeps passed at 1440/1280/1024/720 with no overflow, offscreen controls or clipped text")
 
         if page_errors:

@@ -43,6 +43,75 @@ function collectMaterials(group) {
   return rows;
 }
 
+function makeScreenTexture(seed) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 192;
+  canvas.height = 120;
+  const ctx = canvas.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, 0, 120);
+  bg.addColorStop(0, "#0b1d33");
+  bg.addColorStop(1, "#102b48");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 192, 120);
+  let state = (seed * 9301 + 49297) % 233280;
+  const rnd = () => {
+    state = (state * 9301 + 49297) % 233280;
+    return state / 233280;
+  };
+  // Abstract command-centre panels; deliberately no numbers or fabricated metrics.
+  const palette = ["#5b8def", "#36b37e", "#e2a03f", "#7a5af5", "#4cc3d9"];
+  for (let p = 0; p < 3; p += 1) {
+    const x = 8 + p * 61;
+    ctx.fillStyle = "rgba(255,255,255,.07)";
+    ctx.fillRect(x, 8, 55, 48);
+    ctx.strokeStyle = "rgba(255,255,255,.2)";
+    ctx.strokeRect(x + 0.5, 8.5, 54, 47);
+    ctx.fillStyle = palette[(seed + p) % palette.length];
+    for (let i = 0; i < 5; i += 1) {
+      const h = 6 + rnd() * 26;
+      ctx.globalAlpha = 0.65 + rnd() * 0.35;
+      ctx.fillRect(x + 6 + i * 9, 48 - h, 5, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = "rgba(91,141,239,.8)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i += 1) {
+    const x = 10 + i * 7.1;
+    const y = 92 - Math.sin(i * 0.55 + seed) * 15 - rnd() * 6;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "rgba(76,195,217,.65)";
+  for (let i = 0; i < 7; i += 1) ctx.fillRect(10 + i * 24, 105, 14 + rnd() * 5, 5);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function addMonitorBank(root, x, y, z, cols, rows) {
+  const screenW = 0.7;
+  const screenH = 0.42;
+  const gap = 0.055;
+  const totalW = cols * screenW + (cols - 1) * gap;
+  const totalH = rows * screenH + (rows - 1) * gap;
+  addBox(root, totalW + 0.18, totalH + 0.18, 0.08, stdShell(0x172b40, 0.45, 0.5), x, y, z - 0.02);
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const sx = x - totalW / 2 + screenW / 2 + c * (screenW + gap);
+      const sy = y - totalH / 2 + screenH / 2 + r * (screenH + gap);
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(screenW - 0.035, screenH - 0.035),
+        new THREE.MeshBasicMaterial({ map: makeScreenTexture(r * cols + c + 1), toneMapped: false }),
+      );
+      plane.position.set(sx, sy, z + 0.035);
+      root.add(plane);
+    }
+  }
+}
+
 function buildShell(root, firmName) {
   // Server-room cutaway shell: floor, solid walls, ceiling soffit, cable trays, lights and the firm sign.
   const floorMat = stdShell(0xdde8f3, 0.82, 0.08);
@@ -98,6 +167,44 @@ function buildShell(root, firmName) {
   for (const x of [-5.15, 5.15]) {
     addBox(root, 0.82, 0.46, 0.12, stdShell(0xc9d7e6, 0.55, 0.35), x, 3.32, -3.5);
     for (let i = 0; i < 4; i += 1) addBox(root, 0.66, 0.035, 0.04, darkMetal, x, 3.2 + i * 0.085, -3.43);
+  }
+
+  // Command-centre wall display bank (abstract ambient panels, no fabricated metrics).
+  addMonitorBank(root, 0, 2.55, -3.5, 4, 2);
+
+  // Wall control panel beside the door.
+  addBox(root, 0.08, 0.46, 0.34, darkMetal, -6.14, 1.5, 0.95);
+  for (let i = 0; i < 3; i += 1) {
+    const led = new THREE.Mesh(
+      new THREE.SphereGeometry(0.022, 8, 8),
+      new THREE.MeshStandardMaterial({ color: [0x36b37e, 0x5b8def, 0xe2a03f][i], emissive: [0x36b37e, 0x5b8def, 0xe2a03f][i], emissiveIntensity: 0.8 }),
+    );
+    led.position.set(-6.09, 1.66 - i * 0.1, 0.9 + (i % 2) * 0.09);
+    root.add(led);
+  }
+
+  // Fire extinguisher by the door.
+  const extinguisher = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.075, 0.075, 0.44, 12),
+    new THREE.MeshStandardMaterial({ color: 0xc9372a, roughness: 0.45, metalness: 0.2 }),
+  );
+  extinguisher.position.set(-6.02, 0.5, 2.55);
+  root.add(extinguisher);
+  addBox(root, 0.14, 0.06, 0.14, darkMetal, -6.02, 0.78, 2.55);
+
+  // Sparse floor-standing cooling unit and UPS cabinet at the open front corners.
+  addBox(root, 0.58, 1.28, 0.52, stdShell(0xd4dee9, 0.6, 0.3), 5.5, 0.64, 2.85);
+  addBox(root, 0.48, 0.86, 0.06, stdShell(0x405a75, 0.55, 0.35), 5.5, 0.68, 3.13);
+  for (let i = 0; i < 5; i += 1) addBox(root, 0.4, 0.045, 0.04, stdShell(0x9fb2c6, 0.5, 0.3), 5.5, 0.38 + i * 0.14, 3.17);
+  addBox(root, 0.05, 0.05, 0.04, stdShell(0x36b37e, 0.4, 0.2, { emissive: 0x36b37e, emissiveIntensity: 0.8 }), 5.5, 1.18, 3.18);
+  addBox(root, 0.54, 1.05, 0.48, stdShell(0x2c3d53, 0.55, 0.5), -5.5, 0.53, 2.85);
+  addBox(root, 0.44, 0.12, 0.05, stdShell(0x1f2d3e, 0.5, 0.4), -5.5, 0.8, 3.12);
+  addBox(root, 0.05, 0.05, 0.04, stdShell(0x36b37e, 0.4, 0.2, { emissive: 0x36b37e, emissiveIntensity: 0.8 }), -5.5, 0.96, 3.14);
+
+  // Flush floor cable vents in the centre aisle.
+  for (const z of [0.25, 1.05, 2.15]) {
+    addBox(root, 0.52, 0.025, 0.3, stdShell(0x7c93ab, 0.5, 0.55), 0, 0.015, z);
+    for (let i = 0; i < 5; i += 1) addBox(root, 0.44, 0.012, 0.022, stdShell(0x475e77, 0.5, 0.4), 0, 0.03, z - 0.1 + i * 0.05);
   }
 
   // Firm name sign mounted on the back wall.
@@ -233,25 +340,16 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
         edge.position.set(zone.x, 0.02, zone.z);
         root.add(edge);
 
-        // Open server-rack bay behind each zone's models.
-        const rackMat = stdShell(0x334960, 0.55, 0.42);
-        const backPanel = stdShell(0x3f5873, 0.72, 0.28);
-        const bayZ = zone.z - zone.d * 0.34;
-        addBox(root, zone.w * 0.74, 1.52, 0.08, backPanel, zone.x, 1.04, bayZ);
-        for (const dx of [-zone.w * 0.37, zone.w * 0.37]) addBox(root, 0.085, 1.62, 0.12, rackMat, zone.x + dx, 1.03, bayZ + 0.02);
-        addBox(root, zone.w * 0.78, 0.085, 0.16, rackMat, zone.x, 1.86, bayZ + 0.02);
-        addBox(root, zone.w * 0.64, 0.045, 0.06, stdShell(zone.color, 0.4, 0.25, { emissive: zone.color, emissiveIntensity: 0.4 }), zone.x, 1.81, bayZ + 0.1);
-
         const count = zone.options.length;
         const label = makeLabel(`${zone.label}${count ? "" : " · EMPTY"}`, {
-          fontSize: 20,
+          fontSize: 18,
           color: "#172B4D",
           border: hexColor(zone.color),
-          background: "rgba(255,255,255,.95)",
-          heightWorld: 0.25,
-          maxWidth: 330,
+          background: "rgba(255,255,255,.94)",
+          heightWorld: 0.22,
+          maxWidth: 320,
         });
-        label.position.set(zone.x, 2.28, zone.z - zone.d / 2 + 0.12);
+        label.position.set(zone.x, 0.56, zone.z + zone.d / 2 + 0.13);
         root.add(label);
 
         if (!count) continue;
@@ -314,7 +412,7 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
       };
       zoneLabel("UNITS & MATERIAL FLOWS", -3.5, 0.8, 3.0);
       zoneLabel("SYSTEMS & APPLICATIONS", -3.5, 1.38, -1.72);
-      zoneLabel("CONTROL ROOM · TPS / MIS / DSS / ESS / KMS", -2.45, 2.25, -3.02, 430);
+      zoneLabel("CONTROL ROOM · TPS / MIS / DSS / ESS / KMS", -3.55, 2.02, -2.32, 430);
 
       const positions = new Map();
       // Units along the front floor.

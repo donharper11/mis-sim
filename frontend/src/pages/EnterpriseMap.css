@@ -1,9 +1,9 @@
 .firm-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
-  padding-bottom: 26px;
+  padding-bottom: 12px;
   box-sizing: border-box;
 }
 

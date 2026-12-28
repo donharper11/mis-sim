@@ -201,3 +201,10 @@ The old 3-storey Enterprise Map cutaway (`EnterpriseMap3D.jsx`) is retired. Conv
 - **Truthful right rail:** only online/owned integrations are listed; hosted applications are summarised by status (`live · inherited · on order`) with `Open Applications` rather than listing every app; legacy baseline shows 3 key assets plus a collapsed disclosure for the rest.
 - **Firm name sign:** the back-wall sign and overlay kicker use `map.company` (the team's firm name, e.g. Ampfield Energy) instead of a hardcoded Quellis sign.
 - **Server-room shell:** solid back/side walls, baseboard, panel seams, cable trays, coloured cables, ventilation units, door/glazed panel, ceiling soffits and recessed light strips replace the open frame; each zone has an open rack bay with uprights/back panel/top rail, and models sit in the bays at larger scale.
+
+### §9.2 Layout & command-center correction (2026-12-28)
+
+- Inspector close control is a visible high-contrast blue `× Close` pill on the dark rail; the rail stays hidden on View estate and Enterprise Map until a component is selected, including after Add/upgrade → View estate and lens switches.
+- Desktop fit: View estate height is `clamp(380px, calc(100vh - 310px), 740px)` and Add/upgrade command height `clamp(420px, calc(100vh - 390px), 720px)`; studio/firm pages lock the desktop shell to `100vh` so the body has no phantom scroll (verified at 1440×1000, 1440×900, 1366×768, 1280×900).
+- Removed all standing rack-bay dividers/uprights; zone labels are low floor plaques, so components can fill any pad without occlusion.
+- Added sparse command-center dressing with no fabricated data: abstract 4×2 wall monitor bank (canvas UI panels), wall control panel/LEDs, extinguisher, cooling unit, UPS cabinet and floor cable vents.

@@ -1,9 +1,9 @@
 .studio-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
-  padding-bottom: 26px;
+  padding-bottom: 12px;
   box-sizing: border-box;
 }
 
@@ -19,7 +19,7 @@
   grid-template-columns: 208px minmax(0, 1fr) 304px;
   gap: 10px;
   align-items: stretch;
-  height: clamp(620px, 74vh, 820px);
+  height: clamp(420px, calc(100vh - 390px), 720px);
   min-width: 0;
 }
 

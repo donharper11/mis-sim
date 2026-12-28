@@ -335,3 +335,8 @@ it arrives — then save exactly as today.
 - The right inspector is hidden until a component is clicked and is closeable (`×`/Escape); closing restores a full-width canvas. Clicking zooms/enlarges the selected object (1.95×) and dims the rest.
 - Only the firm's own live integrations and an application status summary appear in the rail; unowned/planned items and individual app lists do not.
 - The building is a solid cutaway server room (walls, cable trays, ventilation, ceiling soffits/lights, rack bays) and signs the current team's firm name from `map.company`; the hardcoded Quellis sign is gone.
+
+### Layout & command-center correction (2026-12-28)
+
+- No standing dividers in the rack room; floor plaques name zones so bays can fill without occlusion. Sparse set dressing (abstract monitor wall, control panel, extinguisher, cooling unit, UPS, floor vents) may decorate but must not carry fabricated data or numbers.
+- Inspector rails are explicitly hidden until selection everywhere and use a high-contrast `× Close` control; desktop layout is sized to fit the window without body scroll.

@@ -212,7 +212,7 @@ export default function FirmBuildingExplorer({
 
         {hasPanel ? (
         <aside className="firm-panel" aria-label={lens === "infrastructure" ? "Platform state" : "Operations detail"}>
-          <button type="button" className="firm-panel__close" aria-label="Close details" onClick={closePanel}>×</button>
+          <button type="button" className="firm-panel__close" aria-label="Close details" onClick={closePanel}>× Close</button>
           {lens === "infrastructure" ? (
             selectedItem ? (
               <>
