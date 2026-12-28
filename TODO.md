@@ -1,6 +1,6 @@
 # MIS Simulation — prioritized work and agent handoff
 
-Updated 2026-12-28. Current deployed code release: **`35dad45`** (current-estate Enterprise Map, one tracked Process Walk item, interactive systems). Prior releases: `9e40405` (real Three.js 3D Enterprise map and Process Walk), `e8abebb` (spatial facelift for map, Process Walk and existing controls), `e10865a` (Dashboard gauge pointer fix), `9c7cd2e` (sidebar reorder), `5d67f2f` (0.9 AI coach only; Stakeholder interviews removed), `956de03` (AI coach nav stability + persona roster retained for future), `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
+Updated 2026-12-28. Current deployed code release: **`2556e9e`** (Phase 1 shared 3D world kernel + living-cutaway Enterprise Map). Prior releases: `35dad45` (current-estate map, tracked walk item, interactive systems), `9e40405` (real Three.js 3D Enterprise map and Process Walk), `e8abebb` (spatial facelift for map, Process Walk and existing controls), `e10865a` (Dashboard gauge pointer fix), `9c7cd2e` (sidebar reorder), `5d67f2f` (0.9 AI coach only; Stakeholder interviews removed), `956de03` (AI coach nav stability + persona roster retained for future), `a51b889` (UI headers, Business Units and Ethics layout), `dd4cf9e` (0.9 Inbox cleanup — authored requests hidden, Ethics & challenges), `5c1811f` (Dashboard/Reports refinement, Case briefs and Data quality & governance), `8dc9009` (Rollout step-by-step planning wizard + large IT Lab detail illustration), `35b1561` (Powerhouse "Implement a new program", image persistence and
 program images), `2fbdbb4` (visual cleanup: purpose-drawn images, Strategy/Objectives
 tabs, Rollout labels, compact Powerhouse/Marketplace cards, IT Lab images), `b3a30f2`
 (Applications cleanup/Rollout dual landing), `c568c30` (corrected decision flow),
@@ -20,6 +20,12 @@ readiness items are recorded below. Preserve pre-existing changes; do not reset 
 
 **Resumed 2026-10-07:** instructor start is closed after independent backend/browser/concurrency acceptance and the 885-test full gate, no skips, all guards green.
 [The prior handoff](handoffs/readiness-2026-10-06/NEXT-AGENT.md) preserves the checkpoint basis.
+
+## 2026-12-28 — Shared 3D world model + living-cutaway Enterprise Map (Phase 1)
+
+- [x] **PHASE 1 — DEPLOYED (2026-12-28, `2556e9e`):** approved blueprint `design/18-3d-world-model.md`; added shared front-end `world/worldModel.js` + `world/worldKernel.js`; rebuilt `/map` as the three-storey living cutaway (Flow Floor / Systems Hall / Control Gallery) with type-specific systems, legacy loops, unit↔system bridges, roles/gates/KPI wall, layer switch and role inspector. Current-estate filtering/diagnostics removal retained; WebGL fallback kept; no backend changes. Proof 17 functional + 34 responsive/tab checks; production `2556e9e`. Evidence: `findings/living-cutaway-map-2026-12-28/`.
+- [ ] **Phase 2:** migrate Process Walk onto shared kernel + cross-screen focus.
+- [ ] **Phase 3:** IT Infrastructure architecture studio rebuilt on the live option payload (replacing the POC catalogue as decision basis).
 
 ## 2026-12-28 — Current-estate map, tracked walk item, clickable systems
 

@@ -1,0 +1,651 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "Balanced Scorecard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 24,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 21,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/ [tab Overview]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "Balanced Scorecard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 24,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/ [tab Industry]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/ [tab Stakeholders]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/ [tab Reports]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Round 1 \u00b7 what the computed evidence shows"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 40,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/data",
+      "url": "/data",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Data quality & governance",
+        "What these choices do"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 30,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/research",
+      "url": "/research",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Business Unit Profiles"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/inbox",
+      "url": "/inbox",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Ethics & challenges"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 25,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/map",
+      "url": "/map",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Enterprise map"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 51,
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "path": "/coach",
+      "url": "/coach",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Ask for an explanation, not a recommendation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "Balanced Scorecard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 24,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 21,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/ [tab Overview]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "Balanced Scorecard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 24,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/ [tab Industry]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/ [tab Stakeholders]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1280,
+      "path": "/ [tab Reports]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Round 1 \u00b7 what the computed evidence shows"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 40,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "Balanced Scorecard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 24,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 21,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/ [tab Overview]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "Balanced Scorecard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 24,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/ [tab Industry]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/ [tab Stakeholders]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "path": "/ [tab Reports]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Round 1 \u00b7 what the computed evidence shows"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 40,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "Balanced Scorecard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 24,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/strategy",
+      "url": "/strategy",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Strategy",
+        "Differentiation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 21,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/ [tab Overview]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Where the firm stands",
+        "Firm index by round \u2014 all firms",
+        "Balanced Scorecard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 24,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/ [tab Industry]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/ [tab Stakeholders]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 19,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/ [tab Reports]",
+      "url": "/",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Dashboard",
+        "Round 1 \u00b7 what the computed evidence shows"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 40,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/data",
+      "url": "/data",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Data quality & governance",
+        "What these choices do"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 30,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/research",
+      "url": "/research",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Business Unit Profiles"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/inbox",
+      "url": "/inbox",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Ethics & challenges"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 25,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/map",
+      "url": "/map",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Enterprise map"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 51,
+      "problems": []
+    },
+    {
+      "width": 720,
+      "path": "/coach",
+      "url": "/coach",
+      "overflow": 0,
+      "bodyOverflow": 0,
+      "offscreen": [],
+      "clipped": [],
+      "sidebar": true,
+      "decisionsOpen": true,
+      "headings": [
+        "Ask for an explanation, not a recommendation"
+      ],
+      "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "bodyColor": "rgb(23, 43, 77)",
+      "interactiveCount": 17,
+      "problems": []
+    }
+  ],
+  "problems": []
+}
