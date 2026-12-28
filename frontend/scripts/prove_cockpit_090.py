@@ -574,6 +574,18 @@ def main() -> None:
             raise SystemExit(f"Walk stop details panel too tall: {stop_box['height']}")
         if not stage_box or stage_box["width"] < floor_box["width"] - 8:
             raise SystemExit(f"Walk floor stage does not use the card width: stage={stage_box} card={floor_box}")
+        expect(page.locator(".walk-system-card")).to_have_count(0)
+        excel_pill = page.locator('.walk-stop-card button').filter(has_text='Microsoft Excel files').first
+        expect(excel_pill).to_be_visible()
+        excel_pill.click()
+        page.wait_for_timeout(400)
+        expect(page.locator(".walk-system-card")).to_be_visible()
+        expect(page.locator(".walk-system-card")).to_contain_text("Microsoft Excel files")
+        expect(page.locator(".walk-system-card")).to_contain_text("Data stored here")
+        expect(page.locator(".walk-system-card")).to_contain_text("Planning_stock_v7")
+        page.locator(".walk-system-card").get_by_role("button", name="Clear", exact=True).click()
+        page.wait_for_timeout(300)
+        expect(page.locator(".walk-system-card")).to_have_count(0)
         page.get_by_role("button", name=re.compile(r"^4\. Goods arrive at the dock$")).click()
         page.wait_for_timeout(500)
         expect(page.get_by_role("heading", name="Goods arrive at the dock", exact=True)).to_be_visible()
@@ -582,7 +594,7 @@ def main() -> None:
         expect(page.get_by_role("button", name="Pause", exact=True)).to_be_visible()
         expect(page.locator(".walk-3d-host canvas")).to_have_count(1)
         page.get_by_role("button", name="Pause", exact=True).click()
-        checks.append("Process walk uses an interactive 3D floor, full-width stage, compact stacked stop details and existing playback controls on Walk the floor")
+        checks.append("Process walk uses an interactive 3D floor with one tracked item, clickable systems with existing record data, full-width stage, compact stop details and existing playback controls")
 
         # 0.9 hides authored Inbox requests and shows only Ethics & challenges.
         page.goto(f"{BASE}/inbox")
@@ -642,7 +654,15 @@ def main() -> None:
         expect(page.locator(".em-map3d canvas")).to_be_visible()
         if not page.locator(".em-map3d canvas").evaluate("el => !!(el.getContext('webgl2') || el.getContext('webgl'))"):
             raise SystemExit("Enterprise map 3D canvas has no WebGL context")
-        expect(page.locator(".em-a11y-node")).to_have_count(49)
+        expect(page.locator(".em-diagnostics")).to_have_count(0)
+        expect(page.get_by_text("Bullwhip Index", exact=False)).to_have_count(0)
+        expect(page.locator(".em-a11y-nodes")).to_contain_text("Sage 300")
+        statuses = page.locator(".em-a11y-node").evaluate_all("els => els.map((el) => el.getAttribute('data-status'))")
+        if len(statuses) < 10:
+            raise SystemExit(f"Enterprise map current-estate view is unexpectedly empty: {len(statuses)}")
+        if any(status in ("available", "locked") for status in statuses):
+            raise SystemExit(f"Enterprise map still shows future/unowned options: {sorted(set(statuses))}")
+        expect(page.locator(".em-legend")).not_to_contain_text("Blocked")
         page.locator(".em-a11y-node").first.evaluate("el => el.click()")
         page.wait_for_timeout(600)
         expect(page.locator(".em-drawer")).to_be_visible()
@@ -665,7 +685,8 @@ def main() -> None:
         page.get_by_role("button", name="Material", exact=True).click()
         expect(page.get_by_role("button", name="Material", exact=True)).to_have_attribute("aria-pressed", "true")
         page.get_by_role("button", name="All flows", exact=True).click()
-        checks.append("Enterprise map renders interactive 3D canvas, keeps drawer capped/fixed to map height and preserves pulse/lens controls")
+        expect(page.get_by_role("button", name="All flows", exact=True)).to_have_attribute("aria-pressed", "true")
+        checks.append("Enterprise map renders current estate + committed plan only in 3D with no diagnostics header, keeps inherited systems, drawer capped/fixed and pulse/lens controls")
 
         # Responsive sweep across the 0.9 cockpit routes and Dashboard tabs.
         def layout_problems(info):

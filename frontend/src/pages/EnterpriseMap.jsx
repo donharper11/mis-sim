@@ -10,6 +10,7 @@ const EnterpriseMap3D = lazy(() => import("./EnterpriseMap3D.jsx"));
 
 const BOARD_W = 1040;
 const BOARD_H = 620;
+const VISIBLE_STATUSES = new Set(["live", "inherited", "planned"]);
 const LENSES = [
   ["all", "All flows"],
   ["material", "Material"],
@@ -27,32 +28,45 @@ const EDGE_COLOR = {
   blocked: "#E2A03F",
   legacy: "#8E9AAF",
 };
-const CORE_SLOTS = {
-  integration: [360, 150], mdm: [505, 150],
-  warehouse: [360, 232], lake: [505, 232],
-  collab: [360, 314], knowledge: [505, 314],
-};
-const PLATFORM_SLOTS = { cloud: [90, 515], onprem: [235, 515], hybrid_plat: [380, 515] };
-
 function layoutNodes(nodes) {
   const groups = { external: [], unit: [], operations: [], data_core: [], analytics: [], platform: [], inherited: [], decision: [] };
   for (const node of nodes) (groups[node.cluster] || groups.operations).push(node);
   const positions = {};
-  const place = (node, x, y) => { positions[node.id] = { x, y }; };
-  groups.external.forEach((node, i) => place(node, 340 + i * 130, 32));
-  groups.unit.forEach((node, i) => place(node, 58 + Math.min(i, 9) * 115, 76));
-  groups.operations.forEach((node, i) => place(node, 65 + (i % 2) * 140, 142 + Math.floor(i / 2) * 55));
-  groups.data_core.forEach((node, i) => {
-    const slot = CORE_SLOTS[node.key] || [360 + (i % 2) * 145, 150 + Math.floor(i / 2) * 82];
-    place(node, slot[0], slot[1]);
-  });
-  groups.analytics.forEach((node, i) => place(node, 675 + (i % 2) * 140, 142 + Math.floor(i / 2) * 55));
-  groups.platform.forEach((node, i) => {
-    const slot = PLATFORM_SLOTS[node.key] || [90 + i * 145, 515];
-    place(node, slot[0], slot[1]);
-  });
-  groups.inherited.forEach((node, i) => place(node, 50 + Math.min(i, 9) * 104, 578));
-  groups.decision.forEach((node, i) => place(node, 955, 300 + i * 70));
+  const placeRow = (list, y, spacing, maxWidth) => {
+    if (!list.length) return;
+    const step = list.length > 1 ? Math.min(spacing, maxWidth / (list.length - 1)) : 0;
+    const start = (BOARD_W - step * (list.length - 1)) / 2;
+    list.forEach((node, index) => { positions[node.id] = { x: start + index * step, y }; });
+  };
+  const systems = [...groups.operations, ...groups.data_core, ...groups.analytics, ...groups.platform];
+  const rows = [];
+  if (groups.external.length) rows.push("external");
+  if (groups.unit.length) rows.push("unit");
+  if (systems.length) rows.push("systems");
+  if (groups.inherited.length) rows.push("inherited");
+  const weights = { external: 0.95, unit: 1.05, systems: systems.length > 7 ? 1.7 : 1.05, inherited: 1.05 };
+  const usable = 500;
+  const top = 76;
+  const totalWeight = rows.reduce((sum, key) => sum + weights[key], 0) || 1;
+  let cursor = top;
+  const centers = {};
+  for (const key of rows) {
+    const height = (usable * weights[key]) / totalWeight;
+    centers[key] = cursor + height / 2;
+    cursor += height;
+  }
+  if (groups.external.length) placeRow(groups.external, centers.external, 175, 860);
+  if (groups.unit.length) placeRow(groups.unit, centers.unit, 115, 900);
+  if (systems.length) {
+    if (systems.length <= 7) {
+      placeRow(systems, centers.systems, 150, 900);
+    } else {
+      const half = Math.ceil(systems.length / 2);
+      placeRow(systems.slice(0, half), centers.systems - 56, 145, 940);
+      placeRow(systems.slice(half), centers.systems + 56, 145, 940);
+    }
+  }
+  if (groups.inherited.length) placeRow(groups.inherited, centers.inherited, 104, 950);
   return positions;
 }
 
@@ -91,8 +105,17 @@ function mention(items) {
 export default function EnterpriseMap({ transformation }) {
   const navigate = useNavigate();
   const map = transformation?.map;
-  const nodes = useMemo(() => mention(map?.nodes), [map]);
-  const edges = useMemo(() => mention(map?.edges), [map]);
+  const rawNodes = useMemo(() => mention(map?.nodes), [map]);
+  const rawEdges = useMemo(() => mention(map?.edges), [map]);
+  const nodes = useMemo(
+    () => rawNodes.filter((node) => node.cluster !== "decision" && VISIBLE_STATUSES.has(node.status)),
+    [rawNodes],
+  );
+  const nodeIds = useMemo(() => new Set(nodes.map((node) => node.id)), [nodes]);
+  const edges = useMemo(
+    () => rawEdges.filter((edge) => nodeIds.has(edge.from) && nodeIds.has(edge.to)),
+    [rawEdges, nodeIds],
+  );
   const nodeMap = useMemo(() => Object.fromEntries(nodes.map((node) => [node.id, node])), [nodes]);
   const positions = useMemo(() => layoutNodes(nodes), [nodes]);
   const [selectedId, setSelectedId] = useState(null);
@@ -110,6 +133,10 @@ export default function EnterpriseMap({ transformation }) {
   useEffect(() => {
     setDrawerPowered(true);
   }, [selectedId]);
+
+  useEffect(() => {
+    if (selectedId && !nodeMap[selectedId]) setSelectedId(null);
+  }, [nodeMap, selectedId]);
 
   useEffect(() => {
     function onKey(event) {
@@ -191,14 +218,20 @@ export default function EnterpriseMap({ transformation }) {
     return ids;
   }, [edges, selectedId]);
 
+  const lensOptions = useMemo(
+    () => LENSES.filter(([key]) => key === "all" || edges.some((edge) => edge.lens === key)),
+    [edges],
+  );
+  const activeLens = lensOptions.some(([key]) => key === lens) ? lens : "all";
+
   const lensNodes = useMemo(() => {
-    if (lens === "all") return null;
+    if (activeLens === "all") return null;
     const ids = new Set();
     for (const edge of edgePaths) {
-      if (edge.lens === lens) { ids.add(edge.from); ids.add(edge.to); }
+      if (edge.lens === activeLens) { ids.add(edge.from); ids.add(edge.to); }
     }
     return ids;
-  }, [edgePaths, lens]);
+  }, [edgePaths, activeLens]);
 
   const selectedFlows = useMemo(() => {
     if (!selectedId) return [];
@@ -216,7 +249,7 @@ export default function EnterpriseMap({ transformation }) {
 
   const visibleLabels = useMemo(() => {
     const candidates = edgePaths.filter((edge) => {
-      if (lens !== "all" && edge.lens !== lens) return false;
+      if (activeLens !== "all" && edge.lens !== activeLens) return false;
       if (selectedId) return edge.from === selectedId || edge.to === selectedId;
       return edge.lens === "material";
     }).slice(0, 12);
@@ -267,7 +300,7 @@ export default function EnterpriseMap({ transformation }) {
       }
     }
     return placed;
-  }, [edgePaths, lens, nodes, positions, selectedId]);
+  }, [edgePaths, activeLens, nodes, positions, selectedId]);
 
   if (!map || !nodes.length) {
     return (
@@ -300,8 +333,8 @@ export default function EnterpriseMap({ transformation }) {
       />
       <div className="em-head">
         <div className="em-lenses" role="group" aria-label="Flow lens">
-          {LENSES.map(([key, label]) => (
-            <button key={key} type="button" aria-pressed={lens === key} className={lens === key ? "is-on" : ""} onClick={() => setLens(key)}>{label}</button>
+          {lensOptions.map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={activeLens === key} className={activeLens === key ? "is-on" : ""} onClick={() => setLens(key)}>{label}</button>
           ))}
         </div>
         <div className="em-head-tools">
@@ -309,28 +342,11 @@ export default function EnterpriseMap({ transformation }) {
             <span><i className="is-live" />Live</span>
             <span><i className="is-planned" />Planned</span>
             <span><i className="is-inherited" />Inherited</span>
-            <span><i className="is-locked" />Blocked</span>
           </div>
           <button type="button" className="em-ctrl" aria-pressed={pulse} onClick={() => setPulse((value) => !value)}>{pulse ? "Pause pulse" : "Resume pulse"}</button>
         </div>
       </div>
 
-      {map.diagnostics && (
-        <div className="em-diagnostics" aria-label="Supply-chain, CRM and system-role diagnostics">
-          {map.diagnostics.bullwhip && (
-            <span><strong>Bullwhip Index</strong> {map.diagnostics.bullwhip.value_text} · raw {map.diagnostics.bullwhip.raw_text} · damp {map.diagnostics.bullwhip.damp_text} <em>{map.diagnostics.bullwhip.policy_label}</em></span>
-          )}
-          {map.diagnostics.crm && (
-            <span><strong>CRM</strong> {map.diagnostics.crm.operational?.label}: {map.diagnostics.crm.operational?.status_text} · {map.diagnostics.crm.analytical?.label}: {map.diagnostics.crm.analytical?.status_text}</span>
-          )}
-          {map.diagnostics.system_types && (
-            <span><strong>System roles</strong> {(map.diagnostics.system_types.roles || []).map((role) => `${role.label}: ${role.status_text}${role.status_text === "Locked" && role.failed && role.failed.length ? ` (missing ${role.failed.join(", ")})` : ""}`).join(" · ")}</span>
-          )}
-          {map.diagnostics.lab && (
-            <span><strong>IT Lab</strong> {map.diagnostics.lab.summary_line}</span>
-          )}
-        </div>
-      )}
       <div className="em-body">
         <div className="em-canvas-card">
           <div className="em-canvas-hint">
@@ -435,7 +451,7 @@ export default function EnterpriseMap({ transformation }) {
                   edges={edgePaths}
                   positions={positions}
                   visibleLabels={visibleLabels}
-                  lens={lens}
+                  lens={activeLens}
                   lensNodes={lensNodes}
                   selectedId={selectedId}
                   neighborIds={neighborIds}
@@ -454,6 +470,7 @@ export default function EnterpriseMap({ transformation }) {
                   type="button"
                   className="em-a11y-node"
                   aria-pressed={selectedId === node.id}
+                  data-status={node.status}
                   onClick={() => setSelectedId(node.id)}
                 >
                   {node.label} — {node.status_label}

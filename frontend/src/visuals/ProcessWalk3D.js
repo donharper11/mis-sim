@@ -204,39 +204,56 @@ export function createProcessWalk3D() {
   scene.add(worldGroup);
   const labelGroup = new THREE.Group();
   scene.add(labelGroup);
+  const systemLinksGroup = new THREE.Group();
+  scene.add(systemLinksGroup);
 
   let currentWorld = null;
   let builtKey = "";
   let stepEntries = [];
   let pickTargets = [];
-  let routeCurve = null;
-  let routeBeads = [];
+  let systemPickTargets = [];
+  let systemObjects = [];
+  let builtSystem = "__unset";
   let truck = null;
   let truckTarget = null;
   let liftObjects = [];
   let goodsObjects = [];
   let token = null;
+  let tokenOrb = null;
+  let tokenRing = null;
+  let tokenBeam = null;
   let tokenLabel = null;
   let tokenLabelStep = -1;
+  let tokenLabelText = "";
   let selectionHalo = null;
   let selectedStep = 0;
+  let selectedSystem = null;
   let hoverStep = null;
+  let hoverSystem = null;
 
   const stepPoints = new Map();
 
   function clearWorld() {
     stepEntries = [];
     pickTargets = [];
-    routeCurve = null;
-    routeBeads = [];
+    systemPickTargets = [];
+    systemObjects = [];
+    builtSystem = "__unset";
     truck = null;
     truckTarget = null;
     liftObjects = [];
     goodsObjects = [];
     token = null;
+    tokenOrb = null;
+    tokenRing = null;
+    tokenBeam = null;
     tokenLabel = null;
     tokenLabelStep = -1;
+    tokenLabelText = "";
     selectionHalo = null;
+    selectedSystem = null;
+    hoverStep = null;
+    hoverSystem = null;
     stepPoints.clear();
     for (const child of [...worldGroup.children]) {
       disposeObject(child);
@@ -245,6 +262,10 @@ export function createProcessWalk3D() {
     for (const child of [...labelGroup.children]) {
       disposeObject(child);
       labelGroup.remove(child);
+    }
+    for (const child of [...systemLinksGroup.children]) {
+      disposeObject(child);
+      systemLinksGroup.remove(child);
     }
   }
 
@@ -286,18 +307,37 @@ export function createProcessWalk3D() {
       const x = -4.2 + index * 1.68;
       const z = 2.26;
       const color = KIND_COLORS[system.kind] || 0x0c66e4;
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
       const pedestal = new THREE.Mesh(
         new THREE.BoxGeometry(0.58, 0.07, 0.34),
         new THREE.MeshStandardMaterial({ color: 0xe2eaf4, roughness: 0.7 }),
       );
-      pedestal.position.set(x, 0.06, z);
-      worldGroup.add(pedestal);
+      pedestal.position.set(0, 0.06, 0);
+      group.add(pedestal);
       const column = new THREE.Mesh(
         new THREE.BoxGeometry(0.3, 0.36, 0.2),
         new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.72, roughness: 0.45, metalness: 0.15, emissive: color, emissiveIntensity: 0.12 }),
       );
-      column.position.set(x, 0.27, z);
-      worldGroup.add(column);
+      column.position.set(0, 0.27, 0);
+      group.add(column);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.34, 0.028, 8, 32),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false }),
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, 0.11, 0);
+      ring.visible = false;
+      group.add(ring);
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(0.66, 0.62, 0.45),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.001, depthWrite: false }),
+      );
+      hit.position.set(0, 0.33, 0);
+      hit.userData.systemId = system.id;
+      group.add(hit);
+      systemPickTargets.push(hit);
+      worldGroup.add(group);
       const label = makeTextSprite(system.short || system.name, {
         fontSize: 19,
         color: "#172B4D",
@@ -306,6 +346,7 @@ export function createProcessWalk3D() {
       });
       label.position.set(x, 0.58, z);
       labelGroup.add(label);
+      systemObjects.push({ id: system.id, x, z, color, group, pedestal, column, ring, label });
     });
 
     const steps = world.steps || [];
@@ -363,22 +404,13 @@ export function createProcessWalk3D() {
       }
     }
     if (routePoints.length > 1) {
-      routeCurve = new THREE.CatmullRomCurve3(routePoints, false, "catmullrom", 0.12);
+      const routeCurve = new THREE.CatmullRomCurve3(routePoints, false, "catmullrom", 0.12);
       const tube = new THREE.Mesh(
         new THREE.TubeGeometry(routeCurve, 140, 0.022, 5, false),
-        new THREE.MeshBasicMaterial({ color: 0x7a9cc9, transparent: true, opacity: 0.58, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: 0x9bb4d3, transparent: true, opacity: 0.62, depthWrite: false }),
       );
       tube.renderOrder = 2;
       worldGroup.add(tube);
-      for (let i = 0; i < 7; i += 1) {
-        const bead = new THREE.Mesh(
-          new THREE.SphereGeometry(0.045, 10, 10),
-          new THREE.MeshBasicMaterial({ color: 0x0c66e4, transparent: true, opacity: 0.9, depthWrite: false }),
-        );
-        bead.renderOrder = 5;
-        worldGroup.add(bead);
-        routeBeads.push(bead);
-      }
     }
 
     selectionHalo = new THREE.Mesh(
@@ -469,26 +501,33 @@ export function createProcessWalk3D() {
       });
     });
 
-    // Moving order marker / token
+    // One tracked data item / document moving through the process.
     token = new THREE.Group();
-    const orb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.15, 18, 18),
-      new THREE.MeshStandardMaterial({ color: 0x0c66e4, emissive: 0x0c66e4, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.2 }),
+    tokenOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.2, 20, 20),
+      new THREE.MeshStandardMaterial({ color: 0x0c66e4, emissive: 0x0c66e4, emissiveIntensity: 0.75, roughness: 0.3, metalness: 0.2 }),
     );
-    orb.position.y = 0.48;
-    token.add(orb);
-    const tokenRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.24, 0.025, 8, 32),
-      new THREE.MeshBasicMaterial({ color: 0x0c66e4, transparent: true, opacity: 0.85, depthWrite: false }),
+    tokenOrb.position.y = 0.52;
+    token.add(tokenOrb);
+    tokenBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.44, 8),
+      new THREE.MeshBasicMaterial({ color: 0x0c66e4, transparent: true, opacity: 0.5, depthWrite: false }),
+    );
+    tokenBeam.position.y = 0.3;
+    token.add(tokenBeam);
+    tokenRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.032, 8, 36),
+      new THREE.MeshBasicMaterial({ color: 0x0c66e4, transparent: true, opacity: 0.95, depthWrite: false }),
     );
     tokenRing.rotation.x = -Math.PI / 2;
-    tokenRing.position.y = 0.1;
+    tokenRing.position.y = 0.11;
     token.add(tokenRing);
     worldGroup.add(token);
-    tokenLabel = makeTextSprite("", { fontSize: 21, color: "#172B4D", border: "#B9D4FF", maxWidth: 260, heightWorld: 0.22 });
-    tokenLabel.position.y = 0.92;
+    tokenLabel = makeTextSprite("", { fontSize: 22, color: "#172B4D", border: "#B9D4FF", maxWidth: 320, heightWorld: 0.24 });
+    tokenLabel.position.y = 1.02;
     token.add(tokenLabel);
     tokenLabelStep = -1;
+    tokenLabelText = "";
   }
 
   function update(w) {
@@ -500,14 +539,61 @@ export function createProcessWalk3D() {
     }
     const steps = w.steps || [];
     selectedStep = Math.max(0, Math.min(steps.length - 1, w.mode === "walk" ? (w.stop ?? 0) : (w.at ?? 0)));
+    selectedSystem = w.selectedSystem || null;
 
     stepEntries.forEach((entry) => {
+      const rawStep = steps[entry.index] || {};
+      const usesSystem = selectedSystem && ((rawStep.systems || []).includes(selectedSystem) || rawStep.stores === selectedSystem);
       const isSelected = entry.index === selectedStep;
       const isHover = entry.index === hoverStep;
-      entry.group.scale.setScalar(isSelected ? 1.18 : isHover ? 1.08 : 1);
-      entry.badge.material.opacity = 1;
-      entry.base.material.emissiveIntensity = isSelected ? 0.55 : 0.22;
+      let stepScale = isSelected ? 1.18 : isHover ? 1.08 : 1;
+      if (selectedSystem && usesSystem) stepScale = Math.max(stepScale, 1.14);
+      entry.group.scale.setScalar(stepScale);
+      entry.badge.material.opacity = selectedSystem ? (usesSystem ? 1 : 0.28) : 1;
+      entry.base.material.emissiveIntensity = selectedSystem
+        ? (usesSystem ? 0.9 : 0.08)
+        : (isSelected ? 0.55 : 0.22);
     });
+
+    systemObjects.forEach((sys) => {
+      const active = sys.id === selectedSystem;
+      const hover = sys.id === hoverSystem;
+      sys.column.material.opacity = active ? 1 : hover ? 0.92 : 0.72;
+      sys.column.material.emissiveIntensity = active ? 0.9 : hover ? 0.5 : 0.12;
+      sys.group.scale.setScalar(active ? 1.12 : hover ? 1.06 : 1);
+      sys.ring.visible = active;
+      sys.label.material.opacity = selectedSystem ? (active ? 1 : 0.5) : 1;
+    });
+
+    if (builtSystem !== (selectedSystem || "")) {
+      builtSystem = selectedSystem || "";
+      for (const child of [...systemLinksGroup.children]) {
+        disposeObject(child);
+        systemLinksGroup.remove(child);
+      }
+      if (selectedSystem) {
+        const sys = systemObjects.find((row) => row.id === selectedSystem);
+        if (sys) {
+          steps.forEach((step, index) => {
+            const stores = step.stores === selectedSystem;
+            const uses = (step.systems || []).includes(selectedSystem);
+            if (!uses && !stores) return;
+            const point = stepPoints.get(index);
+            if (!point) return;
+            const geometry = new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(sys.x, 0.42, sys.z),
+              new THREE.Vector3(point.x, 0.16, point.z),
+            ]);
+            const line = new THREE.Line(
+              geometry,
+              new THREE.LineBasicMaterial({ color: sys.color, transparent: true, opacity: stores ? 0.9 : 0.48 }),
+            );
+            systemLinksGroup.add(line);
+          });
+        }
+      }
+    }
+
     if (selectionHalo) {
       const point = stepPoints.get(selectedStep);
       if (point) {
@@ -561,23 +647,27 @@ export function createProcessWalk3D() {
         const [x, z] = floorToWorld(px, py);
         token.position.set(x, 0, z);
         const step = steps[selectedStep];
-        const color = CARRIER_COLORS[step?.carrier] || 0x0c66e4;
-        const orb = token.children[0];
-        if (orb?.material) {
-          orb.material.color.setHex(color);
-          orb.material.emissive.setHex(color);
+        const track = (w.track || [])[selectedStep] || null;
+        const parsed = Number.parseInt(String(track?.color || "").replace("#", ""), 16);
+        const color = Number.isFinite(parsed) ? parsed : (CARRIER_COLORS[step?.carrier] || 0x0c66e4);
+        if (tokenOrb?.material) {
+          tokenOrb.material.color.setHex(color);
+          tokenOrb.material.emissive.setHex(color);
         }
-        if (tokenLabelStep !== selectedStep && step && tokenLabel) {
+        if (tokenRing?.material) tokenRing.material.color.setHex(color);
+        if (tokenBeam?.material) tokenBeam.material.color.setHex(color);
+        const labelText = step ? `Tracking ${step.n}: ${track?.text || step.label}` : "";
+        if (step && tokenLabel && (tokenLabelStep !== selectedStep || tokenLabelText !== labelText)) {
           const options = {
-            fontSize: 21,
+            fontSize: 22,
             color: "#172B4D",
             border: `#${color.toString(16).padStart(6, "0")}`,
-            maxWidth: 270,
-            heightWorld: 0.23,
+            maxWidth: 320,
+            heightWorld: 0.24,
           };
           const parent = tokenLabel.parent;
           const pos = tokenLabel.position.clone();
-          const replacement = makeTextSprite(`${step.n} · ${step.label}`, options);
+          const replacement = makeTextSprite(labelText, options);
           if (parent) {
             parent.remove(tokenLabel);
             if (tokenLabel.material?.map) tokenLabel.material.map.dispose();
@@ -587,6 +677,7 @@ export function createProcessWalk3D() {
             tokenLabel = replacement;
           }
           tokenLabelStep = selectedStep;
+          tokenLabelText = labelText;
         }
       }
     }
@@ -614,8 +705,10 @@ export function createProcessWalk3D() {
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
     scene.updateMatrixWorld();
-    const hits = raycaster.intersectObjects(pickTargets, false);
-    return hits.length ? hits[0].object.userData.stepIndex : null;
+    const hits = raycaster.intersectObjects([...pickTargets, ...systemPickTargets], false);
+    if (!hits.length) return null;
+    const data = hits[0].object.userData;
+    return { stepIndex: data.stepIndex, systemId: data.systemId };
   }
 
   function onPointerDown(event) {
@@ -640,30 +733,37 @@ export function createProcessWalk3D() {
       }
       return;
     }
-    const index = pick(event);
-    if (index !== hoverStep) {
+    const hit = pick(event);
+    const index = hit && hit.stepIndex != null ? hit.stepIndex : null;
+    const systemId = hit && hit.systemId ? hit.systemId : null;
+    if (index !== hoverStep || systemId !== hoverSystem) {
       hoverStep = index;
+      hoverSystem = systemId;
       if (currentWorld) update(currentWorld);
     }
-    canvas.style.cursor = index != null ? "pointer" : "grab";
+    canvas.style.cursor = (index != null || systemId) ? "pointer" : "grab";
   }
   function onPointerUp(event) {
     if (!pointerDown) return;
     pointerDown = false;
     try { canvas.releasePointerCapture(event.pointerId); } catch { /* optional */ }
     if (!dragged) {
-      const index = pick(event);
-      if (index != null) {
-        hoverStep = index;
-        currentWorld?.onPickStep?.(index);
+      const hit = pick(event);
+      if (hit && hit.stepIndex != null) {
+        hoverStep = hit.stepIndex;
+        currentWorld?.onPickStep?.(hit.stepIndex);
+      } else if (hit && hit.systemId) {
+        hoverSystem = hit.systemId;
+        currentWorld?.onPickSystem?.(hit.systemId);
       }
     }
-    canvas.style.cursor = hoverStep != null ? "pointer" : "grab";
+    canvas.style.cursor = (hoverStep != null || hoverSystem) ? "pointer" : "grab";
     dragged = false;
   }
   function onPointerLeave() {
-    if (hoverStep != null) {
+    if (hoverStep != null || hoverSystem) {
       hoverStep = null;
+      hoverSystem = null;
       if (currentWorld) update(currentWorld);
     }
   }
@@ -695,15 +795,6 @@ export function createProcessWalk3D() {
         lastW = w;
         lastH = h;
         resizeTo(w, h);
-      }
-      if (routeCurve && routeBeads.length) {
-        const speed = currentWorld?.playing ? 0.085 : 0.022;
-        routeBeads.forEach((bead, index) => {
-          const raw = reduced ? (index + 0.5) / routeBeads.length : ((elapsed * speed) + index / routeBeads.length) % 1;
-          const t = raw < 0 ? raw + 1 : Math.min(0.999, raw);
-          bead.position.copy(routeCurve.getPoint(t));
-          bead.position.y = 0.18 + Math.sin(elapsed * 2.2 + index) * 0.02;
-        });
       }
       if (truck && truckTarget) {
         const rate = currentWorld?.playing ? 0.14 : 0.12;
