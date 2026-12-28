@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DesignPageHeader } from "../components/DesignShell.jsx";
 import { buildStudioModel, buyForOption, buyKey, studioPlanFromLive } from "../world/studioModel.js";
+import { buildBuildingOperations, buildEstateModel } from "../world/estateModel.js";
+import FirmBuildingExplorer from "../visuals/FirmBuildingExplorer.jsx";
 import PlatformWorkbench3D from "./PlatformWorkbench3D.jsx";
 import "./InfrastructureStudio.css";
 
@@ -66,6 +68,8 @@ function depStateText(dep) {
 export default function InfrastructureStudio({ live, onSave }) {
   const navigate = useNavigate();
   const model = useMemo(() => buildStudioModel(live), [live]);
+  const estate = useMemo(() => buildEstateModel(live), [live]);
+  const ops = useMemo(() => buildBuildingOperations(live), [live]);
   const allProducts = useMemo(() => Object.fromEntries((live?.products || []).map((product) => [product.id, product])), [live]);
   const [selectedKey, setSelectedKey] = useState(null);
   const [plan, setPlan] = useState(() => studioPlanFromLive(live));
@@ -80,6 +84,7 @@ export default function InfrastructureStudio({ live, onSave }) {
   const [problem, setProblem] = useState("");
   const [localError, setLocalError] = useState("");
   const [sceneFailed, setSceneFailed] = useState(false);
+  const [mode, setMode] = useState("view");
 
   useEffect(() => {
     setPlan(studioPlanFromLive(live));
@@ -248,14 +253,37 @@ export default function InfrastructureStudio({ live, onSave }) {
     return `Proposed setup · ready round ${lifecycleReadyRound ?? "—"} (${selectedOption.leadText})`;
   }
 
+  function enterAdd() {
+    setMode("add");
+    if (selectedKey && model.optionByKey[selectedKey]?.status === "available") return;
+    const available = model.options.find((option) => option.status === "available" && option.hosting)
+      || model.options.find((option) => option.status === "available");
+    if (available) setSelectedKey(available.id);
+  }
+
   return (
     <div className="studio-page">
       <DesignPageHeader
         icon="infrastructure"
         title="IT infrastructure"
-        subtitle="Set up the firm's shared platforms. Choose a hosting server or shared platform, install and level its modules, approve it, then wait for it to come online before installing applications on it."
+        subtitle="View the firm's shared platforms as-built in the rack room, or switch to Add or upgrade to configure a new hosting server or shared platform."
       />
 
+      <div className="studio-modebar" role="group" aria-label="Infrastructure mode">
+        <button type="button" className={mode === "view" ? "is-on" : ""} aria-pressed={mode === "view"} onClick={() => setMode("view")}>View estate</button>
+        <button type="button" className={mode === "add" ? "is-on" : ""} aria-pressed={mode === "add"} onClick={enterAdd}>Add or upgrade</button>
+      </div>
+
+      {mode === "view" ? (
+        <FirmBuildingExplorer
+          lens="infrastructure"
+          estate={estate}
+          ops={ops}
+          onAdd={enterAdd}
+          addLabel={estate.currentHost?.lifecycle === "legacy" ? "Set up a hosting platform" : "Add or upgrade platform"}
+        />
+      ) : (
+      <>
       <div className="studio-command">
         <aside className="studio-rail" aria-label="Infrastructure platforms">
           <div className="studio-rail__head">
@@ -649,6 +677,8 @@ export default function InfrastructureStudio({ live, onSave }) {
           </div>
         ) : null}
       </section>
+      </>
+      )}
     </div>
   );
 }

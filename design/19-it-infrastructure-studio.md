@@ -180,3 +180,17 @@ accents, a soft gradient studio backdrop, coloured rim/accent lights, floor plin
 lifecycle scan ring. Add-on modules were also refined into distinct hardware (NIC with
 ports, GPU with fan/blades, PLC relay controller, shield security module, dual-antenna
 wireless module) with metal brackets, recessed bay sockets and bay indicator LEDs.
+
+## 9. View estate rack-room + merged firm building (2026-12-28)
+
+The instruction page now has two explicit modes inside `/infrastructure`:
+
+- **View estate (default)** — read-only rack-room building. No left catalogue rail: the canvas is the firm building cutaway with five large zoning bays (Hosting core, Data vault, Integration spine, Collaboration floor, Edge & supplier dock). Only owned/provisioning platforms appear; as-built tier and add-on levels come from the existing transformation `owned` list. Clicking a component zooms the camera, enlarges/lifts the model, dims the rest and opens the right state panel (lifecycle, as-built configuration, integrations, hosted apps, facts). Clicking again or `Inspect close-up` reuses the read-only `PlatformWorkbench3D` close-up. No host platform shows the legacy server room with inherited baseline infrastructure.
+- **Add or upgrade** — the existing close-up configuration workbench (platform catalogue, modules/levels, tier, purchase fields, plan tray, save).
+
+Enterprise Map is merged into the same firm building world with two lenses:
+
+- **Operations lens** — units + external gates + material flow lanes in front, live/inherited/planned systems in rear rows, and a raised control room with TPS/MIS/DSS/ESS/KMS role stations. Clicking enlarges/focuses; the right panel keeps role requirements, system facts/links and unit flows.
+- **Infrastructure lens** — the same rack-room estate, with `Open IT Infrastructure`.
+
+The old 3-storey Enterprise Map cutaway (`EnterpriseMap3D.jsx`) is retired. Conventions: large DOM/3D zone labels only, no per-node tiny labels; overview camera auto-fits canvas aspect; no backend/schema/rule changes; routes and navigation unchanged.

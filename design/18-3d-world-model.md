@@ -323,3 +323,9 @@ it arrives — then save exactly as today.
 - New routes or navigation items; the existing sidebar and routes remain.
 - Replacing the detailed drawers/forms; they remain the source of truth and accessibility
   mirror.
+
+## Firm building convergence (2026-12-28)
+
+- Enterprise Map and IT Infrastructure View estate now share one firm-building world with two lenses: **Operations** (units, material flows, systems/apps, control room) and **Infrastructure** (rack-room with five zoning bays, owned/provisioning platforms as-built).
+- Progressive focus replaces the three-storey cutaway: overview shows 3-5 large zone labels only; clicking zooms/enlarges the selected object and dims the rest; the right panel carries details/integrations; infrastructure close-up reuses the read-only platform workbench.
+- Unowned/Available catalogue items are excluded from the building; they live in Add or upgrade.

@@ -639,7 +639,7 @@ function buildSupplierExchange(group, tierIndex, palette, tierLabel) {
   return { top: 2.95, bayY: 0.78, bayZ: 1.22, bayWidth: 1.75, restWidth: 2.55, restZ: 1.9, dockLegs: true, dockPanel: false, accent: palette.accent, tierLabel };
 }
 
-function buildChassis(option, tierKey, tierLabel) {
+export function buildChassis(option, tierKey, tierLabel) {
   const group = new THREE.Group();
   const tierIndex = Math.max(0, (option?.tiers || []).findIndex((row) => row.key === tierKey));
   const palette = THEME[option?.id] || { accent: 0x5b8def, body: 0x2a3b50, panel: 0x9fb7d4, metal: 0xb6c5d6 };

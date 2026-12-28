@@ -1,0 +1,423 @@
+/* eslint-disable react/prop-types */
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import FirmBuilding3D from "./FirmBuilding3D.jsx";
+import PlatformWorkbench3D from "../studio/PlatformWorkbench3D.jsx";
+import "./FirmBuilding.css";
+
+const NOOP = () => {};
+const LIFECYCLE_TEXT = {
+  online: "Online · Ready",
+  provisioning: "Provisioning",
+  legacy: "Legacy server room",
+  available: "Available",
+};
+
+function lifecycleLine(item) {
+  if (!item) return "";
+  if (item.lifecycle === "online") return item.liveRound ? `Online · Ready since round ${item.liveRound}` : "Online · Ready";
+  if (item.lifecycle === "provisioning") return `Provisioning / installing · ready round ${item.readyRound ?? "—"}`;
+  if (item.lifecycle === "legacy") return "Inherited server room";
+  return item.statusText || "Available";
+}
+
+function edgeLabel(edge) {
+  const bits = [];
+  if (edge.label) bits.push(edge.label);
+  if (edge.volume_label) bits.push(edge.volume_label);
+  return bits.join(" · ");
+}
+
+export default function FirmBuildingExplorer({
+  lens = "infrastructure",
+  estate,
+  ops,
+  onAdd,
+  addLabel = "Add or upgrade platform",
+  onOpenInfrastructure,
+  openInfrastructureLabel = "Open IT Infrastructure",
+}) {
+  const navigate = useNavigate();
+  const [selectedKey, setSelectedKey] = useState(null);
+  const [closeup, setCloseup] = useState(false);
+  const [sceneFailed, setSceneFailed] = useState(false);
+
+  useEffect(() => {
+    setCloseup(false);
+    if (lens === "infrastructure") {
+      setSelectedKey((current) => (current && estate?.byKey?.[current] ? current : estate?.currentHost?.key || null));
+    } else {
+      setSelectedKey(null);
+    }
+  }, [lens, estate, ops]);
+
+  const infraItems = useMemo(() => (lens === "infrastructure" ? estate?.zones.flatMap((zone) => zone.options) || [] : []), [lens, estate]);
+  const opsObjects = useMemo(() => {
+    if (lens !== "operations" || !ops) return [];
+    return [
+      ...ops.systems.map((node) => ({ key: node.id, label: node.label, kind: "system" })),
+      ...ops.units.map((node) => ({ key: node.id, label: node.label, kind: "unit" })),
+      ...ops.externals.map((node) => ({ key: node.id, label: node.label, kind: "external" })),
+      ...ops.roles.map((role) => ({ key: `role:${role.key}`, label: `${role.label} · ${role.statusText}`, kind: "role" })),
+    ];
+  }, [lens, ops]);
+
+  const selectedItem = lens === "infrastructure" && selectedKey ? estate?.byKey?.[selectedKey] || null : null;
+  const selectedNode = lens === "operations" && selectedKey && !selectedKey.startsWith("role:") ? ops?.nodeById?.[selectedKey] || null : null;
+  const selectedRole = lens === "operations" && selectedKey?.startsWith("role:") ? ops?.roles.find((role) => `role:${role.key}` === selectedKey) || null : null;
+  const canCloseup = lens === "infrastructure" && selectedItem && !selectedItem.legacy;
+
+  function selectKey(key) {
+    if (lens === "infrastructure" && key === selectedKey && canCloseup) {
+      setCloseup((value) => !value);
+      return;
+    }
+    setSelectedKey(key);
+    setCloseup(false);
+  }
+
+  const infraRelations = useMemo(() => {
+    if (!selectedKey || !ops) return { flows: [], links: [] };
+    const flows = (ops.flows || []).filter((edge) => edge.from === selectedKey || edge.to === selectedKey);
+    const links = (ops.links || []).filter((edge) => edge.from === selectedKey || edge.to === selectedKey);
+    return { flows, links };
+  }, [selectedKey, ops]);
+
+  return (
+    <div className="firm-explorer">
+      <div className="firm-explorer__main">
+        <div className="firm-canvas">
+          <div className="firm-overlay-top">
+            <div>
+              <span className="firm-kicker">{lens === "infrastructure" ? "Firm building · Infrastructure lens" : "Firm building · Operations lens"}</span>
+              <strong>
+                {lens === "infrastructure"
+                  ? selectedItem ? selectedItem.label : "Shared infrastructure estate"
+                  : selectedRole ? selectedRole.name : selectedNode ? selectedNode.label : "Units, flows, systems & control"}
+              </strong>
+            </div>
+            {lens === "infrastructure" && selectedItem ? (
+              <span className={`firm-state is-${selectedItem.lifecycle}`}>{lifecycleLine(selectedItem)}</span>
+            ) : null}
+          </div>
+
+          {closeup && canCloseup ? (
+            <div className="firm-closeup">
+              <div className="firm-closeup__bar">
+                <span>Close-up · read-only as-built</span>
+                <button type="button" className="firm-btn" onClick={() => setCloseup(false)}>Back to building</button>
+              </div>
+              <div className="firm-closeup__stage">
+                <PlatformWorkbench3D
+                  option={selectedItem}
+                  tierKey={selectedItem.asBuilt.tier || "standard"}
+                  addons={selectedItem.asBuilt.addons || {}}
+                  lifecycle={selectedItem.lifecycle === "online" ? "online" : "provisioning"}
+                  onToggleAddon={NOOP}
+                  onFail={() => setSceneFailed(true)}
+                />
+              </div>
+            </div>
+          ) : sceneFailed ? (
+            <div className="firm-fallback">
+              <p>3D building view is unavailable. The estate list remains usable.</p>
+              <div className="firm-a11y-visible">
+                {(lens === "infrastructure" ? infraItems : opsObjects).map((row) => (
+                  <button key={row.key} type="button" onClick={() => selectKey(row.key)}>{row.label}</button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <FirmBuilding3D
+              lens={lens}
+              estate={estate}
+              ops={ops}
+              selectedKey={selectedKey}
+              onSelect={selectKey}
+              onFail={() => setSceneFailed(true)}
+            />
+          )}
+
+          {!closeup ? (
+            <div className="firm-overlay-bottom">
+              {lens === "infrastructure" ? (
+                <div className="firm-zonebar" role="group" aria-label="Infrastructure zones">
+                  {(estate?.zones || []).map((zone) => (
+                    <button
+                      key={zone.key}
+                      type="button"
+                      className="firm-zonechip"
+                      onClick={() => zone.options[0] && selectKey(zone.options[0].key)}
+                      disabled={!zone.options.length}
+                    >
+                      <i style={{ background: `#${Number(zone.color).toString(16).padStart(6, "0")}` }} />
+                      {zone.label} <b>{zone.options.length}</b>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="firm-flowbar" aria-label="Material flows">
+                  {(ops?.flows || []).slice(0, 5).map((edge) => (
+                    <span key={edge.id}>
+                      {ops.nodeById[edge.from]?.short_label || ops.nodeById[edge.from]?.label || edge.from}
+                      {" → "}
+                      {ops.nodeById[edge.to]?.short_label || ops.nodeById[edge.to]?.label || edge.to}
+                      {edge.volume_label ? ` · ${edge.volume_label}` : ""}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <span className="firm-hint">
+                {lens === "infrastructure" ? "Click a component to zoom · click again for close-up" : "Click a unit, system or control role to zoom"}
+              </span>
+            </div>
+          ) : null}
+
+          <div className="firm-a11y" aria-label={lens === "infrastructure" ? "Infrastructure estate components" : "Operations objects"}>
+            {(lens === "infrastructure" ? infraItems : opsObjects).map((row) => (
+              <button
+                key={row.key}
+                type="button"
+                className="firm-a11y-btn"
+                data-key={row.key}
+                data-kind={row.kind || (row.legacy ? "legacy" : "platform")}
+                aria-pressed={selectedKey === row.key}
+                onClick={() => selectKey(row.key)}
+              >
+                {row.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <aside className="firm-panel" aria-label={lens === "infrastructure" ? "Platform state" : "Operations detail"}>
+          {lens === "infrastructure" ? (
+            selectedItem ? (
+              <>
+                <div className="firm-panel__head">
+                  <span className="firm-kicker">{selectedItem.legacy ? "Inherited estate" : selectedItem.hosting ? "Base platform (hosting)" : "Shared platform"}</span>
+                  <h2>{selectedItem.label}</h2>
+                  <div className="firm-meta">
+                    <span>{selectedItem.category}</span>
+                    {!selectedItem.legacy ? <span>Tier: {selectedItem.asBuilt.tierLabel}</span> : null}
+                    <span className={`firm-state is-${selectedItem.lifecycle}`}>{LIFECYCLE_TEXT[selectedItem.lifecycle]}</span>
+                  </div>
+                  {selectedItem.statusText ? <p className="firm-status-text">{selectedItem.statusText}</p> : null}
+                  {selectedItem.summary ? <p className="firm-summary">{selectedItem.summary}</p> : null}
+                </div>
+
+                {selectedItem.legacy ? (
+                  <section className="firm-section">
+                    <h3>Inherited baseline</h3>
+                    <p className="firm-muted">Current firm platform: {estate.currentPlatformLabel}. These inherited assets are live from the baseline.</p>
+                    <ul className="firm-list">
+                      {(selectedItem.baselineInfra || []).map((asset) => (
+                        <li key={asset.key}>
+                          <strong>{asset.name}</strong>
+                          <span>{asset.category}{asset.vendor ? ` · ${asset.vendor}` : ""}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : (
+                  <>
+                    <section className="firm-section">
+                      <h3>As-built configuration</h3>
+                      <p className="firm-muted">Tier: <strong>{selectedItem.asBuilt.tierLabel}</strong></p>
+                      {selectedItem.asBuilt.addonRows.length ? (
+                        <ul className="firm-list">
+                          {selectedItem.asBuilt.addonRows.map((row) => (
+                            <li key={row.key}>
+                              <strong>{row.label}</strong>
+                              <span>{row.level}%{row.band ? ` · ${row.band}` : ""}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p className="firm-muted">No add-on modules recorded for this platform.</p>}
+                    </section>
+                    <section className="firm-section">
+                      <h3>Integrations</h3>
+                      {selectedItem.integrations?.length ? (
+                        <ul className="firm-list">
+                          {selectedItem.integrations.map((dep, index) => (
+                            <li key={`${dep.id}-${index}`}>
+                              <strong>{dep.otherLabel}</strong>
+                              <span>{dep.state === "blocked" ? "Blocked" : "Connected"}{dep.label ? ` · ${dep.label}` : ""}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p className="firm-muted">No dependencies recorded to other owned platforms.</p>}
+                    </section>
+                    {selectedItem.hosting ? (
+                      <section className="firm-section">
+                        <h3>Applications</h3>
+                        {selectedItem.lifecycle === "online" ? (
+                          <>
+                            <div className="firm-apps">
+                              {(estate.hostedApps || []).length ? estate.hostedApps.map((app) => (
+                                <span key={app.id}>{app.label} · {app.status === "inherited" ? "Inherited" : app.status === "live" ? "Live" : "On order"}</span>
+                              )) : <span>No applications live or on order yet.</span>}
+                            </div>
+                            <button type="button" className="firm-btn firm-btn--primary" onClick={() => navigate("/applications")}>Open Applications</button>
+                          </>
+                        ) : (
+                          <p className="firm-muted">Applications unlock when this platform is online{selectedItem.readyRound ? ` in round ${selectedItem.readyRound}` : ""}.</p>
+                        )}
+                      </section>
+                    ) : null}
+                  </>
+                )}
+
+                <section className="firm-section">
+                  <h3>Platform facts</h3>
+                  <dl className="firm-facts">
+                    {selectedItem.capexText ? <div><dt>Capital</dt><dd>{selectedItem.capexText}</dd></div> : null}
+                    {selectedItem.opexText ? <div><dt>Operating</dt><dd>{selectedItem.opexText}</dd></div> : null}
+                    {selectedItem.leadText ? <div><dt>Lead time</dt><dd>{selectedItem.leadText}</dd></div> : null}
+                    {selectedItem.riskLabel ? <div><dt>Risk</dt><dd>{selectedItem.riskLabel}</dd></div> : null}
+                    <div><dt>Current firm platform</dt><dd>{estate.currentPlatformLabel}</dd></div>
+                  </dl>
+                </section>
+
+                <div className="firm-actions">
+                  {canCloseup ? (
+                    <button type="button" className="firm-btn" onClick={() => setCloseup((value) => !value)}>
+                      {closeup ? "Back to building" : "Inspect close-up"}
+                    </button>
+                  ) : null}
+                  {onAdd ? <button type="button" className="firm-btn firm-btn--primary" onClick={onAdd}>{addLabel}</button> : null}
+                  {onOpenInfrastructure ? <button type="button" className="firm-btn" onClick={onOpenInfrastructure}>{openInfrastructureLabel}</button> : null}
+                </div>
+              </>
+            ) : (
+              <div className="firm-panel__head">
+                <span className="firm-kicker">Estate inspector</span>
+                <h2>No platform selected</h2>
+                <p className="firm-muted">Select an owned platform in the rack room to inspect its as-built state.</p>
+              </div>
+            )
+          ) : selectedRole ? (
+            <>
+              <div className="firm-panel__head">
+                <span className="firm-kicker">Control room role</span>
+                <h2>{selectedRole.name}</h2>
+                <div className="firm-meta">
+                  <span>{selectedRole.label}</span>
+                  <span className={`firm-state ${selectedRole.active ? "is-online" : "is-provisioning"}`}>{selectedRole.statusText}</span>
+                </div>
+                {selectedRole.description ? <p className="firm-summary">{selectedRole.description}</p> : null}
+              </div>
+              <section className="firm-section">
+                <h3>Role details</h3>
+                {selectedRole.effect ? <p className="firm-muted">{selectedRole.effect}</p> : null}
+                {selectedRole.note ? <p className="firm-muted">{selectedRole.note}</p> : null}
+                {selectedRole.sources.length ? (
+                  <div className="firm-apps">{selectedRole.sources.map((source) => <span key={source}>{source}</span>)}</div>
+                ) : null}
+              </section>
+              <section className="firm-section">
+                <h3>Requirements</h3>
+                {selectedRole.prerequisites.length ? (
+                  <ul className="firm-list">
+                    {selectedRole.prerequisites.map((row) => (
+                      <li key={row.label} className={row.passed ? "" : "is-blocked"}>
+                        <strong>{row.passed ? "✓" : "○"} {row.label}</strong>
+                        <span>{row.actual}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="firm-muted">{selectedRole.failed.length ? selectedRole.failed.join(" · ") : "No prerequisites listed."}</p>}
+              </section>
+            </>
+          ) : selectedNode ? (
+            <>
+              <div className="firm-panel__head">
+                <span className="firm-kicker">{selectedNode.cluster === "unit" ? "Business unit" : selectedNode.cluster === "external" ? "External party" : "System / application"}</span>
+                <h2>{selectedNode.label}</h2>
+                <div className="firm-meta">
+                  {selectedNode.status_label ? <span>{selectedNode.status_label}</span> : null}
+                  {selectedNode.kind ? <span>{selectedNode.kind}</span> : null}
+                </div>
+                {selectedNode.summary ? <p className="firm-summary">{selectedNode.summary}</p> : null}
+              </div>
+              {Array.isArray(selectedNode.metrics) && selectedNode.metrics.length ? (
+                <section className="firm-section">
+                  <h3>Facts</h3>
+                  <dl className="firm-facts">
+                    {selectedNode.metrics.map((metric, index) => (
+                      <div key={`${metric.label}-${index}`}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
+                    ))}
+                  </dl>
+                </section>
+              ) : null}
+              {(infraRelations.flows.length || infraRelations.links.length) ? (
+                <section className="firm-section">
+                  <h3>Links &amp; flows</h3>
+                  <ul className="firm-list">
+                    {[...infraRelations.flows, ...infraRelations.links].slice(0, 8).map((edge, index) => {
+                      const otherId = edge.from === selectedKey ? edge.to : edge.from;
+                      const other = ops?.nodeById?.[otherId];
+                      return (
+                        <li key={`${edge.id}-${index}`}>
+                          <strong>{other?.label || otherId}</strong>
+                          <span>{edgeLabel(edge) || "Connected"}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ) : null}
+              {selectedNode.cluster === "unit" ? (
+                <section className="firm-section">
+                  <h3>Material flows</h3>
+                  {(ops?.materialByNode.get(selectedNode.id) || []).length ? (
+                    <ul className="firm-list">
+                      {ops.materialByNode.get(selectedNode.id).map((edge, index) => {
+                        const otherId = edge.from === selectedNode.id ? edge.to : edge.from;
+                        const other = ops.nodeById[otherId];
+                        return (
+                          <li key={`${edge.id}-${index}`}>
+                            <strong>{other?.label || otherId}</strong>
+                            <span>{edge.volume_label || edge.label || "Material flow"}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : <p className="firm-muted">No material flows recorded for this unit.</p>}
+                </section>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <div className="firm-panel__head">
+                <span className="firm-kicker">Firm building</span>
+                <h2>Operations overview</h2>
+                <p className="firm-muted">The same firm building as the infrastructure lens, focused on units, material flows, systems and the control room. Click any object to zoom in.</p>
+              </div>
+              <section className="firm-section">
+                <h3>Estate summary</h3>
+                <dl className="firm-facts">
+                  <div><dt>Business units</dt><dd>{ops?.units.length ?? 0}</dd></div>
+                  <div><dt>External parties</dt><dd>{ops?.externals.length ?? 0}</dd></div>
+                  <div><dt>Systems &amp; applications</dt><dd>{ops?.systems.length ?? 0}</dd></div>
+                  <div><dt>Control-room roles</dt><dd>{ops?.roles.length ?? 0}</dd></div>
+                  <div><dt>Material flows</dt><dd>{ops?.flows.length ?? 0}</dd></div>
+                </dl>
+              </section>
+              {ops?.kpis?.metrics?.length ? (
+                <section className="firm-section">
+                  <h3>Scorecard snapshot</h3>
+                  <dl className="firm-facts">
+                    {ops.kpis.metrics.slice(0, 4).map((metric, index) => (
+                      <div key={`${metric.label}-${index}`}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
+                    ))}
+                  </dl>
+                </section>
+              ) : null}
+            </>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

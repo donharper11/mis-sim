@@ -154,15 +154,55 @@ def main():
         page.goto(BASE + "/infrastructure")
         page.wait_for_timeout(2400)
         expect(page.get_by_role("heading", name="IT infrastructure", exact=True)).to_be_visible()
-        expect(page.locator(".studio-command")).to_be_visible()
-        expect(page.locator(".workbench-stage canvas")).to_have_count(1)
-        expect(page.locator(".studio-console")).to_be_visible()
-        expect(page.locator(".studio-tray")).to_be_visible()
+        expect(page.locator(".studio-modebar button")).to_have_count(2)
+        expect(page.locator(".studio-modebar").get_by_role("button", name="View estate", exact=True)).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".firm-explorer")).to_be_visible()
+        expect(page.locator(".firm-canvas canvas")).to_have_count(1)
+        canvas_box = page.locator(".firm-canvas canvas").first.bounding_box()
+        if not canvas_box or canvas_box["width"] < 560 or canvas_box["height"] < 560:
+            problems.append(f"View estate building canvas is not dominant/large enough: {canvas_box}")
         body = page.locator("body").inner_text()
         found_poc = [text for text in POC_STRINGS if text in body]
         if found_poc:
             problems.append(f"retired POC catalogue strings still rendered: {found_poc}")
+        zone_names = [row.strip().upper() for row in page.locator(".firm-zonechip").all_inner_texts()]
+        for zone_label in ("HOSTING CORE", "DATA VAULT", "INTEGRATION SPINE", "COLLABORATION FLOOR", "EDGE & SUPPLIER DOCK"):
+            if zone_label not in " ".join(zone_names):
+                problems.append(f"estate rack-room zone missing: {zone_label}")
+        expect(page.locator(".firm-panel h2")).to_have_text("Hybrid platform")
+        expect(page.locator(".firm-panel")).to_contain_text("Online · Ready")
+        expect(page.locator(".firm-panel")).to_contain_text("As-built configuration")
+        expect(page.locator(".firm-panel")).to_contain_text("Integrations")
+        expect(page.get_by_role("button", name="Open Applications", exact=True)).to_be_visible()
+        expect(page.locator(".firm-apps")).to_contain_text("Sage 300")
+        if page.locator(".studio-module").count():
+            problems.append("View estate unexpectedly shows module configuration controls")
+        view_keys = page.locator(".firm-a11y-btn").evaluate_all("els => els.map((el) => el.getAttribute('data-key'))")
+        if "opt:cloud" in view_keys:
+            problems.append(f"View estate shows unowned available platform cloud: {view_keys}")
+        page.locator('.firm-a11y-btn[data-key="opt:integration"]').evaluate("el => el.click()")
+        page.wait_for_timeout(600)
+        expect(page.locator(".firm-panel h2")).to_have_text("Integration platform")
+        expect(page.locator(".firm-panel")).to_contain_text("As-built configuration")
+        page.get_by_role("button", name="Inspect close-up", exact=True).click()
+        page.wait_for_timeout(700)
+        expect(page.locator(".firm-closeup__stage canvas")).to_have_count(1)
+        expect(page.locator(".firm-closeup__bar")).to_contain_text("Close-up · read-only as-built")
+        page.get_by_role("button", name="Back to building", exact=True).first.click()
+        page.wait_for_timeout(500)
+        expect(page.locator(".firm-canvas canvas")).to_have_count(1)
+        checks.append(f"View estate rack-room building lists {len(view_keys)} owned/provisioning platforms in 5 zones, shows Hybrid platform Online · Ready as-built with Sage 300 hosted apps, opens read-only close-up, and hides unowned catalogue items; canvas {round(canvas_box['width'])}×{round(canvas_box['height'])} px")
 
+        # Switch to Add or upgrade: the existing close-up configuration workbench.
+        page.locator(".studio-modebar").get_by_role("button", name="Add or upgrade", exact=True).click()
+        page.wait_for_timeout(900)
+        expect(page.locator(".studio-command")).to_be_visible()
+        expect(page.locator(".workbench-stage canvas")).to_have_count(1)
+        expect(page.locator(".studio-console")).to_be_visible()
+        expect(page.locator(".studio-tray")).to_be_visible()
+        canvas_box = page.locator(".workbench-stage canvas").first.bounding_box()
+        if not canvas_box or canvas_box["width"] < 560 or canvas_box["height"] < 560:
+            problems.append(f"3D workbench canvas is not dominant/large enough: {canvas_box}")
         group_names = [row.strip().upper() for row in page.locator(".studio-group h2").all_inner_texts()]
         if group_names != GROUP_NAMES:
             problems.append(f"platform taxonomy groups mismatch: {group_names}")
@@ -175,19 +215,10 @@ def main():
         if page.locator('.studio-part[data-option-key="data_mart"]').count():
             problems.append("department data mart (application) appears in the infrastructure platform rail")
         infra_keys = set(page.locator(".studio-part").evaluate_all("els => els.map((el) => el.getAttribute('data-option-key'))"))
-
-        canvas_box = page.locator(".workbench-stage canvas").first.bounding_box()
-        if not canvas_box or canvas_box["width"] < 560 or canvas_box["height"] < 560:
-            problems.append(f"3D workbench canvas is not dominant/large enough: {canvas_box}")
-        checks.append(f"taxonomy locked: {part_count} live platforms in {len(GROUP_NAMES)} groups; base hosting = {sorted(base_keys)}; data mart stays an application; no POC catalogue strings")
-
-        # Current live hosting platform -> Online + application layer unlocked.
-        expect(page.locator(".studio-console__title")).to_have_text("Hybrid platform")
-        expect(page.locator(".workbench-state")).to_contain_text("Online · Ready")
-        expect(page.get_by_role("button", name="Open Applications", exact=True)).to_be_visible()
-        expect(page.get_by_role("button", name="Install application", exact=True)).to_be_visible()
-        expect(page.locator(".workbench-apps__list")).to_contain_text("Sage 300")
-        checks.append(f"live hosting platform (Hybrid platform) shows Online · Ready and unlocks the application layer with existing apps; workbench canvas is {round(canvas_box['width'])}×{round(canvas_box['height'])} px")
+        expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
+        expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
+        expect(page.locator(".workbench-apps")).to_contain_text("Applications unlock when this platform is online")
+        checks.append(f"Add or upgrade opens the close-up configuration workbench: {part_count} platforms in {len(GROUP_NAMES)} locked groups, base hosting = {sorted(base_keys)}, data mart stays an application, no POC strings; Add canvas {round(canvas_box['width'])}×{round(canvas_box['height'])} px")
 
         # Shared data platform bench.
         page.locator('.studio-part[data-option-key="lake"]').click()
@@ -282,8 +313,24 @@ def main():
             problems.append(f"saving the studio dropped existing non-infrastructure decisions: {dropped[:2]}")
         checks.append("save persisted model_buy (cloud, rollout, cut-over, train 0.7, licences 0.9, advanced tier, integration 50, analytics 75); server moved to Provisioning · ready round; apps stayed locked; existing decisions preserved")
 
+        page.locator(".studio-modebar").get_by_role("button", name="View estate", exact=True).click()
+        page.wait_for_timeout(900)
+        expect(page.locator(".firm-explorer")).to_be_visible()
+        expect(page.locator('.firm-a11y-btn[data-key="opt:cloud"]')).to_have_count(1)
+        page.locator('.firm-a11y-btn[data-key="opt:cloud"]').evaluate("el => el.click()")
+        page.wait_for_timeout(700)
+        expect(page.locator(".firm-panel h2")).to_have_text("Public cloud")
+        expect(page.locator(".firm-panel")).to_contain_text("Provisioning")
+        expect(page.locator(".firm-panel")).to_contain_text("Advanced")
+        expect(page.locator(".firm-panel")).to_contain_text("Integration and master data")
+        expect(page.locator(".firm-panel")).to_contain_text("75% · Advanced")
+        expect(page.locator(".firm-panel")).to_contain_text("Applications unlock when this platform is online")
         page.reload()
         page.wait_for_timeout(2300)
+        expect(page.locator(".studio-modebar").get_by_role("button", name="View estate", exact=True)).to_have_attribute("aria-pressed", "true")
+        expect(page.locator('.firm-a11y-btn[data-key="opt:cloud"]')).to_have_count(1)
+        page.locator(".studio-modebar").get_by_role("button", name="Add or upgrade", exact=True).click()
+        page.wait_for_timeout(900)
         expect(page.locator('.studio-plan-list li[data-option-key="cloud"]')).to_contain_text("Provisioning")
         page.locator('.studio-part[data-option-key="cloud"]').click()
         page.wait_for_timeout(500)
@@ -302,24 +349,33 @@ def main():
         dropped = [row for row in before_preserved if row not in remove_preserved]
         if dropped:
             problems.append(f"removing the cloud buy dropped existing decisions: {dropped[:2]}")
-        checks.append("reload showed the provisioning server; remove + save persisted removal without dropping other decisions")
+        page.locator(".studio-modebar").get_by_role("button", name="View estate", exact=True).click()
+        page.wait_for_timeout(700)
+        if page.locator('.firm-a11y-btn[data-key="opt:cloud"]').count():
+            problems.append("removed cloud buy still appears in View estate")
+        checks.append("View estate showed saved Public cloud as Provisioning with as-built Advanced tier, Integration 50% and Analytics 75%, and apps locked; reload kept it; remove + save persisted removal without dropping other decisions")
 
-        # Responsive sweep.
+        # Responsive sweep: View estate and Add/upgrade modes.
         for width, height in ((1440, 1000), (1280, 900), (1024, 820), (720, 900)):
             page.set_viewport_size({"width": width, "height": height})
             page.goto(BASE + "/infrastructure")
             page.wait_for_timeout(2300)
-            measure = page.evaluate(MEASURE)
-            responsive.append({"route": "/infrastructure", "width": width, "height": height, **measure})
-            if measure["overflow"] > 0 or measure["bodyOverflow"] > 0:
-                problems.append(f"/infrastructure overflow at {width}: {measure}")
-            if measure["offscreen"]:
-                problems.append(f"/infrastructure offscreen controls at {width}: {measure['offscreen'][:4]}")
-            if measure["clipped"]:
-                problems.append(f"/infrastructure clipped text at {width}: {measure['clipped'][:4]}")
-            if page.locator(".workbench-stage canvas").count() != 1:
-                problems.append(f"/infrastructure 3D canvas missing at {width}")
-        checks.append("workbench responsive sweep passed at 1440/1280/1024/720 with no overflow, offscreen controls or clipped text")
+            for mode_name in ("view", "add"):
+                if mode_name == "add":
+                    page.locator(".studio-modebar").get_by_role("button", name="Add or upgrade", exact=True).click()
+                    page.wait_for_timeout(1000)
+                measure = page.evaluate(MEASURE)
+                responsive.append({"route": f"/infrastructure ({mode_name})", "width": width, "height": height, **measure})
+                if measure["overflow"] > 0 or measure["bodyOverflow"] > 0:
+                    problems.append(f"/infrastructure {mode_name} overflow at {width}: {measure}")
+                if measure["offscreen"]:
+                    problems.append(f"/infrastructure {mode_name} offscreen controls at {width}: {measure['offscreen'][:4]}")
+                if measure["clipped"]:
+                    problems.append(f"/infrastructure {mode_name} clipped text at {width}: {measure['clipped'][:4]}")
+                canvas_selector = ".firm-canvas canvas" if mode_name == "view" else ".workbench-stage canvas"
+                if page.locator(canvas_selector).count() != 1:
+                    problems.append(f"/infrastructure {mode_name} 3D canvas missing at {width}")
+        checks.append("View estate and Add/upgrade responsive sweeps passed at 1440/1280/1024/720 with no overflow, offscreen controls or clipped text")
 
         if page_errors:
             problems.append(f"page errors during studio checks: {page_errors[:4]}")
@@ -340,9 +396,15 @@ def main():
         sign_in(fallback_page)
         fallback_page.goto(BASE + "/infrastructure")
         fallback_page.wait_for_timeout(2300)
+        expect(fallback_page.locator(".firm-fallback")).to_be_visible()
+        if fallback_page.locator(".firm-canvas canvas").count():
+            problems.append("WebGL fallback still rendered a building canvas")
+        fallback_page.locator(".firm-a11y-visible button").filter(has_text="Integration platform").first.click()
+        fallback_page.wait_for_timeout(400)
+        expect(fallback_page.locator(".firm-panel h2")).to_have_text("Integration platform")
+        fallback_page.locator(".studio-modebar").get_by_role("button", name="Add or upgrade", exact=True).click()
+        fallback_page.wait_for_timeout(900)
         expect(fallback_page.locator(".studio-fallback")).to_be_visible()
-        if fallback_page.locator(".workbench-stage canvas").count():
-            problems.append("WebGL fallback still rendered a canvas")
         fallback_page.locator(".studio-fallback button").filter(has_text="Public cloud").first.click()
         fallback_page.wait_for_timeout(300)
         fallback_page.locator(".studio-fallback button").filter(has_text="Integration and master data").first.click()
@@ -350,7 +412,7 @@ def main():
         expect(fallback_page.locator(".studio-console__title")).to_have_text("Public cloud")
         expect(fallback_page.locator('.studio-addon-toggle[aria-pressed="true"]')).to_have_count(1)
         expect(fallback_page.locator(".studio-console").get_by_role("group", name="Rollout")).to_be_visible()
-        checks.append("WebGL fallback renders the platform list and module controls, keeping selection/install/purchase fields usable")
+        checks.append("WebGL fallback keeps View estate selection usable and Add/upgrade platform list + module controls functional")
         fallback_context.close()
         browser.close()
 
