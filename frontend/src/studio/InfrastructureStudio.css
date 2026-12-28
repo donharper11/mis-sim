@@ -1402,3 +1402,42 @@
     flex-direction: column;
   }
 }
+
+
+.studio-console__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.studio-console__toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.studio-console__toolbar .studio-console__close {
+  position: static;
+  top: auto;
+  right: auto;
+  flex: 0 0 auto;
+}
+
+.studio-console__toolbar .studio-console__expand {
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 9px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studio-console__head {
+  padding-right: 0;
+}
+
+.studio-settings-modal__body .studio-console__toolbar {
+  display: none;
+}

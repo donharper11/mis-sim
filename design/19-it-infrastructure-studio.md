@@ -225,3 +225,4 @@ The old 3-storey Enterprise Map cutaway (`EnterpriseMap3D.jsx`) is retired. Conv
 
 - Left-rail selection still opens the persistent right rail; an `Open settings in large panel` button opens a 960px (max) modal showing the same settings in a roomier two-column module grid; rail and modal share one draft state.
 - Modal has header platform name + visible blue `× Close`, Done button, Escape/backdrop close, and closes on mode switches. Auto-modal on every rail click was rejected to avoid interrupting browsing/comparison of live/locked platforms.
+- Rail Close and `Open settings in large panel` share one toolbar row (no absolute floating close overlapping the expand button).

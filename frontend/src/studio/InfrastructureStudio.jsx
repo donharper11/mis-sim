@@ -665,12 +665,14 @@ export default function InfrastructureStudio({ live, onSave }) {
 
         {consoleOpen ? (
         <aside className="studio-console" aria-label="Platform configuration">
-          <button type="button" className="studio-console__close" aria-label="Close configuration" onClick={() => setConsoleOpen(false)}>× Close</button>
-          {selectedOption && selectedOption.status !== "live" && selectedOption.status !== "locked" ? (
-            <button type="button" className="studio-console__expand" onClick={() => setSettingsOpen(true)}>
-              Open settings in large panel
-            </button>
-          ) : null}
+          <div className="studio-console__toolbar">
+            {selectedOption && selectedOption.status !== "live" && selectedOption.status !== "locked" ? (
+              <button type="button" className="studio-console__expand" onClick={() => setSettingsOpen(true)}>
+                Open settings in large panel
+              </button>
+            ) : <span className="studio-console__toolbar-spacer" />}
+            <button type="button" className="studio-console__close" aria-label="Close configuration" onClick={() => setConsoleOpen(false)}>× Close</button>
+          </div>
           {selectedOption ? renderSettings() : (
             <div className="studio-console__empty">
               <span className="studio-kicker">Configuration</span>

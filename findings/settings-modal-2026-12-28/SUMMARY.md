@@ -20,6 +20,7 @@ Chose the **optional large-panel modal** over auto-opening a modal on every left
   - footer note “Changes stay in this round’s draft until you save the plan.” + **`Done`** button;
   - closes via Done, `× Close`, Escape, or clicking the backdrop;
   - closes automatically if the page switches between View estate and Add/upgrade.
+- The rail Close button and `Open settings in large panel` now live in one top toolbar row (`studio-console__toolbar`) instead of the close button floating absolutely over the expand button; proof asserts their bounding boxes do not overlap.
 - Right rail, plan tray, save/remove behaviour and all validation unchanged.
 
 ## Proof

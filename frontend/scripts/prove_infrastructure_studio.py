@@ -273,6 +273,29 @@ def main():
         page.wait_for_timeout(600)
         expect(page.locator(".studio-console")).to_be_visible()
         expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
+        # Large optional settings dialog from the right rail.
+        expand_btn = page.get_by_role("button", name="Open settings in large panel", exact=True)
+        expect(expand_btn).to_be_visible()
+        expand_box = expand_btn.bounding_box()
+        rail_close_box = page.locator(".studio-console__close").bounding_box()
+        if not expand_box or not rail_close_box or expand_box["x"] + expand_box["width"] > rail_close_box["x"] + 1:
+            problems.append(f"rail Close button overlaps the Open settings button: expand={expand_box} close={rail_close_box}")
+        expand_btn.click()
+        page.wait_for_timeout(400)
+        modal = page.get_by_role("dialog", name="Platform settings")
+        expect(modal).to_be_visible()
+        modal_box = modal.bounding_box()
+        rail_box = page.locator(".studio-console").bounding_box()
+        if not modal_box or not rail_box or modal_box["width"] < rail_box["width"] + 300:
+            problems.append(f"settings modal is not substantially wider than rail: modal={modal_box} rail={rail_box}")
+        expect(modal.locator(".studio-module")).to_have_count(4)
+        modal_columns = modal.locator(".studio-modules").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+        if modal_columns != 2:
+            problems.append(f"settings modal module grid is not two columns: {modal_columns}")
+        modal.get_by_role("button", name="Close settings", exact=True).click()
+        page.wait_for_timeout(300)
+        expect(page.locator(".studio-settings-modal")).to_have_count(0)
+        expect(page.locator(".studio-console")).to_be_visible()
         group_names = [row.strip().upper() for row in page.locator(".studio-group h2").all_inner_texts()]
         if group_names != GROUP_NAMES:
             problems.append(f"platform taxonomy groups mismatch: {group_names}")
@@ -374,7 +397,18 @@ def main():
         expect(page.locator(".studio-console")).to_contain_text("75% · Advanced")
         expect(page.locator(".workbench-legend")).to_contain_text("Integration and master data 50%")
         expect(page.locator(".workbench-legend")).to_contain_text("Analytics and AI 75%")
-        checks.append(f"base server setup: 3D canvas click installed a module at {clicked_3d}; DOM toggles/sliders install Integration 50% (cost $30k/$3k) and Analytics 75% (cost $60k/$6k) at 0% $0; tier switch works; existing apps stay locked until online")
+        # The large panel mirrors the same live settings and closes with Done.
+        page.get_by_role("button", name="Open settings in large panel", exact=True).click()
+        page.wait_for_timeout(400)
+        modal = page.get_by_role("dialog", name="Platform settings")
+        expect(modal).to_be_visible()
+        expect(modal.locator(".studio-module")).to_have_count(4)
+        expect(modal.locator(".studio-module").filter(has_text="Integration and master data").locator(".studio-module__cost")).to_contain_text("Cost at 50%: $30,000 capital · $3,000 per round")
+        expect(modal.locator(".studio-module").filter(has_text="Analytics and AI").locator(".studio-module__cost")).to_contain_text("Cost at 75%: $60,000 capital · $6,000 per round")
+        modal.get_by_role("button", name="Done", exact=True).click()
+        page.wait_for_timeout(300)
+        expect(page.locator(".studio-settings-modal")).to_have_count(0)
+        checks.append(f"base server setup: 3D canvas click installed a module at {clicked_3d}; DOM toggles/sliders install Integration 50% (cost $30k/$3k) and Analytics 75% (cost $60k/$6k) at 0% $0; optional large settings modal opens 2-column modules with live costs and closes with Done; tier switch works; existing apps stay locked until online")
 
         page.get_by_role("button", name="Add to plan", exact=True).click()
         page.wait_for_timeout(200)
