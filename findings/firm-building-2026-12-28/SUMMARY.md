@@ -1,5 +1,7 @@
 # Firm building & IT Infrastructure View estate — 2026-12-28
 
+**Production:** code release `31c6d9a`; `/version.json` = `31c6d9a`, health/login 200, `deploy/deploy.sh --check` in sync. Deploy/smoke logs: `deploy-31c6d9a.log`, `smoke-31c6d9a.log`.
+
 ## What changed
 
 ### IT Infrastructure: View estate (new default) + Add or upgrade
