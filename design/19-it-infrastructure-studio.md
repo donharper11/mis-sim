@@ -151,3 +151,32 @@ Derived only from existing payload (`status`, `statusText`, `lead`, `golive_roun
 7. Responsive sweep 1440/1280/1024/720: zero overflow, offscreen or clipped text; canvas
    present.
 8. WebGL fallback keeps platform selection, module install and purchase fields usable.
+
+---
+
+## 8. Visual grammar upgrade (2026-12-28)
+
+All platform visuals are custom procedural Three.js geometry and materials — no third-party
+logos or trademarks — chosen so each platform reads as its own kind of equipment:
+
+| Platform | Visual treatment |
+|---|---|
+| Public cloud | Open silver rack with stacked 1U cloud blades, blue LED strips, handles, stylised cloud puffs above; tier adds lit blades. |
+| On-premises refresh | Classic graphite floor tower with steel bezel, drive caddies, cutaway CPU/RAM window, PSUs, vent grille and status LEDs; tier adds drives/CPU/RAM/PSU. |
+| Hybrid platform | Twin-stack rack: on-prem drives left, cloud blades right, glowing link bus between halves, dual status LEDs. |
+| Cloud warehouse | Cobalt pallet-rack warehouse with layered shelves, neat structured blue data blocks, loading dock and pitched canopy. |
+| Data lake | Teal stone basin with three translucent water layers, concentric ripples, floating data droplets/buoys and three inflow channels from sensor towers. |
+| NoSQL store | Scale-out arc of document/sensor nodes joined by an orange ring and node-link cables. |
+| Big-data Hadoop platform | Distributed compute cluster of rack nodes linked by mesh paths with a cloud of golden/green data blocks (own abstract cluster, no logo). |
+| Integration platform | Wide multi-port hub with a multicoloured port matrix, data ring and arcing cross-connection cables. |
+| Master data management | Dark registry pedestal with a floating golden master-record crystal, orbiting record rings and satellite record cubes. |
+| Collaboration & email | Blue appliance with message screen, floating chat bubbles, envelopes and comms mast. |
+| Knowledge & content | Violet library rack with rows of multicoloured book spines, index crystal and search lens. |
+| Edge box & sensor kit | Rugged orange-bumpered edge unit on a pedestal with heat fins, dual antennas and cabled sensor pucks. |
+| Supplier collaboration exchange | Twin amber/teal gateway pylons, exchange arch, conveyor rollers and parcels crossing the bridge. |
+
+Supporting visual language: metallic/roughness materials, outlined edges, LED/emissive
+accents, a soft gradient studio backdrop, coloured rim/accent lights, floor plinth and
+lifecycle scan ring. Add-on modules were also refined into distinct hardware (NIC with
+ports, GPU with fan/blades, PLC relay controller, shield security module, dual-antenna
+wireless module) with metal brackets, recessed bay sockets and bay indicator LEDs.
