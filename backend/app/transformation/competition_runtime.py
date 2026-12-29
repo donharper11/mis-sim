@@ -114,7 +114,7 @@ def _legacy_preview(content: dict[str, Any], base_team: Team, round_number: int,
     preview.budget_left = 1000.0  # legacy economics are not authoritative for 0.9
     before = dict(preview.spend_lines)
     try:
-        apply_decisions(content, preview, round_number, decisions)
+        apply_decisions(content, preview, round_number, [d for d in decisions if "ap_policy" not in d])
     except LegacyDecisionError as exc:
         raise DecisionError(str(exc)) from exc
     return preview, before

@@ -1246,6 +1246,8 @@ export function planVals(self, kind, opts) {
           : `This system was ordered in an earlier round, so its record is read-only. Use "Plan a replacement" to add a new system for the next round.`;
     planModal = {
       ...modalRaw,
+      supportsInvoices: isApplications && !!live?.invoices?.periods.some(p =>
+        Object.values(p.sources).includes(modalRaw.optionKey)),
       editable,
       canRemove: editable,
       canReplace: !editable && !!modalRaw.canReplace && !inheritedPlan,
@@ -1525,6 +1527,8 @@ export function planVals(self, kind, opts) {
 
   return {
     planVisible: visible,
+    hasInvoices: kind === "applications" && !!live?.invoices && !saving,
+    showInvoices: () => self.props.openInvoices?.(self.props),
     planTitle: cfg.title, planTag: cfg.tag,
     planViewLabel: cfg.viewLabel, planAddLabel: cfg.addLabel,
     planViewDesc: cfg.viewDesc, planAddDesc: cfg.addDesc, planAddMeta: cfg.addMeta,

@@ -1,0 +1,24 @@
+.ap-ops { width:min(900px,96vw); max-width:96vw; max-height:92dvh; padding:0; border:0; border-radius:12px; color:#172b4d; font:14px/1.5 Inter,system-ui,sans-serif; box-shadow:0 16px 50px #091e4240; }
+.ap-ops::backdrop { background:#091e4280 }
+.ap-ops header,.ap-controls,.ap-doc summary { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.ap-ops header { justify-content:space-between; background:white; position:sticky; top:0; padding:14px 3%; border-bottom:1px solid #dcdfe4 }
+.ap-ops h2,.ap-ops h3 { margin:0; font-size:18px; font-weight:650 }
+.ap-ops h3 { margin:20px 0 8px; font-size:16px }
+.ap-body { padding:16px 3%; overflow-wrap:anywhere }
+.ap-ops button,.ap-ops input,.ap-ops select { font:inherit; max-width:100%; padding:8px 12px; border:1px solid #8590a2; border-radius:5px; color:inherit; background:white }
+.ap-ops button,.ap-ops summary { cursor:pointer; font-weight:600; color:#0052cc }
+.ap-ops button:disabled { color:#626f86; cursor:default }
+.ap-ops summary { padding:9px 0 }
+.ap-policy { background:#e9f2ff; padding:4px 12px; border-radius:6px; margin-bottom:16px }
+.ap-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+.ap-stats div { padding:14px; font-size:13px; color:#44546f; background:#f4f5f7; border-radius:6px }
+.ap-stats b { display:block; font-size:21px; color:#172b4d; margin:4px 0 }
+.ap-controls { margin-bottom:14px }
+.ap-doc { border-top:1px solid #dcdfe4 }
+.ap-doc summary { justify-content:space-between; font-weight:400; padding:13px 0 }
+.ap-doc summary span:first-child::before { content:"+ "; font-weight:bold }
+.ap-doc[open] summary span:first-child::before { content:"− " }
+.ap-doc table { width:100%; table-layout:fixed; font-size:clamp(11px,2.8vw,14px); font-variant-numeric:tabular-nums; text-align:right; background:#f7f8f9 }
+.ap-doc td,.ap-doc th { padding:5px 2px; text-align:right }
+.ap-doc tr > :first-child { text-align:left; width:38% }
+@media(max-width:780px){.ap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-stats div{padding:9px}.ap-stats b{font-size:18px}}

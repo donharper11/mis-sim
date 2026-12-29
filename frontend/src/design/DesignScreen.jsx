@@ -9,6 +9,7 @@ import CompetitionCockpit from "../components/CompetitionCockpit.jsx";
 import { commandsFrom, mapLive } from "./marketLive.js";
 import { glyphSrcFor } from "../visuals/deviceGlyphSvg.js";
 
+const InvoiceOperations = lazy(() => import("./InvoiceOperations.jsx"));
 const InfrastructureStudio = lazy(() => import("../studio/InfrastructureStudio.jsx"));
 
 function programsWithGlyphs(programs) {
@@ -291,6 +292,7 @@ function rolloutLive(view) {
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const commands = commandsFrom(plan);
+    commands.push(...(props.live?.decisions || []).filter(c => ["model_ap_policy", "model_challenge_response", "model_strategy"].includes(c.op)));
     const selectedObjectives = props.live?.objectives?.selected || [];
     if (selectedObjectives.length) {
       const withoutOld = commands.filter((command) => command.op !== "model_objectives");
@@ -550,6 +552,7 @@ export default function DesignScreen({ view, context }) {
   const strategyName = strategyLive(context).name;
   const instanceId = context?.instance?.instance_id;
   const [loading, setLoading] = useState(true);
+  const [invoiceScreen, setInvoiceScreen] = useState(null);
   const [infraState, setInfraState] = useState(null);
   const infraRef = useRef(null);
   infraRef.current = infraState?.live || null;
@@ -570,6 +573,7 @@ export default function DesignScreen({ view, context }) {
     let cancel = false;
     let unmount = () => {};
     const loader = loaders[view] || loaders.dashboard;
+    setInvoiceScreen(null);
     setInfraState(null);
     setLoading(true);
     prefetchScreenChunks();
@@ -603,6 +607,7 @@ export default function DesignScreen({ view, context }) {
         }
       }
       if (view === "applications") {
+        screenProps.openInvoices = (props) => setInvoiceScreen({ props, instanceId });
         if (!instanceId) {
           showProblem(host, "Applications could not be loaded.");
           return;
@@ -974,6 +979,19 @@ export default function DesignScreen({ view, context }) {
     <div style={{ position: "relative", minHeight: "100vh", background: "#fff" }}>
       <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />
       {loadingPanel}
+      {view === "applications" && invoiceScreen && invoiceScreen.instanceId === instanceId &&
+        <Suspense fallback={<span role="status">Loading invoice operations…</span>}>
+          <InvoiceOperations live={invoiceScreen.props.live} close={() => setInvoiceScreen(null)}
+            save={async choice => {
+              const { props } = invoiceScreen;
+              const commands = props.live.decisions.filter(c => c.op !== "model_ap_policy");
+              commands.push({ key: "ap_policy", op: "model_ap_policy", choice });
+              const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+                expected_revision: props.live.revision, commands,
+              });
+              Object.assign(props.live, mapLive(response.data));
+            }} />
+        </Suspense>}
     </div>
   );
 }

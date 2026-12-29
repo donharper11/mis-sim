@@ -615,6 +615,11 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         ),
         "stakeholder_history": _stakeholder_history(block, firm, history),
         "unit_kpis": _unit_kpi_report(block, firm, latest),
+        "payables": {
+            "periods": [r["payables"] for _, r in history if r.get("payables")],
+            "policy": next((cmd["choice"] for cmd in commands if cmd.get("op") == "model_ap_policy"),
+                           firm.ap_policy),
+        } if firm.ap_version else None,
         "latest": latest_payload,
         "history": history_payload,
         "strategy_fit": strategy_fit,

@@ -194,6 +194,11 @@ export function mapLive(view) {
       governEffect: view?.data_actions?.govern?.effect || "",
     },
     revision: view?.revision,
+    invoices: view?.competition?.payables ? {
+      ...view.competition.payables,
+      names: view.competition.option_names,
+      suppliers: Object.fromEntries((view.competition.suppliers || []).map(s => [s.key, s.name])),
+    } : null,
     locked: Boolean(view?.locked),
     budget: view?.budget || {},
     round: view?.round,

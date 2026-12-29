@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
+from app.transformation import payables
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
 
@@ -111,6 +112,10 @@ class FirmState:
     unit_state: dict[str, dict[str, Any]] = field(default_factory=dict)
     records: list[dict[str, Any]] = field(default_factory=list)
     survival_warning: bool = False
+    # Old serialized firms lack this field and keep their original scoring.
+    ap_version: int = 0
+    ap_policy: str = "review"
+    ap_last_rate: float = 0.70
 
     def live_options(self, round_no: int) -> list[OptionState]:
         return [opt for opt in self.options.values() if opt.go_live <= round_no]
@@ -458,7 +463,7 @@ def new_section(pack: dict[str, Any],
                 for seg_key, row in (profile.get("segments") or {}).items()
             }
         firm = FirmState(
-            key=key, name=team_name, strategy=strategy,
+            key=key, name=team_name, strategy=strategy, ap_version=1,
             objectives=objectives, err=dict(initial_err),
             attributes=start_attrs,
             opening_profile=str(team_name) if profile else "",
@@ -743,6 +748,8 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
     if "op" in decision:
         return dict(decision)
     d = decision
+    if "ap_policy" in d:
+        return {"op": "ap_policy", "choice": d["ap_policy"]}
     if "buy" in d:
         item = {
             "op": "buy", "option": d["buy"],
@@ -841,7 +848,12 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     program_decisions = [d for d in decisions if d.get("op") == "program"]
     buy_decisions = [d for d in decisions if d.get("op") == "buy"]
     unknown = {d.get("op") for d in decisions} - {"strategy", "objectives", "data", "train_existing",
-                                                  "hire", "program", "buy"}
+                                                  "hire", "program", "buy", "ap_policy"}
+    policies = [d.get("choice") for d in decisions if d.get("op") == "ap_policy"]
+    if policies:
+        if firm.ap_version != 1 or len(policies) != 1 or policies[0] not in payables.POLICIES:
+            raise DecisionError("Choose one supported invoice policy")
+        firm.ap_policy = policies[0]
     if unknown:
         raise DecisionError(f"{firm.name} R{round_no}: unknown decision op(s) {sorted(unknown)}")
     if len(strategies) > 1 or len(objectives_dec) > 1:
@@ -1695,12 +1707,13 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         drift_u = -0.004 * (t - 1) if (t > 1 and E.get("platform_redundancy", 0.0) < 0.15) else 0.0
         kpis["uptime"] = clamp(0.93 + 0.065 * frac_u + drift_u, 0.85, 0.998)
         contribs["uptime"] = {cap: 0.065 * val for cap, val in contrib_u.items()}
-        # --- AP match
-        frac_ap, contrib_ap = _frac_and_contrib(
-            {"ap_three_way_match": 0.6, "supplier_collaboration": 0.2, "ai_invoice_matching": 0.2,
-             "budgeting_planning": 0.05}, E)
-        kpis["ap_match"] = clamp(0.70 + 0.27 * frac_ap, 0.50, 0.97)
-        contribs["ap_match"] = {cap: 0.27 * val for cap, val in contrib_ap.items()}
+        # Old sections retain the calibrated proxy. New ones score reconciled receipts below.
+        if not team.ap_version:
+            frac_ap, contrib_ap = _frac_and_contrib(
+                {"ap_three_way_match": 0.6, "supplier_collaboration": 0.2, "ai_invoice_matching": 0.2,
+                 "budgeting_planning": 0.05}, E)
+            kpis["ap_match"] = clamp(0.70 + 0.27 * frac_ap, 0.50, 0.97)
+            contribs["ap_match"] = {cap: 0.27 * val for cap, val in contrib_ap.items()}
         # --- close days
         frac_close, contrib_close = _frac_and_contrib(
             {"gl_consolidation": 0.55, "data_integration": 0.20, "reporting_olap": 0.25,
@@ -2139,15 +2152,28 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         kpis["fill"] = fill
         kpis["supplier_fill"] = supply_fill
         kpis["inventory_turns"] = inv_turns
+        if team.ap_version:
+            report = payables.process(
+                period=t, firm=team.key, suppliers=alloc_rows, required=production / yield_eff if yield_eff else 0,
+                cost=production_cost, caps=fw["E"], sources=fw["cap_sources"], uptime=kpis["uptime"],
+                quality=kpis["dq_index"], policy=team.ap_policy,
+                adjustment=(effects_by_team.get(team.key, {}).get("kpi_deltas") or {}).get("ap_match", 0))
+            if report["rate"] is not None:
+                team.ap_last_rate = report["rate"]
+            kpis["ap_match"] = team.ap_last_rate
+            contribs["ap_match"] = {}
+            fw["payables"] = report
         # postings for operations and period costs
         cm = float(team.cost_multiplier)
         fixed_conversion = (float(plant["conversion_fixed"]) + float(plant["downtime_cost"]) * (1.0 - kpis["uptime"])) * cm
         unit_run = float(plant["unit_run_base"])
-        unit_run -= 0.50 * (kpis["ap_match"] - 0.70)
+        if not team.ap_version:
+            unit_run -= 0.50 * (kpis["ap_match"] - 0.70)
         unit_run += 0.015 * (kpis["close_days"] - 12.0)
         unit_run -= 2.00 * (kpis["inventory_accuracy"] - 0.85)
         unit_run += 4.912 * (kpis["turnover"] - 0.045)
         unit_run = max(0.5, unit_run) * cm
+        overtime = fw.get("payables", {}).get("overtime", 0) / 100_000_000
         # revenue posting (price known)
         price = fw["price"]
         revenue = sold * price
@@ -2166,6 +2192,10 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if unit_run:
             _post(team, t, "Unit run cost", [("unit_run_cost", unit_run), ("cash", -unit_run)],
                   "operating", "unit_run")
+        if overtime:
+            _post(team, t, "Accounts payable overtime", [("unit_run_cost", overtime), ("cash", -overtime)],
+                  "operating", "ap_overtime")
+            unit_run += overtime
         carry_cost = end_inv_value * float(plant["carry_rate"])
         if carry_cost:
             _post(team, t, "Inventory carrying cost",
@@ -2197,6 +2227,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         kpis["op_margin"] = operating_profit / revenue if revenue > 0 else 0.0
         kpis["cost_kwh"] = ((cogs + fixed_conversion) / sold * 1000.0) if sold > 0 else 90.0
         for kpi_key, delta in (effects_by_team.get(team.key, {}).get("kpi_deltas") or {}).items():
+            if kpi_key == "ap_match" and team.ap_version:
+                continue
             if kpi_key in kpis:
                 kpis[kpi_key] = kpis[kpi_key] + float(delta)
             else:
@@ -2329,6 +2361,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "kpis": kpis, "kpi_indices": score["kpi_indices"],
             "perspectives": score["perspectives"], "firm_score": score["firm_score"],
             "rank": None, "competitive_advantage": None,
+            **({"payables": fw["payables"]} if team.ap_version else {}),
             "kpi_contributions": contribs,
             "capabilities": fw["E"], "cap_offer": fw["cap_offer"], "cap_sources": fw["cap_sources"],
             "derived_caps": fw.get("derived_caps", {}),

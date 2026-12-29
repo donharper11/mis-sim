@@ -82,6 +82,8 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 field: command.get(field) for field in
                 ("ownership", "access", "quality_gate", "retention", "audit_cadence")
             }})
+        elif op == "model_ap_policy":
+            first.append({"ap_policy": command["choice"]})
         elif op == "model_supply_chain":
             first.append({"supply_chain": {"signal_sharing": command.get("signal_sharing")}})
         elif op == "model_request_response":
@@ -156,6 +158,8 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
             validate_governance_policy(content, d["governance"])
         except GovernanceError as exc:
             raise DecisionError(str(exc)) from exc
+    if "competition" not in content and any("ap_policy" in d for d in decisions):
+        raise DecisionError("invoice policies require competitive operations")
     supply_decisions = [d for d in decisions if "supply_chain" in d]
     if len(supply_decisions) > 1:
         raise DecisionError("save only one supply-chain demand-signal choice each round")
@@ -201,7 +205,7 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
             raise DecisionError("lab action must be buy, configure, test or deploy")
         try:
             lab.normalize_config(content, str(item["module"]), item.get("config") or {})
-        except LabError as exc:
+        except lab.LabError as exc:
             raise DecisionError(str(exc)) from exc
     challenge_decisions = [d for d in decisions if "challenge_response" in d]
     if challenge_decisions and challenges.block(content) is None:

@@ -9,6 +9,7 @@ export const LIVE_PLAN_MARKUP = `
 <p class="pg-desc">{{planHeadingDesc}}</p>
 <sc-if value="{{planCostNote}}" hint-placeholder-val="{{ false }}"><p style="margin:3px 0 0;font-size:13px;color:#5B6B82;line-height:1.5">{{planCostNote}}</p></sc-if>
 </div>
+<sc-if value="{{hasInvoices}}"><button type="button" class="btn" onClick="{{showInvoices}}" style="border:1px solid #85B8FF;background:#E9F2FF;color:#0052CC">Invoice operations</button></sc-if>
 <sc-if value="{{planShowBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{planBack}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button></sc-if>
 <sc-if value="{{planIsList}}" hint-placeholder-val="{{ false }}"><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if></sc-if>
 </header>
@@ -414,6 +415,7 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planModal.isOwned}}" hint-placeholder-val="{{ false }}">
 <section style="border:1px solid #DCDFE4;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
 <h3 style="margin:0;font-size:14px;font-weight:700">Rollout record</h3>
+<sc-if value="{{planModal.supportsInvoices}}"><button class="btn" type="button" onClick="{{showInvoices}}">View invoice operations</button></sc-if>
 <sc-for list="{{planModal.planRows}}" as="r"><div style="display:flex;justify-content:space-between;gap:12px;font-size:13px"><span style="color:#5E6B81">{{r.k}}</span><strong>{{r.v}}</strong></div></sc-for>
 </section>
 </sc-if>

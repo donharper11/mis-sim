@@ -32,11 +32,11 @@ COMMAND_CATEGORIES = {
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
     "model_training": "transformation", "model_objectives": "transformation", "model_strategy": "transformation",
-    "model_governance": "transformation", "model_supply_chain": "transformation",
+    "model_governance": "transformation", "model_supply_chain": "transformation", "model_ap_policy": "transformation",
     "model_request_response": "transformation", "model_program": "transformation",
     "model_lab": "transformation", "model_challenge_response": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
 MODEL_LAB_ACTIONS = {"buy", "configure", "test", "deploy"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
@@ -89,6 +89,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_strategy": ("strategy",),
     "model_governance": ("ownership", "access", "quality_gate", "retention", "audit_cadence"),
     "model_supply_chain": ("signal_sharing",),
+    "model_ap_policy": ("choice",),
     "model_request_response": ("request", "choice", "note"),
     "model_program": ("program",),
     "model_lab": ("module", "action"),
@@ -267,6 +268,8 @@ class CommandV1(StrictModel):
                     value = getattr(self, field)
                     if value not in allowed:
                         raise ValueError(f"{field} must be one of {', '.join(sorted(allowed))}")
+            if self.op == "model_ap_policy" and self.choice not in {"review", "strict", "delegated"}:
+                raise ValueError("invalid invoice policy")
             if self.op == "model_supply_chain":
                 for field, allowed in MODEL_SUPPLY_CHAIN_VALUES.items():
                     value = getattr(self, field)
