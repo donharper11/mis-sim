@@ -1,0 +1,24 @@
+.ap-ops .co-history { min-width:0; margin:0 0 12px; padding:4px 12px; border-radius:6px; border:1px solid #9ec9bc; background:#f6fcfa; color:#172b4d }
+.co-history summary { color:#126451 }
+.co-history section { min-width:0; padding:4px 0 0 }
+.co-history p { margin:8px 0 12px; color:#44546f; font-size:13px }
+.co-history label { display:grid; gap:4px; min-width:0; color:#44546f; font-weight:600; font-size:13px }
+.co-history input,.co-history select { width:100%; box-sizing:border-box; font-weight:400; color:#172b4d }
+.co-history .co-choices,.co-history .co-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr)); gap:10px }
+.co-history .co-summary { margin:12px 0; padding:10px 12px; background:#e2f3ed; border-radius:6px; color:#33534a; font-size:13px }
+.co-history .co-summary span { display:flex; flex-wrap:wrap; gap:2px 10px; justify-content:space-between }
+.co-history .co-summary strong { font-variant-numeric:tabular-nums; color:#123f34 }
+.co-history .co-grid { max-height:340px; overflow:auto; margin:10px 0; border:1px solid #c8d8d4; border-radius:6px; background:white }
+.co-history table { white-space:nowrap; border-collapse:separate; border-spacing:0; font-size:13px; font-variant-numeric:tabular-nums; width:100% }
+.co-history th,.co-history td { padding:8px 10px; border-bottom:1px solid #ebecf0; text-align:left }
+.co-history th { position:sticky; top:0; background:#e9f2ff }
+.co-history tr:last-child td { border-bottom:0 }
+.co-history tr:hover td { background:#f5f8fc }
+.co-history .co-jump { background:transparent; border:0; padding:0; text-decoration:underline }
+.co-history .co-downloads,.co-history .co-pages { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; font-size:13px }
+.co-history .co-pages { justify-content:space-between }
+.co-history .co-pages button { padding:7px 9px }
+.co-history .co-downloads button:first-child:enabled { background:#126451; border-color:#126451; color:white }
+.co-history button:disabled { cursor:default; opacity:.8 }
+.co-history button:enabled:hover { text-decoration:underline }
+.ap-ops:has(.co-history) header { z-index:1 }

@@ -552,6 +552,7 @@ export default function DesignScreen({ view, context }) {
   const strategyName = strategyLive(context).name;
   const instanceId = context?.instance?.instance_id;
   const [loading, setLoading] = useState(true);
+  const selectedTeam = context?.dashboard?.selected_team_id;
   const [invoiceScreen, setInvoiceScreen] = useState(null);
   const [infraState, setInfraState] = useState(null);
   const infraRef = useRef(null);
@@ -607,7 +608,7 @@ export default function DesignScreen({ view, context }) {
         }
       }
       if (view === "applications") {
-        screenProps.openInvoices = (props) => setInvoiceScreen({ props, instanceId });
+        screenProps.openInvoices = (props) => setInvoiceScreen({ props, instanceId, selectedTeam });
         if (!instanceId) {
           showProblem(host, "Applications could not be loaded.");
           return;
@@ -622,6 +623,7 @@ export default function DesignScreen({ view, context }) {
           const live = {
             ...mapLive(transformation.data),
             ...demosLive(demos.data, progress.data),
+            invoiceTeamId: transformation.data?.competition?.team_key,
             baseline: transformation.data?.baseline || null,
           };
           if (live.demos.length !== 3) {
@@ -899,7 +901,7 @@ export default function DesignScreen({ view, context }) {
     // liveFacts returns a new object every render. These fields are the values
     // the screen reads, so the effect does not depend on that object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, navigate, instanceId, strategyName, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
+  }, [view, navigate, instanceId, selectedTeam, strategyName, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
 
   const competition = context?.transformation?.competition;
   if (competition?.enabled && (view === "dashboard" || view === "strategy")) {
@@ -979,9 +981,10 @@ export default function DesignScreen({ view, context }) {
     <div style={{ position: "relative", minHeight: "100vh", background: "#fff" }}>
       <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />
       {loadingPanel}
-      {view === "applications" && invoiceScreen && invoiceScreen.instanceId === instanceId &&
+      {view === "applications" && invoiceScreen && invoiceScreen.instanceId === instanceId && invoiceScreen.selectedTeam === selectedTeam &&
         <Suspense fallback={<span role="status">Loading invoice operations…</span>}>
-          <InvoiceOperations live={invoiceScreen.props.live} close={() => setInvoiceScreen(null)}
+          <InvoiceOperations apiClient={apiClient} instanceId={instanceId} teamId={invoiceScreen.props.live.invoiceTeamId}
+            live={invoiceScreen.props.live} close={() => setInvoiceScreen(null)}
             save={async (choice, key, host) => {
               const { props } = invoiceScreen;
               const op = "model_" + key;

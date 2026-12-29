@@ -339,7 +339,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
     block = content["competition"]
     current_key = str(current_team.id)
     team_names = {str(row.id): row.name for row in teams}
-    comp_state, section = _config_section(content, teams, strategies_by_id, round_number, prior)
+    _, section = _config_section(content, teams, strategies_by_id, round_number, prior)
     firm = next((team for team in section.teams if team.key == current_key), None)
     if firm is None:
         raise DecisionError("No operating records for this team")
@@ -638,5 +638,4 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "unit_names": {key: row.get("name", key) for key, row in block["unit_groups"].items()},
         "strategy_rules": dict(block["constants"]["strategy"]),
         "objective_rules": dict(block["constants"]["objectives"]),
-        "section_state": comp_state,
     }

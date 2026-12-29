@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 import "./invoiceOperations.css";
+import CompanyHistory from "./CompanyHistory.jsx";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const money = cents => usd.format(cents / 100);
@@ -249,7 +250,7 @@ function DataDictionary({ data }) {
   </details>;
 }
 
-export default function InvoiceOperations({ live, save, close }) {
+export default function InvoiceOperations({ live, save, close, apiClient, instanceId, teamId }) {
   const dialog = useRef(null);
   const { invoices, locked } = live;
   const [index, setIndex] = useState(invoices.periods.length - 1);
@@ -274,6 +275,7 @@ export default function InvoiceOperations({ live, save, close }) {
   return <dialog ref={dialog} className="ap-ops" aria-labelledby="ap-title" onCancel={e => { e.preventDefault(); if (!saving) close(); }}>
     <header><h2 id="ap-title">Invoice operations</h2><button disabled={saving} onClick={close}>Close</button></header>
     <div className="ap-body">
+      {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices}/>}
       {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.delivery && <ReceiptSettings invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       <span role="status">{status}</span>

@@ -108,3 +108,21 @@ Observed on 30 December 2026: 30 tests passed. 569 invoices, 868 allocations, 13
 ## Student playthrough
 
 Run E0 now. Start with the CFO's questions in the lab. Identify one split payment, compare the Round 5 and 6 receipt IDs, explain the unchanged waiting count and connect first-pass rate to the score. For E1–E6 repeat from inside the firm. Commit a recommendation using the available evidence, observe the next close and compare it with the forecast. Finish by explaining what the firm did, what its systems recorded, what employees knew and which consequences reached FCLI.
+
+## E1 delivery and sequencing · 30 December 2026
+
+[V] [E1 guide and browser evidence](../docs/company-lab/history.md), [schema 1](../CONTRACTS.md#company-history--schema-1), [independent consistency review](../docs/company-lab/e1-review.md). E1 covers v3 student-visible activity derived from committed team results. Each stored close remains the source of truth. The first pass split projection, student interface and independent API checks into parallel packages. The integration owner linked these using the snapshot contract. No operational formulas changed.
+
+### Proposed E2 work packages [NEW]
+
+Use a single integration owner for the close sequence and postings. Freeze identifiers, units, queue ordering and the decision contract before assigning implementation. Run the following independent tracks against the same fixtures.
+
+| Track | Can start in parallel | Boundary and dependency |
+|---|---|---|
+| Staff capacity | Regular minutes, overtime ceiling, work priority, unfinished queue, training and absence fixtures | Own task allocation only. Publish minutes used, completed work and overdue tasks. Finance owns their effects. |
+| Transfer preparation | Map validation, trial comparison, staff estimates, read-only shadow results and retirement blockers | Use a capacity stub until the first track lands. No direct postings. Publish proposed owner change and remaining work. |
+| Financial controls | Fixture for pending verification, accrual, recognized AP, late payment, duplicate protection and rollback | Model expected journals independently of the allocator. Agree recognition and fallback policy before connecting to the ledger. |
+| Student experience | Mock the migration decision, time budget, backlog and exception reports | Read fixed example contracts first. Recheck against the integrated API, including mobile and current role scope. |
+| Independent verification | Paired identical workloads, adverse data, replay, late-payment and no-purchase controls | Build expected outputs independently and test a deliberately doubled cost and premature retirement. |
+
+Join in order. First link staffing and preparation so the same minute cannot be used twice. Next connect tasks and journal entries under one atomic close. Then add ownership changes, history projections and UI. Reconcile before permitting retirement. Do not implement physical inventory and order-to-cash postings concurrently against changing accounting rules. Their source reviews, fixture design and data dictionaries can proceed independently.

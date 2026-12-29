@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.contracts import GroundingBlockV1, GroundingFactV1, ProviderRequestV1
 from app.ai.orchestrator import ProviderOrchestrator
+from app.api.company_history import router as history_router
 from app.api.deps import get_current_instance, get_current_user, get_session
 from app.api.runtime_persona import get_orchestrator
 from app.api.runtime_platform import _runtime_pack, _team_for_user
@@ -40,6 +41,7 @@ from app.transformation import competition_present, competition_runtime
 from app.transformation.objectives import pending_selection as pending_objective_selection
 
 router = APIRouter(tags=["transformation"])
+router.include_router(history_router)
 
 
 class TransformationPatchIn(BaseModel):
@@ -103,7 +105,8 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
     pending_strategy = next((str(c.get("strategy")) for c in raw_commands
                              if c.get("op") in ("declare_strategy", "model_strategy") and c.get("strategy")), "")
     rows = list((await session.scalars(select(TransformationRoundV1).where(
-        TransformationRoundV1.instance_id == instance.instance_id).order_by(TransformationRoundV1.round))).all())
+        TransformationRoundV1.instance_id == instance.instance_id,
+        TransformationRoundV1.round <= run.advanced_round).order_by(TransformationRoundV1.round))).all())
     prior = next((r for r in reversed(rows) if r.round < t), None)
     key = str(team.id)
     teams = list((await session.scalars(select(Team).where(

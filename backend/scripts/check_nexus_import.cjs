@@ -5,7 +5,11 @@ const path = require("node:path");
 const { parseTabular } = require(path.resolve("src/services/tabularImport.ts"));
 
 async function check(folder) {
-  for (const name of ["invoices", "payments", "receipt_history", "round_results"]) {
+  const tables = ["invoices", "payments", "receipt_history", "round_results"];
+  if (fs.existsSync(path.join(folder, "events.csv")) || fs.existsSync(path.join(folder, "manifest.json"))) {
+    tables.push("events");
+  }
+  for (const name of tables) {
     const filename = name + ".csv";
     const bytes = fs.readFileSync(path.join(folder, filename));
     const parsed = await parseTabular(bytes, { filename, maxRows: 10000, maxColumns: 100 });

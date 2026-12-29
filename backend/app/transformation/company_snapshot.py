@@ -1,0 +1,116 @@
+"""Read-only, versioned snapshots of a team's committed company records."""
+
+import csv
+import hashlib
+import io
+import json
+import zipfile
+
+from app.transformation.company_history import COLUMNS, project
+
+LABELS = {
+    "events": "Transaction history",
+    "invoices": "Invoices",
+    "payments": "Payments",
+    "receipt_history": "Receipt history",
+    "round_results": "Round results",
+}
+SCHEMA = 1
+
+
+def _json(value):
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        allow_nan=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def snapshot(records, *, section_id, instance_id, team_id, started_at, pack_digest):
+    """Bind the visible prefix to its run. Newer closes never enter the ID."""
+    data = project(records, str(team_id))
+    rounds = data["round_results"]
+    if len(rounds) != len(records):
+        raise ValueError("Incomplete round history")
+    tables = []
+    for key, label in LABELS.items():
+        rows = data[key]
+        columns = list(COLUMNS[key])
+        if any(row.keys() != set(columns) for row in rows):
+            raise ValueError("Unexpected company fields")
+        tables.append(
+            dict(key=key, label=label, columns=columns, row_count=len(rows), rows=rows)
+        )
+    controls = dict(
+        closing_cents=rounds[-1]["closing_cents"] if rounds else 0,
+        invoice_count=len(data["invoices"]),
+        paid_cents=sum(row["paid_cents"] for row in rounds),
+    )
+    result = dict(
+        schema_version=SCHEMA,
+        through_round=len(records),
+        tables=tables,
+        controls=controls,
+    )
+    scope = [
+        section_id,
+        instance_id,
+        team_id,
+        started_at.isoformat() if started_at else None,
+        pack_digest,
+    ]
+    result["snapshot_id"] = hashlib.sha256(_json([scope, result])).hexdigest()
+    return result
+
+
+def _cell(value):
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
+def _csv(table):
+    buf = io.StringIO(newline="")
+    out = csv.writer(buf)
+    cols = table["columns"]
+    out.writerow(cols)
+    for row in table["rows"]:
+        out.writerow([_cell(row[c]) for c in cols])
+    return buf.getvalue().encode("utf-8")
+
+
+def download(report, table=None):
+    """Reproducible CSVs and ZIP, including column names for empty tables."""
+    tables = {t["key"]: t for t in report["tables"]}
+    if table is not None:
+        return _csv(tables[table]), "text/csv", table + ".csv"
+    manifest = {k: v for k, v in report.items() if k != "tables"}
+    manifest["tables"] = []
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for key, t in tables.items():
+            file = key + ".csv"
+            payload = _csv(t)
+            manifest["tables"].append(
+                dict(
+                    file=file,
+                    columns=t["columns"],
+                    row_count=t["row_count"],
+                    sha256=hashlib.sha256(payload).hexdigest(),
+                )
+            )
+            z.writestr(
+                zipfile.ZipInfo(file), payload, compress_type=zipfile.ZIP_DEFLATED
+            )
+        z.writestr(
+            zipfile.ZipInfo("manifest.json"),
+            _json(manifest),
+            compress_type=zipfile.ZIP_DEFLATED,
+        )
+    return (
+        buf.getvalue(),
+        "application/zip",
+        f"company-round-{report['through_round']}-{report['snapshot_id'][:10]}.zip",
+    )
