@@ -156,6 +156,9 @@ export function createStage(host, {
   environmentIntensity = 0.92,
   toneMappingExposure = 1.26,
   shadows = true,
+  orbit = true,
+  zoomable = true,
+  ariaLabel = "Interactive 3D model. Click an object to inspect it.",
   onPick,
   onHover,
   onFail,
@@ -176,12 +179,18 @@ export function createStage(host, {
   renderer.setClearColor(background, 1);
   const canvas = renderer.domElement;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "Interactive 3D living cutaway of the firm. Drag to orbit, scroll to zoom, click an object to inspect it.");
+  canvas.setAttribute("aria-label", ariaLabel);
   canvas.style.display = "block";
   canvas.style.width = "100%";
   canvas.style.height = "100%";
   canvas.style.touchAction = "none";
-  canvas.style.cursor = "grab";
+  canvas.style.cursor = orbit ? "grab" : "default";
+  const domLayer = document.createElement("div");
+  domLayer.className = "world-dom-layer";
+  domLayer.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5";
+  host.appendChild(domLayer);
+  let domLabels = [];
+  const labelVec = new THREE.Vector3();
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(background);
@@ -305,13 +314,13 @@ export function createStage(host, {
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     try { canvas.setPointerCapture(event.pointerId); } catch { /* optional */ }
     if (activePointers.size === 2) {
-      // Two fingers: pinch to zoom. Suppress orbit and tap selection for this gesture.
+      // Two fingers: pinch to zoom when enabled. Suppress orbit and tap selection.
       pinching = true;
       pointerDown = false;
       dragged = true;
       pinchStartDistance = pointerDistance();
       pinchStartRadius = state.goalRadius;
-      canvas.style.cursor = "grabbing";
+      canvas.style.cursor = zoomable ? "grabbing" : orbit ? "grabbing" : "default";
       return;
     }
     if (activePointers.size > 2) return;
@@ -319,18 +328,20 @@ export function createStage(host, {
     dragged = false;
     lastX = event.clientX;
     lastY = event.clientY;
-    canvas.style.cursor = "grabbing";
+    if (orbit) canvas.style.cursor = "grabbing";
   }
   function onPointerMove(event) {
     if (activePointers.has(event.pointerId)) {
       activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     }
     if (pinching) {
-      const distance = pointerDistance();
-      if (pinchStartDistance > 0 && distance > 0) {
-        state.goalRadius = Math.max(minRadius, Math.min(maxRadius, pinchStartRadius * (pinchStartDistance / distance)));
-        state.radius = state.goalRadius;
-        applyCamera();
+      if (zoomable) {
+        const distance = pointerDistance();
+        if (pinchStartDistance > 0 && distance > 0) {
+          state.goalRadius = Math.max(minRadius, Math.min(maxRadius, pinchStartRadius * (pinchStartDistance / distance)));
+          state.radius = state.goalRadius;
+          applyCamera();
+        }
       }
       return;
     }
@@ -338,6 +349,7 @@ export function createStage(host, {
       const dx = event.clientX - lastX;
       const dy = event.clientY - lastY;
       if (Math.abs(dx) + Math.abs(dy) > 3) dragged = true;
+      if (!orbit) return;
       if (dragged) {
         state.yaw -= dx * 0.0045;
         state.pitch = Math.max(minPolar, Math.min(maxPolar, state.pitch + dy * 0.0035));
@@ -355,7 +367,7 @@ export function createStage(host, {
       hovered = data;
       onHover?.(data);
     }
-    canvas.style.cursor = data ? "pointer" : "grab";
+    canvas.style.cursor = data ? "pointer" : orbit ? "grab" : "default";
   }
   function onPointerUp(event) {
     activePointers.delete(event.pointerId);
@@ -365,7 +377,7 @@ export function createStage(host, {
       if (activePointers.size < 2) pinching = false;
       pointerDown = false;
       dragged = false;
-      canvas.style.cursor = hovered ? "pointer" : "grab";
+      canvas.style.cursor = hovered ? "pointer" : orbit ? "grab" : "default";
       return;
     }
     if (!pointerDown) return;
@@ -374,7 +386,7 @@ export function createStage(host, {
       const data = pick(event);
       if (data) onPick?.(data);
     }
-    canvas.style.cursor = hovered ? "pointer" : "grab";
+    canvas.style.cursor = hovered ? "pointer" : orbit ? "grab" : "default";
     dragged = false;
   }
   function onPointerLeave() {
@@ -382,8 +394,10 @@ export function createStage(host, {
       hovered = null;
       onHover?.(null);
     }
+    canvas.style.cursor = orbit ? "grab" : "default";
   }
   function onWheel(event) {
+    if (!zoomable) return;
     event.preventDefault();
     state.goalRadius = Math.max(minRadius, Math.min(maxRadius, state.goalRadius + event.deltaY * 0.007));
     state.radius = state.goalRadius;
@@ -408,6 +422,51 @@ export function createStage(host, {
       state.pitch = state.goalPitch;
       state.radius = state.goalRadius;
       applyCamera();
+    }
+  }
+
+  function setDomLabels(items = []) {
+    const nodes = [];
+    for (const item of items) {
+      const el = document.createElement(item.onClick ? "button" : "div");
+      if (item.onClick) {
+        el.type = "button";
+        el.addEventListener("click", item.onClick);
+      }
+      el.className = `world-dom-label${item.className ? ` ${item.className}` : ""}`;
+      el.textContent = item.text || "";
+      if (item.title) el.title = item.title;
+      if (item.ariaLabel) el.setAttribute("aria-label", item.ariaLabel);
+      el.style.cssText = `position:absolute;left:0;top:0;will-change:transform;pointer-events:${item.onClick ? "auto" : "none"};opacity:0;visibility:hidden`;
+      nodes.push(el);
+      domLabels.push({
+        el,
+        position: new THREE.Vector3(...(item.position || [0, 0, 0])),
+        opacity: item.opacity != null ? String(item.opacity) : "1",
+      });
+    }
+    domLayer.replaceChildren(...nodes);
+  }
+
+  function layoutDomLabels() {
+    if (!domLabels.length) return;
+    const w = host.clientWidth || canvas.clientWidth;
+    const h = host.clientHeight || canvas.clientHeight;
+    if (!w || !h) return;
+    camera.updateMatrixWorld();
+    for (const label of domLabels) {
+      labelVec.copy(label.position).project(camera);
+      const visible = labelVec.z > -1 && labelVec.z < 1 && Math.abs(labelVec.x) < 1.08 && Math.abs(labelVec.y) < 1.08;
+      if (!visible) {
+        label.el.style.visibility = "hidden";
+        label.el.style.opacity = "0";
+        continue;
+      }
+      label.el.style.visibility = "visible";
+      label.el.style.opacity = label.opacity;
+      const x = (labelVec.x * 0.5 + 0.5) * w;
+      const y = (-labelVec.y * 0.5 + 0.5) * h;
+      label.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
     }
   }
 
@@ -474,6 +533,7 @@ export function createStage(host, {
         applyCamera();
       }
       frameFn?.(elapsed, delta, reduced);
+      layoutDomLabels();
       renderer.render(scene, camera);
     }
     raf = requestAnimationFrame(frame);
@@ -495,6 +555,7 @@ export function createStage(host, {
     reduced,
     setTargets(next) { targets = Array.isArray(next) ? next : []; },
     setFrame(fn) { frameFn = fn; },
+    setDomLabels,
     setPose,
     zoomBy(factor) {
       state.goalRadius = Math.max(minRadius, Math.min(maxRadius, state.goalRadius * factor));
@@ -512,6 +573,8 @@ export function createStage(host, {
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       if (canvas.parentElement === host) host.removeChild(canvas);
+      if (domLayer.parentElement === host) host.removeChild(domLayer);
+      domLabels = [];
       if (envTarget) envTarget.dispose();
       renderer.dispose();
     },

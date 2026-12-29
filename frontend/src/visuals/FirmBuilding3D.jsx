@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { createStage, disposeObject, makeLabel } from "../world/worldKernel.js";
+import { createStage, disposeObject } from "../world/worldKernel.js";
 import { addHit, buildGate, buildMachine, buildRoleStation, buildUnit, mat } from "../world/mapObjects.js";
 import {
   addRoundedBox,
@@ -17,10 +17,10 @@ import {
 import { buildChassis } from "../studio/PlatformWorkbench3D.jsx";
 
 const POSES = {
-  infrastructure: { target: [0, 1.0, 0.15], yaw: 0.18, pitch: 0.98, radius: 15.2 },
-  operations: { target: [0, 1.15, 0.1], yaw: 0.16, pitch: 1.0, radius: 15.3 },
+  infrastructure: { target: [0, 1.0, 0.15], yaw: 0.18, pitch: 0.98, radius: 18.0 },
+  operations: { target: [0, 1.15, 0.1], yaw: 0.16, pitch: 1.0, radius: 18.1 },
 };
-const ZOOM = { targetOffsetY: 0.8, radius: 5.1, yaw: 0.28, pitch: 0.94 };
+const ZOOM = { targetOffsetY: 0.8, radius: 5.6, yaw: 0.28, pitch: 0.94 };
 const LIFE_COLORS = {
   online: 0x46d6a0,
   provisioning: 0xf0b45c,
@@ -35,10 +35,6 @@ function overviewPose(lens, host) {
   const aspect = width / Math.max(1, height);
   const radius = Math.min(24, Math.max(pose.radius, pose.radius * (1.12 / Math.max(0.55, aspect))));
   return { ...pose, radius };
-}
-
-function hexColor(value) {
-  return `#${Number(value || 0x5b8def).toString(16).padStart(6, "0")}`;
 }
 
 function collectMaterials(group) {
@@ -58,19 +54,6 @@ function collectMaterials(group) {
     }
   });
   return rows;
-}
-
-function glassLabel(text, accent, { fontSize = 18, maxWidth = 340, heightWorld = 0.25 } = {}) {
-  return makeLabel(text, {
-    fontSize,
-    color: "#e9f2fc",
-    background: "rgba(6,18,32,.9)",
-    border: hexColor(accent),
-    padX: 15,
-    padY: 9,
-    maxWidth,
-    heightWorld,
-  });
 }
 
 function addMonitorBank(root, x, y, z, cols, rows, glowTex) {
@@ -117,7 +100,7 @@ function addCableRun(root, points, color, radius = 0.018) {
   return mesh;
 }
 
-function buildShell(root, firmName, assets) {
+function buildShell(root, firmName, assets, domLabels) {
   const { glowTex, fans } = assets;
   const floor = floorTextures({ repeat: [6, 4], seed: 23 });
   const wallMap = wallPanelTexture({ repeat: [4, 1], seed: 11 });
@@ -302,9 +285,12 @@ function buildShell(root, firmName, assets) {
   addRoundedBox(root, 3.75, 0.68, 0.09, mat(0x0a1a2d, { roughness: 0.35, metalness: 0.56 }), 0, 3.67, -3.53, { radius: 0.045, castShadow: false });
   addRoundedBox(root, 3.55, 0.035, 0.05, mat(0x4bafff, { emissive: 0x2f8fe8, emissiveIntensity: 1.9 }), 0, 3.32, -3.47, { radius: 0.012, castShadow: false });
   const title = firmName ? firmName.toUpperCase() : "FIRM SERVER ROOM";
-  const sign = glassLabel(title, 0x4db5ff, { fontSize: 26, maxWidth: 620, heightWorld: 0.38 });
-  sign.position.set(0, 3.68, -3.42);
-  root.add(sign);
+  domLabels.push({
+    text: title,
+    position: [0, 3.68, -3.36],
+    className: "firm-domlabel firm-domlabel--sign",
+    title: "Firm operating estate",
+  });
 }
 
 function buildLegacyRackSet(group) {
@@ -354,24 +340,30 @@ function spreadGrid(count, padW, padD) {
   return positions;
 }
 
-export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKey, onSelect, onFail, resetToken = 0, zoomToken = 0, zoomFactor = 1 }) {
+export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKey, onSelect, onFail, resetToken = 0, zoomToken = 0, zoomFactor = 1, presetToken = 0, presetName = "overview", onPreset }) {
   const hostRef = useRef(null);
   const apiRef = useRef(null);
   const latestRef = useRef({});
-  latestRef.current = { lens, estate, ops, firmName, selectedKey, onSelect };
+  latestRef.current = { lens, estate, ops, firmName, selectedKey, onSelect, onPreset };
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
     let hoverKey = null;
+    let domLabels = [];
+    let lastSelectedKey = null;
+    let currentPreset = "overview";
     const stage = createStage(host, {
       ...POSES[lens] || POSES.infrastructure,
-      fov: 40,
+      fov: 34,
       minRadius: 4.2,
       maxRadius: 26,
+      orbit: false,
+      zoomable: true,
       background: 0x071423,
       environmentIntensity: 0.95,
       toneMappingExposure: 1.28,
+      ariaLabel: "Fixed isometric 3D view of the firm estate. Click an object to inspect it.",
       onPick: (data) => {
         if (!data?.objectKey) return;
         const current = latestRef.current;
@@ -418,6 +410,7 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
       flowItems = [];
       linkRows = [];
       fans = [];
+      domLabels = [];
     }
 
     function registerObject(key, group, baseScale, basePos, extra = {}) {
@@ -451,11 +444,13 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
         edge.position.set(zone.x, 0.035, zone.z);
         root.add(edge);
         const count = zone.options.length;
-        const label = glassLabel(`${zone.label}${count ? "" : " · EMPTY"}`, zone.color, {
-          fontSize: 18, maxWidth: 330, heightWorld: 0.24,
+        domLabels.push({
+          text: `${zone.label}${count ? "" : " · EMPTY"}`,
+          position: [zone.x, 0.6, zone.z + zone.d / 2 + 0.14],
+          className: "firm-domlabel firm-domlabel--zone",
+          title: `Focus ${zone.label}`,
+          onClick: () => applyPreset(zone.key),
         });
-        label.position.set(zone.x, 0.6, zone.z + zone.d / 2 + 0.14);
-        root.add(label);
 
         if (!count) continue;
         const offsets = spreadGrid(count, zone.w, zone.d);
@@ -555,14 +550,18 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
       addRoundedBox(root, 11.2, 0.02, 0.04, mat(0xf0b45c, { emissive: 0xf0a43f, emissiveIntensity: 1.2 }), 0, 0.115, 3.12, { radius: 0.01, castShadow: false });
       addRoundedBox(root, 11.2, 0.02, 0.04, mat(0x4ba6ff, { emissive: 0x2f7fe0, emissiveIntensity: 1.2 }), 0, 0.115, -2.12, { radius: 0.01, castShadow: false });
 
-      const zoneLabel = (text, x, y, z, width = 330, accent = 0x6fb8ff) => {
-        const sprite = glassLabel(text, accent, { fontSize: 20, maxWidth: width, heightWorld: 0.27 });
-        sprite.position.set(x, y, z);
-        root.add(sprite);
+      const zoneLabel = (text, x, y, z, presetKey) => {
+        domLabels.push({
+          text,
+          position: [x, y, z],
+          className: "firm-domlabel firm-domlabel--zone",
+          title: "Focus this view",
+          onClick: () => applyPreset(presetKey),
+        });
       };
-      zoneLabel("UNITS & MATERIAL FLOWS", -3.45, 0.84, 3.05, 350, 0xf0a43f);
-      zoneLabel("SYSTEMS & APPLICATIONS", -3.45, 1.42, -1.78, 350, 0x5fa8ff);
-      zoneLabel("CONTROL ROOM · TPS / MIS / DSS / ESS / KMS", -3.5, 2.06, -2.34, 450, 0x58d6a9);
+      zoneLabel("UNITS & MATERIAL FLOWS", -3.45, 0.84, 3.05, "flow");
+      zoneLabel("SYSTEMS & APPLICATIONS", -3.45, 1.42, -1.78, "systems");
+      zoneLabel("CONTROL ROOM", -3.5, 2.06, -2.34, "control");
 
       const positions = new Map();
       const units = model.units || [];
@@ -680,10 +679,39 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
       ].join("|");
     }
 
+    function fitRadius(base, margin = 1) {
+      const width = host.clientWidth || 900;
+      const height = host.clientHeight || 700;
+      const aspect = width / Math.max(1, height);
+      return Math.min(26, Math.max(base, base * margin * (1.12 / Math.max(0.55, aspect))));
+    }
+
+    function presetPose(name) {
+      const data = latestRef.current;
+      const lensKey = data.lens || "infrastructure";
+      if (!name || name === "overview") return overviewPose(lensKey, host);
+      if (lensKey === "operations") {
+        if (name === "flow") return { target: [0, 0.75, 1.75], yaw: 0.14, pitch: 0.92, radius: fitRadius(9.8) };
+        if (name === "systems") return { target: [0, 0.85, -1.05], yaw: 0.14, pitch: 0.9, radius: fitRadius(10.2) };
+        if (name === "control") return { target: [0, 1.05, -2.75], yaw: 0.1, pitch: 0.88, radius: fitRadius(7.6) };
+        return overviewPose(lensKey, host);
+      }
+      const zone = (data.estate?.zones || []).find((row) => row.key === name);
+      if (zone) return { target: [zone.x, 0.8, zone.z], yaw: 0.18, pitch: 0.96, radius: fitRadius(9.8) };
+      return overviewPose(lensKey, host);
+    }
+
+    function applyPreset(name) {
+      currentPreset = name || "overview";
+      stage.setPose(presetPose(currentPreset));
+      latestRef.current.onPreset?.(currentPreset);
+      if (latestRef.current.selectedKey) latestRef.current.onSelect?.(null);
+    }
+
     function build(data) {
       clearRoot();
       const assets = { glowTex: radialGlowTexture(), fans };
-      buildShell(root, data.firmName, assets);
+      buildShell(root, data.firmName, assets, domLabels);
       if (data.lens === "operations") buildOperations(data, assets);
       else buildInfrastructure(data, assets);
       selectionRing = new THREE.Mesh(
@@ -693,10 +721,11 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
       selectionRing.rotation.x = Math.PI / 2;
       selectionRing.visible = false;
       root.add(selectionRing);
+      stage.setDomLabels(domLabels);
       builtKey = `${data.lens}|${data.firmName || ""}|${signatureFor(data)}`;
     }
 
-    function apply() {
+    function apply(updateCamera = false) {
       const data = latestRef.current;
       const selected = data.selectedKey && objects.has(data.selectedKey) ? objects.get(data.selectedKey) : null;
       for (const obj of objects.values()) {
@@ -728,15 +757,17 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
         row.outer.material.opacity = row.outerOpacity * (dim ? 0.25 : focus ? 1.7 : 1);
         row.core.material.opacity = row.coreOpacity * (dim ? 0.18 : focus ? 1.25 : 1);
       }
-      if (selected) {
-        stage.setPose({
-          target: [selected.basePos.x, ZOOM.targetOffsetY, selected.basePos.z],
-          yaw: ZOOM.yaw,
-          pitch: ZOOM.pitch,
-          radius: ZOOM.radius,
-        });
-      } else {
-        stage.setPose(overviewPose(data.lens, host));
+      if (updateCamera) {
+        if (selected) {
+          stage.setPose({
+            target: [selected.basePos.x, ZOOM.targetOffsetY, selected.basePos.z],
+            yaw: ZOOM.yaw,
+            pitch: ZOOM.pitch,
+            radius: ZOOM.radius,
+          });
+        } else {
+          stage.setPose(presetPose(currentPreset));
+        }
       }
       stage.setTargets(targets);
     }
@@ -759,11 +790,22 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
     apiRef.current = {
       update(next) {
         const key = `${next.lens}|${next.firmName || ""}|${signatureFor(next)}`;
-        if (key !== builtKey) build(next);
-        apply();
+        const changed = key !== builtKey;
+        if (changed) {
+          build(next);
+          currentPreset = "overview";
+        }
+        const selection = next.selectedKey || null;
+        const selectionChanged = selection !== lastSelectedKey;
+        lastSelectedKey = selection;
+        apply(changed || selectionChanged);
       },
       apply,
+      setPreset(name) {
+        applyPreset(name);
+      },
       resetView() {
+        currentPreset = "overview";
         stage.setPose(overviewPose(latestRef.current.lens, host));
       },
       zoomBy(factor) {
@@ -792,6 +834,10 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
   useEffect(() => {
     if (zoomToken) apiRef.current?.zoomBy(zoomFactor);
   }, [zoomToken, zoomFactor]);
+
+  useEffect(() => {
+    if (presetToken) apiRef.current?.setPreset(presetName);
+  }, [presetToken, presetName]);
 
   return <div className="firm-stage" ref={hostRef} />;
 }

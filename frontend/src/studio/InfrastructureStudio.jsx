@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { DesignPageHeader } from "../components/DesignShell.jsx";
 import { buildStudioModel, buyForOption, buyKey, studioPlanFromLive } from "../world/studioModel.js";
 import { buildBuildingOperations, buildEstateModel } from "../world/estateModel.js";
@@ -69,12 +69,93 @@ function addonCostAt(addon, level) {
   return `${moneyWhole(capex)} capital · ${moneyWhole(opex)} per round`;
 }
 
+function useCompactLayout() {
+  const [compact, setCompact] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia?.("(max-width: 760px)")?.matches || false;
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const query = window.matchMedia("(max-width: 760px)");
+    const sync = () => setCompact(query.matches);
+    sync();
+    query.addEventListener?.("change", sync);
+    return () => query.removeEventListener?.("change", sync);
+  }, []);
+  return compact;
+}
+
+function InstallBayBoard({ option, tierKey, lifecycle, addons, onToggleAddon, disabled }) {
+  if (!option) {
+    return (
+      <div className="install-bay install-bay--empty">
+        <strong>Select a platform</strong>
+        <span>Choose a hosting platform or shared platform from the rail to start the installation.</span>
+      </div>
+    );
+  }
+  const tierLabel = (option.tiers || []).find((row) => row.key === tierKey)?.label || tierKey || "Standard";
+  const modules = option.addons || [];
+  return (
+    <div className="install-bay" aria-label="Installation bays">
+      <div className="install-bay__head">
+        <div>
+          <span className="studio-kicker">{option.hosting ? "Hosting server chassis" : "Platform chassis"}</span>
+          <strong>{option.label}</strong>
+        </div>
+        <div className="install-bay__tags">
+          <span>{tierLabel}</span>
+          <span className={`studio-badge is-${lifecycle}`}>{LIFECYCLE_LABEL[lifecycle] || lifecycle}</span>
+        </div>
+      </div>
+      <div className={`install-bay__chassis is-${lifecycle}`}>
+        <div className="install-bay__plate">
+          <span>BAY 01–{String(Math.max(1, modules.length)).padStart(2, "0")}</span>
+          <span>{modules.filter((addon) => Number(addons?.[addon.key] || 0) > 0).length} / {modules.length} modules installed</span>
+        </div>
+        <div className="install-bay__bays">
+          {modules.length ? modules.map((addon, index) => {
+            const level = Number(addons?.[addon.key] || 0);
+            const band = addonBand(addon, level);
+            const installed = level > 0;
+            return (
+              <button
+                key={addon.key}
+                type="button"
+                className={`install-bay__bay${installed ? " is-installed" : ""}`}
+                style={{ "--bay-color": ADDON_COLOR[addon.key] || "#5b8def" }}
+                aria-pressed={installed}
+                aria-label={`${installed ? "Remove" : "Install"} ${addon.label}`}
+                disabled={disabled}
+                onClick={() => onToggleAddon(addon.key)}
+              >
+                <span className="install-bay__slot">{installed ? `${index + 1}` : "+"}</span>
+                <span className="install-bay__copy">
+                  <strong>{addon.label}</strong>
+                  <small>{MODULE_VISUAL[addon.key] || "Platform module"}</small>
+                  <em>{installed ? `${level}%${band ? ` · ${band.label}` : ""}` : "Tap to install"}</em>
+                </span>
+              </button>
+            );
+          }) : <p className="install-bay__none">No modules are available for this platform.</p>}
+        </div>
+      </div>
+      <p className="install-bay__hint">Tap a bay to install or remove a module. Adjust module levels and plan details in the configuration panel.</p>
+    </div>
+  );
+}
+
 export default function InfrastructureStudio({ live, onSave }) {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const compact = useCompactLayout();
   const model = useMemo(() => buildStudioModel(live), [live]);
   const estate = useMemo(() => buildEstateModel(live), [live]);
   const ops = useMemo(() => buildBuildingOperations(live), [live]);
   const allProducts = useMemo(() => Object.fromEntries((live?.products || []).map((product) => [product.id, product])), [live]);
+  const savedPlan = useMemo(() => studioPlanFromLive(live), [live]);
+  const rawView = searchParams.get("view");
+  const activeView = rawView === "estate" || rawView === "workbench" ? rawView : null;
   const [selectedKey, setSelectedKey] = useState(null);
   const [plan, setPlan] = useState(() => studioPlanFromLive(live));
   const [tierKey, setTierKey] = useState("standard");
@@ -88,13 +169,13 @@ export default function InfrastructureStudio({ live, onSave }) {
   const [problem, setProblem] = useState("");
   const [localError, setLocalError] = useState("");
   const [sceneFailed, setSceneFailed] = useState(false);
-  const [mode, setMode] = useState("view");
   const [consoleOpen, setConsoleOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [workbenchView, setWorkbenchView] = useState({ name: "quarter", token: 0 });
 
   useEffect(() => {
     setSettingsOpen(false);
-  }, [mode]);
+  }, [activeView]);
 
   useEffect(() => {
     if (!settingsOpen) return undefined;
@@ -104,6 +185,24 @@ export default function InfrastructureStudio({ live, onSave }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [settingsOpen]);
+
+  useEffect(() => {
+    if (!activeView) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKeyDown(event) {
+      if (event.key === "Escape" && !settingsOpen) setSearchParams({}, { replace: true });
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeView, settingsOpen, setSearchParams]);
+
+  useEffect(() => {
+    setWorkbenchView((current) => ({ name: "quarter", token: current.token + 1 }));
+  }, [selectedKey]);
 
   useEffect(() => {
     setPlan(studioPlanFromLive(live));
@@ -147,6 +246,12 @@ export default function InfrastructureStudio({ live, onSave }) {
     const product = allProducts[buy.option];
     return !product || product.assetClass === "infrastructure";
   }), [plan, allProducts]);
+  const savedInfraBuys = useMemo(() => savedPlan.buys.filter((buy) => {
+    const product = allProducts[buy.option];
+    return !product || product.assetClass === "infrastructure";
+  }), [savedPlan, allProducts]);
+  const onlineItems = useMemo(() => (estate?.items || []).filter((item) => item.lifecycle === "online"), [estate]);
+  const provisioningItems = useMemo(() => (estate?.items || []).filter((item) => item.lifecycle === "provisioning"), [estate]);
   const locked = Boolean(live?.locked);
   const held = locked || saving;
 
@@ -283,12 +388,29 @@ export default function InfrastructureStudio({ live, onSave }) {
     return `Proposed setup · ready round ${lifecycleReadyRound ?? "—"} (${selectedOption.leadText})`;
   }
 
+  function openView(name) {
+    if (name === "workbench") {
+      setConsoleOpen(true);
+      if (!(selectedKey && model.optionByKey[selectedKey]?.status === "available")) {
+        const available = model.options.find((option) => option.status === "available" && option.hosting)
+          || model.options.find((option) => option.status === "available");
+        if (available) setSelectedKey(available.id);
+      }
+    }
+    setSearchParams({ view: name }, { replace: true });
+  }
+
+  function closeView() {
+    setSettingsOpen(false);
+    setSearchParams({}, { replace: true });
+  }
+
   function enterAdd() {
-    setMode("add");
-    if (selectedKey && model.optionByKey[selectedKey]?.status === "available") return;
-    const available = model.options.find((option) => option.status === "available" && option.hosting)
-      || model.options.find((option) => option.status === "available");
-    if (available) setSelectedKey(available.id);
+    openView("workbench");
+  }
+
+  function chooseWorkbenchView(name) {
+    setWorkbenchView((current) => ({ name, token: current.token + 1 }));
   }
 
   function renderSettings() {
@@ -366,23 +488,104 @@ export default function InfrastructureStudio({ live, onSave }) {
       <DesignPageHeader
         icon="infrastructure"
         title="IT infrastructure"
-        subtitle="View the firm's shared platforms as-built in the rack room, or switch to Add or upgrade to configure a new hosting server or shared platform."
+        subtitle="Review what is running, what is provisioning, and open the estate overview or the configuration workbench."
       />
 
-      <div className="studio-modebar" role="group" aria-label="Infrastructure mode">
-        <button type="button" className={mode === "view" ? "is-on" : ""} aria-pressed={mode === "view"} onClick={() => setMode("view")}>View estate</button>
-        <button type="button" className={mode === "add" ? "is-on" : ""} aria-pressed={mode === "add"} onClick={enterAdd}>Add or upgrade</button>
-      </div>
+      <section className="studio-landing" aria-label="Infrastructure estate overview">
+        <div className="studio-landing__summary">
+          <article className="studio-summary-card">
+            <span className="studio-kicker">Hosting platform</span>
+            <strong>{estate.currentHost?.label || "Legacy server room"}</strong>
+            <p>
+              {estate.currentHost
+                ? estate.currentHost.legacy
+                  ? "Inherited baseline still carrying firm operations"
+                  : estate.currentHost.lifecycle === "online"
+                    ? `Online · Ready${estate.currentHost.liveRound ? ` since round ${estate.currentHost.liveRound}` : ""}`
+                    : "Provisioning / installing"
+                : "No managed hosting platform yet"}
+            </p>
+          </article>
+          <article className="studio-summary-card">
+            <span className="studio-kicker">Running platforms</span>
+            <strong>{onlineItems.length}</strong>
+            <p>{onlineItems.length ? onlineItems.slice(0, 2).map((item) => item.label).join(" · ") : "No managed platforms online yet"}</p>
+          </article>
+          <article className="studio-summary-card">
+            <span className="studio-kicker">Installing / on order</span>
+            <strong>{provisioningItems.length}</strong>
+            <p>{provisioningItems.length ? provisioningItems.slice(0, 2).map((item) => `${item.label}${item.readyRound ? ` · round ${item.readyRound}` : ""}`).join(" · ") : "Nothing currently provisioning"}</p>
+          </article>
+          <article className="studio-summary-card">
+            <span className="studio-kicker">Saved plan</span>
+            <strong>{savedInfraBuys.length}</strong>
+            <p>{savedInfraBuys.length ? savedInfraBuys.slice(0, 2).map((buy) => model.optionByKey[buy.option]?.label || buy.option).join(" · ") : "No saved infrastructure decisions yet"}</p>
+          </article>
+        </div>
 
-      {mode === "view" ? (
-        <FirmBuildingExplorer
-          lens="infrastructure"
-          estate={estate}
-          ops={ops}
-          onAdd={enterAdd}
-          addLabel={estate.currentHost?.lifecycle === "legacy" ? "Set up a hosting platform" : "Add or upgrade platform"}
-        />
-      ) : (
+        <div className="studio-action-cards">
+          <button type="button" className="studio-action-card" aria-label="View estate" aria-haspopup="dialog" onClick={() => openView("estate")}>
+            <span className="studio-action-card__tag">Fixed isometric overview</span>
+            <span className="studio-action-card__title">View estate</span>
+            <span className="studio-action-card__copy">See the rack room as a readable overview: what is online, what is provisioning, and how the estate supports the firm.</span>
+            <span className="studio-action-card__cta">Open View estate →</span>
+          </button>
+          <button type="button" className="studio-action-card studio-action-card--primary" aria-label="Add or upgrade" aria-haspopup="dialog" onClick={() => openView("workbench")}>
+            <span className="studio-action-card__tag">Installation workbench</span>
+            <span className="studio-action-card__title">Add or upgrade</span>
+            <span className="studio-action-card__copy">Open the full-screen workbench to choose a platform, install modules and save this round&apos;s configuration.</span>
+            <span className="studio-action-card__cta">Open workbench →</span>
+          </button>
+        </div>
+        <p className="studio-landing__note">Both experiences open in a focused window. Use Close or Escape to return to this overview.</p>
+      </section>
+
+      {activeView ? (
+        <div
+          className="studio-overlay"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeView();
+          }}
+        >
+          <div
+            className={`studio-modal studio-modal--${activeView}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeView === "estate" ? "View estate" : "Add or upgrade workbench"}
+          >
+            <header className="studio-modal__head">
+              <div>
+                <span className="studio-kicker">IT infrastructure</span>
+                <h2>{activeView === "estate" ? "View estate" : "Add or upgrade workbench"}</h2>
+                <p>
+                  {activeView === "estate"
+                    ? "Fixed isometric overview of the estate and what it is driving."
+                    : "Choose a platform, install modules and save this round's configuration."}
+                </p>
+              </div>
+              <div className="studio-modal__head-actions">
+                <button
+                  type="button"
+                  className="studio-modal__switch"
+                  onClick={() => openView(activeView === "estate" ? "workbench" : "estate")}
+                >
+                  {activeView === "estate" ? "Add or upgrade" : "View estate"}
+                </button>
+                <button type="button" className="studio-modal__close" aria-label="Close" onClick={closeView}>× Close</button>
+              </div>
+            </header>
+            <div className="studio-modal__body">
+              {activeView === "estate" ? (
+                <FirmBuildingExplorer
+                  lens="infrastructure"
+                  estate={estate}
+                  ops={ops}
+                  onAdd={enterAdd}
+                  addLabel={estate.currentHost?.lifecycle === "legacy" ? "Set up a hosting platform" : "Add or upgrade platform"}
+                  fill
+                />
+              ) : (
       <>
       <div className={`studio-command${consoleOpen ? "" : " is-console-closed"}`}>
         <aside className="studio-rail" aria-label="Infrastructure platforms">
@@ -497,16 +700,50 @@ export default function InfrastructureStudio({ live, onSave }) {
               </div>
             </div>
           ) : (
-            <div className="workbench-wrap">
-              <PlatformWorkbench3D
-                option={selectedOption}
-                tierKey={tierKey}
-                addons={addons}
-                lifecycle={lifecycle || "available"}
-                onToggleAddon={toggleAddon}
-                onFail={() => setSceneFailed(true)}
-              />
-              {selectedOption ? (
+            <div className={`workbench-wrap${compact ? " is-compact" : ""}`}>
+              {compact ? (
+                <InstallBayBoard
+                  option={selectedOption}
+                  tierKey={tierKey}
+                  lifecycle={lifecycle || "available"}
+                  addons={addons}
+                  onToggleAddon={toggleAddon}
+                  disabled={held || !selectedOption?.editable}
+                />
+              ) : (
+                <>
+                  <PlatformWorkbench3D
+                    option={selectedOption}
+                    tierKey={tierKey}
+                    addons={addons}
+                    lifecycle={lifecycle || "available"}
+                    viewPreset={workbenchView.name}
+                    viewToken={workbenchView.token}
+                    onToggleAddon={toggleAddon}
+                    onFail={() => setSceneFailed(true)}
+                  />
+                  <div className="workbench-viewbar" role="group" aria-label="Workbench camera views">
+                    {[
+                      ["quarter", "Quarter"],
+                      ["front", "Front"],
+                      ["cutaway", "Cutaway"],
+                      ["top", "Top"],
+                    ].map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`workbench-viewbtn${workbenchView.name === key ? " is-on" : ""}`}
+                        aria-pressed={workbenchView.name === key}
+                        aria-label={`${label} view`}
+                        onClick={() => chooseWorkbenchView(key)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {!compact && selectedOption ? (
                 <div className="workbench-legend" aria-label="Installed modules">
                   {(selectedOption.addons || []).map((addon) => {
                     const level = Number(addons?.[addon.key] || 0);
@@ -629,7 +866,11 @@ export default function InfrastructureStudio({ live, onSave }) {
         </div>
       ) : null}
       </>
-      )}
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -263,7 +263,7 @@
 .firm-closeup {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 7;
   display: flex;
   flex-direction: column;
   background: #071423;
@@ -634,5 +634,271 @@
   .design-shell:has(.studio-page) .side,
   .design-shell:has(.firm-page) .side {
     overflow-y: auto;
+  }
+}
+
+/* DOM labels are positioned over the fixed isometric view by the shared kernel. */
+.world-dom-label {
+  font-family: inherit;
+  line-height: 1.15;
+  white-space: nowrap;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.firm-domlabel {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #356594;
+  background: rgba(8, 22, 38, 0.92);
+  color: #e8f1fb;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(8px);
+}
+
+.firm-domlabel--sign {
+  padding: 8px 16px;
+  border-color: #4a9ae0;
+  background: rgba(7, 21, 38, 0.86);
+  color: #eaf5ff;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+}
+
+.firm-domlabel--zone {
+  cursor: pointer;
+  font-size: 12px;
+  padding: 7px 12px;
+  border-color: #4a78a8;
+  background: rgba(8, 22, 38, 0.94);
+  color: #eef5fd;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.firm-domlabel--zone:hover {
+  background: #123056;
+  border-color: #85c4ff;
+}
+
+.firm-domlabel--zone:focus-visible {
+  outline: 2px solid #85b8ff;
+  outline-offset: 2px;
+}
+
+.firm-campresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(8, 22, 38, 0.92);
+  border: 1px solid #2b4b6e;
+  pointer-events: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.firm-presetbtn {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: transparent;
+  color: #bcd7f2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.firm-presetbtn:hover {
+  background: #17314f;
+  color: #fff;
+}
+
+.firm-presetbtn.is-on {
+  background: #0c66e4;
+  border-color: #4c9bff;
+  color: #fff;
+}
+
+.firm-presetbtn:focus-visible {
+  outline: 2px solid #85b8ff;
+  outline-offset: 2px;
+}
+
+/* Modal host fills the large overlay window. */
+.firm-explorer--fill {
+  height: 100%;
+  min-height: 0;
+}
+
+.firm-explorer--fill .firm-explorer__main {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.firm-explorer--fill .firm-canvas {
+  min-height: 0;
+}
+
+/* Compact 2D board replaces the WebGL scene at phone widths. */
+.firm-explorer.is-compact .firm-explorer__main {
+  flex-direction: column;
+  height: auto;
+  min-height: 0;
+}
+
+.firm-explorer.is-compact .firm-canvas {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.firm-explorer.is-compact .firm-overlay-top {
+  position: static;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.firm-explorer.is-compact .firm-overlay-label {
+  max-width: 100%;
+}
+
+.firm-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.firm-board__group {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #294a6d;
+  background: #0d2238;
+}
+
+.firm-board__group h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #cfe4f9;
+}
+
+.firm-board__group h3 i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.firm-board__group h3 span {
+  margin-left: auto;
+  font-size: 11px;
+  color: #8fb4dc;
+}
+
+.firm-board__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 7px;
+}
+
+.firm-board__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid #31567d;
+  background: #122b47;
+  color: #e8f1fb;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.firm-board__item:hover {
+  border-color: #6da7df;
+  background: #17365a;
+}
+
+.firm-board__item.is-selected {
+  border-color: #85c4ff;
+  background: #173f6c;
+  box-shadow: 0 0 0 1px rgba(133, 196, 255, 0.4);
+}
+
+.firm-board__item:focus-visible {
+  outline: 2px solid #85b8ff;
+  outline-offset: 2px;
+}
+
+.firm-board__item strong {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.firm-board__meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b9cde3;
+}
+
+.firm-board__meta.is-online {
+  color: #9fe8ce;
+}
+
+.firm-board__meta.is-provisioning {
+  color: #ffd79d;
+}
+
+.firm-board__meta.is-legacy {
+  color: #e3d1b3;
+}
+
+.firm-board__item small {
+  font-size: 11px;
+  color: #91acc8;
+}
+
+.firm-board__empty {
+  margin: 0;
+  font-size: 12px;
+}
+
+.firm-explorer.is-compact .firm-panel {
+  width: 100%;
+  flex: none;
+  max-height: none;
+}
+
+@media (max-width: 760px) {
+  .firm-domlabel {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .firm-domlabel--sign {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  .firm-presetbtn {
+    font-size: 10px;
+    padding: 4px 8px;
   }
 }

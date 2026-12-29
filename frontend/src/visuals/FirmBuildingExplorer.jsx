@@ -28,6 +28,22 @@ function edgeLabel(edge) {
   return bits.join(" · ");
 }
 
+function useCompactLayout() {
+  const [compact, setCompact] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia?.("(max-width: 760px)")?.matches || false;
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const query = window.matchMedia("(max-width: 760px)");
+    const sync = () => setCompact(query.matches);
+    sync();
+    query.addEventListener?.("change", sync);
+    return () => query.removeEventListener?.("change", sync);
+  }, []);
+  return compact;
+}
+
 export default function FirmBuildingExplorer({
   lens = "infrastructure",
   estate,
@@ -36,17 +52,21 @@ export default function FirmBuildingExplorer({
   addLabel = "Add or upgrade platform",
   onOpenInfrastructure,
   openInfrastructureLabel = "Open IT Infrastructure",
+  fill = false,
 }) {
   const navigate = useNavigate();
+  const compact = useCompactLayout();
   const [selectedKey, setSelectedKey] = useState(null);
   const [closeup, setCloseup] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [resetToken, setResetToken] = useState(0);
   const [zoomCmd, setZoomCmd] = useState({ token: 0, factor: 1 });
+  const [presetCmd, setPresetCmd] = useState({ token: 0, name: "overview" });
 
   useEffect(() => {
     setSelectedKey(null);
     setCloseup(false);
+    setPresetCmd((current) => ({ token: current.token + 1, name: "overview" }));
   }, [lens]);
 
   useEffect(() => {
@@ -57,6 +77,10 @@ export default function FirmBuildingExplorer({
       return ops?.nodeById?.[current] ? current : null;
     });
   }, [lens, estate, ops]);
+
+  useEffect(() => {
+    if (compact) setCloseup(false);
+  }, [compact]);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -83,9 +107,70 @@ export default function FirmBuildingExplorer({
   const selectedItem = lens === "infrastructure" && selectedKey ? estate?.byKey?.[selectedKey] || null : null;
   const selectedNode = lens === "operations" && selectedKey && !selectedKey.startsWith("role:") ? ops?.nodeById?.[selectedKey] || null : null;
   const selectedRole = lens === "operations" && selectedKey?.startsWith("role:") ? ops?.roles.find((role) => `role:${role.key}` === selectedKey) || null : null;
-  const canCloseup = lens === "infrastructure" && selectedItem && !selectedItem.legacy;
+  const canCloseup = lens === "infrastructure" && selectedItem && !selectedItem.legacy && !compact;
   const hasPanel = Boolean(selectedItem || selectedNode || selectedRole);
   const firmName = estate?.firmName || ops?.firmName || "";
+  const presets = useMemo(() => {
+    if (lens === "infrastructure") {
+      return [{ key: "overview", label: "Overview" }, ...(estate?.zones || []).map((zone) => ({ key: zone.key, label: zone.label }))];
+    }
+    return [
+      { key: "overview", label: "Overview" },
+      { key: "flow", label: "Value chain" },
+      { key: "systems", label: "Systems" },
+      { key: "control", label: "Control room" },
+    ];
+  }, [lens, estate]);
+
+  const compactGroups = useMemo(() => {
+    if (lens === "infrastructure") {
+      return (estate?.zones || []).map((zone) => ({
+        key: zone.key,
+        label: zone.label,
+        color: zone.color,
+        rows: zone.options.map((item) => ({
+          key: item.key,
+          label: item.label,
+          meta: lifecycleLine(item),
+          detail: item.legacy ? "" : [item.asBuilt?.tierLabel, item.category].filter(Boolean).join(" · "),
+          lifecycle: item.lifecycle,
+        })),
+      }));
+    }
+    if (!ops) return [];
+    return [
+      {
+        key: "units",
+        label: "Units & external parties",
+        rows: [...ops.units, ...ops.externals].map((node) => ({
+          key: node.id,
+          label: node.label,
+          meta: node.status_label || node.kind || "Business node",
+          detail: node.kind || "",
+        })),
+      },
+      {
+        key: "systems",
+        label: "Systems & applications",
+        rows: ops.systems.map((node) => ({
+          key: node.id,
+          label: node.label,
+          meta: node.status_label || node.kind || "System",
+          detail: node.kind || "",
+        })),
+      },
+      {
+        key: "roles",
+        label: "Control room roles",
+        rows: ops.roles.map((role) => ({
+          key: `role:${role.key}`,
+          label: role.name,
+          meta: role.statusText || role.label || "",
+          detail: role.label || "",
+        })),
+      },
+    ];
+  }, [lens, estate, ops]);
 
   function selectKey(key) {
     setSelectedKey(key);
@@ -97,10 +182,17 @@ export default function FirmBuildingExplorer({
     setCloseup(false);
   }
 
+  function choosePreset(name) {
+    setSelectedKey(null);
+    setCloseup(false);
+    setPresetCmd((current) => ({ token: current.token + 1, name }));
+  }
+
   function resetView() {
     setSelectedKey(null);
     setCloseup(false);
     setResetToken((value) => value + 1);
+    setPresetCmd((current) => ({ token: current.token + 1, name: "overview" }));
   }
 
   function zoomBy(factor) {
@@ -115,7 +207,7 @@ export default function FirmBuildingExplorer({
   }, [selectedKey, ops]);
 
   return (
-    <div className="firm-explorer">
+    <div className={`firm-explorer${fill ? " firm-explorer--fill" : ""}${compact ? " is-compact" : ""}`}>
       <div className="firm-explorer__main">
         <div className="firm-canvas">
           <div className="firm-overlay-top">
@@ -131,7 +223,7 @@ export default function FirmBuildingExplorer({
               {lens === "infrastructure" && selectedItem ? (
                 <span className={`firm-state is-${selectedItem.lifecycle}`}>{lifecycleLine(selectedItem)}</span>
               ) : null}
-              {!closeup && !sceneFailed ? (
+              {!closeup && !sceneFailed && !compact ? (
                 <div className="firm-viewcontrols">
                   <button type="button" className="firm-zoombtn" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(0.82)}>+</button>
                   <button type="button" className="firm-zoombtn" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1.22)}>−</button>
@@ -167,6 +259,36 @@ export default function FirmBuildingExplorer({
                 ))}
               </div>
             </div>
+          ) : compact ? (
+            <div className="firm-board" aria-label={lens === "infrastructure" ? "Estate overview" : "Operations overview"}>
+              {compactGroups.map((group) => (
+                <section key={group.key} className="firm-board__group">
+                  <h3>
+                    {group.color != null ? <i style={{ background: `#${Number(group.color || 0).toString(16).padStart(6, "0")}` }} /> : null}
+                    {group.label}
+                    <span>{group.rows.length}</span>
+                  </h3>
+                  {group.rows.length ? (
+                    <div className="firm-board__items">
+                      {group.rows.map((row) => (
+                        <button
+                          key={row.key}
+                          type="button"
+                          className={`firm-board__item${selectedKey === row.key ? " is-selected" : ""}`}
+                          data-key={row.key}
+                          aria-pressed={selectedKey === row.key}
+                          onClick={() => selectKey(row.key)}
+                        >
+                          <strong>{row.label}</strong>
+                          <span className={`firm-board__meta${row.lifecycle ? ` is-${row.lifecycle}` : ""}`}>{row.meta}</span>
+                          {row.detail ? <small>{row.detail}</small> : null}
+                        </button>
+                      ))}
+                    </div>
+                  ) : <p className="firm-muted firm-board__empty">No platforms provisioned in this zone yet.</p>}
+                </section>
+              ))}
+            </div>
           ) : (
             <FirmBuilding3D
               lens={lens}
@@ -179,11 +301,27 @@ export default function FirmBuildingExplorer({
               resetToken={resetToken}
               zoomToken={zoomCmd.token}
               zoomFactor={zoomCmd.factor}
+              presetToken={presetCmd.token}
+              presetName={presetCmd.name}
+              onPreset={(name) => setPresetCmd((current) => (current.name === name ? current : { ...current, name }))}
             />
           )}
 
-          {!closeup ? (
+          {!closeup && !compact ? (
             <div className="firm-overlay-bottom">
+              <div className="firm-campresets" role="group" aria-label="Camera views">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    className={`firm-presetbtn${presetCmd.name === preset.key ? " is-on" : ""}`}
+                    aria-pressed={presetCmd.name === preset.key}
+                    onClick={() => choosePreset(preset.key)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
               {lens === "infrastructure" ? (
                 <div className="firm-zonebar" role="group" aria-label="Infrastructure zones">
                   {(estate?.zones || []).map((zone) => (
@@ -212,7 +350,9 @@ export default function FirmBuildingExplorer({
                 </div>
               )}
               <span className="firm-hint">
-                {lens === "infrastructure" ? "Click a component to zoom and inspect it; click it again or Reset view to zoom out" : "Click a unit, system or control role to inspect it"}
+                {lens === "infrastructure"
+                  ? "Use the view buttons to reframe the estate; click a platform to inspect it"
+                  : "Use the view buttons to move between value chain, systems and control room; click an object to inspect it"}
               </span>
             </div>
           ) : null}
@@ -449,7 +589,7 @@ export default function FirmBuildingExplorer({
               <div className="firm-panel__head">
                 <span className="firm-kicker">Firm building</span>
                 <h2>Operations overview</h2>
-                <p className="firm-muted">The same firm building as the infrastructure lens, focused on units, material flows, systems and the control room. Click any object to zoom in.</p>
+                <p className="firm-muted">The same firm building as the infrastructure lens, focused on units, material flows, systems and the control room. Click any object to inspect it.</p>
               </div>
               <section className="firm-section">
                 <h3>Estate summary</h3>

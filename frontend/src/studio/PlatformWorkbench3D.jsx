@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { createStage, disposeObject, makeLabel } from "../world/worldKernel.js";
+import { createStage, disposeObject } from "../world/worldKernel.js";
 import { addHit } from "../world/mapObjects.js";
 import { addRoundedBox, backdropTexture, floorTextures, glowSprite, radialGlowTexture } from "../world/visualKit.js";
 
@@ -740,6 +740,8 @@ export default function PlatformWorkbench3D({
   tierKey,
   addons,
   lifecycle,
+  viewPreset = "quarter",
+  viewToken = 0,
   onToggleAddon,
   onFail,
 }) {
@@ -751,17 +753,23 @@ export default function PlatformWorkbench3D({
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
+    const VIEW_POSES = {
+      quarter: { target: [0, 1.72, 0.35], yaw: 0.4, pitch: 1.04, radius: 8.8 },
+      front: { target: [0, 1.66, 0.35], yaw: 0, pitch: 1.34, radius: 8.8 },
+      cutaway: { target: [0, 1.72, 0.25], yaw: -0.62, pitch: 1.02, radius: 8.1 },
+      top: { target: [0, 1.35, 0.35], yaw: 0.18, pitch: 0.58, radius: 9.2 },
+    };
     const stage = createStage(host, {
-      target: [0, 1.72, 0.35],
-      yaw: 0.4,
-      pitch: 1.04,
-      radius: 8.25,
-      fov: 38,
+      ...VIEW_POSES.quarter,
+      fov: 36,
       minRadius: 4.6,
       maxRadius: 12,
+      orbit: false,
+      zoomable: true,
       background: 0x061322,
       environmentIntensity: 0.98,
       toneMappingExposure: 1.3,
+      ariaLabel: "Fixed 3D installation workbench. Click a module bay to install or remove a module.",
       onPick: (data) => {
         if (data?.addonKey) latestRef.current.onToggleAddon?.(data.addonKey);
       },
@@ -811,7 +819,6 @@ export default function PlatformWorkbench3D({
     let statusLight = null;
     let appTray = null;
     let allTargets = [];
-    let titleTop = 3.2;
 
     function clearRoot() {
       for (const child of [...root.children]) {
@@ -858,12 +865,6 @@ export default function PlatformWorkbench3D({
       const floorGlow = glowSprite(root, radialGlowTexture(), { x: 0, y: 0.21, z: 0.3, color: 0x2b7fff, size: 5.2, opacity: 0.11 });
       floorGlow.renderOrder = 1;
       if (!current) {
-        const label = makeLabel("Select a platform to begin", {
-          fontSize: 24, color: "#e8f1fb", background: "rgba(6,18,32,.9)", border: "#6f9fd0",
-          heightWorld: 0.32, maxWidth: 420,
-        });
-        label.position.set(0, 1.6, 0.2);
-        root.add(label);
         builtKey = "empty";
         return;
       }
@@ -874,7 +875,6 @@ export default function PlatformWorkbench3D({
       root.add(chassis.group);
       const spec = chassis;
       const accent = LIFECYCLE_COLORS[data.lifecycle] || chassis.accent || 0x5b8def;
-      titleTop = Math.max(3.25, spec.top + 0.35);
       if (accentLight) accentLight.color.setHex(chassis.accent || 0x0c66e4);
       if (rimLight) rimLight.color.setHex(chassis.accent || 0x8fd5ff);
       backdropGlow.material.color.setHex(chassis.accent || 0x3c8fff);
@@ -885,17 +885,6 @@ export default function PlatformWorkbench3D({
           child.receiveShadow = true;
         }
       });
-
-      const title = makeLabel(`${current.label}${tierLabel ? ` · ${tierLabel}` : ""}`, {
-        fontSize: 26,
-        color: "#e8f1fb",
-        border: `#${accent.toString(16).padStart(6, "0")}`,
-        background: "rgba(6,18,32,.9)",
-        maxWidth: 430,
-        heightWorld: 0.34,
-      });
-      title.position.set(0, titleTop + 0.35, 0.15);
-      root.add(title);
 
       const platformLight = led(root, 0, 0, 0, accent, 0.1);
       platformLight.position.set(spec.bayWidth * 0.42, spec.bayY + 0.35, spec.bayZ + 0.08);
@@ -992,9 +981,6 @@ export default function PlatformWorkbench3D({
           box(appTray, 0.56, 0.22, 0.05, std(0x88c9ff, { emissive: 0x0c66e4, emissiveIntensity: 0.35 }), 2.12, 0.62 + i * 0.32, 0.25);
           led(appTray, 1.84, 0.62 + i * 0.32, 0.29, i === 0 ? 0x36b37e : 0x5bd6ff, 0.022);
         }
-        const label = makeLabel("Applications", { fontSize: 19, color: "#172B4D", border: "#85B8FF", background: "rgba(245,250,255,.96)", maxWidth: 220, heightWorld: 0.24 });
-        label.position.set(2.12, 2.2, -0.12);
-        appTray.add(label);
         root.add(appTray);
       }
 
@@ -1084,6 +1070,9 @@ export default function PlatformWorkbench3D({
         apply();
       },
       apply,
+      setPreset(name) {
+        stage.setPose(VIEW_POSES[name] || VIEW_POSES.quarter);
+      },
     };
     if (latestRef.current) apiRef.current.update(latestRef.current);
 
@@ -1100,6 +1089,10 @@ export default function PlatformWorkbench3D({
   useEffect(() => {
     apiRef.current?.update({ option, tierKey, addons, lifecycle, hostingApps: [], onToggleAddon });
   }, [option, tierKey, addons, lifecycle, onToggleAddon]);
+
+  useEffect(() => {
+    if (viewToken) apiRef.current?.setPreset(viewPreset);
+  }, [viewToken, viewPreset]);
 
   return <div className="workbench-stage" ref={hostRef} />;
 }

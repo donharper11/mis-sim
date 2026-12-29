@@ -25,7 +25,7 @@ export default function EnterpriseMap({ transformation }) {
       <DesignPageHeader
         icon="map"
         title="Enterprise map"
-        subtitle="One firm building with two lenses: Operations shows units, material flows, systems and the control room; Infrastructure shows the shared platforms the firm owns or has provisioning."
+        subtitle="One firm building with two lenses: Operations shows units, material flows, systems and the control room; Infrastructure shows the shared platforms the firm owns or has provisioning. Use the view buttons to reframe the fixed isometric model."
       />
       <div className="firm-lensbar" role="group" aria-label="Firm building lens">
         <button
@@ -48,8 +48,8 @@ export default function EnterpriseMap({ transformation }) {
         </button>
         <span className="firm-lensbar__hint">
           {lens === "operations"
-            ? "Click a unit, system or control-room role to zoom and inspect."
-            : "Click a shared platform to zoom; click again or use Inspect close-up for the as-built workbench."}
+            ? "Pick a view or click a unit, system or control-room role to inspect."
+            : "Pick a view or click a shared platform to inspect; use Inspect close-up for the as-built workbench."}
         </span>
       </div>
       <FirmBuildingExplorer
