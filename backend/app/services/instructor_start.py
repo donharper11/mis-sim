@@ -12,6 +12,7 @@ from app.simulation import models as simulation_models
 from app.simulation.service import SimulationService
 from app.services.platform import PlatformConflict, PlatformNotFound, lock_setup_section, setup_instance
 from app.transformation.models import TransformationRoundV1
+from app.transformation import operations
 from app.transformation.competition import OPENING_COMPANY_NAMES
 
 RUNTIME_TABLES = (*scheduling.ALL_TABLES, *host_platform.ALL_TABLES,
@@ -80,13 +81,14 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
         "ready": not reasons, "blocked_reasons": list(dict.fromkeys(reasons)),
         "strategies": [{"key": item.key, "label": pack.casepack.labels.strategies.get(item.key, item.key.replace("_", " ").title())}
                        for item in pack.casepack.strategies] if pack else [],
+        **({"invoice_pilot_available": True} if competition_pack and operations.supports(pack.transformation) else {}),
         "opening_company_names": list(OPENING_COMPANY_NAMES) if competition_pack else [],
         "teams": [{"team_id": t.id, "name": t.name, "student_count": counts[t.id]} for t in teams],
     }
     return payload, pack
 
 
-async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str]):
+async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False):
     section_id = await session.scalar(select(SimulationInstance.section_id).where(SimulationInstance.instance_id == instance_id))
     if section_id is None:
         raise PlatformNotFound(f"Simulation instance {instance_id} was not found")
@@ -103,6 +105,13 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         raise PlatformConflict(" ".join(readiness["blocked_reasons"]))
     if pack and any(key not in {s.key for s in pack.casepack.strategies} for key in strategies.values()):
         raise InvalidStart("Choose a strategy from this section's registered case for every team.")
+    settings = dict(instance.settings or {})
+    settings.pop(operations.SETTING, None)
+    if invoice_pilot:
+        if not readiness.get("invoice_pilot_available"):
+            raise InvalidStart("This case cannot run the invoice exercise.")
+        settings[operations.SETTING] = operations.PROFILE
+    instance.settings = settings
     service = SimulationService(session.get_bind(), pack)
     for team_id in sorted(strategies):
         await session.run_sync(lambda sync, tid=team_id: service.initialize_in_session(sync, instance_id, tid, strategies[tid]))

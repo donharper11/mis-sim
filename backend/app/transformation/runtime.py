@@ -25,7 +25,7 @@ from app.simulation.models import SimulationRunV1, SimulationSheetV1
 from app.simulation.types import MODEL_BUY_OPTIONAL_FIELDS, MODEL_OPS, MODEL_TRAINING_OPTIONAL_FIELDS, SimulationError
 from app.transformation.model import DecisionError, Section, Team as ModelTeam, apply_decisions, new_team, run_round
 from app.transformation.ch9 import Ch9Error, validate_policy as validate_supply_chain_policy
-from app.transformation import challenges, inbox, lab, programs
+from app.transformation import challenges, inbox, lab, programs, operations
 from app.transformation.governance import GovernanceError, validate_policy as validate_governance_policy
 from app.transformation.objectives import ObjectiveError, validate_selection as validate_objective_selection
 from app.transformation.models import TransformationRoundV1
@@ -251,6 +251,7 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
                 raise DecisionError(f"{target} is not an existing system in this case")
             _check_training_choice(fields, d)
         if "buy" in d:
+            operations.check_purchase(content.get("competition",{}), d["buy"], d.get("addons",{}))
             if d["buy"] not in content["options"]:
                 raise DecisionError(f"{d['buy']} is not an option in this case")
             if d["rollout"] not in content["rollout"] or d["cutover"] not in content["cutover"]:
@@ -292,6 +293,15 @@ def _team_ids(session: Session, instance_id: int) -> list[int]:
     return list(session.scalars(select(SimulationRunV1.team_id).where(SimulationRunV1.instance_id == instance_id).order_by(SimulationRunV1.team_id)).all())
 
 
+def _section_content(session, instance_id, content):
+    from app.models.platform import SimulationInstance
+    instance = session.get(SimulationInstance, instance_id)
+    try:
+        return operations.configure(content, (instance.settings or {}).get(operations.SETTING) if instance else None)
+    except DecisionError as exc:
+        raise SimulationError("invalid_input", "transformation", {"reason":str(exc)}) from exc
+
+
 def check_team(session: Session, pack: Any, instance_id: int, team_id: int, round_number: int, commands: list[Any]) -> None:
     """Called when a sheet is saved: would this team's model decisions be accepted?"""
     content = pack.transformation
@@ -304,6 +314,7 @@ def check_team(session: Session, pack: Any, instance_id: int, team_id: int, roun
     prior = _prior(session, instance_id, round_number)
     if isinstance(content.get("competition"), dict):
         from app.transformation import competition_runtime
+        content = _section_content(session, instance_id, content)
         prior_team = (team_from_json(prior.state["teams"][str(team_id)])
                       if prior is not None and str(team_id) in prior.state["teams"]
                       else competition_runtime.initial_team_projection(content, str(team_id)))
@@ -348,6 +359,7 @@ def ensure_section_round(engine: Any, pack: Any, instance_id: int, round_number:
             raise SimulationError("pack_mismatch", "transformation_round.pack_digest")
         if isinstance(content.get("competition"), dict):
             from app.transformation import competition_runtime
+            content = _section_content(session, instance_id, content)
             prior_rows = list(session.scalars(select(TransformationRoundV1).where(
                 TransformationRoundV1.instance_id == instance_id,
                 TransformationRoundV1.round < round_number,

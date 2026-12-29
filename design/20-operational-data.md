@@ -1,6 +1,6 @@
 # 20 · Operational data, migration and application readiness
 
-**Design proposal v1 · 29 December 2026 · SPEC_PROTOCOL.md · review before implementation**
+**Design v1.1 · 29 December 2026 · SPEC_PROTOCOL.md · phased implementation**
 
 Keep all offers in the existing strategic simulation. Build a separate, opt-in purchasing and Finance exercise with six purchasable systems and an inherited estate. Give students the choice to stay on legacy tools. Require an implementation to demonstrate whose data it uses, what it changes, and what happens when the data or service is missing. No catalogue removals or scoring changes in this specification commit.
 
@@ -152,15 +152,15 @@ Further processes use the same prerequisites. Sequence order-to-cash and receiva
 
 ## Build phases and definition of done
 
-Only the discovery rows have been executed. Update each row with commit, command or browser evidence and PASS, FAIL or DEVIATION when implemented. No milestone closes on a screenshot alone.
+See the [Phase 1 implementation and evidence](../docs/invoice-pilot.md). Update each row with commit, command or browser evidence and PASS, FAIL or DEVIATION when implemented. No milestone closes on a screenshot alone.
 
 | Phase | Deliverable and check | Status and evidence |
 |---|---|---|
 | D0 | Compare all offers and inherited assets. Run six schedules. Change one recorded total in a scratch copy to verify drift detection. | PASS · [inventory](../docs/invoice-catalogue.md), 29 + 13, ten inherited, six ten-round runs |
 | D1 | Run register row 4 against the branch | PASS · 12 tests passed. Negative controls expose an open eligibility defect. |
-| 0 | Freeze pilot/version and run pre-flight 5–8. Record choices above. Change a legacy replay result to prove the comparison fails. | Pending |
-| 1 | Define system profiles and add-on permissions. Run every offer against all add-ons at 0, 1, 25, 26, 50, 51 and 100. Test both UI and direct submissions, tiers, in-flight systems and role gates. | Pending · non-ERP purchases cannot become matchers. Kingdee retains a positive control. No AI before authorized deployment. |
-| 2 | Create the dictionary, inherited registers and scoped event history. Create two teams with vendor V001 and query each before and after reload. | Pending · no crossing firms or instances. No activity preserves opening amounts. |
+| 0 | Freeze pilot/version and run pre-flight 5–8. Record choices above. Change a legacy replay result to prove the comparison fails. | Partial · version and baseline tests, storage sample complete. Release and recovery review pending. |
+| 1 | Define system profiles and add-on permissions. Run every offer against all add-ons at 0, 1, 25, 26, 50, 51 and 100. Test both UI and direct submissions, tiers, in-flight systems and role gates. | PASS for pilot · tests/test_operations_pilot.py and browser rehearsal. Full-mode behavior remains a separate finding. |
+| 2 | Create the dictionary, inherited registers and scoped event history. Create two teams with vendor V001 and query each before and after reload. | Partial · dictionary, validator and reference screen complete. Durable records and isolation test pending. |
 | 3 | Implement carry-forward and ledger changes before migration. Run the worked fixture without migration, then reverse a duplicate payment attempt. | Pending · liability, accrual, inventory, cash and trial balance reconcile. Duplicate blocked. |
 | 4 | Implement mapping, simulation of a trial, validation and final changes. Inject duplicate supplier, wrong unit, ambiguous terms, missing receipt and a late payment. | Pending · held items have owners. Trial has no postings. Final changes appear exactly once. |
 | 5 | Run managed ERP and self-hosted alternatives. Disable only the chosen host, delay the receipt feed and switch to manual. Restore twice. | Pending · isolated interruption and queue, measured staff work, no duplicate payments. Managed service remains independent. |

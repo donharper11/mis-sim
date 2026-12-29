@@ -145,7 +145,8 @@ export function buildStudioModel(live) {
       appliance: applianceFor(group, product),
       deps,
       tiers,
-      addons: addons.filter((addon) => !list(addon.exclude_needs).includes(product.needId)),
+      addons: addons.filter((addon) => (!product.allowedAddons || product.allowedAddons.includes(addon.key))
+        && !list(addon.exclude_needs).includes(product.needId)),
       addonScale,
     };
   });

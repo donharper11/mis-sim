@@ -1,0 +1,197 @@
+"""Opt-in invoice catalogue. Overlay a pack without mutating cached or frozen content."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from app.transformation.model import DecisionError
+
+PROFILE = "invoice_operations_v1"
+SETTING = "operations_profile"
+ERP = ("kingdee", "custom_erp")
+HOSTS = ("onprem", "cloud")
+
+
+@dataclass(frozen=True)
+class Product:
+    role: str
+    addons: tuple[str, ...] = ()
+    requires: tuple[str, ...] = ()
+    records: tuple[str, ...] = ()
+
+
+DOCUMENTS = ("supplier", "item", "order_line", "receipt", "invoice", "payment")
+PRODUCTS = {
+    "cloud": Product("Cloud hosting for a custom ERP", ("security",)),
+    "onprem": Product("Company servers for a custom ERP", ("security",)),
+    "kingdee": Product(
+        "Managed ERP with hosting included", ("automation",), (), DOCUMENTS
+    ),
+    "custom_erp": Product(
+        "ERP on a company server or cloud host", ("automation",), HOSTS, DOCUMENTS
+    ),
+    "integration": Product(
+        "Exchange records with a live ERP", ("integration",), ERP, DOCUMENTS[:-1]
+    ),
+    "ai_invoice": Product(
+        "Review invoices from a live ERP",
+        (),
+        ERP,
+        ("supplier", "order_line", "receipt", "invoice", "decision"),
+    ),
+}
+INHERITED = {
+    "spreadsheets": Product(
+        "Manual invoice checks",
+        records=("supplier", "order_line", "receipt", "invoice"),
+    ),
+    "erp": Product(
+        "Accounting and purchasing",
+        records=("supplier", "order_line", "invoice", "payment"),
+    ),
+    "stock_database": Product("Stock records", records=("item", "receipt")),
+    "server_room": Product("Inherited server hosting"),
+    "server_os": Product("Server operating system"),
+}
+# Only improve the selected product's existing job. Generic bundles also contain
+# unrelated bonuses such as production execution and visual inspection.
+BOOSTS = {
+    "security": ("it_monitoring", "platform_redundancy"),
+    "automation": ("ap_three_way_match",),
+    "integration": ("data_integration",),
+}
+AP_ROLES = {
+    "ap_three_way_match": ERP,
+    "ai_invoice_matching": ("ai_invoice",),
+    "data_integration": ("integration",),
+    "supplier_collaboration": (),
+}
+DESCRIPTIONS = {
+    "security": "Improve monitoring and redundancy on this host.",
+    "automation": "Improve three-way invoice matching in this ERP.",
+    "integration": "Improve the exchange of receiving and purchasing data.",
+}
+
+
+def supports(content):
+    if not isinstance(content, dict):
+        return False
+    block = content.get("competition") or {}
+    assets = {a["key"] for a in content.get("baseline", {}).get("assets", [])}
+    return (
+        isinstance(content.get("lab", {}).get("modules"), dict)
+        and INHERITED.keys() <= assets
+        and PRODUCTS.keys() <= content.get("options", {}).keys()
+        and PRODUCTS.keys() <= block.get("options", {}).keys()
+        and BOOSTS.keys() <= content.get("decision_fields", {}).get("addons", {}).keys()
+        and all(
+            set(caps) <= block.get("addons", {}).get(k, {}).get("caps", {}).keys()
+            for k, caps in BOOSTS.items()
+        )
+        and all(
+            cap in block["options"][k]["caps"]
+            for cap, keys in AP_ROLES.items()
+            for k in keys
+        )
+    )
+
+
+def configure(content, profile):
+    if profile is None:
+        return content
+    if profile != PROFILE or not supports(content):
+        raise DecisionError("This case cannot run the selected invoice exercise.")
+    block = content["competition"]
+    fields = content["decision_fields"]
+    unlocks, options, rules, addons, definitions = {}, {}, {}, {}, {}
+    for key, product in PRODUCTS.items():
+        options[key] = dict(content["options"][key], what=product.role)
+        groups = [list(product.requires)] if product.requires else []
+        rules[key] = dict(block["options"][key], requires_live=groups)
+        if groups:
+            names = " or ".join(content["options"][k]["name"] for k in product.requires)
+            unlocks[key] = dict(
+                requires=groups,
+                max_error=rules[key].get("max_error", {}),
+                why=f"Requires {names} live.",
+            )
+    for key, allowed in BOOSTS.items():
+        raw = block["addons"][key]
+        caps = {k: raw["caps"][k] for k in allowed}
+        addons[key] = dict(raw, caps=caps)
+        row = fields["addons"][key]
+        definitions[key] = dict(
+            row,
+            caps=caps,
+            label={
+                "integration": "Data exchange",
+                "security": "Monitoring and redundancy",
+                "automation": "Invoice matching",
+            }[key],
+            description=DESCRIPTIONS[key],
+            levels=[
+                dict(band, description=DESCRIPTIONS[key]) for band in row["levels"]
+            ],
+        )
+    modules = {}
+    for key, row in content["lab"]["modules"].items():
+        requires = row.get("requires", {})
+        deps = requires.get("options", [])
+        selected = [k for k in deps if k in PRODUCTS]
+        if deps and not selected:
+            continue
+        if deps:
+            row = dict(row, requires=dict(requires, options=selected))
+        modules[key] = row
+    while True:
+        invalid = [
+            k
+            for k, row in modules.items()
+            if set(row.get("requires", {}).get("deployed", [])) - modules.keys()
+        ]
+        if not invalid:
+            break
+        for key in invalid:
+            del modules[key]
+    return dict(
+        content,
+        options=options,
+        unlocks=unlocks,
+        lab=dict(content["lab"], modules=modules),
+        decision_fields=dict(fields, addons=definitions),
+        competition=dict(
+            block, options=rules, addons=addons, operations_profile=PROFILE
+        ),
+    )
+
+
+def check_purchase(block, key, addons):
+    if block.get(SETTING) is None:
+        return
+    if block[SETTING] != PROFILE or key not in PRODUCTS:
+        raise DecisionError("Choose one of the six systems in the invoice exercise.")
+    if not isinstance(addons, dict):
+        raise DecisionError("Choose add-ons for this system.")
+    for name, level in addons.items():
+        if type(level) is not int or not 0 <= level <= 100:
+            raise DecisionError("Use whole percentages from 0 to 100.")
+        if level and name not in PRODUCTS[key].addons:
+            raise DecisionError("This add-on cannot be used with the selected system.")
+
+
+def restrict(block, strengths, sources, live):
+    """An employee, programme or external bonus cannot stand in for a live system."""
+    if block.get(SETTING) != PROFILE:
+        return
+    for cap, allowed in AP_ROLES.items():
+        source = sources.get(cap)
+        if (
+            source not in allowed
+            or source not in live
+            or (
+                PRODUCTS[source].requires
+                and not live.intersection(PRODUCTS[source].requires)
+            )
+        ):
+            strengths.pop(cap, None)
+            sources.pop(cap, None)

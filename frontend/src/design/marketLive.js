@@ -107,6 +107,7 @@ export function mapLive(view) {
     return {
       id: option.key,
       needId: option.need,
+      allowedAddons: option.allowed_addons,
       cat: option.category_name || option.need_name,
       needName: option.need_name,
       assetClass: option.asset_class || "infrastructure",

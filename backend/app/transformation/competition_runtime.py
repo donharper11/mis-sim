@@ -110,6 +110,11 @@ def _split_decisions(decisions: list[dict[str, Any]]) -> tuple[list[dict[str, An
 
 def _legacy_preview(content: dict[str, Any], base_team: Team, round_number: int,
                     decisions: list[dict[str, Any]]) -> tuple[Team, dict[str, float]]:
+    if content["competition"].get("operations_profile"):
+        from app.transformation.operations import check_purchase
+        for d in decisions:
+            if "buy" in d:
+                check_purchase(content["competition"], d["buy"], d.get("addons", {}))
     preview = copy.deepcopy(base_team)
     preview.budget_left = 1000.0  # legacy economics are not authoritative for 0.9
     before = dict(preview.spend_lines)

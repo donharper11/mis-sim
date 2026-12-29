@@ -1004,6 +1004,7 @@ class StartIn(BaseModel):
     confirm_instance_id: int = Field(gt=0)
     expected_pack_digest: str = Field(min_length=1)
     team_strategies: list[TeamStartChoice]
+    invoice_pilot: bool = False
 
     @model_validator(mode="after")
     def unique_teams(self):
@@ -1033,7 +1034,8 @@ async def start_simulation(instance_id: int, payload: StartIn,
         if payload.confirm_instance_id != instance_id:
             raise HTTPException(status_code=422, detail="Confirm this section's instance before starting")
         result = await start_instance(session, instance_id, payload.expected_pack_digest,
-                                      {choice.team_id: choice.strategy_key for choice in payload.team_strategies})
+                                      {choice.team_id: choice.strategy_key for choice in payload.team_strategies},
+                                      invoice_pilot=payload.invoice_pilot)
         await session.commit()
         return result
     except InvalidStart as exc:

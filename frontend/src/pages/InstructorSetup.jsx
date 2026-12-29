@@ -75,7 +75,7 @@ export default function InstructorSetup() {
       const teamsResponse = selectedSection?.instance ? await getInstanceTeams(selectedSection.instance.instance_id) : { data: [] };
       const readiness = selectedSection?.instance ? (await apiClient.get(`/instructor/instances/${selectedSection.instance.instance_id}/start-readiness`)).data : null;
       if (serial !== loadSerial.current) return;
-      setStart((previous) => ({ ...previous, readiness, choices: previous.readiness?.instance_id === readiness?.instance_id ? previous.choices : {}, confirm: false }));
+      setStart((previous) => ({ ...previous, readiness, invoicePilot: previous.readiness?.instance_id === readiness?.instance_id && !!readiness?.invoice_pilot_available && previous.invoicePilot, choices: previous.readiness?.instance_id === readiness?.instance_id ? previous.choices : {}, confirm: false }));
       setState((previous) => ({ ...previous, loading: false, me: meResponse.data, courses, packs: packsResponse.data, setup, courseId: selectedCourseId, sectionId: selectedSectionId, roster: rosterResponse.data, teams: teamsResponse.data, error: "" }));
       if (packsResponse.data[0]) setPackKey((previous) => previous || `${packsResponse.data[0].pack_key}@${packsResponse.data[0].pack_version}`);
     } catch (error) {
@@ -113,6 +113,7 @@ export default function InstructorSetup() {
       await apiClient.post(`/instructor/instances/${readiness.instance_id}/start`, {
         confirm_instance_id: readiness.instance_id,
         expected_pack_digest: readiness.pack_digest,
+        ...(start.invoicePilot && readiness.invoice_pilot_available ? { invoice_pilot: true } : {}),
         team_strategies: readiness.teams.map((team) => ({ team_id: team.team_id, strategy_key: start.choices[team.team_id] }))
       });
       setStart((previous) => ({ ...previous, confirm: false }));
@@ -315,6 +316,14 @@ export default function InstructorSetup() {
               <p className="muted-copy">Choose each team’s agreed starting strategy. Changing strategy later incurs the case’s switching costs and organisational disruption.</p>
               {!start.readiness ? <p>Checking section readiness…</p> : <>
                 {start.readiness.blocked_reasons.length > 0 && <ul>{start.readiness.blocked_reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>}
+                {start.readiness.invoice_pilot_available && <label>Technology catalogue
+                  <select aria-label="Technology catalogue" value={start.invoicePilot ? "pilot" : "full"}
+                    onChange={e => setStart({ ...start, invoicePilot: e.target.value === "pilot" })}>
+                    <option value="full">Full catalogue</option>
+                    <option value="pilot">Invoice operations pilot · 6 systems</option>
+                  </select>
+                  {start.invoicePilot && <span className="muted-copy">All teams use the same six systems for this exercise. The choice lasts for the section. Compare results only within this pilot.</span>}
+                </label>}
                 {start.readiness.teams.map((team) => <label key={team.team_id}>{team.name} — starting strategy
                   <select aria-label={`Starting strategy for ${team.name}`} value={start.choices[team.team_id] || ""} onChange={(event) => setStart((previous) => ({ ...previous, choices: { ...previous.choices, [team.team_id]: event.target.value } }))}>
                     <option value="">Choose the agreed strategy</option>
@@ -336,6 +345,7 @@ export default function InstructorSetup() {
       <div className="modal-dialog modal-body" role="dialog" aria-modal="true" aria-labelledby="start-confirm-heading" onClick={(event) => event.stopPropagation()}>
         <h3 id="start-confirm-heading">Start this simulation?</h3>
         <p>{selectedSection.section_name} · {selectedSection.instance.pack_key} · {start.readiness.total_rounds} rounds</p>
+        {start.invoicePilot && <p>Invoice operations pilot · Six systems for all teams</p>}
         <ul>{start.readiness.teams.map((team) => <li key={team.team_id}>{team.name}: {start.readiness.strategies.find((strategy) => strategy.key === start.choices[team.team_id])?.label}</li>)}</ul>
         <div className="modal-actions">
           <button type="button" disabled={start.pending} onClick={() => setStart((previous) => ({ ...previous, confirm: false }))}>Cancel</button>

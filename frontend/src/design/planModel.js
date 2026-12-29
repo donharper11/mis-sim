@@ -143,7 +143,8 @@ function normalizeAddons(raw) {
 function addonDefsFor(df, product) {
   const rows = Array.isArray(df && df.addons) ? df.addons : [];
   const need = product ? Number(product.needId) : null;
-  return rows.filter((row) => need == null || !(row.exclude_needs || []).map(Number).includes(need));
+  return rows.filter((row) => (!product?.allowedAddons || product.allowedAddons.includes(row.key))
+    && (need == null || !(row.exclude_needs || []).map(Number).includes(need)));
 }
 
 function sanitizeAddons(df, addons, product) {

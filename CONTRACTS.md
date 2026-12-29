@@ -725,3 +725,9 @@ SimulationService, host metadata guard, scheduler/review publication and Instruc
 Add when a field is consumed in more than one place and its format could plausibly be
 guessed wrong. Include: canonical format, explicit NOTs, producers, consumers, and why
 it matters. Keep it short — this file only stays useful if it stays readable.
+
+## Optional invoice catalogue · v1
+
+* Instructor start readiness adds `invoice_pilot_available` when the case supports the profile. Start accepts optional strict boolean `invoice_pilot`, default false. The existing start transaction pins `settings.operations_profile` to `invoice_operations_v1` when selected. New starts clear any copied selection unless explicitly reselected. Standard sections omit the pin. Closed competitive state must match the configured profile on reload.
+* Pilot transformation views use `options[].allowed_addons`. An empty array permits no add-ons. Absence retains standard need exclusions. The server enforces positive add-on levels, product eligibility and live prerequisites independently. `competition.payables.dictionary` carries versioned field and system definitions only. No new student command or schema migration.
+* See [pilot guide](docs/invoice-pilot.md) and [design checklist](design/20-operational-data.md). The exercise preserves existing settlement and scoring definitions.

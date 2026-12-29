@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import payables
+from app.transformation import payables, operations
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
 
@@ -1017,6 +1017,7 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     bought_now: set[str] = set()
     for dec in buy_decisions:
         key = dec.get("option")
+        operations.check_purchase(pack, key, dec.get("addons", {}))
         if key not in opt_map:
             raise DecisionError(f"{firm.name} R{round_no}: unknown option {key}")
         if key in firm.options or key in bought_now:
@@ -1600,6 +1601,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         for cap, val in (effects_by_team.get(team.key, {}).get("capability_offer_bonus") or {}).items():
             cap_offer[cap] = clamp(cap_offer.get(cap, 0.0) + float(val), 0.0, 1.0)
             cap_sources.setdefault(cap, "external")
+        live_keys = {opt.key for opt in team.live_options(t)}
+        operations.restrict(pack, cap_offer, cap_sources, live_keys)
         # Internal unit market
         program_flags = {
             "change_sprint": bool(traces[team.key].get("change_sprint_active")),
@@ -1641,6 +1644,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 E[cap] = max(E.get(cap, 0.0), lvl)
                 cap_sources.setdefault(cap, "derived")
                 derived_caps[cap] = lvl
+        operations.restrict(pack, E, cap_sources, live_keys)
+        operations.restrict(pack, derived_caps, cap_sources, live_keys)
         avg_unit_fit = sum(unit_records[u]["fit"] * float(pack["unit_groups"][u]["users"])
                            for u in pack["unit_groups"]) / total_users if total_users else 0.0
         avg_fatigue = sum(unit_records[u]["fatigue"] * float(pack["unit_groups"][u]["users"])
@@ -2523,6 +2528,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.SETTING: section.pack[operations.SETTING]} if operations.SETTING in section.pack else {}),
         "round_no": section.round_no,
         "prev_utilities": section.prev_utilities,
         "prev_choices": section.prev_choices,
@@ -2536,6 +2542,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.SETTING) != pack.get(operations.SETTING):
+        raise DecisionError("The invoice exercise must stay the same throughout this section.")
     teams = []
     for row in state.get("teams") or []:
         firm = _firm_from_state(row)

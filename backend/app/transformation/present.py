@@ -59,6 +59,9 @@ def format_measure(spec: dict[str, Any], value: float) -> str:
 
 def student_problem(message: str, budget_left: float) -> str:
     """The engine's refusal, without the team id or the $M unit."""
+    if message in {"Choose one of the six systems in the invoice exercise.",
+                   "This add-on cannot be used with the selected system."}:
+        return message
     if "over transformation budget" in message or "over budget" in message:
         match = re.search(r"by \$([0-9]+(?:\.[0-9]+)?)M", message)
         short = whole_dollars(float(match.group(1))) if match else whole_dollars(max(0.0, -budget_left))

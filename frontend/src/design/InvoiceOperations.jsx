@@ -82,6 +82,31 @@ function Report({ report: r, previous, invoices }) {
   </>;
 }
 
+function DataDictionary({ data }) {
+  const [selected, setSelected] = useState("invoice");
+  const current = data.records.find(r => r.key === selected);
+  return <details className="ap-reference">
+    <summary>Data dictionary · Systems and records</summary>
+    <p>Explore the records used in the invoice exercise. The list includes systems you can purchase. These field definitions describe the simulation.</p>
+    <label>Business record{" "}<select value={selected} onChange={e => setSelected(e.target.value)}>
+      {data.records.map(r => <option key={r.key} value={r.key}>{r.name}</option>)}
+    </select></label>
+    <p>{current.purpose}</p>
+    <table><thead><tr><th>Field</th><th>Format or link</th></tr></thead>
+      <tbody>{current.fields.map(row => <tr key={row.key}><td>{row.label}</td><td>{row.format}</td></tr>)}</tbody></table>
+    <h3>Systems that use this record</h3>
+    {data.systems.filter(s => s.records.includes(current.name)).map(s => <p key={s.key}>
+      <strong>{s.name}</strong> · {s.inherited ? "Inherited" : "Catalogue"}<br/>{s.role}
+      {s.requires.length > 0 && <><br/>Requires {s.requires.join(" or ")} live.</>}
+    </p>)}
+    {current.key === "copy" && <p>Each system can have its own copy. The owner maintains the authoritative version.</p>}
+    <details><summary>Hosting and system requirements</summary>
+      {data.systems.map(s => <p key={s.key}><strong>{s.name}</strong> · {s.role}
+        {s.requires.length > 0 && <><br/>Requires {s.requires.join(" or ")} live.</>}</p>)}
+    </details>
+  </details>;
+}
+
 export default function InvoiceOperations({ live, save, close }) {
   const dialog = useRef(null);
   const { invoices, locked } = live;
@@ -106,6 +131,7 @@ export default function InvoiceOperations({ live, save, close }) {
   return <dialog ref={dialog} className="ap-ops" aria-labelledby="ap-title" onCancel={e => { e.preventDefault(); if (!saving) close(); }}>
     <header><h2 id="ap-title">Invoice operations</h2><button disabled={saving} onClick={close}>Close</button></header>
     <div className="ap-body">
+      {invoices.dictionary && <DataDictionary data={invoices.dictionary}/>}
       <details className="ap-policy"><summary>AI policy · {policies[invoices.policy]}</summary>
         <p>Applies to future invoices routed to AI. The match score compares quantities and prices. It is not a probability. A lower threshold permits more approvals. Finance reconciles all payments.</p>
         <div className="ap-controls"><select aria-label="AI approval policy" disabled={locked || saving} value={choice} onChange={e => { setChoice(e.target.value); setStatus(""); }}>

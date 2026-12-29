@@ -29,7 +29,7 @@ from app.round.db import make_engine
 from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1
 from app.simulation.service import SimulationService
 from app.simulation.types import MODEL_OPS, SheetPatchV1, SimulationError
-from app.transformation import inbox
+from app.transformation import inbox, operations
 from app.transformation.catalogue import student_catalogue
 from app.transformation.company import build_baseline, build_industry
 from app.transformation.model import DecisionError, apply_decisions, new_team
@@ -91,7 +91,7 @@ async def _state_for_round(
 
 
 async def _view(session: AsyncSession, instance: SimulationInstance, team: Team, pack: Any) -> dict[str, Any]:
-    content = pack.transformation
+    content = operations.configure(student_catalogue(pack), (instance.settings or {}).get(operations.SETTING))
     run = await session.get(SimulationRunV1, (instance.instance_id, team.id))
     if run is None:
         raise HTTPException(status_code=409, detail="The team runtime is not initialized")
@@ -143,7 +143,6 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
     ]
     units = {unit for option in content["options"].values() for unit in option["units"]}
     unit_labels = {unit: unit_label(pack, unit) or "" for unit in (set(content["units"]) | units)}
-    content = student_catalogue(pack)
     view = build_student_view(
         content,
         round_number=t,
@@ -232,6 +231,11 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
             pending_strategy=pending_strategy,
             pending_objectives=pending_objectives,
         )
+    if competition_mode and content["competition"].get(operations.SETTING):
+        from app.transformation.enterprise_data import reference
+        view["competition"]["payables"]["dictionary"] = reference(content)
+        for option in view["options"]:
+            option["allowed_addons"] = list(operations.PRODUCTS[option["key"]].addons)
     return view
 
 
@@ -284,10 +288,11 @@ async def patch_transformation(payload: TransformationPatchIn, instance: Simulat
                              if prior is not None and isinstance(prior.state, dict) else None)
         initial_strategy = await _strategy_key(session, instance_id, team_id_value) or "cost_leadership"
         try:
+            content = operations.configure(student_catalogue(pack), (instance.settings or {}).get(operations.SETTING))
             decided = model_decisions(kept)
-            _known(pack.transformation, decided)
+            _known(content, decided)
             competition_runtime.preview_budget(
-                student_catalogue(pack), competition_state, current_round, opening, decided,
+                content, competition_state, current_round, opening, decided,
                 initial_strategy=initial_strategy,
             )
         except DecisionError as exc:
