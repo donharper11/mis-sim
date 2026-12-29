@@ -5,11 +5,12 @@ import { buildStudioModel } from "./studioModel.js";
 import { buildFirmWorld } from "./worldModel.js";
 
 export const ESTATE_ZONES = [
-  { key: "base", label: "HOSTING CORE", x: 0, z: -1.55, w: 3.3, d: 2.05, color: 0x5b8def },
-  { key: "data", label: "DATA VAULT", x: -3.75, z: -1.55, w: 3.1, d: 2.05, color: 0x12b5b0 },
-  { key: "integration", label: "INTEGRATION SPINE", x: 3.75, z: -1.55, w: 3.1, d: 2.05, color: 0x1f9f9a },
-  { key: "collab", label: "COLLABORATION FLOOR", x: -2.45, z: 1.35, w: 3.3, d: 2.1, color: 0xff8a6a },
-  { key: "edge", label: "EDGE & SUPPLIER DOCK", x: 2.45, z: 1.35, w: 3.3, d: 2.1, color: 0xe2a03f },
+  { key: "base", label: "Servers and cloud", x: 0, z: -1.55, w: 3.3, d: 2.05, color: 0x5b8def },
+  { key: "data", label: "Data management", x: -3.75, z: -1.55, w: 3.1, d: 2.05, color: 0x12b5b0 },
+  { key: "integration", label: "Systems integration", x: 3.75, z: -1.55, w: 3.1, d: 2.05, color: 0x1f9f9a },
+  { key: "collab", label: "Collaboration", x: -2.45, z: 1.35, w: 3.3, d: 2.1, color: 0xff8a6a },
+  { key: "edge", label: "Edge and IoT", x: 1.45, z: 1.35, w: 1.85, d: 2.1, color: 0xe2a03f },
+  { key: "supplier", label: "Supplier networks", x: 3.65, z: 1.35, w: 1.85, d: 2.1, color: 0xb69aff },
 ];
 
 function list(value) {

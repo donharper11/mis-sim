@@ -328,6 +328,24 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 view = resp.json()
                 assert view["enabled"] is True
                 assert len(view["options"]) == 42
+                products = {o["key"]: o for o in view["options"] if o["asset_class"] == "infrastructure"}
+                assert len(products) == 13
+                nodes = {n["id"]: n for n in view["map"]["nodes"]}
+                for key, item in products.items():
+                    assert item["label"] == nodes["opt:" + key]["label"] == view["competition"]["option_names"][key]
+                    assert item["vendor"] and item["what"] == nodes["opt:" + key]["summary"]
+                assert products["hadoop_platform"]["requires_live"] == [["Amazon S3", "MongoDB"]]
+                assert products["warehouse"]["vendor"] == "Alibaba Cloud"
+                assert products["onprem"]["label"] == "Lenovo ThinkSystem"
+                assert products["onprem"]["related_labs"] == ["Server virtualization (LB-01)"]
+                assert not products["cloud"]["related_labs"]
+                labs = {m["code"]: m for m in view["lab"]["modules"]}
+                for code, keys in (("LB-01", ["onprem", "hybrid_plat"]), ("LB-02", ["edge_kit"])):
+                    requirement = labs[code]["prerequisites"][0]
+                    assert requirement["option_keys"] == keys
+                    assert all(products[key]["label"] in requirement["label"] for key in keys)
+                    assert not requirement["passed"]
+                assert runtime.transformation["options"]["onprem"]["name"] == "On-premises refresh"
                 comp = view["competition"]
                 assert comp["baseline"]["opening_index"] > 0
                 assert comp["baseline"]["common_index"] == pytest.approx(comp["baseline"]["opening_index"])

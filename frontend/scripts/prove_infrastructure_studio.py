@@ -13,7 +13,7 @@ Checks:
 4. Available server: tier, click-to-install modules with level bands, required rollout
    fields, draft plan, save, provisioning state and persistence; optional tier/add-ons
    persisted through existing model_buy; non-infrastructure decisions preserved.
-5. Shared platform component bench (Data lake).
+5. Shared platform component bench (Amazon S3).
 6. Responsive sweep at 1440/1280/1024/720 and WebGL fallback workbench.
 """
 
@@ -32,13 +32,14 @@ OUT.mkdir(parents=True, exist_ok=True)
 STUDENT = os.environ.get("STUDIO_STUDENT", "M2-101")
 PASSWORD = os.environ.get("STUDIO_PASSWORD", "StudentPass!2026")
 SECTION_NAME = os.environ.get("STUDIO_SECTION", "Section F (0.9.0 Seeded Demo)")
-POC_STRINGS = ("VMware vSphere", "Wix", "Amazon EC2", "Add a new infrastructure", "View existing infrastructure")
+POC_STRINGS = ("VMware vSphere", "Wix", "Add a new infrastructure", "View existing infrastructure")
 GROUP_NAMES = [
-    "BASE PLATFORM (HOSTING)",
-    "SHARED DATA PLATFORMS",
-    "INTEGRATION & MASTER DATA",
-    "COLLABORATION & KNOWLEDGE",
-    "EDGE & SUPPLIER EXCHANGE",
+    "SERVERS AND CLOUD COMPUTING",
+    "DATA MANAGEMENT",
+    "SYSTEMS INTEGRATION",
+    "COLLABORATION AND KNOWLEDGE MANAGEMENT",
+    "EDGE COMPUTING AND IOT",
+    "SUPPLIER NETWORKS",
 ]
 
 MEASURE = r"""() => {
@@ -170,7 +171,7 @@ def main():
             problems.append("hardcoded legacy firm sign text still appears in View estate")
         expect(page.locator(".firm-overlay-top .firm-kicker")).to_contain_text("Ampfield Energy")
         zone_names = [row.strip().upper() for row in page.locator(".firm-zonechip").all_inner_texts()]
-        for zone_label in ("HOSTING CORE", "DATA VAULT", "INTEGRATION SPINE", "COLLABORATION FLOOR", "EDGE & SUPPLIER DOCK"):
+        for zone_label in ("SERVERS AND CLOUD", "DATA MANAGEMENT", "SYSTEMS INTEGRATION", "COLLABORATION", "EDGE AND IOT", "SUPPLIER NETWORKS"):
             if zone_label not in " ".join(zone_names):
                 problems.append(f"estate rack-room zone missing: {zone_label}")
         if page.locator(".studio-module").count():
@@ -209,7 +210,7 @@ def main():
         # As-built hosting platform (via accessible component button) and close-up.
         page.locator('.firm-a11y-btn[data-key="opt:hybrid_plat"]').evaluate("el => el.click()")
         page.wait_for_timeout(600)
-        expect(page.locator(".firm-panel h2")).to_have_text("Hybrid platform")
+        expect(page.locator(".firm-panel h2")).to_have_text("Lenovo ThinkSystem + Amazon EC2")
         expect(page.locator(".firm-panel")).to_contain_text("Online · Ready")
         expect(page.locator(".firm-panel")).to_contain_text("As-built configuration")
         expect(page.locator(".firm-panel")).to_contain_text("Live integrations")
@@ -228,7 +229,7 @@ def main():
         page.wait_for_timeout(400)
         page.locator('.firm-a11y-btn[data-key="opt:integration"]').evaluate("el => el.click()")
         page.wait_for_timeout(600)
-        expect(page.locator(".firm-panel h2")).to_have_text("Integration platform")
+        expect(page.locator(".firm-panel h2")).to_have_text("MuleSoft Anypoint Platform")
         expect(page.locator(".firm-panel")).to_contain_text("As-built configuration")
         if "Master data management" in page.locator(".firm-panel").inner_text():
             problems.append("right rail shows an on-order platform as a live integration")
@@ -242,7 +243,7 @@ def main():
         page.get_by_role("button", name="Close details", exact=True).click()
         page.wait_for_timeout(400)
         expect(page.locator(".firm-panel")).to_have_count(0)
-        checks.append(f"View estate rack-room building shows {len(view_keys)} owned/provisioning platforms in 5 firm-named zones with no default panel; 3D click opened {picked} and enlarged it, close restored {round(canvas_box['width'])}×{round(canvas_box['height'])} canvas, Hybrid Online · Ready as-built/apps summary, live-only integrations and read-only close-up")
+        checks.append(f"View estate rack-room building shows {len(view_keys)} owned/provisioning platforms in 6 zones with no default panel; 3D click opened {picked} and enlarged it, close restored {round(canvas_box['width'])}×{round(canvas_box['height'])} canvas, Hybrid Online · Ready as-built/apps summary, live-only integrations and read-only close-up")
 
         # Switch to Add or upgrade: the existing close-up configuration workbench.
         page.locator(".studio-modebar").get_by_role("button", name="Add or upgrade", exact=True).click()
@@ -272,7 +273,7 @@ def main():
         page.get_by_role("button", name="Show configuration", exact=True).click()
         page.wait_for_timeout(600)
         expect(page.locator(".studio-console")).to_be_visible()
-        expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
+        expect(page.locator(".studio-console__title")).to_have_text("Amazon EC2")
         # Large optional settings dialog from the right rail.
         expand_btn = page.get_by_role("button", name="Open settings in large panel", exact=True)
         expect(expand_btn).to_be_visible()
@@ -311,14 +312,14 @@ def main():
         if page.locator(".studio-part__meta").count():
             problems.append("platform cards still show category/risk descriptor lines")
         expected_card_labels = {
-            "onprem": "On-premises",
-            "warehouse": "Cloud warehouse",
-            "nosql_store": "NoSQL",
-            "hadoop_platform": "Big data (Hadoop)",
-            "collab": "Collaboration/Email",
-            "knowledge": "Knowledge management",
-            "edge_kit": "Edge server",
-            "supplier_exchange": "Extranet",
+            "onprem": "Lenovo ThinkSystem",
+            "warehouse": "Alibaba Cloud MaxCompute",
+            "nosql_store": "MongoDB",
+            "hadoop_platform": "Apache Hadoop",
+            "collab": "Microsoft 365",
+            "knowledge": "Confluence",
+            "edge_kit": "Siemens Industrial Edge",
+            "supplier_exchange": "SAP Business Network",
         }
         for key, label in expected_card_labels.items():
             actual = page.locator(f'.studio-part[data-option-key="{key}"] .studio-part__name').inner_text()
@@ -330,10 +331,10 @@ def main():
             return { text: el.innerText, rects: range.getClientRects().length,
                      clipped: el.scrollWidth > el.clientWidth + 1, white: getComputedStyle(el).whiteSpace };
         })""")
-        bad_cards = [row for row in card_lines if row["rects"] != 1 or row["clipped"] or row["white"] != "nowrap"]
+        bad_cards = [row for row in card_lines if row["rects"] > 3 or row["clipped"]]
         if bad_cards:
-            problems.append(f"platform card names not on one unclipped line: {bad_cards}")
-        expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
+            problems.append(f"product names clipped or longer than three lines: {bad_cards}")
+        expect(page.locator(".studio-console__title")).to_have_text("Amazon EC2")
         expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
         expect(page.locator(".workbench-apps")).to_contain_text("Applications unlock when this platform is online")
         expect(page.get_by_role("button", name="Add to plan", exact=True)).to_be_visible()
@@ -351,16 +352,16 @@ def main():
         # Shared data platform bench.
         page.locator('.studio-part[data-option-key="lake"]').click()
         page.wait_for_timeout(600)
-        expect(page.locator(".studio-console__title")).to_have_text("Data lake")
+        expect(page.locator(".studio-console__title")).to_have_text("Amazon S3")
         expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
         expect(page.locator(".studio-module")).to_have_count(5)
         expect(page.locator(".workbench-apps")).to_contain_text("Application hosting uses a base platform")
-        checks.append("shared platform (Data lake) opens a large component bench with its 5 installable add-on modules, separate from base hosting apps")
+        checks.append("shared platform (Amazon S3) opens a large component bench with its 5 installable add-on modules, separate from base hosting apps")
 
         # Base hosting server: click-to-install in 3D, level bands, tier, save/lifecycle.
         page.locator('.studio-part[data-option-key="cloud"]').click()
         page.wait_for_timeout(600)
-        expect(page.locator(".studio-console__title")).to_have_text("Public cloud")
+        expect(page.locator(".studio-console__title")).to_have_text("Amazon EC2")
         expect(page.locator(".workbench-state")).to_contain_text("Proposed setup · ready round")
         expect(page.locator(".studio-module")).to_have_count(4)
         expect(page.locator(".workbench-apps")).to_contain_text("Applications unlock when this platform is online")
@@ -387,7 +388,7 @@ def main():
         header_small = " ".join(page.locator(".studio-module__head small").all_inner_texts())
         if "$" in header_small or "capital" in header_small:
             problems.append(f"module descriptions still contain static cost references: {header_small}")
-        int_card = page.locator(".studio-module").filter(has_text="Integration and master data")
+        int_card = page.locator(".studio-module").filter(has_text="Data integration and MDM")
         ana_card = page.locator(".studio-module").filter(has_text="Analytics and AI")
         expect(int_card.locator(".studio-module__cost")).to_contain_text("Cost at 0%: $0 capital · $0 per round")
         int_card.locator(".studio-addon-toggle").click()
@@ -400,7 +401,7 @@ def main():
         page.wait_for_timeout(200)
         expect(ana_card.locator(".studio-module__cost")).to_contain_text("Cost at 75%: $60,000 capital · $6,000 per round")
         expect(page.locator(".studio-console")).to_contain_text("75% · Advanced")
-        expect(page.locator(".workbench-legend")).to_contain_text("Integration and master data 50%")
+        expect(page.locator(".workbench-legend")).to_contain_text("Data integration and MDM 50%")
         expect(page.locator(".workbench-legend")).to_contain_text("Analytics and AI 75%")
         # The large panel mirrors the same live settings and closes with Done.
         page.get_by_role("button", name="Open settings in large panel", exact=True).click()
@@ -408,7 +409,7 @@ def main():
         modal = page.get_by_role("dialog", name="Platform settings")
         expect(modal).to_be_visible()
         expect(modal.locator(".studio-module")).to_have_count(4)
-        expect(modal.locator(".studio-module").filter(has_text="Integration and master data").locator(".studio-module__cost")).to_contain_text("Cost at 50%: $30,000 capital · $3,000 per round")
+        expect(modal.locator(".studio-module").filter(has_text="Data integration and MDM").locator(".studio-module__cost")).to_contain_text("Cost at 50%: $30,000 capital · $3,000 per round")
         expect(modal.locator(".studio-module").filter(has_text="Analytics and AI").locator(".studio-module__cost")).to_contain_text("Cost at 75%: $60,000 capital · $6,000 per round")
         modal.get_by_role("button", name="Done", exact=True).click()
         page.wait_for_timeout(300)
@@ -458,10 +459,10 @@ def main():
         expect(page.locator('.firm-a11y-btn[data-key="opt:cloud"]')).to_have_count(1)
         page.locator('.firm-a11y-btn[data-key="opt:cloud"]').evaluate("el => el.click()")
         page.wait_for_timeout(700)
-        expect(page.locator(".firm-panel h2")).to_have_text("Public cloud")
+        expect(page.locator(".firm-panel h2")).to_have_text("Amazon EC2")
         expect(page.locator(".firm-panel")).to_contain_text("Provisioning")
         expect(page.locator(".firm-panel")).to_contain_text("Advanced")
-        expect(page.locator(".firm-panel")).to_contain_text("Integration and master data")
+        expect(page.locator(".firm-panel")).to_contain_text("Data integration and MDM")
         expect(page.locator(".firm-panel")).to_contain_text("75% · Advanced")
         expect(page.locator(".firm-panel")).to_contain_text("Applications unlock when this platform is online")
         page.reload()
@@ -493,7 +494,7 @@ def main():
         expect(page.locator(".firm-panel")).to_have_count(0)
         if page.locator('.firm-a11y-btn[data-key="opt:cloud"]').count():
             problems.append("removed cloud buy still appears in View estate")
-        checks.append("View estate showed saved Public cloud as Provisioning with as-built Integration 50% and Analytics 75%, and apps locked; reload kept it; remove + save persisted removal without dropping other decisions")
+        checks.append("View estate showed saved Amazon EC2 as Provisioning with as-built Integration 50% and Analytics 75%, and apps locked; reload kept it; remove + save persisted removal without dropping other decisions")
 
         # Responsive sweep: View estate and Add/upgrade modes.
         for width, height in ((1440, 1000), (1366, 768), (1280, 900), (1024, 820), (720, 900)):
@@ -547,17 +548,17 @@ def main():
         expect(fallback_page.locator(".firm-fallback")).to_be_visible()
         if fallback_page.locator(".firm-canvas canvas").count():
             problems.append("WebGL fallback still rendered a building canvas")
-        fallback_page.locator(".firm-a11y-visible button").filter(has_text="Integration platform").first.click()
+        fallback_page.locator(".firm-a11y-visible button").filter(has_text="MuleSoft Anypoint Platform").first.click()
         fallback_page.wait_for_timeout(400)
-        expect(fallback_page.locator(".firm-panel h2")).to_have_text("Integration platform")
+        expect(fallback_page.locator(".firm-panel h2")).to_have_text("MuleSoft Anypoint Platform")
         fallback_page.locator(".studio-modebar").get_by_role("button", name="Add or upgrade", exact=True).click()
         fallback_page.wait_for_timeout(900)
         expect(fallback_page.locator(".studio-fallback")).to_be_visible()
-        fallback_page.locator(".studio-fallback button").filter(has_text="Public cloud").first.click()
+        fallback_page.locator(".studio-fallback button").filter(has_text="Amazon EC2").first.click()
         fallback_page.wait_for_timeout(300)
-        fallback_page.locator(".studio-fallback button").filter(has_text="Integration and master data").first.click()
+        fallback_page.locator(".studio-fallback button").filter(has_text="Data integration and MDM").first.click()
         fallback_page.wait_for_timeout(300)
-        expect(fallback_page.locator(".studio-console__title")).to_have_text("Public cloud")
+        expect(fallback_page.locator(".studio-console__title")).to_have_text("Amazon EC2")
         expect(fallback_page.locator('.studio-addon-toggle[aria-pressed="true"]')).to_have_count(1)
         expect(fallback_page.locator(".studio-console")).to_contain_text("Add-ons")
         expect(fallback_page.locator(".studio-console")).not_to_contain_text("Rollout & plan fields")

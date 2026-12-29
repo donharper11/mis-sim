@@ -9,13 +9,6 @@ import FirmBuildingExplorer from "../visuals/FirmBuildingExplorer.jsx";
 import PlatformWorkbench3D from "./PlatformWorkbench3D.jsx";
 import "./InfrastructureStudio.css";
 
-const MODULE_VISUAL = {
-  integration: "NICs & network links",
-  analytics: "Accelerator card",
-  automation: "Workflow controller",
-  security: "Security module",
-  mobile_portal: "Wireless / portal card",
-};
 const ADDON_COLOR = {
   integration: "#36b37e",
   analytics: "#7b61ff",
@@ -91,17 +84,17 @@ function InstallBayBoard({ option, tierKey, lifecycle, addons, onToggleAddon, di
     return (
       <div className="install-bay install-bay--empty">
         <strong>Select a platform</strong>
-        <span>Choose a hosting platform or shared platform from the rail to start the installation.</span>
+        <span>Choose a product from the catalogue to configure it.</span>
       </div>
     );
   }
   const tierLabel = (option.tiers || []).find((row) => row.key === tierKey)?.label || tierKey || "Standard";
   const modules = option.addons || [];
   return (
-    <div className="install-bay" aria-label="Installation bays">
+    <div className="install-bay" aria-label="Optional capabilities">
       <div className="install-bay__head">
         <div>
-          <span className="studio-kicker">{option.hosting ? "Hosting server chassis" : "Platform chassis"}</span>
+          <span className="studio-kicker">{option.category}</span>
           <strong>{option.label}</strong>
         </div>
         <div className="install-bay__tags">
@@ -111,8 +104,8 @@ function InstallBayBoard({ option, tierKey, lifecycle, addons, onToggleAddon, di
       </div>
       <div className={`install-bay__chassis is-${lifecycle}`}>
         <div className="install-bay__plate">
-          <span>BAY 01–{String(Math.max(1, modules.length)).padStart(2, "0")}</span>
-          <span>{modules.filter((addon) => Number(addons?.[addon.key] || 0) > 0).length} / {modules.length} modules installed</span>
+          <span>Add-ons</span>
+          <span>{modules.filter((addon) => Number(addons?.[addon.key] || 0) > 0).length} / {modules.length} add-ons enabled</span>
         </div>
         <div className="install-bay__bays">
           {modules.length ? modules.map((addon, index) => {
@@ -133,15 +126,15 @@ function InstallBayBoard({ option, tierKey, lifecycle, addons, onToggleAddon, di
                 <span className="install-bay__slot">{installed ? `${index + 1}` : "+"}</span>
                 <span className="install-bay__copy">
                   <strong>{addon.label}</strong>
-                  <small>{MODULE_VISUAL[addon.key] || "Platform module"}</small>
+                  <small>{addon.description}</small>
                   <em>{installed ? `${level}%${band ? ` · ${band.label}` : ""}` : "Tap to install"}</em>
                 </span>
               </button>
             );
-          }) : <p className="install-bay__none">No modules are available for this platform.</p>}
+          }) : <p className="install-bay__none">No add-ons are available for this platform.</p>}
         </div>
       </div>
-      <p className="install-bay__hint">Tap a bay to install or remove a module. Adjust module levels and plan details in the configuration panel.</p>
+      <p className="install-bay__hint">Tap an add-on to enable or remove it. Adjust its level in the configuration panel.</p>
     </div>
   );
 }
@@ -157,7 +150,10 @@ export default function InfrastructureStudio({ live, onSave }) {
   const savedPlan = useMemo(() => studioPlanFromLive(live), [live]);
   const rawView = searchParams.get("view");
   const activeView = rawView === "estate" || rawView === "workbench" ? rawView : null;
-  const [selectedKey, setSelectedKey] = useState(null);
+  const [selectedKey, setSelectedKey] = useState(() => {
+    const requested = searchParams.get("product");
+    return model.optionByKey[requested]?.id || null;
+  });
   const [plan, setPlan] = useState(() => studioPlanFromLive(live));
   const [tierKey, setTierKey] = useState("standard");
   const [addons, setAddons] = useState({});
@@ -419,7 +415,7 @@ export default function InfrastructureStudio({ live, onSave }) {
     return (
       <>
         <div className="studio-console__head">
-          <span className="studio-kicker">{selectedOption.hosting ? "Base hosting platform" : "Shared platform"}</span>
+          <span className="studio-kicker">{selectedOption.hosting ? "Hosting" : "Shared service"}</span>
           <h2 className="studio-console__title">{selectedOption.label}</h2>
           <div className="studio-console__meta">
             <span className={`studio-badge is-${lifecycle}`} data-lifecycle={lifecycle}>{LIFECYCLE_LABEL[lifecycle]}</span>
@@ -456,7 +452,7 @@ export default function InfrastructureStudio({ live, onSave }) {
                         </button>
                         <div>
                           <strong>{addon.label}</strong>
-                          <small>{MODULE_VISUAL[addon.key] || "Platform module"}</small>
+                          <small>{addon.description}</small>
                         </div>
                       </div>
                       <input
@@ -499,6 +495,7 @@ export default function InfrastructureStudio({ live, onSave }) {
             <RackDiagram option={estate.currentHost} addons={estate.currentHost?.asBuilt.addons} />
           </button>
         )}
+        <p className="studio-landing__note">Product names illustrate the business case. Prices, implementation times and performance are simulation assumptions.</p>
         <div className="studio-landing__summary">
           <article className="studio-summary-card">
             <span className="studio-kicker">Hosting platform</span>
@@ -538,9 +535,9 @@ export default function InfrastructureStudio({ live, onSave }) {
             <span className="studio-action-card__cta">Open View estate →</span>
           </button>
           <button type="button" className="studio-action-card studio-action-card--primary" aria-label="Add or upgrade" aria-haspopup="dialog" onClick={() => openView("workbench")}>
-            <span className="studio-action-card__tag">Installation workbench</span>
+            <span className="studio-action-card__tag">Product configuration</span>
             <span className="studio-action-card__title">Add or upgrade</span>
-            <span className="studio-action-card__copy">Open the full-screen workbench to choose a platform, install modules and save this round&apos;s configuration.</span>
+            <span className="studio-action-card__copy">Open the full-screen workbench to choose a platform, select add-ons and save this round&apos;s configuration.</span>
             <span className="studio-action-card__cta">Open workbench →</span>
           </button>
         </div>
@@ -568,7 +565,7 @@ export default function InfrastructureStudio({ live, onSave }) {
                 <p>
                   {activeView === "estate"
                     ? "Fixed isometric overview of the estate and what it is driving."
-                    : "Choose a platform, install modules and save this round's configuration."}
+                    : "Choose a platform, select add-ons and save this round's configuration."}
                 </p>
               </div>
               <div className="studio-modal__head-actions">
@@ -598,7 +595,7 @@ export default function InfrastructureStudio({ live, onSave }) {
         <aside className="studio-rail" aria-label="Infrastructure platforms">
           <div className="studio-rail__head">
             <span className="studio-kicker">Platforms</span>
-            <span className="studio-rail__sub">{model.options.length} live infrastructure options</span>
+            <span className="studio-rail__sub">{model.options.length} products</span>
           </div>
           {model.groups.map((group) => (
             <section key={group.key} className="studio-group" aria-label={group.name}>
@@ -635,7 +632,7 @@ export default function InfrastructureStudio({ live, onSave }) {
         <main className="studio-world">
           <div className="workbench-top">
             <div>
-              <span className="studio-kicker">Architecture workbench</span>
+              <span className="studio-kicker">IT infrastructure</span>
               <strong className="workbench-title">{selectedOption ? selectedOption.label : "No platform selected"}</strong>
             </div>
             <div className="workbench-top__side">
@@ -667,6 +664,27 @@ export default function InfrastructureStudio({ live, onSave }) {
               {localError ? <p className="studio-error workbench-error" role="alert">{localError}</p> : null}
             </div>
           </div>
+
+          {selectedOption && (
+            <div className="studio-product">
+              <strong>{selectedOption.category}</strong> {selectedOption.vendor && <span> · {selectedOption.vendor}</span>}
+              <p>{selectedOption.summary}</p>
+              <details key={selectedOption.id}>
+                <summary>Costs, requirements and uses</summary>
+                <dl>
+                  <dt>Base investment</dt><dd>{selectedOption.capexText} · {selectedOption.capexNote}</dd>
+                  <dt>Operations</dt><dd>{selectedOption.opexText}</dd>
+                  <dt>Implementation</dt><dd>{selectedOption.leadText}</dd>
+                  <dt>Requirements</dt>
+                  <dd>{[selectedOption.objectiveGate, ...selectedOption.requiresLive.map(group => (group.join(" or ") + " must be live"))].filter(Boolean).join(". ") || "No prior investment required"}</dd>
+                  {selectedOption.relatedProducts.length > 0 && <><dt>Related investments</dt><dd>{selectedOption.relatedProducts.join(", ")}. Additional requirements may apply.</dd></>}
+                  {selectedOption.relatedLabs.length > 0 && <><dt>IT Lab when live</dt><dd>{selectedOption.relatedLabs.join(", ")}</dd></>}
+                  {selectedOption.capabilities.length > 0 && <><dt>Case capabilities</dt><dd>{selectedOption.capabilities.join(" · ")}</dd></>}
+                </dl>
+                <p>Base costs exclude add-ons. The model illustrates business capabilities. Add-ons represent services and features.</p>
+              </details>
+            </div>
+          )}
 
           <div className="workbench-lifecycle" role="group" aria-label="Platform lifecycle">
             {[

@@ -130,9 +130,8 @@
   font-size: 11px;
   font-weight: 700;
   line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -2141,3 +2140,19 @@
   -webkit-line-clamp: unset;
   overflow: visible;
 }
+
+.studio-product {
+  flex: none;
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 8px 13px;
+  background: #f2f6fc;
+  color: #172b4d;
+  max-height: 28vh;
+  overflow: auto;
+}
+.studio-product p { margin: 3px 0; }
+.studio-product summary { color: #0052cc; font-weight: 700; cursor: pointer; }
+.studio-product dl { display: grid; grid-template-columns: minmax(80px, 28%) 1fr; gap: 4px 10px; margin: 8px 0; }
+.studio-product dt { font-weight: 700; }
+.studio-product dd { margin: 0; }

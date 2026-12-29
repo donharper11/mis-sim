@@ -788,6 +788,7 @@ export default function DesignScreen({ view, context }) {
             if (cancel) return;
             if (response.data?.enabled && response.data?.lab) {
               screenProps.live = { ...mapLive(response.data), lab: labWithGlyphs(response.data.lab) };
+              screenProps.openInfrastructure = (key) => navigate("/infrastructure?view=workbench&product=" + encodeURIComponent(key));
               screenProps.onSaveLab = (commands, revision) => (
                 saveLab(instanceId, screenProps, facts, commands, revision)
               );

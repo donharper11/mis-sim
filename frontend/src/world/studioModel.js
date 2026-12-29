@@ -1,17 +1,6 @@
 // Adapter for the IT Infrastructure Studio. Reads only the existing
 // transformation payload; no new rules or calculations.
 
-export const INFRA_SHORT_LABELS = {
-  onprem: "On-premises",
-  warehouse: "Cloud warehouse",
-  nosql_store: "NoSQL",
-  hadoop_platform: "Big data (Hadoop)",
-  collab: "Collaboration/Email",
-  knowledge: "Knowledge management",
-  edge_kit: "Edge server",
-  supplier_exchange: "Extranet",
-};
-
 function list(value) {
   return Array.isArray(value) ? value : [];
 }
@@ -42,7 +31,7 @@ function groupFor(product) {
   if (product.id === "integration" || product.id === "mdm") return "integration";
   if (product.needId === 7) return "data";
   if (product.id === "collab" || product.id === "knowledge") return "collab";
-  return "edge";
+  return product.id === "supplier_exchange" ? "supplier" : "edge";
 }
 
 function applianceFor(group, product) {
@@ -109,7 +98,11 @@ export function buildStudioModel(live) {
     return {
       id: product.id,
       key: product.id,
-      label: INFRA_SHORT_LABELS[product.id] || product.name || product.id,
+      label: product.name || product.id,
+      vendor: product.vendor === product.needName ? "" : product.vendor,
+      requiresLive: product.requiresLive || [],
+      relatedProducts: product.relatedProducts || [],
+      relatedLabs: product.relatedLabs || [],
       fullLabel: product.name || product.id,
       needId: product.needId,
       needName: product.needName || "Platform",
@@ -130,6 +123,7 @@ export function buildStudioModel(live) {
       roleKeys,
       roleTooltip: product.roleTooltip || "",
       roleTags,
+      capexNote: product.capexNote,
       capexText: product.capexText || "",
       opexText: product.perText || "",
       leadText: product.readyText || (lead === 1 ? "1 round" : `${lead} rounds`),
@@ -158,11 +152,12 @@ export function buildStudioModel(live) {
 
   const optionByKey = Object.fromEntries(options.map((option) => [option.key, option]));
   const groupDefs = [
-    ["base", "Base platform (hosting)"],
-    ["data", "Shared data platforms"],
-    ["integration", "Integration & master data"],
-    ["collab", "Collaboration & knowledge"],
-    ["edge", "Edge & supplier exchange"],
+    ["base", "Servers and cloud computing"],
+    ["data", "Data management"],
+    ["integration", "Systems integration"],
+    ["collab", "Collaboration and knowledge management"],
+    ["edge", "Edge computing and IoT"],
+    ["supplier", "Supplier networks"],
   ];
   const groups = groupDefs.map(([key, name]) => ({
     key,

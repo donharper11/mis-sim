@@ -161,7 +161,7 @@ def prerequisite_rows(content: dict[str, Any], module_key: str, team: Any, round
                 live_names.append(f"{((content.get('options') or {}).get(option_key) or {}).get('name') or option_key.replace('_', ' ').title()} (round {live})")
         passed = bool(live_names)
         rows.append({
-            "key": "options", "label": " or ".join(names) + " live",
+            "key": "options", "option_keys": option_keys, "label": " or ".join(names) + " live",
             "passed": passed, "actual_text": ", ".join(live_names) if passed else "none live",
             "detail": requires.get("description") or "",
         })

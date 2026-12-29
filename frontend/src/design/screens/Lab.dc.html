@@ -151,10 +151,14 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{labProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{labProblem}}</p></sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:start;max-width:1240px">
 <section class="card" aria-label="Lab prerequisites and configuration" style="padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box">
-<div><h2 style="margin:0;font-size:16px;font-weight:700">{{cur.prereqTitle}}</h2><div style="font-size:13px;color:#44546F;line-height:1.5;margin-top:2px">{{cur.prereqHelp}}</div><div style="font-size:12px;color:#5E6B81;margin-top:2px">Tested configuration: {{cur.testedText}}</div></div>
+<div><h2 style="margin:0;font-size:16px;font-weight:700">{{cur.prereqTitle}}</h2><div style="font-size:13px;color:#44546F;line-height:1.5;margin-top:2px">{{cur.prereqHelp}}</div><sc-if value="{{cur.purchased}}"><div style="font-size:12px;color:#5E6B81;margin-top:2px">Tested configuration: {{cur.testedText}}</div></sc-if></div>
 <div style="display:flex;flex-direction:column;gap:6px">
 <sc-for list="{{cur.prereqRows}}" as="p"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border:1px solid {{p.bd}};background:{{p.bg}};border-radius:6px;padding:8px 10px"><span style="font-size:13px;color:{{p.fg}};line-height:1.4">{{p.mark}} {{p.label}} — {{p.actual}}</span><span class="pill" style="background:{{p.stBg}};color:{{p.stFg}};white-space:nowrap">{{p.stText}}</span></div></sc-for>
 </div>
+<sc-if value="{{cur.needsInfrastructure}}">
+<p style="font-size:14px;line-height:1.5;margin:0">{{cur.nextStep}}</p>
+<sc-for list="{{cur.choices}}" as="o"><button class="btn" style="height:auto;white-space:normal;background:#E9F2FF;color:#0052CC;border:1px solid #85B8FF;border-radius:6px;padding:9px 12px;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer" type="button" onClick="{{o.open}}">View {{o.name}} →</button></sc-for>
+</sc-if>
 <sc-if value="{{cur.purchased}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #EBECF0;padding-top:10px">
 <sc-for list="{{cur.fields}}" as="f">
@@ -173,7 +177,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </div>
 </sc-if>
 <sc-if value="{{cur.notPurchased}}" hint-placeholder-val="{{ false }}">
-<p style="margin:0;font-size:14px;color:#44546F;line-height:1.5">Buy this lab to start it. It arrives <strong>Pending</strong> and has no effect until configured, tested and deployed.</p>
+<p style="margin:0;font-size:14px;color:#44546F;line-height:1.5">After purchase, this lab is <strong>Pending</strong> until you configure it. Benefits start after testing and deployment.</p>
 <sc-if value="{{cur.buyBlocked}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="border:1px solid #F5CD47;background:#FFF7D6;color:#533F04;border-radius:6px;padding:9px 11px;font-size:13px;line-height:1.45"><strong>Not available to buy yet.</strong> Meet the prerequisite(s) in the checklist above first. Buying is locked until they are in place.</div>
 </sc-if>
@@ -1265,14 +1269,15 @@ class Component extends DCLogic {
         next[name] = value;
         self.setState({ labDraft: next, labDirty: true, labMsg: '', labProblem: '' });
       };
+      var dollars = function (amount) { return '$' + Math.round(amount * 1000000).toLocaleString('en-US'); };
       var labCards = modules.map(function (m) {
         var S = STATUS_STYLE[m.status] || STATUS_STYLE.not_started;
         var failed = (m.prerequisites || []).filter(function (p) { return !p.passed && p.key !== 'jobs'; });
         var jobsPending = (m.prerequisites || []).some(function (p) { return p.key === 'jobs' && !p.passed; });
         var first = failed[0];
         return { key: m.key, code: m.code, name: m.name, tagline: m.tagline, unitLabel: m.unit_label, glyphSrc: m.glyphSrc || '',
-          costEstimateText: m.cost_estimate_text, statusLabel: m.status_label, stBg: S[0], stFg: S[1],
-          prereqLine: first ? ('Blocked: ' + first.label + ' — ' + first.actual_text + '. This prerequisite must be met before you can buy.')
+          costEstimateText: dollars(m.cost_estimate), statusLabel: m.status_label, stBg: S[0], stFg: S[1],
+          prereqLine: first && first.key === 'options' ? 'Required in IT Infrastructure — ' + first.label : first ? ('Blocked: ' + first.label + ' — ' + first.actual_text + '. This prerequisite must be met before you can buy.')
             : jobsPending ? 'Ready to buy; needs a cloud quantum job before deploy' : 'Prerequisites met — ready to buy',
           prereqFg: first ? '#7F5F01' : jobsPending ? '#7F5F01' : '#216E4E',
           prereqBg: first ? '#FFF7D6' : jobsPending ? '#FFF7D6' : '#DCFFF1',
@@ -1304,6 +1309,11 @@ class Component extends DCLogic {
         var dirty = !!st.labDirty;
         var uniqueReasons = (sel.reasons || []).filter(function (r, i, a) { return a.indexOf(r) === i; });
         var unmet = (sel.prerequisites || []).filter(function (p) { return !p.passed; });
+        var infra = unmet.find(function (p) { return p.key === 'options'; });
+        var choices = ((infra && infra.option_keys) || []).map(function (key) {
+          return (saved.products || []).find(function (o) { return o.id === key; });
+        }).filter(Boolean);
+        var pending = choices.find(function (o) { return o.status === 'ordered' || (saved.buys || []).some(function (b) { return b.option === o.id; }); });
         var buyBlocked = !sel.purchased && !sel.can_buy;
         var prereqHelp = sel.purchased
           ? 'These must stay met to test and deploy this lab.'
@@ -1315,17 +1325,25 @@ class Component extends DCLogic {
           stBg: S2[0], stFg: S2[1], purchased: !!sel.purchased, notPurchased: !sel.purchased, canBuy: !!sel.can_buy,
           canTest: !!sel.can_test, canDeploy: !!sel.can_deploy, fields: fields,
           prereqTitle: sel.purchased ? 'Prerequisites — needed to test and deploy' : '1. Prerequisites — must be met before buying',
-          prereqHelp: prereqHelp,
+          prereqHelp: choices.length ? infra.detail : prereqHelp,
+          needsInfrastructure: !!choices.length,
+          nextStep: pending ? pending.name + ' is already in your plan or on order. Return here when it is live.' : 'In IT Infrastructure, select a qualifying product, add it to your plan and save. Return here when it is live.',
+          choices: (pending ? [pending] : choices).map(function (o) {
+            return { name: o.name, open: function () { self.props.openInfrastructure(o.id); } };
+          }),
           prereqRows: (sel.prerequisites || []).map(function (p) {
             return {
-              key: p.key, label: p.label, actual: p.actual_text, mark: p.passed ? '✓' : '○', fg: p.passed ? '#216E4E' : '#7F5F01',
+              key: p.key,
+              label: p === infra && choices.length ? (choices.length > 1 ? 'One of these products must be live' : 'This product must be live') : p.label,
+              actual: p === infra && choices.length ? choices.map(function (o) { return o.name; }).join(' or ') : p.actual_text,
+              mark: p.passed ? '✓' : '○', fg: p.passed ? '#216E4E' : '#7F5F01',
               stText: p.passed ? 'Met' : (p.key === 'jobs' ? 'Before deploy' : 'Not met'),
               stBg: p.passed ? '#DCFFF1' : '#FFF7D6', stFg: p.passed ? '#216E4E' : '#7F5F01',
               bg: p.passed ? '#F7FBF9' : '#FFFDF5', bd: p.passed ? '#B5E3CF' : '#F5CD47',
             };
           }),
-          costEstimateText: sel.cost_estimate_text, costNote: sel.cost_note || '', buyLabel: 'Buy ' + sel.code, buyCostText: 'Setup cost ' + sel.purchase_cost_text + ' plus configured add-ons',
-          buyBlocked: buyBlocked,
+          costEstimateText: dollars(sel.cost_estimate), costNote: sel.cost_note || '', buyLabel: 'Buy ' + sel.code, buyCostText: 'Setup cost ' + dollars(sel.purchase_cost) + ' plus configured add-ons',
+          buyBlocked: buyBlocked && !choices.length,
           testedText: sel.tested_round ? ('tested in round ' + sel.tested_round) : 'none yet',
           replayName: (sel.replay_definition || {}).name || '', replayDetail: (sel.replay_definition || {}).detail || '',
           hasReplay: hasReplay, replayTitle: replay.name || 'Last-quarter replay', replaySummary: replay.summary || '',

@@ -30,6 +30,7 @@ from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, Simul
 from app.simulation.service import SimulationService
 from app.simulation.types import MODEL_OPS, SheetPatchV1, SimulationError
 from app.transformation import inbox
+from app.transformation.catalogue import student_catalogue
 from app.transformation.company import build_baseline, build_industry
 from app.transformation.model import DecisionError, apply_decisions, new_team
 from app.transformation.models import TransformationRoundV1
@@ -142,6 +143,7 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
     ]
     units = {unit for option in content["options"].values() for unit in option["units"]}
     unit_labels = {unit: unit_label(pack, unit) or "" for unit in (set(content["units"]) | units)}
+    content = student_catalogue(pack)
     view = build_student_view(
         content,
         round_number=t,
@@ -285,7 +287,7 @@ async def patch_transformation(payload: TransformationPatchIn, instance: Simulat
             decided = model_decisions(kept)
             _known(pack.transformation, decided)
             competition_runtime.preview_budget(
-                pack.transformation, competition_state, current_round, opening, decided,
+                student_catalogue(pack), competition_state, current_round, opening, decided,
                 initial_strategy=initial_strategy,
             )
         except DecisionError as exc:

@@ -1,6 +1,6 @@
 """Student-facing transformation view (P2 S5).
 
-Every word and figure comes from the pack's display block or from the same
+Display copy comes from the pack and the case catalogue. Figures use the same
 decision rules the round runs. The screen prints these strings.
 """
 
@@ -12,6 +12,7 @@ from typing import Any
 
 from app.api.words import humanize
 from app.transformation import ch2, ch9, challenges, inbox, lab, programs
+from app.transformation.catalogue import product_details
 from app.transformation.map import build_enterprise_map
 from app.transformation.governance import (
     build_view as build_governance_view,
@@ -341,6 +342,7 @@ def build_student_view(
         options.append({
             "key": option_key,
             "label": option["name"],
+            **product_details(content, option_key),
             "need": option["need"],
             "need_name": need_names[option["need"]],
             "category_name": option.get("category") or need_names[option["need"]],
