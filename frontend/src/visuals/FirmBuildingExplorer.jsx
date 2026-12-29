@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import FirmBuilding3D from "./FirmBuilding3D.jsx";
 import PlatformWorkbench3D from "../studio/PlatformWorkbench3D.jsx";
@@ -56,6 +56,7 @@ export default function FirmBuildingExplorer({
 }) {
   const navigate = useNavigate();
   const compact = useCompactLayout();
+  const canvasRef = useRef(null);
   const [selectedKey, setSelectedKey] = useState(null);
   const [closeup, setCloseup] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
@@ -79,10 +80,6 @@ export default function FirmBuildingExplorer({
   }, [lens, estate, ops]);
 
   useEffect(() => {
-    if (compact) setCloseup(false);
-  }, [compact]);
-
-  useEffect(() => {
     function onKeyDown(event) {
       if (event.key === "Escape") {
         setSelectedKey(null);
@@ -92,6 +89,10 @@ export default function FirmBuildingExplorer({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (closeup && compact) canvasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [closeup, compact]);
 
   const infraItems = useMemo(() => (lens === "infrastructure" ? estate?.zones.flatMap((zone) => zone.options) || [] : []), [lens, estate]);
   const opsObjects = useMemo(() => {
@@ -107,7 +108,7 @@ export default function FirmBuildingExplorer({
   const selectedItem = lens === "infrastructure" && selectedKey ? estate?.byKey?.[selectedKey] || null : null;
   const selectedNode = lens === "operations" && selectedKey && !selectedKey.startsWith("role:") ? ops?.nodeById?.[selectedKey] || null : null;
   const selectedRole = lens === "operations" && selectedKey?.startsWith("role:") ? ops?.roles.find((role) => `role:${role.key}` === selectedKey) || null : null;
-  const canCloseup = lens === "infrastructure" && selectedItem && !selectedItem.legacy && !compact;
+  const canCloseup = lens === "infrastructure" && selectedItem && !selectedItem.legacy;
   const hasPanel = Boolean(selectedItem || selectedNode || selectedRole);
   const firmName = estate?.firmName || ops?.firmName || "";
   const presets = useMemo(() => {
@@ -209,7 +210,7 @@ export default function FirmBuildingExplorer({
   return (
     <div className={`firm-explorer${fill ? " firm-explorer--fill" : ""}${compact ? " is-compact" : ""}`}>
       <div className="firm-explorer__main">
-        <div className="firm-canvas">
+        <div className="firm-canvas" ref={canvasRef}>
           <div className="firm-overlay-top">
             <div className="firm-overlay-label">
               <span className="firm-kicker">{firmName ? `${firmName} · ` : ""}{lens === "infrastructure" ? "Infrastructure lens" : "Operations lens"}</span>
@@ -259,36 +260,6 @@ export default function FirmBuildingExplorer({
                 ))}
               </div>
             </div>
-          ) : compact ? (
-            <div className="firm-board" aria-label={lens === "infrastructure" ? "Estate overview" : "Operations overview"}>
-              {compactGroups.map((group) => (
-                <section key={group.key} className="firm-board__group">
-                  <h3>
-                    {group.color != null ? <i style={{ background: `#${Number(group.color || 0).toString(16).padStart(6, "0")}` }} /> : null}
-                    {group.label}
-                    <span>{group.rows.length}</span>
-                  </h3>
-                  {group.rows.length ? (
-                    <div className="firm-board__items">
-                      {group.rows.map((row) => (
-                        <button
-                          key={row.key}
-                          type="button"
-                          className={`firm-board__item${selectedKey === row.key ? " is-selected" : ""}`}
-                          data-key={row.key}
-                          aria-pressed={selectedKey === row.key}
-                          onClick={() => selectKey(row.key)}
-                        >
-                          <strong>{row.label}</strong>
-                          <span className={`firm-board__meta${row.lifecycle ? ` is-${row.lifecycle}` : ""}`}>{row.meta}</span>
-                          {row.detail ? <small>{row.detail}</small> : null}
-                        </button>
-                      ))}
-                    </div>
-                  ) : <p className="firm-muted firm-board__empty">No platforms provisioned in this zone yet.</p>}
-                </section>
-              ))}
-            </div>
           ) : (
             <FirmBuilding3D
               lens={lens}
@@ -304,6 +275,7 @@ export default function FirmBuildingExplorer({
               presetToken={presetCmd.token}
               presetName={presetCmd.name}
               onPreset={(name) => setPresetCmd((current) => (current.name === name ? current : { ...current, name }))}
+              compact={compact}
             />
           )}
 
@@ -373,6 +345,56 @@ export default function FirmBuildingExplorer({
             ))}
           </div>
         </div>
+
+        {compact && !closeup ? (
+          <div className="firm-mobile-nav">
+            <div className="firm-mobile-presets" role="group" aria-label="Camera views">
+              {presets.map((preset) => (
+                <button
+                  key={preset.key}
+                  type="button"
+                  className={`firm-presetbtn${presetCmd.name === preset.key ? " is-on" : ""}`}
+                  aria-pressed={presetCmd.name === preset.key}
+                  onClick={() => choosePreset(preset.key)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {compact ? (
+          <div className="firm-board" aria-label={lens === "infrastructure" ? "Estate overview" : "Operations overview"}>
+            {compactGroups.map((group) => (
+              <section key={group.key} className="firm-board__group">
+                <h3>
+                  {group.color != null ? <i style={{ background: `#${Number(group.color || 0).toString(16).padStart(6, "0")}` }} /> : null}
+                  {group.label}
+                  <span>{group.rows.length}</span>
+                </h3>
+                {group.rows.length ? (
+                  <div className="firm-board__items">
+                    {group.rows.map((row) => (
+                      <button
+                        key={row.key}
+                        type="button"
+                        className={`firm-board__item${selectedKey === row.key ? " is-selected" : ""}`}
+                        data-key={row.key}
+                        aria-pressed={selectedKey === row.key}
+                        onClick={() => selectKey(row.key)}
+                      >
+                        <strong>{row.label}</strong>
+                        <span className={`firm-board__meta${row.lifecycle ? ` is-${row.lifecycle}` : ""}`}>{row.meta}</span>
+                        {row.detail ? <small>{row.detail}</small> : null}
+                      </button>
+                    ))}
+                  </div>
+                ) : <p className="firm-muted firm-board__empty">No platforms provisioned in this zone yet.</p>}
+              </section>
+            ))}
+          </div>
+        ) : null}
 
         {hasPanel ? (
         <aside className="firm-panel" aria-label={lens === "infrastructure" ? "Platform state" : "Operations detail"}>

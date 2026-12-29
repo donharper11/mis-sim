@@ -746,7 +746,7 @@
   min-height: 0;
 }
 
-/* Compact 2D board replaces the WebGL scene at phone widths. */
+/* Phone widths keep the fixed-camera visual and add a readable index below it. */
 .firm-explorer.is-compact .firm-explorer__main {
   flex-direction: column;
   height: auto;
@@ -755,22 +755,49 @@
 
 .firm-explorer.is-compact .firm-canvas {
   flex: none;
-  height: auto;
+  height: 360px;
   min-height: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  overflow: visible;
-}
-
-.firm-explorer.is-compact .firm-overlay-top {
-  position: static;
-  margin-bottom: 8px;
-  padding: 0;
+  border: 1px solid #213c5d;
+  background: #071423;
+  box-shadow: 0 12px 30px rgba(5, 16, 30, 0.32);
+  overflow: hidden;
 }
 
 .firm-explorer.is-compact .firm-overlay-label {
-  max-width: 100%;
+  max-width: 58%;
+}
+
+.firm-explorer.is-compact:has(.firm-closeup) .firm-canvas {
+  height: 380px;
+}
+
+.firm-mobile-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid #2b4b6e;
+  background: #0d2238;
+  box-sizing: border-box;
+}
+
+.firm-mobile-presets {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.firm-mobile-presets::-webkit-scrollbar {
+  display: none;
+}
+
+.firm-mobile-presets .firm-presetbtn {
+  flex: none;
 }
 
 .firm-board {

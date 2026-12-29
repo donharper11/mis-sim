@@ -676,7 +676,7 @@ export default function InfrastructureStudio({ live, onSave }) {
             ) : null}
           </div>
 
-          {sceneFailed ? (
+          {sceneFailed && !compact ? (
             <div className="studio-fallback" role="region" aria-label="Platform workbench fallback">
               <div>
                 <h2>Platforms</h2>
@@ -702,6 +702,59 @@ export default function InfrastructureStudio({ live, onSave }) {
           ) : (
             <div className={`workbench-wrap${compact ? " is-compact" : ""}`}>
               {compact ? (
+                <div className="workbench-mobile-stage">
+                  {sceneFailed ? (
+                    <div className="workbench-mobile-fallback">
+                      <strong>3D installation preview unavailable</strong>
+                      <span>Use the installation bays below to configure modules.</span>
+                    </div>
+                  ) : (
+                    <PlatformWorkbench3D
+                      option={selectedOption}
+                      tierKey={tierKey}
+                      addons={addons}
+                      lifecycle={lifecycle || "available"}
+                      viewPreset={workbenchView.name}
+                      viewToken={workbenchView.token}
+                      onToggleAddon={toggleAddon}
+                      onFail={() => setSceneFailed(true)}
+                    />
+                  )}
+                </div>
+              ) : (
+                <PlatformWorkbench3D
+                  option={selectedOption}
+                  tierKey={tierKey}
+                  addons={addons}
+                  lifecycle={lifecycle || "available"}
+                  viewPreset={workbenchView.name}
+                  viewToken={workbenchView.token}
+                  onToggleAddon={toggleAddon}
+                  onFail={() => setSceneFailed(true)}
+                />
+              )}
+              {!sceneFailed ? (
+                <div className="workbench-viewbar" role="group" aria-label="Workbench camera views">
+                  {[
+                    ["quarter", "Quarter"],
+                    ["front", "Front"],
+                    ["cutaway", "Cutaway"],
+                    ["top", "Top"],
+                  ].map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`workbench-viewbtn${workbenchView.name === key ? " is-on" : ""}`}
+                      aria-pressed={workbenchView.name === key}
+                      aria-label={`${label} view`}
+                      onClick={() => chooseWorkbenchView(key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {compact ? (
                 <InstallBayBoard
                   option={selectedOption}
                   tierKey={tierKey}
@@ -710,39 +763,7 @@ export default function InfrastructureStudio({ live, onSave }) {
                   onToggleAddon={toggleAddon}
                   disabled={held || !selectedOption?.editable}
                 />
-              ) : (
-                <>
-                  <PlatformWorkbench3D
-                    option={selectedOption}
-                    tierKey={tierKey}
-                    addons={addons}
-                    lifecycle={lifecycle || "available"}
-                    viewPreset={workbenchView.name}
-                    viewToken={workbenchView.token}
-                    onToggleAddon={toggleAddon}
-                    onFail={() => setSceneFailed(true)}
-                  />
-                  <div className="workbench-viewbar" role="group" aria-label="Workbench camera views">
-                    {[
-                      ["quarter", "Quarter"],
-                      ["front", "Front"],
-                      ["cutaway", "Cutaway"],
-                      ["top", "Top"],
-                    ].map(([key, label]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        className={`workbench-viewbtn${workbenchView.name === key ? " is-on" : ""}`}
-                        aria-pressed={workbenchView.name === key}
-                        aria-label={`${label} view`}
-                        onClick={() => chooseWorkbenchView(key)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
+              ) : null}
               {!compact && selectedOption ? (
                 <div className="workbench-legend" aria-label="Installed modules">
                   {(selectedOption.addons || []).map((addon) => {

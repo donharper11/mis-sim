@@ -100,7 +100,7 @@ function addCableRun(root, points, color, radius = 0.018) {
   return mesh;
 }
 
-function buildShell(root, firmName, assets, domLabels) {
+function buildShell(root, firmName, assets, domLabels, compact = false) {
   const { glowTex, fans } = assets;
   const floor = floorTextures({ repeat: [6, 4], seed: 23 });
   const wallMap = wallPanelTexture({ repeat: [4, 1], seed: 11 });
@@ -285,12 +285,14 @@ function buildShell(root, firmName, assets, domLabels) {
   addRoundedBox(root, 3.75, 0.68, 0.09, mat(0x0a1a2d, { roughness: 0.35, metalness: 0.56 }), 0, 3.67, -3.53, { radius: 0.045, castShadow: false });
   addRoundedBox(root, 3.55, 0.035, 0.05, mat(0x4bafff, { emissive: 0x2f8fe8, emissiveIntensity: 1.9 }), 0, 3.32, -3.47, { radius: 0.012, castShadow: false });
   const title = firmName ? firmName.toUpperCase() : "FIRM SERVER ROOM";
-  domLabels.push({
-    text: title,
-    position: [0, 3.68, -3.36],
-    className: "firm-domlabel firm-domlabel--sign",
-    title: "Firm operating estate",
-  });
+  if (!compact) {
+    domLabels.push({
+      text: title,
+      position: [0, 3.68, -3.36],
+      className: "firm-domlabel firm-domlabel--sign",
+      title: "Firm operating estate",
+    });
+  }
 }
 
 function buildLegacyRackSet(group) {
@@ -340,11 +342,12 @@ function spreadGrid(count, padW, padD) {
   return positions;
 }
 
-export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKey, onSelect, onFail, resetToken = 0, zoomToken = 0, zoomFactor = 1, presetToken = 0, presetName = "overview", onPreset }) {
+export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKey, onSelect, onFail, resetToken = 0, zoomToken = 0, zoomFactor = 1, presetToken = 0, presetName = "overview", onPreset, compact = false }) {
   const hostRef = useRef(null);
   const apiRef = useRef(null);
   const latestRef = useRef({});
-  latestRef.current = { lens, estate, ops, firmName, selectedKey, onSelect, onPreset };
+  const lastPresetTokenRef = useRef(presetToken);
+  latestRef.current = { lens, estate, ops, firmName, selectedKey, onSelect, onPreset, compact };
 
   useEffect(() => {
     const host = hostRef.current;
@@ -444,13 +447,15 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
         edge.position.set(zone.x, 0.035, zone.z);
         root.add(edge);
         const count = zone.options.length;
-        domLabels.push({
-          text: `${zone.label}${count ? "" : " · EMPTY"}`,
-          position: [zone.x, 0.6, zone.z + zone.d / 2 + 0.14],
-          className: "firm-domlabel firm-domlabel--zone",
-          title: `Focus ${zone.label}`,
-          onClick: () => applyPreset(zone.key),
-        });
+        if (!data.compact) {
+          domLabels.push({
+            text: `${zone.label}${count ? "" : " · EMPTY"}`,
+            position: [zone.x, 0.6, zone.z + zone.d / 2 + 0.14],
+            className: "firm-domlabel firm-domlabel--zone",
+            title: `Focus ${zone.label}`,
+            onClick: () => applyPreset(zone.key),
+          });
+        }
 
         if (!count) continue;
         const offsets = spreadGrid(count, zone.w, zone.d);
@@ -551,6 +556,7 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
       addRoundedBox(root, 11.2, 0.02, 0.04, mat(0x4ba6ff, { emissive: 0x2f7fe0, emissiveIntensity: 1.2 }), 0, 0.115, -2.12, { radius: 0.01, castShadow: false });
 
       const zoneLabel = (text, x, y, z, presetKey) => {
+        if (data.compact) return;
         domLabels.push({
           text,
           position: [x, y, z],
@@ -711,7 +717,7 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
     function build(data) {
       clearRoot();
       const assets = { glowTex: radialGlowTexture(), fans };
-      buildShell(root, data.firmName, assets, domLabels);
+      buildShell(root, data.firmName, assets, domLabels, Boolean(data.compact));
       if (data.lens === "operations") buildOperations(data, assets);
       else buildInfrastructure(data, assets);
       selectionRing = new THREE.Mesh(
@@ -722,7 +728,7 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
       selectionRing.visible = false;
       root.add(selectionRing);
       stage.setDomLabels(domLabels);
-      builtKey = `${data.lens}|${data.firmName || ""}|${signatureFor(data)}`;
+      builtKey = `${data.lens}|${data.firmName || ""}|${data.compact ? "compact" : "full"}|${signatureFor(data)}`;
     }
 
     function apply(updateCamera = false) {
@@ -789,7 +795,7 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
 
     apiRef.current = {
       update(next) {
-        const key = `${next.lens}|${next.firmName || ""}|${signatureFor(next)}`;
+        const key = `${next.lens}|${next.firmName || ""}|${next.compact ? "compact" : "full"}|${signatureFor(next)}`;
         const changed = key !== builtKey;
         if (changed) {
           build(next);
@@ -824,8 +830,8 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
   }, []);
 
   useEffect(() => {
-    apiRef.current?.update({ lens, estate, ops, firmName, selectedKey, onSelect });
-  }, [lens, estate, ops, firmName, selectedKey, onSelect]);
+    apiRef.current?.update({ lens, estate, ops, firmName, selectedKey, onSelect, compact });
+  }, [lens, estate, ops, firmName, selectedKey, onSelect, compact]);
 
   useEffect(() => {
     if (resetToken) apiRef.current?.resetView();
@@ -836,7 +842,10 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
   }, [zoomToken, zoomFactor]);
 
   useEffect(() => {
-    if (presetToken) apiRef.current?.setPreset(presetName);
+    if (presetToken && presetToken !== lastPresetTokenRef.current) {
+      lastPresetTokenRef.current = presetToken;
+      apiRef.current?.setPreset(presetName);
+    }
   }, [presetToken, presetName]);
 
   return <div className="firm-stage" ref={hostRef} />;
