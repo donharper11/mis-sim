@@ -2,7 +2,7 @@
 
 ## Operational data workstream · 2026-12-30
 
-[Design 21 · modular operating company](design/21-operating-company.md) and [offline student lab](docs/company-lab/README.md). [E1 is implemented for v3](docs/company-lab/history.md). [E2 is implemented for v4](docs/workforce-pilot.md). [E3 is implemented for v5](docs/company-lab/inventory.md). [E4 is implemented for v6](docs/company-lab/order-to-cash.md). Next is E5 workforce, collaboration and BI investigations. No rollout or score weight change.
+[Design 21 · modular operating company](design/21-operating-company.md) and [offline student lab](docs/company-lab/README.md). [E1 is implemented for v3](docs/company-lab/history.md). [E2 is implemented for v4](docs/workforce-pilot.md). [E3 is implemented for v5](docs/company-lab/inventory.md). [E4 is implemented for v6](docs/company-lab/order-to-cash.md). [E5 is implemented for v7](docs/company-lab/productivity.md). Next is E6 FCLI review and release readiness. No rollout or score weight change.
 
 [Design 20 and phase checklist](design/20-operational-data.md) · [42-offer review and reproducer](docs/invoice-catalogue.md) · [AP prototype](docs/ap-operations.md)
 

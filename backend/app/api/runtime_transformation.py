@@ -238,7 +238,7 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         from app.transformation.enterprise_data import reference
         view["competition"]["payables"]["dictionary"] = reference(content)
         for option in view["options"]:
-            option["allowed_addons"] = list(operations.PRODUCTS[option["key"]].addons)
+            option["allowed_addons"] = list(operations.products(content["competition"][operations.SETTING])[option["key"]].addons)
     return view
 
 

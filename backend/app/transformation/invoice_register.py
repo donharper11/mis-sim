@@ -56,7 +56,12 @@ def start(pack):
         ),
         **(
             {"sales": dict(policy="standard", backlog=[], items=[])}
-            if pack.get(operations.SETTING) == operations.SALES_PROFILE
+            if pack.get(operations.SETTING) in operations.SALES_PROFILES
+            else {}
+        ),
+        **(
+            {"guide_access": "shared"}
+            if pack.get(operations.SETTING) == operations.PEOPLE_PROFILE
             else {}
         ),
         owner=LEGACY,
@@ -275,7 +280,7 @@ def verify_opening(firm, t):
 
 def view(firm, t, commands):
     book = firm.register
-    from . import ap_migration, purchasing, sales
+    from . import ap_migration, purchasing, sales, productivity
 
     return dict(
         **(
@@ -284,6 +289,11 @@ def view(firm, t, commands):
             else {}
         ),
         **({"sales": sales.view(book, commands)} if "sales" in book else {}),
+        **(
+            {"people": productivity.view(firm, t, commands)}
+            if "guide_access" in book
+            else {}
+        ),
         **(ap_migration.view(firm, commands) if "workforce" in book else {}),
         owner=book["owner"],
         **(

@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables
+from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
 
@@ -750,7 +750,7 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
     if "op" in decision:
         return dict(decision)
     d = decision
-    for key in ("collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"):
+    for key in ("guide_access", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"):
         if key in d:
             return {"op": key, "choice": d[key], "host": d.get("host")}
     if "ap_route" in d:
@@ -857,10 +857,16 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     program_decisions = [d for d in decisions if d.get("op") == "program"]
     buy_decisions = [d for d in decisions if d.get("op") == "buy"]
     unknown = {d.get("op") for d in decisions} - {"strategy", "objectives", "data", "train_existing",
-                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"}
+                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "guide_access", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"}
+    access = [d.get("choice") for d in decisions if d.get("op") == "guide_access"]
+    if access:
+        if (pack.get(operations.SETTING) != operations.PEOPLE_PROFILE or len(access) != 1
+                or access[0] not in productivity.ACCESS):
+            raise DecisionError("Choose one guide access policy in the productivity pilot.")
+        firm.register["guide_access"] = access[0]
     policies = [d.get("choice") for d in decisions if d.get("op") == "collections"]
     if policies:
-        if (pack.get(operations.SETTING) != operations.SALES_PROFILE or len(policies) != 1
+        if (pack.get(operations.SETTING) not in operations.SALES_PROFILES or len(policies) != 1
                 or policies[0] not in ("standard", "followup")):
             raise DecisionError("Select one collection policy in the order to cash pilot.")
         firm.register["sales"]["policy"] = policies[0]
@@ -2079,7 +2085,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "total_potential": total_potential_cur,
         }
 
-    sales_enabled = pack.get(operations.SETTING) == operations.SALES_PROFILE
+    people_enabled = pack.get(operations.SETTING) == operations.PEOPLE_PROFILE
+    sales_enabled = pack.get(operations.SETTING) in operations.SALES_PROFILES
     stock_enabled = pack.get(operations.SETTING) in operations.STOCK_PROFILES
     # 7. Production plan and supplier clearing
     # First compute forecast/plan per team (depends on potential sales + forecast accuracy)
@@ -2273,9 +2280,13 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             kpis["ap_match"] = team.ap_last_rate
             contribs["ap_match"] = {}
             if pack.get(operations.SETTING) in operations.WORKFORCE_PROFILES:
+                if people_enabled:
+                    productivity.prepare(team, report, fw["E"], fw["cap_sources"])
                 ap_migration.close(team, report, credit_events[team.key], traces[team.key].get("ap_plan"))
                 if stock_enabled:
                     report["version"] = 6 if sales_enabled else 5
+                if people_enabled:
+                    productivity.finish(report)
             elif team.register:
                 invoice_register.close(team, report, credit_events[team.key])
             fw["payables"] = report
@@ -2677,7 +2688,11 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
         if bool(firm.register) != (pack.get(operations.SETTING) in operations.CREDIT_PROFILES):
             raise DecisionError("Invoice register missing or unexpected")
         if firm.register:
-            if ("sales" in firm.register) != (pack.get(operations.SETTING) == operations.SALES_PROFILE):
+            if ("guide_access" in firm.register) != (pack.get(operations.SETTING) == operations.PEOPLE_PROFILE):
+                raise DecisionError("Productivity profile mismatch")
+            if "guide_access" in firm.register and firm.register["guide_access"] not in productivity.ACCESS:
+                raise DecisionError("Invalid guide access policy")
+            if ("sales" in firm.register) != (pack.get(operations.SETTING) in operations.SALES_PROFILES):
                 raise DecisionError("Customer credit profile mismatch")
             if "sales" in firm.register:
                 sales.validate(firm)

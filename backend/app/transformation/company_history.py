@@ -15,6 +15,8 @@ from . import (
     physical_stock,
     purchasing,
     sales as customer_sales,
+    productivity,
+    work_analysis,
 )
 
 COLUMNS = {
@@ -150,13 +152,22 @@ STOCK_COLUMNS = {
 SALES_COLUMNS = {**STOCK_COLUMNS, **customer_sales.COLUMNS}
 
 
-def project(records, team_key, *, workforce=None, stock=None, sales=None):
+PEOPLE_COLUMNS = {
+    **SALES_COLUMNS,
+    **work_analysis.COLUMNS,
+    "work_summary": productivity.COLUMNS,
+}
+
+
+def project(records, team_key, *, workforce=None, stock=None, sales=None, people=None):
     """Return reconciled history or reject the entire inconsistent prefix."""
     if not isinstance(team_key, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", team_key):
         raise ValueError("Invalid team key")
     try:
+        if people is None:
+            people = bool(records and records[0]["payables"]["version"] == 7)
         if sales is None:
-            sales = bool(records and records[0]["payables"]["version"] == 6)
+            sales = people or bool(records and records[0]["payables"]["version"] == 6)
         if stock is None:
             stock = sales or bool(records and records[0]["payables"]["version"] == 5)
         if workforce is None:
@@ -167,7 +178,12 @@ def project(records, team_key, *, workforce=None, stock=None, sales=None):
             raise ValueError("Stock records require Finance history")
         if sales and not stock:
             raise ValueError("Sales records require physical inventory")
-        tables = _project(records, team_key, workforce, stock, sales)
+        if people and not sales:
+            raise ValueError("Productivity requires sales records")
+        tables = _project(records, team_key, workforce, stock, sales, people)
+        if people:
+            tables.update(work_analysis.history(records, team_key))
+            tables["work_summary"] = productivity.summaries(records)
         if sales:
             tables.update(customer_sales.history(records, team_key))
         # Never emit a nested record from an unexpected change in an input field.
@@ -224,13 +240,13 @@ def _event(
     )
 
 
-def _project(records, team_key, workforce, stock, sales):
+def _project(records, team_key, workforce, stock, sales, people):
     movements = []
     physical = physical_stock.initial() if stock else None
     documents = {}
     queue = {}
     retry = 0
-    version = 6 if sales else 5 if stock else 4 if workforce else 3
+    version = 7 if people else 6 if sales else 5 if stock else 4 if workforce else 3
     destinations = (
         ("custom_erp", "kingdee", "erp") if workforce else ("custom_erp", "kingdee")
     )

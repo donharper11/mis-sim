@@ -59,6 +59,17 @@ def lots(suppliers, required, cents):
         allocated = target
 
 
+def effort(row):
+    """Invoice work before any exception-specific knowledge and collaboration savings."""
+    return (
+        (15 if row["actor"] == "Finance" else 1)
+        + (0 if row["cleared"] else 12)
+        + (20 if row["issue"] else 0)
+        + (25 if row["cleared"] and row["issue"] else 0)
+        + row.get("extra", 0)
+    )
+
+
 def process(
     *,
     period,
@@ -150,14 +161,8 @@ def process(
             else "Documents agree"
         )
         correction = 20 if issue else 0
-        minutes = (
-            (1 if agent or automated else 15) + (0 if cleared else 12) + correction
-        )
-        if cleared and issue:
-            minutes += 25  # reconciliation and reversal of provisional clearance
         if interrupted:
             reason = "Finance verified original documents after interruption"
-        minutes += evidence.get("extra", 0)
         rows.append(
             dict(
                 **evidence,
@@ -176,10 +181,10 @@ def process(
                 cleared=cleared,
                 reason=reason,
                 first=first,
-                minutes=minutes,
                 manual=15 + correction + 12 * bool(issue),
             )
         )
+        rows[-1]["minutes"] = effort(rows[-1])
     if sum(row["accepted"] for row in rows) != cents:
         raise ValueError("AP settlements do not reconcile to production materials")
     minutes = sum(r["minutes"] for r in rows)

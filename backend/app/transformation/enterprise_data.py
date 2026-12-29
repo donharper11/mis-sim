@@ -9,7 +9,13 @@ from __future__ import annotations
 from datetime import date
 from dataclasses import dataclass
 
-from app.transformation.operations import INHERITED, PRODUCTS, SETTING, SALES_PROFILE
+from app.transformation.operations import (
+    INHERITED,
+    PRODUCTS,
+    SETTING,
+    SALES_PROFILES,
+    products,
+)
 
 
 @dataclass(frozen=True)
@@ -181,11 +187,14 @@ def reference(content):
                 records=[RECORDS[r].name for r in product.records],
                 requires=[names[k] for k in product.requires],
             )
-            for key, product in {**INHERITED, **PRODUCTS}.items()
+            for key, product in {
+                **INHERITED,
+                **products(content["competition"][SETTING]),
+            }.items()
         ],
     }
 
-    if result["version"] == SALES_PROFILE:
+    if result["version"] in SALES_PROFILES:
         from .sales import COLUMNS
 
         for key, name, purpose in (

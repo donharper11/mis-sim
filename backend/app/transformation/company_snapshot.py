@@ -11,6 +11,7 @@ from app.transformation.company_history import (
     WORKFORCE_COLUMNS,
     STOCK_COLUMNS,
     SALES_COLUMNS,
+    PEOPLE_COLUMNS,
     project,
 )
 
@@ -25,6 +26,9 @@ LABELS = {
     "sales_invoices": "Customer invoices",
     "collections": "Customer payments",
     "sales_results": "Sales and receivables",
+    "work_tasks": "Invoice tasks",
+    "productivity": "Work by department",
+    "work_summary": "Finance productivity",
 }
 SCHEMA = 1
 
@@ -50,15 +54,26 @@ def snapshot(
     workforce=None,
     stock=None,
     sales=None,
+    people=None,
 ):
     """Bind the visible prefix to its run. Newer closes never enter the ID."""
-    data = project(records, str(team_id), workforce=workforce, stock=stock, sales=sales)
+    data = project(
+        records,
+        str(team_id),
+        workforce=workforce,
+        stock=stock,
+        sales=sales,
+        people=people,
+    )
     stock = "stock" in data
     if workforce is None:
         workforce = stock or bool(records and records[0]["payables"]["version"] == 4)
     sales = "sales_results" in data
+    people = "work_tasks" in data
     fields = (
-        SALES_COLUMNS
+        PEOPLE_COLUMNS
+        if people
+        else SALES_COLUMNS
         if sales
         else STOCK_COLUMNS
         if stock
@@ -101,7 +116,15 @@ def snapshot(
             open_order_milli=last.get("open_milli", 0),
         )
     result = dict(
-        schema_version=4 if sales else 3 if stock else 2 if workforce else SCHEMA,
+        schema_version=5
+        if people
+        else 4
+        if sales
+        else 3
+        if stock
+        else 2
+        if workforce
+        else SCHEMA,
         through_round=len(records),
         tables=tables,
         controls=controls,
@@ -113,6 +136,14 @@ def snapshot(
         started_at.isoformat() if started_at else None,
         pack_digest,
     ]
+    if people:
+        # Match a learner's saved evidence to this team's unchanged historical prefix.
+        digest = hashlib.sha256(_json([scope, 5]))
+        result["evidence_ids"] = []
+        for row in data["work_summary"]:
+            groups = [g for g in data["productivity"] if g["period"] == row["period"]]
+            digest.update(_json([row, groups]))
+            result["evidence_ids"].append(digest.hexdigest())
     result["snapshot_id"] = hashlib.sha256(_json([scope, result])).hexdigest()
     return result
 

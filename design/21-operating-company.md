@@ -138,3 +138,7 @@ Join in order. First link staffing and preparation so the same minute cannot be 
 ## E4 delivery · 30 December 2026
 
 [Order-to-cash exercise and paired runs](../docs/company-lab/order-to-cash.md) · [schema 4](../CONTRACTS.md#order-to-cash--schema-4). V6 joins competition demand to customer orders, available stock, picking capacity, shipments, damage credits, credit invoices, aging and collections. Ten quarters of quantity and receivable controls include a checkpoint restart. Paired runs separate the effect of service availability from collection policy. The sales register persists through AP ownership changes. Calibration, a separate packing process and discretionary customer credit remain open. E5 covers workforce, collaboration and BI investigations.
+
+## E5 delivery · 30 December 2026
+
+[Investigation guide](../docs/company-lab/productivity.md) · [controlled runs](../docs/company-lab/productivity-comparison.csv) · [schema 5](../CONTRACTS.md#finance-productivity--schema-5). V7 uses two existing catalogue capabilities to change measured invoice exception work. Department summaries reconcile to complete task histories, staff capacity, payroll increments and overtime postings. Tests cover guide removal, disconnected close and export, isolated teams, reloads, a 1,001-task boundary and the 1,037-row lab. Nexus file parsing was tested locally. P3 managed workspace isolation and publication remain open. E6 covers FCLI evidence, calibration and release readiness.

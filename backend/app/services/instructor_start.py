@@ -82,13 +82,14 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
         "strategies": [{"key": item.key, "label": pack.casepack.labels.strategies.get(item.key, item.key.replace("_", " ").title())}
                        for item in pack.casepack.strategies] if pack else [],
         **({"invoice_pilot_available": True} if competition_pack and operations.supports(pack.transformation) else {}),
+        **({"people_pilot_available": True} if competition_pack and operations.supports_people(pack.transformation) else {}),
         "opening_company_names": list(OPENING_COMPANY_NAMES) if competition_pack else [],
         "teams": [{"team_id": t.id, "name": t.name, "student_count": counts[t.id]} for t in teams],
     }
     return payload, pack
 
 
-async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False):
+async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False, people_pilot: bool = False):
     section_id = await session.scalar(select(SimulationInstance.section_id).where(SimulationInstance.instance_id == instance_id))
     if section_id is None:
         raise PlatformNotFound(f"Simulation instance {instance_id} was not found")
@@ -107,6 +108,8 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         raise InvalidStart("Choose a strategy from this section's registered case for every team.")
     settings = dict(instance.settings or {})
     settings.pop(operations.SETTING, None)
+    if people_pilot and (not sales_pilot or not readiness.get("people_pilot_available")):
+        raise InvalidStart("Productivity requires a compatible order to cash pilot.")
     if sales_pilot and not stock_pilot:
         raise InvalidStart("Order to cash requires the physical inventory pilot.")
     if stock_pilot and not workforce_pilot:
@@ -121,6 +124,8 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         settings[operations.SETTING] = operations.STOCK_PROFILE
     if sales_pilot:
         settings[operations.SETTING] = operations.SALES_PROFILE
+    if people_pilot:
+        settings[operations.SETTING] = operations.PEOPLE_PROFILE
     instance.settings = settings
     service = SimulationService(session.get_bind(), pack)
     for team_id in sorted(strategies):

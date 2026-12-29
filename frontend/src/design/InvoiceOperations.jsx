@@ -211,6 +211,72 @@ function StockReport({ data: s, sales }) {
   </details>;
 }
 
+const guideAccess = { shared: "Both guides", limited: "Quantity guide only", offline: "No guides" };
+const adoption = bp => (bp / 100).toLocaleString("en-US") + "%";
+
+function FinanceAccess({ invoices, locked, saving, submit }) {
+  const data = invoices.register.people;
+  const [access, setAccess] = useState(data.access);
+  return <details className="ap-reference">
+    <summary>Finance guide access · {guideAccess[data.access]}</summary>
+    <p>Finance uses the quantity guide for quantity differences and missing receipts. The price guide helps check supplier prices. Choose which guides Finance can read.</p>
+    <div className="ap-controls">
+      <select aria-label="Finance guide access" disabled={locked || saving} value={access} onChange={e => setAccess(e.target.value)}>
+        {Object.entries(guideAccess).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select>
+      <button disabled={locked || saving || access === data.access} onClick={() => submit(access, "guide_access")}>Save guide access</button>
+    </div>
+    <p><strong>{invoices.names.knowledge}</strong> · {data.knowledge_live ? "Live" : "Not live"} · Reduces search time for accessible guides.<br/>
+      <strong>{invoices.names.collab}</strong> · {data.collab_live ? "Live" : "Not live"} · Speeds up handoffs to Purchasing and the Warehouse, even without guides.</p>
+    <p>Find both systems in the IT Infrastructure catalogue. Savings depend on adoption and apply to new tasks. Previously queued work keeps its remaining time.</p>
+  </details>;
+}
+
+function change(value, prior, format) {
+  if (value == null || prior == null) return "No comparison";
+  const delta = Number((value - prior).toFixed(3));
+  if (!delta) return "Unchanged";
+  return format(Math.abs(delta)) + (delta > 0 ? " higher" : " lower");
+}
+
+function Productivity({ data, previous, period }) {
+  const [kind, setKind] = useState("");
+  const [query, setQuery] = useState("");
+  const kinds = [...new Set(data.tasks.map(t => t.kind))];
+  const visible = data.tasks.filter(t => (!kind || t.kind === kind) &&
+    ["INV-" + t.ref, t.department, t.source, t.channel].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const decimal = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  return <details className="ap-reference ap-people">
+    <summary>Finance productivity · Round {period} · {data.saved_minutes} min saved</summary>
+    <p>{guideAccess[data.access]} · Effective adoption for guides {adoption(data.knowledge_bp)} and collaboration {adoption(data.collab_bp)}.</p>
+    <table>
+      <thead><tr><th>Measure</th><th>This round</th><th>Change from prior round</th></tr></thead>
+      <tbody>
+        <tr><th>Verified per hour</th><td>{data.per_hour == null ? "—" : decimal(data.per_hour)}</td><td>{change(data.per_hour, previous?.per_hour, decimal)}</td></tr>
+        <tr><th>Minutes saved</th><td>{data.saved_minutes}</td><td>{change(data.saved_minutes, previous?.saved_minutes, String)}</td></tr>
+        <tr><th>Extra labor cost</th><td>{money(data.labor_cents)}</td><td>{change(data.labor_cents, previous?.labor_cents, money)}</td></tr>
+        <tr><th>Extra cost per verification</th><td>{data.labor_per_invoice_cents == null ? "—" : money(data.labor_per_invoice_cents)}</td><td>{change(data.labor_per_invoice_cents, previous?.labor_per_invoice_cents, money)}</td></tr>
+      </tbody>
+    </table>
+    <p>Verified per hour counts completions, including older invoices, per hour spent verifying. Extra labor includes overtime and support. Regular labor is in unit costs.</p>
+    <h3>New tasks · {data.tasks.length}</h3>
+    <p>Search and handoff times are part of the required work. Savings reduce the minutes needed, even when work carries into a later round.</p>
+    <div className="ap-controls">
+      <select aria-label="Finance task type" value={kind} onChange={e => setKind(e.target.value)}>
+        <option value="">All task types</option>
+        {kinds.map(k => <option key={k}>{k}</option>)}
+      </select>
+      <input type="search" aria-label="Search Finance tasks" placeholder="Invoice, team, guide or channel" value={query} onChange={e => setQuery(e.target.value)}/>
+    </div>
+    {!visible.length && <p>No matching tasks.</p>}
+    {visible.map(t => <details className="ap-doc" key={t.ref}>
+      <summary><span>INV-{t.ref} · {t.kind}</span><span>{t.department} · {t.saved_minutes} min saved</span></summary>
+      <p>Search · {t.source} · {t.search_minutes} min<br/>Handoff · {t.channel} · {t.handoff_minutes} min</p>
+      <p>Base work {t.base_minutes} min − {t.saved_minutes} min saved = {t.minutes} min required.</p>
+    </details>)}
+  </details>;
+}
+
 function Staffing({ data, locked, saving, submit }) {
   const [choice, setChoice] = useState(data.policy);
   const plan = data.settings[choice];
@@ -445,6 +511,7 @@ function Report({ report: r, previous, invoices }) {
       <div>Overtime cost <b>{money(r.overtime)}</b>Included in unit running cost</div>
     </div>
     {r.stock && <StockReport data={r.stock} sales={r.sales}/>}
+    {r.people && <Productivity data={r.people} previous={previous?.people} period={r.period}/>}
     {r.workforce && <WorkReport report={r} invoices={invoices}/>}
     {r.delivery && <ServiceReport report={r} invoices={invoices}/>}
     {r.credit && <Credit report={r} invoices={invoices}/>}
@@ -512,7 +579,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
     setSaving(true);
     try {
       await save(value, key, host);
-      const labels = { collections: "Collections policy saved.", stock_count: value ? "Stock count scheduled." : "Stock count cancelled.", ap_route: "Delivery method saved.", ap_staff: "Finance staffing saved.", ap_policy: "Policy saved for the open round." };
+      const labels = { guide_access: "Guide access saved.", collections: "Collections policy saved.", stock_count: value ? "Stock count scheduled." : "Stock count cancelled.", ap_route: "Delivery method saved.", ap_staff: "Finance staffing saved.", ap_policy: "Policy saved for the open round." };
       setStatus(labels[key] || (value ? "Migration plan saved for round close." : "Migration plan cleared."));
     } catch (error) {
       const detail = error.response?.data?.detail;
@@ -525,6 +592,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
       {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices}/>}
       {invoices.register?.sales && <CollectionsPlan data={invoices.register.sales} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.stock && <StockPlan data={invoices.register.stock} locked={locked} saving={saving} submit={submit}/>}
+      {invoices.register?.people && <FinanceAccess invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.workforce && <Staffing data={invoices.register.workforce} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.delivery && <ReceiptSettings invoices={invoices} locked={locked} saving={saving} submit={submit}/>}

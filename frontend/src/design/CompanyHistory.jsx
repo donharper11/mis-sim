@@ -1,11 +1,14 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useRef, useState } from "react";
+import Investigation from "./Investigation.jsx";
 import "./companyHistory.css";
 
 const PAGE = 12;
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const rate = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
 const labels = {
+  knowledge_bp: "Knowledge adoption", collab_bp: "Collaboration adoption", source_period: "Arrival round",
+  per_hour: "Verified per hour", labor_cents: "Extra labor", labor_per_invoice_cents: "Extra labor per verification",
   shipment_id: "Shipment ID", collection_id: "Collection ID", origin: "Order round", due_period: "Due round",
   price_cents: "Unit price", net_cents: "Net invoice", credit_cents: "Damage credit",
   fee_cents: "Collections fee", overdue_cents: "Overdue", open_milli: "Open units",
@@ -22,9 +25,11 @@ const labels = {
   record_system: "System of record", total_minutes: "Total minutes", paid_cents: "Payments",
 };
 const displayName = key => labels[key] || key.replace(/_(cents|milli)$/, "").replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+const unavailable = error => [401, 403, 404].includes(error.response?.status ?? error.status);
 const salesTables = ["sales_results", "customer_orders", "sales_invoices", "collections"];
 const links = {
   invoices: { invoice_id: "events" },
+  work_tasks: { invoice_id: "events" },
   payments: { invoice_id: "events" },
   customer_orders: { shipment_id: "sales_invoices" },
   sales_invoices: { order_id: "customer_orders", invoice_id: "collections" },
@@ -44,10 +49,13 @@ const money = cents => usd.format(cents / 100);
 
 function formatCell(key, value, invoices) {
   if (value == null || value === "") return "—";
+  if (key === "knowledge_bp" || key === "collab_bp") return rate.format(value / 10000);
+  if (key === "per_hour") return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
   if (key.endsWith("_cents") || key === "count_cost") return money(value);
   if (key.endsWith("_milli")) return (value / 1000).toLocaleString("en-US");
   if (["ap_match", "ap_index", "internal_score", "firm_score"].includes(key)) return rate.format(value);
-  if (typeof value === "boolean" || key === "first_pass") return value ? "Yes" : "No";
+  if (typeof value === "boolean" || key === "first_pass" || key === "completed") return value ? "Yes" : "No";
+  if (key === "access") return ({ shared: "Both guides", limited: "Quantity guide only", offline: "No guides" })[value] || value;
   if (key === "supplier") return invoices.suppliers?.[value] || value;
   if (["system", "record_system", "paying_system", "host", "destination", "migration_source", "migration_target"].includes(key)) {
     return value === "erp" ? "Sage 300" : invoices.names?.[value] || displayName(value);
@@ -62,7 +70,8 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
   const [lastRound, setLastRound] = useState(0);
   const [snapshot, setSnapshot] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState("loading");
+  const stale = state !== "ready" || (through !== "" && Number(through) !== snapshot?.through_round);
   const [key, setKey] = useState("events");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -73,18 +82,25 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
 
   useEffect(() => {
     const request = new AbortController();
-    setSnapshot(null);
-    setFailed(false);
+    setState("loading");
     setMessage("");
     apiClient.get(url, {
       signal: request.signal, params: { team_id: teamId, through_round: through || undefined },
     }).then(({ data }) => {
       if (request.signal.aborted) return;
-      if (![1, 2, 3, 4].includes(data?.schema_version) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
-      if (!through) setLastRound(data.through_round);
+      if (![1, 2, 3, 4, 5].includes(data?.schema_version) || !Number.isInteger(data.through_round) ||
+          (through && data.through_round !== Number(through)) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
+      setLastRound(last => through ? Math.max(last, data.through_round) : data.through_round);
       setSnapshot(data);
-    }).catch(() => {
-      if (!request.signal.aborted) setFailed(true);
+      setState("ready");
+    }).catch(error => {
+      if (request.signal.aborted) return;
+      if (unavailable(error)) {
+        setSnapshot(null);
+        setLastRound(0);
+        setQuery("");
+      }
+      setState("failed");
     });
     return () => {
       request.abort();
@@ -117,6 +133,8 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
   }, [snapshot, table, query, invoices]);
   const start = page * PAGE;
   const sales = salesTables.includes(table?.key);
+  const work = ["work_tasks", "productivity", "work_summary"].includes(table?.key);
+  const labor = work && snapshot.tables.find(t => t.key === "work_summary")?.rows.at(-1);
   const totals = sales && snapshot.tables.find(t => t.key === "sales_results")?.rows.at(-1);
 
   function cell(row, col) {
@@ -135,6 +153,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
   }
 
   async function save(all) {
+    if (stale || downloading) return;
     const request = new AbortController();
     download.current = request;
     setDownloading(true);
@@ -153,19 +172,29 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    } catch {
-      if (!request.signal.aborted) setMessage("Download unavailable. Reload company data to check the snapshot.");
+    } catch (error) {
+      if (request.signal.aborted) return;
+      if (unavailable(error)) {
+        setSnapshot(null);
+        setLastRound(0);
+        setQuery("");
+        setState("failed");
+      } else setMessage("Download unavailable. Reload company data to check the snapshot.");
     } finally {
       if (!request.signal.aborted) setDownloading(false);
     }
   }
 
-  const retry = <button onClick={() => { move(0); setAttempt(n => n + 1); }}>Reload company data</button>;
+  const retry = <button onClick={() => {
+    move(0);
+    if (!snapshot) setThrough("");
+    setAttempt(n => n + 1);
+  }}>Reload company data</button>;
   return <section aria-label="Company data records">
     <div className="co-choices">
       <label>Snapshot
-        <select value={through} disabled={downloading || !lastRound}
-          onChange={e => { move(0); setThrough(e.target.value); }}>
+        <select aria-label="Snapshot" value={through} disabled={downloading || !lastRound}
+          onChange={e => { move(0); setState("loading"); setThrough(e.target.value); }}>
           <option value="">Latest close{lastRound ? ` · Round ${lastRound}` : ""}</option>
           {Array.from({ length: Math.max(0, lastRound - 1) }, (_, i) => lastRound - i - 1).map(n =>
             <option key={n} value={n}>Through round {n}</option>)}
@@ -177,12 +206,18 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
         </select>
       </label>}
     </div>
-    {failed ? <p role="alert">Company data is unavailable. {retry}</p> :
-      !snapshot ? <p role="status">Loading company data…</p> :
-      !snapshot.through_round ? <p>Company data will be available after the first round closes.</p> :
+    {state === "failed" && <p role="alert">Company data could not be refreshed. {snapshot && <>Showing the last available data through round {snapshot.through_round}. Downloads are paused. </>}{retry}</p>}
+    {state === "loading" && <p role="status">Loading company data… {snapshot && <>Still showing data through round {snapshot.through_round}.</>}</p>}
+    {!snapshot ? null : !snapshot.through_round ? <p>Company data will be available after the first round closes.</p> :
       table && <>
+        {snapshot.schema_version === 5 && <Investigation snapshot={snapshot} disabled={stale}/>}
         <div className="co-summary">
-          {sales ? totals && <>
+          {labor ? <>
+            <span>Round {labor.period} verified <strong>{labor.completed_count}</strong></span>
+            <span>Waiting <strong>{labor.backlog_count}</strong></span>
+            <span>Verified per hour <strong>{formatCell("per_hour", labor.per_hour, invoices)}</strong></span>
+            <span>Extra labor <strong>{money(labor.labor_cents)}</strong></span>
+          </> : sales ? totals && <>
             <span>Round {totals.period} sales <strong>{money(totals.revenue_cents)}</strong></span>
             <span>Collected <strong>{money(totals.collected_cents)}</strong></span>
             <span>Receivables <strong>{money(totals.closing_cents)}</strong></span>
@@ -201,6 +236,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
           <input type="search" value={query} placeholder="Document ID or keyword"
             onChange={e => { setQuery(e.target.value); move(0); }} />
         </label>
+        {work && <p>Base time and savings apply to new tasks. Carried tasks start with their remaining minutes. Follow the invoice ID to trace payment and verification.</p>}
         {sales && <p>Quantities are in units. Follow a shipment to its invoice and any collection through the selected round. Carried orders retain their original order ID.</p>}
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}
         {table.key === "events" && <p>Search by invoice, order, receipt or payment ID to trace its history. A transfer moves an existing balance. Add amounts only within one event type.</p>}
@@ -220,8 +256,8 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
           </div>
         </> : <p role="status">{query ? "No matching records." : "No records in this table yet."}</p>}
         <div className="co-downloads">
-          <button disabled={downloading || !table.row_count} onClick={() => save(false)}>Download table (CSV)</button>
-          <button disabled={downloading} onClick={() => save(true)}>All tables (ZIP)</button>
+          <button disabled={stale || downloading || !table.row_count} onClick={() => save(false)}>Download table (CSV)</button>
+          <button disabled={stale || downloading} onClick={() => save(true)}>All tables (ZIP)</button>
         </div>
         <p>Downloads include all rows through round {snapshot.through_round}, regardless of search. Files use USD cents and thousandths of a unit.</p>
         {downloading && <p role="status">Preparing download…</p>}
@@ -234,6 +270,6 @@ export default function CompanyHistory(props) {
   const [open, setOpen] = useState(false);
   return <details className="co-history" onToggle={e => setOpen(e.currentTarget.open)}>
     <summary>Company data · Transactions and downloads</summary>
-    {open && <CompanyRecords {...props} key={`${props.instanceId}-${props.teamId}`} />}
+    {open && <CompanyRecords {...props} key={JSON.stringify([props.instanceId, props.teamId])} />}
   </details>;
 }

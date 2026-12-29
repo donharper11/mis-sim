@@ -1,0 +1,10 @@
+period,access,price_tasks,price_search_minutes,handoff_minutes,saved_minutes,completed,waiting,labor_cents
+3,shared,9,54,168,112,84,22,0
+3,limited,9,72,168,94,83,23,0
+3,offline,9,72,168,56,81,25,0
+4,shared,7,42,144,96,85,28,0
+4,limited,7,56,144,82,85,28,0
+4,offline,7,56,144,48,84,29,0
+9,shared,6,36,171,114,89,0,10275
+9,limited,6,48,171,102,89,0,11175
+9,offline,6,48,171,57,89,0,14550

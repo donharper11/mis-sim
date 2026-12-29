@@ -12,7 +12,9 @@ PROFILE = "invoice_operations_v3"
 WORKFORCE_PROFILE = "invoice_operations_v4"
 STOCK_PROFILE = "invoice_operations_v5"
 SALES_PROFILE = "invoice_operations_v6"
-STOCK_PROFILES = (STOCK_PROFILE, SALES_PROFILE)
+PEOPLE_PROFILE = "invoice_operations_v7"
+SALES_PROFILES = (SALES_PROFILE, PEOPLE_PROFILE)
+STOCK_PROFILES = (STOCK_PROFILE, *SALES_PROFILES)
 WORKFORCE_PROFILES = (WORKFORCE_PROFILE, *STOCK_PROFILES)
 DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
@@ -50,6 +52,34 @@ PRODUCTS = {
         ("supplier", "order_line", "receipt", "invoice", "decision"),
     ),
 }
+PEOPLE_PRODUCTS = {
+    **PRODUCTS,
+    "knowledge": Product(
+        "Look up supplier prices and receiving procedures in shared guides.",
+        records=("order_line", "receipt", "invoice"),
+    ),
+    "collab": Product(
+        "Refer price and receipt exceptions to Purchasing and the warehouse.",
+        records=("receipt", "invoice"),
+    ),
+}
+
+
+def products(profile):
+    return PEOPLE_PRODUCTS if profile == PEOPLE_PROFILE else PRODUCTS
+
+
+def supports_people(content):
+    return supports(content) and all(
+        key in content["options"]
+        and cap in content["competition"]["options"].get(key, {}).get("caps", {})
+        for key, cap in (
+            ("collab", "enterprise_collaboration"),
+            ("knowledge", "knowledge_mgmt"),
+        )
+    )
+
+
 INHERITED = {
     "spreadsheets": Product(
         "Manual invoice checks",
@@ -114,7 +144,10 @@ def configure(content, profile):
     block = content["competition"]
     fields = content["decision_fields"]
     unlocks, options, rules, addons, definitions = {}, {}, {}, {}, {}
-    for key, product in PRODUCTS.items():
+    if profile == PEOPLE_PROFILE and not supports_people(content):
+        raise DecisionError("This case cannot run the productivity exercise.")
+    catalogue = products(profile)
+    for key, product in catalogue.items():
         options[key] = dict(content["options"][key], what=product.role)
         groups = [list(product.requires)] if product.requires else []
         rules[key] = dict(block["options"][key], requires_live=groups)
@@ -147,7 +180,7 @@ def configure(content, profile):
     for key, row in content["lab"]["modules"].items():
         requires = row.get("requires", {})
         deps = requires.get("options", [])
-        selected = [k for k in deps if k in PRODUCTS]
+        selected = [k for k in deps if k in catalogue]
         if deps and not selected:
             continue
         if deps:
@@ -178,14 +211,19 @@ def configure(content, profile):
 def check_purchase(block, key, addons):
     if block.get(SETTING) is None:
         return
-    if block[SETTING] not in PROFILES or key not in PRODUCTS:
+    catalogue = products(block[SETTING])
+    if block[SETTING] == PEOPLE_PROFILE and key not in catalogue:
+        raise DecisionError(
+            "Choose one of the eight systems in the productivity exercise."
+        )
+    if block[SETTING] not in PROFILES or key not in catalogue:
         raise DecisionError("Choose one of the six systems in the invoice exercise.")
     if not isinstance(addons, dict):
         raise DecisionError("Choose add-ons for this system.")
     for name, level in addons.items():
         if type(level) is not int or not 0 <= level <= 100:
             raise DecisionError("Use whole percentages from 0 to 100.")
-        if level and name not in PRODUCTS[key].addons:
+        if level and name not in catalogue[key].addons:
             raise DecisionError("This add-on cannot be used with the selected system.")
 
 

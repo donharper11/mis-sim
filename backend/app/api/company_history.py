@@ -76,7 +76,8 @@ async def _snapshot(
             pack_digest=run.pack_digest,
             workforce=profile in operations.WORKFORCE_PROFILES,
             stock=profile in operations.STOCK_PROFILES,
-            sales=profile == operations.SALES_PROFILE,
+            sales=profile in operations.SALES_PROFILES,
+            people=profile == operations.PEOPLE_PROFILE,
         )
     except (
         KeyError,
