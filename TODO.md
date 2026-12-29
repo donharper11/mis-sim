@@ -1,6 +1,8 @@
 # MIS Simulation — prioritized work and agent handoff
 
-## Operational data workstream · 2026-12-29
+## Operational data workstream · 2026-12-30
+
+[Design 21 · modular operating company](design/21-operating-company.md) and [offline student lab](docs/company-lab/README.md). Proposal for the wider enterprise. Start with common event history and controlled student access over the v3 process. No rollout or scoring change.
 
 [Design 20 and phase checklist](design/20-operational-data.md) · [42-offer review and reproducer](docs/invoice-catalogue.md) · [AP prototype](docs/ap-operations.md)
 
