@@ -726,8 +726,11 @@ Add when a field is consumed in more than one place and its format could plausib
 guessed wrong. Include: canonical format, explicit NOTs, producers, consumers, and why
 it matters. Keep it short — this file only stays useful if it stays readable.
 
-## Optional invoice catalogue · v1
+## Optional invoice catalogue · v1 and v2
 
-* Instructor start readiness adds `invoice_pilot_available` when the case supports the profile. Start accepts optional strict boolean `invoice_pilot`, default false. The existing start transaction pins `settings.operations_profile` to `invoice_operations_v1` when selected. New starts clear any copied selection unless explicitly reselected. Standard sections omit the pin. Closed competitive state must match the configured profile on reload.
-* Pilot transformation views use `options[].allowed_addons`. An empty array permits no add-ons. Absence retains standard need exclusions. The server enforces positive add-on levels, product eligibility and live prerequisites independently. `competition.payables.dictionary` carries versioned field and system definitions only. No new student command or schema migration.
-* See [pilot guide](docs/invoice-pilot.md) and [design checklist](design/20-operational-data.md). The exercise preserves existing settlement and scoring definitions.
+* Instructor start readiness adds `invoice_pilot_available` when the case supports the profile. Start accepts optional strict boolean `invoice_pilot`, default false. The existing start transaction pins `settings.operations_profile` to `invoice_operations_v2` when selected. Stored `invoice_operations_v1` sections retain immediate settlement. New starts clear any copied selection unless explicitly reselected. Standard sections omit the pin. Closed competitive state must match the configured profile on reload.
+* Pilot transformation views use `options[].allowed_addons`. An empty array permits no add-ons. Absence retains standard need exclusions. The server enforces positive add-on levels, product eligibility and live prerequisites independently. `competition.payables.dictionary` carries versioned field and system definitions only. No SQL schema migration.
+* See [pilot guide](docs/invoice-pilot.md) and [design checklist](design/20-operational-data.md). The existing K15 definition applies to newly processed lots only.
+
+* In v2 only, the existing transformation sheet accepts at most one `model_ap_transfer` with `choice` equal to `kingdee` or `custom_erp`. It authorizes the profile’s verified mapping to a different live ERP. Omit the command to defer or cancel before lock. The server derives the source, fixed scope, fee and mapping from the team state. Revision and lock rules apply.
+* `competition.payables.register` projects the current team’s open items, cost, planned destination and read-only trials. Its history in `periods[].credit` includes opening, recognized, closing, payments, supplier controls, owner and optional transfer evidence. Money is USD cents. In v2 `settled` means payments actually made that round. [Rules and walkthrough](docs/invoice-transfer.md).

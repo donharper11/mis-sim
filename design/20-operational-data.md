@@ -152,7 +152,7 @@ Further processes use the same prerequisites. Sequence order-to-cash and receiva
 
 ## Build phases and definition of done
 
-See the [Phase 1 implementation and evidence](../docs/invoice-pilot.md). Update each row with commit, command or browser evidence and PASS, FAIL or DEVIATION when implemented. No milestone closes on a screenshot alone.
+See the [Phase 1 implementation](../docs/invoice-pilot.md) and [v2 credit and transfer evidence](../docs/invoice-transfer.md). Update each row with commit, command or browser evidence and PASS, FAIL or DEVIATION when implemented. No milestone closes on a screenshot alone.
 
 | Phase | Deliverable and check | Status and evidence |
 |---|---|---|
@@ -160,13 +160,13 @@ See the [Phase 1 implementation and evidence](../docs/invoice-pilot.md). Update 
 | D1 | Run register row 4 against the branch | PASS · 12 tests passed. Negative controls expose an open eligibility defect. |
 | 0 | Freeze pilot/version and run pre-flight 5–8. Record choices above. Change a legacy replay result to prove the comparison fails. | Partial · version and baseline tests, storage sample complete. Release and recovery review pending. |
 | 1 | Define system profiles and add-on permissions. Run every offer against all add-ons at 0, 1, 25, 26, 50, 51 and 100. Test both UI and direct submissions, tiers, in-flight systems and role gates. | PASS for pilot · tests/test_operations_pilot.py and browser rehearsal. Full-mode behavior remains a separate finding. |
-| 2 | Create the dictionary, inherited registers and scoped event history. Create two teams with vendor V001 and query each before and after reload. | Partial · dictionary, validator and reference screen complete. Durable records and isolation test pending. |
-| 3 | Implement carry-forward and ledger changes before migration. Run the worked fixture without migration, then reverse a duplicate payment attempt. | Pending · liability, accrual, inventory, cash and trial balance reconcile. Duplicate blocked. |
-| 4 | Implement mapping, simulation of a trial, validation and final changes. Inject duplicate supplier, wrong unit, ambiguous terms, missing receipt and a late payment. | Pending · held items have owners. Trial has no postings. Final changes appear exactly once. |
+| 2 | Create the dictionary, inherited registers and scoped event history. Create two teams with vendor V001 and query each before and after reload. | PASS for compact register · test_reload_cutover_retry_and_isolation and five-round API reload. Shared masters and joined open items, no separate vendor databases. |
+| 3 | Implement carry-forward and ledger changes before migration. Run the worked fixture without migration, then reverse a duplicate payment attempt. | PASS · test_partial_payment_late_change_and_replay with and without transfer, duplicate blocked before posting. |
+| 4 | Implement mapping, simulation of a trial, validation and final changes. Inject duplicate supplier, wrong unit, ambiguous terms, missing receipt and a late payment. | PASS for fixed open-item scope · test_trial_holds_bad_source, partial payment and API rehearsal. DEVIATION · direct copy exposes an actual alias mismatch. Duplicate supplier corruption is test-only. No arbitrary field editing. |
 | 5 | Run managed ERP and self-hosted alternatives. Disable only the chosen host, delay the receipt feed and switch to manual. Restore twice. | Pending · isolated interruption and queue, measured staff work, no duplicate payments. Managed service remains independent. |
-| 6 | Switch ownership, run parallel comparison, fail before switch, fail after switch and attempt premature retirement. Retry each close. | Pending · one writer, safe recovery, identical retry and preserved history. |
+| 6 | Switch ownership, run parallel comparison, fail before switch, fail after switch and attempt premature retirement. Retry each close. | Partial · one writer, failed close rollback, replay and preserved history tested. Parallel operation and retirement pending. |
 | 7 | Wire AP, review policy, financial trace and stakeholder evidence. Change approval authority while holding the workload fixed. | Pending · rates, times and overtime recompute from rows. Imported records earn no new credit. Stale inputs force review. |
-| 8 | Browser playthrough below on phone and desktop. Try a locked sheet, stale save, deadline expiry, wrong team and interrupted submission. | Pending · clear messages, unchanged state for refused edits, no hidden truth in UI or payload. |
+| 8 | Browser playthrough below on phone and desktop. Try a locked sheet, stale save, deadline expiry, wrong team and interrupted submission. | Partial · 375 and 1280 read-only browser rehearsal, API stale and locked saves refused. Deadline and interrupted network checks pending. |
 | 9 | Run existing backend competition, invoice and lab suites plus new migration cases. Run frontend lint/build and profile calibration. Refresh contracts, traceability, course guide and handoff together. | Pending · publish test counts, performance deltas, outstanding issues, review and rollback results before deployment. |
 
 ## Student playthrough [NEW]

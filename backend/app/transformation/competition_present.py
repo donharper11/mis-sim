@@ -4,8 +4,8 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from app.transformation import competition_explain as explain
-from app.transformation.competition import COMPANY_OPENING_PROFILES, new_section, section_from_state
+from app.transformation import competition_explain as explain, invoice_register
+from app.transformation.competition import DecisionError, COMPANY_OPENING_PROFILES, new_section, section_from_state
 
 ATTR_LABELS = {
     "price_value": "Price value", "quality": "Quality", "availability": "Availability",
@@ -340,7 +340,9 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
     current_key = str(current_team.id)
     team_names = {str(row.id): row.name for row in teams}
     comp_state, section = _config_section(content, teams, strategies_by_id, round_number, prior)
-    firm = next((team for team in section.teams if team.key == current_key), section.teams[0])
+    firm = next((team for team in section.teams if team.key == current_key), None)
+    if firm is None:
+        raise DecisionError("No operating records for this team")
 
     history = []
     for row in sorted(rows, key=lambda r: r.round):
@@ -616,6 +618,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "stakeholder_history": _stakeholder_history(block, firm, history),
         "unit_kpis": _unit_kpi_report(block, firm, latest),
         "payables": {
+            **({"register": invoice_register.view(firm, round_number, commands)} if firm.register else {}),
             "periods": [r["payables"] for _, r in history if r.get("payables")],
             "policy": next((cmd["choice"] for cmd in commands if cmd.get("op") == "model_ap_policy"),
                            firm.ap_policy),

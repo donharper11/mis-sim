@@ -322,7 +322,7 @@ export default function InstructorSetup() {
                     <option value="full">Full catalogue</option>
                     <option value="pilot">Invoice operations pilot · 6 systems</option>
                   </select>
-                  {start.invoicePilot && <span className="muted-copy">All teams use the same six systems for this exercise. The choice lasts for the section. Compare results only within this pilot.</span>}
+                  {start.invoicePilot && <span className="muted-copy">All teams use the same six systems. Supplier balances carry forward. Teams decide when to transfer their records to a live ERP. The choice lasts for the section. Compare results only within this pilot.</span>}
                 </label>}
                 {start.readiness.teams.map((team) => <label key={team.team_id}>{team.name} — starting strategy
                   <select aria-label={`Starting strategy for ${team.name}`} value={start.choices[team.team_id] || ""} onChange={(event) => setStart((previous) => ({ ...previous, choices: { ...previous.choices, [team.team_id]: event.target.value } }))}>

@@ -15,7 +15,79 @@ const filters = {
 };
 const perInvoice = r => r?.rows.length ? r.minutes / r.rows.length : null;
 
-function Evidence({ row: r, supplier }) {
+const system = (invoices, key) => key === "erp" ? "Sage 300 and Excel" : invoices.names[key] || key;
+
+function Transfer({ invoices, locked, saving, submit }) {
+  const book = invoices.register;
+  const [target, setTarget] = useState(book.planned || book.targets[0]?.key);
+  const [verified, verify] = useState(!!book.planned);
+  const [query, search] = useState("");
+  const open = book.items.filter(r => (r.ref + " " + (invoices.suppliers[r.supplier] || r.supplier)).toLowerCase().includes(query.toLowerCase().replace(/^inv-/, "").trim()));
+  const choice = book.targets.find(row => row.key === target);
+  const trial = choice?.trials[Number(verified)];
+  const pending = book.planned;
+  return <details className="ap-reference">
+    <summary>Invoice transfer · {pending ? "Switch planned to " + system(invoices, pending) : system(invoices, book.owner)}</summary>
+    <p>{system(invoices,book.owner)} maintains the register. Outstanding today <strong>{money(book.balance)}</strong>.</p>
+    <details><summary>Open register · {book.items.length} invoices</summary>
+      <input type="search" aria-label="Search open invoices" placeholder="Supplier or invoice" value={query} onChange={e => search(e.target.value)}/>
+      {open.map(r => <details key={r.ref} className="ap-doc">
+        <summary>INV-{r.ref} · {invoices.suppliers[r.supplier] || r.supplier} · {money(r.balance)} outstanding</summary>
+        <p>Recognized {money(r.amount)} · Paid {money(r.amount-r.balance)} · Final due date {r.due}</p>
+        <table><tbody>{Object.entries(r.local).map(([k,v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+      </details>)}
+      {!open.length && <p>No matching open invoices.</p>}
+    </details>
+    <p>Transfer suppliers, material records and open invoices with their orders, receipts and payment history. Closed records remain available in past rounds. Finance pays scheduled amounts before the switch.</p>
+    {!choice ? <p>Order another ERP to try a transfer. Buying a system leaves the register where it is.</p> : <>
+      <label>Destination <select value={target} onChange={e => { setTarget(e.target.value); verify(false); }}>
+        {book.targets.map(o => <option key={o.key} value={o.key}>{system(invoices, o.key)} · Round {o.live}</option>)}
+      </select></label>
+      <h3>Trial transfer · no charge or changes</h3>
+      {book.owner === "erp" && <label><input type="checkbox" checked={verified} onChange={e => verify(e.target.checked)} /> Link supplier codes, convert dollars to cents and quantities to thousandths</label>}
+      {trial.blocked ? <p role="alert">{trial.blocked}</p> : <>
+        <p>{trial.count} invoices · {money(trial.balance)} outstanding · balances agree by supplier.</p>
+        <table><thead><tr><th>Current field</th><th>Destination field</th></tr></thead>
+          <tbody>{trial.fields.map(([a,b]) => <tr key={a}><td>{a}<br/>{trial.sample?.[0][a]}</td><td>{b}<br/>{trial.sample?.[1][b]}</td></tr>)}</tbody></table>
+      </>}
+      <p>One-time IT cost {money(book.cost)}. {choice.ready ? "The switch takes effect at round close." : "Available from round " + choice.live + "."}</p>
+      <div className="ap-controls">
+        <button disabled={locked || saving || !choice.ready || !!trial.blocked || pending === target} onClick={() => submit(target, true)}>Plan transfer</button>
+        {pending && <button disabled={locked || saving} onClick={() => submit(null, true)}>Cancel transfer</button>}
+      </div>
+    </>}
+  </details>;
+}
+
+function Credit({ report, invoices }) {
+  const c = report.credit;
+  const move = c.transfer;
+  return <>
+    <h3>Supplier accounts · {system(invoices, c.owner)}</h3>
+    <div className="ap-stats">
+      <div>Opening payable<b>{money(c.opening)}</b></div>
+      <div>New invoices<b>+{money(c.recognized)}</b></div>
+      <div>Payments<b>−{money(report.settled)}</b></div>
+      <div>Closing payable<b>{money(c.closing)}</b>{c.open_count} open invoices</div>
+    </div>
+    <p>Half is due next round and the balance the round after. Amounts exclude disputed charges.</p>
+    {move && <details className="ap-reference"><summary>Transferred {money(move.imported)} from {system(invoices, move.source)} to {system(invoices, c.owner)}</summary>
+      <p>Trial balance {money(move.balance)} less {money(report.settled)} paid before transfer. {move.references.length} invoices moved. Closed invoices stayed in the archive. Transfer cost {money(move.fee)}.</p>
+      {move.references.map(ref => <div key={ref}>INV-{ref}</div>)}
+    </details>}
+    <details className="ap-reference"><summary>Balances by supplier and payment history</summary>
+      {Object.entries(c.suppliers).map(([k,v]) => <p key={k}>{invoices.suppliers[k] || k} · {v.count} open · {money(v.balance)}</p>)}
+      <h3>Payments this round</h3>
+      {c.payments.map(p => <p key={p.id}>INV-{p.invoice} · {money(p.amount)} · {system(invoices,p.owner)} · {p.posting}</p>)}
+      {!c.payments.length && <p>No payments due.</p>}
+    </details>
+  </>;
+}
+
+
+function Evidence({ row: r, supplier, invoices }) {
+  const payments = invoices.periods.flatMap(p => p.credit?.payments.filter(x => x.invoice === r.ref) || []);
+  const left = r.accepted - payments.reduce((sum,p) => sum + p.amount,0);
   return <details className="ap-doc">
     <summary><span><strong>INV-{r.ref}</strong> · {supplier}</span>
       <span>{r.actor} · {r.cleared ? "Approved" : "Review"}{r.issue ? " · " + r.issue + " error" : ""}</span>
@@ -34,7 +106,9 @@ function Evidence({ row: r, supplier }) {
     <p><strong>Reconciliation · </strong>{r.issue
       ? (r.cleared ? "Incorrect approval reversed. " : "Discrepancy confirmed. ") + money(r.amount - r.accepted) + " removed before payment."
       : r.cleared ? "Correct first-pass match." : "Finance verified the original amount."}
-      {" "}Paid {money(r.accepted)} · {r.minutes} min of staff time.</p>
+      {" "}{r.due ? "Recognized " : "Paid "}{money(r.accepted)} · {r.minutes} min of staff time.</p>
+    {r.due && <p>Final due date {r.due}. Outstanding after the latest close <strong>{money(left)}</strong>.
+      {payments.map(p => <span key={p.id}><br/>{p.paid} · {money(p.amount)} paid through {system(invoices,p.owner)} · {p.id}</span>)}</p>}
   </details>;
 }
 
@@ -60,6 +134,7 @@ function Report({ report: r, previous, invoices }) {
       <div>Finance time <b>{hours(r.minutes)}</b>{hours(Math.abs(saved))} {saved >= 0 ? "less" : "more"} than manual</div>
       <div>Overtime cost <b>{money(r.overtime)}</b>Included in unit running cost</div>
     </div>
+    {r.credit && <Credit report={r} invoices={invoices}/>}
     <p>Finance paid <strong>{money(r.settled)}</strong> for materials after reconciliation.
       {" "}{r.rows.filter(filters.Discrepancies).length} invoices needed corrections.
       {" "}{r.rows.filter(row => !row.online).length} required manual fallback.</p>
@@ -78,7 +153,7 @@ function Report({ report: r, previous, invoices }) {
       {Object.entries(filters).map(([f, fn]) => <option key={f} value={f}>{f} ({r.rows.filter(fn).length})</option>)}
     </select><input type="search" placeholder="Supplier or document ID" aria-label="Search invoices" value={query} onChange={e => setQuery(e.target.value)} /></div>
     {!visible.length && <p>No matching invoices.</p>}
-    {visible.map(row => <Evidence key={row.ref} row={row} supplier={name(row)} />)}
+    {visible.map(row => <Evidence key={row.ref} row={row} invoices={invoices} supplier={name(row)} />)}
   </>;
 }
 
@@ -119,25 +194,28 @@ export default function InvoiceOperations({ live, save, close }) {
     node.showModal();
     return () => node.close();
   }, []);
-  async function submit() {
+  async function submit(value, transfer = false) {
     setSaving(true);
     try {
-      await save(choice);
-      setStatus("Policy saved for the open round.");
-    } catch {
-      setStatus("Could not save. Reload Applications to check the latest plan.");
+      await save(transfer ? value : choice, transfer);
+      setStatus(transfer ? (value ? "Transfer saved for round close." : "Transfer cancelled.") : "Policy saved for the open round.");
+    } catch (error) {
+      const detail = error.response?.data?.detail;
+      setStatus(typeof detail === "string" ? detail : "Could not save. Reload Applications to check the latest plan.");
     } finally { setSaving(false); }
   }
   return <dialog ref={dialog} className="ap-ops" aria-labelledby="ap-title" onCancel={e => { e.preventDefault(); if (!saving) close(); }}>
     <header><h2 id="ap-title">Invoice operations</h2><button disabled={saving} onClick={close}>Close</button></header>
     <div className="ap-body">
+      {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
+      <span role="status">{status}</span>
       {invoices.dictionary && <DataDictionary data={invoices.dictionary}/>}
       <details className="ap-policy"><summary>AI policy · {policies[invoices.policy]}</summary>
         <p>Applies to future invoices routed to AI. The match score compares quantities and prices. It is not a probability. A lower threshold permits more approvals. Finance reconciles all payments.</p>
         <div className="ap-controls"><select aria-label="AI approval policy" disabled={locked || saving} value={choice} onChange={e => { setChoice(e.target.value); setStatus(""); }}>
           {Object.entries(policies).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
         </select><button disabled={locked || saving || invoices.policy === choice} onClick={submit}>{locked ? "Locked" : saving ? "Saving…" : "Save policy"}</button></div>
-        <span role="status">{status}</span>
+
       </details>
       {index < 0 ? <p>Close the first round to see supplier invoices, matching performance and Finance workload.</p> : <>
         <select aria-label="Closed round" value={index} onChange={e => setIndex(Number(e.target.value))}>

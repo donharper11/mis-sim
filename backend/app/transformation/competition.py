@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import payables, operations
+from app.transformation import payables, operations, invoice_register
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
 
@@ -114,6 +114,7 @@ class FirmState:
     survival_warning: bool = False
     # Old serialized firms lack this field and keep their original scoring.
     ap_version: int = 0
+    register: dict[str, Any] | None = None
     ap_policy: str = "review"
     ap_last_rate: float = 0.70
 
@@ -464,6 +465,7 @@ def new_section(pack: dict[str, Any],
             }
         firm = FirmState(
             key=key, name=team_name, strategy=strategy, ap_version=1,
+            register=invoice_register.start(pack) if pack.get(operations.SETTING) == operations.PROFILE else None,
             objectives=objectives, err=dict(initial_err),
             attributes=start_attrs,
             opening_profile=str(team_name) if profile else "",
@@ -748,6 +750,8 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
     if "op" in decision:
         return dict(decision)
     d = decision
+    if "ap_transfer" in d:
+        return {"op": "ap_transfer", "choice": d["ap_transfer"]}
     if "ap_policy" in d:
         return {"op": "ap_policy", "choice": d["ap_policy"]}
     if "buy" in d:
@@ -848,7 +852,16 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     program_decisions = [d for d in decisions if d.get("op") == "program"]
     buy_decisions = [d for d in decisions if d.get("op") == "buy"]
     unknown = {d.get("op") for d in decisions} - {"strategy", "objectives", "data", "train_existing",
-                                                  "hire", "program", "buy", "ap_policy"}
+                                                  "hire", "program", "buy", "ap_policy", "ap_transfer"}
+    transfers = [d.get("choice") for d in decisions if d.get("op") == "ap_transfer"]
+    if transfers:
+        if len(transfers) != 1 or pack.get(operations.SETTING) != operations.PROFILE:
+            raise DecisionError("Choose one invoice destination in the credit pilot")
+        trace["ap_transfer"] = invoice_register.authorize(firm, round_no, transfers[0])
+        cost = trace["ap_transfer"]["fee"] / invoice_register.SCALE
+        spent += cost
+        _post(firm, round_no, "Invoice migration", [("change_expense", cost), ("cash", -cost)],
+              "operating", "ap_transfer")
     policies = [d.get("choice") for d in decisions if d.get("op") == "ap_policy"]
     if policies:
         if firm.ap_version != 1 or len(policies) != 1 or policies[0] not in payables.POLICIES:
@@ -1499,6 +1512,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
     traces: dict[str, dict[str, Any]] = {}
     for team in section.teams:
         traces[team.key] = _apply_team_decisions(pack, team, t, decisions.get(team.key, []))
+    credit_events = {team.key: invoice_register.prepare(team, t, traces[team.key].get("ap_transfer"))
+                     for team in section.teams if team.register}
     # External-effects hooks (existing 0.8 modules): budget debit, lead slips, cost events, notes.
     for team in section.teams:
         effects = effects_by_team.get(team.key) or {}
@@ -1574,6 +1589,10 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                           * opt.tier_effect * (1.0 + program_capture))
             offer = {}
             for cap in sorted(set(opt.caps) | set(opt.addon_caps)):
+                if team.register and cap in operations.AP_ROLES:
+                    owner = team.register["owner"]
+                    if owner == invoice_register.LEGACY or (cap == "ap_three_way_match" and opt.key != owner):
+                        continue
                 base = float(opt.caps.get(cap, 0.0))
                 level = min(1.0, base + float(opt.addon_caps.get(cap, 0.0)))
                 if level <= 0:
@@ -2167,6 +2186,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 team.ap_last_rate = report["rate"]
             kpis["ap_match"] = team.ap_last_rate
             contribs["ap_match"] = {}
+            if team.register:
+                invoice_register.close(team, report, credit_events[team.key])
             fw["payables"] = report
         # postings for operations and period costs
         cm = float(team.cost_multiplier)
@@ -2184,7 +2205,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         revenue = sold * price
         if revenue:
             _post(team, t, "Sales revenue", [("cash", revenue), ("revenue", -revenue)], "operating", "revenue")
-        if production_cost:
+        if production_cost and not team.register:
             _post(team, t, "Production materials", [("inventory", production_cost), ("cash", -production_cost)],
                   "operating", "production")
         if cogs:
@@ -2480,6 +2501,8 @@ def _firm_to_state(firm: FirmState) -> dict[str, Any]:
     data["ledger"] = firm.ledger.to_state()
     for name in ("governed", "cleansing", "audited"):
         data[name] = sorted(firm.__dict__[name])
+    if firm.register is None:
+        data.pop("register", None)
     data.pop("records", None)
     return data
 
@@ -2547,6 +2570,10 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
     teams = []
     for row in state.get("teams") or []:
         firm = _firm_from_state(row)
+        if bool(firm.register) != (pack.get(operations.SETTING) == operations.PROFILE):
+            raise DecisionError("Invoice register missing or unexpected")
+        if firm.register:
+            invoice_register.verify_opening(firm, int(state.get("round_no", 0)) + 1)
         if records_by_team is not None:
             firm.records = list(records_by_team.get(firm.key) or [])
         teams.append(firm)

@@ -1,5 +1,7 @@
 # Invoice operations pilot · Phase 1
 
+**New sections now use [supplier credit and explicit ERP transfer](invoice-transfer.md).** This page records the original v1 behavior and catalogue.
+
 This branch adds an optional six-system exercise and an enterprise data dictionary. It does not change an existing class. Use an isolated new section to try it. The full catalogue remains the default.
 
 ## Instructor walkthrough

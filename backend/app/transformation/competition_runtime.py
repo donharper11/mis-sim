@@ -88,8 +88,7 @@ def find_firm(content: dict[str, Any], competition_state: dict[str, Any] | None,
         for team in section.teams:
             if team.key == str(team_key):
                 return team
-        if section.teams:
-            return section.teams[0]
+        raise DecisionError("No operating records for this team")
     section = new_section(block(content), [{
         "key": str(team_key), "name": str(team_key), "strategy": strategy,
         "objectives": list(objectives or []),
@@ -119,7 +118,7 @@ def _legacy_preview(content: dict[str, Any], base_team: Team, round_number: int,
     preview.budget_left = 1000.0  # legacy economics are not authoritative for 0.9
     before = dict(preview.spend_lines)
     try:
-        apply_decisions(content, preview, round_number, [d for d in decisions if "ap_policy" not in d])
+        apply_decisions(content, preview, round_number, [d for d in decisions if "ap_policy" not in d and "ap_transfer" not in d])
     except LegacyDecisionError as exc:
         raise DecisionError(str(exc)) from exc
     return preview, before

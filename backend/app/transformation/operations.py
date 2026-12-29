@@ -6,7 +6,9 @@ from dataclasses import dataclass
 
 from app.transformation.model import DecisionError
 
-PROFILE = "invoice_operations_v1"
+OLD_PROFILE = "invoice_operations_v1"
+PROFILE = "invoice_operations_v2"
+PROFILES = (OLD_PROFILE, PROFILE)
 SETTING = "operations_profile"
 ERP = ("kingdee", "custom_erp")
 HOSTS = ("onprem", "cloud")
@@ -99,7 +101,7 @@ def supports(content):
 def configure(content, profile):
     if profile is None:
         return content
-    if profile != PROFILE or not supports(content):
+    if profile not in PROFILES or not supports(content):
         raise DecisionError("This case cannot run the selected invoice exercise.")
     block = content["competition"]
     fields = content["decision_fields"]
@@ -160,7 +162,7 @@ def configure(content, profile):
         lab=dict(content["lab"], modules=modules),
         decision_fields=dict(fields, addons=definitions),
         competition=dict(
-            block, options=rules, addons=addons, operations_profile=PROFILE
+            block, options=rules, addons=addons, operations_profile=profile
         ),
     )
 
@@ -168,7 +170,7 @@ def configure(content, profile):
 def check_purchase(block, key, addons):
     if block.get(SETTING) is None:
         return
-    if block[SETTING] != PROFILE or key not in PRODUCTS:
+    if block[SETTING] not in PROFILES or key not in PRODUCTS:
         raise DecisionError("Choose one of the six systems in the invoice exercise.")
     if not isinstance(addons, dict):
         raise DecisionError("Choose add-ons for this system.")
@@ -181,7 +183,7 @@ def check_purchase(block, key, addons):
 
 def restrict(block, strengths, sources, live):
     """An employee, programme or external bonus cannot stand in for a live system."""
-    if block.get(SETTING) != PROFILE:
+    if block.get(SETTING) not in PROFILES:
         return
     for cap, allowed in AP_ROLES.items():
         source = sources.get(cap)

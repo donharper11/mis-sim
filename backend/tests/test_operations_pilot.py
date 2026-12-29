@@ -92,12 +92,15 @@ def test_start_plan_advance_reload(tmp_path, monkeypatch):
                     assert resp.json()["budget"]["problem"] is None
                     return resp.json()
 
-                async def save(cmd):
+                async def save(cmd, revision=0):
                     with patch.object(settings, "DATABASE_URL", db_url):
                         return await client.patch(
                             url,
                             headers=student,
-                            json=dict(expected_revision=0, commands=[cmd]),
+                            json=dict(
+                                expected_revision=revision,
+                                commands=cmd if isinstance(cmd, list) else [cmd],
+                            ),
                         )
 
                 view = await get()
@@ -115,16 +118,38 @@ def test_start_plan_advance_reload(tmp_path, monkeypatch):
                     assert (await save(cmd)).status_code == 422
                 assert (await get())["revision"] == 0
                 for t in range(1, 6):
+                    transfer = dict(
+                        key="ap_transfer", op="model_ap_transfer", choice="kingdee"
+                    )
+                    if t in (2, 3):
+                        preview = (await get())["competition"]["payables"]["register"]
+                        target = preview["targets"][0]
+                        assert target["ready"] == (t == 3)
+                        assert "blocked" in target["trials"][0]
+                        assert target["trials"][1]["balance"] == preview["balance"] > 0
+                        if t == 2:
+                            assert (await save(transfer)).status_code == 422
                     cmd = {
                         1: buy("kingdee", addons={"automation": 100}),
-                        3: buy("ai_invoice"),
+                        3: [
+                            buy("ai_invoice"),
+                            transfer,
+                        ],
                     }.get(t)
                     if cmd:
                         saved = await save(cmd)
                         assert saved.status_code == 200, saved.text
                         assert saved.json()["budget"]["problem"] is None
                     view = await get()
+                    if t == 3:
+                        assert (
+                            view["competition"]["payables"]["register"]["planned"]
+                            == "kingdee"
+                        )
+                        assert (await save([])).status_code == 409
                     lock = service.lock(iid, tid, t, view["revision"])
+                    if t == 3:
+                        assert (await save([], lock.locked_revision)).status_code == 409
                     result = service.advance(iid, tid, t, lock.locked_revision)
                     report = result["transformation"]["record"]["payables"]
                     if t < 3:
@@ -187,6 +212,8 @@ def test_placement_gate_and_live_sources(content, host):
             8: ("ai_invoice", {}),
         }.get(t)
         ds = model_decisions([buy(item[0], addons=item[1])]) if item else []
+        if t == 7:
+            ds.append({"ap_transfer": "custom_erp"})
         state, results = run_section_competition(
             profile,
             [1, 2],

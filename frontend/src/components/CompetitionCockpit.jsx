@@ -27,6 +27,7 @@ const INCOME_LABELS = [
 const BALANCE_LABELS = [
   ["cash", "Cash"], ["inventory", "Inventory"], ["systems_gross", "Systems at cost"],
   ["accum_depreciation", "Accumulated depreciation"], ["assets", "Total assets"],
+  ["trade_payable", "Supplier invoices payable"], ["receipt_accrual", "Goods received awaiting invoice"],
   ["capex_payable", "Capex payable"], ["emergency_debt", "Emergency debt"],
   ["liabilities", "Total liabilities"], ["contributed_capital", "Board grants"],
   ["retained_earnings", "Retained earnings"], ["equity", "Total equity"],
@@ -106,7 +107,7 @@ function StatementTables({ record }) {
           <h5>Balance sheet</h5>
           <table className="cc-table cc-table--numbers">
             <tbody>
-              {BALANCE_LABELS.map(([key, text]) => (
+              {BALANCE_LABELS.filter(([key]) => !["trade_payable", "receipt_accrual"].includes(key) || key in balance).map(([key, text]) => (
                 <tr key={key} className={key === "assets" || key === "equity" ? "cc-row-strong" : ""}>
                   <td>{text}</td>
                   <td>{key === "accum_depreciation" ? money(-(balance[key] || 0)) : money(balance[key])}</td>
