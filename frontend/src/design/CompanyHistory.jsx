@@ -6,6 +6,9 @@ const PAGE = 12;
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const rate = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
 const labels = {
+  shipment_id: "Shipment ID", collection_id: "Collection ID", origin: "Order round", due_period: "Due round",
+  price_cents: "Unit price", net_cents: "Net invoice", credit_cents: "Damage credit",
+  fee_cents: "Collections fee", overdue_cents: "Overdue", open_milli: "Open units",
   period: "Round", opening_milli: "Opening raw stock", received_milli: "Warehouse receipts",
   issued_milli: "Issued to production", finished_open_milli: "Opening finished goods",
   warehouse_milli: "Warehouse receipt (units)", raw_cents: "Raw material value", finished_cents: "Finished goods value",
@@ -19,6 +22,23 @@ const labels = {
   record_system: "System of record", total_minutes: "Total minutes", paid_cents: "Payments",
 };
 const displayName = key => labels[key] || key.replace(/_(cents|milli)$/, "").replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+const salesTables = ["sales_results", "customer_orders", "sales_invoices", "collections"];
+const links = {
+  invoices: { invoice_id: "events" },
+  payments: { invoice_id: "events" },
+  customer_orders: { shipment_id: "sales_invoices" },
+  sales_invoices: { order_id: "customer_orders", invoice_id: "collections" },
+  collections: { invoice_id: "sales_invoices" },
+};
+function columnLabel(table, col) {
+  if (table === "sales_results") {
+    if (col === "opening_milli") return "Opening orders";
+    if (col === "ordered_milli") return "New orders";
+    if (col === "opening_cents") return "Opening receivables";
+    if (col === "closing_cents") return "Closing receivables";
+  }
+  return displayName(col);
+}
 const normalize = value => String(value ?? "").toLowerCase().replaceAll("-", "_").trim();
 const money = cents => usd.format(cents / 100);
 
@@ -32,7 +52,7 @@ function formatCell(key, value, invoices) {
   if (["system", "record_system", "paying_system", "host", "destination", "migration_source", "migration_target"].includes(key)) {
     return value === "erp" ? "Sage 300" : invoices.names?.[value] || displayName(value);
   }
-  if (key.endsWith("_id") || key === "journal" || key === "due_date") return value;
+  if (key === "customer" || key.endsWith("_id") || key === "journal" || key === "due_date") return value;
   return typeof value === "string" ? displayName(value) : value;
 }
 
@@ -60,7 +80,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
       signal: request.signal, params: { team_id: teamId, through_round: through || undefined },
     }).then(({ data }) => {
       if (request.signal.aborted) return;
-      if (![1, 2, 3].includes(data?.schema_version) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
+      if (![1, 2, 3, 4].includes(data?.schema_version) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
       if (!through) setLastRound(data.through_round);
       setSnapshot(data);
     }).catch(() => {
@@ -96,6 +116,18 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
     ));
   }, [snapshot, table, query, invoices]);
   const start = page * PAGE;
+  const sales = salesTables.includes(table?.key);
+  const totals = sales && snapshot.tables.find(t => t.key === "sales_results")?.rows.at(-1);
+
+  function cell(row, col) {
+    const destination = links[table.key]?.[col];
+    if (!destination || !row[col]) return formatCell(col, row[col], invoices);
+    const target = snapshot.tables.find(t => t.key === destination);
+    if (!target || !target.rows.some(item => item[col] === row[col])) return row[col];
+    return <button className="co-jump" disabled={downloading} title={"Show related " + target.label.toLowerCase()} onClick={() => {
+      setKey(destination); setQuery(row[col]); move(0); results.current.scrollLeft = 0;
+    }}>{row[col]}</button>;
+  }
 
   function move(next) {
     setPage(next);
@@ -150,6 +182,12 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
       !snapshot.through_round ? <p>Company data will be available after the first round closes.</p> :
       table && <>
         <div className="co-summary">
+          {sales ? totals && <>
+            <span>Round {totals.period} sales <strong>{money(totals.revenue_cents)}</strong></span>
+            <span>Collected <strong>{money(totals.collected_cents)}</strong></span>
+            <span>Receivables <strong>{money(totals.closing_cents)}</strong></span>
+            <span>Overdue <strong>{money(totals.overdue_cents)}</strong></span>
+          </> : <>
           <span>Invoices <strong>{snapshot.controls.invoice_count}</strong></span>
           <span>Payments <strong>{money(snapshot.controls.paid_cents)}</strong></span>
           <span>Closing payable <strong>{money(snapshot.controls.closing_cents)}</strong></span>
@@ -157,23 +195,22 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
             <span>Awaiting verification ({snapshot.controls.backlog_count}) <strong>{money(snapshot.controls.accrual_closing_cents)}</strong></span>
             <span>Overdue ({snapshot.controls.late_count}) <strong>{money(snapshot.controls.late_cents)}</strong></span>
           </>}
+          </>}
         </div>
         <label className="co-search">Search {table.label.toLowerCase()}
           <input type="search" value={query} placeholder="Document ID or keyword"
             onChange={e => { setQuery(e.target.value); move(0); }} />
         </label>
+        {sales && <p>Quantities are in units. Follow a shipment to its invoice and any collection through the selected round. Carried orders retain their original order ID.</p>}
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}
         {table.key === "events" && <p>Search by invoice, order, receipt or payment ID to trace its history. A transfer moves an existing balance. Add amounts only within one event type.</p>}
         {rows.length ? <>
           <div className="co-grid" role="region" tabIndex={0} aria-label={table.label} ref={results}>
             <table aria-label={table.label + " through round " + snapshot.through_round}>
-              <thead><tr>{columns.map(col => <th key={col} scope="col">{displayName(col)}</th>)}</tr></thead>
+              <thead><tr>{columns.map(col => <th key={col} scope="col">{columnLabel(table.key, col)}</th>)}</tr></thead>
               <tbody>{rows.slice(start, start + PAGE).map((row, i) =>
                 <tr key={start + i}>{columns.map(col =>
-                  <td key={col}>{col === "invoice_id" && row[col] && table.key !== "events" ?
-                    <button className="co-jump" disabled={downloading} title="Show related events" onClick={() => {
-                      setKey("events"); setQuery(row[col]); move(0); results.current.scrollLeft = 0;
-                    }}>{row[col]}</button> : formatCell(col, row[col], invoices)}</td>)}</tr>)}</tbody>
+                  <td key={col}>{cell(row, col)}</td>)}</tr>)}</tbody>
             </table>
           </div>
           <div className="co-pages">

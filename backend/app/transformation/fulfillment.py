@@ -1,0 +1,178 @@
+"""Quarterly customer orders, stock reservations, dispatch and damaged returns.
+
+The stock ledger issues all shipped units. Damaged returns receive a credit
+but are not resalable. A new order can wait one quarter at its original price.
+"""
+
+import re
+from fractions import Fraction
+
+LOT_MILLI = 10_000
+MANUAL_LIMIT = 380_000
+CONNECTED_LIMIT = 520_000
+_BACKLOG_FIELDS = {
+    "order_id",
+    "customer",
+    "segment",
+    "origin",
+    "price_cents",
+    "open_milli",
+}
+
+
+def _token(key):
+    if not isinstance(key, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", key):
+        raise ValueError("Invalid team or segment key")
+    return key.replace("-", "%2D")
+
+
+def _integer(value, minimum=0):
+    if type(value) is not int or value < minimum:
+        raise ValueError("Invalid fulfillment quantity, period or price")
+
+
+def _order(firm, origin, segment, lot, price, quantity):
+    key = f"{_token(segment)}-{lot:03}"
+    return dict(
+        order_id=f"SO-{firm}-{origin:02}-{key}",
+        customer=f"C-{firm}-{key}",
+        segment=segment,
+        origin=origin,
+        price_cents=price,
+        open_milli=quantity,
+    )
+
+
+def _validate_backlog(firm, period, backlog):
+    if not isinstance(backlog, list):
+        raise ValueError("Expected a backlog list")
+    last_lot = {}
+    for order in backlog:
+        if not isinstance(order, dict) or order.keys() != _BACKLOG_FIELDS:
+            raise ValueError("Invalid backlog fields")
+        _integer(order["origin"], 1)
+        _integer(order["price_cents"], 1)
+        _integer(order["open_milli"], 1)
+        if order["origin"] != period - 1 or order["open_milli"] > LOT_MILLI:
+            raise ValueError("Stale or oversized backlog order")
+        segment = order["segment"]
+        lot = _verify_order(firm, order)
+        if lot <= last_lot.get(segment, 0):
+            raise ValueError("Duplicate or misordered backlog document")
+        last_lot[segment] = lot
+
+
+def _verify_order(firm, order):
+    ref = order.get("order_id")
+    if not isinstance(ref, str) or not re.fullmatch(
+        r"[0-9]{3,}", ref.rsplit("-", 1)[-1]
+    ):
+        raise ValueError("Invalid order ID")
+    lot = int(ref.rsplit("-", 1)[-1])
+    _integer(lot, 1)
+    expected = _order(firm, order["origin"], order.get("segment"), lot, 0, 0)
+    if ref != expected["order_id"] or order.get("customer") != expected["customer"]:
+        raise ValueError("Foreign or inconsistent customer order")
+    return lot
+
+
+def _shipment(order_id, period):
+    return f"SH-{order_id}-{period:02}"
+
+
+def verify_ids(firm, period, row):
+    """Verify a shipment or saved invoice and return its customer lot number."""
+    _integer(period, 1)
+    if not isinstance(row, dict) or "shipment_id" not in row:
+        raise ValueError("Incomplete fulfillment row")
+    _integer(row.get("origin"), 1)
+    if row["origin"] not in (period - 1, period):
+        raise ValueError("Invalid customer order period")
+    lot = _verify_order(_token(firm), row)
+    expected = _shipment(row["order_id"], period)
+    if "shipped_milli" in row:
+        _integer(row["shipped_milli"])
+        if not row["shipped_milli"]:
+            expected = None
+    elif row.get("invoice_id") != "AR-" + expected:
+        raise ValueError("Invalid invoice reference")
+    if row["shipment_id"] != expected:
+        raise ValueError("Invalid shipment reference")
+    return lot
+
+
+def _new_orders(firm, period, demand, price):
+    # Spread each segment's arrivals evenly across the quarter. A stable tie
+    # break prevents dictionary insertion order deciding who gets scarce stock.
+    queue = []
+    for segment, qty in demand.items():
+        _token(segment)
+        _integer(qty)
+        n = (qty + LOT_MILLI - 1) // LOT_MILLI
+        for i in range(n):
+            quantity = qty * (i + 1) // n - qty * i // n
+            order = _order(firm, period, segment, i + 1, price, quantity)
+            queue.append((Fraction(2 * i + 1, 2 * n), segment, order))
+    return [order for _, _, order in sorted(queue)]
+
+
+def fulfill(
+    firm, period, demand_milli, backlog, available_milli, price_cents, connected
+):
+    """Allocate physical stock FIFO. Summary ordered_milli excludes opening orders."""
+    firm = _token(firm)
+    _integer(period, 1)
+    _integer(available_milli)
+    _integer(price_cents, 1)
+    if type(connected) is not bool or not isinstance(demand_milli, dict):
+        raise ValueError("Expected a boolean connection and demand by segment")
+    _validate_backlog(firm, period, backlog)
+    fresh = _new_orders(firm, period, demand_milli, price_cents)
+    opening = sum(o["open_milli"] for o in backlog)
+    ordered = sum(demand_milli.values())
+    # Manual paperwork delays 6% of work even below the warehouse ceiling.
+    capacity = (
+        CONNECTED_LIMIT
+        if connected
+        else min(MANUAL_LIMIT, ((opening + ordered) * 94 + 99) // 100)
+    )
+    damage_interval = 500 if connected else 100
+    rows, carry = [], []
+    shipped = returned = 0
+    for order in backlog + fresh:
+        qty = order["open_milli"]
+        reserved = min(qty, available_milli)
+        available_milli -= reserved
+        picked = min(reserved, capacity)
+        capacity -= picked
+        shipped += picked
+        # Round across all dispatches so splitting a lot cannot erase damage.
+        damaged = shipped // damage_interval - returned
+        returned += damaged
+        left = qty - picked
+        waiting = left if order["origin"] == period else 0
+        if waiting:
+            carry.append(dict(order, open_milli=waiting))
+        rows.append(
+            dict(
+                order,
+                ordered_milli=qty,
+                reserved_milli=reserved,
+                picked_milli=picked,
+                shipped_milli=picked,
+                cancelled_milli=left - waiting,
+                open_milli=waiting,
+                returned_milli=damaged,
+                shipment_id=_shipment(order["order_id"], period) if picked else None,
+            )
+        )
+    return dict(
+        rows=rows,
+        backlog=carry,
+        ordered_milli=ordered,
+        shipped_milli=shipped,
+        open_milli=sum(o["open_milli"] for o in carry),
+        cancelled_milli=sum(r["cancelled_milli"] for r in rows),
+        returned_milli=returned,
+        opening_milli=opening,
+    )

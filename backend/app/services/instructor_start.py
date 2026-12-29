@@ -88,7 +88,7 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
     return payload, pack
 
 
-async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False):
+async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False):
     section_id = await session.scalar(select(SimulationInstance.section_id).where(SimulationInstance.instance_id == instance_id))
     if section_id is None:
         raise PlatformNotFound(f"Simulation instance {instance_id} was not found")
@@ -107,6 +107,8 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         raise InvalidStart("Choose a strategy from this section's registered case for every team.")
     settings = dict(instance.settings or {})
     settings.pop(operations.SETTING, None)
+    if sales_pilot and not stock_pilot:
+        raise InvalidStart("Order to cash requires the physical inventory pilot.")
     if stock_pilot and not workforce_pilot:
         raise InvalidStart("Physical inventory requires the Finance staffing pilot.")
     if workforce_pilot and not invoice_pilot:
@@ -117,6 +119,8 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         settings[operations.SETTING] = operations.WORKFORCE_PROFILE if workforce_pilot else operations.PROFILE
     if stock_pilot:
         settings[operations.SETTING] = operations.STOCK_PROFILE
+    if sales_pilot:
+        settings[operations.SETTING] = operations.SALES_PROFILE
     instance.settings = settings
     service = SimulationService(session.get_bind(), pack)
     for team_id in sorted(strategies):

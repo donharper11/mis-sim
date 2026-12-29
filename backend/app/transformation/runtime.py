@@ -82,7 +82,7 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 field: command.get(field) for field in
                 ("ownership", "access", "quality_gate", "retention", "audit_cadence")
             }})
-        elif op in ("model_ap_staff", "model_ap_lifecycle", "model_stock_count"):
+        elif op in ("model_ap_staff", "model_ap_lifecycle", "model_stock_count", "model_collections"):
             first.append({op.removeprefix("model_"): command["choice"]})
         elif op == "model_ap_parallel":
             first.append({"ap_parallel": command["choice"], "host": command.get("target")})
@@ -167,7 +167,9 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
         except GovernanceError as exc:
             raise DecisionError(str(exc)) from exc
     profile = content.get("competition", {}).get(operations.SETTING)
-    if profile != operations.STOCK_PROFILE and any("stock_count" in d for d in decisions):
+    if profile != operations.SALES_PROFILE and any("collections" in d for d in decisions):
+        raise DecisionError("Customer collections require the order to cash pilot")
+    if profile not in operations.STOCK_PROFILES and any("stock_count" in d for d in decisions):
         raise DecisionError("Stock counts require the physical inventory pilot")
     if profile not in operations.WORKFORCE_PROFILES and any({"ap_staff","ap_parallel","ap_lifecycle"}.intersection(d) for d in decisions):
         raise DecisionError("These decisions require the Finance staffing pilot")

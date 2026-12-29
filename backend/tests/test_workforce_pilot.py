@@ -17,7 +17,7 @@ from app.transformation import operations
 
 
 @asynccontextmanager
-async def _section(tmp_path, monkeypatch, *, stock=False):
+async def _section(tmp_path, monkeypatch, *, stock=False, sales=False):
     monkeypatch.setattr(rc, "PACK", PACK)
     engine, factory, data = await rc._fixture(tmp_path)
     db_url = f"sqlite:///{data['db_path']}"
@@ -69,12 +69,18 @@ async def _section(tmp_path, monkeypatch, *, stock=False):
                     dict(team_id=tid, strategy_key="cost_leadership") for tid in headers
                 ],
             )
-            if stock:
+            if stock or sales:
                 body["stock_pilot"] = True
                 missing_staff = await client.post(
                     start, headers=owner, json=dict(body, workforce_pilot=False)
                 )
                 assert missing_staff.status_code == 422
+            if sales:
+                body["sales_pilot"] = True
+                missing_stock = await client.post(
+                    start, headers=owner, json=dict(body, stock_pilot=False)
+                )
+                assert missing_stock.status_code == 422
             invalid = await client.post(
                 start, headers=owner, json=dict(body, invoice_pilot=False)
             )
@@ -84,6 +90,8 @@ async def _section(tmp_path, monkeypatch, *, stock=False):
             async with factory() as session:
                 instance = await session.get(SimulationInstance, iid)
                 profile = "invoice_operations_v5" if stock else "invoice_operations_v4"
+                if sales:
+                    profile = "invoice_operations_v6"
                 assert instance.settings[operations.SETTING] == profile
             yield client, SimulationService(sync, data["runtime"]), iid, headers
     finally:

@@ -30,3 +30,6 @@
 .ap-stock tbody th { background:transparent; font-weight:500 }
 .ap-stock tbody tr:nth-last-child(2) > * { background:#f4f5f7; font-weight:650 }
 @media(max-width:520px){.ap-stock td,.ap-stock th{padding:6px 3px;font-size:12px}}
+.ap-sales { margin-top:14px }
+.ap-sales .ap-controls { margin-top:10px }
+.ap-sales .ap-doc p { margin:0 0 10px }

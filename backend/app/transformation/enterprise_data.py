@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 from dataclasses import dataclass
 
-from app.transformation.operations import INHERITED, PRODUCTS, SETTING
+from app.transformation.operations import INHERITED, PRODUCTS, SETTING, SALES_PROFILE
 
 
 @dataclass(frozen=True)
@@ -150,7 +150,7 @@ def reference(content):
     """An allowlisted reference. Never serialize team facts, aliases or hidden errors."""
     assets = {row["key"]: row["name"] for row in content["baseline"]["assets"]}
     names = {**assets, **{k: v["name"] for k, v in content["options"].items()}}
-    return {
+    result = {
         "version": content["competition"][SETTING],
         "records": [
             dict(
@@ -184,6 +184,54 @@ def reference(content):
             for key, product in {**INHERITED, **PRODUCTS}.items()
         ],
     }
+
+    if result["version"] == SALES_PROFILE:
+        from .sales import COLUMNS
+
+        for key, name, purpose in (
+            (
+                "customer_orders",
+                "Customer order and shipment",
+                "Trace each order across rounds. Match shipment ID to the customer invoice. Remaining units can carry forward once.",
+            ),
+            (
+                "sales_invoices",
+                "Customer invoice",
+                "Subtract damage credits from the shipped value. Match the invoice ID to a later payment.",
+            ),
+            (
+                "collections",
+                "Customer collection",
+                "Trace a customer's cash payment to one sales invoice.",
+            ),
+        ):
+            fields = []
+            for field in COLUMNS[key]:
+                kind = (
+                    "USD cents"
+                    if field.endswith("_cents")
+                    else "Thousandths of a unit"
+                    if field.endswith("_milli")
+                    else "Round number"
+                    if field in ("origin", "period", "due_period")
+                    else "Text"
+                )
+                fields.append(
+                    dict(
+                        key=field,
+                        label=field.replace("_", " ").capitalize(),
+                        format=kind,
+                    )
+                )
+            result["records"].append(
+                dict(key=key, name=name, purpose=purpose, fields=fields)
+            )
+            for system in result["systems"]:
+                if system["key"] in ("erp", "kingdee", "custom_erp") or (
+                    system["key"] == "integration" and key == "customer_orders"
+                ):
+                    system["records"].append(name)
+    return result
 
 
 def _valid(kind, value):

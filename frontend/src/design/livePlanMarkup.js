@@ -9,7 +9,7 @@ export const LIVE_PLAN_MARKUP = `
 <p class="pg-desc">{{planHeadingDesc}}</p>
 <sc-if value="{{planCostNote}}" hint-placeholder-val="{{ false }}"><p style="margin:3px 0 0;font-size:13px;color:#5B6B82;line-height:1.5">{{planCostNote}}</p></sc-if>
 </div>
-<sc-if value="{{hasInvoices}}"><button type="button" class="btn" onClick="{{showInvoices}}" style="border:1px solid #85B8FF;background:#E9F2FF;color:#0052CC">Invoice operations</button></sc-if>
+<sc-if value="{{hasInvoices}}"><button type="button" class="btn" onClick="{{showInvoices}}" style="border:1px solid #85B8FF;background:#E9F2FF;color:#0052CC">{{invoiceLabel}}</button></sc-if>
 <sc-if value="{{planShowBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{planBack}}" style="border:1px solid #DCDFE4;background:#fff;color:#172B4D">← Back</button></sc-if>
 <sc-if value="{{planIsList}}" hint-placeholder-val="{{ false }}"><sc-if value="{{planShowAdd}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{planAdd}}">+ {{planAddLabel}}</button></sc-if></sc-if>
 </header>

@@ -134,3 +134,7 @@ Join in order. First link staffing and preparation so the same minute cannot be 
 ## E3 delivery · 30 December 2026
 
 [Student scenario, assumptions and accounting audit](../docs/company-lab/inventory.md) · [schema 3](../CONTRACTS.md#purchasing-and-stock--schema-3). V5 applies recorded-stock planning before supplier clearing, constrains production by physical receipts and available flex, carries raw and finished balances, and reconciles material movements to Finance. The P4 comparison covers ten quarters of v4 and v5, a restart, and additional adverse and overproduction cases. Production completes within the quarter. Individual monthly work orders, longitudinal work in process and KPI recalibration remain open. E4 will address customer orders and collections.
+
+## E4 delivery · 30 December 2026
+
+[Order-to-cash exercise and paired runs](../docs/company-lab/order-to-cash.md) · [schema 4](../CONTRACTS.md#order-to-cash--schema-4). V6 joins competition demand to customer orders, available stock, picking capacity, shipments, damage credits, credit invoices, aging and collections. Ten quarters of quantity and receivable controls include a checkpoint restart. Paired runs separate the effect of service availability from collection policy. The sales register persists through AP ownership changes. Calibration, a separate packing process and discretionary customer credit remain open. E5 covers workforce, collaboration and BI investigations.

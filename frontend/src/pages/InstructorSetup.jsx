@@ -113,7 +113,7 @@ export default function InstructorSetup() {
       await apiClient.post(`/instructor/instances/${readiness.instance_id}/start`, {
         confirm_instance_id: readiness.instance_id,
         expected_pack_digest: readiness.pack_digest,
-        ...(start.invoicePilot && readiness.invoice_pilot_available ? { invoice_pilot: true, ...(["workforce", "stock"].includes(start.invoicePilot) ? { workforce_pilot: true, stock_pilot: start.invoicePilot === "stock" } : {}) } : {}),
+        ...(start.invoicePilot && readiness.invoice_pilot_available ? { invoice_pilot: true, ...(["workforce", "stock", "sales"].includes(start.invoicePilot) ? { workforce_pilot: true, stock_pilot: ["stock", "sales"].includes(start.invoicePilot), sales_pilot: start.invoicePilot === "sales" } : {}) } : {}),
         team_strategies: readiness.teams.map((team) => ({ team_id: team.team_id, strategy_key: start.choices[team.team_id] }))
       });
       setStart((previous) => ({ ...previous, confirm: false }));
@@ -321,11 +321,13 @@ export default function InstructorSetup() {
                     onChange={e => setStart({ ...start, invoicePilot: e.target.value === "full" ? false : e.target.value })}>
                     <option value="full">Full catalogue</option>
                     <option value="pilot">Invoice operations pilot · 6 systems</option>
+                    <option value="sales">Purchasing, inventory and order to cash · 6 systems</option>
                     <option value="stock">Purchasing, inventory and Finance · 6 systems</option>
                     <option value="workforce">Invoice operations with Finance staffing and migration · 6 systems</option>
                   </select>
-                  {start.invoicePilot === "stock" && <span className="muted-copy">Warehouse records drive purchasing. Teams can count raw materials and reconcile differences before the next plan.</span>}
-                  {["workforce", "stock"].includes(start.invoicePilot) && <span className="muted-copy">Finance capacity limits verification. Run both systems in parallel before switching. Unfinished work and overdue balances carry forward.</span>}
+                  {start.invoicePilot === "sales" && <span className="muted-copy">Teams ship customer orders on credit, handle returns and manage collections. Cash arrives in later rounds.</span>}
+                  {["stock", "sales"].includes(start.invoicePilot) && <span className="muted-copy">Warehouse records drive purchasing. Teams can count raw materials and reconcile differences before the next plan.</span>}
+                  {["workforce", "stock", "sales"].includes(start.invoicePilot) && <span className="muted-copy">Finance capacity limits verification. Run both systems in parallel before switching. Unfinished work and overdue balances carry forward.</span>}
                   {start.invoicePilot && <span className="muted-copy">All teams use the same six systems. Supplier balances carry forward. Teams decide when to transfer their records to a live ERP. The choice lasts for the section. Compare results only within this pilot.</span>}
                 </label>}
                 {start.readiness.teams.map((team) => <label key={team.team_id}>{team.name} — starting strategy
@@ -349,7 +351,7 @@ export default function InstructorSetup() {
       <div className="modal-dialog modal-body" role="dialog" aria-modal="true" aria-labelledby="start-confirm-heading" onClick={(event) => event.stopPropagation()}>
         <h3 id="start-confirm-heading">Start this simulation?</h3>
         <p>{selectedSection.section_name} · {selectedSection.instance.pack_key} · {start.readiness.total_rounds} rounds</p>
-        {start.invoicePilot && <p>Invoice operations pilot{start.invoicePilot === "stock" && " with purchasing, inventory and Finance"}{start.invoicePilot === "workforce" && " with Finance staffing and migration"} · Six systems for all teams</p>}
+        {start.invoicePilot && <p>Invoice operations pilot{start.invoicePilot === "sales" && " with inventory and order to cash"}{start.invoicePilot === "stock" && " with purchasing, inventory and Finance"}{start.invoicePilot === "workforce" && " with Finance staffing and migration"} · Six systems for all teams</p>}
         <ul>{start.readiness.teams.map((team) => <li key={team.team_id}>{team.name}: {start.readiness.strategies.find((strategy) => strategy.key === start.choices[team.team_id])?.label}</li>)}</ul>
         <div className="modal-actions">
           <button type="button" disabled={start.pending} onClick={() => setStart((previous) => ({ ...previous, confirm: false }))}>Cancel</button>

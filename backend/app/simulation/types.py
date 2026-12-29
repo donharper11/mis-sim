@@ -32,11 +32,11 @@ COMMAND_CATEGORIES = {
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
     "model_training": "transformation", "model_objectives": "transformation", "model_strategy": "transformation",
-    "model_governance": "transformation", "model_supply_chain": "transformation", "model_ap_policy": "transformation", "model_ap_transfer": "transformation", "model_ap_route": "transformation", "model_ap_parallel": "transformation", "model_ap_staff": "transformation", "model_stock_count": "transformation", "model_ap_lifecycle": "transformation",
+    "model_governance": "transformation", "model_supply_chain": "transformation", "model_ap_policy": "transformation", "model_ap_transfer": "transformation", "model_ap_route": "transformation", "model_ap_parallel": "transformation", "model_ap_staff": "transformation", "model_stock_count": "transformation", "model_collections": "transformation", "model_ap_lifecycle": "transformation",
     "model_request_response": "transformation", "model_program": "transformation",
     "model_lab": "transformation", "model_challenge_response": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_ap_transfer", "model_ap_route", "model_ap_parallel", "model_ap_staff", "model_stock_count", "model_ap_lifecycle", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_ap_transfer", "model_ap_route", "model_ap_parallel", "model_ap_staff", "model_stock_count", "model_collections", "model_ap_lifecycle", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
 MODEL_LAB_ACTIONS = {"buy", "configure", "test", "deploy"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
@@ -92,6 +92,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_ap_policy": ("choice",),
     "model_ap_transfer": ("choice",),
     "model_ap_route": ("choice",),
+    "model_collections": ("choice",),
     "model_stock_count": ("choice",),
     "model_ap_staff": ("choice",),
     "model_ap_parallel": ("choice",),
@@ -276,6 +277,8 @@ class CommandV1(StrictModel):
                         raise ValueError(f"{field} must be one of {', '.join(sorted(allowed))}")
             if self.op == "model_ap_route" and self.choice not in {"auto", "manual"}:
                 raise ValueError("invalid receipt route")
+            if self.op == "model_collections" and self.choice not in {"standard", "followup"}:
+                raise ValueError("invalid collection policy")
             if self.op == "model_stock_count" and self.choice != "count":
                 raise ValueError("invalid stock count")
             if self.op == "model_ap_staff" and self.choice not in {"lean", "standard", "support"}:

@@ -10,6 +10,7 @@ from app.transformation.company_history import (
     COLUMNS,
     WORKFORCE_COLUMNS,
     STOCK_COLUMNS,
+    SALES_COLUMNS,
     project,
 )
 
@@ -20,6 +21,10 @@ LABELS = {
     "receipt_history": "Receipt history",
     "round_results": "Round results",
     "stock": "Inventory movements",
+    "customer_orders": "Customer orders and shipments",
+    "sales_invoices": "Customer invoices",
+    "collections": "Customer payments",
+    "sales_results": "Sales and receivables",
 }
 SCHEMA = 1
 
@@ -44,13 +49,23 @@ def snapshot(
     pack_digest,
     workforce=None,
     stock=None,
+    sales=None,
 ):
     """Bind the visible prefix to its run. Newer closes never enter the ID."""
-    data = project(records, str(team_id), workforce=workforce, stock=stock)
+    data = project(records, str(team_id), workforce=workforce, stock=stock, sales=sales)
     stock = "stock" in data
     if workforce is None:
         workforce = stock or bool(records and records[0]["payables"]["version"] == 4)
-    fields = STOCK_COLUMNS if stock else WORKFORCE_COLUMNS if workforce else COLUMNS
+    sales = "sales_results" in data
+    fields = (
+        SALES_COLUMNS
+        if sales
+        else STOCK_COLUMNS
+        if stock
+        else WORKFORCE_COLUMNS
+        if workforce
+        else COLUMNS
+    )
     rounds = data["round_results"]
     if len(rounds) != len(records):
         raise ValueError("Incomplete round history")
@@ -78,8 +93,15 @@ def snapshot(
             "late_cents",
         ):
             controls[key] = rounds[-1][key] if rounds else 0
+    if sales:
+        last = data["sales_results"][-1] if rounds else {}
+        controls.update(
+            receivable_cents=last.get("closing_cents", 0),
+            customer_overdue_cents=last.get("overdue_cents", 0),
+            open_order_milli=last.get("open_milli", 0),
+        )
     result = dict(
-        schema_version=3 if stock else 2 if workforce else SCHEMA,
+        schema_version=4 if sales else 3 if stock else 2 if workforce else SCHEMA,
         through_round=len(records),
         tables=tables,
         controls=controls,

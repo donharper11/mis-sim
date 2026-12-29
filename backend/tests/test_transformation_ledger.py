@@ -98,8 +98,8 @@ def test_compact_state_round_trip_and_no_entry_duplication():
     ledger.post(1, "grant", [("cash", 1.5), ("contributed_capital", -1.5)], "financing", "grant")
     ledger.post(1, "rev", [("cash", 0.8), ("revenue", -0.8)], "operating", "revenue")
     state = ledger.to_state()
-    # Empty AP accounts are omitted to keep pre-credit checkpoints stable.
-    assert set(state["balances"]) == set(ACCOUNT_TYPES) - {"trade_payable", "receipt_accrual"}
+    # Empty AP and AR accounts are omitted to keep pre-credit checkpoints stable.
+    assert set(state["balances"]) == set(ACCOUNT_TYPES) - {"trade_payable", "receipt_accrual", "trade_receivable"}
     assert Ledger.from_state(state).balances == ledger.balances
     assert "entries" not in json.dumps(state)
     restored = Ledger.from_state(json.loads(json.dumps(state)))
@@ -120,5 +120,5 @@ def test_compact_state_preserves_nonzero_receipt_and_payable_balances():
     ledger.post(1, "receipts", [("inventory", 1.5), ("receipt_accrual", -1.5)], "noncash")
     ledger.post(1, "verified", [("receipt_accrual", 1), ("trade_payable", -1)], "noncash")
     state = json.loads(json.dumps(ledger.to_state()))
-    assert set(state["balances"]) == set(ACCOUNT_TYPES)
+    assert set(state["balances"]) == set(ACCOUNT_TYPES) - {"trade_receivable"}
     assert Ledger.from_state(state).balances == ledger.balances

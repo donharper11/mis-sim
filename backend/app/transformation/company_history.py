@@ -9,7 +9,13 @@ by type (invoice recognition, payment, or balance moved). Never sum across types
 import math
 import re
 
-from . import ap_capacity, invoice_register, physical_stock, purchasing
+from . import (
+    ap_capacity,
+    invoice_register,
+    physical_stock,
+    purchasing,
+    sales as customer_sales,
+)
 
 COLUMNS = {
     "invoices": (
@@ -141,25 +147,37 @@ STOCK_COLUMNS = {
 }
 
 
-def project(records, team_key, *, workforce=None, stock=None):
+SALES_COLUMNS = {**STOCK_COLUMNS, **customer_sales.COLUMNS}
+
+
+def project(records, team_key, *, workforce=None, stock=None, sales=None):
     """Return reconciled history or reject the entire inconsistent prefix."""
     if not isinstance(team_key, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", team_key):
         raise ValueError("Invalid team key")
     try:
+        if sales is None:
+            sales = bool(records and records[0]["payables"]["version"] == 6)
         if stock is None:
-            stock = bool(records and records[0]["payables"]["version"] == 5)
+            stock = sales or bool(records and records[0]["payables"]["version"] == 5)
         if workforce is None:
             workforce = stock or bool(
                 records and records[0]["payables"]["version"] == 4
             )
         if stock and not workforce:
             raise ValueError("Stock records require Finance history")
-        tables = _project(records, team_key, workforce, stock)
+        if sales and not stock:
+            raise ValueError("Sales records require physical inventory")
+        tables = _project(records, team_key, workforce, stock, sales)
+        if sales:
+            tables.update(customer_sales.history(records, team_key))
         # Never emit a nested record from an unexpected change in an input field.
         for name, rows in tables.items():
             for row in rows:
                 for field, cell in row.items():
-                    if name == "stock" and field == "counted":
+                    if (name, field) in (
+                        ("stock", "counted"),
+                        ("sales_results", "connected"),
+                    ):
                         continue
                     if cell is not None and type(cell) not in (str, int, float):
                         raise ValueError("Invalid company data cell")
@@ -206,13 +224,13 @@ def _event(
     )
 
 
-def _project(records, team_key, workforce, stock):
+def _project(records, team_key, workforce, stock, sales):
     movements = []
     physical = physical_stock.initial() if stock else None
     documents = {}
     queue = {}
     retry = 0
-    version = 5 if stock else 4 if workforce else 3
+    version = 6 if sales else 5 if stock else 4 if workforce else 3
     destinations = (
         ("custom_erp", "kingdee", "erp") if workforce else ("custom_erp", "kingdee")
     )

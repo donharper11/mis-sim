@@ -1528,6 +1528,7 @@ export function planVals(self, kind, opts) {
 
   return {
     planVisible: visible,
+    invoiceLabel: live?.invoices?.register?.sales ? "Orders and invoices" : "Invoice operations",
     hasInvoices: kind === "applications" && !!live?.invoices && !saving,
     showInvoices: () => self.props.openInvoices?.(self.props),
     planTitle: cfg.title, planTag: cfg.tag,

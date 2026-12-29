@@ -11,6 +11,7 @@ from typing import Any
 ACCOUNT_TYPES: dict[str, str] = {
     "cash": "asset",
     "inventory": "asset",
+    "trade_receivable": "asset",
     "systems_gross": "asset",
     "accum_depreciation": "asset",
     "trade_payable": "liability",
@@ -79,7 +80,7 @@ class Ledger:
         return self.balances.get(account, 0.0)
 
     def assets(self) -> float:
-        return sum(self.balances[a] for a in ("cash", "inventory", "systems_gross", "accum_depreciation"))
+        return sum(self.balances[a] for a in ("cash", "inventory", "systems_gross", "accum_depreciation", "trade_receivable"))
 
     def liabilities(self) -> float:
         return -sum(self.balances[a] for a in ("capex_payable", "emergency_debt", "trade_payable", "receipt_accrual"))
@@ -102,7 +103,7 @@ class Ledger:
     def to_state(self) -> dict[str, Any]:
         """Compact JSON state: cumulative balances only (entries live in the round record)."""
         return {"balances": {account: float(self.balances.get(account, 0.0)) for account in ACCOUNT_TYPES
-                             if account not in ("trade_payable", "receipt_accrual") or self.balance(account)}}
+                             if account not in ("trade_payable", "receipt_accrual", "trade_receivable") or self.balance(account)}}
 
     @classmethod
     def from_state(cls, state: dict[str, Any] | None) -> "Ledger":
@@ -164,6 +165,7 @@ class Ledger:
         return {
             "cash": self.balance("cash"),
             "inventory": self.balance("inventory"),
+            **({"trade_receivable": self.balance("trade_receivable")} if self.balance("trade_receivable") else {}),
             "systems_gross": self.balance("systems_gross"),
             "accum_depreciation": self.balance("accum_depreciation"),
             "assets": self.assets(),

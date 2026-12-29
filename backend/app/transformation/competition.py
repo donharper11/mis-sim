@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock
+from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
 
@@ -750,7 +750,7 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
     if "op" in decision:
         return dict(decision)
     d = decision
-    for key in ("stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"):
+    for key in ("collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"):
         if key in d:
             return {"op": key, "choice": d[key], "host": d.get("host")}
     if "ap_route" in d:
@@ -857,10 +857,16 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     program_decisions = [d for d in decisions if d.get("op") == "program"]
     buy_decisions = [d for d in decisions if d.get("op") == "buy"]
     unknown = {d.get("op") for d in decisions} - {"strategy", "objectives", "data", "train_existing",
-                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"}
+                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"}
+    policies = [d.get("choice") for d in decisions if d.get("op") == "collections"]
+    if policies:
+        if (pack.get(operations.SETTING) != operations.SALES_PROFILE or len(policies) != 1
+                or policies[0] not in ("standard", "followup")):
+            raise DecisionError("Select one collection policy in the order to cash pilot.")
+        firm.register["sales"]["policy"] = policies[0]
     counts = [d.get("choice") for d in decisions if d.get("op") == "stock_count"]
     if counts:
-        if pack.get(operations.SETTING) != operations.STOCK_PROFILE or counts != ["count"]:
+        if pack.get(operations.SETTING) not in operations.STOCK_PROFILES or counts != ["count"]:
             raise DecisionError("Choose one physical count in the inventory pilot.")
         trace["stock_count"] = True
     routes = [d.get("choice") for d in decisions if d.get("op") == "ap_route"]
@@ -2073,7 +2079,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "total_potential": total_potential_cur,
         }
 
-    stock_enabled = pack.get(operations.SETTING) == operations.STOCK_PROFILE
+    sales_enabled = pack.get(operations.SETTING) == operations.SALES_PROFILE
+    stock_enabled = pack.get(operations.SETTING) in operations.STOCK_PROFILES
     # 7. Production plan and supplier clearing
     # First compute forecast/plan per team (depends on potential sales + forecast accuracy)
     plant = c["plant"]
@@ -2085,7 +2092,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         forecast = forecast_q * market["potential_sales"] + (1.0 - forecast_q) * team.last_demand
         capacity_eff = float(plant["capacity0"]) * kpis["uptime"]
         target_stock = float(plant["safety_stock"]) * forecast
-        p0 = max(0.0, forecast + target_stock - team.inventory_units)
+        fw["backorders"] = 0.0
+        if sales_enabled:
+            sales.validate(team)
+            fw["backorders"] = sales.view(team.register, [])["open_milli"] / 1000
+        p0 = max(0.0, forecast + target_stock + fw["backorders"] - team.inventory_units)
         p0 = min(p0, capacity_eff)
         fw["forecast"] = forecast
         fw["capacity_eff"] = capacity_eff
@@ -2169,7 +2180,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                    + float(plant["flex_band_extra_per_cap"])
                    * (0.5 * fw["E"].get("process_automation", 0.0)
                       + 0.5 * fw["E"].get("mrp_planning", 0.0)))
-        flex = flex_operations(p0_planned, p0_limited, demand_potential, begin_inv, capacity_eff, band)
+        flex = flex_operations(p0_planned, p0_limited, demand_potential + fw["backorders"],
+                               begin_inv, capacity_eff, band)
         if team.ap_version:
             ap_inputs = dict(
                 period=t, firm=team.key, suppliers=alloc_rows, required=flex["production"] / yield_eff if yield_eff else 0,
@@ -2179,7 +2191,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             if stock_enabled:
                 report = purchasing.settle(team, t, goods, flex, p0_planned, yield_eff, demand_potential,
                                            raw_price * material_mult_actual,
-                                           traces[team.key].get("stock_count", False), ap_inputs)
+                                           traces[team.key].get("stock_count", False), ap_inputs,
+                                           customer_demand=market["demand"] if sales_enabled else None,
+                                           price=fw["price"])
         available_base = flex["available_base"]
         flex_up, flex_down = flex["flex_up"], flex["flex_down"]
         production, available = flex["production"], flex["available"]
@@ -2261,7 +2275,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             if pack.get(operations.SETTING) in operations.WORKFORCE_PROFILES:
                 ap_migration.close(team, report, credit_events[team.key], traces[team.key].get("ap_plan"))
                 if stock_enabled:
-                    report["version"] = 5
+                    report["version"] = 6 if sales_enabled else 5
             elif team.register:
                 invoice_register.close(team, report, credit_events[team.key])
             fw["payables"] = report
@@ -2279,7 +2293,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         # revenue posting (price known)
         price = fw["price"]
         revenue = sold * price
-        if revenue:
+        if sales_enabled:
+            customer = report["sales"]
+            revenue = customer["revenue_cents"] / invoice_register.SCALE
+            receivables.post(team.ledger, t, dict(customer, items=team.register["sales"]["items"]))
+        elif revenue:
             _post(team, t, "Sales revenue", [("cash", revenue), ("revenue", -revenue)], "operating", "revenue")
         if production_cost and not team.register:
             _post(team, t, "Production materials", [("inventory", production_cost), ("cash", -production_cost)],
@@ -2306,6 +2324,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 _post(team, t, "Warehouse count", [("unit_run_cost", count_cost), ("cash", -count_cost)],
                       "operating", "stock_count")
                 unit_run += count_cost
+        if sales_enabled:
+            unit_run += customer["fee_cents"] / invoice_register.SCALE
         carry_cost = end_inv_value * float(plant["carry_rate"])
         if carry_cost:
             _post(team, t, "Inventory carrying cost",
@@ -2657,7 +2677,11 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
         if bool(firm.register) != (pack.get(operations.SETTING) in operations.CREDIT_PROFILES):
             raise DecisionError("Invoice register missing or unexpected")
         if firm.register:
-            if ("stock" in firm.register) != (pack.get(operations.SETTING) == operations.STOCK_PROFILE):
+            if ("sales" in firm.register) != (pack.get(operations.SETTING) == operations.SALES_PROFILE):
+                raise DecisionError("Customer credit profile mismatch")
+            if "sales" in firm.register:
+                sales.validate(firm)
+            if ("stock" in firm.register) != (pack.get(operations.SETTING) in operations.STOCK_PROFILES):
                 raise DecisionError("Physical stock profile mismatch")
             if "stock" in firm.register:
                 purchasing.verify(firm)

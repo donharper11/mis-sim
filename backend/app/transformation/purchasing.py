@@ -6,7 +6,7 @@ The warehouse can copy dispatch quantities instead of the actual delivery.
 
 import math
 
-from . import physical_stock, payables
+from . import physical_stock, payables, sales
 from .invoice_register import SCALE
 
 COUNT_COST = 250_000
@@ -78,7 +78,19 @@ def split(key, ordered, sent, received, amount):
 
 
 def settle(
-    team, period, goods, flex, planned, yield_eff, demand, spot_price, counted, inputs
+    team,
+    period,
+    goods,
+    flex,
+    planned,
+    yield_eff,
+    demand,
+    spot_price,
+    counted,
+    inputs,
+    *,
+    customer_demand=None,
+    price=None,
 ):
     """Issue available material, spot-buy only for flex, and release cost on sale."""
     stock = team.register["stock"]
@@ -95,6 +107,11 @@ def settle(
         )
     available = stock["finished_milli"] + produced
     sold = min(math.floor(demand * 1000 + 1e-9), available)
+    if customer_demand is not None:
+        customer = sales.process(
+            team, period, customer_demand, price, available, inputs["delivery"]
+        )
+        sold = customer["shipped_milli"]
     amount = sum(g[3] for g in goods)
     report = payables.process(**inputs, cost=amount / SCALE, receipt_lots=goods)
     received = recorded = 0
@@ -146,4 +163,10 @@ def settle(
         end_inventory=closing["finished_milli"] / 1000,
         fill=min(1, sold / 1000 / demand) if demand else 1,
     )
+    if customer_demand is not None:
+        report["sales"] = customer
+        # Unfilled new orders remain open. Count lost units only upon cancellation.
+        flex["lost"] = customer["cancelled_milli"] / 1000
+        due = customer["opening_milli"] + customer["ordered_milli"]
+        flex["fill"] = sold / due if due else 1
     return report

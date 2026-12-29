@@ -83,6 +83,95 @@ function ServiceReport({ report, invoices }) {
 const staffing = { lean: "No overtime", standard: "Standard", support: "Extra support" };
 const actions = { parallel: "Run in parallel", switch: "Switch systems", rollback: "Return to previous system", retire: "Retire previous system", cancel: "End parallel run" };
 
+const collectionPolicies = { standard: "Standard", followup: "Follow-up" };
+
+function CollectionsPlan({ data, locked, saving, submit }) {
+  const [choice, setChoice] = useState(data.policy);
+  return <details className="ap-reference">
+    <summary>Order to cash · {collectionPolicies[data.policy]} collections</summary>
+    <p>Open orders {units(data.open_milli)} units · Customers owe {money(data.closing_cents)}, including {money(data.overdue_cents)} overdue.</p>
+    <p>Customer invoices fall due the round after shipment. Under standard collections some customers pay a round late. Follow-up collects all amounts due this round.</p>
+    <div className="ap-controls">
+      <select aria-label="Customer collections policy" disabled={locked || saving} value={choice} onChange={e => setChoice(e.target.value)}>
+        {Object.entries(collectionPolicies).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select>
+      <button disabled={locked || saving || choice === data.policy} onClick={() => submit(choice, "collections")}>Save collections policy</button>
+    </div>
+    <p>Follow-up fee this round · {money(data.fee_cents)}. The fee applies each round that starts with unpaid invoices. Revenue is recorded when goods ship, less credits for damage.</p>
+  </details>;
+}
+
+function SalesReport({ report, periods }) {
+  const { sales: s, period } = report;
+  const [filter, setFilter] = useState("Orders");
+  const [query, setQuery] = useState("");
+  const closed = periods.filter(p => p.sales && p.period <= period);
+  const payments = new Map(closed.flatMap(p => p.sales.collections.map(c => [c.invoice_id, c])));
+  const invoices = new Map(closed.flatMap(p => p.sales.invoices.map(i => [i.shipment_id, i])));
+  const shipments = new Map(closed.flatMap(p => p.sales.rows.filter(o => o.shipment_id).map(o => [o.shipment_id, o])));
+  const invoicesById = new Map([...invoices.values()].map(i => [i.invoice_id, i]));
+  const outstanding = [...invoices.values()].filter(i => i.net_cents > 0 && !payments.has(i.invoice_id));
+  const views = {
+    Orders: s.rows,
+    "Unfilled or cancelled": s.rows.filter(o => o.open_milli || o.cancelled_milli),
+    "Damage returns": s.rows.filter(o => o.returned_milli),
+    Receivables: outstanding,
+    Overdue: outstanding.filter(i => i.due_period <= period),
+    Collections: s.collections.map(c => invoicesById.get(c.invoice_id)),
+  };
+  const search = query.toLowerCase().trim();
+  const documents = views[filter].map(row => {
+    const invoice = row.invoice_id ? row : invoices.get(row.shipment_id);
+    const payment = payments.get(invoice?.invoice_id);
+    return { row, invoice, payment, order: row.invoice_id ? shipments.get(row.shipment_id) : row };
+  }).filter(({ row, invoice, payment }) =>
+    [row.customer, row.segment, row.order_id, row.shipment_id, invoice?.invoice_id, payment?.collection_id].join(" ").toLowerCase().includes(search));
+  return <details className="ap-reference ap-sales">
+    <summary>Order to cash · Round {period} · {money(s.revenue_cents)} net sales</summary>
+    <div className="ap-stats">
+      <div>Shipped<b>{units(s.shipped_milli)} units</b>{units(s.returned_milli)} returned</div>
+      <div>Collected<b>{money(s.collected_cents)}</b>{collectionPolicies[s.policy]} · {money(s.fee_cents)} fee</div>
+      <div>Receivables<b>{money(s.closing_cents)}</b>{money(s.closing_cents - s.overdue_cents)} not yet due</div>
+      <div>Overdue<b>{money(s.overdue_cents)}</b>{views.Overdue.length} invoices</div>
+    </div>
+    <p>{s.interruption && <strong>ERP feed interrupted · {faults[s.interruption]}. </strong>}{s.connected
+      ? "Connected ERP feed · Pick capacity 520 units. Damage rate 0.2%."
+      : "Manual picking · Up to 94% of the workload, capped at 380 units. Damage rate 1%."}</p>
+    <p>Opening orders {units(s.opening_milli)} units · New {units(s.ordered_milli)} · Carried forward {units(s.open_milli)} · Cancelled {units(s.cancelled_milli)}. Unfilled quantities carry forward once.</p>
+    <details>
+      <summary>How sales become cash</summary>
+      <p>A working ERP connection raises picking capacity from 94% of work capped at 380 units to 520 units. Delivery damage falls from 1% to 0.2%. Returned goods cannot be resold.</p>
+      <p>Sales invoices {money(s.gross_cents)} − damage credits {money(s.credit_cents)} = net sales {money(s.revenue_cents)}.</p>
+      <p>Opening receivables {money(s.opening_cents)} + net sales {money(s.revenue_cents)} − customer payments {money(s.collected_cents)} = closing receivables {money(s.closing_cents)}.</p>
+      <p>Invoices fall due one round after shipment. Receivables include both current and overdue amounts. Collections come from earlier shipments.</p>
+    </details>
+    <div className="ap-controls">
+      <select aria-label="Customer records" value={filter} onChange={e => setFilter(e.target.value)}>
+        {Object.entries(views).map(([key, rows]) => <option key={key} value={key}>{key} ({rows.length})</option>)}
+      </select>
+      <input type="search" aria-label="Search customer records" value={query} onChange={e => setQuery(e.target.value)} placeholder="Customer or document ID"/>
+    </div>
+    {!documents.length && <p>No matching customer records.</p>}
+    {documents.map(({ row, invoice: i, payment, order }) => <details className="ap-doc" key={row.invoice_id || row.order_id}>
+      <summary>
+        <span>{row.customer} · {row.invoice_id || row.order_id}</span>
+        <span>{row.invoice_id ? money(i.net_cents) : units(row.shipped_milli) + " units shipped"}
+          {row.returned_milli > 0 && " · Damage return"}{row.cancelled_milli > 0 && " · Cancelled balance"}</span>
+      </summary>
+      <p>{row.order_id} · {row.segment} · Ordered in round {row.origin}</p>
+      <p>Round {i?.period ?? period} · {order.origin === (i?.period ?? period) ? "Ordered" : "Carried in"} {units(order.ordered_milli)} units at {money(order.price_cents)} each · Reserved {units(order.reserved_milli)} · Picked {units(order.picked_milli)} · Shipped {units(order.shipped_milli)} · Open {units(order.open_milli)} · Cancelled {units(order.cancelled_milli)}.</p>
+      {order.ordered_milli > order.reserved_milli && <p>Stock unavailable for {units(order.ordered_milli - order.reserved_milli)} units.</p>}
+      {order.reserved_milli > order.picked_milli && <p>Picking capacity ran out with {units(order.reserved_milli - order.picked_milli)} reserved units waiting.</p>}
+      {order.returned_milli > 0 && <p>{units(order.returned_milli)} units returned for delivery damage.</p>}
+      {i ? <>
+        <p>Shipment {i.shipment_id} · Round {i.period}<br/>Invoice {i.invoice_id} · {money(i.gross_cents)} less {money(i.credit_cents)} credit = {money(i.net_cents)}.</p>
+        {i.net_cents === 0 ? <p>Fully credited. No payment due.</p> : <p>Due round {i.due_period} · {payment ? <>Collected {money(payment.amount_cents)} in round {payment.period} · {payment.collection_id}</> :
+          i.due_period <= period ? "Overdue at close" : "Not yet due at close"}</p>}
+      </> : <p>No shipment or invoice this round.</p>}
+    </details>)}
+  </details>;
+}
+
 function StockPlan({ data, locked, saving, submit }) {
   return <details className="ap-reference">
     <summary>Warehouse stock · {data.planned ? "Count scheduled" : "No count scheduled"}</summary>
@@ -98,7 +187,7 @@ function StockPlan({ data, locked, saving, submit }) {
   </details>;
 }
 
-function StockReport({ data: s }) {
+function StockReport({ data: s, sales }) {
   const correction = s.counted ? (s.variance_milli > 0 ? "+" : "") + units(s.variance_milli) : "No count";
   return <details className="ap-reference ap-stock">
     <summary>Warehouse · Round {s.period} · {s.counted ? "Count correction " + correction + " units" : "No physical count"}</summary>
@@ -108,7 +197,7 @@ function StockReport({ data: s }) {
       <tbody>
         <tr><th>Opening</th><td>{units(s.opening_milli)}</td><td>{units(s.finished_open_milli)}</td></tr>
         <tr><th>Added</th><td>{units(s.received_milli)} received</td><td>{units(s.produced_milli)} produced</td></tr>
-        <tr><th>Removed</th><td>{units(s.issued_milli)} issued</td><td>{units(s.sold_milli)} sold</td></tr>
+        <tr><th>Removed</th><td>{units(s.issued_milli)} issued</td><td>{units(s.sold_milli)} {sales ? "shipped" : "sold"}</td></tr>
         <tr><th>Count correction</th><td>{correction}</td><td>—</td></tr>
         <tr><th>Closing record</th><td>{units(s.recorded_milli)}</td><td>{units(s.finished_milli)}</td></tr>
         <tr><th>Closing value</th><td>{money(s.raw_cents)}</td><td>{money(s.finished_cents)}</td></tr>
@@ -341,6 +430,10 @@ function Report({ report: r, previous, invoices }) {
   const apps = [...new Set(Object.values(r.sources).map(key => invoices.names[key]).filter(Boolean))];
   const saved = r.manual - r.minutes;
   return <>
+    {r.sales && <>
+      <SalesReport report={r} periods={invoices.periods}/>
+      <h3>Supplier invoices · Round {r.period}</h3>
+    </>}
     <p>{apps.length ? "Contributing systems · " + apps.join(", ") : "Finance · Manual processing"}</p>
     <div className="ap-stats">
       <div>First-pass match <b>{r.rate == null ? "—" : (100 * r.rate).toFixed(1) + "%"}</b>
@@ -351,7 +444,7 @@ function Report({ report: r, previous, invoices }) {
         : <div>Finance time <b>{hours(r.minutes)}</b>{hours(Math.abs(saved))} {saved >= 0 ? "less" : "more"} than manual</div>}
       <div>Overtime cost <b>{money(r.overtime)}</b>Included in unit running cost</div>
     </div>
-    {r.stock && <StockReport data={r.stock}/>}
+    {r.stock && <StockReport data={r.stock} sales={r.sales}/>}
     {r.workforce && <WorkReport report={r} invoices={invoices}/>}
     {r.delivery && <ServiceReport report={r} invoices={invoices}/>}
     {r.credit && <Credit report={r} invoices={invoices}/>}
@@ -419,7 +512,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
     setSaving(true);
     try {
       await save(value, key, host);
-      const labels = { stock_count: value ? "Stock count scheduled." : "Stock count cancelled.", ap_route: "Delivery method saved.", ap_staff: "Finance staffing saved.", ap_policy: "Policy saved for the open round." };
+      const labels = { collections: "Collections policy saved.", stock_count: value ? "Stock count scheduled." : "Stock count cancelled.", ap_route: "Delivery method saved.", ap_staff: "Finance staffing saved.", ap_policy: "Policy saved for the open round." };
       setStatus(labels[key] || (value ? "Migration plan saved for round close." : "Migration plan cleared."));
     } catch (error) {
       const detail = error.response?.data?.detail;
@@ -427,9 +520,10 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
     } finally { setSaving(false); }
   }
   return <dialog ref={dialog} className="ap-ops" aria-labelledby="ap-title" onCancel={e => { e.preventDefault(); if (!saving) close(); }}>
-    <header><h2 id="ap-title">Invoice operations</h2><button disabled={saving} onClick={close}>Close</button></header>
+    <header><h2 id="ap-title">{invoices.register?.sales ? "Orders and invoices" : "Invoice operations"}</h2><button disabled={saving} onClick={close}>Close</button></header>
     <div className="ap-body">
       {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices}/>}
+      {invoices.register?.sales && <CollectionsPlan data={invoices.register.sales} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.stock && <StockPlan data={invoices.register.stock} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.workforce && <Staffing data={invoices.register.workforce} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
@@ -443,7 +537,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
         </select><button disabled={locked || saving || invoices.policy === choice} onClick={() => submit(choice, "ap_policy")}>{locked ? "Locked" : saving ? "Saving…" : "Save policy"}</button></div>
 
       </details>
-      {index < 0 ? <p>Close the first round to see supplier invoices, matching performance and Finance workload.</p> : <>
+      {index < 0 ? <p>Close the first round to see {invoices.register?.sales && "customer orders, sales, "}supplier invoices, matching performance and Finance workload.</p> : <>
         <select aria-label="Closed round" value={index} onChange={e => setIndex(Number(e.target.value))}>
           {invoices.periods.map((p, i) => <option key={p.period} value={i}>Round {p.period}</option>)}
         </select>

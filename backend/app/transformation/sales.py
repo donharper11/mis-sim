@@ -1,0 +1,217 @@
+"""Order-to-cash flow using the section's market allocation and physical stock."""
+
+import math
+from . import fulfillment, receivables
+from .invoice_register import SCALE
+from .ledger import Ledger
+
+COLUMNS = {
+    "customer_orders": (
+        "period",
+        "order_id",
+        "customer",
+        "segment",
+        "origin",
+        "price_cents",
+        "ordered_milli",
+        "reserved_milli",
+        "picked_milli",
+        "shipped_milli",
+        "cancelled_milli",
+        "open_milli",
+        "returned_milli",
+        "shipment_id",
+    ),
+    "sales_invoices": (
+        "invoice_id",
+        "shipment_id",
+        "order_id",
+        "customer",
+        "segment",
+        "origin",
+        "period",
+        "due_period",
+        "gross_cents",
+        "credit_cents",
+        "net_cents",
+    ),
+    "collections": (
+        "collection_id",
+        "invoice_id",
+        "customer",
+        "period",
+        "amount_cents",
+    ),
+    "sales_results": (
+        "period",
+        "policy",
+        "connected",
+        "interruption",
+        "ordered_milli",
+        "opening_milli",
+        "shipped_milli",
+        "open_milli",
+        "cancelled_milli",
+        "returned_milli",
+        "opening_cents",
+        "gross_cents",
+        "credit_cents",
+        "revenue_cents",
+        "collected_cents",
+        "closing_cents",
+        "overdue_cents",
+        "fee_cents",
+    ),
+}
+
+
+def view(book, commands):
+    state = book["sales"]
+    policy = next(
+        (c["choice"] for c in commands if c["op"] == "model_collections"),
+        state["policy"],
+    )
+    return dict(
+        policy=policy,
+        open_milli=sum(x["open_milli"] for x in state["backlog"]),
+        closing_cents=sum(x["net_cents"] for x in state["items"]),
+        overdue_cents=sum(
+            x["net_cents"] for x in state["items"] if x["due_period"] <= book["period"]
+        ),
+        fee_cents=receivables.FOLLOWUP_FEE if state["items"] else 0,
+    )
+
+
+def validate(team):
+    book = team.register
+    state = book["sales"]
+    if state["policy"] not in ("standard", "followup") or view(book, [])[
+        "closing_cents"
+    ] != round(team.ledger.balance("trade_receivable") * SCALE):
+        raise ValueError("Opening customer balances differ from receivables")
+    # Exercise the same identity and age checks on resume, without issuing documents.
+    fulfillment.fulfill(team.key, book["period"] + 1, {}, state["backlog"], 0, 1, False)
+    receivables.settle(
+        team.key, book["period"] + 1, [], state["items"], state["policy"]
+    )
+
+
+def quantities(demand):
+    # Allocate a rounded total by cumulative segment demand. Never draw demand twice.
+    result = {}
+    total = previous = 0
+    for key, value in sorted(demand.items()):
+        if not math.isfinite(value) or value < 0:
+            raise ValueError("Invalid market demand")
+        total += value
+        current = round(total * 1000)
+        result[key] = current - previous
+        previous = current
+    return result
+
+
+def calculate(key, t, state, demand, price, available, feed, interruption):
+    connected = feed and interruption is None
+    orders = fulfillment.fulfill(
+        key,
+        t,
+        quantities(demand),
+        state["backlog"],
+        available,
+        round(price * SCALE),
+        connected,
+    )
+    money = receivables.settle(key, t, orders["rows"], state["items"], state["policy"])
+    next_state = dict(
+        backlog=orders.pop("backlog"), items=money.pop("items"), policy=state["policy"]
+    )
+    report = dict(
+        **orders,
+        **money,
+        policy=state["policy"],
+        connected=connected,
+        interruption=interruption,
+    )
+    return next_state, report
+
+
+def process(team, t, demand, price, available, delivery):
+    issue = delivery.issue(0) if delivery.feed else None
+    team.register["sales"], report = calculate(
+        team.key,
+        t,
+        team.register["sales"],
+        demand,
+        price,
+        available,
+        delivery.feed,
+        issue,
+    )
+    return report
+
+
+def history(records, key):
+    """Rebuild orders from market demand, then reapply credit and collections once."""
+    state = dict(backlog=[], items=[], policy="standard")
+    tables = {name: [] for name in COLUMNS}
+    for t, r in enumerate(records, 1):
+        p = r["payables"]
+        s = p["sales"]
+        stock = p["stock"]
+        state["policy"] = s["policy"]
+        feed = p["delivery"]["route"] == "integration"
+        issue = s["interruption"]
+        if issue is not None and (
+            not feed
+            or issue
+            not in (
+                "server_room",
+                "onprem",
+                "cloud",
+                "kingdee",
+                "custom_erp",
+                "stock_database",
+                "failed",
+                "delayed",
+            )
+        ):
+            raise ValueError("Invalid dispatch interruption")
+        available = stock["finished_open_milli"] + stock["produced_milli"]
+        state, expected = calculate(
+            key, t, state, r["demand_by_segment"], r["price"], available, feed, issue
+        )
+        if (
+            s != expected
+            or type(s["connected"]) is not bool
+            or s["shipped_milli"] != stock["sold_milli"]
+            or s["closing_cents"]
+            != round(r["balance_sheet"].get("trade_receivable", 0) * SCALE)
+            or s["revenue_cents"] != round(r["income_statement"]["revenue"] * SCALE)
+        ):
+            raise ValueError("Customer documents differ from stock, market or accounts")
+        # Reconstruct the permitted sales journals independently from stored journals.
+        ledger = Ledger()
+        ledger.balances["trade_receivable"] = expected["opening_cents"] / SCALE
+        receivables.post(ledger, t, dict(expected, items=state["items"]))
+        actual = [
+            entry
+            for entry in r["ledger_entries"]
+            if entry["category"]
+            in ("ar_invoice", "ar_collection", "ar_followup", "revenue")
+            or any(
+                account in ("revenue", "trade_receivable")
+                for account, _ in entry["lines"]
+            )
+        ]
+        if actual != ledger.round_entries_json(t):
+            raise ValueError("Customer journals differ from invoices or collections")
+        for name, rows in (
+            ("customer_orders", s["rows"]),
+            ("sales_invoices", s["invoices"]),
+            ("collections", s["collections"]),
+            ("sales_results", [s]),
+        ):
+            for row in rows:
+                values = {"period": t, **row}
+                tables[name].append({k: values[k] for k in COLUMNS[name]})
+    return tables
