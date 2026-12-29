@@ -161,6 +161,10 @@ export function createStage(host, {
   let dragged = false;
   let lastX = 0;
   let lastY = 0;
+  const activePointers = new Map();
+  let pinching = false;
+  let pinchStartDistance = 0;
+  let pinchStartRadius = radius;
 
   function applyCamera() {
     const cp = Math.cos(state.pitch);
@@ -200,15 +204,44 @@ export function createStage(host, {
     return hits.length ? hits[0].object.userData : null;
   }
 
+  function pointerDistance() {
+    const points = [...activePointers.values()];
+    if (points.length < 2) return 0;
+    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+  }
   function onPointerDown(event) {
+    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    try { canvas.setPointerCapture(event.pointerId); } catch { /* optional */ }
+    if (activePointers.size === 2) {
+      // Two fingers: pinch to zoom. Suppress orbit and tap selection for this gesture.
+      pinching = true;
+      pointerDown = false;
+      dragged = true;
+      pinchStartDistance = pointerDistance();
+      pinchStartRadius = state.goalRadius;
+      canvas.style.cursor = "grabbing";
+      return;
+    }
+    if (activePointers.size > 2) return;
     pointerDown = true;
     dragged = false;
     lastX = event.clientX;
     lastY = event.clientY;
-    try { canvas.setPointerCapture(event.pointerId); } catch { /* optional */ }
     canvas.style.cursor = "grabbing";
   }
   function onPointerMove(event) {
+    if (activePointers.has(event.pointerId)) {
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    if (pinching) {
+      const distance = pointerDistance();
+      if (pinchStartDistance > 0 && distance > 0) {
+        state.goalRadius = Math.max(minRadius, Math.min(maxRadius, pinchStartRadius * (pinchStartDistance / distance)));
+        state.radius = state.goalRadius;
+        applyCamera();
+      }
+      return;
+    }
     if (pointerDown) {
       const dx = event.clientX - lastX;
       const dy = event.clientY - lastY;
@@ -233,9 +266,18 @@ export function createStage(host, {
     canvas.style.cursor = data ? "pointer" : "grab";
   }
   function onPointerUp(event) {
+    activePointers.delete(event.pointerId);
+    try { canvas.releasePointerCapture(event.pointerId); } catch { /* optional */ }
+    if (pinching) {
+      // Wait until all fingers are lifted so the ending pinch does not count as a tap.
+      if (activePointers.size < 2) pinching = false;
+      pointerDown = false;
+      dragged = false;
+      canvas.style.cursor = hovered ? "pointer" : "grab";
+      return;
+    }
     if (!pointerDown) return;
     pointerDown = false;
-    try { canvas.releasePointerCapture(event.pointerId); } catch { /* optional */ }
     if (!dragged) {
       const data = pick(event);
       if (data) onPick?.(data);

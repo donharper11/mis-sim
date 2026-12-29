@@ -243,7 +243,7 @@ export default function DesignShell({ transformation, activePath, instance, sche
   const totalRounds = instance?.total_rounds || null;
   const caseLabel = transformation?.baseline?.industry || "Quellis Energy Systems";
   const teamLine = team?.name ? (team.strategy_label ? `${team.name} · ${team.strategy_label}` : team.name) : "";
-  const budgetText = transformation?.budget?.available_text || "—";
+  const budgetText = transformation?.budget?.after_decisions_text || transformation?.budget?.available_text || "—";
   const lockText = instance?.status === "completed" ? "Completed" : instance?.status === "paused" ? "Paused"
     : schedule?.decisions_locked || team?.status === "locked" ? "Locked" : "Open";
   return (
@@ -259,7 +259,7 @@ export default function DesignShell({ transformation, activePath, instance, sche
           </span>
           {teamLine ? <span className="design-shell__team">{teamLine}</span> : null}
           <span className="design-shell__topbar-spacer" />
-          <span className="design-shell__topbar-item">IT budget <strong>{budgetText}</strong></span>
+          <span className="design-shell__topbar-item" title="IT budget remaining this round after saved choices">IT budget <strong>{budgetText}</strong></span>
           <span className="design-shell__topbar-item">Decisions lock <strong>{lockText}</strong></span>
           {round && totalRounds ? (
             <span className="design-shell__round-chip" aria-label={`Round ${round} of ${totalRounds}`}>Round {round} of {totalRounds}</span>

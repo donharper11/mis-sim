@@ -210,6 +210,25 @@ input[type="range"].dc-range:focus-visible{outline:2px solid #85B8FF;outline-off
   .dc-addon-row .dc-addon-offer,.dc-slider-row .dc-slider-offer{grid-column:1/-1}
   .dc-addon-row .dc-addon-cost,.dc-slider-row .dc-slider-cost{text-align:left}
 }
+@media (max-width: 640px){
+  .dc-wizard-overlay{padding:8px!important}
+  .dc-wizard-modal{width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px)!important}
+  .dc-wizard-header{padding:14px 16px 12px!important;gap:10px!important}
+  .dc-wizard-header h2{font-size:19px!important}
+  .dc-wizard-body{padding:14px 16px!important;gap:12px!important}
+  .dc-wizard-footer{padding:12px 16px!important;gap:8px!important}
+  .dc-wizard-footer .btn{flex:1 1 auto}
+  .dc-wizard-selection{flex-wrap:wrap!important;align-items:flex-start!important;gap:10px!important;padding:10px 12px!important}
+  .dc-wizard-selection__media{width:72px!important;height:56px!important}
+  .dc-wizard-selection__tile{width:36px!important;height:36px!important}
+  .dc-wizard-selection__main{flex:1 1 130px!important;min-width:0!important}
+  .dc-wizard-selection__cost{flex:1 1 100%!important;text-align:left!important;white-space:normal!important}
+  .dc-addon-row,.dc-slider-row,.dc-slider-row.dc-three{grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:11px 12px!important}
+  .dc-addon-row .dc-addon-offer,.dc-slider-row .dc-slider-offer{grid-column:auto!important;min-height:0!important}
+  .dc-addon-row .dc-addon-cost,.dc-slider-row .dc-slider-cost{text-align:left!important;white-space:normal!important}
+  .dc-cost-strip{padding:12px!important;gap:12px!important}
+  .dc-wizard-body select{width:100%;min-width:0;box-sizing:border-box}
+}
 @media (prefers-reduced-motion: no-preference){
   .dc-pulse{animation:dcPulse 1.9s ease-in-out infinite}
   .dc-blink{animation:dcBlink 2.4s ease-in-out infinite}
@@ -382,7 +401,10 @@ function applyFacts(root, facts) {
     kids[0].replaceChildren(...(icon ? [icon] : []), document.createTextNode(facts.caseLabel));
   }
   if (facts.team) kids[1].textContent = facts.team;
-  if (facts.budget) fillLabeled(kids[3], "IT budget", facts.budget);
+  if (facts.budget) {
+    fillLabeled(kids[3], "IT budget", facts.budget);
+    kids[3].setAttribute("title", "IT budget remaining this round after saved choices");
+  }
   if (facts.lock) fillLabeled(kids[4], "Decisions lock", facts.lock);
   if (facts.round) {
     kids[5].textContent = facts.round;

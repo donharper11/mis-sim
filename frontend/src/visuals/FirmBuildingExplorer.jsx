@@ -41,6 +41,7 @@ export default function FirmBuildingExplorer({
   const [selectedKey, setSelectedKey] = useState(null);
   const [closeup, setCloseup] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
+  const [resetToken, setResetToken] = useState(0);
 
   useEffect(() => {
     setSelectedKey(null);
@@ -95,6 +96,12 @@ export default function FirmBuildingExplorer({
     setCloseup(false);
   }
 
+  function resetView() {
+    setSelectedKey(null);
+    setCloseup(false);
+    setResetToken((value) => value + 1);
+  }
+
   const infraRelations = useMemo(() => {
     if (!selectedKey || !ops) return { flows: [], links: [] };
     const flows = (ops.flows || []).filter((edge) => edge.from === selectedKey || edge.to === selectedKey);
@@ -107,7 +114,7 @@ export default function FirmBuildingExplorer({
       <div className="firm-explorer__main">
         <div className="firm-canvas">
           <div className="firm-overlay-top">
-            <div>
+            <div className="firm-overlay-label">
               <span className="firm-kicker">{firmName ? `${firmName} · ` : ""}{lens === "infrastructure" ? "Infrastructure lens" : "Operations lens"}</span>
               <strong>
                 {lens === "infrastructure"
@@ -115,9 +122,14 @@ export default function FirmBuildingExplorer({
                   : selectedRole ? selectedRole.name : selectedNode ? selectedNode.label : "Units, flows, systems & control"}
               </strong>
             </div>
-            {lens === "infrastructure" && selectedItem ? (
-              <span className={`firm-state is-${selectedItem.lifecycle}`}>{lifecycleLine(selectedItem)}</span>
-            ) : null}
+            <div className="firm-overlay-actions">
+              {lens === "infrastructure" && selectedItem ? (
+                <span className={`firm-state is-${selectedItem.lifecycle}`}>{lifecycleLine(selectedItem)}</span>
+              ) : null}
+              {!closeup && !sceneFailed ? (
+                <button type="button" className="firm-resetview" onClick={resetView} title="Return the camera to the whole-building overview">Reset view</button>
+              ) : null}
+            </div>
           </div>
 
           {closeup && canCloseup ? (
@@ -155,6 +167,7 @@ export default function FirmBuildingExplorer({
               selectedKey={selectedKey}
               onSelect={selectKey}
               onFail={() => setSceneFailed(true)}
+              resetToken={resetToken}
             />
           )}
 
@@ -188,7 +201,7 @@ export default function FirmBuildingExplorer({
                 </div>
               )}
               <span className="firm-hint">
-                {lens === "infrastructure" ? "Click a component to zoom and inspect it" : "Click a unit, system or control role to inspect it"}
+                {lens === "infrastructure" ? "Click a component to zoom and inspect it; click it again or Reset view to zoom out" : "Click a unit, system or control role to inspect it"}
               </span>
             </div>
           ) : null}

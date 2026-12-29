@@ -28,12 +28,12 @@ const CONFIG = {
     title: "Training", tag: "Laudon ch. 1, Table 1.3",
     viewLabel: "View existing training programs", addLabel: "Add a new training program",
     needs: null, inherited: "training", trainingTargets: true,
-    viewDesc: "Training programs for new and existing systems, across applications and infrastructure, plus the inherited on-the-job way of working. Open any program to change its details.",
-    addDesc: "Choose a new or existing system, then set training coverage and program design.",
+    viewDesc: "Training programs for systems the team has purchased or has pending install, across applications and infrastructure, plus the inherited on-the-job way of working. Open any program to change its details.",
+    addDesc: "Choose a purchased or pending-install system, then set training coverage and program design.",
     addMeta: "3 short steps · saved for this round",
-    landingDesc: "Review training coverage, or add a training program for a new or existing system.",
-    listDesc: "Click a program for details. Training can target a system planned this round or an existing inherited/owned system.",
-    emptyText: "No training programs yet. Add one for a new or existing system.",
+    landingDesc: "Review training coverage, or add a training program for a purchased or pending-install system.",
+    listDesc: "Click a program for details. Training can target a system purchased earlier or one planned this round.",
+    emptyText: "No training programs yet. Add one for a purchased or pending-install system.",
     wizardTitle: "Add a new training program",
   },
   rollout: {
@@ -41,11 +41,11 @@ const CONFIG = {
     viewLabel: "View existing rollout plans", addLabel: "Plan a new rollout",
     needs: null, inherited: "none", rolloutNewOnly: false, showAdd: true,
     viewDesc: "Rollout plans for applications and IT infrastructure planned this round. Open one to set its rollout approach, cut-over, licences and rollout assets.",
-    addDesc: "Choose whether you are planning an application or IT infrastructure rollout, pick the system, then configure its rollout settings.",
+    addDesc: "Choose whether you are planning an application or IT infrastructure rollout, pick a system pending install, then configure its rollout settings.",
     addMeta: "3 short steps · saved for this round",
     landingDesc: "Review rollout plans for applications and IT infrastructure, or plan a new rollout in three steps.",
     listDesc: "Rollout plans planned this round. Choose one to set its rollout approach, cut-over, licences and rollout assets.",
-    emptyText: "No rollout plans yet. Plan a new rollout to choose an application or IT infrastructure item and configure its rollout settings.",
+    emptyText: "No rollout plans yet. Plan a new rollout to configure an application or IT infrastructure item that is pending install this round.",
     wizardTitle: "Plan a new rollout",
   },
   infrastructure: {
@@ -352,10 +352,13 @@ export function planVals(self, kind, opts) {
   const planProgramsLine = activePrograms.length
     ? `Active IT Powerhouse programs: ${activePrograms.map((row) => `${row.code} ${row.name} → ${row.target_text} (${row.effect_multiplier_text})`).join(" · ")}.` : "";
   const assetClassLabelOf = (value) => (value === "application" ? "Application" : "Infrastructure");
-  const existingTrainingOptions = [];
+  // Inherited Round 0 assets stay resolvable so an already-saved training program can still
+  // be opened, but they are not offered in the add picker: training is only for systems the
+  // team has purchased or has pending install.
+  const inheritedTrainingOptions = [];
   for (const asset of baselineAssets) {
     const assetClass = asset.asset_class || "infrastructure";
-    existingTrainingOptions.push({
+    inheritedTrainingOptions.push({
       key: `asset:${asset.key}`, target: asset.key, targetKind: "asset", targetType: "Existing system",
       name: asset.name, cat: asset.category || "Applications", assetClass, assetClassLabel: asset.asset_class_label || assetClassLabelOf(assetClass),
       type: "Existing system", mono: codeFor(asset.key || asset.name, String(asset.name || "?").slice(0, 3).toUpperCase()),
@@ -363,11 +366,12 @@ export function planVals(self, kind, opts) {
       detail: `Existing system · ${(asset.training_unit_names || []).length || 0} units in training audience · inherited Round 0`,
     });
   }
+  const ownedTrainingOptions = [];
   for (const own of owned) {
     const product = productById(own.option);
     if (!product || !allowedNeed(product)) continue;
     if (buys.some((row) => row.option === own.option)) continue;
-    existingTrainingOptions.push({
+    ownedTrainingOptions.push({
       key: `owned:${own.option}`, target: own.option, targetKind: "owned", targetType: "Existing system",
       name: product.name, cat: product.cat, assetClass: product.assetClass || "application",
       assetClassLabel: product.assetClassLabel || assetClassLabelOf(product.assetClass),
@@ -390,10 +394,11 @@ export function planVals(self, kind, opts) {
       product, buy,
     });
   }
-  const trainingTargets = plannedTrainingOptions.concat(existingTrainingOptions);
-  const trainingTargetByKey = (key) => trainingTargets.find((row) => row.key === key) || null;
-  const trainingTargetForCommand = (target) => trainingTargets.find((row) => row.target === target)
-    || existingTrainingOptions.find((row) => row.target === target) || null;
+  // The picker offers only purchased (owned) or pending-install (planned this round) systems.
+  const trainingTargets = plannedTrainingOptions.concat(ownedTrainingOptions);
+  const trainingTargetLookup = plannedTrainingOptions.concat(ownedTrainingOptions, inheritedTrainingOptions);
+  const trainingTargetByKey = (key) => trainingTargetLookup.find((row) => row.key === key) || null;
+  const trainingTargetForCommand = (target) => trainingTargetLookup.find((row) => row.target === target) || null;
   const replacementsFor = (item) => {
     if (!item) return [];
     const available = products.filter((p) => allowedNeed(p) && p.status === "available"
@@ -791,7 +796,8 @@ export function planVals(self, kind, opts) {
     });
 
   // Rollout wizard step 1: choose Application or IT infrastructure, then pick from a
-  // dropdown of systems available to plan this round (plus any already planned this round).
+  // dropdown of systems planned for this round (pending install). The whole marketplace
+  // catalogue is deliberately not offered here.
   const rolloutType = draft.rolloutType || "";
   const rolloutPlannedIds = new Set(buys.map((row) => row.option));
   const rolloutClasses = [
@@ -814,7 +820,7 @@ export function planVals(self, kind, opts) {
   });
   const rolloutPickPool = products.filter((p) => {
     if ((p.assetClass || "application") !== rolloutType) return false;
-    return rolloutPlannedIds.has(p.id) || p.status === "available";
+    return rolloutPlannedIds.has(p.id);
   }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const rolloutPickOptions = rolloutPickPool.map((p) => ({
     v: p.id,
@@ -1522,8 +1528,10 @@ export function planVals(self, kind, opts) {
     planRolloutPickLabel: rolloutType === "application" ? "Select an application" : "Select IT infrastructure",
     planRolloutPickOptions: rolloutPickOptions,
     planRolloutPickEmpty: !!(rolloutType && rolloutPickOptions.length === 0),
-    planRolloutPickEmptyText: rolloutType === "application" ? "No application is available to plan this round." : "No IT infrastructure option is available to plan this round.",
-    planRolloutPickNote: "Saving adds the selected system to this round's plan with the standard tier and default training; tier, add-ons and training remain editable on their own screens.",
+    planRolloutPickEmptyText: rolloutType === "application"
+      ? "No application is pending install this round. Buy one in Applications first."
+      : "No IT infrastructure is pending install this round. Buy one in IT infrastructure first.",
+    planRolloutPickNote: "Only applications and IT infrastructure planned for this round are listed. Saving sets the standard tier and default training; tier, add-ons and training remain editable on their own screens.",
     planEmptyText: cfg.emptyText,
     planMsg: liveMsg, planError: liveView === "wizard" ? liveError : "",
     planBack: back,
@@ -1538,9 +1546,9 @@ export function planVals(self, kind, opts) {
     planWizardClose: closeWizard,
     planWizardIntro: liveStep === 0
       ? (kind === "training"
-        ? "Choose a new system planned this round or an existing inherited/owned system to train."
+        ? "Choose a system the team has purchased or has pending install to train."
         : kind === "rollout"
-          ? "Choose whether you are planning an application or IT infrastructure rollout, then pick the system from the dropdown."
+          ? "Choose whether you are planning an application or IT infrastructure rollout, then pick a system pending install from the dropdown."
           : `Choose the ${kind === "infrastructure" ? "shared enterprise option" : "department application"} to add for the next round.${uniqueNeedHint ? ` Available here: ${uniqueNeedHint}.` : ""}`)
       : liveStep === 1
         ? (kind === "training" && draftExistingTarget

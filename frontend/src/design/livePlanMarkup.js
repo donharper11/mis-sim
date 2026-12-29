@@ -71,9 +71,9 @@ export const LIVE_PLAN_MARKUP = `
 </sc-if>
 
 <sc-if value="{{planIsWizard}}" hint-placeholder-val="{{ false }}">
-<div style="position:fixed;inset:0;background:rgba(9,30,66,.58);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60">
-<div role="dialog" aria-modal="true" aria-label="{{planWizardTitle}}" class="card" style="width:min(1220px,96vw);max-height:94vh;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 20px 56px rgba(9,30,66,.30);border-top:4px solid #0C66E4">
-<header style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:18px 24px 14px;border-bottom:1px solid #DCDFE4">
+<div class="dc-wizard-overlay" style="position:fixed;inset:0;background:rgba(9,30,66,.58);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60">
+<div role="dialog" aria-modal="true" aria-label="{{planWizardTitle}}" class="card dc-wizard-modal" style="width:min(1220px,96vw);max-height:94vh;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border-radius:10px;box-shadow:0 20px 56px rgba(9,30,66,.30);border-top:4px solid #0C66E4">
+<header class="dc-wizard-header" style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:18px 24px 14px;border-bottom:1px solid #DCDFE4">
 <div style="min-width:0">
 <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E6B81">{{planWizardEyebrow}}</div>
 <h2 style="margin:2px 0 0;font-size:22px;font-weight:700;line-height:1.25;color:#172B4D">{{planWizardTitle}}</h2>
@@ -81,21 +81,21 @@ export const LIVE_PLAN_MARKUP = `
 </div>
 <button type="button" aria-label="Close add wizard" onClick="{{planWizardClose}}" style="border:1px solid #DCDFE4;background:#fff;color:#44546F;border-radius:6px;width:32px;height:32px;font-size:18px;line-height:1;cursor:pointer;flex:none">×</button>
 </header>
-<div style="flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+<div class="dc-wizard-body" style="flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
 <ol aria-label="Steps" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px">
 <sc-for list="{{planSteps}}" as="s"><li><span class="dc-chip" style="background:{{s.bg}};color:{{s.fg}};font-size:12px;padding:5px 10px">{{s.label}}</span></li></sc-for>
 </ol>
 <sc-if value="{{planWizardHasSelection}}" hint-placeholder-val="{{ false }}">
 <div class="dc-wizard-selection" style="display:flex;gap:12px;align-items:center;border:1px solid #DCDFE4;border-radius:8px;padding:10px 14px;background:#F7F8FA">
-<sc-if value="{{planWizardSelection.glyphSrc}}" hint-placeholder-val="{{ false }}"><span style="width:120px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#F7FBFF,#E8F1FC);border:1px solid #DCE3EC;border-radius:6px;overflow:hidden;padding:4px;box-sizing:border-box"><img src="{{planWizardSelection.glyphSrc}}" alt="" style="display:block;width:100%;height:100%;object-fit:contain"></span></sc-if>
-<span class="dc-tile" style="width:42px;height:42px;background:{{planWizardSelection.tint}};color:{{planWizardSelection.color}};font-size:11px">{{planWizardSelection.code}}</span>
-<div style="flex:1 1 auto;min-width:0">
+<sc-if value="{{planWizardSelection.glyphSrc}}" hint-placeholder-val="{{ false }}"><span class="dc-wizard-selection__media" style="width:120px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#F7FBFF,#E8F1FC);border:1px solid #DCE3EC;border-radius:6px;overflow:hidden;padding:4px;box-sizing:border-box"><img src="{{planWizardSelection.glyphSrc}}" alt="" style="display:block;width:100%;height:100%;object-fit:contain"></span></sc-if>
+<span class="dc-tile dc-wizard-selection__tile" style="width:42px;height:42px;background:{{planWizardSelection.tint}};color:{{planWizardSelection.color}};font-size:11px">{{planWizardSelection.code}}</span>
+<div class="dc-wizard-selection__main" style="flex:1 1 auto;min-width:0">
 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5E6B81">{{planWizardSelection.eyebrow}}</div>
 <div style="font-size:16px;font-weight:700;color:#172B4D;line-height:1.3;overflow-wrap:anywhere">{{planWizardSelection.name}}</div>
 <div style="font-size:12px;color:#5E6B81">{{planWizardSelection.meta}}</div>
 <sc-if value="{{planWizardSelection.roleText}}" hint-placeholder-val="{{ false }}"><span aria-label="{{planWizardSelection.roleText}}" title="{{planWizardSelection.roleTooltip}}" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px"><sc-for list="{{planWizardSelection.roleTags}}" as="rt"><span class="dc-role-chip" style="font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;background:#F3F0FF;color:#5E4DB2">{{rt}}</span></sc-for></span></sc-if>
 </div>
-<div style="text-align:right;font-size:12px;color:#44546F;line-height:1.45;white-space:nowrap"><strong>{{planWizardSelection.capexText}}</strong><br><span style="font-size:11px;color:#5E6B81">{{planWizardSelection.capexNote}}</span><br>{{planWizardSelection.perText}}<br>{{planWizardSelection.readyText}}</div>
+<div class="dc-wizard-selection__cost" style="text-align:right;font-size:12px;color:#44546F;line-height:1.45;white-space:nowrap"><strong>{{planWizardSelection.capexText}}</strong><br><span style="font-size:11px;color:#5E6B81">{{planWizardSelection.capexNote}}</span><br>{{planWizardSelection.perText}}<br>{{planWizardSelection.readyText}}</div>
 </div>
 </sc-if>
 <p style="margin:0;font-size:13px;color:#44546F;line-height:1.5">{{planWizardIntro}}</p>
@@ -197,7 +197,7 @@ export const LIVE_PLAN_MARKUP = `
 </sc-if>
 <sc-if value="{{planError}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{planError}}</p></sc-if>
 </div>
-<footer style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:13px 24px;border-top:1px solid #DCDFE4;background:#FAFBFC">
+<footer class="dc-wizard-footer" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:13px 24px;border-top:1px solid #DCDFE4;background:#FAFBFC">
 <sc-if value="{{planMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size:13px;color:#216E4E">{{planMsg}}</span></sc-if>
 <span style="flex:1 1 auto"></span>
 <button type="button" class="btn" onClick="{{planWizardClose}}" style="border:1px solid #C7CCD4;background:#fff;color:#172B4D">Close</button>

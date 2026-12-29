@@ -100,6 +100,10 @@ function prefetchScreenChunks() {
   });
 }
 
+function budgetRemainingText(budget) {
+  return budget?.after_decisions_text || budget?.available_text || "";
+}
+
 function liveFacts(context) {
   const instance = context?.instance;
   const dashboard = context?.dashboard;
@@ -110,7 +114,7 @@ function liveFacts(context) {
   return {
     caseLabel: context?.transformation?.baseline?.industry || "",
     team: team?.name ? (strategy ? `${team.name} · ${strategy}` : team.name) : "",
-    budget: context?.transformation?.budget?.available_text || "",
+    budget: budgetRemainingText(context?.transformation?.budget),
     lock: context?.schedule?.decisions_locked ? "Locked" : "Open",
     round: round && total ? `Round ${round} of ${total}` : "",
     roundNumber: round || 1,
@@ -339,7 +343,7 @@ async function saveMarket(instanceId, props, facts, plan) {
       } : {}),
     };
     props.live = next;
-    if (next.budget?.available_text) facts.budget = next.budget.available_text;
+    if (budgetRemainingText(next.budget)) facts.budget = budgetRemainingText(next.budget);
     return next;
   } catch (error) {
     return { error: errorMessage(error, "These decisions could not be saved.") };
@@ -361,7 +365,7 @@ async function saveObjectives(instanceId, props, facts, selected, revision) {
       budget: view.budget || props.live.budget,
       decisions: view.decisions || [],
     };
-    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    if (budgetRemainingText(view.budget)) facts.budget = budgetRemainingText(view.budget);
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The IS objectives could not be saved.") };
@@ -383,7 +387,7 @@ async function saveGovernance(instanceId, props, facts, selected, revision) {
       budget: view.budget || props.live.budget,
       decisions: view.decisions || [],
     };
-    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    if (budgetRemainingText(view.budget)) facts.budget = budgetRemainingText(view.budget);
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The governance policy could not be saved.") };
@@ -405,7 +409,7 @@ async function saveSupplyChain(instanceId, props, facts, selectedKey, revision) 
       budget: view.budget || props.live.budget,
       decisions: view.decisions || [],
     };
-    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    if (budgetRemainingText(view.budget)) facts.budget = budgetRemainingText(view.budget);
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The supply-chain choice could not be saved.") };
@@ -429,7 +433,7 @@ async function saveInboxResponse(instanceId, props, facts, requestKey, choice, n
       ...mapLive(view),
       inbox: view.inbox || props.live.inbox,
     };
-    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    if (budgetRemainingText(view.budget)) facts.budget = budgetRemainingText(view.budget);
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The response could not be saved.") };
@@ -457,7 +461,7 @@ async function saveChallengeResponse(instanceId, props, facts, challengeId, choi
       inbox: view.inbox || props.live.inbox,
       challenges: view.challenges || props.live.challenges,
     };
-    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    if (budgetRemainingText(view.budget)) facts.budget = budgetRemainingText(view.budget);
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The challenge response could not be saved.") };
@@ -491,7 +495,7 @@ async function savePrograms(instanceId, props, facts, programCommands, revision)
       ...mapLive(view),
       programs: programsWithGlyphs(view.programs || props.live.programs),
     };
-    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    if (budgetRemainingText(view.budget)) facts.budget = budgetRemainingText(view.budget);
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The program plan could not be saved.") };
@@ -519,7 +523,7 @@ async function saveLab(instanceId, props, facts, labCommands, revision) {
       ...mapLive(view),
       lab: labWithGlyphs(view.lab || props.live.lab),
     };
-    if (view.budget?.available_text) facts.budget = view.budget.available_text;
+    if (budgetRemainingText(view.budget)) facts.budget = budgetRemainingText(view.budget);
     return { ok: true, data: view };
   } catch (error) {
     return { error: errorMessage(error, "The IT Lab action could not be saved.") };
@@ -915,9 +919,12 @@ export default function DesignScreen({ view, context }) {
     );
   }
   if (view === "infrastructure" && infraState?.live) {
+    const transformation = infraState.live.budget
+      ? { ...context?.transformation, budget: infraState.live.budget }
+      : context?.transformation;
     return (
       <DesignShell
-        transformation={context?.transformation}
+        transformation={transformation}
         activePath={DESIGN_VIEW_PATHS[view] || "/infrastructure"}
         instance={context?.instance}
         schedule={context?.schedule}

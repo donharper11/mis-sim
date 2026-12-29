@@ -42,7 +42,7 @@
   pointer-events: none;
 }
 
-.firm-overlay-top > div {
+.firm-overlay-label {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -52,7 +52,39 @@
   border: 1px solid #2b4b6e;
   color: #e8f1fb;
   max-width: min(72%, 520px);
+  min-width: 0;
   box-sizing: border-box;
+}
+
+.firm-overlay-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: none;
+  pointer-events: auto;
+}
+
+.firm-resetview {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid #45678e;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: rgba(15, 34, 56, 0.92);
+  color: #e8f1fb;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.firm-resetview:hover {
+  background: #17314f;
+}
+
+.firm-resetview:focus-visible {
+  outline: 2px solid #85b8ff;
+  outline-offset: 2px;
 }
 
 .firm-overlay-top strong {
@@ -81,7 +113,7 @@
   white-space: nowrap;
 }
 
-.firm-overlay-top > .firm-state {
+.firm-overlay-actions .firm-state {
   background: rgba(15, 34, 56, 0.94);
   border: 1px solid #2b4b6e;
   padding: 7px 10px;
@@ -485,8 +517,12 @@
   .firm-overlay-top strong {
     font-size: 13px;
   }
-  .firm-overlay-top > div {
-    max-width: 80%;
+  .firm-overlay-label {
+    max-width: 70%;
+  }
+  .firm-resetview {
+    font-size: 10px;
+    padding: 5px 9px;
   }
   .firm-hint {
     display: none;

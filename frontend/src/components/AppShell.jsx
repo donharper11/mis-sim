@@ -106,7 +106,7 @@ export default function AppShell({ me, instance, schedule, dashboard, transforma
         <header className="product-shell__topbar">
           <h1>{PageIcon && <PageIcon size={26} />} {pageTitle}</h1>
           {instance && <div className="product-shell__topbar-meta">
-            {model ? <span className="product-shell__topbar-stat"><span>Model budget</span><strong>{transformation.budget?.available_text || "—"}</strong></span> : team && <span className="product-shell__topbar-stat"><span>Capital</span><strong>{formatMoney(team.capital_remaining)}</strong></span>}
+            {model ? <span className="product-shell__topbar-stat" title="IT budget remaining this round after saved choices"><span>IT budget</span><strong>{transformation.budget?.after_decisions_text || transformation.budget?.available_text || "—"}</strong></span> : team && <span className="product-shell__topbar-stat"><span>Capital</span><strong>{formatMoney(team.capital_remaining)}</strong></span>}
             <span className="product-shell__topbar-stat"><span>Status</span><strong>{instance?.status === "completed" ? "Completed" : instance?.status === "paused" ? "Paused" : schedule?.decisions_locked || team?.status === "locked" ? "Locked" : "Open"}</strong></span>
             <div className="product-shell__round" aria-label={round ? `Round ${round} of ${totalRounds}` : "Round unavailable"}>
               <span className="product-shell__round-label">Round</span>

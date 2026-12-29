@@ -113,6 +113,9 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <p class="pg-desc">{{labIntro}}</p>
 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip">{{labSummaryLine}}</span></div>
 </header>
+<div role="note" style="max-width:1240px;box-sizing:border-box;border-left:3px solid #0C66E4;border-radius:0 6px 6px 0;background:#F1F7FF;padding:10px 14px;font-size:13px;color:#44546F;line-height:1.55">
+<strong style="color:#172B4D">How IT Lab works:</strong> every module is a separate optional purchase from this round's IT budget. You must buy a module before you can configure, test or deploy it. Some modules also need another component or decision already in place before they can be bought — cards marked <strong>Blocked</strong> show what is missing, and opening a card lists every prerequisite with your current status.
+</div>
 <ol aria-label="Lifecycle" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px">
 <sc-for list="{{labLife}}" as="l"><li style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:{{l.bg}};color:{{l.fg}};font-size:12px">{{l.label}}</span><span style="color:#8590A2">{{l.arrow}}</span></li></sc-for>
 </ol>
@@ -125,7 +128,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <strong style="font-size:17px;line-height:1.25">{{m.name}}</strong>
 <span style="font-size:13px;color:#44546F;line-height:1.45">{{m.tagline}}</span>
 <span style="font-size:12px;color:#5E6B81">{{m.unitLabel}} · setup + add-ons {{m.costEstimateText}}</span>
-<span style="font-size:12px;color:{{m.prereqFg}};line-height:1.4">{{m.prereqLine}}</span>
+<span style="font-size:12px;font-weight:600;color:{{m.prereqFg}};line-height:1.4;background:{{m.prereqBg}};border:1px solid {{m.prereqBd}};border-radius:5px;padding:6px 8px;display:block">{{m.prereqLine}}</span>
 <span style="font-size:13px;font-weight:600;color:#0C66E4;margin-top:auto">Open lab →</span>
 </span>
 </button>
@@ -148,9 +151,9 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <sc-if value="{{labProblem}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;font-size:13px;color:#AE2E24">{{labProblem}}</p></sc-if>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:start;max-width:1240px">
 <section class="card" aria-label="Lab prerequisites and configuration" style="padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box">
-<div><h2 style="margin:0;font-size:16px;font-weight:700">Prerequisites and configuration</h2><div style="font-size:12px;color:#5E6B81">Tested configuration: {{cur.testedText}}</div></div>
-<div style="display:flex;flex-direction:column;gap:4px">
-<sc-for list="{{cur.prereqRows}}" as="p"><div style="font-size:13px;color:{{p.fg}};line-height:1.4">{{p.mark}} {{p.label}} — {{p.actual}}</div></sc-for>
+<div><h2 style="margin:0;font-size:16px;font-weight:700">{{cur.prereqTitle}}</h2><div style="font-size:13px;color:#44546F;line-height:1.5;margin-top:2px">{{cur.prereqHelp}}</div><div style="font-size:12px;color:#5E6B81;margin-top:2px">Tested configuration: {{cur.testedText}}</div></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{cur.prereqRows}}" as="p"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border:1px solid {{p.bd}};background:{{p.bg}};border-radius:6px;padding:8px 10px"><span style="font-size:13px;color:{{p.fg}};line-height:1.4">{{p.mark}} {{p.label}} — {{p.actual}}</span><span class="pill" style="background:{{p.stBg}};color:{{p.stFg}};white-space:nowrap">{{p.stText}}</span></div></sc-for>
 </div>
 <sc-if value="{{cur.purchased}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #EBECF0;padding-top:10px">
@@ -171,13 +174,16 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </sc-if>
 <sc-if value="{{cur.notPurchased}}" hint-placeholder-val="{{ false }}">
 <p style="margin:0;font-size:14px;color:#44546F;line-height:1.5">Buy this lab to start it. It arrives <strong>Pending</strong> and has no effect until configured, tested and deployed.</p>
+<sc-if value="{{cur.buyBlocked}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="border:1px solid #F5CD47;background:#FFF7D6;color:#533F04;border-radius:6px;padding:9px 11px;font-size:13px;line-height:1.45"><strong>Not available to buy yet.</strong> Meet the prerequisite(s) in the checklist above first. Buying is locked until they are in place.</div>
+</sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
 <button type="button" class="btn primary" onClick="{{labBuy}}" aria-disabled="{{buyDisabled}}" style="opacity:{{buyOpacity}}">{{cur.buyLabel}}</button>
 <span style="font-size:13px;color:#626F86">{{cur.buyCostText}}</span>
 </div>
 </sc-if>
-<sc-if value="{{cur.reasons}}" hint-placeholder-val="{{ false }}">
-<ul style="margin:0;padding-left:18px;font-size:12px;color:#7F5F01;line-height:1.5"><sc-for list="{{cur.reasons}}" as="r"><li>{{r}}</li></sc-for></ul>
+<sc-if value="{{cur.showReasons}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:12px;color:#7F5F01;line-height:1.5"><strong>Not ready yet:</strong><ul style="margin:3px 0 0;padding-left:18px"><sc-for list="{{cur.reasons}}" as="r"><li>{{r}}</li></sc-for></ul></div>
 </sc-if>
 </section>
 <section class="card" aria-label="Test and deploy" style="padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box">
@@ -1266,8 +1272,12 @@ class Component extends DCLogic {
         var first = failed[0];
         return { key: m.key, code: m.code, name: m.name, tagline: m.tagline, unitLabel: m.unit_label, glyphSrc: m.glyphSrc || '',
           costEstimateText: m.cost_estimate_text, statusLabel: m.status_label, stBg: S[0], stFg: S[1],
-          prereqLine: first ? ('Blocked: ' + first.label + ' — ' + first.actual_text) : jobsPending ? 'Ready to buy; needs a cloud quantum job before deploy' : 'Prerequisites ready',
-          prereqFg: first ? '#7F5F01' : jobsPending ? '#7F5F01' : '#216E4E', open: function () { openModule(m.key); } };
+          prereqLine: first ? ('Blocked: ' + first.label + ' — ' + first.actual_text + '. This prerequisite must be met before you can buy.')
+            : jobsPending ? 'Ready to buy; needs a cloud quantum job before deploy' : 'Prerequisites met — ready to buy',
+          prereqFg: first ? '#7F5F01' : jobsPending ? '#7F5F01' : '#216E4E',
+          prereqBg: first ? '#FFF7D6' : jobsPending ? '#FFF7D6' : '#DCFFF1',
+          prereqBd: first ? '#F5CD47' : jobsPending ? '#F5CD47' : '#B5E3CF',
+          open: function () { openModule(m.key); } };
       });
       var cur = null;
       if (sel) {
@@ -1292,19 +1302,37 @@ class Component extends DCLogic {
         var replay = sel.replay || {};
         var hasReplay = !!(replay && (replay.summary || replay.results));
         var dirty = !!st.labDirty;
+        var uniqueReasons = (sel.reasons || []).filter(function (r, i, a) { return a.indexOf(r) === i; });
+        var unmet = (sel.prerequisites || []).filter(function (p) { return !p.passed; });
+        var buyBlocked = !sel.purchased && !sel.can_buy;
+        var prereqHelp = sel.purchased
+          ? 'These must stay met to test and deploy this lab.'
+          : sel.can_buy
+            ? (unmet.length ? 'Ready to buy. The remaining requirement is completed during setup and testing before deployment.' : 'All prerequisites are met. You can buy this lab now.')
+            : 'Buying is locked until every prerequisite below shows Met.';
         cur = {
           key: sel.key, code: sel.code, name: sel.name, tagline: sel.tagline, glyphSrc: sel.glyphSrc || '', status: sel.status, statusLabel: sel.status_label,
           stBg: S2[0], stFg: S2[1], purchased: !!sel.purchased, notPurchased: !sel.purchased, canBuy: !!sel.can_buy,
           canTest: !!sel.can_test, canDeploy: !!sel.can_deploy, fields: fields,
-          prereqRows: (sel.prerequisites || []).map(function (p) { return { label: p.label, actual: p.actual_text, mark: p.passed ? '✓' : '○', fg: p.passed ? '#216E4E' : '#7F5F01' }; }),
+          prereqTitle: sel.purchased ? 'Prerequisites — needed to test and deploy' : '1. Prerequisites — must be met before buying',
+          prereqHelp: prereqHelp,
+          prereqRows: (sel.prerequisites || []).map(function (p) {
+            return {
+              key: p.key, label: p.label, actual: p.actual_text, mark: p.passed ? '✓' : '○', fg: p.passed ? '#216E4E' : '#7F5F01',
+              stText: p.passed ? 'Met' : (p.key === 'jobs' ? 'Before deploy' : 'Not met'),
+              stBg: p.passed ? '#DCFFF1' : '#FFF7D6', stFg: p.passed ? '#216E4E' : '#7F5F01',
+              bg: p.passed ? '#F7FBF9' : '#FFFDF5', bd: p.passed ? '#B5E3CF' : '#F5CD47',
+            };
+          }),
           costEstimateText: sel.cost_estimate_text, costNote: sel.cost_note || '', buyLabel: 'Buy ' + sel.code, buyCostText: 'Setup cost ' + sel.purchase_cost_text + ' plus configured add-ons',
+          buyBlocked: buyBlocked,
           testedText: sel.tested_round ? ('tested in round ' + sel.tested_round) : 'none yet',
           replayName: (sel.replay_definition || {}).name || '', replayDetail: (sel.replay_definition || {}).detail || '',
           hasReplay: hasReplay, replayTitle: replay.name || 'Last-quarter replay', replaySummary: replay.summary || '',
           replayRows: (replay.results || []).map(function (r) { return { label: r.label, detail: r.detail }; }),
           effectNote: sel.effect_note || '', jobsRun: sel.jobs_run || 0,
           testLabel: sel.key === 'lb04_quantum' ? 'Submit cloud job and test' : 'Run last-quarter test',
-          reasons: sel.reasons || [],
+          reasons: uniqueReasons, showReasons: !!sel.purchased && uniqueReasons.length > 0,
         };
       }
       var buyDisabled = !sel || !sel.can_buy || !self.props.onSaveLab;
@@ -1327,8 +1355,8 @@ class Component extends DCLogic {
         testDisabled: testDisabled ? 'true' : 'false', testOpacity: testDisabled ? '0.5' : '1',
         deployDisabled: deployDisabled ? 'true' : 'false', deployOpacity: deployDisabled ? '0.5' : '1',
         deployBg: deployDisabled ? '#8590A2' : '#1F845A', deployBd: deployDisabled ? '#8590A2' : '#1F845A',
-        testWhy: !sel ? '' : dirty ? 'Save configuration before testing.' : !sel.can_test ? (firstReason || 'Not ready to test yet.') : 'Replays last quarter events; it never forecasts.',
-        deployWhy: !sel ? '' : dirty ? 'Save configuration before deploying.' : !sel.can_deploy ? (firstReason || 'Run the test before deploying.') : 'Only a Deployed configuration affects the engine, from the next round close.',
+        testWhy: !sel ? '' : !sel.purchased ? 'Buy and configure this module first; prerequisites above must be met.' : dirty ? 'Save configuration before testing.' : !sel.can_test ? (firstReason || 'Not ready to test yet.') : 'Replays last quarter events; it never forecasts.',
+        deployWhy: !sel ? '' : !sel.purchased ? 'Buy, configure and test this module first; prerequisites above must be met.' : dirty ? 'Save configuration before deploying.' : !sel.can_deploy ? (firstReason || 'Run the test before deploying.') : 'Only a Deployed configuration affects the engine, from the next round close.',
       };
     }
     var out = {

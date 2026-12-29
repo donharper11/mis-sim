@@ -253,7 +253,7 @@ function spreadGrid(count, padW, padD) {
   return positions;
 }
 
-export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKey, onSelect, onFail }) {
+export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKey, onSelect, onFail, resetToken = 0 }) {
   const hostRef = useRef(null);
   const apiRef = useRef(null);
   const latestRef = useRef({});
@@ -269,7 +269,10 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
       maxRadius: 26,
       background: 0xedf4fc,
       onPick: (data) => {
-        if (data?.objectKey) latestRef.current.onSelect?.(data.objectKey);
+        if (!data?.objectKey) return;
+        const current = latestRef.current;
+        // Tapping the selected component again returns to the whole-building overview.
+        current.onSelect?.(data.objectKey === current.selectedKey ? null : data.objectKey);
       },
       onFail,
     });
@@ -582,6 +585,9 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
         apply();
       },
       apply,
+      resetView() {
+        stage.setPose(overviewPose(latestRef.current.lens, host));
+      },
     };
     apiRef.current.update(latestRef.current);
 
@@ -598,6 +604,10 @@ export default function FirmBuilding3D({ lens, estate, ops, firmName, selectedKe
   useEffect(() => {
     apiRef.current?.update({ lens, estate, ops, firmName, selectedKey, onSelect });
   }, [lens, estate, ops, firmName, selectedKey, onSelect]);
+
+  useEffect(() => {
+    if (resetToken) apiRef.current?.resetView();
+  }, [resetToken]);
 
   return <div className="firm-stage" ref={hostRef} />;
 }
