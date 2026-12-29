@@ -14,7 +14,11 @@ const filters = {
   AI: r => r.actor === "AI",
   "Wrong approvals": r => r.cleared && r.issue,
 };
-const perInvoice = r => r?.rows.length ? r.minutes / r.rows.length : null;
+function perInvoice(r) {
+  if (!r?.rows.length) return null;
+  const minutes = r.workforce ? r.rows.reduce((total, row) => total + row.minutes, 0) : r.minutes;
+  return minutes / r.rows.length;
+}
 
 const system = (invoices, key) => key === "erp" ? "Sage 300 and Excel" : invoices.names[key] || key;
 
@@ -56,18 +60,18 @@ function ServiceReport({ report, invoices }) {
       <div>Manual fallback<b>{affected.length}</b>invoices</div>
       <div>Still waiting<b>{d.pending.length}</b>receipt copies</div>
       <div>Recovered<b>{d.recovered.length}</b>earlier copies</div>
-      <div>Delivery work<b>{d.extra_minutes} min</b>includes {d.retry_minutes} min of recovery</div>
+      <div>{report.workforce ? "Delivery work required" : "Delivery work"}<b>{d.extra_minutes} min</b>includes {d.retry_minutes} min of recovery</div>
     </div>
     {Object.entries(faults).map(([key,label]) => {
       const rows = affected.filter(r => r.interruption === key);
       return rows.length > 0 && <p key={key}><strong>{label}</strong> · {rows.length} invoices referred to Finance.</p>;
     })}
-    {affected.length > 0 && <p>Finance checked source documents before posting. These invoices missed first-pass approval. Use the Interruptions filter below to inspect them.</p>}
+    {affected.length > 0 && <p>Finance must check source documents before posting. These invoices missed first-pass approval. Use the Interruptions filter below to inspect them.</p>}
     <details className="ap-reference">
       <summary>Receipt history · {d.last_complete ? "Last complete in round " + d.last_complete : "No complete round yet"}</summary>
       <p>{d.last_feed ? "Last complete MuleSoft delivery in round " + d.last_feed + "." : "No complete MuleSoft delivery recorded."} Manual imports can bring ERP records up to date while the feed is offline.</p>
       <p>Opening queue {d.opening} · New {report.rows.filter(r => r.receipt_path === "paper").length} · Recovered {d.recovered.length} · Closing queue {d.pending.length}</p>
-      <p>Finance imports files at four minutes per ERP receipt. Recovery takes two minutes per copy through MuleSoft or six minutes by file. Delivery work is included in Finance time above.</p>
+      <p>Finance imports files at four minutes per ERP receipt. Recovery takes two minutes per copy through MuleSoft or six minutes by file. {report.workforce ? "See Finance workload for minutes completed and carried forward." : "Delivery work is included in Finance time above."}</p>
       <p>Each retry updates the receipt copy only. The original invoice and payment schedule stay in place.</p>
       {d.pending.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · {faults[m.reason]} · Waiting since round {m.period} · {m.quantity} received</p>)}
       {d.recovered.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · Received in round {m.period} · Recovered via {paths[m.via]} · {m.quantity} received</p>)}
@@ -75,20 +79,106 @@ function ServiceReport({ report, invoices }) {
   </>;
 }
 
+const staffing = { lean: "No overtime", standard: "Standard", support: "Extra support" };
+const actions = { parallel: "Run in parallel", switch: "Switch systems", rollback: "Return to previous system", retire: "Retire previous system", cancel: "End parallel run" };
+
+function Staffing({ data, locked, saving, submit }) {
+  const [choice, setChoice] = useState(data.policy);
+  const plan = data.settings[choice];
+  return <details className="ap-reference">
+    <summary>Finance staffing · {staffing[data.policy]} · {data.backlog_count} awaiting verification</summary>
+    <p>Carried forward · {money(data.unverified_cents)} in unverified receipts, {data.backlog_minutes} min of invoice work and {data.retry_remaining} min of recovery work.</p>
+    <p>Finance works on migration first, then receipt recovery, then invoices in order of arrival. Unfinished work carries forward and can delay payment.</p>
+    <div className="ap-controls">
+      <select aria-label="Finance staffing" disabled={locked || saving} value={choice} onChange={e => setChoice(e.target.value)}>
+        {Object.keys(data.settings).map(k => <option key={k} value={k}>{staffing[k]}</option>)}
+      </select>
+      <button disabled={locked || saving || data.policy === choice} onClick={() => submit(choice, "ap_staff")}>Save staffing</button>
+    </div>
+    <p>{hours(plan.regular)} regular time · Up to {hours(plan.limit)} overtime at $45/hour · {money(plan.staff_cost)} additional staffing cost this round.</p>
+  </details>;
+}
+
+function MigrationPlan({ invoices, target, host, valid, locked, saving, submit }) {
+  const m = invoices.register.migration;
+  const { shadow, reserve, planned } = m;
+  function option(key) {
+    const transfer = key === "parallel" || key === "switch";
+    const op = transfer ? (key === "parallel" ? "ap_parallel" : "ap_transfer") : "ap_lifecycle";
+    const blocked = m.blockers[key];
+    const samePlan = planned === key && (key !== "parallel" ||
+      (target === invoices.register.planned && host === (invoices.register.delivery.planned_host || null)));
+    return <div key={key}>
+      <div className="ap-controls">
+        <button disabled={locked || saving || !!blocked || samePlan || (transfer && !valid)}
+          onClick={() => submit(transfer ? target : key, op, transfer ? host : null)}>{actions[key]}</button>
+        <span>{money(m.costs[key])} · {m.effort[key]} min of Finance time</span>
+      </div>
+      {blocked && <p>{blocked}</p>}
+    </div>;
+  }
+  return <>
+    {reserve ? <>
+      <p>{system(invoices, reserve.owner)} has been on standby since round {reserve.period}. Keeping a system on standby costs {money(m.retention_cost)} per round, including the round you switch or return. Retirement permanently removes this register from the transfer options.</p>
+      {option("rollback")}
+      {option("retire")}
+    </> : shadow ? <>
+      <p>Parallel run · {system(invoices, shadow.target)} in round {shadow.period}. Switch to make it responsible for the register or end the parallel run to keep the current system.</p>
+      <p>The previous system will remain on standby at {money(m.retention_cost)} per round. Retire it once inherited invoices and receipt copies clear or return to it if needed.</p>
+      {option("switch")}
+      {option("cancel")}
+    </> : target && <>
+      <p>Run both systems for a round to compare balances. After a successful comparison you can switch in a later round.</p>
+      {option("parallel")}
+    </>}
+    {planned && <div className="ap-controls">
+      <strong>At round close · {actions[planned]}{invoices.register.planned && " · " + system(invoices, invoices.register.planned)}</strong>
+      <button disabled={locked || saving} onClick={() => submit(null, "ap_lifecycle")}>Clear plan</button>
+    </div>}
+    {m.retired.length > 0 && <p>Retired · {m.retired.map(k => system(invoices, k)).join(", ")}</p>}
+  </>;
+}
+
+function WorkReport({ report, invoices }) {
+  const w = report.workforce;
+  const m = report.migration;
+  const comparing = m && (m.action === "parallel" || (!m.action && !m.retention_cost));
+  return <details className="ap-reference">
+    <summary>Finance workload · {w.completed_count} verified · {w.backlog_count} still waiting{m?.action && " · " + actions[m.action]}</summary>
+    <p>{staffing[w.policy]} · {hours(w.regular)} regular time available plus up to {hours(w.limit)} overtime. Extra staffing cost {money(w.staff_cost)}.</p>
+    <p>{w.used} minutes worked, including {w.overtime_minutes} minutes of overtime.</p>
+    <table><thead><tr><th>Task</th><th>Minutes worked</th><th>Minutes left</th></tr></thead>
+      <tbody>
+        <tr><td>Migration</td><td>{w.project_minutes}</td><td>0</td></tr>
+        <tr><td>Receipt recovery</td><td>{w.retry_minutes}</td><td>{w.retry_remaining}</td></tr>
+        <tr><td>Invoice verification</td><td>{w.processing_minutes}</td><td>{w.backlog_minutes}</td></tr>
+      </tbody></table>
+    {m && <>
+      {m.action && <p>{actions[m.action]} · {system(invoices, m.source)} → {system(invoices, m.target)} · {money(m.fee)} · {m.minutes} min</p>}
+      {comparing && <p>Parallel comparison with {system(invoices, m.target)} · {m.compared} open invoices totaling {money(m.comparison_cents)}. Balances agree.</p>}
+      {m.retention_cost > 0 && <p>Standby cost {money(m.retention_cost)}</p>}
+    </>}
+  </details>;
+}
+
 function Transfer({ invoices, locked, saving, submit }) {
   const book = invoices.register;
-  const [target, setTarget] = useState(book.planned || book.targets[0]?.key);
-  const [verified, verify] = useState(!!book.planned);
+  const migration = book.workforce && book.migration;
+  const shadow = migration?.shadow;
+  const [destination, setTarget] = useState(book.planned || book.targets[0]?.key);
+  const target = shadow?.target || destination;
+  const [verified, verify] = useState(!!book.planned || !!shadow);
   const [query, search] = useState("");
   const open = book.items.filter(r => (r.ref + " " + (invoices.suppliers[r.supplier] || r.supplier)).toLowerCase().includes(query.toLowerCase().replace(/^inv-/, "").trim()));
   const choice = book.targets.find(row => row.key === target);
   const trial = choice?.trials[Number(verified)];
   const pending = book.planned;
   const hosts = book.delivery?.hosts || [];
-  const [host, setHost] = useState(book.delivery?.planned_host || (hosts.length === 1 ? hosts[0] : ""));
+  const [server, setHost] = useState(book.delivery?.planned_host || (hosts.length === 1 ? hosts[0] : ""));
+  const host = shadow ? shadow.host : server;
   const needsHost = book.delivery && target === "custom_erp";
   return <details className="ap-reference">
-    <summary>Invoice transfer · {pending ? "Switch planned to " + system(invoices, pending) : system(invoices, book.owner)}</summary>
+    <summary>Invoice transfer · {migration?.planned ? actions[migration.planned] : pending ? "Switch planned to " + system(invoices, pending) : system(invoices, book.owner)}</summary>
     <p>{system(invoices,book.owner)} maintains the register. Outstanding today <strong>{money(book.balance)}</strong>.</p>
     <details><summary>Open register · {book.items.length} invoices</summary>
       <input type="search" aria-label="Search open invoices" placeholder="Supplier or invoice" value={query} onChange={e => search(e.target.value)}/>
@@ -99,28 +189,32 @@ function Transfer({ invoices, locked, saving, submit }) {
       </details>)}
       {!open.length && <p>No matching open invoices.</p>}
     </details>
-    <p>Transfer suppliers, material records and open invoices with their orders, receipts and payment history. Closed records remain available in past rounds. Finance pays scheduled amounts before the switch.</p>
-    {!choice ? <p>Order another ERP to try a transfer. Buying a system leaves the register where it is.</p> : <>
-      <label>Destination <select value={target} onChange={e => { setTarget(e.target.value); verify(false); }}>
+    <p>Transfers include suppliers, materials and open invoices with orders, receipts and payment history. Closed records stay in past rounds. Finance makes scheduled payments before switching.</p>
+    {migration?.reserve ? null : !choice ? <p>Order another ERP to try a transfer. Buying a system leaves the register where it is.</p> : <>
+      <label>Destination <select disabled={!!shadow} value={target} onChange={e => { setTarget(e.target.value); verify(false); }}>
         {book.targets.map(o => <option key={o.key} value={o.key}>{system(invoices, o.key)} · Round {o.live}</option>)}
       </select></label>
-      {needsHost && <p><label>ERP host <select aria-label="ERP host" value={host} onChange={e => setHost(e.target.value)}>
+      {needsHost && <p><label>ERP host <select aria-label="ERP host" disabled={!!shadow} value={host} onChange={e => setHost(e.target.value)}>
         <option value="">Select a live host</option>
         {hosts.map(k => <option key={k} value={k}>{system(invoices,k)}</option>)}
       </select></label> This server must be available for automated matching.</p>}
       <h3>Trial transfer · no charge or changes</h3>
-      {book.owner === "erp" && <label><input type="checkbox" checked={verified} onChange={e => verify(e.target.checked)} /> Link supplier codes, convert dollars to cents and quantities to thousandths</label>}
+      {book.owner === "erp" && <label><input type="checkbox" checked={verified} disabled={!!shadow} onChange={e => verify(e.target.checked)} /> Link supplier codes, convert dollars to cents and quantities to thousandths</label>}
       {trial.blocked ? <p role="alert">{trial.blocked}</p> : <>
         <p>{trial.count} invoices · {money(trial.balance)} outstanding · balances agree by supplier.</p>
         <table><thead><tr><th>Current field</th><th>Destination field</th></tr></thead>
           <tbody>{trial.fields.map(([a,b]) => <tr key={a}><td>{a}<br/>{trial.sample?.[0][a]}</td><td>{b}<br/>{trial.sample?.[1][b]}</td></tr>)}</tbody></table>
       </>}
+      {migration ? !choice.ready && <p>Available from round {choice.live}.</p> : <>
       <p>One-time IT cost {money(book.cost)}. {choice.ready ? "The switch takes effect at round close." : "Available from round " + choice.live + "."}</p>
       <div className="ap-controls">
         <button disabled={locked || saving || !choice.ready || !!trial.blocked || (needsHost && !host) || pending === target} onClick={() => submit(target, "ap_transfer", needsHost ? host : null)}>Plan transfer</button>
         {pending && <button disabled={locked || saving} onClick={() => submit(null, "ap_transfer")}>Cancel transfer</button>}
       </div>
+      </>}
     </>}
+    {migration && <MigrationPlan invoices={invoices} target={target} host={needsHost ? host : null}
+      valid={choice?.ready && !trial.blocked && (!needsHost || host)} locked={locked} saving={saving} submit={submit}/>}
   </details>;
 }
 
@@ -131,11 +225,17 @@ function Credit({ report, invoices }) {
     <h3>Supplier accounts · {system(invoices, c.owner)}</h3>
     <div className="ap-stats">
       <div>Opening payable<b>{money(c.opening)}</b></div>
-      <div>New invoices<b>+{money(c.recognized)}</b></div>
+      <div>Invoices recognized<b>+{money(c.recognized)}</b></div>
       <div>Payments<b>−{money(report.settled)}</b></div>
       <div>Closing payable<b>{money(c.closing)}</b>{c.open_count} open invoices</div>
     </div>
-    <p>Half is due next round and the balance the round after. Amounts exclude disputed charges.</p>
+    {report.workforce ? <>
+      <p>Goods received {money(c.received_cents)} · Still awaiting verification at close {money(c.accrual_closing)}.</p>
+      <p>Half is due one round after receipt and the rest the following round. Verification moves the invoice into payables without changing the due dates. Overdue at close · {c.late_count} invoices totaling {money(c.late_cents)}.</p>
+      <details><summary>Invoices recognized this round · {c.recognized_refs.length}</summary>
+        {c.recognized_refs.map(ref => <div key={ref}>INV-{ref}</div>)}
+      </details>
+    </> : <p>Half is due next round and the balance the round after. Amounts exclude disputed charges.</p>}
     {move && <details className="ap-reference"><summary>Transferred {money(move.imported)} from {system(invoices, move.source)} to {system(invoices, c.owner)}</summary>
       <p>Trial balance {money(move.balance)} less {money(report.settled)} paid before transfer. {move.references.length} invoices moved. Closed invoices stayed in the archive. Transfer cost {money(move.fee)}.</p>
       {move.references.map(ref => <div key={ref}>INV-{ref}</div>)}
@@ -144,7 +244,7 @@ function Credit({ report, invoices }) {
       {Object.entries(c.suppliers).map(([k,v]) => <p key={k}>{invoices.suppliers[k] || k} · {v.count} open · {money(v.balance)}</p>)}
       <h3>Payments this round</h3>
       {c.payments.map(p => <p key={p.id}>INV-{p.invoice} · {money(p.amount)} · {system(invoices,p.owner)} · {p.posting}</p>)}
-      {!c.payments.length && <p>No payments due.</p>}
+      {!c.payments.length && <p>No payments recorded.</p>}
     </details>
   </>;
 }
@@ -152,10 +252,11 @@ function Credit({ report, invoices }) {
 
 function Evidence({ row: r, supplier, invoices }) {
   const payments = invoices.periods.flatMap(p => p.credit?.payments.filter(x => x.invoice === r.ref) || []);
+  const recognized = invoices.periods.find(p => p.credit?.recognized_refs?.includes(r.ref));
   const left = r.accepted - payments.reduce((sum,p) => sum + p.amount,0);
   return <details className="ap-doc">
     <summary><span><strong>INV-{r.ref}</strong> · {supplier}</span>
-      <span>{r.actor} · {r.cleared ? "Approved" : "Review"}{r.issue ? " · " + r.issue + " error" : ""}</span>
+      <span>{r.verified === false && "Queued at close · "}{r.actor} · {r.cleared ? "Approved" : "Review"}{r.issue ? " · " + r.issue + " error" : ""}</span>
     </summary>
     <table><thead><tr><th>Document</th><th>Quantity</th><th>Amount</th></tr></thead>
       <tbody>
@@ -164,16 +265,18 @@ function Evidence({ row: r, supplier, invoices }) {
         <tr><td>INV-{r.ref}</td><td>{r.billed}</td><td>{money(r.amount)}</td></tr>
       </tbody></table>
     <p>{r.ordered !== r.received && "Partial delivery. Only delivered units are payable. "}
-      {r.receipt_path && <>{paths[r.receipt_path]} · Batch {r.window} · {r.extra} min of delivery work. {r.interruption && <strong>{faults[r.interruption]}. </strong>}</>}
+      {r.receipt_path && <>{paths[r.receipt_path]} · Batch {r.window} · {r.extra} min of delivery work required. {r.interruption && <strong>{faults[r.interruption]}. </strong>}</>}
       {r.online || r.receipt_path ? "" : "Platform unavailable. Finance used manual processing. "}
-      {r.reason}{r.actor === "AI" && " · match score " + r.confidence + "/100"}.
+      {r.verified === false && r.interruption ? "Original documents required" : r.reason}{r.actor === "AI" && " · match score " + r.confidence + "/100"}.
       {r.reason !== "Receipt unavailable" && r.observed !== r.accepted && " The agent used an outdated price giving a receipt value of " + money(r.observed) + "."}</p>
-    {r.actor === "AI" && <p>Agent access · {r.reason === "Receipt unavailable" ? "No receipt at decision time" : "Receipt valued at " + money(r.observed)}. Finance checked the original records before payment.</p>}
+    {r.actor === "AI" && <p>Agent access · {r.reason === "Receipt unavailable" ? "No receipt at decision time" : "Receipt valued at " + money(r.observed)}. Payment requires verification.</p>}
+    {r.verified === false ? <p>Awaiting verification at this close · {r.minutes} minutes of work required.</p> :
     <p><strong>Reconciliation · </strong>{r.issue
       ? (r.cleared ? "Incorrect approval reversed. " : "Discrepancy confirmed. ") + money(r.amount - r.accepted) + " removed before payment."
       : r.cleared ? "Correct first-pass match." : "Finance verified the original amount."}
-      {" "}{r.due ? "Recognized " : "Paid "}{money(r.accepted)} · {r.minutes} min of staff time.</p>
-    {r.due && <p>Final due date {r.due}. Outstanding after the latest close <strong>{money(left)}</strong>.
+      {" "}{r.due ? "Recognized " : "Paid "}{money(r.accepted)} · {r.minutes} min of staff time.</p>}
+    {recognized && r.verified === false && <p>Recognized in round {recognized.period} · {money(r.accepted)}</p>}
+    {r.due && <p>Final due date {r.due}. {r.verified === false && !recognized ? "Still awaiting verification." : <>Outstanding after the latest close <strong>{money(left)}</strong>.</>}
       {payments.map(p => <span key={p.id}><br/>{p.paid} · {money(p.amount)} paid through {system(invoices,p.owner)} · {p.id}</span>)}</p>}
   </details>;
 }
@@ -182,7 +285,9 @@ function Report({ report: r, previous, invoices }) {
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const name = row => invoices.suppliers[row.supplier] || (row.supplier === "flex" ? "Flex purchase" : row.supplier);
-  const options = r.delivery ? { ...filters, Interruptions: row => !!row.interruption } : filters;
+  const options = { ...filters };
+  if (r.delivery) options.Interruptions = row => !!row.interruption;
+  if (r.workforce) options["Queued at close"] = row => row.verified === false;
   const visible = r.rows.filter(options[filter]).filter(row =>
     ("INV-" + row.ref + " PO-" + row.ref + " GR-" + row.ref + " " + name(row)).toLowerCase().includes(query.trim().toLowerCase()));
   const speed = perInvoice(r);
@@ -196,19 +301,22 @@ function Report({ report: r, previous, invoices }) {
     <div className="ap-stats">
       <div>First-pass match <b>{r.rate == null ? "—" : (100 * r.rate).toFixed(1) + "%"}</b>
         {r.rows.length ? r.matched + " of " + r.rows.length + " invoices · K15" : "No invoices. K15 carried forward."}</div>
-      <div>Staff time per invoice <b>{speed == null ? "—" : speed.toFixed(2) + " min"}</b>
+      <div>{r.workforce ? "Work per new invoice" : "Staff time per invoice"} <b>{speed == null ? "—" : speed.toFixed(2) + " min"}</b>
         {diff == null ? "No prior comparison" : diff === 0 ? "Unchanged" : Math.abs(diff) + " min " + (diff < 0 ? "faster" : "slower") + " than last round"}</div>
-      <div>Finance time <b>{hours(r.minutes)}</b>{hours(Math.abs(saved))} {saved >= 0 ? "less" : "more"} than manual</div>
+      {r.workforce ? <div>Finance time<b>{hours(r.workforce.used)}</b>{hours(r.workforce.overtime_minutes)} overtime</div>
+        : <div>Finance time <b>{hours(r.minutes)}</b>{hours(Math.abs(saved))} {saved >= 0 ? "less" : "more"} than manual</div>}
       <div>Overtime cost <b>{money(r.overtime)}</b>Included in unit running cost</div>
     </div>
+    {r.workforce && <WorkReport report={r} invoices={invoices}/>}
     {r.delivery && <ServiceReport report={r} invoices={invoices}/>}
     {r.credit && <Credit report={r} invoices={invoices}/>}
-    <p>Finance paid <strong>{money(r.settled)}</strong> for materials after reconciliation.
+    {!r.workforce && <p>Finance paid <strong>{money(r.settled)}</strong> for materials after reconciliation.
       {" "}{r.rows.filter(filters.Discrepancies).length} invoices needed corrections.
-      {" "}{r.rows.filter(row => !row.online).length} required manual fallback.</p>
+      {" "}{r.rows.filter(row => !row.online).length} required manual fallback.</p>}
     <details><summary>How to read the results</summary>
       <p>K15 counts correct first-pass approvals, including manual matches. Each document covers a lot of material in thousandths of a model unit. PO values use the receipt price rounded to cents. Unfilled orders have no invoice.</p>
-      <p>Manual processing of the same invoices would take {hours(r.manual)}. The estimate uses 15 minutes per invoice plus 32 minutes per discrepancy. Only overtime beyond {hours(r.allowance)} changes staffing costs, at $45 per hour.</p>
+      {r.workforce ? <p>Work per invoice estimates demand from this round’s invoices. Finance time measures actual work, including older invoices, recovery and migration. The manual estimate for new invoices is {hours(r.manual)}.</p> :
+      <p>Manual processing of the same invoices would take {hours(r.manual)}. The estimate uses 15 minutes per invoice plus 32 minutes per discrepancy. Only overtime beyond {hours(r.allowance)} changes staffing costs, at $45 per hour.</p>}
       <p>AI scores combine quantity and price checks. Quantities earn 50 points for a full match, 30 for a correctly billed partial delivery and 10 for a mismatch. Prices earn 50 within 0.1%, 35 within 2% and 10 otherwise. A missing receipt forces review.</p>
       {r.unfilled.map(s => <p key={s.ref}>PO-{s.ref} · {name(s)} · {s.ordered} unfilled</p>)}
     </details>
@@ -266,7 +374,8 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
     setSaving(true);
     try {
       await save(value, key, host);
-      setStatus(key === "ap_route" ? "Delivery method saved." : key === "ap_transfer" ? (value ? "Transfer saved for round close." : "Transfer cancelled.") : "Policy saved for the open round.");
+      const labels = { ap_route: "Delivery method saved.", ap_staff: "Finance staffing saved.", ap_policy: "Policy saved for the open round." };
+      setStatus(labels[key] || (value ? "Migration plan saved for round close." : "Migration plan cleared."));
     } catch (error) {
       const detail = error.response?.data?.detail;
       setStatus(typeof detail === "string" ? detail : "Could not save. Reload Applications to check the latest plan.");
@@ -276,6 +385,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
     <header><h2 id="ap-title">Invoice operations</h2><button disabled={saving} onClick={close}>Close</button></header>
     <div className="ap-body">
       {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices}/>}
+      {invoices.register?.workforce && <Staffing data={invoices.register.workforce} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.delivery && <ReceiptSettings invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       <span role="status">{status}</span>

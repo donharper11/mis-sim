@@ -6,7 +6,7 @@ import io
 import json
 import zipfile
 
-from app.transformation.company_history import COLUMNS, project
+from app.transformation.company_history import COLUMNS, WORKFORCE_COLUMNS, project
 
 LABELS = {
     "events": "Transaction history",
@@ -28,16 +28,28 @@ def _json(value):
     ).encode("utf-8")
 
 
-def snapshot(records, *, section_id, instance_id, team_id, started_at, pack_digest):
+def snapshot(
+    records,
+    *,
+    section_id,
+    instance_id,
+    team_id,
+    started_at,
+    pack_digest,
+    workforce=None,
+):
     """Bind the visible prefix to its run. Newer closes never enter the ID."""
-    data = project(records, str(team_id))
+    if workforce is None:
+        workforce = bool(records and records[0]["payables"]["version"] == 4)
+    data = project(records, str(team_id), workforce=workforce)
+    fields = WORKFORCE_COLUMNS if workforce else COLUMNS
     rounds = data["round_results"]
     if len(rounds) != len(records):
         raise ValueError("Incomplete round history")
     tables = []
     for key, label in LABELS.items():
         rows = data[key]
-        columns = list(COLUMNS[key])
+        columns = list(fields[key])
         if any(row.keys() != set(columns) for row in rows):
             raise ValueError("Unexpected company fields")
         tables.append(
@@ -48,8 +60,16 @@ def snapshot(records, *, section_id, instance_id, team_id, started_at, pack_dige
         invoice_count=len(data["invoices"]),
         paid_cents=sum(row["paid_cents"] for row in rounds),
     )
+    if workforce:
+        for key in (
+            "accrual_closing_cents",
+            "backlog_count",
+            "late_count",
+            "late_cents",
+        ):
+            controls[key] = rounds[-1][key] if rounds else 0
     result = dict(
-        schema_version=SCHEMA,
+        schema_version=2 if workforce else SCHEMA,
         through_round=len(records),
         tables=tables,
         controls=controls,

@@ -26,7 +26,8 @@ async def _snapshot(
     team_id: int | None = None,
     through_round: Annotated[int | None, Query(ge=0)] = None,
 ):
-    if (instance.settings or {}).get(operations.SETTING) != "invoice_operations_v3":
+    profile = (instance.settings or {}).get(operations.SETTING)
+    if profile not in operations.DELIVERY_PROFILES:
         raise HTTPException(404, "Company history is unavailable in this section.")
     team = await _team_for_user(session, instance, user, team_id)
     if team_id is not None and (team is None or team.id != team_id):
@@ -73,6 +74,7 @@ async def _snapshot(
             team_id=team.id,
             started_at=instance.started_at,
             pack_digest=run.pack_digest,
+            workforce=profile == operations.WORKFORCE_PROFILE,
         )
     except (
         KeyError,

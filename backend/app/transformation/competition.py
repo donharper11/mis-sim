@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import payables, operations, invoice_register, receipt_delivery
+from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
 
@@ -750,6 +750,9 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
     if "op" in decision:
         return dict(decision)
     d = decision
+    for key in ("ap_staff", "ap_parallel", "ap_lifecycle"):
+        if key in d:
+            return {"op": key, "choice": d[key], "host": d.get("host")}
     if "ap_route" in d:
         return {"op": "ap_route", "choice": d["ap_route"]}
     if "ap_transfer" in d:
@@ -854,19 +857,32 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     program_decisions = [d for d in decisions if d.get("op") == "program"]
     buy_decisions = [d for d in decisions if d.get("op") == "buy"]
     unknown = {d.get("op") for d in decisions} - {"strategy", "objectives", "data", "train_existing",
-                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route"}
+                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "ap_staff", "ap_parallel", "ap_lifecycle"}
     routes = [d.get("choice") for d in decisions if d.get("op") == "ap_route"]
     if routes:
-        if pack.get(operations.SETTING) != operations.PROFILE or len(routes) != 1 or routes[0] not in ("auto", "manual"):
+        if pack.get(operations.SETTING) not in operations.DELIVERY_PROFILES or len(routes) != 1 or routes[0] not in ("auto", "manual"):
             raise DecisionError("Choose one supported receipt route")
         firm.register["delivery"]["route"] = routes[0]
     transfers = [d for d in decisions if d.get("op") == "ap_transfer"]
-    if transfers:
+    if pack.get(operations.SETTING) == operations.WORKFORCE_PROFILE:
+        plan, check = ap_migration.plan(firm, round_no, decisions)
+        if plan:
+            trace["ap_plan"] = plan
+            if check:
+                trace["ap_transfer"] = check
+            cost = (plan["fee"] + plan["retention_cost"]) / invoice_register.SCALE
+            spent += cost
+            if cost:
+                _post(firm, round_no, "AP migration and standby", [("change_expense", cost), ("cash", -cost)],
+                      "operating", "ap_migration")
+    elif any(d.get("op") in ("ap_staff", "ap_parallel", "ap_lifecycle") for d in decisions):
+        raise DecisionError("These decisions require the Finance staffing pilot")
+    elif transfers:
         if len(transfers) != 1 or pack.get(operations.SETTING) not in operations.CREDIT_PROFILES:
             raise DecisionError("Choose one invoice destination in the credit pilot")
         target, host = transfers[0].get("choice"), transfers[0].get("host")
         trace["ap_transfer"] = invoice_register.authorize(firm, round_no, target)
-        if pack.get(operations.SETTING) == operations.PROFILE:
+        if pack.get(operations.SETTING) in operations.DELIVERY_PROFILES:
             trace["ap_transfer"]["host"] = receipt_delivery.place(firm, round_no, target, host)
         elif host is not None:
             raise DecisionError("This section does not support host placement")
@@ -1527,7 +1543,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
     credit_events = {team.key: invoice_register.prepare(team, t, traces[team.key].get("ap_transfer"))
                      for team in section.teams if team.register}
     deliveries = {}
-    if pack.get(operations.SETTING) == operations.PROFILE:
+    if pack.get(operations.SETTING) in operations.DELIVERY_PROFILES:
         for team in section.teams:
             deliveries[team.key] = receipt_delivery.Delivery(
                 team, t, traces[team.key].get("ap_transfer"),
@@ -2204,7 +2220,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 team.ap_last_rate = report["rate"]
             kpis["ap_match"] = team.ap_last_rate
             contribs["ap_match"] = {}
-            if team.register:
+            if pack.get(operations.SETTING) == operations.WORKFORCE_PROFILE:
+                ap_migration.close(team, report, credit_events[team.key], traces[team.key].get("ap_plan"))
+            elif team.register:
                 invoice_register.close(team, report, credit_events[team.key])
             fw["payables"] = report
         # postings for operations and period costs
@@ -2240,6 +2258,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             _post(team, t, "Accounts payable overtime", [("unit_run_cost", overtime), ("cash", -overtime)],
                   "operating", "ap_overtime")
             unit_run += overtime
+        unit_run += fw.get("payables", {}).get("workforce", {}).get("staff_cost", 0) / invoice_register.SCALE
         carry_cost = end_inv_value * float(plant["carry_rate"])
         if carry_cost:
             _post(team, t, "Inventory carrying cost",
@@ -2591,8 +2610,10 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
         if bool(firm.register) != (pack.get(operations.SETTING) in operations.CREDIT_PROFILES):
             raise DecisionError("Invoice register missing or unexpected")
         if firm.register:
+            if ("workforce" in firm.register) != (pack.get(operations.SETTING) == operations.WORKFORCE_PROFILE):
+                raise DecisionError("Finance staffing profile mismatch")
             invoice_register.verify_opening(firm, int(state.get("round_no", 0)) + 1)
-            if ("delivery" in firm.register) != (pack.get(operations.SETTING) == operations.PROFILE):
+            if ("delivery" in firm.register) != (pack.get(operations.SETTING) in operations.DELIVERY_PROFILES):
                 raise DecisionError("Receipt delivery profile mismatch")
             if "delivery" in firm.register:
                 receipt_delivery.validate(firm, int(state.get("round_no", 0)))

@@ -126,3 +126,7 @@ Use a single integration owner for the close sequence and postings. Freeze ident
 | Independent verification | Paired identical workloads, adverse data, replay, late-payment and no-purchase controls | Build expected outputs independently and test a deliberately doubled cost and premature retirement. |
 
 Join in order. First link staffing and preparation so the same minute cannot be used twice. Next connect tasks and journal entries under one atomic close. Then add ownership changes, history projections and UI. Reconcile before permitting retirement. Do not implement physical inventory and order-to-cash postings concurrently against changing accounting rules. Their source reviews, fixture design and data dictionaries can proceed independently.
+
+## E2 delivery · 30 December 2026
+
+[Implemented pilot and paired experiment](../docs/workforce-pilot.md) · [schema 2](../CONTRACTS.md#finance-staffing-and-migration--schema-2). The v4 pilot joins the five packages under quarterly close. Verification includes interrupted receipt delivery on both sides of a switch, delayed recognition, partial processing, payment replay, blocked retirement, host binding, rollback, two-team isolation and earlier snapshots. The comparison uses a read-only conversion. Human absence and training adjustments, independently simulated shadow operations, monthly processing and score calibration remain outside this pilot. E3 starts with physical unit controls and the 980-unit reconciliation case.

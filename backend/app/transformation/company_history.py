@@ -9,6 +9,8 @@ by type (invoice recognition, payment, or balance moved). Never sum across types
 import math
 import re
 
+from . import ap_capacity, invoice_register
+
 COLUMNS = {
     "invoices": (
         "round_no",
@@ -82,12 +84,43 @@ COLUMNS = {
 }
 
 
-def project(records, team_key):
+WORKFORCE_COLUMNS = {
+    **COLUMNS,
+    "invoices": COLUMNS["invoices"]
+    + ("received_cents", "verified_round", "remaining_minutes"),
+    "round_results": COLUMNS["round_results"]
+    + (
+        "staffing_policy",
+        "staff_cost_cents",
+        "project_minutes",
+        "processing_minutes",
+        "backlog_count",
+        "backlog_minutes",
+        "completed_count",
+        "received_cents",
+        "accrual_opening_cents",
+        "accrual_closing_cents",
+        "late_count",
+        "late_cents",
+        "migration_action",
+        "migration_source",
+        "migration_target",
+        "migration_fee_cents",
+        "retention_cost_cents",
+        "compared",
+        "comparison_cents",
+    ),
+}
+
+
+def project(records, team_key, *, workforce=None):
     """Return reconciled history or reject the entire inconsistent prefix."""
     if not isinstance(team_key, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", team_key):
         raise ValueError("Invalid team key")
     try:
-        tables = _project(records, team_key)
+        if workforce is None:
+            workforce = bool(records and records[0]["payables"]["version"] == 4)
+        tables = _project(records, team_key, workforce)
         # Never emit a nested record from an unexpected change in an input field.
         for rows in tables.values():
             for row in rows:
@@ -137,7 +170,14 @@ def _event(
     )
 
 
-def _project(records, team_key):
+def _project(records, team_key, workforce):
+    documents = {}
+    queue = {}
+    retry = 0
+    version = 4 if workforce else 3
+    destinations = (
+        ("custom_erp", "kingdee", "erp") if workforce else ("custom_erp", "kingdee")
+    )
     events = []
     owner = "erp"
     origin = {}
@@ -148,7 +188,12 @@ def _project(records, team_key):
     for t, r in enumerate(records, 1):
         p = r["payables"]
         c, d = p["credit"], p["delivery"]
-        if (r["firm"], r["round"], p["period"], p["version"]) != (team_key, t, t, 3):
+        if (r["firm"], r["round"], p["period"], p["version"]) != (
+            team_key,
+            t,
+            t,
+            version,
+        ):
             raise ValueError("Unexpected team, round or profile")
         if c["opening"] != sum(open_items.values()) or d["opening"] != len(pending):
             raise ValueError("Opening balance or queue mismatch")
@@ -192,7 +237,7 @@ def _project(records, team_key):
         if m is not None and (
             m["source"] != owner
             or m["target"] != c["owner"]
-            or m["target"] not in ("custom_erp", "kingdee")
+            or m["target"] not in destinations
             or m["target"] == owner
             or m["balance"] != c["opening"]
             or len(m["references"]) != len(set(m["references"]))
@@ -230,7 +275,7 @@ def _project(records, team_key):
             )
         for x in p["rows"]:
             ref = x["ref"]
-            if ref in open_items or ref in unfilled or not pattern.fullmatch(ref):
+            if ref in origin or ref in unfilled or not pattern.fullmatch(ref):
                 raise ValueError("Invalid invoice reference")
             if (
                 type(x["accepted"]) is not int
@@ -239,7 +284,8 @@ def _project(records, team_key):
             ):
                 raise ValueError("Invalid receipt")
             origin[ref] = t
-            open_items[ref] = x["accepted"]
+            if not workforce:
+                open_items[ref] = x["accepted"]
             key = _document("INV-" + ref)
             match_system = {"AI": "ai_invoice", "Finance": None, "ERP": owner}[
                 x["actor"]
@@ -267,28 +313,33 @@ def _project(records, team_key):
                         invoice=key,
                         qty=x["received"],
                     ),
-                    _event(
-                        t,
-                        "invoice",
-                        key,
-                        "recognized",
-                        invoice=key,
-                        system=owner,
-                        amount=x["accepted"],
-                        qty=x["billed"],
-                    ),
-                    _event(
-                        t,
-                        "match",
-                        key,
-                        outcome,
-                        invoice=key,
-                        actor=x["actor"],
-                        system=match_system,
-                        minutes=x["minutes"],
-                    ),
                 )
             )
+            if not workforce:
+                events.extend(
+                    (
+                        _event(
+                            t,
+                            "invoice",
+                            key,
+                            "recognized",
+                            invoice=key,
+                            system=owner,
+                            amount=x["accepted"],
+                            qty=x["billed"],
+                        ),
+                        _event(
+                            t,
+                            "match",
+                            key,
+                            outcome,
+                            invoice=key,
+                            actor=x["actor"],
+                            system=match_system,
+                            minutes=x["minutes"],
+                        ),
+                    )
+                )
             invoices.append(
                 dict(
                     round_no=t,
@@ -307,8 +358,24 @@ def _project(records, team_key):
                     due_date=x.get("due"),
                 )
             )
+            if workforce:
+                invoice = invoices[-1]
+                invoice.update(
+                    received_cents=x["accepted"],
+                    verified_round=None,
+                    remaining_minutes=x["minutes"],
+                    recognized_cents=0,
+                    staff_minutes=0,
+                )
+                documents[ref] = invoice
+                queue[ref] = (x, match_system, outcome)
             if x["receipt_path"] == "paper":
                 pending[ref] = x["received"]
+        if workforce:
+            extra = _workforce(
+                p, queue, documents, open_items, events, retry, r["balance_sheet"]
+            )
+            retry = p["workforce"]["retry_remaining"]
         seen = set()
         for status in ("pending", "recovered"):
             for x in d[status]:
@@ -356,9 +423,16 @@ def _project(records, team_key):
             c["closing"] != sum(open_items.values())
             or c["closing"]
             != round(r["balance_sheet"].get("trade_payable", 0) * 100_000_000)
-            or sum(x["accepted"] for x in p["rows"]) != c["recognized"]
+            or (
+                not workforce
+                and sum(x["accepted"] for x in p["rows"]) != c["recognized"]
+            )
             or sum(x["amount"] for x in c["payments"]) != p["settled"]
-            or sum(x["minutes"] for x in p["rows"]) + d["retry_minutes"] != p["minutes"]
+            or (
+                not workforce
+                and sum(x["minutes"] for x in p["rows"]) + d["retry_minutes"]
+                != p["minutes"]
+            )
             or sum(x["first"] for x in p["rows"]) != p["matched"]
             or (p["rows"] and p["matched"] / len(p["rows"]) != r["kpis"]["ap_match"])
         ):
@@ -376,7 +450,9 @@ def _project(records, team_key):
                 closing_cents=c["closing"],
                 invoice_count=len(p["rows"]),
                 matched=p["matched"],
-                retry_minutes=d["retry_minutes"],
+                retry_minutes=p["workforce"]["retry_minutes"]
+                if workforce
+                else d["retry_minutes"],
                 total_minutes=p["minutes"],
                 overtime_cents=p["overtime"],
                 waiting=len(pending),
@@ -385,6 +461,7 @@ def _project(records, team_key):
                 ap_index=r["kpi_indices"]["ap_match"],
                 internal_score=r["perspectives"]["internal"],
                 firm_score=r["firm_score"],
+                **(extra if workforce else {}),
             )
         )
     return dict(
@@ -393,4 +470,156 @@ def _project(records, team_key):
         receipt_history=copies,
         round_results=rounds,
         events=events,
+    )
+
+
+def _workforce(p, queue, documents, open_items, events, retry, balance_sheet):
+    """Replay effort against the ordered queue before accepting recognition or ageing."""
+    t, w, c = p["period"], p["workforce"], p["credit"]
+    migration = p["migration"] or {}
+    tasks = [
+        dict(ref=ref, minutes=documents[ref]["remaining_minutes"]) for ref in queue
+    ]
+    expected = ap_capacity.allocate(
+        w["policy"],
+        migration.get("minutes", 0),
+        retry + p["delivery"]["retry_minutes"],
+        tasks,
+    )
+    if (
+        any(w[k] != value for k, value in expected.items())
+        or w["used"] != p["minutes"]
+        or w["overtime_cents"] != p["overtime"]
+        or w["completed_count"] != len(w["completed"])
+        or w["backlog_count"] != len(w["remaining"])
+        or w["completed"] != c["recognized_refs"]
+    ):
+        raise ValueError("Unreconciled Finance work")
+    received = sum(x["accepted"] for x in p["rows"])
+    opening = sum(documents[ref]["received_cents"] for ref in queue) - received
+    remaining = {x["ref"]: x["minutes"] for x in w["remaining"]}
+    for row in p["rows"]:
+        if row["verified"] is not (row["ref"] not in remaining) or row[
+            "due"
+        ] != invoice_register.day(t + 2):
+            raise ValueError("Invalid invoice verification or terms")
+    transfer = c.get("transfer")
+    action = migration.get("action")
+    if bool(transfer) != (action in ("switch", "rollback")):
+        raise ValueError("Migration and transfer disagree")
+    if migration:
+        action = action or ("standby" if migration["retention_cost"] else "parallel")
+        compare = action == "parallel"
+        if (
+            action
+            not in ("parallel", "standby", "switch", "rollback", "retire", "cancel")
+            or migration["source"] != (transfer["source"] if transfer else c["owner"])
+            or migration["target"] not in invoice_register.FIELDS
+            or migration["target"] == migration["source"]
+            or (
+                transfer
+                and (
+                    migration["target"] != transfer["target"]
+                    or migration["fee"] != transfer["fee"]
+                )
+            )
+            or migration["compared"] != (c["open_count"] if compare else 0)
+            or migration["comparison_cents"] != (c["closing"] if compare else 0)
+        ):
+            raise ValueError("Unreconciled migration or comparison")
+        events.append(
+            _event(
+                t,
+                "migration",
+                f"AP_{t}",
+                action,
+                system=migration["target"],
+                minutes=w["project_minutes"],
+                amount=migration["fee"] + migration["retention_cost"],
+            )
+        )
+    recognized = 0
+    for ref, (row, system, outcome) in list(queue.items()):
+        invoice = documents[ref]
+        key = invoice["invoice_id"]
+        source = invoice["round_no"]
+        minutes = invoice["remaining_minutes"] - remaining.get(ref, 0)
+        invoice["staff_minutes"] += minutes
+        invoice["remaining_minutes"] -= minutes
+        if minutes:
+            events.append(
+                _event(
+                    t,
+                    "match",
+                    key,
+                    "in progress" if ref in remaining else outcome,
+                    invoice=key,
+                    source=source,
+                    actor=row["actor"],
+                    system=system,
+                    minutes=minutes,
+                )
+            )
+        if ref in remaining:
+            continue
+        value = row["accepted"]
+        recognized += value
+        open_items[ref] = value
+        del queue[ref]
+        invoice.update(
+            verified_round=t, recognized_cents=value, record_system=c["owner"]
+        )
+        events.append(
+            _event(
+                t,
+                "invoice",
+                key,
+                "recognized",
+                invoice=key,
+                source=source,
+                system=c["owner"],
+                amount=value,
+                qty=row["billed"],
+            )
+        )
+    accrual = sum(documents[ref]["received_cents"] for ref in queue)
+    late = []
+    for ref, doc in documents.items():
+        age = t - doc["round_no"]
+        if age:
+            value = doc["received_cents"]
+            unpaid = open_items.get(ref, value)
+            late.append(max(0, unpaid - (value - value // 2 if age == 1 else 0)))
+    if (
+        opening != c["accrual_opening"]
+        or received != c["received_cents"]
+        or recognized != c["recognized"]
+        or accrual != c["accrual_closing"]
+        or accrual
+        != round(balance_sheet.get("receipt_accrual", 0) * invoice_register.SCALE)
+        or sum(late) != c["late_cents"]
+        or sum(value > 0 for value in late) != c["late_count"]
+        or sum(value > 0 for value in open_items.values()) != c["open_count"]
+    ):
+        raise ValueError("Unreconciled accrual, verification or overdue amount")
+    return dict(
+        staffing_policy=w["policy"],
+        staff_cost_cents=w["staff_cost"],
+        project_minutes=w["project_minutes"],
+        processing_minutes=w["processing_minutes"],
+        backlog_count=w["backlog_count"],
+        backlog_minutes=w["backlog_minutes"],
+        completed_count=w["completed_count"],
+        received_cents=received,
+        accrual_opening_cents=opening,
+        accrual_closing_cents=accrual,
+        late_count=c["late_count"],
+        late_cents=c["late_cents"],
+        migration_action=action,
+        migration_source=migration.get("source"),
+        migration_target=migration.get("target"),
+        migration_fee_cents=migration.get("fee", 0),
+        retention_cost_cents=migration.get("retention_cost", 0),
+        compared=migration.get("compared", 0),
+        comparison_cents=migration.get("comparison_cents", 0),
     )

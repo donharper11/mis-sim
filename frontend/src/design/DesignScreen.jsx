@@ -289,10 +289,12 @@ function rolloutLive(view) {
   };
 }
 
+const migrationOps = ["model_ap_transfer", "model_ap_parallel", "model_ap_lifecycle"];
+
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const commands = commandsFrom(plan);
-    commands.push(...(props.live?.decisions || []).filter(c => ["model_ap_policy", "model_ap_transfer", "model_ap_route", "model_challenge_response", "model_strategy"].includes(c.op)));
+    commands.push(...(props.live?.decisions || []).filter(c => ["model_ap_policy", ...migrationOps, "model_ap_route", "model_ap_staff", "model_challenge_response", "model_strategy"].includes(c.op)));
     const selectedObjectives = props.live?.objectives?.selected || [];
     if (selectedObjectives.length) {
       const withoutOld = commands.filter((command) => command.op !== "model_objectives");
@@ -988,7 +990,8 @@ export default function DesignScreen({ view, context }) {
             save={async (choice, key, host) => {
               const { props } = invoiceScreen;
               const op = "model_" + key;
-              const commands = props.live.decisions.filter(c => c.op !== op);
+              const replace = migrationOps.includes(op) ? migrationOps : [op];
+              const commands = props.live.decisions.filter(c => !replace.includes(c.op));
               if (choice) commands.push({ key, op, choice, ...(host ? { target: host } : {}) });
               const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
                 expected_revision: props.live.revision, commands,

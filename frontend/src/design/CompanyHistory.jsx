@@ -22,9 +22,9 @@ function formatCell(key, value, invoices) {
   if (key.endsWith("_cents")) return money(value);
   if (key === "quantity_milli") return (value / 1000).toLocaleString("en-US");
   if (["ap_match", "ap_index", "internal_score", "firm_score"].includes(key)) return rate.format(value);
-  if (key === "first_pass") return value ? "Yes" : "No";
+  if (typeof value === "boolean" || key === "first_pass") return value ? "Yes" : "No";
   if (key === "supplier") return invoices.suppliers?.[value] || value;
-  if (["system", "record_system", "paying_system", "host", "destination"].includes(key)) {
+  if (["system", "record_system", "paying_system", "host", "destination", "migration_source", "migration_target"].includes(key)) {
     return value === "erp" ? "Sage 300" : invoices.names?.[value] || displayName(value);
   }
   if (key.endsWith("_id") || key === "journal" || key === "due_date") return value;
@@ -55,7 +55,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
       signal: request.signal, params: { team_id: teamId, through_round: through || undefined },
     }).then(({ data }) => {
       if (request.signal.aborted) return;
-      if (data?.schema_version !== 1 || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
+      if (![1, 2].includes(data?.schema_version) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
       if (!through) setLastRound(data.through_round);
       setSnapshot(data);
     }).catch(() => {
@@ -148,6 +148,10 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
           <span>Invoices <strong>{snapshot.controls.invoice_count}</strong></span>
           <span>Payments <strong>{money(snapshot.controls.paid_cents)}</strong></span>
           <span>Closing payable <strong>{money(snapshot.controls.closing_cents)}</strong></span>
+          {snapshot.schema_version === 2 && <>
+            <span>Awaiting verification ({snapshot.controls.backlog_count}) <strong>{money(snapshot.controls.accrual_closing_cents)}</strong></span>
+            <span>Overdue ({snapshot.controls.late_count}) <strong>{money(snapshot.controls.late_cents)}</strong></span>
+          </>}
         </div>
         <label className="co-search">Search {table.label.toLowerCase()}
           <input type="search" value={query} placeholder="Document ID or keyword"

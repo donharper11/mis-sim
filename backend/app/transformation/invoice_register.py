@@ -35,7 +35,16 @@ def start(pack):
         rule=RULE,
         **(
             {"delivery": receipt_delivery.initial()}
-            if pack.get(operations.SETTING) == operations.PROFILE
+            if pack.get(operations.SETTING) in operations.DELIVERY_PROFILES
+            else {}
+        ),
+        **(
+            dict(
+                workforce=dict(policy="standard", retry_remaining=0),
+                unverified=[],
+                migration=dict(shadow=None, reserve=None, retired=[]),
+            )
+            if pack.get(operations.SETTING) == operations.WORKFORCE_PROFILE
             else {}
         ),
         owner=LEGACY,
@@ -166,7 +175,10 @@ def balance(book):
 
 def transfer(book, target, verified):
     """Pure trial and final conversion. Replays against the current owner are no-ops."""
-    if target not in operations.ERP:
+    if target not in operations.ERP and not (
+        target == LEGACY
+        and (book.get("migration", {}).get("reserve") or {}).get("owner") == LEGACY
+    ):
         raise ValueError("Choose an ERP")
     controls = reconcile(book)
     candidate = deepcopy(book)
@@ -237,17 +249,24 @@ def verify_opening(firm, t):
     for row in book["items"]:
         if (
             not row["ref"].startswith(f"{firm.key}-{row['period']:02}-")
-            or not t - 2 <= row["period"] < t
+            or not (1 if "unverified" in book else t - 2) <= row["period"] < t
         ):
             raise ValueError("Invoice belongs to a different firm or period")
         if row["due"] != day(row["period"] + 2):
             raise ValueError("Check final due date")
+    if "workforce" in book:
+        from . import ap_migration
+
+        ap_migration.validate(firm, t)
     return opening
 
 
 def view(firm, t, commands):
     book = firm.register
+    from . import ap_migration
+
     return dict(
+        **(ap_migration.view(firm, commands) if "workforce" in book else {}),
         owner=book["owner"],
         **(
             {"delivery": receipt_delivery.view(firm, t, commands)}
@@ -268,7 +287,12 @@ def view(firm, t, commands):
         ],
         cost=price(firm),
         planned=next(
-            (c["choice"] for c in commands if c["op"] == "model_ap_transfer"), None
+            (
+                c["choice"]
+                for c in commands
+                if c["op"] in ("model_ap_transfer", "model_ap_parallel")
+            ),
+            None,
         ),
         targets=[
             dict(
@@ -278,7 +302,9 @@ def view(firm, t, commands):
                 trials=[trial(book, k, v) for v in (False, True)],
             )
             for k in operations.ERP
-            if k in firm.options and k != book["owner"]
+            if k in firm.options
+            and k != book["owner"]
+            and k not in book.get("migration", {}).get("retired", [])
         ],
     )
 

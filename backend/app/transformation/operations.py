@@ -9,7 +9,9 @@ from app.transformation.model import DecisionError
 OLD_PROFILE = "invoice_operations_v1"
 CREDIT_PROFILE = "invoice_operations_v2"
 PROFILE = "invoice_operations_v3"
-CREDIT_PROFILES = (CREDIT_PROFILE, PROFILE)
+WORKFORCE_PROFILE = "invoice_operations_v4"
+DELIVERY_PROFILES = (PROFILE, WORKFORCE_PROFILE)
+CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
 ERP = ("kingdee", "custom_erp")

@@ -82,6 +82,10 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 field: command.get(field) for field in
                 ("ownership", "access", "quality_gate", "retention", "audit_cadence")
             }})
+        elif op in ("model_ap_staff","model_ap_lifecycle"):
+            first.append({op.removeprefix("model_"): command["choice"]})
+        elif op == "model_ap_parallel":
+            first.append({"ap_parallel": command["choice"], "host": command.get("target")})
         elif op == "model_ap_transfer":
             first.append({"ap_transfer": command["choice"], "host": command.get("target")})
         elif op == "model_ap_route":
@@ -163,7 +167,9 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
         except GovernanceError as exc:
             raise DecisionError(str(exc)) from exc
     profile = content.get("competition", {}).get(operations.SETTING)
-    if any("ap_route" in d for d in decisions) and profile != operations.PROFILE:
+    if profile != operations.WORKFORCE_PROFILE and any({"ap_staff","ap_parallel","ap_lifecycle"}.intersection(d) for d in decisions):
+        raise DecisionError("These decisions require the Finance staffing pilot")
+    if any("ap_route" in d for d in decisions) and profile not in operations.DELIVERY_PROFILES:
         raise DecisionError("This section does not support receipt routing")
     if any("ap_transfer" in d for d in decisions) and profile not in operations.CREDIT_PROFILES:
         raise DecisionError("Invoice transfers require the credit pilot")

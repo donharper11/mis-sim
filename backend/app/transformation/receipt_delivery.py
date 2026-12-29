@@ -33,7 +33,12 @@ def view(firm, t, commands):
         pending=len(state["pending"]),
         connector=any(o.key == "integration" for o in firm.live_options(t)),
         planned_host=next(
-            (c.get("target") for c in commands if c["op"] == "model_ap_transfer"), None
+            (
+                c.get("target")
+                for c in commands
+                if c["op"] in ("model_ap_transfer", "model_ap_parallel")
+            ),
+            None,
         ),
         route=next(
             (c["choice"] for c in commands if c["op"] == "model_ap_route"),
