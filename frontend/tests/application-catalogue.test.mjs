@@ -27,3 +27,18 @@ test("vendor names do not override application illustrations", () => {
   assert.equal(glyphKindFor({ id: "ml_forecast", name: "Alibaba Cloud PAI" }), "forecast");
   assert.equal(glyphKindFor({ id: "sap", name: "SAP S/4HANA Cloud" }), "erp");
 });
+
+test("application details allow selection only when eligible and retain the cost breakdown", () => {
+  const product = { ...app, cat: "Demand forecasting", capexText: "$300,000", readyText: "1 round",
+    perText: "$40,000 operating cost per round from go-live" };
+  const locked = applicationCard(product, {});
+  assert.equal(locked.canSelect, false);
+  assert.equal(locked.status, "Locked");
+  assert.equal(locked.category, product.cat);
+  assert.equal(locked.capital, product.capexText);
+  assert.equal(locked.lead, product.readyText);
+  assert.equal(locked.operating, "$40,000 per round once live");
+  const ready = { ...product, status: "available", requirements: [] };
+  assert.equal(applicationCard(ready, {}).canSelect, true);
+  assert.equal(applicationCard(ready, {}, null, true).status, "Selected");
+});

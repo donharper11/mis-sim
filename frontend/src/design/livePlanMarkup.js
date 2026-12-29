@@ -130,19 +130,52 @@ export const LIVE_PLAN_MARKUP = `
 <sc-if value="{{planHasGated}}" hint-placeholder-val="{{ false }}">
 <div style="border-left:3px solid #5E4DB2;background:#FAFBFD;border-radius:0 6px 6px 0;padding:8px 11px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between"><span style="flex:1 1 260px;font-size:12px;color:#44546F;line-height:1.45"><strong style="color:#172B4D">Strategic objectives unlock specialized systems.</strong> Choose up to three objectives in Strategy to unlock options marked <strong>Needs objective</strong>.</span><a href="/strategy" class="btn" style="border:1px solid #B3D4FF;background:#fff;color:#0055CC;text-decoration:none;display:inline-flex;align-items:center;padding:4px 10px;font-size:12px;white-space:nowrap">Open Strategy</a></div>
 </sc-if>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px">
 <sc-for list="{{planOptions}}" as="o">
 <sc-if value="{{planWizardApplications}}">
-<article class="app-product" style="display:flex;flex-direction:column;gap:5px;min-width:0">
-<button type="button" aria-disabled="{{o.locked}}" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="width:100%;flex:1;font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{o.border}};background:{{o.bg}};border-radius:7px;padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden"><span style="display:flex;align-items:center;justify-content:center;width:100%;height:78px;background:linear-gradient(150deg,#F7FBFF 0%,#E8F1FC 100%);border-bottom:1px solid #E4ECF5;padding:5px 8px;box-sizing:border-box"><img src="{{o.glyphSrc}}" alt="" style="display:block;width:100%;height:68px;object-fit:contain"></span><span style="display:flex;flex-direction:column;gap:5px;padding:10px 12px 12px"><span style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><strong style="font-size:14px;line-height:1.25;overflow-wrap:anywhere;min-width:0;flex:1">{{o.name}}</strong><span class="dc-chip" style="background:{{o.statusBg}};color:{{o.statusFg}};white-space:nowrap;flex:none">{{o.status}}</span></span><span style="font-size:12px;color:#5E6B81">{{o.meta}}</span>
-<span style="font-size:13px;line-height:1.45">{{o.purpose}}</span><sc-if value="{{o.roleText}}" hint-placeholder-val="{{ false }}"><span aria-label="{{o.roleText}}" title="{{o.roleTooltip}}" style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{o.roleTags}}" as="rt"><span class="dc-role-chip" style="font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;background:#F3F0FF;color:#5E4DB2">{{rt}}</span></sc-for></span></sc-if><span style="font-size:12px;color:#44546F;line-height:1.4">{{o.detail}}</span>
-<sc-for list="{{o.requirements}}" as="req"><span style="font-size:12px;line-height:1.4;color:#44546F">{{req}}</span></sc-for>
-<sc-if value="{{o.related}}"><span style="font-size:12px;color:#44546F">{{o.related}}</span></sc-if></span></button>
-<sc-for list="{{o.actions}}" as="act">
-<sc-if value="{{act.href}}"><a href="{{act.href}}" style="font-size:13px;color:#0052CC;padding:5px 8px">{{act.label}} →</a></sc-if>
-<sc-if value="{{act.pick}}"><button type="button" onClick="{{act.pick}}" style="font:inherit;font-size:13px;text-align:left;color:#0052CC;background:white;border:0;cursor:pointer;padding:5px 8px">{{act.label}} →</button></sc-if>
-</sc-for>
-</article></sc-if>
+<article class="app-product" data-selected="{{o.pressed}}">
+  <button class="app-pick" type="button" aria-disabled="{{o.locked}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">
+    <span class="app-heading">
+      <img src="{{o.glyphSrc}}" alt="">
+      <span><strong>{{o.name}}</strong><span class="app-category">{{o.category}}</span></span>
+    </span>
+    <span class="app-facts"><span>{{o.capital}} capital</span><span>{{o.lead}}</span></span>
+  </button>
+  <footer>
+    <span class="app-status" style="background:{{o.statusBg}};color:{{o.statusFg}}">{{o.status}}</span>
+    <button type="button" class="app-more" aria-haspopup="dialog" aria-label="View details for {{o.name}}" onClick="{{o.openDetails}}">View details</button>
+  </footer>
+</article>
+<dialog class="app-details" id="app-info-{{o.id}}" aria-labelledby="app-name-{{o.id}}">
+  <header>
+    <img src="{{o.glyphSrc}}" alt="">
+    <div><h2 id="app-name-{{o.id}}">{{o.name}}</h2><span>{{o.meta}}</span></div>
+    <button type="button" class="app-close" aria-label="Close application details" onClick="{{o.closeDetails}}" autofocus>×</button>
+  </header>
+  <div class="app-detail-body">
+    <p>{{o.purpose}}</p>
+    <dl>
+      <dt>Capital cost</dt><dd>{{o.capital}}</dd>
+      <dt>Operating cost</dt><dd>{{o.operating}}</dd>
+      <dt>Implementation</dt><dd>{{o.lead}}</dd>
+      <sc-if value="{{o.roleText}}"><dt>System roles</dt><dd title="{{o.roleTooltip}}">{{o.roleText}}</dd></sc-if>
+    </dl>
+    <section class="app-requirements" data-locked="{{o.locked}}">
+      <h3>{{o.requirementTitle}}</h3>
+      <sc-for list="{{o.requirements}}" as="req"><p>{{req}}</p></sc-for>
+      <sc-for list="{{o.actions}}" as="act">
+        <sc-if value="{{act.href}}"><a href="{{act.href}}">{{act.label}} →</a></sc-if>
+        <sc-if value="{{act.pick}}"><button type="button" class="app-more" onClick="{{act.pick}}">{{act.label}} →</button></sc-if>
+      </sc-for>
+    </section>
+    <sc-if value="{{o.related}}"><h3>Related investments</h3><p>{{o.related}}</p></sc-if>
+  </div>
+  <footer>
+    <button type="button" class="btn" onClick="{{o.closeDetails}}">Back to catalogue</button>
+    <sc-if value="{{o.canSelect}}"><button type="button" class="btn primary" onClick="{{o.choose}}">Select application</button></sc-if>
+  </footer>
+</dialog>
+</sc-if>
 <sc-if value="{{planStandardCards}}"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="font:inherit;text-align:left;cursor:pointer;color:#172B4D;border:{{o.border}};background:{{o.bg}};border-radius:7px;padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden"><span style="display:flex;align-items:center;justify-content:center;width:100%;height:92px;background:linear-gradient(150deg,#F7FBFF 0%,#E8F1FC 100%);border-bottom:1px solid #E4ECF5;padding:5px 8px;box-sizing:border-box"><img src="{{o.glyphSrc}}" alt="" style="display:block;width:100%;height:82px;object-fit:contain"></span><span style="display:flex;flex-direction:column;gap:5px;padding:10px 12px 12px"><span style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><strong style="font-size:14px;line-height:1.25;overflow-wrap:anywhere;min-width:0;flex:1">{{o.name}}</strong><span class="dc-chip" style="background:{{o.statusBg}};color:{{o.statusFg}};white-space:nowrap;flex:none">{{o.status}}</span></span><span style="font-size:12px;color:#5E6B81">{{o.meta}}</span><sc-if value="{{o.roleText}}" hint-placeholder-val="{{ false }}"><span aria-label="{{o.roleText}}" title="{{o.roleTooltip}}" style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{o.roleTags}}" as="rt"><span class="dc-role-chip" style="font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;background:#F3F0FF;color:#5E4DB2">{{rt}}</span></sc-for></span></sc-if><span style="font-size:12px;color:#44546F;line-height:1.4">{{o.detail}}</span></span></button></sc-if>
 </sc-for>
 </div>

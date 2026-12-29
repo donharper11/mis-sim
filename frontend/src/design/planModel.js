@@ -781,6 +781,14 @@ export function planVals(self, kind, opts) {
       const tone = TONES[Number(product.needId)] || NEUTRAL;
       const picked = draft.optionKey === product.id;
       const gated = product.status !== "available";
+      const pick = () => {
+        if (catalogue && gated) return;
+        if (gated) {
+          self.setState({ liveError: `${product.gateText}. Choose it in Strategy first.` });
+          return;
+        }
+        self.setState({ liveDraft: { ...draft, optionKey: product.id }, liveError: "" });
+      };
       return {
         id: product.id, name: product.name,
         glyphSrc: glyphSrcFor(product),
@@ -791,18 +799,15 @@ export function planVals(self, kind, opts) {
           ? `${product.gateText}. Choose it in Strategy first, then come back to add this system.`
           : `${product.capexNote || `capital paid over ${roundsText(product.lead)}`} · ${product.perText}${product.operatingNote ? ` (${product.operatingNote})` : ""} · ready in ${product.readyText} · ${product.statusText || "Available"}`,
         status: gated ? "Needs objective" : (product.statusText || "Available"),
-        ...(catalogue ? applicationCard(product, live, showSystems) : {}),
+        ...(catalogue ? applicationCard(product, live, showSystems, picked) : {}),
         statusBg: gated ? "#FFF7D6" : "#DCFFF1", statusFg: gated ? "#7F5F01" : "#216E4E",
         pressed: picked ? "true" : "false",
         border: picked ? `2px solid ${tone[0]}` : gated ? "1px dashed #C7CCD4" : "1px solid #DCDFE4",
         bg: picked ? tone[1] : gated ? "#F7F8FA" : "#fff",
-        pick: () => {
-          if (catalogue && gated) return;
-          if (gated) {
-            self.setState({ liveError: `${product.gateText}. Choose it in Strategy first.` });
-            return;
-          }
-          self.setState({ liveDraft: { ...draft, optionKey: product.id }, liveError: "" });
+        pick,
+        choose: event => {
+          event.currentTarget.closest("dialog").close();
+          pick();
         },
       };
     });
@@ -1562,7 +1567,7 @@ export function planVals(self, kind, opts) {
         ? "Choose a system the team has purchased or has pending install to train."
         : kind === "rollout"
           ? "Choose whether you are planning an application or IT infrastructure rollout, then pick a system pending install from the dropdown."
-          : catalogue ? "Compare products and check prerequisites before choosing an application. Costs, timing and performance are case assumptions."
+          : catalogue ? "Choose an application or view details for costs and prerequisites."
           : `Choose the ${kind === "infrastructure" ? "shared enterprise option" : "department application"} to add for the next round.${uniqueNeedHint ? ` Available here: ${uniqueNeedHint}.` : ""}`)
       : liveStep === 1
         ? (kind === "training" && draftExistingTarget
@@ -1587,7 +1592,7 @@ export function planVals(self, kind, opts) {
       ...(st.appIds ? [{ value: "required", label: "Qualifying applications" }] : []),
       ...Object.entries(applicationAreas).map(([value, label]) => ({ value, label }))],
     setAppArea: event => self.setState({ appArea: event.target.value, liveError: "", liveDraft: { ...draft, optionKey: "" } }),
-    planHasGated: planHasGated,
+    planHasGated: !catalogue && planHasGated,
     planNoOptions: optionChoices.length === 0,
     planProgramsLine,
     planShowProgramsLine: !!planProgramsLine && baseView !== "landing",

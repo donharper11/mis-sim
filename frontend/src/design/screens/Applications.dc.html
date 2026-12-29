@@ -75,6 +75,57 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 .lnk:hover{text-decoration:underline}
 .sect{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B778C;border-bottom:1px solid #DCDFE4;padding-bottom:6px}
 .demo-hot{box-shadow:0 0 0 3px #85B8FF}
+.app-product {
+  height: 150px; box-sizing: border-box; min-width: 0; border: 1px solid #dce2ea; border-radius: 9px;
+  display: grid; grid-template-rows: 1fr 39px; background: white; overflow: hidden;
+}
+.app-product:has(.app-pick[aria-disabled="false"]:hover) { border-color: #85b8ff; }
+.app-product[data-selected="true"] { border-color: #0c66e4; box-shadow: inset 0 0 0 1px #0c66e4; background: #f0f6ff; }
+.app-pick {
+  display: flex; flex-direction: column; justify-content: space-between; padding: 10px 13px 8px;
+  background: transparent; color: #172b4d; border: 0; font: inherit; text-align: left; cursor: pointer; min-width: 0;
+}
+.app-pick[aria-disabled="true"] { cursor: default; }
+.app-pick:focus-visible { outline: 2px solid #0c66e4; outline-offset: -3px; }
+.app-heading, .app-details header { display: flex; align-items: center; gap: 10px; }
+.app-heading { min-height: 62px; }
+.app-heading img, .app-details img { width: 52px; height: 52px; object-fit: contain; flex: none; border-radius: 8px; background: #f1f6fc; }
+.app-heading strong { font-size: 14px; line-height: 17px; display: block; }
+.app-category { display: block; font-size: 12px; line-height: 15px; color: #52627a; margin-top: 3px; }
+.app-facts, .app-product footer, .app-details footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.app-facts { width: 100%; font-size: 12px; font-weight: 600; color: #344563; }
+.app-product footer { border-top: 1px solid #ebeff4; margin: 0 13px; }
+.app-status { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.app-more, .app-details a { color: #0055cc; background: transparent; border: 0; padding: 7px 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+.app-details {
+  box-sizing: border-box; width: min(530px, 94vw); max-width: none; max-height: 90vh; max-height: 90dvh;
+  margin: auto; padding: 0; border: none; border-radius: 13px; background: #fff; color: #172b4d;
+  font-size: 14px; line-height: 1.5; box-shadow: 0 18px 60px #091e4240; overscroll-behavior: contain;
+}
+.app-details::backdrop { background: rgba(9,30,66,.52); }
+.app-details header { padding: 16px 20px; border-bottom: 1px solid #dce2ea; }
+.app-details header span { font-size: 12px; color: #52627a; }
+.app-details h2 { font-size: 19px; line-height: 1.25; margin: 0 0 3px; }
+.app-close { margin-left: auto; align-self: flex-start; border: 0; border-radius: 6px; background: #f1f3f6; cursor: pointer; color: #344563; font-size: 22px; width: 32px; height: 32px; flex: none; }
+.app-detail-body { padding: 16px 20px; }
+.app-details p { margin: 0; }
+.app-details dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0; font-size: 13px; }
+.app-details dt { color: #52627a; }
+.app-details dd { margin: 0; font-weight: 600; }
+.app-details h3 { font-size: 14px; margin: 14px 0 4px; }
+.app-requirements { background: #e5f9f0; padding: 12px; border-radius: 8px; font-size: 13px; }
+.app-requirements[data-locked="true"] { background: #fff7dc; }
+.app-requirements h3 { margin: 0; }
+.app-requirements p { margin: 5px 0; }
+.app-requirements a, .app-requirements button { display: block; width: fit-content; }
+.app-details footer { padding: 12px 20px; flex-wrap: wrap; border-top: 1px solid #dce2ea; }
+.app-details footer button.btn { font: inherit; font-weight: 600; font-size: 13px; padding: 9px 13px; cursor: pointer; border-radius: 6px; border: 1px solid #c8d1df; color: #172b4d; background: white; }
+.app-details footer button.btn:hover { background: #f1f6fc; }
+.app-details footer button.btn.primary { background: #0c66e4; color: white; border-color: #0c66e4; }
+.app-details footer button.btn.primary:hover { background: #0055cc; }
+@media(max-width:480px) {
+  .app-details footer .btn { flex: 1 1 100%; justify-content: center; }
+}
 </style>
 </helmet>
 <div style="font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#172B4D;display:flex;flex-wrap:wrap;min-height:100vh">

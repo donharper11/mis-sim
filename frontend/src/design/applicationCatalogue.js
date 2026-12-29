@@ -9,7 +9,7 @@ export const applicationAreas = {
   8: "AI and innovation",
 };
 
-export function applicationCard(product, live, showSystems) {
+export function applicationCard(product, live, showSystems, picked = false) {
   const locked = product.status === "locked";
   const actions = [];
   const notes = [];
@@ -32,7 +32,7 @@ export function applicationCard(product, live, showSystems) {
     if (rule.met) notes.push("Live requirement met · " + names);
     else if (ordered) notes.push(ordered.name + (ordered.round ? " goes live in round " + ordered.round : " is in your plan. Wait for it to go live."));
     else {
-      notes.push("Must be live · " + names);
+      notes.push((rule.alternatives.length > 1 ? "One of these must be live — " : "Must be live — ") + names);
       const systems = rule.alternatives.filter(row => row.area === "application");
       if (systems.length) {
         actions.push({ label: "View qualifying applications", pick: () => showSystems(systems.map(row => row.key)) });
@@ -51,12 +51,20 @@ export function applicationCard(product, live, showSystems) {
   }
   if (locked && !notes.length) notes.push(product.statusText);
   return {
+    capital: product.capexText, operating: product.perText?.replace(" operating cost per round from go-live", " per round once live"), lead: product.readyText, category: product.cat,
+    canSelect: !locked,
+    requirementTitle: locked ? "What you need before purchase" : notes.length ? "Requirements met" : "No prerequisites",
+    openDetails: event => {
+      const dialog = event.currentTarget.getRootNode().getElementById("app-info-" + product.id);
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    },
+    closeDetails: event => event.currentTarget.closest("dialog").close(),
     purpose: product.what,
     meta: [product.cat, product.vendor, product.type === "Hybrid" ? "Buy and customize" : product.type].filter(Boolean).join(" · "),
-    detail: product.capexText + " capital · " + product.perText + " · " + product.readyText + " to implement",
-    status: locked ? (product.gateText ? "Needs objective" : "Prerequisites") : "Available",
+    status: locked ? "Locked" : picked ? "Selected" : "Available",
     requirements: notes,
-    related: product.relatedProducts?.length ? "Qualifies toward · " + product.relatedProducts.join(", ") : "",
+    related: product.relatedProducts?.length ? "This application can help meet the requirements for " + product.relatedProducts.join(", ") + "." : "",
     actions,
     locked,
   };
