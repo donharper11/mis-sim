@@ -1,6 +1,6 @@
 # Supplier credit and ERP transfer
 
-For new competitive sections using the six-system invoice pilot. Keep existing sections on their original settings. This exercise uses simulated systems and transactions. It makes no calls to vendors.
+This guide describes v2. New pilot sections retain these credit rules and add [v3 receipt delivery](receipt-delivery.md). Keep existing sections on their original settings. This exercise uses simulated systems and transactions. It makes no calls to vendors.
 
 ## Instructor walkthrough
 

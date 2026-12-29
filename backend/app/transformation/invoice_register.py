@@ -9,7 +9,7 @@ from copy import deepcopy
 from datetime import date
 from decimal import Decimal
 
-from . import operations
+from . import operations, receipt_delivery
 from .model import DecisionError
 
 SCALE = 100_000_000
@@ -33,6 +33,11 @@ def start(pack):
     vendors["flex"] = "Flex purchase"
     return dict(
         rule=RULE,
+        **(
+            {"delivery": receipt_delivery.initial()}
+            if pack.get(operations.SETTING) == operations.PROFILE
+            else {}
+        ),
         owner=LEGACY,
         period=0,
         items=[],
@@ -244,6 +249,11 @@ def view(firm, t, commands):
     book = firm.register
     return dict(
         owner=book["owner"],
+        **(
+            {"delivery": receipt_delivery.view(firm, t, commands)}
+            if "delivery" in book
+            else {}
+        ),
         balance=balance(book),
         items=[
             dict(
@@ -404,7 +414,7 @@ def close(firm, report, event):
     ):
         raise ValueError("Supplier accounts differ from register")
     report.update(
-        version=2,
+        version=3 if "delivery" in book else 2,
         settled=paid,
         credit=dict(
             **event,

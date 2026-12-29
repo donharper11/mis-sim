@@ -72,8 +72,11 @@ def process(
     quality,
     policy,
     adjustment=0,
+    delivery=None,
 ):
     rows, unfilled = [], []
+    if delivery and not delivery.feed:
+        caps = {key: value for key, value in caps.items() if key != "data_integration"}
     erp = caps.get("ap_three_way_match", 0)
     ai = caps.get("ai_invoice_matching", 0)
     integration = caps.get("data_integration", 0)
@@ -103,12 +106,14 @@ def process(
         issue = (
             "Quantity" if billed != received else "Price" if amount != accepted else ""
         )
-        online = availability < uptime
+        evidence = delivery.route(i, ref, received, route < ai) if delivery else {}
+        interrupted = evidence.get("interruption")
+        online = not interrupted if delivery else availability < uptime
         automated = online and route < erp
         agent = online and route < ai
         actor = "AI" if agent else "ERP" if automated else "Finance"
         # Capture and stale master data affect evidence, never the source documents.
-        missing = capture < max(
+        missing = bool(interrupted) or capture < max(
             0, (0.22 - adjustment) * (1 - integration) * (1 - 0.8 * max(erp, ai))
         )
         linked = agent and not missing and stale < (1 - quality) * (1 - integration)
@@ -144,8 +149,12 @@ def process(
         )
         if cleared and issue:
             minutes += 25  # reconciliation and reversal of provisional clearance
+        if interrupted:
+            reason = "Finance verified original documents after interruption"
+        minutes += evidence.get("extra", 0)
         rows.append(
             dict(
+                **evidence,
                 ref=ref,
                 supplier=key,
                 ordered=ordered,
@@ -168,9 +177,13 @@ def process(
     if sum(row["accepted"] for row in rows) != cents:
         raise ValueError("AP settlements do not reconcile to production materials")
     minutes = sum(r["minutes"] for r in rows)
+    service = delivery.finish(rows) if delivery else None
+    if service:
+        minutes += service["retry_minutes"]
     matched = sum(r["first"] for r in rows)
     return dict(
         version=1,
+        **({"delivery": service} if service else {}),
         period=period,
         rows=rows,
         unfilled=unfilled,

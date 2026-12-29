@@ -292,7 +292,7 @@ function rolloutLive(view) {
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const commands = commandsFrom(plan);
-    commands.push(...(props.live?.decisions || []).filter(c => ["model_ap_policy", "model_ap_transfer", "model_challenge_response", "model_strategy"].includes(c.op)));
+    commands.push(...(props.live?.decisions || []).filter(c => ["model_ap_policy", "model_ap_transfer", "model_ap_route", "model_challenge_response", "model_strategy"].includes(c.op)));
     const selectedObjectives = props.live?.objectives?.selected || [];
     if (selectedObjectives.length) {
       const withoutOld = commands.filter((command) => command.op !== "model_objectives");
@@ -982,12 +982,11 @@ export default function DesignScreen({ view, context }) {
       {view === "applications" && invoiceScreen && invoiceScreen.instanceId === instanceId &&
         <Suspense fallback={<span role="status">Loading invoice operations…</span>}>
           <InvoiceOperations live={invoiceScreen.props.live} close={() => setInvoiceScreen(null)}
-            save={async (choice, transfer) => {
+            save={async (choice, key, host) => {
               const { props } = invoiceScreen;
-              const key = transfer ? "ap_transfer" : "ap_policy";
               const op = "model_" + key;
               const commands = props.live.decisions.filter(c => c.op !== op);
-              if (choice) commands.push({ key, op, choice });
+              if (choice) commands.push({ key, op, choice, ...(host ? { target: host } : {}) });
               const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
                 expected_revision: props.live.revision, commands,
               });

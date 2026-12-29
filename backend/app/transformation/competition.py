@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import payables, operations, invoice_register
+from app.transformation import payables, operations, invoice_register, receipt_delivery
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
 
@@ -465,7 +465,7 @@ def new_section(pack: dict[str, Any],
             }
         firm = FirmState(
             key=key, name=team_name, strategy=strategy, ap_version=1,
-            register=invoice_register.start(pack) if pack.get(operations.SETTING) == operations.PROFILE else None,
+            register=invoice_register.start(pack) if pack.get(operations.SETTING) in operations.CREDIT_PROFILES else None,
             objectives=objectives, err=dict(initial_err),
             attributes=start_attrs,
             opening_profile=str(team_name) if profile else "",
@@ -750,8 +750,10 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
     if "op" in decision:
         return dict(decision)
     d = decision
+    if "ap_route" in d:
+        return {"op": "ap_route", "choice": d["ap_route"]}
     if "ap_transfer" in d:
-        return {"op": "ap_transfer", "choice": d["ap_transfer"]}
+        return {"op": "ap_transfer", "choice": d["ap_transfer"], "host": d.get("host")}
     if "ap_policy" in d:
         return {"op": "ap_policy", "choice": d["ap_policy"]}
     if "buy" in d:
@@ -852,12 +854,22 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     program_decisions = [d for d in decisions if d.get("op") == "program"]
     buy_decisions = [d for d in decisions if d.get("op") == "buy"]
     unknown = {d.get("op") for d in decisions} - {"strategy", "objectives", "data", "train_existing",
-                                                  "hire", "program", "buy", "ap_policy", "ap_transfer"}
-    transfers = [d.get("choice") for d in decisions if d.get("op") == "ap_transfer"]
+                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route"}
+    routes = [d.get("choice") for d in decisions if d.get("op") == "ap_route"]
+    if routes:
+        if pack.get(operations.SETTING) != operations.PROFILE or len(routes) != 1 or routes[0] not in ("auto", "manual"):
+            raise DecisionError("Choose one supported receipt route")
+        firm.register["delivery"]["route"] = routes[0]
+    transfers = [d for d in decisions if d.get("op") == "ap_transfer"]
     if transfers:
-        if len(transfers) != 1 or pack.get(operations.SETTING) != operations.PROFILE:
+        if len(transfers) != 1 or pack.get(operations.SETTING) not in operations.CREDIT_PROFILES:
             raise DecisionError("Choose one invoice destination in the credit pilot")
-        trace["ap_transfer"] = invoice_register.authorize(firm, round_no, transfers[0])
+        target, host = transfers[0].get("choice"), transfers[0].get("host")
+        trace["ap_transfer"] = invoice_register.authorize(firm, round_no, target)
+        if pack.get(operations.SETTING) == operations.PROFILE:
+            trace["ap_transfer"]["host"] = receipt_delivery.place(firm, round_no, target, host)
+        elif host is not None:
+            raise DecisionError("This section does not support host placement")
         cost = trace["ap_transfer"]["fee"] / invoice_register.SCALE
         spent += cost
         _post(firm, round_no, "Invoice migration", [("change_expense", cost), ("cash", -cost)],
@@ -1514,6 +1526,12 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         traces[team.key] = _apply_team_decisions(pack, team, t, decisions.get(team.key, []))
     credit_events = {team.key: invoice_register.prepare(team, t, traces[team.key].get("ap_transfer"))
                      for team in section.teams if team.register}
+    deliveries = {}
+    if pack.get(operations.SETTING) == operations.PROFILE:
+        for team in section.teams:
+            deliveries[team.key] = receipt_delivery.Delivery(
+                team, t, traces[team.key].get("ap_transfer"),
+                (effects_by_team.get(team.key) or {}).get("receipt_conditions"))
     # External-effects hooks (existing 0.8 modules): budget debit, lead slips, cost events, notes.
     for team in section.teams:
         effects = effects_by_team.get(team.key) or {}
@@ -2180,7 +2198,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             report = payables.process(
                 period=t, firm=team.key, suppliers=alloc_rows, required=production / yield_eff if yield_eff else 0,
                 cost=production_cost, caps=fw["E"], sources=fw["cap_sources"], uptime=kpis["uptime"],
-                quality=kpis["dq_index"], policy=team.ap_policy,
+                quality=kpis["dq_index"], policy=team.ap_policy, delivery=deliveries.get(team.key),
                 adjustment=(effects_by_team.get(team.key, {}).get("kpi_deltas") or {}).get("ap_match", 0))
             if report["rate"] is not None:
                 team.ap_last_rate = report["rate"]
@@ -2570,10 +2588,14 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
     teams = []
     for row in state.get("teams") or []:
         firm = _firm_from_state(row)
-        if bool(firm.register) != (pack.get(operations.SETTING) == operations.PROFILE):
+        if bool(firm.register) != (pack.get(operations.SETTING) in operations.CREDIT_PROFILES):
             raise DecisionError("Invoice register missing or unexpected")
         if firm.register:
             invoice_register.verify_opening(firm, int(state.get("round_no", 0)) + 1)
+            if ("delivery" in firm.register) != (pack.get(operations.SETTING) == operations.PROFILE):
+                raise DecisionError("Receipt delivery profile mismatch")
+            if "delivery" in firm.register:
+                receipt_delivery.validate(firm, int(state.get("round_no", 0)))
         if records_by_team is not None:
             firm.records = list(records_by_team.get(firm.key) or [])
         teams.append(firm)

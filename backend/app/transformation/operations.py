@@ -7,8 +7,10 @@ from dataclasses import dataclass
 from app.transformation.model import DecisionError
 
 OLD_PROFILE = "invoice_operations_v1"
-PROFILE = "invoice_operations_v2"
-PROFILES = (OLD_PROFILE, PROFILE)
+CREDIT_PROFILE = "invoice_operations_v2"
+PROFILE = "invoice_operations_v3"
+CREDIT_PROFILES = (CREDIT_PROFILE, PROFILE)
+PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
 ERP = ("kingdee", "custom_erp")
 HOSTS = ("onprem", "cloud")

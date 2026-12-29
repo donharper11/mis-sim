@@ -110,6 +110,7 @@ def test_start_plan_advance_reload(tmp_path, monkeypatch):
                 )
                 assert {m["code"] for m in view["lab"]["modules"]} == {"LB-01", "LB-04"}
                 for cmd in (
+                    dict(key="ap_route", op="model_ap_route", choice="invalid"),
                     buy("workday"),
                     buy("cloud", addons={"automation": 100}),
                     buy("ai_invoice"),
@@ -117,7 +118,7 @@ def test_start_plan_advance_reload(tmp_path, monkeypatch):
                 ):
                     assert (await save(cmd)).status_code == 422
                 assert (await get())["revision"] == 0
-                for t in range(1, 6):
+                for t in range(1, 8):
                     transfer = dict(
                         key="ap_transfer", op="model_ap_transfer", choice="kingdee"
                     )
@@ -129,12 +130,19 @@ def test_start_plan_advance_reload(tmp_path, monkeypatch):
                         assert target["trials"][1]["balance"] == preview["balance"] > 0
                         if t == 2:
                             assert (await save(transfer)).status_code == 422
+                    if t == 3:
+                        assert (
+                            await save(dict(transfer, target="cloud"))
+                        ).status_code == 422
                     cmd = {
                         1: buy("kingdee", addons={"automation": 100}),
                         3: [
                             buy("ai_invoice"),
                             transfer,
                         ],
+                        4: buy("integration"),
+                        6: dict(key="ap_route", op="model_ap_route", choice="manual"),
+                        7: dict(key="ap_route", op="model_ap_route", choice="auto"),
                     }.get(t)
                     if cmd:
                         saved = await save(cmd)
@@ -147,17 +155,29 @@ def test_start_plan_advance_reload(tmp_path, monkeypatch):
                             == "kingdee"
                         )
                         assert (await save([])).status_code == 409
+                    if t in (6, 7):
+                        state = view["competition"]["payables"]["register"]["delivery"]
+                        assert state["route"] == cmd["choice"]
                     lock = service.lock(iid, tid, t, view["revision"])
                     if t == 3:
                         assert (await save([], lock.locked_revision)).status_code == 409
                     result = service.advance(iid, tid, t, lock.locked_revision)
                     report = result["transformation"]["record"]["payables"]
+                    delivery = report["delivery"]
+                    if t == 5:
+                        pending = {m["ref"] for m in delivery["pending"]}
+                        assert pending and delivery["route"] == "integration"
+                    if t == 6:
+                        assert delivery["route"] == "file"
+                        assert pending == {m["ref"] for m in delivery["recovered"]}
+                    if t == 7:
+                        assert delivery["route"] == "integration"
                     if t < 3:
                         assert not report["sources"]
                     if t == 3:
                         assert report["sources"] == {"ap_three_way_match": "kingdee"}
                 assert report["sources"]["ai_invoice_matching"] == "ai_invoice"
-                assert len((await get())["competition"]["payables"]["periods"]) == 5
+                assert len((await get())["competition"]["payables"]["periods"]) == 7
         finally:
             sync.dispose()
             await engine.dispose()

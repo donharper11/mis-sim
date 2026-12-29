@@ -32,11 +32,11 @@ COMMAND_CATEGORIES = {
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
     "model_training": "transformation", "model_objectives": "transformation", "model_strategy": "transformation",
-    "model_governance": "transformation", "model_supply_chain": "transformation", "model_ap_policy": "transformation", "model_ap_transfer": "transformation",
+    "model_governance": "transformation", "model_supply_chain": "transformation", "model_ap_policy": "transformation", "model_ap_transfer": "transformation", "model_ap_route": "transformation",
     "model_request_response": "transformation", "model_program": "transformation",
     "model_lab": "transformation", "model_challenge_response": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_ap_transfer", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_ap_transfer", "model_ap_route", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
 MODEL_LAB_ACTIONS = {"buy", "configure", "test", "deploy"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
@@ -91,6 +91,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_supply_chain": ("signal_sharing",),
     "model_ap_policy": ("choice",),
     "model_ap_transfer": ("choice",),
+    "model_ap_route": ("choice",),
     "model_request_response": ("request", "choice", "note"),
     "model_program": ("program",),
     "model_lab": ("module", "action"),
@@ -219,7 +220,7 @@ class CommandV1(StrictModel):
         fields = COMMAND_FIELDS[self.op]
         extra = (MODEL_BUY_OPTIONAL_FIELDS if self.op == "model_buy"
                  else MODEL_TRAINING_OPTIONAL_FIELDS if self.op == "model_training"
-                 else {"target"} if self.op == "model_program"
+                 else {"target"} if self.op in {"model_program", "model_ap_transfer"}
                  else {"lab_config"} if self.op == "model_lab" else set())
         unexpected = self.model_fields_set - (set(fields) | {"key", "op"} | extra)
         if unexpected:
@@ -269,6 +270,8 @@ class CommandV1(StrictModel):
                     value = getattr(self, field)
                     if value not in allowed:
                         raise ValueError(f"{field} must be one of {', '.join(sorted(allowed))}")
+            if self.op == "model_ap_route" and self.choice not in {"auto", "manual"}:
+                raise ValueError("invalid receipt route")
             if self.op == "model_ap_transfer" and self.choice not in {"kingdee", "custom_erp"}:
                 raise ValueError("invalid invoice destination")
             if self.op == "model_ap_policy" and self.choice not in {"review", "strict", "delegated"}:

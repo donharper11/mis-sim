@@ -17,6 +17,63 @@ const perInvoice = r => r?.rows.length ? r.minutes / r.rows.length : null;
 
 const system = (invoices, key) => key === "erp" ? "Sage 300 and Excel" : invoices.names[key] || key;
 
+const faults = {
+  server_room: "Server room unavailable", cloud: "Amazon EC2 unavailable",
+  onprem: "Lenovo server unavailable", custom_erp: "Custom ERP unavailable",
+  kingdee: "Kingdee service unavailable", ai_invoice: "Basware unavailable",
+  stock_database: "Stock database unavailable", delayed: "Receipt feed late", failed: "Connection failed",
+};
+const paths = { file: "Manual file", integration: "MuleSoft", paper: "Original documents" };
+
+function ReceiptSettings({ invoices, locked, saving, submit }) {
+  const data = invoices.register.delivery;
+  const [choice, setChoice] = useState(data.route);
+  return <details className="ap-reference">
+    <summary>Receipt delivery · {data.route === "manual" ? "Manual file" : "Automatic when available"}</summary>
+    <p>Purchasing sends stock receipts to {system(invoices, invoices.register.owner)}.
+      {data.host && <> The ERP runs on {system(invoices, data.host)}.</>} {data.pending} copies await delivery.</p>
+    <p>Automatic delivery uses MuleSoft with a live ERP. Otherwise Finance imports a file.
+      {data.connector ? " If the connection fails, a manual file can bypass it while the ERP and stock database are working." : " MuleSoft is not live."}</p>
+    <div className="ap-controls">
+      <select aria-label="Receipt delivery method" value={choice} disabled={locked || saving} onChange={e => setChoice(e.target.value)}>
+        <option value="auto">Automatic when available</option>
+        <option value="manual">Manual file</option>
+      </select>
+      <button disabled={locked || saving || choice === data.route} onClick={() => submit(choice, "ap_route")}>Save delivery method</button>
+    </div>
+  </details>;
+}
+
+function ServiceReport({ report, invoices }) {
+  const d = report.delivery;
+  const affected = report.rows.filter(r => r.interruption);
+  const host = d.host === "server_room" ? "Inherited server room" : d.host === "kingdee" ? "Kingdee managed hosting" : system(invoices,d.host);
+  return <>
+    <h3>Receipt delivery · Round {report.period}</h3>
+    <p>Stock database → {paths[d.route]} → {system(invoices, report.credit.owner)}<br/>Hosted on {host}</p>
+    <div className="ap-stats">
+      <div>Manual fallback<b>{affected.length}</b>invoices</div>
+      <div>Still waiting<b>{d.pending.length}</b>receipt copies</div>
+      <div>Recovered<b>{d.recovered.length}</b>earlier copies</div>
+      <div>Delivery work<b>{d.extra_minutes} min</b>includes {d.retry_minutes} min of recovery</div>
+    </div>
+    {Object.entries(faults).map(([key,label]) => {
+      const rows = affected.filter(r => r.interruption === key);
+      return rows.length > 0 && <p key={key}><strong>{label}</strong> · {rows.length} invoices referred to Finance.</p>;
+    })}
+    {affected.length > 0 && <p>Finance checked source documents before posting. These invoices missed first-pass approval. Use the Interruptions filter below to inspect them.</p>}
+    <details className="ap-reference">
+      <summary>Receipt history · {d.last_complete ? "Last complete in round " + d.last_complete : "No complete round yet"}</summary>
+      <p>{d.last_feed ? "Last complete MuleSoft delivery in round " + d.last_feed + "." : "No complete MuleSoft delivery recorded."} Manual imports can bring ERP records up to date while the feed is offline.</p>
+      <p>Opening queue {d.opening} · New {report.rows.filter(r => r.receipt_path === "paper").length} · Recovered {d.recovered.length} · Closing queue {d.pending.length}</p>
+      <p>Finance imports files at four minutes per ERP receipt. Recovery takes two minutes per copy through MuleSoft or six minutes by file. Delivery work is included in Finance time above.</p>
+      <p>Each retry updates the receipt copy only. The original invoice and payment schedule stay in place.</p>
+      {d.pending.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · {faults[m.reason]} · Waiting since round {m.period} · {m.quantity} received</p>)}
+      {d.recovered.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · Received in round {m.period} · Recovered via {paths[m.via]} · {m.quantity} received</p>)}
+    </details>
+  </>;
+}
+
 function Transfer({ invoices, locked, saving, submit }) {
   const book = invoices.register;
   const [target, setTarget] = useState(book.planned || book.targets[0]?.key);
@@ -26,6 +83,9 @@ function Transfer({ invoices, locked, saving, submit }) {
   const choice = book.targets.find(row => row.key === target);
   const trial = choice?.trials[Number(verified)];
   const pending = book.planned;
+  const hosts = book.delivery?.hosts || [];
+  const [host, setHost] = useState(book.delivery?.planned_host || (hosts.length === 1 ? hosts[0] : ""));
+  const needsHost = book.delivery && target === "custom_erp";
   return <details className="ap-reference">
     <summary>Invoice transfer · {pending ? "Switch planned to " + system(invoices, pending) : system(invoices, book.owner)}</summary>
     <p>{system(invoices,book.owner)} maintains the register. Outstanding today <strong>{money(book.balance)}</strong>.</p>
@@ -43,6 +103,10 @@ function Transfer({ invoices, locked, saving, submit }) {
       <label>Destination <select value={target} onChange={e => { setTarget(e.target.value); verify(false); }}>
         {book.targets.map(o => <option key={o.key} value={o.key}>{system(invoices, o.key)} · Round {o.live}</option>)}
       </select></label>
+      {needsHost && <p><label>ERP host <select aria-label="ERP host" value={host} onChange={e => setHost(e.target.value)}>
+        <option value="">Select a live host</option>
+        {hosts.map(k => <option key={k} value={k}>{system(invoices,k)}</option>)}
+      </select></label> This server must be available for automated matching.</p>}
       <h3>Trial transfer · no charge or changes</h3>
       {book.owner === "erp" && <label><input type="checkbox" checked={verified} onChange={e => verify(e.target.checked)} /> Link supplier codes, convert dollars to cents and quantities to thousandths</label>}
       {trial.blocked ? <p role="alert">{trial.blocked}</p> : <>
@@ -52,8 +116,8 @@ function Transfer({ invoices, locked, saving, submit }) {
       </>}
       <p>One-time IT cost {money(book.cost)}. {choice.ready ? "The switch takes effect at round close." : "Available from round " + choice.live + "."}</p>
       <div className="ap-controls">
-        <button disabled={locked || saving || !choice.ready || !!trial.blocked || pending === target} onClick={() => submit(target, true)}>Plan transfer</button>
-        {pending && <button disabled={locked || saving} onClick={() => submit(null, true)}>Cancel transfer</button>}
+        <button disabled={locked || saving || !choice.ready || !!trial.blocked || (needsHost && !host) || pending === target} onClick={() => submit(target, "ap_transfer", needsHost ? host : null)}>Plan transfer</button>
+        {pending && <button disabled={locked || saving} onClick={() => submit(null, "ap_transfer")}>Cancel transfer</button>}
       </div>
     </>}
   </details>;
@@ -99,7 +163,8 @@ function Evidence({ row: r, supplier, invoices }) {
         <tr><td>INV-{r.ref}</td><td>{r.billed}</td><td>{money(r.amount)}</td></tr>
       </tbody></table>
     <p>{r.ordered !== r.received && "Partial delivery. Only delivered units are payable. "}
-      {r.online ? "" : "Platform unavailable. Finance used manual processing. "}
+      {r.receipt_path && <>{paths[r.receipt_path]} · Batch {r.window} · {r.extra} min of delivery work. {r.interruption && <strong>{faults[r.interruption]}. </strong>}</>}
+      {r.online || r.receipt_path ? "" : "Platform unavailable. Finance used manual processing. "}
       {r.reason}{r.actor === "AI" && " · match score " + r.confidence + "/100"}.
       {r.reason !== "Receipt unavailable" && r.observed !== r.accepted && " The agent used an outdated price giving a receipt value of " + money(r.observed) + "."}</p>
     {r.actor === "AI" && <p>Agent access · {r.reason === "Receipt unavailable" ? "No receipt at decision time" : "Receipt valued at " + money(r.observed)}. Finance checked the original records before payment.</p>}
@@ -116,7 +181,8 @@ function Report({ report: r, previous, invoices }) {
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const name = row => invoices.suppliers[row.supplier] || (row.supplier === "flex" ? "Flex purchase" : row.supplier);
-  const visible = r.rows.filter(filters[filter]).filter(row =>
+  const options = r.delivery ? { ...filters, Interruptions: row => !!row.interruption } : filters;
+  const visible = r.rows.filter(options[filter]).filter(row =>
     ("INV-" + row.ref + " PO-" + row.ref + " GR-" + row.ref + " " + name(row)).toLowerCase().includes(query.trim().toLowerCase()));
   const speed = perInvoice(r);
   const prior = perInvoice(previous);
@@ -134,6 +200,7 @@ function Report({ report: r, previous, invoices }) {
       <div>Finance time <b>{hours(r.minutes)}</b>{hours(Math.abs(saved))} {saved >= 0 ? "less" : "more"} than manual</div>
       <div>Overtime cost <b>{money(r.overtime)}</b>Included in unit running cost</div>
     </div>
+    {r.delivery && <ServiceReport report={r} invoices={invoices}/>}
     {r.credit && <Credit report={r} invoices={invoices}/>}
     <p>Finance paid <strong>{money(r.settled)}</strong> for materials after reconciliation.
       {" "}{r.rows.filter(filters.Discrepancies).length} invoices needed corrections.
@@ -150,7 +217,7 @@ function Report({ report: r, previous, invoices }) {
       : "No invoices routed to AI. Routing depends on live invoice automation, adoption and uptime."}</p>
     <h3>Documents and exceptions</h3>
     <div className="ap-controls"><select aria-label="Filter invoices" value={filter} onChange={e => setFilter(e.target.value)}>
-      {Object.entries(filters).map(([f, fn]) => <option key={f} value={f}>{f} ({r.rows.filter(fn).length})</option>)}
+      {Object.entries(options).map(([f, fn]) => <option key={f} value={f}>{f} ({r.rows.filter(fn).length})</option>)}
     </select><input type="search" placeholder="Supplier or document ID" aria-label="Search invoices" value={query} onChange={e => setQuery(e.target.value)} /></div>
     {!visible.length && <p>No matching invoices.</p>}
     {visible.map(row => <Evidence key={row.ref} row={row} invoices={invoices} supplier={name(row)} />)}
@@ -194,11 +261,11 @@ export default function InvoiceOperations({ live, save, close }) {
     node.showModal();
     return () => node.close();
   }, []);
-  async function submit(value, transfer = false) {
+  async function submit(value, key, host) {
     setSaving(true);
     try {
-      await save(transfer ? value : choice, transfer);
-      setStatus(transfer ? (value ? "Transfer saved for round close." : "Transfer cancelled.") : "Policy saved for the open round.");
+      await save(value, key, host);
+      setStatus(key === "ap_route" ? "Delivery method saved." : key === "ap_transfer" ? (value ? "Transfer saved for round close." : "Transfer cancelled.") : "Policy saved for the open round.");
     } catch (error) {
       const detail = error.response?.data?.detail;
       setStatus(typeof detail === "string" ? detail : "Could not save. Reload Applications to check the latest plan.");
@@ -208,13 +275,14 @@ export default function InvoiceOperations({ live, save, close }) {
     <header><h2 id="ap-title">Invoice operations</h2><button disabled={saving} onClick={close}>Close</button></header>
     <div className="ap-body">
       {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
+      {invoices.register?.delivery && <ReceiptSettings invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       <span role="status">{status}</span>
       {invoices.dictionary && <DataDictionary data={invoices.dictionary}/>}
       <details className="ap-policy"><summary>AI policy · {policies[invoices.policy]}</summary>
         <p>Applies to future invoices routed to AI. The match score compares quantities and prices. It is not a probability. A lower threshold permits more approvals. Finance reconciles all payments.</p>
         <div className="ap-controls"><select aria-label="AI approval policy" disabled={locked || saving} value={choice} onChange={e => { setChoice(e.target.value); setStatus(""); }}>
           {Object.entries(policies).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-        </select><button disabled={locked || saving || invoices.policy === choice} onClick={submit}>{locked ? "Locked" : saving ? "Saving…" : "Save policy"}</button></div>
+        </select><button disabled={locked || saving || invoices.policy === choice} onClick={() => submit(choice, "ap_policy")}>{locked ? "Locked" : saving ? "Saving…" : "Save policy"}</button></div>
 
       </details>
       {index < 0 ? <p>Close the first round to see supplier invoices, matching performance and Finance workload.</p> : <>
