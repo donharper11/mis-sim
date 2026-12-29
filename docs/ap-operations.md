@@ -1,5 +1,7 @@
 # Applications · Supplier invoice operations v1
 
+**Next design · 2026-12-29.** [Operational continuity and migration](../design/20-operational-data.md) tracks open work, including the [catalogue eligibility finding](invoice-catalogue.md). This document describes the same-round AP prototype.
+
 Authored under SPEC_PROTOCOL.md. Base revision 28b956f. Scope is a playable purchasing and Finance cycle for competitive Quellis. Hypothesis — replacing the AP proxy with reconciled documents lets students explain an investment's effects without turning them into clerks.
 
 ## Spec basis and pre-flight verification register
