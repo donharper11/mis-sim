@@ -791,8 +791,21 @@ const ART = {
   program_change: artProgramChange,
 };
 
+// A vendor or cloud brand can span several application types.
+const applicationGlyphs = {
+  sap: "erp", netsuite: "erp", kingdee: "erp", custom_erp: "erp", hybrid_erp: "erp",
+  siemens_mes: "mes", hybrid_mes: "mes", scm_suite: "scm", extranet: "scm", edi: "scm",
+  salesforce: "crm", hubspot: "crm", workday: "hcm", bi_olap: "bi", ml_forecast: "forecast",
+  ai_vision: "vision", ai_invoice: "invoice", ai_churn: "churn", data_mart: "mart",
+  process_automation_kit: "automation", quality_control_tower: "quality", innovation_lab: "innovation",
+  servitization_platform: "servitization", customer_value_platform: "customer",
+  decision_modeler: "dss", executive_cockpit: "ess", data_mining_workbench: "datamining",
+  power_bi: "bi", tableau: "bi",
+};
+
 export function glyphKindFor(item = {}) {
   const key = String(item.key || item.id || item.code || "").toLowerCase();
+  if (Object.hasOwn(applicationGlyphs, key)) return applicationGlyphs[key];
   const text = [item.key, item.id, item.code, item.name, item.label, item.category, item.cat,
     item.needName, item.type, item.tagline, item.table_item, item.complement_label,
     item.assetClass, item.vendor, item.used_for].filter(Boolean).join(" ").toLowerCase();

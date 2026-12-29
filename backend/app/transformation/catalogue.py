@@ -39,6 +39,70 @@ PRODUCTS = {
                                  "Exchange orders, confirmations and shipment information with suppliers."),
 }
 
+# Sourcing remains a case decision. Hybrid projects combine a package with local development.
+APPLICATIONS = {
+    "sap": Product("SAP S/4HANA Cloud", "SAP", "Enterprise resource planning (ERP)",
+                   "Connect purchasing, inventory, production planning and accounting in one system."),
+    "netsuite": Product("Oracle NetSuite", "Oracle", "Enterprise resource planning (ERP)",
+                        "Track orders, stock, supplier invoices and financial results in a shared cloud system."),
+    "kingdee": Product("Kingdee Cloud Galaxy", "Kingdee", "Enterprise resource planning (ERP)",
+                       "Use sales orders and inventory records to plan materials, match invoices and prepare accounts."),
+    "custom_erp": Product("Custom ERP", "In-house development", "Enterprise resource planning (ERP)",
+                          "Build finance, purchasing and production planning around the firm's own procedures. The company maintains the software."),
+    "hybrid_erp": Product("Oracle Fusion Cloud ERP", "Oracle", "Enterprise resource planning (ERP)",
+                          "Combine Oracle's finance and purchasing software with custom planning and inventory workflows."),
+    "siemens_mes": Product("Siemens Opcenter", "Siemens", "Manufacturing execution (MES)",
+                           "Schedule production work, trace batches and monitor quality on the factory floor."),
+    "hybrid_mes": Product("Customized MES", "Joint development", "Manufacturing execution (MES)",
+                          "Adapt an existing manufacturing system to the plant's production lines and quality checks."),
+    "scm_suite": Product("Oracle Fusion Cloud SCM", "Oracle", "Supply chain management (SCM)",
+                         "Coordinate demand forecasts, supplier orders and transport plans to reduce shortages and late deliveries."),
+    "extranet": Product("Supplier portal", "In-house development", "Supplier collaboration",
+                        "Give suppliers access to orders and delivery schedules so they can confirm quantities and dates."),
+    "edi": Product("OpenText Trading Grid", "OpenText", "Electronic data interchange (EDI)",
+                   "Exchange orders and invoices directly with customers' and suppliers' systems to reduce manual entry."),
+    "salesforce": Product("Salesforce Sales Cloud", "Salesforce", "Customer relationship management (CRM)",
+                          "Track customer accounts, sales opportunities and follow-up work across the sales team."),
+    "hubspot": Product("HubSpot CRM", "HubSpot", "Customer relationship management (CRM)",
+                       "Keep customer contacts, sales conversations and service requests in a shared record."),
+    "workday": Product("Workday HCM", "Workday", "Human resources (HR)",
+                       "Manage employee records, recruitment and staff learning in one place."),
+    "bi_olap": Product("FineBI", "FanRuan", "Business intelligence and OLAP",
+                       "Compare results by product, region and period, then investigate what caused a change."),
+    "ml_forecast": Product("Alibaba Cloud PAI", "Alibaba Cloud", "Demand forecasting",
+                           "Use past orders to predict demand and plan production and material purchases."),
+    "ai_vision": Product("IBM Maximo Visual Inspection", "IBM", "Visual quality inspection",
+                         "Analyze production images to identify possible defects for quality staff to review."),
+    "ai_invoice": Product("Basware AP Automation", "Basware", "Invoice matching",
+                          "Check supplier invoices against purchase orders and receipts before authorizing payment."),
+    "ai_churn": Product("Customer churn model", "In-house development", "Customer retention",
+                        "Identify customers at risk of leaving so account managers can prioritize follow-up."),
+    "data_mart": Product("Amazon Redshift", "Amazon Web Services", "Departmental data mart",
+                         "Give a department a consistent set of data for its own reports and analysis."),
+    "process_automation_kit": Product("Microsoft Power Automate", "Microsoft", "Workflow automation",
+                                      "Route approvals and quality exceptions to the right people and track completion."),
+    "quality_control_tower": Product("ETQ Reliance", "Hexagon", "Quality management",
+                                     "Track defects, investigate recurring problems and assign corrective actions."),
+    "innovation_lab": Product("Tecnomatix Plant Simulation", "Siemens", "Digital twin",
+                              "Test proposed production changes on a virtual model of the plant before investing in equipment."),
+    "servitization_platform": Product("Dynamics 365 Field Service", "Microsoft", "After-sales service",
+                                      "Manage service requests and maintenance visits for products already sold."),
+    "customer_value_platform": Product("Qualtrics XM Discover", "Qualtrics", "Customer experience",
+                                       "Analyze feedback and service conversations to identify improvements customers value."),
+    "decision_modeler": Product("SAP Analytics Cloud", "SAP", "Decision support (DSS)",
+                                "Compare planning scenarios and assess how changes in demand affect business decisions."),
+    "executive_cockpit": Product("Alibaba Cloud Quick BI", "Alibaba Cloud", "Executive reporting (ESS)",
+                                 "Give senior managers a dashboard of performance against the company's objectives."),
+    "data_mining_workbench": Product("IBM SPSS Modeler", "IBM", "Data mining",
+                                      "Find patterns in customer and order data to improve demand estimates."),
+    "power_bi": Product("Microsoft Power BI", "Microsoft", "Business intelligence (BI)",
+                        "Combine data from different sources into interactive reports for managers."),
+    "tableau": Product("Tableau", "Salesforce", "Business intelligence (BI)",
+                       "Explore trends and outliers visually and share dashboards with business teams."),
+}
+
+CATALOGUE = {**PRODUCTS, **APPLICATIONS}
+
 ASSETS = {
     "phones": ("Xiaomi Redmi phones", "Xiaomi"),
     "plant_equipment": ("Assembly line with two ESTUN robot cells", "ESTUN (robots)"),
@@ -63,7 +127,7 @@ def student_catalogue(pack: Any) -> dict[str, Any]:
     competition = source["competition"]
     competing = dict(competition["options"])
     platforms = dict(source["display"]["platforms"])
-    for key, product in PRODUCTS.items():
+    for key, product in CATALOGUE.items():
         options[key] = {**options[key], "name": product.name, "category": product.category,
                         "vendor": product.vendor, "what": product.purpose}
         competing[key] = {**competing[key], "name": product.name}
@@ -112,14 +176,31 @@ def student_catalogue(pack: Any) -> dict[str, Any]:
     }
 
 
-def product_details(content: dict[str, Any], key: str) -> dict[str, Any]:
+def product_details(content: dict[str, Any], key: str, team: Any, round_number: int) -> dict[str, Any]:
     """Derive relationships from the same rules used for the purchase checks."""
     row = content["options"][key]
-    if key not in PRODUCTS or row.get("name") != PRODUCTS[key].name or "competition" not in content:
+    if key not in CATALOGUE or not row.get("vendor") or not row.get("what") or "competition" not in content:
         return {}
     rules = content["competition"]["options"]
     modules = content["lab"]["modules"].values()
+    requirements = []
+    if key in APPLICATIONS:
+        # Match unlock_ok exactly, including items going live this round.
+        rule = content["unlocks"].get(key, {})
+        for group in rule.get("requires", []):
+            requirements.append({
+                "type": "system", "met": any(team.golive.get(k, 99) <= round_number for k in group),
+                "alternatives": [{"key": k, "name": content["options"][k]["name"],
+                                  "area": content["options"][k]["asset_class"],
+                                  "round": team.golive.get(k)} for k in group],
+            })
+        for entity, ceiling in rule.get("max_error", {}).items():
+            # Only expose the threshold. Actual error rates still require an audit.
+            requirements.append({"type": "data", "entity": entity,
+                                 "name": content["display"]["entities"][entity]["name"],
+                                 "limit": f"{ceiling:.0%}"})
     return {
+        "requirements": requirements,
         "vendor": row["vendor"],
         "what": row["what"],
         "platform": row.get("platform"),

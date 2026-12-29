@@ -329,11 +329,26 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert view["enabled"] is True
                 assert len(view["options"]) == 42
                 products = {o["key"]: o for o in view["options"] if o["asset_class"] == "infrastructure"}
-                assert len(products) == 13
+                apps = {o["key"]: o for o in view["options"] if o["asset_class"] == "application"}
+                assert len(apps) == 29 and len(products) == 13
+                assert len({item["label"] for item in apps.values()}) == 29
+                assert apps["kingdee"]["vendor"] == "Kingdee"
+                assert apps["custom_erp"]["vendor"] == "In-house development"
+                assert apps["ml_forecast"]["label"] == "Alibaba Cloud PAI"
+                req = apps["ml_forecast"]["requirements"]
+                assert [[x["key"] for x in r["alternatives"]] for r in req[:2]] == [["warehouse", "lake"], ["integration"]]
+                assert [r["limit"] for r in req[2:]] == ["5%", "5%"]
+                assert all("actual" not in r and "met" not in r for r in req[2:])
+                assert apps["ml_forecast"]["label"] in products["lake"]["related_products"]
+                assert apps["ai_invoice"]["requirements"][0]["alternatives"][0]["name"] == apps["sap"]["label"]
+                assert runtime.transformation["options"]["ml_forecast"]["name"] == "Forecasting"
                 nodes = {n["id"]: n for n in view["map"]["nodes"]}
-                for key, item in products.items():
-                    assert item["label"] == nodes["opt:" + key]["label"] == view["competition"]["option_names"][key]
-                    assert item["vendor"] and item["what"] == nodes["opt:" + key]["summary"]
+                for key, item in {**products, **apps}.items():
+                    assert item["label"] == view["competition"]["option_names"][key]
+                    assert item["vendor"] and item["what"]
+                    if key in products or item["status"] == "locked":
+                        assert item["label"] == nodes["opt:" + key]["label"]
+                        assert item["what"] == nodes["opt:" + key]["summary"]
                 assert products["hadoop_platform"]["requires_live"] == [["Amazon S3", "MongoDB"]]
                 assert products["warehouse"]["vendor"] == "Alibaba Cloud"
                 assert products["onprem"]["label"] == "Lenovo ThinkSystem"

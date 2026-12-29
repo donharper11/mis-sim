@@ -342,7 +342,7 @@ def build_student_view(
         options.append({
             "key": option_key,
             "label": option["name"],
-            **product_details(content, option_key),
+            **product_details(content, option_key, gate_team, round_number),
             "need": option["need"],
             "need_name": need_names[option["need"]],
             "category_name": option.get("category") or need_names[option["need"]],

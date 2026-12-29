@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { applicationCard } from "../src/design/applicationCatalogue.js";
+import { glyphKindFor } from "../src/visuals/deviceGlyphSvg.js";
+
+const system = { type: "system", alternatives: [{ key: "lake", name: "Amazon S3", area: "infrastructure" }] };
+const data = { type: "data", name: "Item master", entity: "item", limit: "5%" };
+const app = { status: "locked", requirements: [system, data] };
+test("direct links and audit guidance respect the status of each prerequisite", () => {
+  const card = applicationCard(app, {});
+  assert.deepEqual(card.actions.map(a => a.href), ["/infrastructure?view=workbench&product=lake", "/data"]);
+  assert.match(card.requirements.join(" "), /Audit/);
+  const ordered = applicationCard(app, { buys: [{ option: "lake" }], entities: [{ id: "item", audited: true, errorText: "9%" }] });
+  assert.deepEqual(ordered.actions.map(a => a.href), ["/data"]);
+  assert.match(ordered.requirements.join(" "), /already|in your plan/);
+  assert.match(ordered.requirements.join(" "), /9%/);
+  const active = applicationCard({ ...app, status: "available", requirements: [{ ...system, met: true }, data] }, {});
+  assert.equal(active.locked, false);
+  assert.equal(active.actions.length, 0);
+});
+test("the purchase strategy and the deployment model are distinct", () => {
+  const card = applicationCard({ type: "Hybrid", gateText: "Requires IS objective: Innovation", status: "locked" }, {});
+  assert.match(card.meta, /Buy and customize/);
+  assert.equal(card.actions[0].href, "/strategy");
+});
+test("vendor names do not override application illustrations", () => {
+  assert.equal(glyphKindFor({ id: "ml_forecast", name: "Alibaba Cloud PAI" }), "forecast");
+  assert.equal(glyphKindFor({ id: "sap", name: "SAP S/4HANA Cloud" }), "erp");
+});

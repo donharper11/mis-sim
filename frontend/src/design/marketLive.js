@@ -114,6 +114,7 @@ export function mapLive(view) {
       type: option.kind_label,
       name: option.label,
       vendor: option.vendor || option.need_name,
+      requirements: option.requirements || [],
       requiresLive: option.requires_live || [],
       relatedProducts: option.related_products || [],
       relatedLabs: option.related_labs || [],

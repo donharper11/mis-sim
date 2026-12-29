@@ -1,3 +1,4 @@
+import { applicationAreas, applicationCard } from "./applicationCatalogue.js";
 // Shared live decision model for Applications, Training, Rollout and IT infrastructure.
 // It maps the 10-round transformation view (products, planned buys, prior owned buys and
 // inherited estate) into one dual-landing / View-Existing / Add-wizard / wide-modal flow.
@@ -17,7 +18,7 @@ const CONFIG = {
     viewLabel: "View existing applications", addLabel: "Add a new application",
     assetClass: "application", inherited: "applications",
     viewDesc: "Department applications the firm runs today, plus applications planned for this round. Open any item to read or change its details.",
-    addDesc: "Choose an operational application, then set its tier and add-ons.",
+    addDesc: "Compare products, check requirements and choose a tier and add-ons.",
     addMeta: "3 short steps · saved for this round",
     landingDesc: "Review the department applications the firm runs today, or add a new application for the next round.",
     listDesc: "Click an item for details. Planned applications can be changed for the next round; inherited ones show what the firm started with.",
@@ -734,6 +735,13 @@ export function planVals(self, kind, opts) {
       }
     : estimateTexts(draftEstimate, draftPlanEstimate);
   const draftCostBreakdown = costBreakdown(draftEstimate, draftPlanEstimate);
+  const catalogue = kind === "applications";
+  const area = st.appArea || "all";
+  const showSystems = (ids) => {
+    self.setState({ appArea: ids ? "required" : "all", appIds: ids, liveError: "",
+      liveDraft: { ...draft, optionKey: "" } });
+    requestAnimationFrame(() => document.querySelector(".dc-wizard-body")?.scrollTo(0, 0));
+  };
   const optionChoices = kind === "training"
     ? trainingTargets.map((target) => {
         const tone = target.assetClass === "application" ? TONES[7] : TONES[3];
@@ -767,10 +775,12 @@ export function planVals(self, kind, opts) {
       })
     : products.filter((product) => allowedNeed(product)
       && !seen.has(product.id)
-      && (product.status === "available" || !!product.gateText)).map((product) => {
+      && (product.status === "available" || (catalogue ? product.status === "locked" : !!product.gateText))
+      && (!catalogue || area === "all" || (area === "required" ? st.appIds?.includes(product.id)
+        : area === "available" ? product.status === "available" : String(product.needId) === area))).map((product) => {
       const tone = TONES[Number(product.needId)] || NEUTRAL;
       const picked = draft.optionKey === product.id;
-      const gated = product.status !== "available" && !!product.gateText;
+      const gated = product.status !== "available";
       return {
         id: product.id, name: product.name,
         glyphSrc: glyphSrcFor(product),
@@ -781,11 +791,13 @@ export function planVals(self, kind, opts) {
           ? `${product.gateText}. Choose it in Strategy first, then come back to add this system.`
           : `${product.capexNote || `capital paid over ${roundsText(product.lead)}`} · ${product.perText}${product.operatingNote ? ` (${product.operatingNote})` : ""} · ready in ${product.readyText} · ${product.statusText || "Available"}`,
         status: gated ? "Needs objective" : (product.statusText || "Available"),
+        ...(catalogue ? applicationCard(product, live, showSystems) : {}),
         statusBg: gated ? "#FFF7D6" : "#DCFFF1", statusFg: gated ? "#7F5F01" : "#216E4E",
         pressed: picked ? "true" : "false",
         border: picked ? `2px solid ${tone[0]}` : gated ? "1px dashed #C7CCD4" : "1px solid #DCDFE4",
         bg: picked ? tone[1] : gated ? "#F7F8FA" : "#fff",
         pick: () => {
+          if (catalogue && gated) return;
           if (gated) {
             self.setState({ liveError: `${product.gateText}. Choose it in Strategy first.` });
             return;
@@ -873,7 +885,7 @@ export function planVals(self, kind, opts) {
     const from = liveView === "list" || st.liveModal ? "list" : "landing";
     self.setState({
       liveView: "wizard", liveStep: 0, liveModal: null, liveError: "", liveMsg: "",
-      liveWizardFrom: from,
+      liveWizardFrom: from, appArea: "all", appIds: null,
       liveDraft: {
         ...defaults,
         optionKey: "", rollout: defaultRollout, rolloutType: "",
@@ -1474,6 +1486,7 @@ export function planVals(self, kind, opts) {
     : (selectedTarget && selectedTarget.assetClass === "application" ? TONES[7] : TONES[3]);
   const wizardSelection = product ? {
     name: product.name,
+    purpose: catalogue ? product.what : "",
     glyphSrc: glyphSrcFor(product),
     code: product.mono || codeFor(product.id),
     color: wizardTone[0], tint: wizardTone[1],
@@ -1549,6 +1562,7 @@ export function planVals(self, kind, opts) {
         ? "Choose a system the team has purchased or has pending install to train."
         : kind === "rollout"
           ? "Choose whether you are planning an application or IT infrastructure rollout, then pick a system pending install from the dropdown."
+          : catalogue ? "Compare products and check prerequisites before choosing an application. Costs, timing and performance are case assumptions."
           : `Choose the ${kind === "infrastructure" ? "shared enterprise option" : "department application"} to add for the next round.${uniqueNeedHint ? ` Available here: ${uniqueNeedHint}.` : ""}`)
       : liveStep === 1
         ? (kind === "training" && draftExistingTarget
@@ -1567,13 +1581,20 @@ export function planVals(self, kind, opts) {
     planStepConfig: liveView === "wizard" && liveStep === 1,
     planStepReview: liveView === "wizard" && liveStep === 2,
     planOptions: optionChoices,
+    appArea: area,
+    appCount: optionChoices.length + (optionChoices.length === 1 ? " application" : " applications"),
+    appAreas: [{ value: "all", label: "All applications" }, { value: "available", label: "Available now" },
+      ...(st.appIds ? [{ value: "required", label: "Qualifying applications" }] : []),
+      ...Object.entries(applicationAreas).map(([value, label]) => ({ value, label }))],
+    setAppArea: event => self.setState({ appArea: event.target.value, liveError: "", liveDraft: { ...draft, optionKey: "" } }),
     planHasGated: planHasGated,
     planNoOptions: optionChoices.length === 0,
     planProgramsLine,
     planShowProgramsLine: !!planProgramsLine && baseView !== "landing",
-    planNoOptionsText: kind === "infrastructure"
+    planNoOptionsText: catalogue && area !== "all" ? "No new applications match this filter. Check existing applications for purchases already planned or on order." : kind === "infrastructure"
       ? "No platform, data or AI option is available to add right now. Check Marketplace for options or wait until prerequisites go live."
       : "No new system is available to add right now. Already planned or live systems are in View Existing.",
+    planStandardCards: kind === "training" || kind === "infrastructure",
     planWizardApplications: kind === "applications",
     planWizardInfrastructure: kind === "infrastructure",
     planWizardAddons: kind === "applications" || kind === "infrastructure",
