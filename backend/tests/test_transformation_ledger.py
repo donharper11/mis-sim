@@ -98,7 +98,9 @@ def test_compact_state_round_trip_and_no_entry_duplication():
     ledger.post(1, "grant", [("cash", 1.5), ("contributed_capital", -1.5)], "financing", "grant")
     ledger.post(1, "rev", [("cash", 0.8), ("revenue", -0.8)], "operating", "revenue")
     state = ledger.to_state()
-    assert set(state["balances"]) == set(ACCOUNT_TYPES)
+    # Empty AP accounts are omitted to keep pre-credit checkpoints stable.
+    assert set(state["balances"]) == set(ACCOUNT_TYPES) - {"trade_payable", "receipt_accrual"}
+    assert Ledger.from_state(state).balances == ledger.balances
     assert "entries" not in json.dumps(state)
     restored = Ledger.from_state(json.loads(json.dumps(state)))
     assert restored.balance("cash") == pytest.approx(ledger.balance("cash"))
@@ -111,3 +113,12 @@ def test_compact_state_round_trip_and_no_entry_duplication():
     entries = ledger.round_entries_json(1)
     assert len(entries) == 2
     json.dumps(entries)
+
+
+def test_compact_state_preserves_nonzero_receipt_and_payable_balances():
+    ledger = Ledger()
+    ledger.post(1, "receipts", [("inventory", 1.5), ("receipt_accrual", -1.5)], "noncash")
+    ledger.post(1, "verified", [("receipt_accrual", 1), ("trade_payable", -1)], "noncash")
+    state = json.loads(json.dumps(ledger.to_state()))
+    assert set(state["balances"]) == set(ACCOUNT_TYPES)
+    assert Ledger.from_state(state).balances == ledger.balances

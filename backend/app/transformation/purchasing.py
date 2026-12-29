@@ -1,0 +1,149 @@
+"""Physical purchases and warehouse observations for the stock pilot.
+
+A supplier allocation is a dispatch. A signed receipt determines the accrual.
+The warehouse can copy dispatch quantities instead of the actual delivery.
+"""
+
+import math
+
+from . import physical_stock, payables
+from .invoice_register import SCALE
+
+COUNT_COST = 250_000
+
+
+def view(stock, commands):
+    return dict(
+        planned=any(c["op"] == "model_stock_count" for c in commands),
+        count_cost=COUNT_COST,
+        **{k: stock[k] for k in ("recorded_milli", "finished_milli", "last_count")},
+    )
+
+
+def verify(firm):
+    stock = firm.register["stock"]
+    physical_stock.validate(stock, max(1, firm.register["period"]))
+    if (
+        stock["finished_milli"] != round(firm.inventory_units * 1000)
+        or stock["raw_cents"] + stock["finished_cents"]
+        != round(firm.inventory_value * SCALE)
+        or stock["raw_cents"] + stock["finished_cents"]
+        != round(firm.ledger.balance("inventory") * SCALE)
+        or stock["recorded_milli"] < stock["raw_milli"]
+        or (
+            stock["last_count"] is not None
+            and stock["last_count"] > firm.register["period"]
+        )
+    ):
+        raise ValueError("Opening inventory does not reconcile")
+
+
+def dispatch(suppliers, period, unit_price):
+    """Rotate a 2% short shipment across suppliers, independent of system choices."""
+    goods = []
+    keys = sorted(suppliers)
+    for i, key in enumerate(keys):
+        row = suppliers[key]
+        sent = round(row["allocation"] * 1000)
+        received = sent - (sent // 50 if i == (period - 1) % len(keys) else 0)
+        amount = round(received / 1000 * unit_price * row["price_multiplier"] * SCALE)
+        goods.extend(split(key, round(row["want"] * 1000), sent, received, amount))
+    return goods
+
+
+def split(key, ordered, sent, received, amount):
+    """Divide one shipment into invoice lots, preserving all four controls."""
+    if not 0 <= received <= sent <= ordered:
+        raise ValueError("Invalid shipment")
+    if not received:
+        if ordered:
+            yield (key, ordered, 0, 0, 0)
+        return
+    n = math.ceil(received / 5000)
+    # Concentrate the shipment shortage in one lot per ten, keeping totals exact.
+    affected = math.ceil(n / 10)
+    for i in range(n):
+
+        def part(v):
+            return v * (i + 1) // n - v * i // n
+
+        actual = part(received)
+        missing = sent - received
+        dispatched = actual + (
+            missing * (i + 1) // affected - missing * i // affected
+            if i < affected
+            else 0
+        )
+        yield (key, dispatched + part(ordered - sent), actual, part(amount), dispatched)
+
+
+def settle(
+    team, period, goods, flex, planned, yield_eff, demand, spot_price, counted, inputs
+):
+    """Issue available material, spot-buy only for flex, and release cost on sale."""
+    stock = team.register["stock"]
+    on_hand = stock["raw_milli"] + sum(g[2] for g in goods)
+    shortage = max(0, math.ceil(planned * 1000 / yield_eff) - on_hand)
+    produced = math.floor(flex["production"] * 1000 + 1e-9)
+    issued = math.ceil(produced / yield_eff - 1e-9)
+    spot = max(0, issued - on_hand)
+    if spot:
+        if spot > math.ceil(flex["flex_up"] * 1000 / yield_eff + 1e-9):
+            raise ValueError("Spot purchase exceeds production flexibility")
+        goods.extend(
+            split("flex", spot, spot, spot, round(spot / 1000 * spot_price * SCALE))
+        )
+    available = stock["finished_milli"] + produced
+    sold = min(math.floor(demand * 1000 + 1e-9), available)
+    amount = sum(g[3] for g in goods)
+    report = payables.process(**inputs, cost=amount / SCALE, receipt_lots=goods)
+    received = recorded = 0
+    for row, g in zip(report["rows"], (g for g in goods if g[2]), strict=True):
+        if (row["supplier"], row["ordered"], row["received"], row["accepted"]) != g[:4]:
+            raise ValueError("Signed receipt differs from supplier delivery")
+        row["warehouse_milli"] = g[2] if row["receipt_path"] == "integration" else g[4]
+        received += g[2]
+        recorded += row["warehouse_milli"]
+    closing, variance, issue_value, cogs = physical_stock.move(
+        stock,
+        period=period,
+        received_milli=received,
+        recorded_receipts_milli=recorded,
+        received_cents=amount,
+        issued_milli=issued,
+        produced_milli=produced,
+        sold_milli=sold,
+        counted=counted,
+    )
+    team.register["stock"] = closing
+    report["stock"] = dict(
+        period=period,
+        opening_milli=stock["recorded_milli"],
+        received_milli=recorded,
+        issued_milli=issued,
+        recorded_milli=closing["recorded_milli"],
+        counted=counted,
+        variance_milli=variance,
+        finished_open_milli=stock["finished_milli"],
+        produced_milli=produced,
+        sold_milli=sold,
+        finished_milli=closing["finished_milli"],
+        raw_cents=closing["raw_cents"],
+        finished_cents=closing["finished_cents"],
+        issued_cents=issue_value,
+        cogs_cents=cogs,
+        short_milli=shortage,
+        flex_milli=spot,
+        count_cost=COUNT_COST if counted else 0,
+        route="connected" if report["delivery"]["route"] == "integration" else "manual",
+        received_cents=amount,
+    )
+    flex.update(
+        production=produced / 1000,
+        available=available / 1000,
+        sold=sold / 1000,
+        lost=max(0, demand - sold / 1000),
+        end_inventory=closing["finished_milli"] / 1000,
+        fill=min(1, sold / 1000 / demand) if demand else 1,
+    )
+    return report

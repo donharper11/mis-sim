@@ -26,3 +26,7 @@
 .ap-reference table { width:100%; table-layout:fixed; text-align:left; border-collapse:collapse }
 .ap-reference th,.ap-reference td { padding:6px 8px; border-bottom:1px solid #dcdfe4; text-align:left }
 .ap-reference th { background:#f4f5f7 }
+.ap-stock td,.ap-stock th:not(:first-child) { text-align:right; font-variant-numeric:tabular-nums }
+.ap-stock tbody th { background:transparent; font-weight:500 }
+.ap-stock tbody tr:nth-last-child(2) > * { background:#f4f5f7; font-weight:650 }
+@media(max-width:520px){.ap-stock td,.ap-stock th{padding:6px 3px;font-size:12px}}

@@ -6,6 +6,11 @@ const PAGE = 12;
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const rate = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
 const labels = {
+  period: "Round", opening_milli: "Opening raw stock", received_milli: "Warehouse receipts",
+  issued_milli: "Issued to production", finished_open_milli: "Opening finished goods",
+  warehouse_milli: "Warehouse receipt (units)", raw_cents: "Raw material value", finished_cents: "Finished goods value",
+  recorded_milli: "Recorded raw stock", variance_milli: "Count correction", finished_milli: "Finished goods",
+  short_milli: "Shortfall", flex_milli: "Flex purchases", cogs_cents: "Material cost of goods sold",
   round_no: "Round", source_round: "Original round", quantity_milli: "Quantity (units)",
   amount_cents: "Amount", ap_match: "AP match rate", ap_index: "AP index",
   invoice_id: "Invoice ID", order_id: "Order ID", receipt_id: "Receipt ID",
@@ -13,14 +18,14 @@ const labels = {
   first_pass: "First-pass match", retry_minutes: "Recovery minutes", recognized_cents: "Recognized",
   record_system: "System of record", total_minutes: "Total minutes", paid_cents: "Payments",
 };
-const displayName = key => labels[key] || key.replace(/_cents$/, "").replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+const displayName = key => labels[key] || key.replace(/_(cents|milli)$/, "").replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
 const normalize = value => String(value ?? "").toLowerCase().replaceAll("-", "_").trim();
 const money = cents => usd.format(cents / 100);
 
 function formatCell(key, value, invoices) {
   if (value == null || value === "") return "—";
-  if (key.endsWith("_cents")) return money(value);
-  if (key === "quantity_milli") return (value / 1000).toLocaleString("en-US");
+  if (key.endsWith("_cents") || key === "count_cost") return money(value);
+  if (key.endsWith("_milli")) return (value / 1000).toLocaleString("en-US");
   if (["ap_match", "ap_index", "internal_score", "firm_score"].includes(key)) return rate.format(value);
   if (typeof value === "boolean" || key === "first_pass") return value ? "Yes" : "No";
   if (key === "supplier") return invoices.suppliers?.[value] || value;
@@ -55,7 +60,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
       signal: request.signal, params: { team_id: teamId, through_round: through || undefined },
     }).then(({ data }) => {
       if (request.signal.aborted) return;
-      if (![1, 2].includes(data?.schema_version) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
+      if (![1, 2, 3].includes(data?.schema_version) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
       if (!through) setLastRound(data.through_round);
       setSnapshot(data);
     }).catch(() => {
@@ -148,7 +153,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
           <span>Invoices <strong>{snapshot.controls.invoice_count}</strong></span>
           <span>Payments <strong>{money(snapshot.controls.paid_cents)}</strong></span>
           <span>Closing payable <strong>{money(snapshot.controls.closing_cents)}</strong></span>
-          {snapshot.schema_version === 2 && <>
+          {snapshot.schema_version >= 2 && <>
             <span>Awaiting verification ({snapshot.controls.backlog_count}) <strong>{money(snapshot.controls.accrual_closing_cents)}</strong></span>
             <span>Overdue ({snapshot.controls.late_count}) <strong>{money(snapshot.controls.late_cents)}</strong></span>
           </>}
@@ -157,6 +162,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
           <input type="search" value={query} placeholder="Document ID or keyword"
             onChange={e => { setQuery(e.target.value); move(0); }} />
         </label>
+        {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}
         {table.key === "events" && <p>Search by invoice, order, receipt or payment ID to trace its history. A transfer moves an existing balance. Add amounts only within one event type.</p>}
         {rows.length ? <>
           <div className="co-grid" role="region" tabIndex={0} aria-label={table.label} ref={results}>

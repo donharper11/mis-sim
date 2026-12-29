@@ -5,6 +5,7 @@ import CompanyHistory from "./CompanyHistory.jsx";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const money = cents => usd.format(cents / 100);
+const units = milli => (milli / 1000).toLocaleString("en-US");
 const hours = mins => (mins / 60).toFixed(1) + " h";
 const policies = { review: "Human sign-off", strict: "Approve at 95 or above", delegated: "Approve at 85 or above" };
 const filters = {
@@ -81,6 +82,45 @@ function ServiceReport({ report, invoices }) {
 
 const staffing = { lean: "No overtime", standard: "Standard", support: "Extra support" };
 const actions = { parallel: "Run in parallel", switch: "Switch systems", rollback: "Return to previous system", retire: "Retire previous system", cancel: "End parallel run" };
+
+function StockPlan({ data, locked, saving, submit }) {
+  return <details className="ap-reference">
+    <summary>Warehouse stock · {data.planned ? "Count scheduled" : "No count scheduled"}</summary>
+    <p>Recorded raw materials <strong>{units(data.recorded_milli)} units</strong> · Finished goods <strong>{units(data.finished_milli)} units</strong>.
+      {data.last_count == null ? " No previous count." : " Last count in round " + data.last_count + "."}</p>
+    <p>Purchasing targets a 5% material reserve and subtracts the warehouse balance when planning orders. If a supplier delivers less than it dispatched, the warehouse may overstate available stock. Purchasing can then order too little for production.</p>
+    <p>A physical count costs <strong>{money(data.count_cost)}</strong>. At round close the warehouse corrects its raw material record for the next purchase plan. Finance keeps the original signed receipts.</p>
+    <div className="ap-controls">
+      <button disabled={locked || saving} onClick={() => submit(data.planned ? null : "count", "stock_count")}>
+        {data.planned ? "Cancel stock count" : "Schedule stock count"}
+      </button>
+    </div>
+  </details>;
+}
+
+function StockReport({ data: s }) {
+  const correction = s.counted ? (s.variance_milli > 0 ? "+" : "") + units(s.variance_milli) : "No count";
+  return <details className="ap-reference ap-stock">
+    <summary>Warehouse · Round {s.period} · {s.counted ? "Count correction " + correction + " units" : "No physical count"}</summary>
+    <p>{s.route === "connected" ? "Connected" : "Manual"} warehouse records. Finance keeps signed receipts separately. Connected deliveries use the signed quantity. Manual entries and interrupted deliveries use the quantity dispatched. Use the Warehouse differences filter below to check individual invoices.</p>
+    <table>
+      <thead><tr><th>Movement</th><th>Raw materials</th><th>Finished goods</th></tr></thead>
+      <tbody>
+        <tr><th>Opening</th><td>{units(s.opening_milli)}</td><td>{units(s.finished_open_milli)}</td></tr>
+        <tr><th>Added</th><td>{units(s.received_milli)} received</td><td>{units(s.produced_milli)} produced</td></tr>
+        <tr><th>Removed</th><td>{units(s.issued_milli)} issued</td><td>{units(s.sold_milli)} sold</td></tr>
+        <tr><th>Count correction</th><td>{correction}</td><td>—</td></tr>
+        <tr><th>Closing record</th><td>{units(s.recorded_milli)}</td><td>{units(s.finished_milli)}</td></tr>
+        <tr><th>Closing value</th><td>{money(s.raw_cents)}</td><td>{money(s.finished_cents)}</td></tr>
+      </tbody>
+    </table>
+    <p>{s.counted ? <>The count cost {money(s.count_cost)}. {s.variance_milli === 0 ? "The record matched the count." :
+      <>The warehouse {s.variance_milli > 0 ? "added" : "removed"} {units(Math.abs(s.variance_milli))} units in its records for the next purchase plan. The adjustment did not move goods.</>}</> :
+      "The next purchase plan uses the recorded balance. The physical balance remains unknown until a count."}</p>
+    <p>Raw material shortfall against planned production {units(s.short_milli)} units · Spot purchases for flexible production {units(s.flex_milli)} units.</p>
+    <p>Signed receipts {money(s.received_cents)} · Materials issued to production {money(s.issued_cents)} · Material cost of goods sold {money(s.cogs_cents)}.</p>
+  </details>;
+}
 
 function Staffing({ data, locked, saving, submit }) {
   const [choice, setChoice] = useState(data.policy);
@@ -253,17 +293,20 @@ function Credit({ report, invoices }) {
 function Evidence({ row: r, supplier, invoices }) {
   const payments = invoices.periods.flatMap(p => p.credit?.payments.filter(x => x.invoice === r.ref) || []);
   const recognized = invoices.periods.find(p => p.credit?.recognized_refs?.includes(r.ref));
+  const quantity = n => r.warehouse_milli == null ? n : units(n);
   const left = r.accepted - payments.reduce((sum,p) => sum + p.amount,0);
   return <details className="ap-doc">
     <summary><span><strong>INV-{r.ref}</strong> · {supplier}</span>
       <span>{r.verified === false && "Queued at close · "}{r.actor} · {r.cleared ? "Approved" : "Review"}{r.issue ? " · " + r.issue + " error" : ""}</span>
     </summary>
-    <table><thead><tr><th>Document</th><th>Quantity</th><th>Amount</th></tr></thead>
+    <table><thead><tr><th>Document</th><th>{r.warehouse_milli == null ? "Quantity" : "Units"}</th><th>Amount</th></tr></thead>
       <tbody>
-        <tr><td>PO-{r.ref}</td><td>{r.ordered}</td><td>{money(Math.round(r.accepted * r.ordered / r.received))}</td></tr>
-        <tr><td>GR-{r.ref}</td><td>{r.received}</td><td>{money(r.accepted)}</td></tr>
-        <tr><td>INV-{r.ref}</td><td>{r.billed}</td><td>{money(r.amount)}</td></tr>
+        <tr><td>PO-{r.ref}</td><td>{quantity(r.ordered)}</td><td>{money(Math.round(r.accepted * r.ordered / r.received))}</td></tr>
+        <tr><td>GR-{r.ref}</td><td>{quantity(r.received)}</td><td>{money(r.accepted)}</td></tr>
+        <tr><td>INV-{r.ref}</td><td>{quantity(r.billed)}</td><td>{money(r.amount)}</td></tr>
       </tbody></table>
+    {r.warehouse_milli != null && <p>Warehouse record {units(r.warehouse_milli)} units · Signed receipt {units(r.received)} units.
+      {r.warehouse_milli !== r.received && <strong> The quantities differ. Compare the warehouse movements with the signed receipts.</strong>}</p>}
     <p>{r.ordered !== r.received && "Partial delivery. Only delivered units are payable. "}
       {r.receipt_path && <>{paths[r.receipt_path]} · Batch {r.window} · {r.extra} min of delivery work required. {r.interruption && <strong>{faults[r.interruption]}. </strong>}</>}
       {r.online || r.receipt_path ? "" : "Platform unavailable. Finance used manual processing. "}
@@ -287,6 +330,7 @@ function Report({ report: r, previous, invoices }) {
   const name = row => invoices.suppliers[row.supplier] || (row.supplier === "flex" ? "Flex purchase" : row.supplier);
   const options = { ...filters };
   if (r.delivery) options.Interruptions = row => !!row.interruption;
+  if (r.stock) options["Warehouse differences"] = row => row.warehouse_milli != null && row.warehouse_milli !== row.received;
   if (r.workforce) options["Queued at close"] = row => row.verified === false;
   const visible = r.rows.filter(options[filter]).filter(row =>
     ("INV-" + row.ref + " PO-" + row.ref + " GR-" + row.ref + " " + name(row)).toLowerCase().includes(query.trim().toLowerCase()));
@@ -307,6 +351,7 @@ function Report({ report: r, previous, invoices }) {
         : <div>Finance time <b>{hours(r.minutes)}</b>{hours(Math.abs(saved))} {saved >= 0 ? "less" : "more"} than manual</div>}
       <div>Overtime cost <b>{money(r.overtime)}</b>Included in unit running cost</div>
     </div>
+    {r.stock && <StockReport data={r.stock}/>}
     {r.workforce && <WorkReport report={r} invoices={invoices}/>}
     {r.delivery && <ServiceReport report={r} invoices={invoices}/>}
     {r.credit && <Credit report={r} invoices={invoices}/>}
@@ -314,11 +359,11 @@ function Report({ report: r, previous, invoices }) {
       {" "}{r.rows.filter(filters.Discrepancies).length} invoices needed corrections.
       {" "}{r.rows.filter(row => !row.online).length} required manual fallback.</p>}
     <details><summary>How to read the results</summary>
-      <p>K15 counts correct first-pass approvals, including manual matches. Each document covers a lot of material in thousandths of a model unit. PO values use the receipt price rounded to cents. Unfilled orders have no invoice.</p>
+      <p>K15 counts correct first-pass approvals, including manual matches. Each document covers a lot of material in {r.stock ? "model units" : "thousandths of a model unit"}. PO values use the receipt price rounded to cents. Unfilled orders have no invoice.</p>
       {r.workforce ? <p>Work per invoice estimates demand from this round’s invoices. Finance time measures actual work, including older invoices, recovery and migration. The manual estimate for new invoices is {hours(r.manual)}.</p> :
       <p>Manual processing of the same invoices would take {hours(r.manual)}. The estimate uses 15 minutes per invoice plus 32 minutes per discrepancy. Only overtime beyond {hours(r.allowance)} changes staffing costs, at $45 per hour.</p>}
       <p>AI scores combine quantity and price checks. Quantities earn 50 points for a full match, 30 for a correctly billed partial delivery and 10 for a mismatch. Prices earn 50 within 0.1%, 35 within 2% and 10 otherwise. A missing receipt forces review.</p>
-      {r.unfilled.map(s => <p key={s.ref}>PO-{s.ref} · {name(s)} · {s.ordered} unfilled</p>)}
+      {r.unfilled.map(s => <p key={s.ref}>PO-{s.ref} · {name(s)} · {r.stock ? units(s.ordered) : s.ordered} unfilled</p>)}
     </details>
     <h3>Simulated AI decisions</h3>
     <p>Round {r.period} · {policies[r.policy]}. {agents.length
@@ -374,7 +419,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
     setSaving(true);
     try {
       await save(value, key, host);
-      const labels = { ap_route: "Delivery method saved.", ap_staff: "Finance staffing saved.", ap_policy: "Policy saved for the open round." };
+      const labels = { stock_count: value ? "Stock count scheduled." : "Stock count cancelled.", ap_route: "Delivery method saved.", ap_staff: "Finance staffing saved.", ap_policy: "Policy saved for the open round." };
       setStatus(labels[key] || (value ? "Migration plan saved for round close." : "Migration plan cleared."));
     } catch (error) {
       const detail = error.response?.data?.detail;
@@ -385,6 +430,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
     <header><h2 id="ap-title">Invoice operations</h2><button disabled={saving} onClick={close}>Close</button></header>
     <div className="ap-body">
       {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices}/>}
+      {invoices.register?.stock && <StockPlan data={invoices.register.stock} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.workforce && <Staffing data={invoices.register.workforce} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.delivery && <ReceiptSettings invoices={invoices} locked={locked} saving={saving} submit={submit}/>}

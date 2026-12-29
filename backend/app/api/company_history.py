@@ -74,7 +74,8 @@ async def _snapshot(
             team_id=team.id,
             started_at=instance.started_at,
             pack_digest=run.pack_digest,
-            workforce=profile == operations.WORKFORCE_PROFILE,
+            workforce=profile in operations.WORKFORCE_PROFILES,
+            stock=profile == operations.STOCK_PROFILE,
         )
     except (
         KeyError,
@@ -107,7 +108,7 @@ async def company_export(
         raise HTTPException(
             409, "This snapshot has changed. Reload company history before downloading."
         )
-    if table is not None and table not in company_snapshot.LABELS:
+    if table is not None and table not in {entry["key"] for entry in report["tables"]}:
         raise HTTPException(422, "Select an available company table.")
     payload, mime, name = await run_in_threadpool(
         company_snapshot.download, report, table

@@ -17,7 +17,7 @@ from app.transformation import operations
 
 
 @asynccontextmanager
-async def _section(tmp_path, monkeypatch):
+async def _section(tmp_path, monkeypatch, *, stock=False):
     monkeypatch.setattr(rc, "PACK", PACK)
     engine, factory, data = await rc._fixture(tmp_path)
     db_url = f"sqlite:///{data['db_path']}"
@@ -69,6 +69,12 @@ async def _section(tmp_path, monkeypatch):
                     dict(team_id=tid, strategy_key="cost_leadership") for tid in headers
                 ],
             )
+            if stock:
+                body["stock_pilot"] = True
+                missing_staff = await client.post(
+                    start, headers=owner, json=dict(body, workforce_pilot=False)
+                )
+                assert missing_staff.status_code == 422
             invalid = await client.post(
                 start, headers=owner, json=dict(body, invoice_pilot=False)
             )
@@ -77,7 +83,8 @@ async def _section(tmp_path, monkeypatch):
             assert response.status_code == 200, response.text
             async with factory() as session:
                 instance = await session.get(SimulationInstance, iid)
-                assert instance.settings[operations.SETTING] == "invoice_operations_v4"
+                profile = "invoice_operations_v5" if stock else "invoice_operations_v4"
+                assert instance.settings[operations.SETTING] == profile
             yield client, SimulationService(sync, data["runtime"]), iid, headers
     finally:
         sync.dispose()

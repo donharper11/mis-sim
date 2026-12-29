@@ -29,6 +29,8 @@ def day(t):
 
 
 def start(pack):
+    from . import physical_stock
+
     vendors = {s["key"]: s["name"] for s in pack["suppliers"]["list"]}
     vendors["flex"] = "Flex purchase"
     return dict(
@@ -44,7 +46,12 @@ def start(pack):
                 unverified=[],
                 migration=dict(shadow=None, reserve=None, retired=[]),
             )
-            if pack.get(operations.SETTING) == operations.WORKFORCE_PROFILE
+            if pack.get(operations.SETTING) in operations.WORKFORCE_PROFILES
+            else {}
+        ),
+        **(
+            {"stock": physical_stock.initial()}
+            if pack.get(operations.SETTING) == operations.STOCK_PROFILE
             else {}
         ),
         owner=LEGACY,
@@ -263,9 +270,14 @@ def verify_opening(firm, t):
 
 def view(firm, t, commands):
     book = firm.register
-    from . import ap_migration
+    from . import ap_migration, purchasing
 
     return dict(
+        **(
+            {"stock": purchasing.view(book["stock"], commands)}
+            if "stock" in book
+            else {}
+        ),
         **(ap_migration.view(firm, commands) if "workforce" in book else {}),
         owner=book["owner"],
         **(

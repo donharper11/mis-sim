@@ -130,3 +130,7 @@ Join in order. First link staffing and preparation so the same minute cannot be 
 ## E2 delivery · 30 December 2026
 
 [Implemented pilot and paired experiment](../docs/workforce-pilot.md) · [schema 2](../CONTRACTS.md#finance-staffing-and-migration--schema-2). The v4 pilot joins the five packages under quarterly close. Verification includes interrupted receipt delivery on both sides of a switch, delayed recognition, partial processing, payment replay, blocked retirement, host binding, rollback, two-team isolation and earlier snapshots. The comparison uses a read-only conversion. Human absence and training adjustments, independently simulated shadow operations, monthly processing and score calibration remain outside this pilot. E3 starts with physical unit controls and the 980-unit reconciliation case.
+
+## E3 delivery · 30 December 2026
+
+[Student scenario, assumptions and accounting audit](../docs/company-lab/inventory.md) · [schema 3](../CONTRACTS.md#purchasing-and-stock--schema-3). V5 applies recorded-stock planning before supplier clearing, constrains production by physical receipts and available flex, carries raw and finished balances, and reconciles material movements to Finance. The P4 comparison covers ten quarters of v4 and v5, a restart, and additional adverse and overproduction cases. Production completes within the quarter. Individual monthly work orders, longitudinal work in process and KPI recalibration remain open. E4 will address customer orders and collections.

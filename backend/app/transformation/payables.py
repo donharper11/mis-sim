@@ -73,6 +73,7 @@ def process(
     policy,
     adjustment=0,
     delivery=None,
+    receipt_lots=None,
 ):
     rows, unfilled = [], []
     if delivery and not delivery.feed:
@@ -83,9 +84,10 @@ def process(
     collaboration = caps.get("supplier_collaboration", 0)
     threshold = POLICIES[policy]
     cents = round(cost * 100_000_000)
-    for i, (key, ordered, received, accepted) in enumerate(
-        lots(suppliers, required, cents), 1
-    ):
+    purchases = lots(suppliers, required, cents) if receipt_lots is None else receipt_lots
+    for i, lot in enumerate(purchases, 1):
+        key, ordered, received, accepted = lot[:4]
+        dispatched = lot[4] if receipt_lots is not None else received
         ref = f"{firm}-{period:02}-{i:03}"
         if not received:
             unfilled.append(dict(ref=ref, supplier=key, ordered=ordered))
@@ -98,7 +100,11 @@ def process(
         wrong = error < (0.09 + 0.14 * (1 - quality)) * (1 - 0.75 * collaboration)
         billed = received
         amount = accepted
-        if wrong and kind < 0.5:
+        if dispatched > received:
+            # The supplier bills the dispatch. Finance values only the signed delivery.
+            billed = dispatched
+            amount = round(accepted * billed / received)
+        elif wrong and kind < 0.5:
             billed += max(1, round(received * 0.03))
             amount = round(accepted * billed / received)
         elif wrong:

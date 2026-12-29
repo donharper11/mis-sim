@@ -9,7 +9,7 @@ by type (invoice recognition, payment, or balance moved). Never sum across types
 import math
 import re
 
-from . import ap_capacity, invoice_register
+from . import ap_capacity, invoice_register, physical_stock, purchasing
 
 COLUMNS = {
     "invoices": (
@@ -113,18 +113,54 @@ WORKFORCE_COLUMNS = {
 }
 
 
-def project(records, team_key, *, workforce=None):
+STOCK_COLUMNS = {
+    **WORKFORCE_COLUMNS,
+    "invoices": WORKFORCE_COLUMNS["invoices"] + ("warehouse_milli",),
+    "stock": (
+        "period",
+        "opening_milli",
+        "received_milli",
+        "issued_milli",
+        "recorded_milli",
+        "counted",
+        "variance_milli",
+        "finished_open_milli",
+        "produced_milli",
+        "sold_milli",
+        "finished_milli",
+        "raw_cents",
+        "finished_cents",
+        "issued_cents",
+        "cogs_cents",
+        "short_milli",
+        "flex_milli",
+        "count_cost",
+        "route",
+        "received_cents",
+    ),
+}
+
+
+def project(records, team_key, *, workforce=None, stock=None):
     """Return reconciled history or reject the entire inconsistent prefix."""
     if not isinstance(team_key, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", team_key):
         raise ValueError("Invalid team key")
     try:
+        if stock is None:
+            stock = bool(records and records[0]["payables"]["version"] == 5)
         if workforce is None:
-            workforce = bool(records and records[0]["payables"]["version"] == 4)
-        tables = _project(records, team_key, workforce)
+            workforce = stock or bool(
+                records and records[0]["payables"]["version"] == 4
+            )
+        if stock and not workforce:
+            raise ValueError("Stock records require Finance history")
+        tables = _project(records, team_key, workforce, stock)
         # Never emit a nested record from an unexpected change in an input field.
-        for rows in tables.values():
+        for name, rows in tables.items():
             for row in rows:
-                for cell in row.values():
+                for field, cell in row.items():
+                    if name == "stock" and field == "counted":
+                        continue
                     if cell is not None and type(cell) not in (str, int, float):
                         raise ValueError("Invalid company data cell")
                     if isinstance(cell, float) and not math.isfinite(cell):
@@ -170,11 +206,13 @@ def _event(
     )
 
 
-def _project(records, team_key, workforce):
+def _project(records, team_key, workforce, stock):
+    movements = []
+    physical = physical_stock.initial() if stock else None
     documents = {}
     queue = {}
     retry = 0
-    version = 4 if workforce else 3
+    version = 5 if stock else 4 if workforce else 3
     destinations = (
         ("custom_erp", "kingdee", "erp") if workforce else ("custom_erp", "kingdee")
     )
@@ -369,6 +407,8 @@ def _project(records, team_key, workforce):
                 )
                 documents[ref] = invoice
                 queue[ref] = (x, match_system, outcome)
+            if stock:
+                invoices[-1]["warehouse_milli"] = x["warehouse_milli"]
             if x["receipt_path"] == "paper":
                 pending[ref] = x["received"]
         if workforce:
@@ -437,6 +477,8 @@ def _project(records, team_key, workforce):
             or (p["rows"] and p["matched"] / len(p["rows"]) != r["kpis"]["ap_match"])
         ):
             raise ValueError("Closed figures differ from documents")
+        if stock:
+            physical = _stock(r, movements, physical)
         rounds.append(
             dict(
                 round_no=t,
@@ -470,6 +512,7 @@ def _project(records, team_key, workforce):
         receipt_history=copies,
         round_results=rounds,
         events=events,
+        **({"stock": movements} if stock else {}),
     )
 
 
@@ -623,3 +666,69 @@ def _workforce(p, queue, documents, open_items, events, retry, balance_sheet):
         compared=migration.get("compared", 0),
         comparison_cents=migration.get("comparison_cents", 0),
     )
+
+
+def _stock(record, movements, opening):
+    """Replay the warehouse ledger. Only the named student fields leave this function."""
+    p = record["payables"]
+    stock = {key: p["stock"][key] for key in STOCK_COLUMNS["stock"]}
+    for key, value in stock.items():
+        if key in ("counted", "route") or (key == "variance_milli" and value is None):
+            continue
+        if type(value) is not int:
+            raise ValueError("Invalid inventory measurement")
+    rows = p["rows"]
+    if any(
+        type(row["warehouse_milli"]) is not int
+        or type(row["received"]) is not int
+        or not row["received"] <= row["warehouse_milli"] <= row["ordered"]
+        or (
+            row["receipt_path"] == "integration"
+            and row["warehouse_milli"] != row["received"]
+        )
+        for row in rows
+    ):
+        raise ValueError("Invalid warehouse receipt")
+    route = "connected" if p["delivery"]["route"] == "integration" else "manual"
+    if (
+        stock["period"] != p["period"]
+        or stock["opening_milli"] != opening["recorded_milli"]
+        or stock["finished_open_milli"] != opening["finished_milli"]
+        or stock["produced_milli"] != round(record["ops"]["production"] * 1000)
+        or stock["sold_milli"] != round(record["ops"]["sold"] * 1000)
+        or stock["route"] != route
+        or stock["received_milli"] != sum(row["warehouse_milli"] for row in rows)
+        or stock["received_cents"] != p["credit"]["received_cents"]
+        or stock["count_cost"] != (purchasing.COUNT_COST if stock["counted"] else 0)
+        or stock["flex_milli"]
+        != sum(row["received"] for row in rows if row["supplier"] == "flex")
+        or stock["short_milli"] < 0
+    ):
+        raise ValueError("Inventory opening, receipt or count mismatch")
+    closing, variance, issued, cogs = physical_stock.move(
+        opening,
+        period=p["period"],
+        received_milli=sum(row["received"] for row in rows),
+        recorded_receipts_milli=stock["received_milli"],
+        received_cents=stock["received_cents"],
+        issued_milli=stock["issued_milli"],
+        produced_milli=stock["produced_milli"],
+        sold_milli=stock["sold_milli"],
+        counted=stock["counted"],
+    )
+    if (
+        stock["variance_milli"] != variance
+        or stock["issued_cents"] != issued
+        or stock["cogs_cents"] != cogs
+        or any(
+            stock[k] != closing[k]
+            for k in ("recorded_milli", "finished_milli", "raw_cents", "finished_cents")
+        )
+        or closing["raw_cents"] + closing["finished_cents"]
+        != round(record["balance_sheet"]["inventory"] * invoice_register.SCALE)
+        or cogs
+        != round(record["income_statement"]["materials_cogs"] * invoice_register.SCALE)
+    ):
+        raise ValueError("Inventory movement or valuation does not reconcile")
+    movements.append(stock)
+    return closing

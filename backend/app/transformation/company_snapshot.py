@@ -6,7 +6,12 @@ import io
 import json
 import zipfile
 
-from app.transformation.company_history import COLUMNS, WORKFORCE_COLUMNS, project
+from app.transformation.company_history import (
+    COLUMNS,
+    WORKFORCE_COLUMNS,
+    STOCK_COLUMNS,
+    project,
+)
 
 LABELS = {
     "events": "Transaction history",
@@ -14,6 +19,7 @@ LABELS = {
     "payments": "Payments",
     "receipt_history": "Receipt history",
     "round_results": "Round results",
+    "stock": "Inventory movements",
 }
 SCHEMA = 1
 
@@ -37,17 +43,21 @@ def snapshot(
     started_at,
     pack_digest,
     workforce=None,
+    stock=None,
 ):
     """Bind the visible prefix to its run. Newer closes never enter the ID."""
+    data = project(records, str(team_id), workforce=workforce, stock=stock)
+    stock = "stock" in data
     if workforce is None:
-        workforce = bool(records and records[0]["payables"]["version"] == 4)
-    data = project(records, str(team_id), workforce=workforce)
-    fields = WORKFORCE_COLUMNS if workforce else COLUMNS
+        workforce = stock or bool(records and records[0]["payables"]["version"] == 4)
+    fields = STOCK_COLUMNS if stock else WORKFORCE_COLUMNS if workforce else COLUMNS
     rounds = data["round_results"]
     if len(rounds) != len(records):
         raise ValueError("Incomplete round history")
     tables = []
     for key, label in LABELS.items():
+        if key not in fields:
+            continue
         rows = data[key]
         columns = list(fields[key])
         if any(row.keys() != set(columns) for row in rows):
@@ -69,7 +79,7 @@ def snapshot(
         ):
             controls[key] = rounds[-1][key] if rounds else 0
     result = dict(
-        schema_version=2 if workforce else SCHEMA,
+        schema_version=3 if stock else 2 if workforce else SCHEMA,
         through_round=len(records),
         tables=tables,
         controls=controls,
