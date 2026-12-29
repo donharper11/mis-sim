@@ -19,9 +19,9 @@
   min-height: 0;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid #29456a;
-  background: #edf4fc;
-  box-shadow: 0 8px 24px rgba(9, 24, 43, 0.14);
+  border: 1px solid #213c5d;
+  background: #071423;
+  box-shadow: 0 12px 30px rgba(5, 16, 30, 0.32);
 }
 
 .firm-stage {
@@ -65,24 +65,46 @@
   pointer-events: auto;
 }
 
-.firm-resetview {
+.firm-viewcontrols {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.firm-resetview,
+.firm-zoombtn {
   font: inherit;
   font-size: 11px;
   font-weight: 700;
-  border: 1px solid #45678e;
+  border: 1px solid #3c638c;
   border-radius: 999px;
   padding: 6px 10px;
-  background: rgba(15, 34, 56, 0.92);
+  background: rgba(8, 22, 38, 0.9);
   color: #e8f1fb;
   cursor: pointer;
   white-space: nowrap;
+  backdrop-filter: blur(6px);
 }
 
-.firm-resetview:hover {
+.firm-zoombtn {
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.firm-resetview:hover,
+.firm-zoombtn:hover {
   background: #17314f;
+  border-color: #5b8fc0;
 }
 
-.firm-resetview:focus-visible {
+.firm-resetview:focus-visible,
+.firm-zoombtn:focus-visible {
   outline: 2px solid #85b8ff;
   outline-offset: 2px;
 }
@@ -205,9 +227,9 @@
 .firm-hint {
   font-size: 10px;
   font-weight: 600;
-  color: #36506c;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid #c4d6e8;
+  color: #bcd7f2;
+  background: rgba(8, 22, 38, 0.86);
+  border: 1px solid #2b4b6e;
   border-radius: 999px;
   padding: 3px 8px;
 }
@@ -244,7 +266,7 @@
   z-index: 4;
   display: flex;
   flex-direction: column;
-  background: #edf4fc;
+  background: #071423;
 }
 
 .firm-closeup__bar {
@@ -522,7 +544,12 @@
   }
   .firm-resetview {
     font-size: 10px;
-    padding: 5px 9px;
+    padding: 5px 8px;
+  }
+  .firm-zoombtn {
+    width: 26px;
+    height: 26px;
+    font-size: 15px;
   }
   .firm-hint {
     display: none;

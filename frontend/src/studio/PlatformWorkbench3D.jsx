@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { createStage, disposeObject, makeLabel } from "../world/worldKernel.js";
 import { addHit } from "../world/mapObjects.js";
+import { addRoundedBox, backdropTexture, floorTextures, glowSprite, radialGlowTexture } from "../world/visualKit.js";
 
 const ADDON_COLORS = {
   integration: 0x36b37e,
@@ -35,19 +36,21 @@ const THEME = {
 };
 
 function std(color, opts = {}) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.25, ...opts });
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.44, metalness: 0.34, envMapIntensity: 1.05, ...opts });
 }
 
 function box(group, w, h, d, material, x, y, z) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-  mesh.position.set(x, y, z);
-  group.add(mesh);
-  return mesh;
+  return addRoundedBox(group, w, h, d, material, x, y, z, {
+    radius: Math.min(0.018, Math.min(w, h, d) * 0.22),
+    segments: 1,
+  });
 }
 
 function cyl(group, rTop, rBottom, h, material, x, y, z, segments = 20) {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, segments), material);
   mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   group.add(mesh);
   return mesh;
 }
@@ -87,8 +90,9 @@ function tube(group, points, color, radius = 0.02, opacity = 0.9) {
   const curve = new THREE.CatmullRomCurve3(points);
   const mesh = new THREE.Mesh(
     new THREE.TubeGeometry(curve, 32, radius, 6, false),
-    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.18, roughness: 0.45, metalness: 0.2, transparent: opacity < 1, opacity }),
+    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.34, roughness: 0.4, metalness: 0.24, transparent: opacity < 1, opacity, envMapIntensity: 0.8 }),
   );
+  mesh.castShadow = true;
   group.add(mesh);
   return mesh;
 }
@@ -755,34 +759,44 @@ export default function PlatformWorkbench3D({
       fov: 38,
       minRadius: 4.6,
       maxRadius: 12,
-      background: 0xe8f1fb,
+      background: 0x061322,
+      environmentIntensity: 0.98,
+      toneMappingExposure: 1.3,
       onPick: (data) => {
         if (data?.addonKey) latestRef.current.onToggleAddon?.(data.addonKey);
       },
       onFail,
     });
     if (!stage) return undefined;
+    stage.scene.fog = new THREE.FogExp2(0x061322, 0.022);
 
-    // Soft studio backdrop and accent lights.
-    const backdropCanvas = document.createElement("canvas");
-    backdropCanvas.width = 256;
-    backdropCanvas.height = 256;
-    const bctx = backdropCanvas.getContext("2d");
-    const gradient = bctx.createLinearGradient(0, 0, 0, 256);
-    gradient.addColorStop(0, "#d7e6f8");
-    gradient.addColorStop(0.55, "#eef5fd");
-    gradient.addColorStop(1, "#f9fcff");
-    bctx.fillStyle = gradient;
-    bctx.fillRect(0, 0, 256, 256);
-    const backdropTex = new THREE.CanvasTexture(backdropCanvas);
-    backdropTex.colorSpace = THREE.SRGBColorSpace;
-    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), new THREE.MeshBasicMaterial({ map: backdropTex, depthWrite: false }));
-    backdrop.position.set(0, 2.6, -3.2);
-    stage.scene.add(backdrop);
-    const rimLight = new THREE.PointLight(0x8fd5ff, 1.4, 14);
+    // Dark studio bowl: procedural backdrop, glossy tiled floor and tinted key lights.
+    const studio = new THREE.Group();
+    stage.scene.add(studio);
+    const backdropMat = new THREE.MeshBasicMaterial({ map: backdropTexture(), depthWrite: false, fog: false });
+    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(19, 12), backdropMat);
+    backdrop.position.set(0, 2.75, -3.6);
+    studio.add(backdrop);
+    const studioFloor = floorTextures({ repeat: [5, 4], seed: 31 });
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: studioFloor.map,
+      roughnessMap: studioFloor.roughnessMap,
+      roughness: 0.48,
+      metalness: 0.58,
+      envMapIntensity: 1.15,
+    });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(22, 16), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, -0.045, 0.3);
+    floor.receiveShadow = true;
+    studio.add(floor);
+    const backdropGlow = glowSprite(studio, radialGlowTexture(), {
+      x: 0, y: 2.15, z: -3.05, color: 0x3c8fff, size: 6.6, opacity: 0.16,
+    });
+    const rimLight = new THREE.PointLight(0x8fd5ff, 68, 18, 2);
     rimLight.position.set(-3.6, 4.2, 4.2);
     stage.scene.add(rimLight);
-    const accentLight = new THREE.PointLight(0x0c66e4, 1.7, 12);
+    const accentLight = new THREE.PointLight(0x0c66e4, 82, 16, 2);
     accentLight.position.set(3.8, 3.2, 3.6);
     stage.scene.add(accentLight);
 
@@ -793,6 +807,7 @@ export default function PlatformWorkbench3D({
     let addonSlots = [];
     let cableObjects = [];
     let scanRing = null;
+    let accentRing = null;
     let statusLight = null;
     let appTray = null;
     let allTargets = [];
@@ -807,6 +822,7 @@ export default function PlatformWorkbench3D({
       addonSlots = [];
       cableObjects = [];
       scanRing = null;
+      accentRing = null;
       statusLight = null;
       appTray = null;
       allTargets = [];
@@ -815,15 +831,37 @@ export default function PlatformWorkbench3D({
     function build(data) {
       clearRoot();
       const current = data.option;
-      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.62, 2.78, 0.12, 56), std(0xe3eef9, { roughness: 0.82, metalness: 0.08 }));
-      plinth.position.set(0, 0.02, 0.3);
+      const base = addRoundedBox(root, 5.9, 0.11, 4.25, std(0x0d2035, { roughness: 0.36, metalness: 0.62 }), 0, 0.01, 0.35, { radius: 0.08 });
+      base.receiveShadow = true;
+      const plinth = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.62, 2.84, 0.13, 64),
+        std(0x10243a, { roughness: 0.26, metalness: 0.68 }),
+      );
+      plinth.position.set(0, 0.085, 0.3);
+      plinth.receiveShadow = true;
       root.add(plinth);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.66, 0.035, 8, 60), std(0xb9d0e7, { roughness: 0.5, metalness: 0.35 }));
+      const innerDeck = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.32, 2.46, 0.05, 64),
+        std(0x0a1a2c, { roughness: 0.32, metalness: 0.62 }),
+      );
+      innerDeck.position.set(0, 0.17, 0.3);
+      innerDeck.receiveShadow = true;
+      root.add(innerDeck);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.04, 8, 64), std(0x7ca7cf, { roughness: 0.24, metalness: 0.78 }));
       rim.rotation.x = Math.PI / 2;
-      rim.position.set(0, 0.1, 0.3);
+      rim.position.set(0, 0.16, 0.3);
       root.add(rim);
+      accentRing = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.022, 8, 64), new THREE.MeshBasicMaterial({ color: 0x4b9dff, transparent: true, opacity: 0.85, toneMapped: false }));
+      accentRing.rotation.x = Math.PI / 2;
+      accentRing.position.set(0, 0.2, 0.3);
+      root.add(accentRing);
+      const floorGlow = glowSprite(root, radialGlowTexture(), { x: 0, y: 0.21, z: 0.3, color: 0x2b7fff, size: 5.2, opacity: 0.11 });
+      floorGlow.renderOrder = 1;
       if (!current) {
-        const label = makeLabel("Select a platform to begin", { fontSize: 24, color: "#172B4D", heightWorld: 0.32, maxWidth: 420 });
+        const label = makeLabel("Select a platform to begin", {
+          fontSize: 24, color: "#e8f1fb", background: "rgba(6,18,32,.9)", border: "#6f9fd0",
+          heightWorld: 0.32, maxWidth: 420,
+        });
         label.position.set(0, 1.6, 0.2);
         root.add(label);
         builtKey = "empty";
@@ -839,12 +877,20 @@ export default function PlatformWorkbench3D({
       titleTop = Math.max(3.25, spec.top + 0.35);
       if (accentLight) accentLight.color.setHex(chassis.accent || 0x0c66e4);
       if (rimLight) rimLight.color.setHex(chassis.accent || 0x8fd5ff);
+      backdropGlow.material.color.setHex(chassis.accent || 0x3c8fff);
+      if (accentRing) accentRing.material.color.setHex(chassis.accent || 0x4b9dff);
+      chassis.group.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
 
       const title = makeLabel(`${current.label}${tierLabel ? ` · ${tierLabel}` : ""}`, {
         fontSize: 26,
-        color: "#172B4D",
+        color: "#e8f1fb",
         border: `#${accent.toString(16).padStart(6, "0")}`,
-        background: "rgba(255,255,255,.97)",
+        background: "rgba(6,18,32,.9)",
         maxWidth: 430,
         heightWorld: 0.34,
       });
@@ -853,16 +899,16 @@ export default function PlatformWorkbench3D({
 
       const platformLight = led(root, 0, 0, 0, accent, 0.1);
       platformLight.position.set(spec.bayWidth * 0.42, spec.bayY + 0.35, spec.bayZ + 0.08);
-      platformLight.material.emissiveIntensity = 0.9;
+      platformLight.material.emissiveIntensity = 1.6;
       statusLight = platformLight;
 
       const ringRadius = spec.appliance === "storage" || current.id === "lake" ? 2.1 : 1.85;
       scanRing = new THREE.Mesh(
         new THREE.TorusGeometry(ringRadius, 0.028, 8, 48),
-        new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.55 }),
+        new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.55, toneMapped: false }),
       );
       scanRing.rotation.x = Math.PI / 2;
-      scanRing.position.set(0, 0.16, 0.35);
+      scanRing.position.set(0, 0.2, 0.35);
       root.add(scanRing);
 
       // Generic module dock plate at the platform front.
@@ -1016,8 +1062,8 @@ export default function PlatformWorkbench3D({
       }
       if (scanRing && scanRing.visible && !reduced) scanRing.rotation.z += delta * 1.25;
       if (statusLight && !reduced) {
-        const pulse = 0.8 + Math.sin(elapsed * 3) * 0.22;
-        statusLight.material.emissiveIntensity = latestRef.current.lifecycle === "online" ? 1.2 : pulse;
+        const pulse = 1.35 + Math.sin(elapsed * 3) * 0.38;
+        statusLight.material.emissiveIntensity = latestRef.current.lifecycle === "online" ? 2.1 : pulse;
       }
     });
 
@@ -1043,7 +1089,7 @@ export default function PlatformWorkbench3D({
 
     return () => {
       clearRoot();
-      backdropTex.dispose();
+      disposeObject(studio);
       stage.dispose();
       apiRef.current = null;
     };

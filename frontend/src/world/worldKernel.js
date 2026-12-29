@@ -3,6 +3,10 @@ import * as THREE from "three";
 // Shared orbit / renderer / picking / label kernel for the 3D living-cutaway
 // screens. Screens own their scene content and callbacks; the kernel owns the
 // WebGL lifecycle, camera, pointer interactions, resizing and disposal.
+//
+// Rendering lessons carried over from Drone Pass: an image-based studio
+// environment, tone mapping, real shadows on the key light, a capped pixel
+// budget, and adaptive resolution when frame pacing slips.
 
 export function makeLabel(text, {
   fontSize = 22,
@@ -77,7 +81,7 @@ export function makeLabel(text, {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.minFilter = THREE.LinearFilter;
-  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false });
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, depthTest: false, fog: false });
   const sprite = new THREE.Sprite(material);
   sprite.scale.set(heightWorld * (width / height), heightWorld, 1);
   sprite.renderOrder = 30;
@@ -85,16 +89,57 @@ export function makeLabel(text, {
 }
 
 export function disposeObject(object) {
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = new Set();
   object.traverse((child) => {
-    if (child.geometry) child.geometry.dispose();
+    if (child.geometry) geometries.add(child.geometry);
     if (child.material) {
       const mats = Array.isArray(child.material) ? child.material : [child.material];
       for (const mat of mats) {
-        if (mat.map) mat.map.dispose();
-        mat.dispose();
+        materials.add(mat);
+        for (const value of Object.values(mat)) {
+          if (value && value.isTexture) textures.add(value);
+        }
+        if (mat.uniforms) {
+          for (const uniform of Object.values(mat.uniforms)) {
+            if (uniform?.value?.isTexture) textures.add(uniform.value);
+          }
+        }
       }
     }
   });
+  for (const texture of textures) texture.dispose();
+  for (const material of materials) material.dispose();
+  for (const geometry of geometries) geometry.dispose();
+}
+
+// A small procedural light-box rendered once through PMREM. Gives metallic
+// hardware soft coloured reflections without shipping an HDR file.
+function makeStudioEnvironment(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const room = new THREE.Mesh(
+    new THREE.BoxGeometry(16, 11, 16),
+    new THREE.MeshBasicMaterial({ color: 0x203a55, side: THREE.BackSide }),
+  );
+  envScene.add(room);
+  const panel = (hex, gain, w, h, d, x, y, z) => {
+    const material = new THREE.MeshBasicMaterial();
+    material.color.setHex(hex).multiplyScalar(gain);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    envScene.add(mesh);
+  };
+  panel(0xd9efff, 6.2, 8.5, 0.25, 5.5, 0, 5.25, -1.5);     // cool ceiling softbox
+  panel(0x4b9dff, 4.4, 0.25, 4.5, 7, -7.2, 1.8, 0.5);      // blue side wall
+  panel(0x48d7c3, 3.0, 0.25, 3.2, 6, 7.2, 1.3, 0.2);       // teal kicker
+  panel(0xffc17a, 3.4, 5.2, 0.25, 0.25, 1.2, 1.1, 7.2);    // warm front strip
+  panel(0x9fc8ee, 2.1, 6, 0.25, 4, 0, -1.8, -7);           // floor bounce
+  const target = pmrem.fromScene(envScene, 0.04);
+  disposeObject(envScene);
+  pmrem.dispose();
+  return target;
 }
 
 export function createStage(host, {
@@ -107,20 +152,27 @@ export function createStage(host, {
   maxRadius = 24,
   maxPolar = 1.38,
   minPolar = 0.28,
-  background = 0xeef4fb,
+  background = 0x081627,
+  environmentIntensity = 0.92,
+  toneMappingExposure = 1.26,
+  shadows = true,
   onPick,
   onHover,
   onFail,
 } = {}) {
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, stencil: false, powerPreference: "high-performance" });
   } catch {
     onFail?.();
     return null;
   }
   host.appendChild(renderer.domElement);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = toneMappingExposure;
+  renderer.shadowMap.enabled = shadows;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(background, 1);
   const canvas = renderer.domElement;
   canvas.setAttribute("role", "img");
@@ -134,6 +186,28 @@ export function createStage(host, {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(background);
   const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 120);
+
+  let envTarget = null;
+  if (environmentIntensity > 0) {
+    try {
+      envTarget = makeStudioEnvironment(renderer);
+      scene.environment = envTarget.texture;
+      scene.environmentIntensity = environmentIntensity;
+    } catch {
+      /* environment lighting is an enhancement; scenes still light themselves */
+    }
+  }
+
+  const coarsePointer = (() => {
+    try { return window.matchMedia?.("(pointer: coarse)")?.matches || false; } catch { return false; }
+  })();
+  const pixelBudget = coarsePointer ? 920000 : 2200000;
+  let baseRatio = 1;
+  let qualityScale = 1;
+  let frameMs = 0;
+  let frameTimes = [];
+  let slowWindows = 0;
+  let fastWindows = 0;
 
   const state = {
     target: new THREE.Vector3(...target),
@@ -177,6 +251,8 @@ export function createStage(host, {
     camera.lookAt(state.target);
   }
   function resize(w, h) {
+    baseRatio = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(pixelBudget / Math.max(1, w * h)));
+    renderer.setPixelRatio(baseRatio * qualityScale);
     renderer.setSize(w, h, false);
     const aspect = w / h;
     camera.aspect = aspect;
@@ -185,11 +261,27 @@ export function createStage(host, {
   }
   applyCamera();
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe9f5, 1.35));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-  sun.position.set(6, 12, 8);
+  scene.add(new THREE.HemisphereLight(0xcbe7ff, 0x1b3049, 1.18));
+  const sun = new THREE.DirectionalLight(0xf4f9ff, 2.85);
+  sun.position.set(-5.5, 10, 6.5);
+  sun.castShadow = shadows;
+  if (shadows) {
+    const shadowSize = coarsePointer ? 1024 : 2048;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    sun.shadow.camera.left = -10;
+    sun.shadow.camera.right = 10;
+    sun.shadow.camera.top = 10;
+    sun.shadow.camera.bottom = -10;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 36;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.025;
+  }
   scene.add(sun);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.38));
+  const fill = new THREE.DirectionalLight(0x74bcff, 1.05);
+  fill.position.set(7, 5, -4);
+  scene.add(fill);
+  scene.add(new THREE.AmbientLight(0x8fb0d2, 0.22));
 
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -332,6 +424,35 @@ export function createStage(host, {
         lastH = h;
         resize(w, h);
       }
+      if (!reduced && delta > 0) {
+        frameMs += delta * 1000;
+        frameTimes.push(delta * 1000);
+        if (frameMs >= 2000 && frameTimes.length > 4) {
+          frameTimes.sort((a, b) => a - b);
+          const p95 = frameTimes[Math.ceil(frameTimes.length * 0.95) - 1] || 16;
+          if (p95 > 40) {
+            slowWindows += 1;
+            fastWindows = 0;
+          } else if (p95 < 22) {
+            fastWindows += 1;
+            slowWindows = 0;
+          } else {
+            slowWindows = 0;
+            fastWindows = 0;
+          }
+          if (slowWindows >= 2 && qualityScale > 0.68) {
+            qualityScale = Math.max(0.68, qualityScale * 0.85);
+            slowWindows = 0;
+            resize(lastW || w, lastH || h);
+          } else if (fastWindows >= 6 && qualityScale < 1) {
+            qualityScale = 1;
+            fastWindows = 0;
+            resize(lastW || w, lastH || h);
+          }
+          frameTimes = [];
+          frameMs = 0;
+        }
+      }
       if (state.tuning) {
         const k = reduced ? 1 : 0.12;
         state.target.lerp(state.goalTarget, k);
@@ -375,6 +496,11 @@ export function createStage(host, {
     setTargets(next) { targets = Array.isArray(next) ? next : []; },
     setFrame(fn) { frameFn = fn; },
     setPose,
+    zoomBy(factor) {
+      state.goalRadius = Math.max(minRadius, Math.min(maxRadius, state.goalRadius * factor));
+      state.tuning = true;
+    },
+    getQuality() { return { scale: qualityScale, ratio: baseRatio * qualityScale }; },
     dispose() {
       alive = false;
       cancelAnimationFrame(raf);
@@ -386,6 +512,7 @@ export function createStage(host, {
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       if (canvas.parentElement === host) host.removeChild(canvas);
+      if (envTarget) envTarget.dispose();
       renderer.dispose();
     },
   };

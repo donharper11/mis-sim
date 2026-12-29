@@ -42,6 +42,7 @@ export default function FirmBuildingExplorer({
   const [closeup, setCloseup] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [resetToken, setResetToken] = useState(0);
+  const [zoomCmd, setZoomCmd] = useState({ token: 0, factor: 1 });
 
   useEffect(() => {
     setSelectedKey(null);
@@ -102,6 +103,10 @@ export default function FirmBuildingExplorer({
     setResetToken((value) => value + 1);
   }
 
+  function zoomBy(factor) {
+    setZoomCmd((current) => ({ token: current.token + 1, factor }));
+  }
+
   const infraRelations = useMemo(() => {
     if (!selectedKey || !ops) return { flows: [], links: [] };
     const flows = (ops.flows || []).filter((edge) => edge.from === selectedKey || edge.to === selectedKey);
@@ -127,7 +132,11 @@ export default function FirmBuildingExplorer({
                 <span className={`firm-state is-${selectedItem.lifecycle}`}>{lifecycleLine(selectedItem)}</span>
               ) : null}
               {!closeup && !sceneFailed ? (
-                <button type="button" className="firm-resetview" onClick={resetView} title="Return the camera to the whole-building overview">Reset view</button>
+                <div className="firm-viewcontrols">
+                  <button type="button" className="firm-zoombtn" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(0.82)}>+</button>
+                  <button type="button" className="firm-zoombtn" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1.22)}>−</button>
+                  <button type="button" className="firm-resetview" onClick={resetView} title="Return the camera to the whole-building overview">Reset view</button>
+                </div>
               ) : null}
             </div>
           </div>
@@ -168,6 +177,8 @@ export default function FirmBuildingExplorer({
               onSelect={selectKey}
               onFail={() => setSceneFailed(true)}
               resetToken={resetToken}
+              zoomToken={zoomCmd.token}
+              zoomFactor={zoomCmd.factor}
             />
           )}
 
