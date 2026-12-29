@@ -38,6 +38,25 @@ from .types import (
 )
 
 
+def _require_open_window(session, instance_id, round_no):
+    from sqlalchemy import func, or_
+    from app.models.scheduling import RoundSchedule
+
+    # SQLite stores UTC without a timezone. PostgreSQL now() is transaction
+    # start, which could precede a long lock wait.
+    if session.get_bind().dialect.name == "sqlite":
+        expired = func.julianday(RoundSchedule.deadline) <= func.julianday("now")
+    else:
+        expired = RoundSchedule.deadline <= func.clock_timestamp()
+    blocked = session.scalar(select(RoundSchedule.id).where(
+        RoundSchedule.instance_id == instance_id,
+        RoundSchedule.round_number == round_no,
+        or_(RoundSchedule.decisions_locked, expired),
+    ))
+    if blocked is not None:
+        raise SimulationError("locked", "round")
+
+
 def _positive(value: int, field: str) -> None:
     if type(value) is not int or value <= 0:
         raise SimulationError("invalid_input", field)
@@ -359,6 +378,7 @@ class SimulationService:
             except Exception as exc:
                 raise SimulationError("invalid_input", "patch") from exc
         with self._transaction() as session:
+            instance_row = None
             try:
                 from app.models.platform import SimulationInstance as _SI
                 instance_row = session.get(_SI, instance_id)
@@ -398,6 +418,12 @@ class SimulationService:
             # omitted required field.  Preserve those nulls across the
             # persisted sheet so the strict command boundary can reconstruct
             # the same typed command at lock/read time.
+            # A scheduler tick may arrive late. Check database time at the write
+            # boundary, after preview and under the existing run lock.
+            if instance_row is not None:
+                from app.transformation import operations
+                if (instance_row.settings or {}).get(operations.SETTING) == operations.PEOPLE_PROFILE:
+                    _require_open_window(session, instance_id, round)
             sheet.commands = [_command_payload(command) for command in merged]
             sheet.revision += 1
             session.flush()

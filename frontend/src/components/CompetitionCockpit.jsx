@@ -6,6 +6,7 @@ import { errorMessage } from "../api/errors.js";
 import DebriefNarration from "./DebriefNarration.jsx";
 import { DesignPageHeader } from "./DesignShell.jsx";
 import CompetitionDashboardCharts, { FirmKpiMeters, StakeholderTrends } from "./CompetitionDashboardCharts.jsx";
+import ScoreEvidence from "./ScoreEvidence.jsx";
 import "./CompetitionCockpit.css";
 
 const INCOME_LABELS = [
@@ -1183,6 +1184,7 @@ function ReportsPanel({ competition, latest, instanceId, onOpenKpi }) {
         )}
         {section === "score" && (
           <>
+            <ScoreEvidence competition={competition} />
             <FirmKpiMeters competition={competition} />
             <ScoreExplanation competition={competition} record={record} onKind={latest ? onOpenKpi : undefined} />
           </>

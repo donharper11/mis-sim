@@ -5,6 +5,7 @@ import copy
 from typing import Any
 
 from app.transformation import competition_explain as explain, invoice_register
+from app.transformation import score_evidence
 from app.transformation.competition import DecisionError, COMPANY_OPENING_PROFILES, new_section, section_from_state
 
 ATTR_LABELS = {
@@ -603,6 +604,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "total_rounds": int(block["meta"]["rounds"]),
         "team_key": current_key,
         "closed_rounds": closed_rounds,
+        **score_evidence.project(section, firm, history),
         "score_trend": score_trend,
         "share_trend": share_trend,
         "common_yardstick": {

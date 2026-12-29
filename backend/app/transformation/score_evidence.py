@@ -1,0 +1,577 @@
+"""Read-only cross-check of the Quellis 0.9 v7 score from one closed checkpoint."""
+
+from math import isclose, isfinite
+
+from . import operations
+from .competition import _active_program_rows
+from .invoice_register import SCALE
+
+# Independent review contract. Each bound is ordered from zero to full credit.
+SCALES = {
+    "financial": {
+        "revenue_growth": (
+            0.35,
+            0.7,
+            1.5,
+            "Finance",
+            "Accounting",
+            "Net sales / starting revenue",
+            "Sales invoices and credits",
+        ),
+        "op_margin": (
+            0.35,
+            0,
+            0.15,
+            "Finance",
+            "Accounting",
+            "Operating profit / net sales",
+            "Income statement before change expense",
+        ),
+        "cost_kwh": (
+            0.30,
+            90,
+            58,
+            "Production",
+            "Accounting",
+            "Material cost of sales plus plant conversion, scaled by 1,000 / units shipped",
+            "Stock issue and plant costs",
+        ),
+    },
+    "customer": {
+        "share": (
+            0.25,
+            0.5,
+            2,
+            "Sales",
+            "Market model",
+            "Demand won as a share of total demand / starting share",
+            "Segment demand before fulfillment",
+        ),
+        "fill": (
+            0.15,
+            0.5,
+            1,
+            "Sales",
+            "Transactions",
+            "Units shipped / opening backlog and new orders",
+            "Order book including cancellations in demand (thousandths)",
+        ),
+        "on_time": (
+            0.20,
+            0.7,
+            0.98,
+            "Logistics",
+            "Estimate",
+            "Planning and transport capability, adjusted for drift and supply shortages",
+            "Capability model, independent of delivery dates",
+        ),
+        "nps": (
+            0.25,
+            -10,
+            72,
+            "Service",
+            "Estimate",
+            "12 plus up to 60 points for service capability",
+            "Service model without customer surveys",
+        ),
+        "churn": (
+            0.15,
+            0.09,
+            0.02,
+            "Service",
+            "Estimate",
+            "Retention capability adjusted for unfilled orders and fatigue",
+            "Customer retention model",
+        ),
+    },
+    "internal": {
+        "yield": (
+            0.18,
+            0.8,
+            0.96,
+            "Production",
+            "Estimate",
+            "88% plus process and quality effects, less drift",
+            "Plant model used to size material issues",
+        ),
+        "ap_match": (
+            0.12,
+            0.6,
+            0.97,
+            "Finance",
+            "Transactions",
+            "Correct first-pass matches / all new invoices",
+            "Invoice operations, including referrals",
+        ),
+        "close_days": (
+            0.12,
+            16,
+            4,
+            "Finance",
+            "Estimate",
+            "12 days less consolidation and reporting gains, plus drift",
+            "Finance capability model",
+        ),
+        "forecast_accuracy": (
+            0.15,
+            0.2,
+            0.95,
+            "Planning",
+            "Estimate",
+            "35% plus up to 55 percentage points from planning tools",
+            "Planning input used to generate the forecast",
+        ),
+        "uptime": (
+            0.13,
+            0.9,
+            0.995,
+            "IT",
+            "Estimate",
+            "93% plus monitoring and redundancy effects, less drift",
+            "Capacity model without measured outage duration",
+        ),
+        "inventory_turns": (
+            0.12,
+            3,
+            30,
+            "Warehouse",
+            "Transactions",
+            "Shipments / average opening and closing finished stock, capped at 30",
+            "Physical stock movements (thousandths)",
+        ),
+        "supplier_fill": (
+            0.10,
+            0.7,
+            1,
+            "Purchasing",
+            "Transactions",
+            "Regular physical receipts / quantity requested, capped at 100%",
+            "Supplier allocations and receipts excluding spot buys (thousandths)",
+        ),
+        "inventory_accuracy": (
+            0.08,
+            0.7,
+            0.99,
+            "Warehouse",
+            "Estimate",
+            "85% plus inventory system effects, less drift",
+            "Capability model independent of physical count differences",
+        ),
+    },
+    "learning": {
+        "trained": (
+            0.20,
+            0,
+            1,
+            "HR",
+            "Estimate",
+            "Best training coverage per unit weighted by users, plus learning tools",
+            "Training decisions including deployed and pending purchases",
+        ),
+        "turnover": (
+            0.20,
+            0.07,
+            0.02,
+            "HR",
+            "Estimate",
+            "4.5% adjusted for trust, fit, fatigue, programmes and HR tools",
+            "Workforce model without employee exit records",
+        ),
+        "trust": (
+            0.25,
+            0.3,
+            0.85,
+            "HR",
+            "Unit model",
+            "User-weighted trust / total users",
+            "Business unit responses",
+        ),
+        "dq_index": (
+            0.20,
+            0.72,
+            1,
+            "Data management",
+            "Estimate",
+            "Average of 1 minus twice each entity error rate, floored at 30% per entity",
+            "Master data error model",
+        ),
+        "change_health": (
+            0.15,
+            0.5,
+            1,
+            "HR",
+            "Unit model",
+            "1 minus half the user-weighted fatigue level",
+            "Business unit change load",
+        ),
+    },
+}
+
+
+def check(actual, expected, label):
+    if not isfinite(actual) or not isclose(
+        actual, expected, rel_tol=1e-10, abs_tol=1e-10
+    ):
+        raise ValueError(f"Score evidence mismatch for {label}")
+
+
+def clamp(v, low=0, high=1):
+    return min(high, max(low, v))
+
+
+def model(pack, firm, record, supply, fill):
+    """Rebuild proxies from effective capabilities and closing business unit state."""
+    cap = record["capabilities"]
+    units = record["units"]
+    users = sum(u["users"] for u in units.values())
+
+    def mean(field):
+        return sum(u[field] * u["users"] for u in units.values()) / users
+
+    def effect(**weights):
+        return min(1, sum(cap.get(k, 0) * w for k, w in weights.items()))
+
+    def drift(key, rate):
+        return (record["round"] - 1) * rate if cap.get(key, 0) < 0.15 else 0
+
+    programs = _active_program_rows(pack, firm, record["round"])
+    coverage = 0
+    for k, u in units.items():
+        training = [firm.train_existing] + [
+            o.train for o in firm.options.values() if o.unit_scope.get(k, 0) > 0
+        ]
+        coverage += u["users"] * clamp(max(training))
+    trust, fatigue = mean("trust"), mean("fatigue")
+    service = min(
+        1,
+        effect(
+            service_case_mgmt=0.32,
+            customer_360=0.26,
+            customer_portal=0.16,
+            customer_analytics=0.10,
+            servitization=0.08,
+            enterprise_collaboration=0.10,
+            knowledge_mgmt=0.06,
+        )
+        / 0.60,
+    )
+    inventory = effect(
+        inventory_tracking=0.60,
+        master_data_mgmt=0.25,
+        mrp_planning=0.15,
+        dss_decision_support=0.10,
+        data_store=0.05,
+        nosql_store=0.05,
+        big_data_processing=0.04,
+    )
+    delivery = effect(
+        mrp_planning=0.35,
+        transport_management=0.25,
+        inventory_tracking=0.20,
+        process_automation=0.08,
+        digital_twin=0.05,
+    )
+    retention = effect(ai_churn_prediction=0.40, customer_360=0.30)
+    hr = effect(
+        hr_core=0.008,
+        recruiting=0.006,
+        learning_mgmt=0.006,
+        knowledge_mgmt=0.003,
+        enterprise_collaboration=0.003,
+    )
+    values = dict(
+        trust=trust,
+        change_health=clamp(1 - 0.5 * fatigue),
+        dq_index=sum(max(0.30, 1 - 2 * v) for v in firm.err.values()) / len(firm.err),
+        turnover=clamp(
+            0.045
+            - 0.04 * max(0, trust - 0.5)
+            - 0.02 * mean("fit")
+            + 0.008 * fatigue
+            - hr
+            - sum(p.get("turnover_bonus") or 0 for p in programs),
+            0.02,
+            0.09,
+        ),
+        trained=clamp(
+            coverage / users
+            + effect(learning_mgmt=0.10, knowledge_mgmt=0.05, hr_core=0.05)
+        ),
+        uptime=clamp(
+            0.93
+            + 0.065 * effect(it_monitoring=0.5, platform_redundancy=0.5)
+            - drift("platform_redundancy", 0.004),
+            0.85,
+            0.998,
+        ),
+        inventory_accuracy=clamp(
+            0.85 + 0.14 * inventory - drift("inventory_tracking", 0.005), 0.70, 0.99
+        ),
+        forecast_accuracy=clamp(
+            0.35
+            + 0.55
+            * effect(
+                demand_forecasting=0.5,
+                sales_pipeline=0.2,
+                reporting_olap=0.12,
+                data_store=0.10,
+                dss_decision_support=0.08,
+                visual_analytics=0.10,
+                data_mining=0.10,
+                big_data_processing=0.08,
+                budgeting_planning=0.06,
+                nosql_store=0.05,
+                enterprise_collaboration=0.04,
+                knowledge_mgmt=0.03,
+            ),
+            0.30,
+            0.95,
+        ),
+        close_days=clamp(
+            12
+            - 8
+            * effect(
+                gl_consolidation=0.55,
+                data_integration=0.20,
+                reporting_olap=0.25,
+                ess_executive=0.08,
+                visual_analytics=0.10,
+                budgeting_planning=0.08,
+                data_mining=0.05,
+            )
+            + drift("gl_consolidation", 0.3),
+            4,
+            16,
+        ),
+        nps=12 + 60 * service,
+    )
+    values["yield"] = clamp(
+        0.88
+        + 0.08
+        * effect(
+            production_execution=0.45,
+            quality_spc=0.35,
+            ai_vision_quality=0.15,
+            process_automation=0.08,
+            digital_twin=0.05,
+        )
+        - drift("production_execution", 0.003),
+        0.70,
+        0.97,
+    )
+    for p in programs:
+        for k, delta in (p.get("kpi_effects") or {}).items():
+            if k in values:
+                values[k] += delta
+    values["on_time"] = clamp(
+        0.82
+        + 0.16 * min(1, delivery + 0.2 * inventory)
+        - drift("mrp_planning", 0.012)
+        - 0.05 * max(0, 1 - supply),
+        0.5,
+        0.995,
+    )
+    values["churn"] = clamp(
+        0.06
+        - 0.04 * min(1, retention + 0.30 * service)
+        + 0.02 * (1 - fill)
+        + 0.008 * fatigue,
+        0.02,
+        0.12,
+    )
+    return values, {
+        "trust": (mean("trust") * users, users),
+        "dq_index": (values["dq_index"] * len(firm.err), len(firm.err)),
+    }
+
+
+def audit(section, firm, history):
+    pack = section.pack
+    t = section.round_no
+    r = history[-1][1]
+    if (
+        pack.get(operations.SETTING) != operations.PEOPLE_PROFILE
+        or not t
+        or [n for n, _ in history] != list(range(1, t + 1))
+        or any(rec["firm"] != firm.key or rec["round"] != n for n, rec in history)
+    ):
+        raise ValueError("Wrong score checkpoint")
+    p = r["payables"]
+    sales, stock = p["sales"], p["stock"]
+    if p["period"] != t or p["version"] != 7 or r["kpi_contributions"]["ap_match"]:
+        raise ValueError("Stale or duplicate AP benefit")
+    ap_rate = 0.7
+    for _, rec in history:
+        ap = rec["payables"]
+        invoices = ap["rows"]
+        for x in invoices:
+            correct = (
+                x["cleared"]
+                and x["amount"] == x["accepted"]
+                and x["billed"] == x["received"]
+            )
+            if x["first"] != correct:
+                raise ValueError("Incorrect first-pass classification")
+        matches = sum(x["first"] for x in invoices)
+        if matches != ap["matched"] or len({x["ref"] for x in invoices}) != len(
+            invoices
+        ):
+            raise ValueError("Unreconciled invoice count")
+        if invoices:
+            ap_rate = matches / len(invoices)
+            check(ap["rate"], ap_rate, "match rate")
+        elif ap["rate"] is not None:
+            raise ValueError("Unexpected match rate")
+        check(rec["kpis"]["ap_match"], ap_rate, "AP history")
+    check(firm.ap_last_rate, ap_rate, "AP checkpoint")
+    due = sales["ordered_milli"] + sales["opening_milli"]
+    shipped = sales["shipped_milli"]
+    check(stock["sold_milli"], shipped, "shipments")
+    for field, expected in (("shipped_milli", shipped), ("ordered_milli", due)):
+        check(sum(row[field] for row in sales["rows"]), expected, field)
+    for field in ("gross_cents", "credit_cents"):
+        check(sum(row[field] for row in sales["invoices"]), sales[field], field)
+    avg = (stock["finished_open_milli"] + stock["finished_milli"]) / 2
+    received = sum(x["received"] for x in invoices if x["supplier"] != "flex")
+    ordered = sum(s["want"] for s in r["suppliers"].values()) * 1000
+    supply = min(1, received / ordered) if ordered else 1
+    fill = shipped / due if due else 1
+    values, pairs = model(pack, firm, r, supply, fill)
+    revenue = (sales["gross_cents"] - sales["credit_cents"]) / SCALE
+    check(sales["revenue_cents"] / SCALE, revenue, "net sales")
+    income = r["income_statement"]
+    check(income["revenue"], revenue, "revenue")
+    costs = (
+        "materials_cogs",
+        "fixed_conversion",
+        "unit_run_cost",
+        "it_opex",
+        "inventory_carry",
+        "flex_cost",
+        "depreciation",
+    )
+    for account in costs:
+        posted = sum(
+            amount
+            for entry in r["ledger_entries"]
+            for name, amount in entry["lines"]
+            if name == account
+        )
+        check(posted, income[account], account)
+    profit = revenue - sum(income[k] for k in costs)
+    check(income["operating_profit"], profit, "profit")
+    cost = (stock["cogs_cents"] / SCALE + r["ops"]["fixed_conversion"]) * 1000
+    demand = sum(r["demand_by_segment"].values())
+    market = sum(section.prev_potential.values())
+    values.update(
+        revenue_growth=revenue,
+        op_margin=profit / revenue if revenue > 0 else 0,
+        cost_kwh=cost / (shipped / 1000) if shipped else 90,
+        share=demand / market,
+        fill=fill,
+        ap_match=ap_rate,
+        inventory_turns=min(30, shipped / avg) if avg else (30 if shipped else 0),
+        supplier_fill=supply,
+    )
+    pairs.update(
+        revenue_growth=(revenue, firm.start_revenue),
+        share=(values["share"], firm.start_share),
+        op_margin=(profit, revenue),
+        cost_kwh=(cost, shipped / 1000),
+        fill=(shipped, due),
+        ap_match=(matches, len(invoices)),
+        inventory_turns=(shipped, avg),
+        supplier_fill=(received, ordered),
+    )
+    notes = {
+        "ap_match": "No new invoices. Prior rate carried forward."
+        if t > 1
+        else "No invoices. Opening rate of 70% retained.",
+        "op_margin": "No sales. Margin set to zero.",
+        "cost_kwh": "No shipments. Cost set to $90.",
+        "fill": "No orders due. Full credit.",
+        "supplier_fill": "No requests. Full credit.",
+        "inventory_turns": "No average stock. 30 with shipments, otherwise zero.",
+    }
+    rows = []
+    perspectives = {}
+    weights = pack["perspectives"]
+    if (
+        weights != dict.fromkeys(SCALES, 0.25)
+        or not all(
+            set(x) == set(values) for x in (pack["kpis"], r["kpis"], r["kpi_indices"])
+        )
+        or set(r["perspectives"]) != set(weights)
+    ):
+        raise ValueError("Unexpected score definition")
+    deltas = r["external_effects"].get("kpi_deltas") or {}
+    for group, items in SCALES.items():
+        total = 0
+        for k, (weight, low, high, owner, kind, formula, source) in items.items():
+            spec = pack["kpis"][k]
+            relative = {"share": "share", "revenue_growth": "revenue"}.get(k)
+            if (
+                spec["weight"],
+                spec["low"],
+                spec["high"],
+                spec["perspective"],
+                spec.get("relative"),
+                spec.get("higher_is_better", True),
+            ) != (weight, low, high, group, relative, high > low):
+                raise ValueError("Changed score scale " + k)
+            n, d = pairs.get(k, (None, None))
+            status = (
+                notes.get(k, "Zero baseline. Input set to zero.")
+                if d == 0
+                else "Current quarter"
+            )
+            delta = float(deltas.get(k, 0)) if k != "ap_match" else 0
+            if delta:
+                status += f" · external adjustment {delta:+g}"
+            raw = values[k] + delta
+            check(r["kpis"][k], raw, k)
+            value = (raw / d if d else 0) if relative else raw
+            index = clamp((value - low) / (high - low))
+            check(r["kpi_indices"][k], index, k + " index")
+            total += index * weight
+            rows.append(
+                dict(
+                    key=k,
+                    name=spec["name"],
+                    perspective=group,
+                    owner=owner,
+                    kind=kind,
+                    formula=formula,
+                    source=source,
+                    raw=raw,
+                    numerator=n,
+                    denominator=d,
+                    status=status,
+                    value=value,
+                    low=low,
+                    high=high,
+                    weight=weight,
+                    index=index,
+                    points=index * weight * weights[group] * 100,
+                )
+            )
+        check(r["perspectives"][group], total, group)
+        perspectives[group] = total
+    score = sum(perspectives[g] * weights[g] for g in weights)
+    check(r["firm_score"], score, "firm score")
+    return dict(
+        round_no=t,
+        firm_score=score,
+        perspectives=perspectives,
+        weights=dict(weights),
+        rows=rows,
+    )
+
+
+def project(section, firm, history):
+    if section.pack.get(operations.SETTING) != operations.PEOPLE_PROFILE or not history:
+        return {}
+    try:
+        return {"score_evidence": audit(section, firm, history)}
+    except (LookupError, TypeError, ValueError, ArithmeticError):
+        return {"score_evidence": {"round_no": history[-1][0], "unavailable": True}}

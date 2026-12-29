@@ -70,6 +70,7 @@ async def _exercise(tmp_path, monkeypatch, people):
             )
 
         initial = await read(a)
+        assert "score_evidence" not in initial["competition"]
         keys = {o["key"] for o in initial["options"]}
         if not people:
             assert APPS.isdisjoint(keys)
@@ -99,6 +100,13 @@ async def _exercise(tmp_path, monkeypatch, people):
             locks = {}
             for team in headers:
                 view = await read(team)
+                if t > 1:
+                    audit = view["competition"]["score_evidence"]
+                    assert audit["round_no"] == t - 1 and len(audit["rows"]) == 21
+                    match = next(x for x in audit["rows"] if x["key"] == "ap_match")
+                    period = view["competition"]["payables"]["periods"][-1]
+                    assert match["denominator"] == len(period["rows"])
+                    assert match["numerator"] == period["matched"]
                 register = view["competition"]["payables"]["register"]["people"]
                 assert register["access"] == (choice if team == a else "shared")
                 if t >= 3:

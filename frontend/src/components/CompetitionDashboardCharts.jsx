@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useId, useMemo, useState } from "react";
+import ScoreEvidence from "./ScoreEvidence.jsx";
 import "./CompetitionDashboardCharts.css";
 
 const SERIES_COLORS = [
@@ -548,6 +549,7 @@ export default function CompetitionDashboardCharts({ competition, onOpenReports 
               />
             ))}
           </div>
+          <ScoreEvidence competition={competition} />
           <div className="dash-stat-strip">
             <div><span>Revenue</span><strong>{money(revenue)}</strong></div>
             <div><span>Operating profit</span><strong>{money(operatingProfit)}</strong></div>
