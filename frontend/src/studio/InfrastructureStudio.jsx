@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { DesignPageHeader } from "../components/DesignShell.jsx";
 import { buildStudioModel, buyForOption, buyKey, studioPlanFromLive } from "../world/studioModel.js";
 import { buildBuildingOperations, buildEstateModel } from "../world/estateModel.js";
+import { RackDiagram } from "../visuals/MobileDiagram.jsx";
 import FirmBuildingExplorer from "../visuals/FirmBuildingExplorer.jsx";
 import PlatformWorkbench3D from "./PlatformWorkbench3D.jsx";
 import "./InfrastructureStudio.css";
@@ -169,6 +170,7 @@ export default function InfrastructureStudio({ live, onSave }) {
   const [problem, setProblem] = useState("");
   const [localError, setLocalError] = useState("");
   const [sceneFailed, setSceneFailed] = useState(false);
+  const [flat, setFlat] = useState(false);
   const [consoleOpen, setConsoleOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [workbenchView, setWorkbenchView] = useState({ name: "quarter", token: 0 });
@@ -492,6 +494,11 @@ export default function InfrastructureStudio({ live, onSave }) {
       />
 
       <section className="studio-landing" aria-label="Infrastructure estate overview">
+        {compact && (
+          <button type="button" className="studio-rack-preview" aria-label="Inspect hosting platform in estate" onClick={() => openView("estate")}>
+            <RackDiagram option={estate.currentHost} addons={estate.currentHost?.asBuilt.addons} />
+          </button>
+        )}
         <div className="studio-landing__summary">
           <article className="studio-summary-card">
             <span className="studio-kicker">Hosting platform</span>
@@ -703,11 +710,8 @@ export default function InfrastructureStudio({ live, onSave }) {
             <div className={`workbench-wrap${compact ? " is-compact" : ""}`}>
               {compact ? (
                 <div className="workbench-mobile-stage">
-                  {sceneFailed ? (
-                    <div className="workbench-mobile-fallback">
-                      <strong>3D installation preview unavailable</strong>
-                      <span>Use the installation bays below to configure modules.</span>
-                    </div>
+                  {sceneFailed || flat ? (
+                    <RackDiagram option={selectedOption} addons={addons} />
                   ) : (
                     <PlatformWorkbench3D
                       option={selectedOption}
@@ -735,7 +739,10 @@ export default function InfrastructureStudio({ live, onSave }) {
               )}
               {!sceneFailed ? (
                 <div className="workbench-viewbar" role="group" aria-label="Workbench camera views">
-                  {[
+                  {compact && <button type="button" className="workbench-viewbtn" onClick={() => setFlat(!flat)}>
+                    {flat ? "Show 3D" : "Show 2D"}
+                  </button>}
+                  {(!compact || !flat) && [
                     ["quarter", "Quarter"],
                     ["front", "Front"],
                     ["cutaway", "Cutaway"],

@@ -1692,24 +1692,6 @@
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
 }
 
-.workbench-mobile-fallback {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 100%;
-  padding: 16px;
-  text-align: center;
-  color: #b9cde3;
-  font-size: 12px;
-}
-
-.workbench-mobile-fallback strong {
-  font-size: 14px;
-  color: #fff;
-}
-
 .workbench-wrap.is-compact .workbench-apps {
   position: static;
   width: 100%;

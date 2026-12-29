@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { BuildingDiagram, RackDiagram } from "./MobileDiagram.jsx";
 import FirmBuilding3D from "./FirmBuilding3D.jsx";
 import PlatformWorkbench3D from "../studio/PlatformWorkbench3D.jsx";
 import "./FirmBuilding.css";
@@ -60,6 +61,8 @@ export default function FirmBuildingExplorer({
   const [selectedKey, setSelectedKey] = useState(null);
   const [closeup, setCloseup] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
+  const [flat, setFlat] = useState(false);
+  const diagram = compact && (sceneFailed || flat);
   const [resetToken, setResetToken] = useState(0);
   const [zoomCmd, setZoomCmd] = useState({ token: 0, factor: 1 });
   const [presetCmd, setPresetCmd] = useState({ token: 0, name: "overview" });
@@ -210,7 +213,7 @@ export default function FirmBuildingExplorer({
   return (
     <div className={`firm-explorer${fill ? " firm-explorer--fill" : ""}${compact ? " is-compact" : ""}`}>
       <div className="firm-explorer__main">
-        <div className="firm-canvas" ref={canvasRef}>
+        <div className={diagram ? "firm-canvas is-diagram" : "firm-canvas"} ref={canvasRef}>
           <div className="firm-overlay-top">
             <div className="firm-overlay-label">
               <span className="firm-kicker">{firmName ? `${firmName} · ` : ""}{lens === "infrastructure" ? "Infrastructure lens" : "Operations lens"}</span>
@@ -241,16 +244,20 @@ export default function FirmBuildingExplorer({
                 <button type="button" className="firm-btn" onClick={() => setCloseup(false)}>Back to building</button>
               </div>
               <div className="firm-closeup__stage">
-                <PlatformWorkbench3D
+                {diagram || sceneFailed ? (
+                  <RackDiagram option={selectedItem} addons={selectedItem.asBuilt.addons} />
+                ) : <PlatformWorkbench3D
                   option={selectedItem}
                   tierKey={selectedItem.asBuilt.tier || "standard"}
                   addons={selectedItem.asBuilt.addons || {}}
                   lifecycle={selectedItem.lifecycle === "online" ? "online" : "provisioning"}
                   onToggleAddon={NOOP}
                   onFail={() => setSceneFailed(true)}
-                />
+                />}
               </div>
             </div>
+          ) : diagram ? (
+            <BuildingDiagram groups={compactGroups} selectedKey={selectedKey} />
           ) : sceneFailed ? (
             <div className="firm-fallback">
               <p>3D building view is unavailable. The estate list remains usable.</p>
@@ -346,10 +353,13 @@ export default function FirmBuildingExplorer({
           </div>
         </div>
 
-        {compact && !closeup ? (
+        {compact && !closeup && !sceneFailed ? (
           <div className="firm-mobile-nav">
             <div className="firm-mobile-presets" role="group" aria-label="Camera views">
-              {presets.map((preset) => (
+              <button type="button" className="firm-presetbtn" onClick={() => setFlat(!flat)}>
+                {flat ? "Show 3D" : "Show 2D"}
+              </button>
+              {!flat && presets.map((preset) => (
                 <button
                   key={preset.key}
                   type="button"
