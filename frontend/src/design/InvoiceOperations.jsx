@@ -479,6 +479,24 @@ function Evidence({ row: r, supplier, invoices }) {
   </details>;
 }
 
+function InvoiceControls({ data }) {
+  const rate = n => n == null ? "—" : (100 * n).toFixed(1) + "%";
+  return <section aria-label="Invoice controls">
+    <h3>K15 · Invoice processing and controls</h3>
+    <div className="ap-stats">
+      <div>Combined score<b>{rate(data.score)}</b>Before scorecard scaling</div>
+      <div>Clean invoices approved by ERP or AI · 40%<b>{rate(data.straight_rate)}</b>{data.straight} of {data.clean} clean invoices</div>
+      <div>Discrepancies detected · up to 40%<b>{rate(data.detection_rate)}</b>{data.detected} of {data.exceptions} caught</div>
+      <div>Time savings vs target · 20%<b>{rate(data.efficiency)}</b>{data.required_minutes} min required vs {data.manual_minutes} min manually</div>
+    </div>
+    <p>{data.clean + data.exceptions === 0 && "No new invoices. K15 carries forward. "}Finance reversed {data.incorrect} of {data.approvals} ERP or AI approvals. Each incorrect approval counts once as a missed discrepancy. Detection gets up to 40% of the starting weight, with full weight from five discrepancies. A dash means no eligible records. K15 uses the relative weights of the available components.</p>
+    <details><summary>What earns credit?</summary>
+      <p>Finance, the ERP or AI must flag a real price or quantity difference while the system is online and the receipt is available. Sending an invoice for review because a receipt is missing earns no detection credit.</p>
+      <p>Required time includes retries after failed deliveries. Saving 14 minutes per new invoice earns full credit for efficiency. Extra time earns zero credit.</p>
+    </details>
+  </section>;
+}
+
 function Report({ report: r, previous, invoices }) {
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
@@ -502,14 +520,15 @@ function Report({ report: r, previous, invoices }) {
     </>}
     <p>{apps.length ? "Contributing systems · " + apps.join(", ") : "Finance · Manual processing"}</p>
     <div className="ap-stats">
-      <div>First-pass match <b>{r.rate == null ? "—" : (100 * r.rate).toFixed(1) + "%"}</b>
-        {r.rows.length ? r.matched + " of " + r.rows.length + " invoices · K15" : "No invoices. K15 carried forward."}</div>
+      <div>{r.controls ? "First-pass match (raw)" : "First-pass match"} <b>{r.rate == null ? "—" : (100 * r.rate).toFixed(1) + "%"}</b>
+        {r.rows.length ? r.matched + " of " + r.rows.length + (r.controls ? " invoices" : " invoices · K15") : r.controls ? "No new invoices." : "No invoices. K15 carried forward."}</div>
       <div>{r.workforce ? "Work per new invoice" : "Staff time per invoice"} <b>{speed == null ? "—" : speed.toFixed(2) + " min"}</b>
         {diff == null ? "No prior comparison" : diff === 0 ? "Unchanged" : Math.abs(diff) + " min " + (diff < 0 ? "faster" : "slower") + " than last round"}</div>
       {r.workforce ? <div>Finance time<b>{hours(r.workforce.used)}</b>{hours(r.workforce.overtime_minutes)} overtime</div>
         : <div>Finance time <b>{hours(r.minutes)}</b>{hours(Math.abs(saved))} {saved >= 0 ? "less" : "more"} than manual</div>}
       <div>Overtime cost <b>{money(r.overtime)}</b>Included in unit running cost</div>
     </div>
+    {r.controls && <InvoiceControls data={r.controls} />}
     {r.stock && <StockReport data={r.stock} sales={r.sales}/>}
     {r.people && <Productivity data={r.people} previous={previous?.people} period={r.period}/>}
     {r.workforce && <WorkReport report={r} invoices={invoices}/>}
@@ -519,7 +538,7 @@ function Report({ report: r, previous, invoices }) {
       {" "}{r.rows.filter(filters.Discrepancies).length} invoices needed corrections.
       {" "}{r.rows.filter(row => !row.online).length} required manual fallback.</p>}
     <details><summary>How to read the results</summary>
-      <p>K15 counts correct first-pass approvals, including manual matches. Each document covers a lot of material in {r.stock ? "model units" : "thousandths of a model unit"}. PO values use the receipt price rounded to cents. Unfilled orders have no invoice.</p>
+      <p>{r.controls ? "The raw first-pass rate counts correct approvals on the first attempt, including manual matches. The combined K15 score appears separately." : "K15 counts correct first-pass approvals, including manual matches."} Each document covers a lot of material in {r.stock ? "model units" : "thousandths of a model unit"}. PO values use the receipt price rounded to cents. Unfilled orders have no invoice.</p>
       {r.workforce ? <p>Work per invoice estimates demand from this round’s invoices. Finance time measures actual work, including older invoices, recovery and migration. The manual estimate for new invoices is {hours(r.manual)}.</p> :
       <p>Manual processing of the same invoices would take {hours(r.manual)}. The estimate uses 15 minutes per invoice plus 32 minutes per discrepancy. Only overtime beyond {hours(r.allowance)} changes staffing costs, at $45 per hour.</p>}
       <p>AI scores combine quantity and price checks. Quantities earn 50 points for a full match, 30 for a correctly billed partial delivery and 10 for a mismatch. Prices earn 50 within 0.1%, 35 within 2% and 10 otherwise. A missing receipt forces review.</p>

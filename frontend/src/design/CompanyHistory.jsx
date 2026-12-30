@@ -35,7 +35,22 @@ const links = {
   sales_invoices: { order_id: "customer_orders", invoice_id: "collections" },
   collections: { invoice_id: "sales_invoices" },
 };
-function columnLabel(table, col) {
+const controlLabels = {
+  clean: "Clean invoices", straight: "Clean ERP or AI approvals", exceptions: "Discrepancies",
+  detected: "Detected", approvals: "ERP or AI approvals", incorrect: "Incorrect approvals",
+  manual_minutes: "Manual minutes", required_minutes: "Required minutes",
+  straight_rate: "Clean automation rate", detection_rate: "Detection rate",
+  error_rate: "Approval error rate", efficiency: "Time savings vs target", score: "K15 combined score",
+  first_pass: "Raw first-pass rate",
+};
+const controlRates = ["straight_rate", "detection_rate", "error_rate", "efficiency", "score", "first_pass"];
+
+function columnLabel(table, col, controls) {
+  if (table === "ap_controls" && controlLabels[col]) return controlLabels[col];
+  if (controls && table === "round_results") {
+    if (col === "ap_match") return "Raw first-pass rate";
+    if (col === "ap_index") return "K15 scorecard index";
+  }
   if (table === "sales_results") {
     if (col === "opening_milli") return "Opening orders";
     if (col === "ordered_milli") return "New orders";
@@ -47,8 +62,9 @@ function columnLabel(table, col) {
 const normalize = value => String(value ?? "").toLowerCase().replaceAll("-", "_").trim();
 const money = cents => usd.format(cents / 100);
 
-function formatCell(key, value, invoices) {
+function formatCell(key, value, invoices, table) {
   if (value == null || value === "") return "—";
+  if (table === "ap_controls" && controlRates.includes(key)) return rate.format(value);
   if (key === "knowledge_bp" || key === "collab_bp") return rate.format(value / 10000);
   if (key === "per_hour") return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
   if (key.endsWith("_cents") || key === "count_cost") return money(value);
@@ -88,7 +104,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
       signal: request.signal, params: { team_id: teamId, through_round: through || undefined },
     }).then(({ data }) => {
       if (request.signal.aborted) return;
-      if (![1, 2, 3, 4, 5].includes(data?.schema_version) || !Number.isInteger(data.through_round) ||
+      if (![1, 2, 3, 4, 5, 6].includes(data?.schema_version) || !Number.isInteger(data.through_round) ||
           (through && data.through_round !== Number(through)) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
       setLastRound(last => through ? Math.max(last, data.through_round) : data.through_round);
       setSnapshot(data);
@@ -128,7 +144,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
       }
     }
     return table.rows.filter(row => related.has(row.invoice_id) || table.columns.some(col =>
-      normalize(row[col]).includes(value) || normalize(formatCell(col, row[col], invoices)).includes(value)
+      normalize(row[col]).includes(value) || normalize(formatCell(col, row[col], invoices, table.key)).includes(value)
     ));
   }, [snapshot, table, query, invoices]);
   const start = page * PAGE;
@@ -139,7 +155,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
 
   function cell(row, col) {
     const destination = links[table.key]?.[col];
-    if (!destination || !row[col]) return formatCell(col, row[col], invoices);
+    if (!destination || !row[col]) return formatCell(col, row[col], invoices, table.key);
     const target = snapshot.tables.find(t => t.key === destination);
     if (!target || !target.rows.some(item => item[col] === row[col])) return row[col];
     return <button className="co-jump" disabled={downloading} title={"Show related " + target.label.toLowerCase()} onClick={() => {
@@ -210,7 +226,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
     {state === "loading" && <p role="status">Loading company data… {snapshot && <>Still showing data through round {snapshot.through_round}.</>}</p>}
     {!snapshot ? null : !snapshot.through_round ? <p>Company data will be available after the first round closes.</p> :
       table && <>
-        {snapshot.schema_version === 5 && <Investigation snapshot={snapshot} disabled={stale}/>}
+        {snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale}/>}
         <div className="co-summary">
           {labor ? <>
             <span>Round {labor.period} verified <strong>{labor.completed_count}</strong></span>
@@ -236,6 +252,8 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
           <input type="search" value={query} placeholder="Document ID or keyword"
             onChange={e => { setQuery(e.target.value); move(0); }} />
         </label>
+        {snapshot.schema_version === 6 && ["round_results", "ap_controls"].includes(table.key) &&
+          <p>The raw first-pass rate shows how many new invoices matched correctly on the first attempt. K15 combines clean invoice automation (40%), detection (up to 40%, with full weight from five discrepancies) and time saved (20%). The score uses the relative weights of available components. Round results show the scorecard index after scaling.</p>}
         {work && <p>Base time and savings apply to new tasks. Carried tasks start with their remaining minutes. Follow the invoice ID to trace payment and verification.</p>}
         {sales && <p>Quantities are in units. Follow a shipment to its invoice and any collection through the selected round. Carried orders retain their original order ID.</p>}
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}
@@ -243,7 +261,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
         {rows.length ? <>
           <div className="co-grid" role="region" tabIndex={0} aria-label={table.label} ref={results}>
             <table aria-label={table.label + " through round " + snapshot.through_round}>
-              <thead><tr>{columns.map(col => <th key={col} scope="col">{columnLabel(table.key, col)}</th>)}</tr></thead>
+              <thead><tr>{columns.map(col => <th key={col} scope="col">{columnLabel(table.key, col, snapshot.schema_version === 6)}</th>)}</tr></thead>
               <tbody>{rows.slice(start, start + PAGE).map((row, i) =>
                 <tr key={start + i}>{columns.map(col =>
                   <td key={col}>{cell(row, col)}</td>)}</tr>)}</tbody>

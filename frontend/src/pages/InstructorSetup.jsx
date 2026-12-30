@@ -23,10 +23,12 @@ const pilots = [
   ["sales", "sales_pilot", "Purchasing, inventory and order to cash · 6 systems"],
   ["people", "people_pilot", "Company operations and employee productivity · 8 systems"],
   ["measured", "measured_pilot", "Measured performance · 8 systems · v8"],
+  ["control", "control_pilot", "Invoice controls · 8 systems · v9"],
 ];
 
 function available(key, readiness) {
   if (!readiness?.invoice_pilot_available) return false;
+  if (key === "control") return readiness.control_pilot_available;
   if (key === "measured") return readiness.measured_pilot_available;
   if (key === "people") return readiness.people_pilot_available;
   return true;
@@ -342,8 +344,9 @@ export default function InstructorSetup() {
                     {pilots.filter(([key]) => available(key, start.readiness)).map(([key, , label]) =>
                       <option key={key} value={key}>{label}</option>)}
                   </select>
+                  {flags.control_pilot && <span className="muted-copy">Recommended for groups. The score rewards efficient handling of clean invoices, detection of discrepancies and time saved. A one-team section uses an adjusted market.</span>}
                   {flags.measured_pilot && <span className="muted-copy">Students can trace scorecard measures to company records and review forecast errors and AI decisions.</span>}
-                  {flags.measured_pilot && start.readiness.teams.length === 1 && <strong role="note">Use solo sessions for practice. Backlogs can consume shipment capacity and leave delivery credit at zero.</strong>}
+                  {start.invoicePilot === "measured" && start.readiness.teams.length === 1 && <strong role="note">Use solo sessions for practice. Backlogs can consume shipment capacity and leave delivery credit at zero.</strong>}
                   {flags.people_pilot && <span className="muted-copy">Teams investigate Finance productivity and manage access to shared guides and collaboration tools.</span>}
                   {flags.sales_pilot && <span className="muted-copy">Teams ship customer orders on credit, handle returns and manage collections. Cash arrives in later rounds.</span>}
                   {flags.stock_pilot && <span className="muted-copy">Warehouse records drive purchasing. Teams can count raw materials and reconcile differences before the next plan.</span>}

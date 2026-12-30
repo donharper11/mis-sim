@@ -27,10 +27,18 @@ function download(rows, round, key) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-export default function ScoreRecords({ row, round }) {
+function Record({ record }) {
+  return <dl>
+    {Object.entries(record).map(([label, value]) =>
+      <div key={label}><dt>{label}</dt><dd>{cell(value)}</dd></div>)}
+  </dl>;
+}
+
+export default function ScoreRecords({ row, round, controls }) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
-  const rows = row.details;
+  const overview = controls && row.details[0] && !("Invoice" in row.details[0]) ? row.details[0] : null;
+  const rows = overview ? row.details.slice(1) : row.details;
   const search = query.trim().toLowerCase();
   const matches = search ? rows.filter(record =>
     Object.values(record).some(value => cell(value).toLowerCase().includes(search))) : rows;
@@ -38,12 +46,27 @@ export default function ScoreRecords({ row, round }) {
   const end = Math.min(start + pageSize, matches.length);
 
   return <section className="se-records" aria-label={row.name + " records"}>
+    {overview && <>
+      <div className="se-toolbar">
+        <h4>Invoice controls · Round {round}</h4>
+        <button className="cc-button cc-button--ghost" type="button"
+          onClick={() => download([overview], round, "invoice-controls")}>Download summary as CSV</button>
+      </div>
+      <p>The first-pass rate describes new invoices. K15 combines automation, detection and time saved. Detection gets up to 40% of the starting weight, with full weight from five discrepancies. An incorrect approval counts as a missed discrepancy once.</p>
+      <Record record={overview} />
+    </>}
     <div className="se-toolbar">
-      <h4>Supporting records ({rows.length})</h4>
+      <h4>{controls ? "Invoice decisions" : "Supporting records"} ({rows.length})</h4>
       {rows.length > 0 && <button className="cc-button cc-button--ghost" type="button"
-        onClick={() => download(rows, round, row.key)}>Download all {rows.length} as CSV</button>}
+        onClick={() => download(rows, round, controls ? "invoice-decisions" : row.key)}>Download all {rows.length} as CSV</button>}
     </div>
     {!rows.length && <p>No supporting records for this round.</p>}
+    {controls && rows.length > pageSize && rows.some(item => item.Result === "Incorrect approval") &&
+      <button type="button" className="cc-button cc-button--ghost"
+        aria-pressed={query === "Incorrect approval"} onClick={() => {
+          setQuery(query === "Incorrect approval" ? "" : "Incorrect approval");
+          setPage(0);
+        }}>{query === "Incorrect approval" ? "Show all invoices" : "Show incorrect approvals"}</button>}
     {rows.length > pageSize && <label>Find a record
       <input type="search" value={query} placeholder="Search all values"
         onChange={e => { setQuery(e.target.value); setPage(0); }} />
@@ -56,10 +79,7 @@ export default function ScoreRecords({ row, round }) {
         onClick={() => setPage(page + 1)}>Next</button>
     </div>}
     {matches.slice(start, end).map((record, i) =>
-      <dl key={start + i}>
-        {Object.entries(record).map(([label, value]) =>
-          <div key={label}><dt>{label}</dt><dd>{cell(value)}</dd></div>)}
-      </dl>
+      <Record key={start + i} record={record} />
     )}
   </section>;
 }

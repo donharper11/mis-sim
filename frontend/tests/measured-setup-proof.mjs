@@ -1,5 +1,5 @@
 // Offline instructor form and optional company proof. Pass {view,history} from
-// a disposable v8 section's transformation and company-history endpoints.
+// a disposable v8 or v9 section's transformation and company-history endpoints.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { build } from "esbuild";
@@ -38,7 +38,7 @@ const bundle = await build({
         export const apiClient = {
           get:async () => ({data:{instance_id:1,ready:true,teams:[{team_id:1,name:"Firm"}],strategies:[{key:"cost",label:"Cost"}],
             blocked_reasons:[],invoice_pilot_available:true,people_pilot_available:true,
-            measured_pilot_available:window.available}}),
+            measured_pilot_available:window.available>=8,control_pilot_available:window.available===9}}),
           post: async (_, body) => { window.sent = body; }
         };`
     }));
@@ -57,28 +57,34 @@ try {
       if (f.path.endsWith(".css")) await page.addStyleTag({content:f.text});
       else await page.addScriptTag({content:f.text});
     }
-    for (const enabled of [false,true]) {
-      await page.evaluate(v=>window.setup(v),enabled);
+    for (const version of [7,8,9]) {
+      await page.evaluate(v=>window.setup(v),version);
       const catalogue = page.getByLabel("Technology catalogue");
       await catalogue.waitFor();
       const measured = catalogue.locator('option[value="measured"]');
-      if (enabled) await measured.waitFor({state:"attached"});
-      assert.equal(await measured.count(), Number(enabled));
-      await catalogue.selectOption(enabled ? "measured" : "people");
-      assert.equal(await page.getByText(/Use solo sessions for practice/).count(),Number(enabled));
+      const control = catalogue.locator('option[value="control"]');
+      if (version === 9) await control.waitFor({state:"attached"});
+      if (version === 8) await measured.waitFor({state:"attached"});
+      assert.equal(await control.count(),Number(version === 9));
+      assert.equal(await measured.count(), Number(version >= 8));
+      await catalogue.selectOption(version === 9 ? "control" : version === 8 ? "measured" : "people");
+      assert.equal(await page.getByText(/Use solo sessions for practice/).count(),Number(version === 8));
+      assert.equal(await page.getByText(/Recommended for groups/).count(), Number(version === 9));
       await page.getByLabel("Starting strategy for Firm").selectOption("cost");
       await page.getByRole("button",{name:"Start simulation"}).click();
       const confirm = page.getByRole("dialog");
-      if (enabled) assert.match(await confirm.innerText(),/Measured performance · 8 systems · v8/);
+      if (version === 9) assert.match(await confirm.innerText(),/Invoice controls · 8 systems · v9/);
+      if (version === 8) assert.match(await confirm.innerText(),/Measured performance · 8 systems · v8/);
       await confirm.getByRole("button",{name:"Confirm start"}).click();
       const sent = await page.evaluate(()=>window.sent);
       const flags = Object.keys(sent).filter(k=>k.endsWith("_pilot") && sent[k]);
       const expected = ["invoice","workforce","stock","sales","people"];
-      if (enabled) expected.push("measured");
+      if (version >= 8) expected.push("measured");
+      if (version === 9) expected.push("control");
       assert.deepEqual(flags,expected.map(k=>k+"_pilot"));
     }
     if (fixture) {
-      assert.equal(fixture.view.competition.score_evidence.profile,"invoice_operations_v8");
+      assert.match(fixture.view.competition.score_evidence.profile,/^invoice_operations_v[89]$/);
       await page.evaluate(data=>window.company(data),fixture);
       await page.locator("summary",{hasText:"Finance guide access"}).click();
       await page.getByLabel("Finance guide access").selectOption("limited");
@@ -86,6 +92,19 @@ try {
       assert.deepEqual(await page.evaluate(()=>window.saved),{key:"guide_access",value:"limited"});
       await page.locator("summary",{hasText:"Company data"}).click();
       await page.locator("summary",{hasText:"Investigate productivity"}).waitFor();
+      const v9 = fixture.view.competition.score_evidence.profile === "invoice_operations_v9";
+      assert.equal(await page.getByText("K15 · Invoice processing and controls").count(), Number(v9));
+      await page.getByRole("combobox", {name:"Table",exact:true}).selectOption("round_results");
+      assert.equal(await page.getByRole("columnheader",{name:"Raw first-pass rate"}).count(), Number(v9));
+      if (v9) {
+        await page.getByRole("combobox", {name:"Table",exact:true}).selectOption("ap_controls");
+        const table = page.getByRole("table").filter({hasText:"K15 combined score"});
+        await table.waitFor();
+        assert.doesNotMatch(await table.innerText(), /NaN|undefined|Infinity/);
+        const head = await table.locator("th").allInnerTexts();
+        const raw = await table.locator("tbody tr").first().locator("td").nth(head.indexOf("Raw first-pass rate")).innerText();
+        assert.match(raw, /%$/);
+      }
       assert.ok(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth));
     }
     assert.deepEqual(errors,[]);
