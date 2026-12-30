@@ -42,3 +42,32 @@ test("application details allow selection only when eligible and retain the cost
   assert.equal(applicationCard(ready, {}).canSelect, true);
   assert.equal(applicationCard(ready, {}, null, true).status, "Selected");
 });
+
+test("Select application advances directly to add-ons with the chosen draft", async () => {
+  const { planVals } = await import("../src/design/planModel.js");
+  const products = ["available", "available", "locked"].map((status, i) => ({
+    id: "app" + i, name: "App " + i, assetClass: "application", status, needId: 1,
+  }));
+  const form = {
+    props: { live: { products, buys: [] } }, state: { liveView: "wizard" },
+    setState(update) { Object.assign(this.state, update); },
+  };
+  const view = () => planVals(form, "applications");
+  let closes = 0;
+  const dialog = { close() { closes++; }, closest: () => null };
+  const event = { currentTarget: { closest: () => dialog } };
+  view().planOptions[0].pick();
+  assert.equal(view().planStepPick, true);
+  view().planOptions[2].choose(event);
+  assert.equal(closes, 0);
+  view().planOptions[1].choose(event);
+  assert.equal(closes, 1);
+  assert.equal(form.state.liveDraft.optionKey, "app1");
+  assert.equal(view().planStepConfig, true);
+  view().planWizardPrev();
+  assert.equal(view().planOptions[1].pressed, "true");
+  view().planWizardNext();
+  view().planWizardNext();
+  assert.equal(view().planStepReview, true);
+  assert.deepEqual(form.props.live.buys, []);
+});

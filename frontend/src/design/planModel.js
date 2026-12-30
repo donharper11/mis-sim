@@ -822,8 +822,12 @@ export function planVals(self, kind, opts) {
         bg: picked ? tone[1] : gated ? "#F7F8FA" : "#fff",
         pick,
         choose: event => {
-          event.currentTarget.closest("dialog").close();
-          pick();
+          if (gated) return;
+          const dialog = event.currentTarget.closest("dialog");
+          const body = dialog.closest(".dc-wizard-body");
+          dialog.close();
+          self.setState({ liveDraft: { ...draft, optionKey: product.id }, liveStep: 1, liveError: "" });
+          body?.scrollTo(0, 0);
         },
       };
     });
