@@ -79,7 +79,7 @@ def _stock(p, physical, book, previous):
     return actual, stock["recorded_milli"], result
 
 
-def _orders(sales, opening, t, start, stop):
+def _orders(sales, opening, t, start, stop, delay=0):
     """Date the opening order schedule once. Backlogs keep their original promises."""
     rows = sales["rows"]
     _check(type(sales["connected"]) is bool, "Missing warehouse route")
@@ -134,7 +134,7 @@ def _orders(sales, opening, t, start, stop):
         dispatched = arrival = None
         if sent:
             dispatched = max(accepted, start) + timedelta(
-                days=2 if sales["connected"] else 4
+                days=(2 if sales["connected"] else 4) + delay
             )
             # A stable 4–13 day transport lane, identical for firms serving the same customer lot.
             lane = (
@@ -157,9 +157,9 @@ def _orders(sales, opening, t, start, stop):
     return carry, shipments
 
 
-def _delivery(sales, opening, pending, t, previous):
+def _delivery(sales, opening, pending, t, previous, delay=0):
     start, stop = date.fromisoformat(day(t)), date.fromisoformat(day(t + 1))
-    carry, current = _orders(sales, opening, t, start, stop)
+    carry, current = _orders(sales, opening, t, start, stop, delay)
     details = []
     later = []
     n = d = 0
@@ -218,6 +218,8 @@ def observe(history, payables, t):
         type(t) is int and len(history) == t - periods.start(history, t),
         "Incomplete observation history",
     )
+    from .department_work import delay
+
     physical = book = 0
     stock = {"value": 0.985}
     delivery = {"value": 0.82}
@@ -232,7 +234,13 @@ def observe(history, payables, t):
             "Incorrect observation period",
         )
         physical, book, stock = _stock(p, physical, book, stock["value"])
+        index = period - periods.start(history, t)
+        previous = (
+            history[index - 1].get("administration", {}).get("department_work", {})
+            if index
+            else {}
+        )
         carry, pending, delivery = _delivery(
-            p["sales"], carry, pending, period, delivery["value"]
+            p["sales"], carry, pending, period, delivery["value"], delay(previous)
         )
     return dict(inventory_accuracy=stock, on_time=delivery)

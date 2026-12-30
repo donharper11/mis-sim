@@ -47,6 +47,7 @@ These views are read-only. Product families share interfaces. A link to a report
 | W10 | Calibrate customer experience, fulfillment, recruitment and collections. Replay the competition with unchanged score weights. | [Implemented and rehearsed. Recommend an ungraded group pilot](26-operating-value.md) |
 | W11 | Rehearse group competition, failed migrations, recovery and investment returns. | [Completed. Hold graded rollout for financial review](27-classroom-pilot.md) |
 | W12 | Reconcile investment cash flows and earnings, calibrate pricing and measure handling of legacy contracts. | [Implemented. Hold rank-based grading](28-investment-economics.md) |
+| W13 | Connect departmental work and staffing to payroll, service delays and historical evidence. | [Implemented and rehearsed. Hold rank-based grading](29-workforce-capacity.md) |
 
 ## W2–W7 implementation v1
 

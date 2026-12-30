@@ -368,7 +368,7 @@ def _segment_capability_signal(pack: dict[str, Any], segment_key: str, E: dict[s
                           "data_mining": 0.20, "customer_analytics": 0.20},
     }
     weights = weights_by_segment.get(segment_key, {})
-    if pack.get("module_implementation") in (2, 3):
+    if pack.get("module_implementation") in (2, 3, 4):
         # Customer records support recovery. They are not a second sales channel.
         weights={k:w for k,w in weights.items() if k not in ("customer_360","service_case_mgmt","customer_analytics")}
     return clamp(sum(float(w) * float(E.get(cap, 0.0) or 0.0) for cap, w in weights.items()), 0.0, 1.0)
@@ -2001,7 +2001,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                         - float(policy["pass_through"]) * max(0.0, cost_advantage))
         price_factor = clamp(price_factor, float(market["price_factor_min"]), float(market["price_factor_max"]))
         min_factor = float(market["price_factor_min"])
-        if calibrated and pack.get(implementation.SETTING) == 3:
+        if calibrated and pack.get(implementation.SETTING) in (3, 4):
             quote = fw["economics"] = economics.quote(
                 team.records, policy["min_margin"], market_price, price_factor, market)
             min_factor = quote["floor"]
@@ -2411,7 +2411,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if team.register and "personnel" in team.register:
             from . import administration
             fw["administration"], unit_run, fixed_conversion = administration.close(
-                team, pack, t, kpis, production, report["workforce"], fw.get("operating_value"))
+                team, pack, t, kpis, production, report["workforce"], fw.get("operating_value"), report, fw["E"])
         elif fixed_conversion:
             _post(team, t, "Fixed conversion and downtime",
                   [("fixed_conversion", fixed_conversion), ("cash", -fixed_conversion)],
@@ -2793,7 +2793,7 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
         **({"operating_value_version": section.pack[implementation.SETTING]}
-           if section.pack.get(implementation.SETTING) in (2, 3) else {}),
+           if section.pack.get(implementation.SETTING) in (2, 3, 4) else {}),
         **({operations.SETTING: section.pack[operations.SETTING]} if operations.SETTING in section.pack else {}),
         "round_no": section.round_no,
         "prev_utilities": section.prev_utilities,
@@ -2808,7 +2808,7 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
-    if state.get("operating_value_version") != (pack.get(implementation.SETTING) if pack.get(implementation.SETTING) in (2, 3) else None):
+    if state.get("operating_value_version") != (pack.get(implementation.SETTING) if pack.get(implementation.SETTING) in (2, 3, 4) else None):
         raise DecisionError("The operating value model cannot change during a simulation.")
     if state.get(operations.SETTING) != pack.get(operations.SETTING):
         raise DecisionError("The invoice exercise must stay the same throughout this section.")

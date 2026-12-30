@@ -2,7 +2,7 @@
 
 
 def enabled(pack, t):
-    return pack.get("module_implementation") in (2, 3) and t > 0
+    return pack.get("module_implementation") in (2, 3, 4) and t > 0
 
 
 def experience(previous, caps):

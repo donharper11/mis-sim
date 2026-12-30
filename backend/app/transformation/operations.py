@@ -159,7 +159,7 @@ def for_instance(content, instance):
 
 
 def configure(content, profile, *, limited=False, enterprise=False, implementation=0):
-    if implementation and (type(implementation) is not int or implementation not in (1, 2, 3) or not enterprise):
+    if implementation and (type(implementation) is not int or implementation not in (1, 2, 3, 4) or not enterprise):
         raise DecisionError("Invalid module implementation version.")
     if enterprise:
         from . import portfolio

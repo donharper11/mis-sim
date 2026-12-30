@@ -99,13 +99,38 @@ const operatingMeasures = {
 };
 export default function ImplementationResults({ rows, history, names, actions }) {
   const [selected, set] = useState("");
+  const [pool, setPool] = useState("");
   const current = rows.at(-1);
   if (!current) return null;
   const prior = rows.slice(0, -1);
   const base = prior.find((r) => r.round === Number(selected)) || prior.at(-1);
   const comparison = base ? [base, current] : [current];
   const calibrated = current.customer_experience != null;
-  const measures = { ...(current.margin_target != null ? economics : {}), ...(calibrated ? operatingMeasures : {}), ...groups };
+  const departments = Object.keys(current.department_work || {});
+  const workload = departments.length ? {
+    ["Workload · " + (pool || "All departments")]: [
+      ["Opening backlog", "opening_minutes"],
+      ["Manual estimate", "manual_minutes"],
+      ["Exceptions", "exceptions", String],
+      ["Time saved", "saved_minutes"],
+      ["Process savings", "process_saved_minutes"],
+      ["Lookup savings", "lookup_saved_minutes"],
+      ["Handoff savings", "handoff_saved_minutes"],
+      ["New work", "new_minutes"],
+      ["Regular capacity", "capacity_minutes"],
+      ["Temporary assignments", "temporary_staff", String],
+      ["Temporary capacity", "temporary_minutes"],
+      ["Overtime hours", "overtime_minutes"],
+      ["Work completed", "completed_minutes"],
+      ["Closing backlog", "closing_minutes"],
+      ["Overtime cost", "overtime_cents", cash],
+      ["Agency fees", "temporary_cents", cash],
+    ].map(([label, key, format]) => [
+      label, key, format || ((n) => decimal(n / 60) + " h"),
+      (r) => (pool ? [pool] : departments).reduce((sum, name) => sum + r.department_work[name][key], 0),
+    ]),
+  } : {};
+  const measures = { ...workload, ...(current.margin_target != null ? economics : {}), ...(calibrated ? operatingMeasures : {}), ...groups };
   const gap = current.required_hours - current.support_hours;
   return (
     <details className="ap-reference im-results">
@@ -161,6 +186,34 @@ export default function ImplementationResults({ rows, history, names, actions })
           Change expenses include training and project fees. Time saved frees capacity unless paid hours also fall.
         </p>
       )}
+      {departments.length > 0 && (
+        <section>
+          <label>
+            Department workload{" "}
+            <select value={pool} onChange={(e) => setPool(e.target.value)}>
+              <option value="">All departments</option>
+              {departments.map((name) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <p>
+            {pool ? {
+              Sales: "Sales staff process orders and follow up outstanding or cancelled orders.",
+              Purchasing: "Buyers review supplier deliveries and follow up invoice discrepancies.",
+              Warehouse: "Warehouse staff handle shipments and check receipt differences.",
+              Finance: "Finance reconciles customer invoices and collections. Supplier invoices have a separate queue.",
+              HR: "HR processes employee records and replacement hires.",
+              Management: "Managers review sales, receipts, collections and exceptions.",
+            }[pool] : "These six work queues exclude supplier invoice processing."}
+            {" "}The manual estimate covers new work. Process, lookup and handoff savings reduce those hours.
+            Every 40 hours carried forward books a week of temporary help next quarter, up to two weeks per department.
+          </p>
+          {current.release_delay > 0 && (
+            <p className="im-check">
+              Sales or warehouse backlogs will add {current.release_delay} {current.release_delay === 1 ? "day" : "days"} to dispatch next quarter.
+            </p>
+          )}
+        </section>
+      )}
       <table aria-label="Implementation results">
         <thead>
           <tr>
@@ -175,12 +228,12 @@ export default function ImplementationResults({ rows, history, names, actions })
             <tr>
               <th colSpan={comparison.length + 1}>{title}</th>
             </tr>
-            {fields.map(([label, k, format = String]) => (
+            {fields.map(([label, k, format = String, read = (r) => r[k]]) => (
               <tr key={k}>
                 <th scope="row">{label}</th>
                 {comparison.map((r) => (
-                  <td key={r.round} title={format === cash && r[k] != null ? exactCash(r[k]) : undefined}>
-                    {r[k] == null ? "N/A" : format(r[k])}
+                  <td key={r.round} title={format === cash && read(r) != null ? exactCash(read(r)) : undefined}>
+                    {read(r) == null ? "N/A" : format(read(r))}
                   </td>
                 ))}
               </tr>

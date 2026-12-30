@@ -7,11 +7,11 @@ The legacy firm-level conversion and unit-run estimates are replaced at posting.
 from datetime import date, timedelta
 from hashlib import blake2b
 
-from . import periods
+from . import periods, department_work
 from .invoice_register import SCALE, day
 
 WITHHOLDING = 15
-EMPLOYER = 8
+EMPLOYER = department_work.EMPLOYER
 # Standard loaded cost per seat varies by function. The weighted total is
 # anchored to 70% of the case's original unit-run budget.
 WEIGHTS = {"technology": 135, "finance": 110, "operations": 95, "service": 90}
@@ -48,7 +48,7 @@ def post(firm, t, account, category, description, amount):
     )
 
 
-def close(firm, pack, t, kpis, production, work, value=None):
+def close(firm, pack, t, kpis, production, work, value=None, report=None, caps=None):
     state = firm.register["personnel"]
     if state["period"] != t - 1:
         raise ValueError("Wrong personnel opening period")
@@ -87,12 +87,24 @@ def close(firm, pack, t, kpis, production, work, value=None):
         for _ in range(count - active):
             hire("technology", role, "IT hire", cents(pack["hires"][role]["cost"]))
 
+    queues = {}
+    premiums = {}
+    if pack.get("module_implementation") == 4:
+        prior = (
+            firm.records[-1]["administration"]["department_work"]
+            if firm.records
+            else {}
+        )
+        queues, premiums = department_work.calculate(
+            t, report, caps, seats, events, prior
+        )
     # IT contracts and AP overtime already have separate postings. Attribute
     # overtime to the duty officer and split loaded packages without a second charge.
     duty = next(uid for uid, dept, _, _ in seats if dept == "finance")
     for uid, dept, role, package in seats:
-        wage = (package * 100 + 54) // (100 + EMPLOYER)
+        wage = department_work.base_wage(package)
         overtime = work["overtime_cents"] if uid == duty else 0
+        overtime += premiums.get(uid, 0)
         gross = wage + overtime
         withheld = (gross * WITHHOLDING + 50) // 100
         payroll.append(
@@ -151,7 +163,10 @@ def close(firm, pack, t, kpis, production, work, value=None):
             overhead["recruitment"] * 0.5 * value["recruiting"]
         )
         overhead["recruitment"] -= value["recruitment_saved_cents"]
-    if pack.get("module_implementation") == 3 and t > 0:
+    if queues:
+        overhead["department_overtime"] = sum(premiums.values())
+        overhead["temporary_staff"] = sum(x["temporary_cents"] for x in queues.values())
+    if pack.get("module_implementation") in (3, 4) and t > 0:
         # Each inherited register reserves 5% of the base outside-services budget.
         # The contract ends only on explicit retirement. AP has its own standby bill.
         books = firm.register["implementations"]["books"]
@@ -193,6 +208,7 @@ def close(firm, pack, t, kpis, production, work, value=None):
     data = dict(
         events=events,
         payroll=payroll,
+        **({"department_work": queues} if queues else {}),
         overhead=overhead,
         charges=charges,
         opening=starting,
@@ -227,6 +243,9 @@ PAY = (
 def tables(records, key):
     """Reconcile each close before exposing named fields to the owning firm."""
     rows = {k: [] for k in LABELS}
+    previous = {}
+    if records and "department_work" in records[0]["administration"]:
+        rows["department_work"] = []
     people = {}
     active = set()
     meter = 0
@@ -279,7 +298,7 @@ def tables(records, key):
                 or gross != wage + extra
                 or gross != held + net
                 or held != (gross * WITHHOLDING + 50) // 100
-                or wage != ((total - extra) * 100 + 54) // (100 + EMPLOYER)
+                or wage != department_work.base_wage(total - extra)
                 or total != gross + employer
                 or min(p[3:]) < 0
             ):
@@ -329,9 +348,32 @@ def tables(records, key):
                 raise ValueError("Incorrect legacy service savings")
         payroll = data["payroll"]
         regular = [p for p in payroll if p[2] == "regular"]
+        if "department_work" in rows or "department_work" in data:
+            seats = [(p[0], p[1], p[2], p[9] - p[4]) for p in payroll]
+            expected, extras = department_work.calculate(
+                t, r["payables"], r["capabilities"], seats, data["events"], previous
+            )
+            officer = next(p[0] for p in regular if p[1] == "finance")
+            ap = r["payables"]["workforce"]["overtime_cents"]
+            if (
+                "department_work" not in rows
+                or expected != data.get("department_work")
+                or sum(extras.values()) != data["overhead"]["department_overtime"]
+                or sum(v["temporary_cents"] for v in expected.values())
+                != data["overhead"]["temporary_staff"]
+                or any(
+                    p[4] != extras.get(p[0], 0) + (ap if p[0] == officer else 0)
+                    for p in payroll
+                )
+            ):
+                raise ValueError(
+                    "Department work differs from transaction or payroll records"
+                )
+            rows["department_work"].extend(expected.values())
+            previous = expected
         work = r["payables"]["workforce"]
         check("hires", sum(p[9] for p in payroll if p[2] != "regular"), "it_opex")
-        check("ap_overtime", sum(p[4] for p in payroll), "unit_run_cost")
+        check("ap_overtime", work["overtime_cents"], "unit_run_cost")
         check("ap_staff", work["staff_cost"], "unit_run_cost")
         if (
             sum(p[3] for p in regular)
@@ -339,7 +381,8 @@ def tables(records, key):
             or sum((p[3] * WITHHOLDING + 50) // 100 for p in regular)
             != data["overhead"]["salary_withholding"]
             or sum(p[8] for p in regular) != data["overhead"]["payroll_employer"]
-            or sum(p[4] for p in payroll) != work["overtime_cents"]
+            or sum(p[4] for p in payroll)
+            != work["overtime_cents"] + data["overhead"].get("department_overtime", 0)
         ):
             raise ValueError("Payroll differs from labor costs")
         for kind, amount in {
@@ -424,7 +467,7 @@ def tables(records, key):
     return [
         dict(
             key=k,
-            label=LABELS[k],
+            label="Department workload" if k == "department_work" else LABELS[k],
             columns=list(items[0]),
             row_count=len(items),
             rows=items,

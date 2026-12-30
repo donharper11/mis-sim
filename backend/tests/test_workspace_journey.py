@@ -114,6 +114,14 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert not errors, errors
 
             try:
+                opening = await client.get(
+                    path + "/company-history", headers=headers[team]
+                )
+                assert opening.status_code == 200
+                workload = next(
+                    x for x in opening.json()["tables"] if x["key"] == "department_work"
+                )
+                assert workload["row_count"] == 24
                 await go("login")
                 await page.locator('input[autocomplete="username"]').fill("S1")
                 await page.locator('input[type="password"]').fill("pw")
@@ -240,7 +248,13 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 results = page.locator(".im-results")
                 await results.locator("summary").click()
                 await results.get_by_label("Compare with").select_option("4")
-                await results.get_by_text("Cash before financing",exact=True).wait_for()
+                await results.get_by_text(
+                    "Cash before financing", exact=True
+                ).wait_for()
+                await results.get_by_label("Department workload").select_option(
+                    label="Sales"
+                )
+                await results.get_by_text("Workload · Sales", exact=True).wait_for()
                 await results.get_by_text(
                     "Prior service reliability", exact=True
                 ).wait_for()
@@ -255,7 +269,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert [r["round"] for r in outcomes] == list(range(1, 11))
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
-                assert "module migration v3" in report["comparison_group"]
+                assert "module migration v4" in report["comparison_group"]
 
                 def grade(report):
                     return next(x for x in report["teams"] if x["team_id"] == team)

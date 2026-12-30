@@ -56,6 +56,10 @@ def observe(r):
             uptime=r["kpis"]["uptime"],
             downtime_cents=r["administration"]["charges"]["downtime"],
         )
+    if queues := r.get("administration", {}).get("department_work"):
+        from .department_work import delay
+
+        impact.update(department_work=queues, release_delay=delay(queues))
     if "economics" in r:
         quote = r["economics"]
         income = r["income_statement"]

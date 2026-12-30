@@ -76,6 +76,7 @@ const apps = {
       "employees",
       "staff_events",
       "staffing",
+      "department_work",
       "payroll",
       "work_summary",
       "productivity",

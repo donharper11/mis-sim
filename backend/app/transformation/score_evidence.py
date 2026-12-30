@@ -256,7 +256,7 @@ def model(pack, firm, record, supply, fill, prior=None):
         / 0.60,
     )
     calibrated = (
-        pack.get("module_implementation") in (2, 3)
+        pack.get("module_implementation") in (2, 3, 4)
         and record["round"] > 0
         and prior is not None
     )
@@ -434,7 +434,7 @@ def audit(section, firm, history):
         or any(rec["firm"] != firm.key or rec["round"] != n for n, rec in history)
     ):
         raise ValueError("Wrong score checkpoint")
-    if pack.get("module_implementation") == 3 and t > 0 and len(history) > 1:
+    if pack.get("module_implementation") in (3, 4) and t > 0 and len(history) > 1:
         # Reconcile the quote against closed profit statements and individual shipments.
         q = r["economics"]
         margin = pack["strategies"][r["strategy"]]["price_policy"]["min_margin"]
