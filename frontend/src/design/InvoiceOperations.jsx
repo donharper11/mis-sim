@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import "./invoiceOperations.css";
 import CompanyHistory from "./CompanyHistory.jsx";
 
@@ -600,18 +600,12 @@ function DataDictionary({ data }) {
   </details>;
 }
 
-export default function InvoiceOperations({ live, save, close, apiClient, instanceId, teamId }) {
-  const dialog = useRef(null);
+export default function InvoiceOperations({ live, save, workspace, apiClient, instanceId, teamId }) {
   const { invoices, locked } = live;
   const [index, setIndex] = useState(invoices.periods.length - 1);
   const [choice, setChoice] = useState(invoices.policy);
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
-  useEffect(() => {
-    const node = dialog.current;
-    node.showModal();
-    return () => node.close();
-  }, []);
   async function submit(value, key, host) {
     setSaving(true);
     try {
@@ -620,22 +614,29 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
       setStatus(labels[key] || (value ? "Migration plan saved for round close." : "Migration plan cleared."));
     } catch (error) {
       const detail = error.response?.data?.detail;
-      setStatus(typeof detail === "string" ? detail : "Could not save. Reload Applications to check the latest plan.");
+      setStatus(typeof detail === "string" ? detail : "Could not save. Reload Operations to check the latest plan.");
     } finally { setSaving(false); }
   }
-  return <dialog ref={dialog} className="ap-ops" aria-labelledby="ap-title" onCancel={e => { e.preventDefault(); if (!saving) close(); }}>
-    <header><h2 id="ap-title">{invoices.register?.sales ? "Orders and invoices" : "Invoice operations"}</h2><button disabled={saving} onClick={close}>Close</button></header>
+  return <div className="ap-ops company-panel">
     <div className="ap-body">
-      {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices} totalRounds={live.totalRounds}/>}
+      {workspace ? <>
+        {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices} totalRounds={live.totalRounds}/>}
+        {invoices.dictionary && <DataDictionary data={invoices.dictionary}/>}
+        {index >= 0 && <>
+          <label>Closed round <select aria-label="Closed round" value={index} onChange={e => setIndex(Number(e.target.value))}>
+            {invoices.periods.map((p, i) => <option key={p.period} value={i}>Round {p.period}</option>)}
+          </select></label>
+          <Report key={index} report={invoices.periods[index]} previous={invoices.periods[index - 1]} invoices={invoices}/>
+        </>}
+      </> : <>
       {invoices.register?.sales && <CollectionsPlan data={invoices.register.sales} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.stock && <StockPlan data={invoices.register.stock} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.people && <FinanceAccess invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
-      {invoices.support_base && <p>IT support · {invoices.support_base.toLocaleString()} base hours per quarter. New systems require more help during their first two quarters. Review actual demand in Finance workload.</p>}
+      {invoices.support_base && <p>IT support · {invoices.support_base.toLocaleString()} base hours per quarter. New systems require more help during their first two quarters. Review demand in Workspace under Finance workload after each close.</p>}
       {invoices.register?.workforce && <Staffing data={invoices.register.workforce} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.delivery && <ReceiptSettings invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       <span role="status">{status}</span>
-      {invoices.dictionary && <DataDictionary data={invoices.dictionary}/>}
       <details className="ap-policy"><summary>AI policy · {policies(invoices)[invoices.policy]}</summary>
         <p>Applies to future invoices routed to AI. The match score compares quantities and prices. It is not a probability. A lower threshold permits more approvals. Finance reconciles all payments.</p>
         <div className="ap-controls"><select aria-label="AI approval policy" disabled={locked || saving} value={choice} onChange={e => { setChoice(e.target.value); setStatus(""); }}>
@@ -643,12 +644,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
         </select><button disabled={locked || saving || invoices.policy === choice} onClick={() => submit(choice, "ap_policy")}>{locked ? "Locked" : saving ? "Saving…" : "Save policy"}</button></div>
 
       </details>
-      {index < 0 ? <p>Close the first round to see {invoices.register?.sales && "customer orders, sales, "}supplier invoices, matching performance and Finance workload.</p> : <>
-        <select aria-label="Closed round" value={index} onChange={e => setIndex(Number(e.target.value))}>
-          {invoices.periods.map((p, i) => <option key={p.period} value={i}>Round {p.period}</option>)}
-        </select>
-        <Report key={index} report={invoices.periods[index]} previous={invoices.periods[index - 1]} invoices={invoices}/>
       </>}
     </div>
-  </dialog>;
+  </div>;
 }

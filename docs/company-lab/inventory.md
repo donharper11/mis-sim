@@ -1,6 +1,6 @@
 # E3 · Purchasing, inventory and Finance
 
-Select **Purchasing, inventory and Finance** when starting a new Quellis 0.9 competitive section. All teams share the same rules. Use Invoice operations → Warehouse stock to schedule or cancel a count before lock. A count costs $2,500 in operating expense, takes place after production and affects the next purchase plan. Teams can use the existing route, ERP, integration, staffing and migration controls.
+Select **Purchasing, inventory and Finance** when starting a new Quellis 0.9 competitive section. All teams share the same rules. Use Decisions → Operations → Warehouse stock to schedule or cancel a count before lock. A count costs $2,500 in operating expense, takes place after production and affects the next purchase plan. Teams can use the existing route, ERP, integration, staffing and migration controls.
 
 ## Student investigation
 

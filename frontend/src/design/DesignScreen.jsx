@@ -9,7 +9,6 @@ import CompetitionCockpit from "../components/CompetitionCockpit.jsx";
 import { commandsFrom, mapLive } from "./marketLive.js";
 import { glyphSrcFor } from "../visuals/deviceGlyphSvg.js";
 
-const InvoiceOperations = lazy(() => import("./InvoiceOperations.jsx"));
 const InfrastructureStudio = lazy(() => import("../studio/InfrastructureStudio.jsx"));
 
 function programsWithGlyphs(programs) {
@@ -555,7 +554,6 @@ export default function DesignScreen({ view, context }) {
   const instanceId = context?.instance?.instance_id;
   const [loading, setLoading] = useState(true);
   const selectedTeam = context?.dashboard?.selected_team_id;
-  const [invoiceScreen, setInvoiceScreen] = useState(null);
   const [infraState, setInfraState] = useState(null);
   const infraRef = useRef(null);
   infraRef.current = infraState?.live || null;
@@ -576,7 +574,6 @@ export default function DesignScreen({ view, context }) {
     let cancel = false;
     let unmount = () => {};
     const loader = loaders[view] || loaders.dashboard;
-    setInvoiceScreen(null);
     setInfraState(null);
     setLoading(true);
     prefetchScreenChunks();
@@ -610,7 +607,6 @@ export default function DesignScreen({ view, context }) {
         }
       }
       if (view === "applications") {
-        screenProps.openInvoices = (props) => setInvoiceScreen({ props, instanceId, selectedTeam });
         if (!instanceId) {
           showProblem(host, "Applications could not be loaded.");
           return;
@@ -625,7 +621,6 @@ export default function DesignScreen({ view, context }) {
           const live = {
             ...mapLive(transformation.data),
             ...demosLive(demos.data, progress.data),
-            invoiceTeamId: transformation.data?.competition?.team_key,
             baseline: transformation.data?.baseline || null,
           };
           if (live.demos.length !== 3) {
@@ -873,6 +868,7 @@ export default function DesignScreen({ view, context }) {
       }
       if (cancel) return;
       const mod = loaded.mod;
+      screenProps.companyChrome = !!context?.transformation?.competition?.payables;
       unmount = mountDesignScreen(host, {
         html: mod.default,
         props: screenProps,
@@ -983,22 +979,6 @@ export default function DesignScreen({ view, context }) {
     <div style={{ position: "relative", minHeight: "100vh", background: "#fff" }}>
       <div ref={hostRef} style={{ minHeight: "100vh", background: "#fff" }} />
       {loadingPanel}
-      {view === "applications" && invoiceScreen && invoiceScreen.instanceId === instanceId && invoiceScreen.selectedTeam === selectedTeam &&
-        <Suspense fallback={<span role="status">Loading invoice operations…</span>}>
-          <InvoiceOperations apiClient={apiClient} instanceId={instanceId} teamId={invoiceScreen.props.live.invoiceTeamId}
-            live={invoiceScreen.props.live} close={() => setInvoiceScreen(null)}
-            save={async (choice, key, host) => {
-              const { props } = invoiceScreen;
-              const op = "model_" + key;
-              const replace = migrationOps.includes(op) ? migrationOps : [op];
-              const commands = props.live.decisions.filter(c => !replace.includes(c.op));
-              if (choice) commands.push({ key, op, choice, ...(host ? { target: host } : {}) });
-              const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
-                expected_revision: props.live.revision, commands,
-              });
-              Object.assign(props.live, mapLive(response.data));
-            }} />
-        </Suspense>}
     </div>
   );
 }

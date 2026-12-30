@@ -54,7 +54,7 @@ async def _exercise(tmp_path, monkeypatch, stock):
 
         assert (await save(dict(COUNT, choice="skip"))).status_code == 422
         assert (await read(a))["revision"] == 0
-        assert _rows(await read(a, history), "stock") == []
+        assert (await read(a, history))["opening"]
         forbidden = await client.get(history, headers=headers[a], params={"team_id": b})
         assert forbidden.status_code == 403
 

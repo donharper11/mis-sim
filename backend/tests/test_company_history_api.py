@@ -141,14 +141,37 @@ async def _exercise(tmp_path, monkeypatch):
             ).status_code == 409
             empty = await read()
             assert empty["through_round"] == 0
-            assert all(not t["rows"] for t in _tables(empty).values())
+            assert empty["opening"] is True
+            opening = {t["key"]: t for t in empty["tables"]}
+            assert opening["systems"]["row_count"] > 0
+            assert opening["vendors"]["row_count"] > 0
+            assert opening["quality"]["columns"] == ["record", "symptom"]
+            assert opening["quality"]["row_count"] > 0
+            assert all(
+                row["amount_cents"] == 0 for row in opening["opening_accounts"]["rows"]
+            )
+            assert any(
+                row["amount_cents"]
+                for row in opening["benchmark_balance_sheet"]["rows"]
+            )
+            assert "benchmark" in empty["basis"].lower()
+            assert not TABLES.intersection(opening)
+            assert (await read(rival))["snapshot_id"] != empty["snapshot_id"]
             assert (
                 await client.get(
                     export,
                     headers=student,
                     params=dict(snapshot_id=empty["snapshot_id"], through_round=0),
                 )
-            ).status_code == 409
+            ).status_code == 200
+            csv_file = await client.get(
+                export,
+                headers=student,
+                params=dict(
+                    snapshot_id=empty["snapshot_id"], through_round=0, table="systems"
+                ),
+            )
+            _check_csv(csv_file.content, opening["systems"])
             saved = await client.patch(
                 url,
                 headers=student,
@@ -182,6 +205,7 @@ async def _exercise(tmp_path, monkeypatch):
                 "section_state"
                 not in (await client.get(url, headers=student)).json()["competition"]
             )
+            assert await read(through_round=0) == empty
             own = _tables(first)
             other = _tables(competitor)
             ids = {r["invoice_id"] for r in own["invoices"]["rows"]}

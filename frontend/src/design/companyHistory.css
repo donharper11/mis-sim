@@ -22,3 +22,7 @@
 .co-history button:disabled { cursor:default; opacity:.8 }
 .co-history button:enabled:hover { text-decoration:underline }
 .ap-ops:has(.co-history) header { z-index:1 }
+
+.co-history .co-opening table { white-space:normal }
+.co-history .co-opening td { min-width:90px; overflow-wrap:normal; vertical-align:top }
+.co-history .co-opening th { white-space:nowrap }

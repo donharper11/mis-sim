@@ -9,11 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import get_current_instance, get_current_user, get_session
-from app.api.runtime_platform import _team_for_user
-from app.models.platform import SimulationInstance, User
+from app.api.runtime_platform import _team_for_user, _runtime_pack
+from app.models.platform import SimulationInstance, User, Team
 from app.round.models import RoundResult
-from app.simulation.models import SimulationRunV1
-from app.transformation import company_snapshot, operations
+from app.simulation.models import SimulationRunV1, SimulationCheckpointV1
+from app.transformation import company_snapshot, operations, company_opening
+from app.transformation.catalogue import student_catalogue
 
 router = APIRouter(prefix="/instances/{instance_id}/transformation/company-history")
 PRIVATE = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
@@ -66,9 +67,43 @@ async def _snapshot(
             for idx, (n, rec) in enumerate(rows, 1)
         ):
             raise ValueError("Missing team close")
+        opening = None
+        if end == 0:
+            pack = await _runtime_pack(session, instance)
+            if pack is None or pack.pack_digest != run.pack_digest:
+                raise ValueError("Unbound opening case")
+            roster = (
+                await session.execute(
+                    select(Team.id, Team.name, SimulationCheckpointV1.state["strategy"])
+                    .outerjoin(
+                        SimulationCheckpointV1,
+                        (SimulationCheckpointV1.instance_id == Team.instance_id)
+                        & (SimulationCheckpointV1.team_id == Team.id)
+                        & (SimulationCheckpointV1.round == 0)
+                        & (SimulationCheckpointV1.pack_digest == run.pack_digest),
+                    )
+                    .where(Team.instance_id == iid)
+                    .order_by(Team.id)
+                )
+            ).all()
+            specs = [
+                dict(key=str(tid), name=name, strategy=strategy)
+                for tid, name, strategy in roster
+            ]
+            if any(not strategy for _, _, strategy in roster) or not any(
+                tid == team.id for tid, _, _ in roster
+            ):
+                raise ValueError("Missing opening checkpoint")
+            opening = await run_in_threadpool(
+                company_opening.tables,
+                operations.for_instance(student_catalogue(pack), instance),
+                specs,
+                team.id,
+            )
         return await run_in_threadpool(
             company_snapshot.snapshot,
             [rec for _, rec in rows],
+            opening=opening,
             section_id=instance.section_id,
             instance_id=iid,
             team_id=team.id,
@@ -90,7 +125,7 @@ async def _snapshot(
     ) as exc:
         raise HTTPException(
             409,
-            "The closed records do not reconcile. Ask your instructor to check the run.",
+            "The company records do not reconcile. Ask your instructor to check the run.",
         ) from exc
 
 
@@ -105,8 +140,6 @@ async def company_export(
     snapshot_id: str,
     table: str | None = None,
 ):
-    if report["through_round"] == 0:
-        raise HTTPException(409, "Close the first round before exporting.")
     if snapshot_id != report["snapshot_id"]:
         raise HTTPException(
             409, "This snapshot has changed. Reload company history before downloading."

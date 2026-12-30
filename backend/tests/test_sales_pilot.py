@@ -100,7 +100,7 @@ async def _exercise(tmp_path, monkeypatch, sales):
             return
 
         assert empty["schema_version"] == 4
-        assert TABLES <= {t["key"] for t in empty["tables"] if not t["rows"]}
+        assert empty["opening"] and TABLES.isdisjoint(t["key"] for t in empty["tables"])
         assert (await choose(a, "wrong")).status_code == 422
         assert (await read(a))["revision"] == 0
         denied = await client.get(history, headers=headers[a], params={"team_id": b})

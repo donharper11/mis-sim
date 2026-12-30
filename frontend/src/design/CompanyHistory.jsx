@@ -70,6 +70,7 @@ function formatCell(key, value, invoices, table) {
   if (value == null || value === "") return "—";
   if (table === "ap_controls" && controlRates.includes(key)) return rate.format(value);
   if (key === "knowledge_bp" || key === "collab_bp") return rate.format(value / 10000);
+  if (key === "market_share" || key === "index") return rate.format(value);
   if (key === "per_hour") return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
   if (key.endsWith("_cents") || key === "count_cost") return money(value);
   if (key.endsWith("_milli")) return (value / 1000).toLocaleString("en-US");
@@ -80,6 +81,7 @@ function formatCell(key, value, invoices, table) {
   if (["system", "record_system", "paying_system", "host", "destination", "migration_source", "migration_target"].includes(key)) {
     return value === "erp" ? "Sage 300" : invoices.names?.[value] || displayName(value);
   }
+  if (["systems", "vendors", "departments", "materials", "markets", "quality"].includes(table)) return value;
   if (key === "customer" || key.endsWith("_id") || key === "journal" || key === "due_date") return value;
   return typeof value === "string" ? displayName(value) : value;
 }
@@ -92,7 +94,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState("loading");
   const stale = state !== "ready" || (through !== "" && Number(through) !== snapshot?.through_round);
-  const [key, setKey] = useState("events");
+  const [key, setKey] = useState(invoices.periods.length ? "events" : "systems");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const [downloading, setDownloading] = useState(false);
@@ -214,13 +216,14 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
     <div className="co-choices">
       <label>Snapshot
         <select aria-label="Snapshot" value={through} disabled={downloading || !lastRound}
-          onChange={e => { move(0); setState("loading"); setThrough(e.target.value); }}>
-          <option value="">Latest close{lastRound ? ` · Round ${lastRound}` : ""}</option>
+          onChange={e => { move(0); setQuery(""); setKey(e.target.value === "0" ? "systems" : "events"); setState("loading"); setThrough(e.target.value); }}>
+          <option value="">{lastRound ? `Latest close · Round ${lastRound}` : "Round 0 · Handover"}</option>
+          {lastRound > 0 && <option value="0">Round 0 · Handover</option>}
           {Array.from({ length: Math.max(0, lastRound - 1) }, (_, i) => lastRound - i - 1).map(n =>
             <option key={n} value={n}>Through round {n}</option>)}
         </select>
       </label>
-      {table && snapshot.through_round > 0 && <label>Table
+      {table && <label>Table
         <select value={table.key} disabled={downloading} onChange={e => { setKey(e.target.value); setQuery(""); move(0); }}>
           {snapshot.tables.map(t => <option key={t.key} value={t.key}>{t.label} ({t.row_count})</option>)}
         </select>
@@ -228,9 +231,16 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
     </div>
     {state === "failed" && <p role="alert">Company data could not be refreshed. {snapshot && <>Showing the last available data through round {snapshot.through_round}. Downloads are paused. </>}{retry}</p>}
     {state === "loading" && <p role="status">Loading company data… {snapshot && <>Still showing data through round {snapshot.through_round}.</>}</p>}
-    {!snapshot ? null : !snapshot.through_round ? <p>Company data will be available after the first round closes.</p> :
+    {!snapshot ? null :
       table && <>
-        {snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale} finalRound={snapshot.through_round === totalRounds}/>}
+        {!snapshot.opening && snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale} finalRound={snapshot.through_round === totalRounds}/>}
+        {snapshot.opening ? <p>{table.key.startsWith("benchmark_")
+          ? "The dashboard benchmark shows how this company would perform for a quarter with no new decisions. These figures do not create opening balances."
+          : table.key === "quality"
+            ? "These are reported problems. Audit the records under Decisions → Data quality & governance to measure the errors."
+          : table.key === "opening_accounts"
+            ? "The simulation starts a fresh ledger at handover. It carries no earlier invoices, stock or outstanding payments. The first IT grant posts at the Round 1 close."
+            : "These records describe the company at handover. Use the Table menu to explore your starting position."}</p> :
         <div className="co-summary">
           {labor ? <>
             <span>Round {labor.period} verified <strong>{labor.completed_count}</strong></span>
@@ -251,7 +261,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
             <span>Overdue ({snapshot.controls.late_count}) <strong>{money(snapshot.controls.late_cents)}</strong></span>
           </>}
           </>}
-        </div>
+        </div>}
         <label className="co-search">Search {table.label.toLowerCase()}
           <input type="search" value={query} placeholder="Document ID or keyword"
             onChange={e => { setQuery(e.target.value); move(0); }} />
@@ -263,7 +273,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}
         {table.key === "events" && <p>Search by invoice, order, receipt or payment ID to trace its history. A transfer moves an existing balance. Add amounts only within one event type.</p>}
         {rows.length ? <>
-          <div className="co-grid" role="region" tabIndex={0} aria-label={table.label} ref={results}>
+          <div className={snapshot.opening ? "co-grid co-opening" : "co-grid"} role="region" tabIndex={0} aria-label={table.label} ref={results}>
             <table aria-label={table.label + " through round " + snapshot.through_round}>
               <thead><tr>{columns.map(col => <th key={col} scope="col">{columnLabel(table.key, col, snapshot.schema_version === 6)}</th>)}</tr></thead>
               <tbody>{rows.slice(start, start + PAGE).map((row, i) =>
@@ -289,9 +299,9 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
 }
 
 export default function CompanyHistory(props) {
-  const [open, setOpen] = useState(false);
-  return <details className="co-history" onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary>Company data · Transactions and downloads</summary>
+  const [open, setOpen] = useState(!props.invoices.periods.length);
+  return <details className="co-history" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary>Company data · Records and downloads</summary>
     {open && <CompanyRecords {...props} key={JSON.stringify([props.instanceId, props.teamId])} />}
   </details>;
 }

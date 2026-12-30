@@ -1,6 +1,6 @@
 # E5 · Investigating Finance productivity
 
-In Instructor Setup choose **Company operations and employee productivity** for a new Quellis 0.9 competitive section. The eight-system catalogue adds Confluence and Microsoft 365 under IT Infrastructure. Use **Applications → Orders and invoices** for guide access, Finance staffing and closed-round evidence.
+In Instructor Setup choose **Company operations and employee productivity** for a new Quellis 0.9 competitive section. The eight-system catalogue adds Confluence and Microsoft 365 under IT Infrastructure. Use **Decisions → Operations** for guide access and Finance staffing. Review the results in **Workspace**.
 
 ## Student lab
 

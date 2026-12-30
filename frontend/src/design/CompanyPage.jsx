@@ -1,0 +1,55 @@
+/* eslint-disable react/prop-types */
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { apiClient } from "../api/client.js";
+import DesignShell from "../components/DesignShell.jsx";
+import { mapLive } from "./marketLive.js";
+import InvoiceOperations from "./InvoiceOperations.jsx";
+
+const transfers = ["model_ap_transfer", "model_ap_parallel", "model_ap_lifecycle"];
+
+export default function CompanyPage({ view, context }) {
+  const [saved, setSaved] = useState(null);
+  const page = useRef(null);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      page.current?.closest(".design-shell__workspace")?.scrollIntoView();
+    }
+  }, []);
+  const { transformation, instance, dashboard, schedule } = context;
+  const current = saved && saved.revision >= transformation?.revision ? saved : transformation;
+  const workspace = view === "workspace";
+  const live = current?.competition?.payables ? mapLive(current) : null;
+  const instanceId = instance?.instance_id;
+  const periods = live?.invoices?.periods || [];
+  const opening = workspace && !periods.length;
+  const locked = live?.locked || schedule?.decisions_locked || ["paused", "completed", "archived"].includes(instance?.status);
+
+  async function save(choice, key, host) {
+    const op = "model_" + key;
+    const replace = transfers.includes(op) ? transfers : [op];
+    const commands = live.decisions.filter(c => !replace.includes(c.op));
+    if (choice) commands.push({ key, op, choice, ...(host ? { target: host } : {}) });
+    const response = await apiClient.patch(`/instances/${instanceId}/transformation`, {
+      expected_revision: live.revision, commands,
+    });
+    setSaved(response.data);
+  }
+
+  return <DesignShell transformation={current} activePath={"/" + view} instance={instance} dashboard={dashboard} schedule={schedule}>
+    <section ref={page} className="company-page">
+      <div className="company-title">
+        <div>
+          <h1>{workspace ? "Workspace" : "Operations"}</h1>
+          {live && <p>{opening ? "Round 0 · Company handover" : workspace
+            ? "Review company records and results from closed rounds."
+            : locked ? "This round is closed for decisions." : "Set operating policies and plan changes for this round."}</p>}
+        </div>
+        {live && <Link to={workspace ? "/operations" : "/workspace"}>{workspace ? "Go to Operations" : "View Workspace"} →</Link>}
+      </div>
+      {!live ? <p>Company operations are unavailable for this section. <Link to="/">Back to dashboard</Link></p> :
+        <InvoiceOperations key={workspace ? periods.length : "controls"} workspace={workspace}
+          apiClient={apiClient} save={save} live={{ ...live, locked }} instanceId={instanceId} teamId={current.competition.team_key}/>}
+    </section>
+  </DesignShell>;
+}

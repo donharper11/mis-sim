@@ -1140,6 +1140,7 @@ function ReportsPanel({ competition, latest, instanceId, onOpenKpi }) {
         ))}
       </div>
       <section className="cc-card cc-report-panel" aria-label={`Report: ${REPORT_SECTIONS.find(([key]) => key === section)?.[1] || "Reports"}`}>
+        {!latest && competition.payables?.register?.delivery && <p className="cc-muted">Opening benchmark · These reports model a quarter without new decisions. See Workspace for the records your team inherits.</p>}
         {section === "unit-kpis" && (
           <>
             <div className="cc-head-row">

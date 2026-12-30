@@ -4,7 +4,7 @@
 
 ## Student exercise
 
-Open **Applications → Invoice operations → Company data** in a v3 invoice section. After close, select a snapshot and table. Search by document ID to follow a transaction through the operating systems that handled it. You can also select an invoice ID from the invoices or payments table. Use the scrollable table on a phone. The two downloads contain either the full selected table or every table through the chosen round. Search narrows the display only.
+Open **Workspace → Company data**. Round 0 contains inherited systems, departments, known data problems, supplier and material registers, market position and the opening ledger. The four benchmark tables use the same no-decision calculation as the dashboard. Use the Snapshot menu to return to the handover after later closes. Set policies under **Decisions → Operations**. After close, select a snapshot and table. Search by document ID to follow a transaction through the operating systems that handled it. You can also select an invoice ID from the invoices or payments table. Use the scrollable table on a phone. The two downloads contain either the full selected table or every table through the chosen round. Search narrows the display only.
 
 1. Use Transaction history. In the seven-round example search for **INV-1-02-001**. A different firm should pick one of its own second-round invoices.
 2. Select **Through round 2**. Identify the order, receipt, invoice recognition and matching decision. What has Finance actually paid?

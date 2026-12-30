@@ -35,6 +35,14 @@ def test_measured_course(tmp_path, monkeypatch, control, limited):
             url = f"/api/instances/{iid}/transformation"
             grades = f"/api/instructor/instances/{iid}/grades"
             history = {a: [], b: []}
+            opening = (await client.get(url + "/company-history", headers=headers[a])).json()
+            assert opening["opening"] and opening["through_round"] == 0
+            tables = {t["key"]: t["rows"] for t in opening["tables"]}
+            before = (await client.get(url, headers=headers[a])).json()
+            baseline = before["competition"]["baseline"]
+            income = {r["line"]: r["amount_cents"] for r in tables["benchmark_income_statement"]}
+            assert income["Revenue"] == round(baseline["revenue"] * 100_000_000)
+            assert len(tables["benchmark_kpis"]) == len(baseline["kpi_indices"])
             for t in range(1, 4):
                 for team, auth in headers.items():
                     commands = []

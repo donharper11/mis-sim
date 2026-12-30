@@ -20,6 +20,7 @@ const LessonPage = lazy(() => import("./LessonPage.jsx"));
 const MarketPage = lazy(() => import("./MarketPage.jsx"));
 const CoachPage = lazy(() => import("./Coach.jsx"));
 const EnterpriseMap = lazy(() => import("./EnterpriseMap.jsx"));
+const CompanyPage = lazy(() => import("../design/CompanyPage.jsx"));
 const DesignScreen = lazy(() => import("../design/DesignScreen.jsx"));
 const DESIGN_VIEWS = new Set(["dashboard", "inbox", "research", "strategy", "infrastructure", "lab", "applications", "training", "rollout", "powerhouse", "market", "data"]);
 
@@ -180,6 +181,12 @@ export default function Shell({ view = "dashboard" }) {
     return <main className="app-shell plain-state"><div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div></main>;
   }
   const state = { ...context, ...(page.view === view ? page.data : {}) };
+
+  if (view === "workspace" || view === "operations") {
+    return <Suspense fallback={<p>Loading company…</p>}>
+      <CompanyPage key={[view, state.instance?.instance_id, state.dashboard?.selected_team_id, state.instance?.current_round].join("/")} view={view} context={state}/>
+    </Suspense>;
+  }
 
   if (state.transformation?.enabled && DESIGN_VIEWS.has(view)) {
     return (

@@ -58,6 +58,7 @@ def snapshot(
     sales=None,
     people=None,
     control=None,
+    opening=None,
 ):
     """Bind the visible prefix to its run. Newer closes never enter the ID."""
     data = project(
@@ -137,6 +138,16 @@ def snapshot(
         tables=tables,
         controls=controls,
     )
+    if opening is not None:
+        if records:
+            raise ValueError("Opening data must be requested separately")
+        result["opening"] = True
+        result["tables"] = opening
+        result["basis"] = (
+            "Round 0 uses the original case and initial team assignments. "
+            "Benchmark tables reproduce the dashboard scenario without student decisions. "
+            "No benchmark transactions are posted to the opening ledger."
+        )
     scope = [
         section_id,
         instance_id,

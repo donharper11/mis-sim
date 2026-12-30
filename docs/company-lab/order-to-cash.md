@@ -1,6 +1,6 @@
 # E4 · Order to cash
 
-Start a new Quellis 0.9 competitive section with **Purchasing, inventory and order to cash**. Students open **Applications → Orders and invoices → Order to cash** to select Standard or Follow-up collections. Choose a closed round to investigate shipments, returns, invoices, overdue balances and actual payments. Company data provides a dated snapshot and CSVs. Older classes retain their existing rules.
+Start a new Quellis 0.9 competitive section with **Purchasing, inventory and order to cash**. Students open **Decisions → Operations → Order to cash** to select Standard or Follow-up collections. In Workspace, choose a closed round to investigate shipments, returns, invoices, overdue balances and actual payments. Company data provides a dated snapshot and CSVs. Older classes retain their existing rules.
 
 ## Class investigation
 

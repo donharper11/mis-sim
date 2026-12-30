@@ -1,0 +1,72 @@
+// Run in frontend after building, with a disposable v9 {view,history} and a Round 0 snapshot.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const read = async path => JSON.parse(await readFile(path, "utf8"));
+const fixture = await read(process.argv[2]);
+const opening = await read(process.argv[3]);
+const dist = process.argv[4] || "dist";
+const demos = await read("../backend/packs/quellis_transformation_090/learning/vendor-demos.json");
+const browser = await chromium.launch();
+try {
+  for (const width of [1280, 390]) {
+    const page = await browser.newPage({viewport:{width,height:850}});
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    page.setDefaultTimeout(5000);
+    const view = structuredClone(fixture.view);
+    view.competition.payables.periods = [];
+    view.locked = false;
+    view.revision = 0;
+    const requests = [];
+    await page.route("**/*", route => {
+      const req = route.request();
+      const path = new URL(req.url()).pathname;
+      if (path.startsWith("/api/")) {
+        if (req.method() === "PATCH") {
+          const body = req.postDataJSON();
+          requests.push(body);
+          view.decisions = body.commands;
+          view.revision++;
+        }
+        const json = path.endsWith("/company-history") ? opening
+          : path.endsWith("/auth/me") ? {instance_id:1,role:"student",name:"Sample"}
+          : path.endsWith("/transformation") ? view
+          : path.endsWith("/demos") ? demos
+          : path.endsWith("/dashboard") ? {selected_team_id:1,teams:[{id:1,name:"Demo"}]}
+          : {instance_id:1,status:"active",current_round:1,total_rounds:10};
+        return route.fulfill({json});
+      }
+      if (path === "/applications" || path.startsWith("/assets/")) {
+        return route.fulfill({path:dist + (path === "/applications" ? "/index.html" : path)});
+      }
+      return route.abort();
+    });
+    await page.goto("http://localhost/applications");
+    const link = name => page.getByRole("link",{name,exact:true}).first();
+    await link("Workspace").waitFor();
+    assert.equal(await page.getByText("Orders and invoices",{exact:true}).count(),0);
+    await link("Workspace").click();
+    await page.getByRole("table",{name:/Inherited systems/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
+    await page.getByRole("combobox",{name:"Table",exact:true}).selectOption("vendors");
+    await page.getByRole("table",{name:/Supplier register/}).waitFor();
+    assert.equal(requests.length,0);
+    await link("Operations").click();
+    await page.getByText(/Finance guide access/).first().click();
+    assert.equal(await page.getByText(/Records and downloads/).count(),0);
+    await page.getByLabel("Finance guide access").selectOption("limited");
+    await page.getByRole("button",{name:"Save guide access"}).click();
+    await page.getByText("Guide access saved.").waitFor();
+    assert.equal(requests[0].expected_revision,0);
+    assert.equal(requests[0].commands.find(c=>c.op==="model_guide_access").choice,"limited");
+    await page.getByText("View Workspace →",{exact:true}).click();
+    await page.getByRole("table",{name:/Inherited systems/}).waitFor();
+    assert.deepEqual(errors,[]);
+    console.log(width,"px · Workspace, handover, Operations and save verified");
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

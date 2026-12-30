@@ -6,7 +6,7 @@ Production release 596de50 went live on 30 December 2026 with the [five remediat
 
 For a new section, select **Invoice controls · Limited IT support · v9**. The teaching assumption is that other IT commitments leave 60 hours per quarter for supporting these systems. This is an illustrative constraint. No employee time survey underlies it. Standard v9 keeps 2,000 hours. A support hire adds 400 hours at $20,000 each quarter. An integration specialist also adds 400 hours and has a different cost and capability benefit.
 
-Compare actual demand in **Orders and invoices → Finance workload** with the hours available. Coverage constrains the share of staff who can use systems. If adoption is still low, extra capacity may have no immediate benefit. Have teams compare staging their rollout with paying for an extra employee.
+Compare actual demand in **Workspace → Finance workload** with the hours available. Coverage constrains the share of staff who can use systems. If adoption is still low, extra capacity may have no immediate benefit. Have teams compare staging their rollout with paying for an extra employee.
 
 The [matched group trials](support-review.csv) cover 380 firm-quarters in three-, six- and ten-firm markets. All firms bought knowledge management, collaboration and Kingdee in Q1 with full role training and phased cutover. Odd-numbered firms added a support hire in Q4. The receipt services were available throughout. All firms followed cost leadership.
 

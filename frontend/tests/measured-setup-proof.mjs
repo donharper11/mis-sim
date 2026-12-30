@@ -20,7 +20,7 @@ const bundle = await build({
         window.sent = null;
         root.render(<MemoryRouter><InstructorSetup key={String(measured)}/></MemoryRouter>);
       };
-      window.company = ({view,history}) => root.render(<InvoiceOperations
+      window.company = ({view,history,workspace}) => root.render(<InvoiceOperations key={String(workspace)} workspace={workspace}
         live={mapLive(view)} instanceId={1} apiClient={{ get: async () => ({ data:history }) }}
         close={() => {}} save={(value, key) => { window.saved = {value, key}; }} />);
     `, loader:"jsx", resolveDir:process.cwd(),
@@ -104,34 +104,39 @@ try {
           comparison_cents:500, fee:0, minutes:120, probe:{ period:last.period, host:"kingdee", route:"integration", issue:"failed" } };
       }
       await page.evaluate(data=>window.company(data),scenario);
+      await page.locator("summary",{hasText:"Finance guide access"}).click();
+      await page.getByLabel("Finance guide access").selectOption("limited");
+      await page.getByRole("button",{name:"Save guide access"}).click();
+      assert.deepEqual(await page.evaluate(()=>window.saved),{key:"guide_access",value:"limited"});
+      await page.locator("summary",{hasText:"AI policy"}).click();
+      assert.match(await page.getByLabel("AI approval policy").innerText(),v9 ? /80 or above/ : /85 or above/);
+      await page.locator("summary",{hasText:"Standard collections"}).click();
+      await page.getByText(/Standard collections have no fee/).waitFor();
+      await page.locator("summary",{hasText:"Invoice transfer"}).click();
+      await page.locator("summary",{hasText:"Open register"}).click();
+      await page.getByLabel("Search open invoices",{exact:true}).fill(id);
+      assert.equal(await page.locator(".ap-doc > summary:visible",{hasText:"INV-" + ref}).count(),1);
+      assert.equal(await page.getByText(/Company data · Records/).count(),0);
+      await page.evaluate(data=>window.company({...data,workspace:true}),scenario);
+      assert.equal(await page.getByLabel("AI approval policy").count(),0);
       if (v9) {
         await page.locator("summary",{hasText:"Finance workload"}).click();
         await page.getByText(/50.0% covered/).waitFor();
         await page.getByText(/Switching risks missing receipts/).waitFor();
       }
-      await page.locator("summary",{hasText:"Finance guide access"}).click();
-      await page.getByLabel("Finance guide access").selectOption("limited");
-      await page.getByRole("button",{name:"Save guide access"}).click();
-      assert.deepEqual(await page.evaluate(()=>window.saved),{key:"guide_access",value:"limited"});
       await page.locator("summary",{hasText:"Company data"}).click();
       await page.locator("summary",{hasText:"Investigate productivity"}).waitFor();
       await page.locator("summary",{hasText:"Investigate productivity"}).click();
       assert.equal(await page.getByText(/The simulation is complete/).count(),1);
       assert.equal(await page.getByLabel(/prediction ·/).count(),0);
-      await page.locator("summary",{hasText:"AI policy"}).click();
-      assert.match(await page.getByLabel("AI approval policy").innerText(),v9 ? /80 or above/ : /85 or above/);
       await page.locator("summary",{hasText:"Receipt history"}).click();
       await page.getByText(/4.853 units received/).waitFor();
       await page.getByText(/2.719 units received/).waitFor();
-      await page.locator("summary",{hasText:"Standard collections"}).click();
-      await page.getByText(/Standard collections have no fee/).waitFor();
       await page.locator("summary",{hasText:"Finance productivity"}).click();
-      await page.locator("summary",{hasText:"Invoice transfer"}).click();
-      await page.locator("summary",{hasText:"Open register"}).click();
-      for (const label of ["Search Finance tasks","Search open invoices","Search invoices"]) {
+      for (const label of ["Search Finance tasks","Search invoices"]) {
         await page.getByLabel(label,{exact:true}).fill(id);
       }
-      assert.equal(await page.locator(".ap-doc > summary:visible",{hasText:"INV-" + ref}).count(),3);
+      assert.equal(await page.locator(".ap-doc > summary:visible",{hasText:"INV-" + ref}).count(),2);
       if (v9) await page.getByText(/1 of those still await verification/).waitFor();
       assert.equal(await page.getByText("K15 · Invoice processing and controls").count(), Number(v9));
       await page.getByRole("combobox", {name:"Table",exact:true}).selectOption("round_results");
@@ -145,7 +150,7 @@ try {
         const raw = await table.locator("tbody tr").first().locator("td").nth(head.indexOf("Raw first-pass rate")).innerText();
         assert.match(raw, /%$/);
       }
-      assert.ok(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth));
+      assert.ok(await page.locator(".company-panel").evaluate(el=>el.scrollWidth<=el.clientWidth));
     }
     assert.deepEqual(errors,[]);
     await page.close();

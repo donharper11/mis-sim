@@ -33,3 +33,14 @@
 .ap-sales { margin-top:14px }
 .ap-sales .ap-controls { margin-top:10px }
 .ap-sales .ap-doc p { margin:0 0 10px }
+
+.company-page { max-width:1100px; min-width:0; margin:0 auto; color:#172b4d }
+.company-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:0 0 20px }
+.company-title h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.5px }
+.company-title p { margin:0; color:#44546f }
+.company-title a { color:#0052cc; font-weight:600 }
+.ap-ops.company-panel { width:100%; max-width:none; max-height:none; box-shadow:none; background:white; border:1px solid #dcdfe4; box-sizing:border-box }
+.company-panel .ap-body { padding:clamp(12px,2vw,24px) }
+.company-panel .ap-reference { min-width:0 }
+@media(max-width:680px){ .company-panel .ap-stats {grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:720px){ .company-page { min-height:100dvh } }

@@ -183,10 +183,12 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
     powerhouse: { label: "IT Powerhouse", path: NAV_PATHS.powerhouse, sub: true },
     market: { label: "Marketplace", path: NAV_PATHS.market, icon: "market" },
   };
+  const company = !!transformation?.competition?.payables;
   const decisions = [
     links.strategy,
     links.infrastructure,
     links.applications,
+    ...(company ? [{ label: "Operations", path: "/operations", sub: true }] : []),
     links.data,
     links.training,
     links.rollout,
@@ -216,6 +218,7 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
         </summary>
         {decisions.map((item) => <SideLink key={item.path} item={item} activePath={activePath} onNavigate={go} />)}
       </details>
+      {company && <SideLink item={{ label: "Workspace", path: "/workspace", icon: "data" }} activePath={activePath} onNavigate={go} />}
       {transformation?.inbox ? <SideLink item={links.inbox} activePath={activePath} onNavigate={go} /> : null}
       <SideLink item={links.market} activePath={activePath} onNavigate={go} />
       <SideLink item={links.research} activePath={activePath} onNavigate={go} />

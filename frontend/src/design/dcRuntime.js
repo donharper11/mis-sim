@@ -9,6 +9,8 @@ const PLAN_KINDS = new Set(["applications", "training", "rollout", "infrastructu
 
 const HREF_TO_PATH = {
   "Dashboard.dc.html": "/",
+  "Workspace.dc.html": "/workspace",
+  "Operations.dc.html": "/operations",
   "Map.dc.html": "/map",
   "Debrief.dc.html": "/debrief",
   "Inbox.dc.html": "/inbox",
@@ -478,6 +480,20 @@ function ensureChrome(root, props = {}) {
   }
   const inboxAfterDetails = nav.querySelector('a[href="Inbox.dc.html"]');
   if (decisions && inboxAfterDetails) decisions.after(inboxAfterDetails);
+  if (decisions && props.companyChrome) {
+    const operations = document.createElement("a");
+    operations.className = "nav sub";
+    operations.href = "Operations.dc.html";
+    operations.textContent = "Operations";
+    const apps = decisions.querySelector('a[href="Applications.dc.html"]');
+    if (apps) apps.after(operations);
+    else decisions.append(operations);
+    const workspace = document.createElement("a");
+    workspace.className = "nav";
+    workspace.href = "Workspace.dc.html";
+    workspace.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>Workspace';
+    decisions.after(workspace);
+  }
   const button = document.createElement("button");
   button.type = "button";
   button.className = "nav dc-signout";
