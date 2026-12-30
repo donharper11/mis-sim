@@ -18,8 +18,16 @@ from app.transformation import operations
 
 @asynccontextmanager
 async def _section(
-    tmp_path, monkeypatch, *, stock=False, sales=False, people=False, measured=False
+    tmp_path,
+    monkeypatch,
+    *,
+    stock=False,
+    sales=False,
+    people=False,
+    measured=False,
+    control=False,
 ):
+    measured = measured or control
     people = people or measured
     sales = sales or people
     monkeypatch.setattr(rc, "PACK", PACK)
@@ -93,6 +101,12 @@ async def _section(
                     start, headers=owner, json=dict(body, stock_pilot=False)
                 )
                 assert missing_stock.status_code == 422
+            if control:
+                assert readiness["control_pilot_available"]
+                body["control_pilot"] = True
+                assert (
+                    await client.post(start, headers=owner, json=body)
+                ).status_code == 422
             if measured:
                 assert readiness["measured_pilot_available"]
                 body["measured_pilot"] = True
@@ -120,7 +134,9 @@ async def _section(
                 if people:
                     profile = "invoice_operations_v7"
                 if measured:
-                    profile = "invoice_operations_v8"
+                    profile = (
+                        "invoice_operations_v9" if control else "invoice_operations_v8"
+                    )
                 assert instance.settings[operations.SETTING] == profile
             result = client, SimulationService(sync, data["runtime"]), iid, headers
             yield (*result, owner) if measured else result

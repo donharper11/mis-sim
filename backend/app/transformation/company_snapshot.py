@@ -12,10 +12,12 @@ from app.transformation.company_history import (
     STOCK_COLUMNS,
     SALES_COLUMNS,
     PEOPLE_COLUMNS,
+    CONTROL_COLUMNS,
     project,
 )
 
 LABELS = {
+    "ap_controls": "Invoice processing and controls",
     "events": "Transaction history",
     "invoices": "Invoices",
     "payments": "Payments",
@@ -55,6 +57,7 @@ def snapshot(
     stock=None,
     sales=None,
     people=None,
+    control=None,
 ):
     """Bind the visible prefix to its run. Newer closes never enter the ID."""
     data = project(
@@ -64,6 +67,7 @@ def snapshot(
         stock=stock,
         sales=sales,
         people=people,
+        control=control,
     )
     stock = "stock" in data
     if workforce is None:
@@ -71,7 +75,9 @@ def snapshot(
     sales = "sales_results" in data
     people = "work_tasks" in data
     fields = (
-        PEOPLE_COLUMNS
+        CONTROL_COLUMNS
+        if "ap_controls" in data
+        else PEOPLE_COLUMNS
         if people
         else SALES_COLUMNS
         if sales
@@ -116,7 +122,9 @@ def snapshot(
             open_order_milli=last.get("open_milli", 0),
         )
     result = dict(
-        schema_version=5
+        schema_version=6
+        if "ap_controls" in data
+        else 5
         if people
         else 4
         if sales
@@ -138,7 +146,7 @@ def snapshot(
     ]
     if people:
         # Match a learner's saved evidence to this team's unchanged historical prefix.
-        digest = hashlib.sha256(_json([scope, 5]))
+        digest = hashlib.sha256(_json([scope, result["schema_version"]]))
         result["evidence_ids"] = []
         for row in data["work_summary"]:
             groups = [g for g in data["productivity"] if g["period"] == row["period"]]

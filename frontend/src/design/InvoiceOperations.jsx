@@ -484,12 +484,12 @@ function InvoiceControls({ data }) {
   return <section aria-label="Invoice controls">
     <h3>K15 · Invoice processing and controls</h3>
     <div className="ap-stats">
-      <div>Combined score<b>{rate(data.score)}</b>Before scorecard scaling</div>
-      <div>Clean invoices approved by ERP or AI · 40%<b>{rate(data.straight_rate)}</b>{data.straight} of {data.clean} clean invoices</div>
-      <div>Discrepancies detected · up to 40%<b>{rate(data.detection_rate)}</b>{data.detected} of {data.exceptions} caught</div>
-      <div>Time savings vs target · 20%<b>{rate(data.efficiency)}</b>{data.required_minutes} min required vs {data.manual_minutes} min manually</div>
+      <div>Combined score<b>{rate(data.score)}</b>{(3 * data.score).toFixed(2)} of 3 firm points</div>
+      <div>Clean invoices approved by ERP or AI<b>{rate(data.straight_rate)}</b>{data.straight} of {data.clean} clean invoices</div>
+      <div>Discrepancies detected<b>{rate(data.detection_rate)}</b>{data.detected} of {data.exceptions} caught</div>
+      <div>Time savings vs target<b>{rate(data.efficiency)}</b>{data.required_minutes} min required vs {data.manual_minutes} min manually</div>
     </div>
-    <p>{data.clean + data.exceptions === 0 && "No new invoices. K15 carries forward. "}Finance reversed {data.incorrect} of {data.approvals} ERP or AI approvals. Each incorrect approval counts once as a missed discrepancy. Detection gets up to 40% of the starting weight, with full weight from five discrepancies. A dash means no eligible records. K15 uses the relative weights of the available components.</p>
+    <p>{data.clean + data.exceptions === 0 && "No new invoices. K15 carries forward. "}Finance reversed {data.incorrect} of {data.approvals} ERP or AI approvals. Each incorrect approval counts once as a missed discrepancy. A dash means no eligible records. K15 divides the weighted total by the available weight. Clean automation carries 40, detection 8 per discrepancy up to 40, and time saved 20.</p>
     <details><summary>What earns credit?</summary>
       <p>Finance, the ERP or AI must flag a real price or quantity difference while the system is online and the receipt is available. Sending an invoice for review because a receipt is missing earns no detection credit.</p>
       <p>Required time includes retries after failed deliveries. Saving 14 minutes per new invoice earns full credit for efficiency. Extra time earns zero credit.</p>

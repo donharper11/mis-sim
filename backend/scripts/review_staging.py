@@ -1,4 +1,4 @@
-"""Two concurrent v7 or v8 classrooms in a new socket-only PostgreSQL 16 cluster."""
+"""Two concurrent v7, v8 or v9 classrooms in a new socket-only PostgreSQL 16 cluster."""
 
 import asyncio
 import os
@@ -42,7 +42,7 @@ def roster(iid):
     return range((iid - 1) * 10 + 1, iid * 10 + 1)
 
 
-async def seed(url, measured):
+async def seed(url, measured, control):
     engine = create_async_engine(url)
     try:
         async with async_sessionmaker(engine, expire_on_commit=False)() as session:
@@ -135,14 +135,15 @@ async def seed(url, measured):
                     stock_pilot=True,
                     sales_pilot=True,
                     people_pilot=True,
-                    measured_pilot=measured,
+                    measured_pilot=measured or control,
+                    control_pilot=control,
                 )
                 await session.commit()
     finally:
         await engine.dispose()
 
 
-def close(url, t):
+def close(url, t, control):
     engine = make_engine(url)
     try:
         service = SimulationService(engine, load_runtime_pack(PACK))
@@ -193,12 +194,12 @@ def close(url, t):
             f"Q{t} simultaneous advances: {[round(x,3) for x in elapsed]} seconds, wall {wall:.3f}",
             flush=True,
         )
-        validate(engine, t)
+        validate(engine, t, control)
     finally:
         engine.dispose()
 
 
-def validate(engine, t):
+def validate(engine, t, control):
     with Session(engine) as session:
         for table, expected in (
             ("transformation_round_v1", 2 * t),
@@ -235,14 +236,17 @@ def validate(engine, t):
                     stock=True,
                     sales=True,
                 )
-                assert report["schema_version"] == 5 and report["through_round"] == t
+                assert (
+                    report["schema_version"] == (6 if control else 5)
+                    and report["through_round"] == t
+                )
                 assert all(
                     r["firm"] == str(tid) and r["balance_sheet"]["balanced"]
                     for r in records
                 )
 
 
-def rehearse(measured=False):
+def rehearse(measured=False, control=False):
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     with TemporaryDirectory(prefix="mis-pg-", dir="/tmp") as tmp:
@@ -272,11 +276,11 @@ def rehearse(measured=False):
             "--no-locale",
         )
 
-        def control(*args):
+        def pg_control(*args):
             run(BIN / "pg_ctl", "-D", data, "-w", *args)
 
         def start():
-            control(
+            pg_control(
                 "start",
                 "-l",
                 Path(tmp) / "server.log",
@@ -303,13 +307,13 @@ def rehearse(measured=False):
             finally:
                 engine.dispose()
             run(sys.executable, "-m", "alembic", "upgrade", "head")
-            asyncio.run(seed(url, measured))
-            close(url, 1)
-            control("stop", "-m", "fast")
+            asyncio.run(seed(url, measured, control))
+            close(url, 1, control)
+            pg_control("stop", "-m", "fast")
             start()
             engine = make_engine(url)
             try:
-                validate(engine, 1)
+                validate(engine, 1, control)
                 service = SimulationService(engine, load_runtime_pack(PACK))
                 with Session(engine) as session:
                     for iid in CLASSES:
@@ -321,10 +325,10 @@ def rehearse(measured=False):
             finally:
                 engine.dispose()
             for quarter in range(2, 11):
-                close(url, quarter)
+                close(url, quarter, control)
             print("PASS: restart, deadlines, two concurrent sections, 200 team closes")
         finally:
-            control("stop", "-m", "fast")
+            pg_control("stop", "-m", "fast")
 
 
 if __name__ == "__main__":
@@ -338,4 +342,8 @@ if __name__ == "__main__":
     cli.add_argument(
         "--measured", action="store_true", help="Rehearse v8 instead of v7"
     )
-    rehearse(cli.parse_args().measured)
+    cli.add_argument(
+        "--controls", action="store_true", help="Rehearse v9 invoice controls"
+    )
+    args = cli.parse_args()
+    rehearse(args.measured, args.controls)

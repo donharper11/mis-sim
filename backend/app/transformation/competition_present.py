@@ -5,7 +5,7 @@ import copy
 from typing import Any
 
 from app.transformation import competition_explain as explain, invoice_register
-from app.transformation import score_evidence
+from app.transformation import score_evidence, operations
 from app.transformation.competition import DecisionError, COMPANY_OPENING_PROFILES, new_section, section_from_state
 
 ATTR_LABELS = {
@@ -199,7 +199,7 @@ def _stakeholder_strip(block: dict[str, Any], record: dict[str, Any] | None, fir
             "metrics": [
                 {"key": "supplier_fill", "label": "Materials received vs ordered", "value": k["supplier_fill"],
                  "text": f"{k['supplier_fill'] * 100:.0f}%"},
-                {"key": "ap_match", "label": "Invoice match", "value": k["ap_match"], "text": f"{k['ap_match'] * 100:.0f}%"},
+                {"key": "ap_match", "label": "Invoice processing and controls" if block.get(operations.SETTING) == operations.CONTROL_PROFILE else "Invoice match", "value": k["ap_match"], "text": f"{k['ap_match'] * 100:.0f}%"},
             ],
             "suppliers": supplier_rows,
         },
@@ -337,10 +337,10 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
                            strategy_labels: dict[int, str], pending_strategy: str,
                            pending_objectives: list[str] | None) -> dict[str, Any]:
     """Assemble the additive `competition` payload for the student transformation view."""
-    block = content["competition"]
     current_key = str(current_team.id)
     team_names = {str(row.id): row.name for row in teams}
     _, section = _config_section(content, teams, strategies_by_id, round_number, prior)
+    block = section.pack  # Use the same segment volumes as the running market.
     firm = next((team for team in section.teams if team.key == current_key), None)
     if firm is None:
         raise DecisionError("No operating records for this team")

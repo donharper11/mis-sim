@@ -14,7 +14,9 @@ STOCK_PROFILE = "invoice_operations_v5"
 SALES_PROFILE = "invoice_operations_v6"
 PEOPLE_PROFILE = "invoice_operations_v7"
 MEASURED_PROFILE = "invoice_operations_v8"
-PEOPLE_PROFILES = (PEOPLE_PROFILE, MEASURED_PROFILE)
+CONTROL_PROFILE = "invoice_operations_v9"
+MEASURED_PROFILES = (MEASURED_PROFILE, CONTROL_PROFILE)
+PEOPLE_PROFILES = (PEOPLE_PROFILE, *MEASURED_PROFILES)
 SALES_PROFILES = (SALES_PROFILE, *PEOPLE_PROFILES)
 STOCK_PROFILES = (STOCK_PROFILE, *SALES_PROFILES)
 WORKFORCE_PROFILES = (WORKFORCE_PROFILE, *STOCK_PROFILES)
@@ -148,9 +150,23 @@ def configure(content, profile):
     unlocks, options, rules, addons, definitions = {}, {}, {}, {}, {}
     if profile in PEOPLE_PROFILES and not supports_people(content):
         raise DecisionError("This case cannot run the productivity exercise.")
-    if profile == MEASURED_PROFILE:
+    if profile in MEASURED_PROFILES:
         from .measured import scoring_pack
         block = scoring_pack(block)
+        if profile == CONTROL_PROFILE:
+            name = "Invoice processing and controls"
+            block["kpis"]["ap_match"] = dict(block["kpis"]["ap_match"], low=0., high=1., name=name)
+            # The strategy brief, map and history use the original case display keys.
+            key = "K15_ap_match"
+            measures = dict(content["display"]["measures"])
+            measures[key] = dict(measures[key], name=name)
+            kpis = dict(content["scoring"]["kpis"])
+            kpis[key] = dict(kpis[key], start=0.5, best=1.0, scale="fraction")
+            content = dict(
+                content,
+                display=dict(content["display"], measures=measures),
+                scoring=dict(content["scoring"], kpis=kpis),
+            )
     catalogue = products(profile)
     for key, product in catalogue.items():
         options[key] = dict(content["options"][key], what=product.role)

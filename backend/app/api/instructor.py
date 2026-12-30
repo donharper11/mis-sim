@@ -1006,6 +1006,7 @@ class StartIn(BaseModel):
     team_strategies: list[TeamStartChoice]
     invoice_pilot: bool = False
     measured_pilot: bool = Field(False, strict=True)
+    control_pilot: bool = Field(False, strict=True)
     people_pilot: bool = Field(False, strict=True)
     sales_pilot: bool = Field(False, strict=True)
     stock_pilot: bool = Field(False, strict=True)
@@ -1042,7 +1043,8 @@ async def start_simulation(instance_id: int, payload: StartIn,
                                       {choice.team_id: choice.strategy_key for choice in payload.team_strategies},
                                       invoice_pilot=payload.invoice_pilot, workforce_pilot=payload.workforce_pilot,
                                       stock_pilot=payload.stock_pilot, sales_pilot=payload.sales_pilot,
-                                      people_pilot=payload.people_pilot, measured_pilot=payload.measured_pilot)
+                                      people_pilot=payload.people_pilot, measured_pilot=payload.measured_pilot,
+                                      control_pilot=payload.control_pilot)
         await session.commit()
         return result
     except InvalidStart as exc:

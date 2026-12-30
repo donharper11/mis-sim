@@ -52,7 +52,7 @@ export default function ScoreRecords({ row, round, controls }) {
         <button className="cc-button cc-button--ghost" type="button"
           onClick={() => download([overview], round, "invoice-controls")}>Download summary as CSV</button>
       </div>
-      <p>The first-pass rate describes new invoices. K15 combines automation, detection and time saved. Detection gets up to 40% of the starting weight, with full weight from five discrepancies. An incorrect approval counts as a missed discrepancy once.</p>
+      <p>The first-pass rate describes new invoices. K15 combines automation, detection and time saved. Detection reaches full weight at five discrepancies. An incorrect approval counts as a missed discrepancy once.</p>
       <Record record={overview} />
     </>}
     <div className="se-toolbar">

@@ -400,6 +400,10 @@ def audit(section, firm, history):
     sales, stock = p["sales"], p["stock"]
     if p["period"] != t or p["version"] != 7 or r["kpi_contributions"]["ap_match"]:
         raise ValueError("Stale or duplicate AP benefit")
+    from . import invoice_controls
+
+    control = pack.get(operations.SETTING) == operations.CONTROL_PROFILE
+    ap_index = 0.5
     ap_rate = 0.7
     for _, rec in history:
         ap = rec["payables"]
@@ -422,7 +426,14 @@ def audit(section, firm, history):
             check(ap["rate"], ap_rate, "match rate")
         elif ap["rate"] is not None:
             raise ValueError("Unexpected match rate")
-        check(rec["kpis"]["ap_match"], ap_rate, "AP history")
+        if control:
+            calculated, _, _ = invoice_controls.measure(ap, ap_index)
+            if calculated != ap.get("controls"):
+                raise ValueError("Unreconciled invoice controls")
+            ap_index = calculated["score"]
+        elif "controls" in ap:
+            raise ValueError("Unexpected invoice controls")
+        check(rec["kpis"]["ap_match"], ap_index if control else ap_rate, "AP history")
     check(firm.ap_last_rate, ap_rate, "AP checkpoint")
     due = sales["ordered_milli"] + sales["opening_milli"]
     shipped = sales["shipped_milli"]
@@ -494,7 +505,7 @@ def audit(section, firm, history):
         "inventory_turns": "No average stock. 30 with shipments, otherwise zero.",
     }
     observations = {}
-    if pack.get(operations.SETTING) == operations.MEASURED_PROFILE:
+    if pack.get(operations.SETTING) in operations.MEASURED_PROFILES:
         observations, plan = measured.calculate(
             pack,
             firm,
@@ -513,7 +524,11 @@ def audit(section, firm, history):
             observations["forecast_accuracy"]["details"][0]["Forecast units"],
             "frozen forecast",
         )
-        check(observations["ap_match"]["value"], ap_rate, "first-pass evidence")
+        check(
+            observations["ap_match"]["value"],
+            ap_index if control else ap_rate,
+            "invoice evidence",
+        )
         for key, item in observations.items():
             values[key] = item["value"]
             pairs[key] = (item["numerator"], item["denominator"])
@@ -535,6 +550,9 @@ def audit(section, firm, history):
             if k in observations:
                 kind, formula, source = measured.LABELS[k]
                 low, high = measured.BOUNDS.get(k, (low, high))
+                if control and k == "ap_match":
+                    kind, formula, source = invoice_controls.LABEL
+                    low, high = 0, 1
             spec = pack["kpis"][k]
             relative = {"share": "share", "revenue_growth": "revenue"}.get(k)
             if (
@@ -598,7 +616,7 @@ def audit(section, firm, history):
     score = sum(perspectives[g] * weights[g] for g in weights)
     check(r["firm_score"], score, "firm score")
     return dict(
-        **({"profile": operations.MEASURED_PROFILE} if observations else {}),
+        **({"profile": pack[operations.SETTING]} if observations else {}),
         round_no=t,
         firm_score=score,
         perspectives=perspectives,

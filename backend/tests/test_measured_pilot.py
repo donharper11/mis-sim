@@ -21,9 +21,10 @@ from test_workforce_pilot import _section
 from test_operations_pilot import buy, PACK
 
 
-def test_measured_course(tmp_path, monkeypatch):
+@pytest.mark.parametrize("control", [False, True])
+def test_measured_course(tmp_path, monkeypatch, control):
     async def exercise():
-        async with _section(tmp_path, monkeypatch, measured=True) as (
+        async with _section(tmp_path, monkeypatch, measured=True, control=control) as (
             client,
             svc,
             iid,
@@ -71,13 +72,41 @@ def test_measured_course(tmp_path, monkeypatch):
                         )
                     history[team].append(record)
                 for team, auth in headers.items():
-                    view = (await client.get(url, headers=auth)).json()["competition"]
+                    payload = (await client.get(url, headers=auth)).json()
+                    view = payload["competition"]
+                    baseline = next(
+                        x
+                        for x in payload["baseline"]["kpis"]
+                        if x["key"] == "K15_ap_match"
+                    )
+                    if control:
+                        assert baseline["name"] == "Invoice processing and controls"
+                        assert (baseline["value"], baseline["best"]) == (
+                            "50.0%",
+                            "100.0%",
+                        )
+                        assert any(
+                            x["name"] == baseline["name"]
+                            for x in payload["history"][-1]["measures"]
+                        )
+                    else:
+                        assert baseline["best"] == "97.0%"
                     report = view["score_evidence"]
-                    assert report["profile"] == operations.MEASURED_PROFILE
+                    assert report["profile"] == (
+                        operations.CONTROL_PROFILE
+                        if control
+                        else operations.MEASURED_PROFILE
+                    )
                     assert report["firm_score"] == pytest.approx(
                         history[team][-1]["firm_score"]
                     )
                     assert len([r for r in report["rows"] if r.get("details")]) == 6
+                    if control:
+                        ap = next(r for r in report["rows"] if r["key"] == "ap_match")
+                        report_ap = history[team][-1]["payables"]
+                        assert ap["value"] == report_ap["controls"]["score"]
+                        assert len(ap["details"]) == 1 + len(report_ap["rows"])
+                        assert (ap["low"], ap["high"]) == (0, 1)
                     evidence = next(r for r in report["rows"] if r["key"] == "on_time")
                     assert all(
                         x["Order"].startswith(f"SO-{team}-")
@@ -85,9 +114,17 @@ def test_measured_course(tmp_path, monkeypatch):
                     )
                     snap = await client.get(url + "/company-history", headers=auth)
                     assert (
-                        snap.json()["schema_version"] == 5
+                        snap.json()["schema_version"] == (6 if control else 5)
                         and snap.json()["through_round"] == t
                     )
+                    if control:
+                        tables = {x["key"]: x["rows"] for x in snap.json()["tables"]}
+                        assert tables["ap_controls"][-1] == dict(
+                            period=t, **report_ap["controls"]
+                        )
+                        latest = tables["round_results"][-1]
+                        assert latest["ap_match"] == report_ap["rate"]
+                        assert latest["ap_index"] == ap["value"]
             for mode in ("final", "average"):
                 if mode == "average":
                     resp = await client.put(

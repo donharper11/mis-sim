@@ -109,7 +109,7 @@ def calculate(pack, firm, history, units, payables, caps, t):
     from . import observations, people_measures
 
     if (
-        pack.get(operations.SETTING) != operations.MEASURED_PROFILE
+        pack.get(operations.SETTING) not in operations.MEASURED_PROFILES
         or payables["period"] != t
     ):
         raise DecisionError("Incorrect measurement period or scoring profile")
@@ -149,6 +149,10 @@ def calculate(pack, firm, history, units, payables, caps, t):
         )
     )
     result.update(people_measures.observe(pack, firm, units, payables, t))
+    if pack[operations.SETTING] == operations.CONTROL_PROFILE:
+        from . import invoice_controls
+        previous = history[-1]["kpis"]["ap_match"] if history else 0.5
+        result["ap_match"] = invoice_controls.observe(payables, previous)
     result.update(observations.observe(history, payables, t))
     if result.keys() != LABELS.keys():
         raise DecisionError("Missing operating measure")

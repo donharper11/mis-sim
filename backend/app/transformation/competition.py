@@ -397,7 +397,7 @@ def baseline_team_kpis(pack: dict[str, Any], firm: FirmState, initial_dq: float)
         "nps": 12.0,
         "churn": 0.06,
         "yield": 0.88,
-        "ap_match": 0.70,
+        "ap_match": 0.50 if pack.get(operations.SETTING) == operations.CONTROL_PROFILE else 0.70,
         "close_days": 12.0,
         "forecast_accuracy": 0.35,
         "uptime": 0.93,
@@ -432,6 +432,9 @@ def new_section(pack: dict[str, Any],
                 team_specs: list[dict[str, Any]] | None = None) -> SectionState:
     """Create a section from a `competition:` content block and team specs."""
     specs = team_specs if team_specs is not None else copy.deepcopy(DEFAULT_TEAM_SPECS)
+    if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
+        from .single_market import calibrate
+        pack = calibrate(pack, len(specs))
     initial_err = {entity: float(value) for entity, value in pack["data"]["entities"].items()}
     teams: list[FirmState] = []
     seen_keys: set[str] = set()
@@ -1542,7 +1545,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                     external_effects: dict[str, dict[str, Any]] | None = None) -> dict[str, dict[str, Any]]:
     pack = section.pack
     c = pack["constants"]
-    measured_enabled = pack.get(operations.SETTING) == operations.MEASURED_PROFILE
+    measured_enabled = pack.get(operations.SETTING) in operations.MEASURED_PROFILES
     effects_by_team = external_effects or {}
     t = section.round_no + 1
     if t > int(pack["meta"]["rounds"]):
@@ -2420,6 +2423,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if measured_enabled:
             evidence, outlook = measured.calculate(
                 pack, team, team.records, fw["units"], fw["payables"], fw["E"], t)
+            if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
+                fw["payables"]["controls"] = evidence["ap_match"]["controls"]
             for metric, observation in evidence.items():
                 kpis[metric] = observation["value"]
                 contribs.pop(metric, None)
@@ -2704,6 +2709,9 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
     """Rebuild a section from compact JSON state plus optional per-team history records."""
     if state.get(operations.SETTING) != pack.get(operations.SETTING):
         raise DecisionError("The invoice exercise must stay the same throughout this section.")
+    if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
+        from .single_market import calibrate
+        pack = calibrate(pack, len(state.get("teams") or []))
     teams = []
     for row in state.get("teams") or []:
         firm = _firm_from_state(row)

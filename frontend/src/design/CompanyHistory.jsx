@@ -253,7 +253,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
             onChange={e => { setQuery(e.target.value); move(0); }} />
         </label>
         {snapshot.schema_version === 6 && ["round_results", "ap_controls"].includes(table.key) &&
-          <p>The raw first-pass rate shows how many new invoices matched correctly on the first attempt. K15 combines clean invoice automation (40%), detection (up to 40%, with full weight from five discrepancies) and time saved (20%). The score uses the relative weights of available components. Round results show the scorecard index after scaling.</p>}
+          <p>The raw first-pass rate shows how many new invoices matched correctly on the first attempt. K15 divides the weighted total by the available weight. Clean automation carries 40, detection 8 per discrepancy up to 40, and time saved 20. Round results show K15 as the AP index.</p>}
         {work && <p>Base time and savings apply to new tasks. Carried tasks start with their remaining minutes. Follow the invoice ID to trace payment and verification.</p>}
         {sales && <p>Quantities are in units. Follow a shipment to its invoice and any collection through the selected round. Carried orders retain their original order ID.</p>}
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}

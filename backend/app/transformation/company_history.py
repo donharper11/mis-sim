@@ -12,6 +12,7 @@ import re
 from . import (
     ap_capacity,
     invoice_register,
+    invoice_controls,
     physical_stock,
     purchasing,
     sales as customer_sales,
@@ -159,13 +160,32 @@ PEOPLE_COLUMNS = {
 }
 
 
-def project(records, team_key, *, workforce=None, stock=None, sales=None, people=None):
+CONTROL_COLUMNS = {
+    **PEOPLE_COLUMNS,
+    "ap_controls": ("period", *invoice_controls.COLUMNS),
+}
+
+
+def project(
+    records,
+    team_key,
+    *,
+    workforce=None,
+    stock=None,
+    sales=None,
+    people=None,
+    control=None,
+):
     """Return reconciled history or reject the entire inconsistent prefix."""
     if not isinstance(team_key, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", team_key):
         raise ValueError("Invalid team key")
     try:
         if people is None:
             people = bool(records and records[0]["payables"]["version"] == 7)
+        if control is None:
+            control = bool(records and "controls" in records[0]["payables"])
+        if control and not people:
+            raise ValueError("Invoice controls require productivity records")
         if sales is None:
             sales = people or bool(records and records[0]["payables"]["version"] == 6)
         if stock is None:
@@ -181,6 +201,25 @@ def project(records, team_key, *, workforce=None, stock=None, sales=None, people
         if people and not sales:
             raise ValueError("Productivity requires sales records")
         tables = _project(records, team_key, workforce, stock, sales, people)
+        if control:
+            tables["ap_controls"] = []
+        previous = 0.5
+        for r in records:
+            p = r["payables"]
+            if control != ("controls" in p):
+                raise ValueError("Mixed invoice scoring profiles")
+            if control:
+                if not p["rows"] and p["rate"] is not None:
+                    raise ValueError("Unexpected first-pass rate")
+                metrics, _, _ = invoice_controls.measure(p, previous)
+                previous = metrics["score"]
+                if (
+                    metrics != p["controls"]
+                    or previous != r["kpis"]["ap_match"]
+                    or previous != r["kpi_indices"]["ap_match"]
+                ):
+                    raise ValueError("Unreconciled invoice controls")
+                tables["ap_controls"].append(dict(period=p["period"], **metrics))
         if people:
             tables.update(work_analysis.history(records, team_key))
             tables["work_summary"] = productivity.summaries(records)
@@ -508,7 +547,11 @@ def _project(records, team_key, workforce, stock, sales, people):
                 != p["minutes"]
             )
             or sum(x["first"] for x in p["rows"]) != p["matched"]
-            or (p["rows"] and p["matched"] / len(p["rows"]) != r["kpis"]["ap_match"])
+            or (
+                p["rows"]
+                and p["matched"] / len(p["rows"])
+                != (p["rate"] if "controls" in p else r["kpis"]["ap_match"])
+            )
         ):
             raise ValueError("Closed figures differ from documents")
         if stock:
@@ -533,7 +576,7 @@ def _project(records, team_key, workforce, stock, sales, people):
                 overtime_cents=p["overtime"],
                 waiting=len(pending),
                 recovered=len(d["recovered"]),
-                ap_match=r["kpis"]["ap_match"],
+                ap_match=p["rate"] if "controls" in p else r["kpis"]["ap_match"],
                 ap_index=r["kpi_indices"]["ap_match"],
                 internal_score=r["perspectives"]["internal"],
                 firm_score=r["firm_score"],
