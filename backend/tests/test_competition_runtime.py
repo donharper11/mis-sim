@@ -377,7 +377,7 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 }
                 assert [s["key"] for s in comp["stakeholder_strip"]] == [
                     "customers", "suppliers", "employees", "internal_units", "owners_board", "regulators_community"]
-                assert comp["payables"] == {"policy": "review", "periods": []}
+                assert comp["payables"] is None
                 assert comp["latest"] is None
                 # Opening snapshot powers the Dashboard tabs and Reports before the first close.
                 baseline = comp["baseline"]
@@ -444,10 +444,9 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 with patch.object(settings, "DATABASE_URL", db_url):
                     updated = await client.patch(f"/api/instances/{iid}/transformation", headers=rc._headers(data["student"]),
                                                  json={"expected_revision": pending["revision"], "commands": revised})
-                assert updated.status_code == 200, updated.text
-                assert updated.json()["competition"]["payables"]["policy"] == "strict"
-                assert updated.json()["strategy"]["pending_key"] == "cost_leadership"
-                assert any(c.get("option") == "siemens_mes" for c in updated.json()["decisions"])
+                # Full catalogue remains on legacy scoring and cannot save an AP policy.
+                assert updated.status_code == 422, updated.text
+                assert service.read(iid, team_ids[0]).sheet.revision == pending["revision"]
             # Lock and advance round 1 via the service for both teams.
             locks = {}
             for tid in team_ids:
@@ -464,11 +463,7 @@ def test_six_team_section_and_api_competition_payload(tmp_path, monkeypatch):
                 assert resp.status_code == 200, resp.text
                 view = resp.json()
                 comp = view["competition"]
-                assert comp["payables"]["policy"] == "strict"
-                ap, = comp["payables"]["periods"]
-                assert ap["policy"] == "strict"
-                assert ap["rows"] and all(r["ref"].startswith(f"{team_ids[0]}-01-") for r in ap["rows"])
-                assert ap["rate"] == comp["latest"]["kpis"]["ap_match"]
+                assert comp["payables"] is None
                 assert comp["latest"] is not None
                 assert comp["latest"]["income_statement"]["revenue"] > 0
                 assert comp["latest"]["bridges"]["score"]["check"] < 1e-6

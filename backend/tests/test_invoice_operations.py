@@ -11,6 +11,7 @@ from app.transformation.competition import (
     section_from_state,
     section_to_state,
 )
+from app.transformation import operations
 from app.transformation.payables import compare, process
 
 
@@ -68,6 +69,7 @@ def test_round_reconciliation_and_compatibility():
     pack = load_runtime_pack(
         Path(__file__).resolve().parents[1] / "packs/quellis_transformation_090"
     ).transformation["competition"]
+    pack = dict(pack, operations_profile=operations.OLD_PROFILE)
     section = new_section(
         pack,
         [
@@ -115,5 +117,28 @@ def test_round_reconciliation_and_compatibility():
     for firm in state["teams"]:
         for key in ("ap_version", "ap_policy", "ap_last_rate"):
             del firm[key]
-    legacy = section_from_state(pack, state)
+    state.pop(operations.SETTING)
+    legacy = section_from_state(
+        {k: v for k, v in pack.items() if k != operations.SETTING}, state
+    )
     assert "payables" not in run_round(legacy, {})["0"]
+
+
+def test_delegated_accepts_legitimate_partial_receipts_only_under_new_policy():
+    options = dict(
+        policy="delegated",
+        quality=1,
+        caps={"ai_invoice_matching": 1, "data_integration": 1},
+        suppliers={"a": dict(want=750, allocation=600, price_multiplier=1)},
+    )
+    old = workload(**options)
+    new = workload(**options, controls=True)
+    strict = workload(**dict(options, policy="strict"), controls=True)
+    assert (old["threshold"], new["threshold"], strict["threshold"]) == (85, 80, 95)
+    assert new["settled"] == old["settled"] == strict["settled"]
+    assert new["matched"] > old["matched"] == strict["matched"] == 0
+    assert all(
+        r["confidence"] == 80 and r["ordered"] > r["received"] == r["billed"]
+        for r in new["rows"]
+        if r["first"]
+    )

@@ -102,13 +102,12 @@ def main():
     rows = review(measured, "v8")
     resized = review(calibrate(measured, 1), "v8 market adjustment only")
     pilot = review(controls, "v9")
+    # V9 also changes supplier terms, sales pricing and training. Only the market inputs are shared.
     for base, actual in zip(resized, pilot, strict=True):
         require(
-            all(
-                base[k] == actual[k]
-                for k in base.keys() - {"profile", "scenario", "score"}
-            ),
-            "Control scoring changed the market trial",
+            base["market"] == actual["market"]
+            and base["opening_share"] == actual["opening_share"],
+            "Market inputs changed",
         )
     rows.extend(resized)
     rows.extend(pilot)

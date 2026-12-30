@@ -178,7 +178,7 @@ def engine():
     check(
         "Delegation can clear additional clean invoices",
         any(
-            payables.POLICIES["delegated"] <= c < payables.POLICIES["strict"]
+            payables.CONTROL_POLICIES["delegated"] <= c < payables.CONTROL_POLICIES["strict"]
             for c in clean
         ),
         sorted(clean),

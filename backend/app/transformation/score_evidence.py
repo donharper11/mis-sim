@@ -405,6 +405,7 @@ def audit(section, firm, history):
     control = pack.get(operations.SETTING) == operations.CONTROL_PROFILE
     ap_index = 0.5
     ap_rate = 0.7
+    prefix = []
     for _, rec in history:
         ap = rec["payables"]
         invoices = ap["rows"]
@@ -427,7 +428,8 @@ def audit(section, firm, history):
         elif ap["rate"] is not None:
             raise ValueError("Unexpected match rate")
         if control:
-            calculated, _, _ = invoice_controls.measure(ap, ap_index)
+            calculated, _, _ = invoice_controls.measure(ap, ap_index, prefix)
+            prefix.append(rec)
             if calculated != ap.get("controls"):
                 raise ValueError("Unreconciled invoice controls")
             ap_index = calculated["score"]

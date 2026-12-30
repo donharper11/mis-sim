@@ -1,5 +1,7 @@
 # MIS-Sim preproduction audit · 30 December 2026
 
+**Historical audit.** See the [five remediation packages and retest results](remediation.md) for the subsequent release assessment.
+
 **Release decision — hold.** The candidate changes full-catalogue scoring before the first close and shows stale results after the last. A graded v9 exercise also rewards some work that staff have yet to perform. Keep the current production release in place.
 
 Three independent reviews covered the business processes, measurement and calibration, and student and instructor interfaces. A fourth pass compared the candidate at d4ca721 with release reference 28b956f, checked the runtime selection of scoring rules, exercised both migration paths and reproduced findings. All trials used synthetic data, local checkouts and disposable fixtures. No live class was inspected or changed.

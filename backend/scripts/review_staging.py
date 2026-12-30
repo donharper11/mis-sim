@@ -246,6 +246,93 @@ def validate(engine, t, control):
                 )
 
 
+async def verify_final_reports(url):
+    """Exercise the final student read and both grade exports on the disposable class."""
+    import csv
+    import io
+    from math import isclose
+    from app.api.runtime_transformation import read_transformation
+    from app.api.instructor import GradeConfigIn, export_grades, update_grade_config
+
+    engine = create_async_engine(url)
+    try:
+        async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+            max_difference = 0.0
+            teacher = await session.get(User, 1)
+            for iid in CLASSES:
+                instance = await session.get(SimulationInstance, iid)
+                scores = {}
+                for tid in roster(iid):
+                    student = await session.get(User, tid + 1)
+                    view = await read_transformation(instance, student, session, None)
+                    comp = view["competition"]
+                    results = (
+                        await session.scalars(
+                            select(RoundResult.payload)
+                            .where(
+                                RoundResult.instance_id == iid,
+                                RoundResult.team_id == tid,
+                            )
+                            .order_by(RoundResult.round)
+                        )
+                    ).all()
+                    values = [
+                        x["transformation"]["record"]["firm_score"] for x in results
+                    ]
+                    assert (
+                        len(values)
+                        == len(comp["payables"]["periods"])
+                        == comp["score_evidence"]["round_no"]
+                        == 10
+                    )
+                    # The independent evidence sums perspective components in a
+                    # different order. Reject differences beyond floating-point noise.
+                    evidence = comp["score_evidence"]["firm_score"]
+                    max_difference = max(max_difference, abs(evidence - values[-1]))
+                    assert isclose(evidence, values[-1], rel_tol=0, abs_tol=1e-12), (
+                        tid,
+                        evidence,
+                        values[-1],
+                    )
+                    scores[f"Team {tid}"] = values
+                for mode in ("final", "average"):
+                    await update_grade_config(
+                        iid,
+                        GradeConfigIn(
+                            rounds_mode=mode,
+                            weight_financial=0.25,
+                            weight_customer=0.25,
+                            weight_learning_growth=0.25,
+                            weight_internal_process=0.25,
+                        ),
+                        session,
+                        teacher,
+                    )
+                    response = await export_grades(iid, session, teacher)
+                    rows = list(
+                        csv.DictReader(io.StringIO(response.body.decode("utf-8-sig")))
+                    )
+                    assert (
+                        len(rows) == len(scores)
+                        and {r["team_name"] for r in rows} == scores.keys()
+                    )
+                    for row in rows:
+                        values = scores[row["team_name"]]
+                        expected = (
+                            values[-1] if mode == "final" else sum(values) / len(values)
+                        )
+                        assert isclose(
+                            float(row["final_grade"]), expected, abs_tol=1e-6
+                        )
+                        assert isclose(
+                            float(row["final_realised_value"]), values[-1], abs_tol=1e-6
+                        )
+        print(f"Largest absolute score difference {max_difference:.3g}")
+        print("PASS: all 20 final student views and 40 final/average grades")
+    finally:
+        await engine.dispose()
+
+
 def rehearse(measured=False, control=False):
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
@@ -326,6 +413,8 @@ def rehearse(measured=False, control=False):
                 engine.dispose()
             for quarter in range(2, 11):
                 close(url, quarter, control)
+            if control:
+                asyncio.run(verify_final_reports(url))
             print("PASS: restart, deadlines, two concurrent sections, 200 team closes")
         finally:
             pg_control("stop", "-m", "fast")

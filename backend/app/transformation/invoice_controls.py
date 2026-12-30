@@ -1,12 +1,14 @@
-"""Invoice controls for the opt-in v9 scorecard."""
+"""Invoice decisions on arrival and dated Finance completions for v9."""
 
 COLUMNS = tuple(
-    "clean straight exceptions detected approvals incorrect manual_minutes required_minutes straight_rate detection_rate error_rate efficiency score first_pass".split()
+    "clean straight exceptions detected approvals incorrect manual_minutes required_minutes "
+    "straight_rate detection_rate error_rate efficiency score first_pass automated automation_rate "
+    "safe volume safety_rate pending_incorrect reversed late_detected".split()
 )
 LABEL = (
     "Transactions",
-    "Clean automation carries 40 weight points, detection 8 per discrepancy up to 40, and time saved 20. Divide by available weight.",
-    "Invoices, receipts and Finance workload",
+    "40% correct automation this quarter, 40% safe handling to date, 20% avoidable minutes saved this quarter.",
+    "Invoices, receipts and completed Finance work",
 )
 
 
@@ -18,48 +20,95 @@ def classify(x):
         and x["reason"] != "Receipt unavailable"
         and (x["received"] != x["billed"] or x["observed"] != x["amount"])
     )
-    detected = issue and visible and not x["cleared"]
-    return issue, approved, detected
+    # Human sign-off and missing data route work to Finance without diagnosing it.
+    flag = (
+        issue
+        and visible
+        and not x["cleared"]
+        and x["actor"] in ("ERP", "AI")
+        and x["reason"] != "Human sign-off required"
+    )
+    return issue, approved, flag
 
 
-def measure(report, previous):
-    """Return the grade inputs, earned weight and available weight.
+def completions(report, history):
+    """Find the original invoice for each old task completed in this close."""
+    if "workforce" not in report:
+        return []
+    current = {x["ref"] for x in report["rows"]}
+    done = report["workforce"]["completed"]
+    if (
+        len(done) != len(set(done))
+        or done != report["credit"]["recognized_refs"]
+        or {x["ref"] for x in report["rows"] if x["verified"]}
+        != current.intersection(done)
+    ):
+        raise ValueError("Unreconciled Finance completions")
+    older = set(done) - current
+    if not older:
+        return []
+    if not history or not older.issubset(
+        {x["ref"] for x in history[-1]["payables"]["workforce"]["remaining"]}
+    ):
+        raise ValueError("Finance completion has no opening task")
+    carried = [
+        x
+        for rec in history
+        for x in rec["payables"]["rows"]
+        if x["ref"] in older and not x["verified"]
+    ]
+    if len(carried) != len(older):
+        raise ValueError("Missing original invoice for completed task")
+    return carried
 
-    Finance spends 15 minutes manually or one minute on a straight pass.
-    A real discrepancy adds 12 review and 20 correction minutes to either
-    benchmark. Count effort on arrival, even if a short-staffed team defers it.
-    """
+
+def measure(report, previous, history=()):
+    """Measure arrival effort once and credit a safe outcome once per document."""
     rows = report["rows"]
+    last = history[-1]["payables"]["controls"] if history else {}
+    safe = last.get("safe", 0)
+    volume = last.get("volume", 0) + len(rows)
     clean = straight = detected = approvals = incorrect = 0
+    automated = pending = reversals = late = 0
     for x in rows:
-        issue, approved, found = classify(x)
+        issue, approved, flag = classify(x)
         if x["manual"] != (47 if issue else 15):
             raise ValueError("Incorrect manual invoice benchmark")
+        verified = x["verified"]
+        wrong = issue and approved
+        automatic = flag or (approved and not issue)
         clean += not issue
         straight += approved and not issue
-        detected += found
+        detected += issue and not wrong and (flag or verified)
         approvals += approved
-        incorrect += issue and approved
+        automated += automatic
+        incorrect += wrong
+        pending += wrong and not verified
+        reversals += wrong and verified
+        safe += automatic or (verified and not wrong)
+    for x in completions(report, history):
+        issue, approved, flag = classify(x)
+        if issue and approved:
+            reversals += 1
+        elif not approved and not flag:
+            safe += 1
+            late += issue
+    if not 0 <= safe <= volume:
+        raise ValueError("Invalid cumulative AP controls")
     exceptions = len(rows) - clean
     manual = sum(x["manual"] for x in rows)
     required = sum(x["minutes"] for x in rows) + report["delivery"]["retry_minutes"]
-    automation = straight / clean if clean else None
-    detection = detected / exceptions if exceptions else None
+    # A true discrepancy adds 32 minutes to both manual and automated benchmarks.
     efficiency = (
-        min(1, max(0, (manual - required) / (14 * len(rows)))) if rows else None
+        min(1, max(0, (manual - required) / (14 * len(rows))))
+        if rows
+        else last.get("efficiency")
     )
-    parts = [
-        (w, r)
-        for w, r in (
-            (40, automation),
-            (8 * min(5, exceptions), detection),
-            (20, efficiency),
-        )
-        if r is not None
-    ]
-    n = sum(w * r for w, r in parts)
-    d = sum(w for w, r in parts)
-    controls = dict(
+    automation = automated / len(rows) if rows else last.get("automation_rate")
+    safety = safe / volume if volume else None
+    d = 100 if volume else 0
+    n = 40 * automation + 40 * safety + 20 * efficiency if volume else 0
+    metrics = dict(
         clean=clean,
         straight=straight,
         exceptions=exceptions,
@@ -68,38 +117,56 @@ def measure(report, previous):
         incorrect=incorrect,
         manual_minutes=manual,
         required_minutes=required,
-        straight_rate=automation,
-        detection_rate=detection,
+        straight_rate=straight / clean if clean else None,
+        detection_rate=detected / exceptions if exceptions else None,
         error_rate=incorrect / approvals if approvals else None,
         efficiency=efficiency,
         score=n / d if d else previous,
         first_pass=report["rate"],
+        automated=automated,
+        automation_rate=automation,
+        safe=safe,
+        volume=volume,
+        safety_rate=safety,
+        pending_incorrect=pending,
+        reversed=reversals,
+        late_detected=late,
     )
-    return controls, n, d
+    return metrics, n, d
 
 
-def observe(report, previous):
-    controls, n, d = measure(report, previous)
+def observe(report, previous, history=()):
+    controls, n, d = measure(report, previous, history)
     details = []
-    for x in report["rows"]:
-        issue, approved, found = classify(x)
-        outcome = (
-            (
-                "Incorrect approval"
-                if approved
-                else "Discrepancy detected"
-                if found
-                else "Unconfirmed discrepancy"
+    for index, x in enumerate([*report["rows"], *completions(report, history)]):
+        issue, approved, flag = classify(x)
+        carried = index >= len(report["rows"])
+        if issue and approved:
+            outcome = "Incorrect approval"
+        elif flag:
+            outcome = "Discrepancy flagged automatically"
+        elif approved:
+            outcome = "Automated correctly"
+        elif not x["verified"] and not carried:
+            outcome = "Awaiting Finance verification"
+        else:
+            outcome = (
+                "Discrepancy detected by Finance" if issue else "Verified by Finance"
             )
-            if issue
-            else ("Automated correctly" if approved else "Manual or referred")
-        )
         details.append(
             {
                 "Invoice": "INV_" + x["ref"].replace("_", "%5F").replace("-", "_"),
                 "Decision by": x["actor"],
                 "Result": outcome,
                 "Reason": x["reason"],
+                "Finance status": "Reversed"
+                if issue and approved and (carried or x["verified"])
+                else "Verified"
+                if carried or x["verified"]
+                else "Queued",
+                "Period activity": "Earlier invoice completed"
+                if carried
+                else "New invoice",
                 "Confidence": x["confidence"] if x["confidence"] is not None else "N/A",
                 "Received units": x["received"] / 1000,
                 "Billed units": x["billed"] / 1000,
@@ -117,29 +184,40 @@ def observe(report, previous):
         0,
         {
             "Clean invoices": controls["clean"],
-            "Automated correctly": controls["straight"],
-            "Clean automation rate": percent(controls["straight_rate"]),
+            "Clean invoices automated": controls["straight"],
             "Discrepancies": controls["exceptions"],
-            "Detected": controls["detected"],
-            "Detection rate": percent(controls["detection_rate"]),
-            "Avoidable minutes saved": percent(controls["efficiency"]),
+            "Detected on new invoices": controls["detected"],
+            "Earlier discrepancies detected now": controls["late_detected"],
             "Incorrect automated approvals": controls["incorrect"],
+            "Awaiting reversal on new invoices": controls["pending_incorrect"],
+            "Reversals completed": controls["reversed"],
             "Automated approvals": controls["approvals"],
             "Approval error rate": percent(controls["error_rate"]),
             "Manual minutes": controls["manual_minutes"],
             "Required minutes": controls["required_minutes"],
             "First-pass match": percent(controls["first_pass"]),
-            "Weights (automation / detection / time)": f"{40 if controls['clean'] else 0} / {8*min(5,controls['exceptions'])} / {20 if d else 0}",
+            "Correct automation (40%)": percent(controls["automation_rate"]),
+            "Safe to date": controls["safe"],
+            "Invoices to date": controls["volume"],
+            "Safe handling (40%)": percent(controls["safety_rate"]),
+            "Avoidable minutes saved (20%)": percent(controls["efficiency"]),
             "Combined score": percent(controls["score"]),
         },
+    )
+    status = (
+        "Current quarter and cumulative controls"
+        if report["rows"]
+        else (
+            "No new invoices. Automation and time retained, safety includes completed work."
+            if d
+            else "No invoices yet. Opening index retained."
+        )
     )
     return dict(
         value=controls["score"],
         numerator=n,
         denominator=d,
-        status="Current quarter"
-        if d
-        else "No invoices. Previous index retained (opening 50%).",
+        status=status,
         details=details,
         controls=controls,
     )

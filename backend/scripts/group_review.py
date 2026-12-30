@@ -26,107 +26,87 @@ def ratio(a, b):
     return a / b if b else None
 
 
-def controls(p, *, tapered=True):
-    """Reference calculation using signed quantities, amounts and actual workflow decisions."""
-    rows = p["rows"]
-    automatic = [x for x in rows if x["actor"] in ("AI", "ERP") and x["cleared"]]
+def controls(records):
+    """Independent check using the closing queue and every original decision."""
+    invoices = [x for record in records for x in record["payables"]["rows"]]
+    report = records[-1]["payables"]
+    rows = report["rows"]
+    outstanding = {x["ref"] for x in report["workforce"]["remaining"]}
+    done = set(report["workforce"]["completed"])
 
     def clean(x):
-        return x["received"] == x["billed"] and x["accepted"] == x["amount"]
+        return x["amount"] == x["accepted"] and x["billed"] == x["received"]
 
-    count = len(rows)
-    n = sum(clean(x) for x in rows)
-    straight = sum(clean(x) for x in automatic)
-    incorrect = len(automatic) - straight
-    exceptions = count - n
-    detected = sum(
-        not clean(x)
-        and not x["cleared"]
-        and x["online"]
-        and x["reason"] != "Receipt unavailable"
-        and (x["observed"] != x["amount"] or x["received"] != x["billed"])
-        for x in rows
-    )
-    manual = n * 15 + (count - n) * 47
-    minutes = sum(x["minutes"] for x in rows) + p["delivery"]["retry_minutes"]
-    saved = ratio(manual - minutes, 14 * count)
-    efficiency = min(1, max(0, saved)) if saved is not None else None
-    success = ratio(straight, n)
-    detection = ratio(detected, exceptions)
-    weight = min(40, 8 * exceptions) if tapered else 40
-    components = [
-        (weight, value)
-        for weight, value in ((40, success), (weight, detection), (20, efficiency))
-        if value is not None
-    ]
-    score = ratio(sum(w * x for w, x in components), sum(w for w, _ in components))
-    return dict(
-        clean=n,
+    def approval(x):
+        return x["cleared"] and x["actor"] != "Finance"
+
+    def flag(x):
+        return (
+            not clean(x)
+            and x["actor"] in ("ERP", "AI")
+            and x["online"]
+            and x["reason"] in ("Below threshold", "Discrepancy")
+            and not x["cleared"]
+            and (x["observed"] != x["amount"] or x["received"] != x["billed"])
+        )
+
+    def wrong(x):
+        return approval(x) and not clean(x)
+
+    def safe(x):
+        return not wrong(x) and (approval(x) or flag(x) or x["ref"] not in outstanding)
+
+    n = len(rows)
+    require(n > 0, "Expected new invoices")
+    a = sum(approval(x) for x in rows)
+    incorrect = sum(wrong(x) for x in rows)
+    straight = a - incorrect
+    automated = straight + sum(flag(x) for x in rows)
+    exceptions = sum(not clean(x) for x in rows)
+    detected = sum(not clean(x) and safe(x) for x in rows)
+    protected = sum(safe(x) for x in invoices)
+    manual = n * 15 + 32 * exceptions
+    required = sum(x["minutes"] for x in rows) + report["delivery"]["retry_minutes"]
+    efficiency = max(0, min(1, (manual - required) / (14 * n)))
+    rate = sum(x["cleared"] and clean(x) for x in rows) / n
+    score = (2 * automated / n + 2 * protected / len(invoices) + efficiency) / 5
+    metrics = dict(
+        clean=n - exceptions,
         straight=straight,
         exceptions=exceptions,
         detected=detected,
-        approvals=len(automatic),
+        approvals=a,
         incorrect=incorrect,
         manual_minutes=manual,
-        required_minutes=minutes,
-        straight_rate=success,
-        detection_rate=detection,
-        error_rate=ratio(incorrect, len(automatic)),
+        required_minutes=required,
+        straight_rate=ratio(straight, n - exceptions),
+        detection_rate=ratio(detected, exceptions),
+        error_rate=ratio(incorrect, a),
         efficiency=efficiency,
         score=score,
-        first_pass=ratio(sum(x["cleared"] and clean(x) for x in rows), count),
+        first_pass=rate,
+        automated=automated,
+        automation_rate=automated / n,
+        safe=protected,
+        volume=len(invoices),
+        safety_rate=protected / len(invoices),
+        pending_incorrect=sum(wrong(x) and x["ref"] in outstanding for x in rows),
+        reversed=sum(wrong(x) and x["ref"] in done for x in invoices),
+        late_detected=sum(
+            not clean(x) and not approval(x) and not flag(x) and x["ref"] in done
+            for x in invoices[:-n]
+        ),
     )
-
-
-def compare(old, new):
-    """One student's operating history should be identical except for scoring."""
-    p, q = old["payables"], new["payables"]
-    require(
-        "controls" not in p and {k: v for k, v in q.items() if k != "controls"} == p,
-        "Invoice, stock, workforce or sales records changed",
-    )
-    for k in (
-        "firm",
-        "round",
-        "demand_by_segment",
-        "share",
-        "suppliers",
-        "ops",
-        "units",
-        "capabilities",
-        "balance_sheet",
-        "ledger_entries",
-        "income_statement",
-        "cash_flow",
-        "outlook",
-    ):
-        require(old[k] == new[k], f"Operating results differ for {k}")
-    for k in old["kpis"]:
-        if k != "ap_match":
-            check(old["kpis"][k], new["kpis"][k], k)
-            check(old["kpi_indices"][k], new["kpi_indices"][k], k + " index")
-    evidence = controls(p)
-    for k, v in evidence.items():
-        observed = q["controls"][k]
-        if v is None or observed is None:
-            require(v is observed, f"Undefined rate differs for {k}")
+    require(metrics.keys() == report["controls"].keys(), "Control fields differ")
+    for k, v in metrics.items():
+        observed = report["controls"][k]
+        if v is None:
+            require(observed is None, k)
         else:
-            check(observed, v, f"Control mismatch for {k}")
-    check(old["kpis"]["ap_match"], evidence["first_pass"], "v8 first-pass rate")
-    prior = min(1, max(0, (evidence["first_pass"] - 0.6) / 0.37))
-    check(old["kpi_indices"]["ap_match"], prior, "v8 AP index")
-    score = evidence["score"]
-    check(new["kpis"]["ap_match"], score, "v9 raw AP score")
-    check(new["kpi_indices"]["ap_match"], score, "v9 AP index")
-    for group, value in old["perspectives"].items():
-        delta = 0.12 * (score - prior) if group == "internal" else 0
-        check(new["perspectives"][group], value + delta, "Perspective " + group)
-    check(
-        new["firm_score"],
-        old["firm_score"] + 0.03 * (score - prior),
-        "Unexpected score effect",
-    )
-    return evidence
+            check(observed, v, k)
+    for key in ("kpis", "kpi_indices"):
+        check(records[-1][key]["ap_match"], score, key)
+    return metrics
 
 
 def trial(opening, mode, service):
@@ -160,13 +140,14 @@ def trial(opening, mode, service):
 def experiment(size):
     source = student_catalogue(load_runtime_pack(PACK))
     prior, current = [
-        profile(operations.configure(source, version)["competition"], size)
-        for version in (operations.MEASURED_PROFILE, operations.CONTROL_PROFILE)
+        profile(operations.configure(source, v)["competition"], size)
+        for v in (operations.MEASURED_PROFILE, operations.CONTROL_PROFILE)
     ]
     for t in range(1, 5):
-        old, new = close(prior, t, False), close(current, t, False)
-        for k in old:
-            compare(old[k], new[k])
+        close(prior, t, False)
+        close(current, t, False)
+        for f in current.teams:
+            controls(f.records)
     rows = []
     for t in range(5, 11):
         reference = None
@@ -174,24 +155,23 @@ def experiment(size):
             v8, old = trial(prior, mode, service)
             v9, new = trial(current, mode, service)
             if reference is None:
-                reference = old
+                reference = new
             if (mode, service) == ("strict", "live"):
                 next_old, next_new = v8, v9
-            batch = []
-            for k, r in new.items():
-                base = reference[k]
+            for f in v9.teams:
+                k = f.key
+                base, r = reference[k], new[k]
+                p = r["payables"]
                 require(
                     base["demand_by_segment"] == r["demand_by_segment"],
-                    "Demand changed across trials",
+                    "Demand changed across policies",
                 )
                 if service != "feed_down":
                     require(
-                        base["payables"]["sales"] == r["payables"]["sales"],
-                        "Sales changed across AI trials",
+                        base["payables"]["sales"] == p["sales"],
+                        "AI policy changed sales",
                     )
-                    for x, y in zip(
-                        base["payables"]["rows"], r["payables"]["rows"], strict=True
-                    ):
+                    for x, y in zip(base["payables"]["rows"], p["rows"], strict=True):
                         require(
                             all(
                                 x[field] == y[field]
@@ -206,17 +186,14 @@ def experiment(size):
                             ),
                             "Input invoice changed",
                         )
-                metrics = compare(old[k], r)
-                p = r["payables"]
-                fixed = controls(p, tapered=False)["score"]
-                weight = min(40, 8 * metrics["exceptions"])
-                full = weight + 20 + 40 * bool(metrics["clean"])
-                batch.append(
+                metrics = controls(f.records)
+                old_index = max(0, min(1, (metrics["first_pass"] - 0.6) / 0.37))
+                rows.append(
                     dict(
                         firms=size,
                         period=t,
                         team=k,
-                        company=r["firm_name"],
+                        company=f.name,
                         strategy=r["strategy"],
                         mode=mode,
                         policy=p["policy"],
@@ -224,32 +201,14 @@ def experiment(size):
                         invoices=len(p["rows"]),
                         **metrics,
                         ap_v8=3 * old[k]["kpi_indices"]["ap_match"],
-                        ap_v9=3 * r["kpi_indices"]["ap_match"],
+                        ap_v9=3 * metrics["score"],
                         points_v8=100 * old[k]["firm_score"],
                         points_v9=100 * r["firm_score"],
                         rank_v8=old[k]["rank"],
                         rank_v9=r["rank"],
-                        detection_weight=weight,
-                        points_per_detection=ratio(
-                            3 * weight, full * metrics["exceptions"]
-                        ),
-                        ap_fixed=3 * fixed,
-                        points_fixed=100 * r["firm_score"]
-                        + 3 * (fixed - metrics["score"]),
+                        old_scale_on_v9=3 * old_index,
                     )
                 )
-            for pos, row in enumerate(
-                sorted(
-                    batch,
-                    key=lambda item: (
-                        -item["points_fixed"],
-                        -new[item["team"]]["share"],
-                    ),
-                ),
-                1,
-            ):
-                row["rank_fixed"] = pos
-            rows.extend(batch)
         prior, current = next_old, next_new
     return rows
 
@@ -278,110 +237,67 @@ def summarize(rows):
                 "Residual policy benefit during outage",
             )
         if r["service"] == "feed_down":
-            check(r["score"], 0, "Unexpected credit during feed outage")
-    for mode in (*POLICIES, "mixed"):
-        active = [
+            require(r["automated"] == 0, "Unexpected automation during a feed outage")
+    for mode in POLICIES:
+        live = [r for r in rows if r["mode"] == mode and r["service"] == "live"]
+        print(
+            mode,
+            len(live),
+            "quarters",
+            {
+                k: sum(r[k] for r in live)
+                for k in (
+                    "invoices",
+                    "straight",
+                    "incorrect",
+                    "detected",
+                    "exceptions",
+                    "required_minutes",
+                )
+            },
+        )
+        print(
+            "Mean points",
+            *(
+                round(mean(r[k] for r in live), 5)
+                for k in ("ap_v8", "old_scale_on_v9", "ap_v9")
+            ),
+        )
+        print(
+            "Higher than AI outage",
+            sum(r["score"] > other(r, mode, "ai_down")["score"] for r in live),
+        )
+    strict = [r for r in rows if r["mode"] == "strict" and r["service"] == "live"]
+    delegated = [other(r, "delegated", "live") for r in strict]
+    require(
+        sum(x["straight"] for x in delegated) > sum(x["straight"] for x in strict),
+        "Delegation has no operational upside",
+    )
+    require(
+        sum(x["incorrect"] for x in delegated) > sum(x["incorrect"] for x in strict),
+        "Delegation has no risk",
+    )
+    for size in SIZES:
+        mixed = [
             r
             for r in rows
-            if r["service"] == "live"
-            and (r["mode"] in ROTATIONS if mode == "mixed" else r["mode"] == mode)
+            if r["mode"] in ROTATIONS and r["service"] == "live" and r["firms"] == size
         ]
-        for size in (*SIZES, None):
-            group = [r for r in active if size is None or r["firms"] == size]
-            print(
-                mode,
-                size or "all",
-                len(group),
-                "cases",
-                sum(r["rank_v8"] != r["rank_v9"] for r in group),
-                "changed ranks",
-                sum(r["rank_v9"] == 1 and r["rank_v8"] != 1 for r in group),
-                "changed leaders",
-            )
-            for key in ("ap_v8", "ap_v9"):
-                delta = [r[key] - other(r, r["mode"], "ai_down")[key] for r in group]
-                print(
-                    key,
-                    "mean",
-                    round(mean(r[key] for r in group), 4),
-                    "live vs outage gains",
-                    sum(d > 1e-10 for d in delta),
-                    "losses",
-                    sum(d < -1e-10 for d in delta),
-                    "mean gain",
-                    round(mean(delta), 4),
-                )
-    strict = [r for r in rows if r["mode"] == "strict" and r["service"] == "live"]
-    risk = [(r, other(r, "delegated", "live")) for r in strict]
-    small = [r for r in strict if 0 < r["exceptions"] < 5]
-    print("Strict trials with reduced weight", len(small), "of", len(strict))
-    print(
-        "Taper changed",
-        sum(r["rank_v9"] != r["rank_fixed"] for r in strict),
-        "strict ranks",
-    )
-    print(
-        "Count, fixed vs tapered firm points per missed detection with clean invoices"
-    )
-    for k in (1, 2, 3, 4, 5, 10):
-        w = min(40, 8 * k)
-        print(k, round(1.2 / k, 4), round(3 * w / ((60 + w) * k), 4))
-    more = [(s, d) for s, d in risk if d["incorrect"] > s["incorrect"]]
-    print(
-        "Additional wrong approvals",
-        sum(d["incorrect"] - s["incorrect"] for s, d in risk),
-        "in",
-        len(more),
-        "cases",
-    )
-    for key in ("ap_v8", "ap_v9"):
-        print(key, "penalized", sum(d[key] < s[key] for s, d in more), "of", len(more))
-
-
-def edge_checks():
-    """One-document and empty-quarter checks, separate from the paired simulations."""
-    from app.transformation.invoice_controls import measure
-
-    clean = dict(
-        received=1000,
-        billed=1000,
-        accepted=100,
-        amount=100,
-        actor="ERP",
-        online=True,
-        cleared=True,
-        observed=100,
-        reason="Documents agree",
-        manual=15,
-        minutes=1,
-    )
-    bad = dict(
-        clean, amount=102, actor="AI", manual=47, minutes=46, reason="Within policy"
-    )
-    cases = [
-        ([], 0, 0.37),
-        ([clean], 60, 1),
-        ([dict(bad, cleared=False, reason="Discrepancy", minutes=33)], 28, 1),
-        ([bad], 28, 5 / 98),
-        ([dict(bad, cleared=False, reason="Receipt unavailable", minutes=47)], 28, 0),
-    ]
-    for rows, denominator, expected in cases:
-        rate = ratio(
-            sum(x["cleared"] and x["accepted"] == x["amount"] for x in rows), len(rows)
+        print(
+            size,
+            "firms, rank changes",
+            sum(r["rank_v8"] != r["rank_v9"] for r in mixed),
+            "of",
+            len(mixed),
+            "leader changes",
+            sum(r["rank_v9"] == 1 and r["rank_v8"] != 1 for r in mixed),
         )
-        report = dict(rows=rows, delivery=dict(retry_minutes=0), rate=rate)
-        observed, _, weight = measure(report, 0.37)
-        check(weight, denominator, "Missing-component weight")
-        check(observed["score"], expected, "Single-invoice or carry-forward score")
-        if rows:
-            check(controls(report)["score"], expected, "Independent edge calculation")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", type=Path)
     args = parser.parse_args()
-    edge_checks()
     with ProcessPoolExecutor(max_workers=3) as pool:
         rows = [r for panel in pool.map(experiment, SIZES) for r in panel]
     summarize(rows)

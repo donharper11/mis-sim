@@ -192,6 +192,23 @@ def test_immediate_settlement_retained(content, version):
     with pytest.raises(DecisionError):
         run_round(section, {"A": [dict(ap_transfer="kingdee")]})
     r = run_round(section, {})["A"]
-    assert "credit" not in r["payables"]
+    if version is None:
+        assert "payables" not in r
+        assert r["kpis"]["ap_match"] == pytest.approx(0.7)
+    else:
+        assert "credit" not in r["payables"]
+        assert r["payables"]["settled"] == round(r["ops"]["production_cost"] * 1e8)
     assert "trade_payable" not in r["balance_sheet"]
     assert "register" not in section_to_state(section)["teams"][0]
+
+
+def test_untagged_saved_prototype_keeps_existing_invoice_engine(content):
+    # Prototype checkpoints recorded ap_version before section profiles existed.
+    section = new_section(
+        ops.configure(content, ops.OLD_PROFILE)["competition"], specs()
+    )
+    run_round(section, {})
+    saved = section_to_state(section)
+    del saved[ops.SETTING]
+    restored = section_from_state(content["competition"], saved)
+    assert run_round(restored, {})["A"]["payables"]["version"] == 1

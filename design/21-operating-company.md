@@ -1,5 +1,7 @@
 # 21 · The operating company and its information systems
 
+For the implementation status and release checks, see the [remediation record](../docs/company-lab/remediation.md).
+
 30 December 2026 · Architecture proposal following SPEC_PROTOCOL.md · design discussion, pending independent review before implementation dispatch. Extends [Design 20](20-operational-data.md). The seven-round offline exercise below is executable today. All proposed module boundaries, event fields, workflows and tests marked NEW describe future work.
 
 ## Spec basis

@@ -204,14 +204,14 @@ def project(
         if control:
             tables["ap_controls"] = []
         previous = 0.5
-        for r in records:
+        for i, r in enumerate(records):
             p = r["payables"]
             if control != ("controls" in p):
                 raise ValueError("Mixed invoice scoring profiles")
             if control:
                 if not p["rows"] and p["rate"] is not None:
                     raise ValueError("Unexpected first-pass rate")
-                metrics, _, _ = invoice_controls.measure(p, previous)
+                metrics, _, _ = invoice_controls.measure(p, previous, records[:i])
                 previous = metrics["score"]
                 if (
                     metrics != p["controls"]

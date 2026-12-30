@@ -2,7 +2,7 @@
 
 from math import isfinite
 
-from . import payables as ap, productivity
+from . import operations, payables as ap, productivity, training_audience
 
 
 def _coverage(pack, firm, t):
@@ -20,11 +20,15 @@ def _coverage(pack, firm, t):
         for unit in pack["baseline_targets"].get(key, ()):
             offer(unit, targets[key], key.replace("_", " ").capitalize())
     for opt in sorted(firm.live_options(t), key=lambda opt: opt.key):
-        rollout = 0 if opt.rollout == "none" else opt.train * opt.licences
-        retrained = min(opt.licences, targets.get(opt.key, 0))
+        if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
+            share = opt.licences * training_audience.effective_share(opt, targets)
+        else:
+            rollout = 0 if opt.rollout == "none" else opt.train * opt.licences
+            retrained = min(opt.licences, targets.get(opt.key, 0))
+            share = max(rollout, retrained)
         for unit, scope in opt.unit_scope.items():
             if scope > 0:
-                offer(unit, max(rollout, retrained), pack["options"][opt.key]["name"])
+                offer(unit, share, pack["options"][opt.key]["name"])
     return best
 
 
@@ -58,8 +62,8 @@ def _workload(report):
     }
 
 
-def _matching(firm, report, t):
-    matched = discrepancies = reviews = approvals = reversals = 0
+def _matching(firm, report, t, controls=False):
+    matched = discrepancies = reviews = approvals = reversals = incorrect = 0
     rows = report["rows"]
     ai_rows = []
     refs = set()
@@ -76,7 +80,9 @@ def _matching(firm, report, t):
         discrepancies += not clean
         if row["actor"] == "AI":
             reviews += 1
-            cutoff = ap.POLICIES[report["policy"]]
+            cutoff = (ap.CONTROL_POLICIES if controls else ap.POLICIES)[
+                report["policy"]
+            ]
             if row["cleared"] != (cutoff is not None and row["confidence"] >= cutoff):
                 raise ValueError("AI approval conflicts with policy")
             ai_rows.append(
@@ -84,7 +90,11 @@ def _matching(firm, report, t):
                     "Invoice": "INV_" + ref.replace("_", "%5F").replace("-", "_"),
                     "Confidence": row["confidence"],
                     "Outcome": (
-                        "Incorrect approval reversed"
+                        (
+                            "Incorrect approval reversed"
+                            if row.get("verified", True)
+                            else "Incorrect approval awaiting verification"
+                        )
                         if not clean
                         else "Correct approval"
                     )
@@ -100,7 +110,8 @@ def _matching(firm, report, t):
                 }
             )
             approvals += row["cleared"]
-            reversals += row["cleared"] and not clean
+            incorrect += row["cleared"] and not clean
+            reversals += row["cleared"] and not clean and row.get("verified", True)
     n = len(rows)
     rate = matched / n if n else firm.ap_last_rate
     if (
@@ -131,7 +142,7 @@ def _matching(firm, report, t):
             "AI reviews": reviews,
             "AI approvals": approvals,
             "Incorrect approvals reversed": reversals,
-            "AI approval error (%)": round(100 * reversals / approvals, 2)
+            "AI approval error (%)": round(100 * incorrect / approvals, 2)
             if approvals
             else None,
             "Firm points at 60% floor": points(0.60),
@@ -216,5 +227,10 @@ def observe(pack, firm, units, payables, t):
             status="User-weighted change capacity relative to capacity plus rollout load. Unfinished invoice work reduces Finance readiness.",
             details=health_rows,
         ),
-        ap_match=_matching(firm, payables, t),
+        ap_match=_matching(
+            firm,
+            payables,
+            t,
+            pack.get(operations.SETTING) == operations.CONTROL_PROFILE,
+        ),
     )

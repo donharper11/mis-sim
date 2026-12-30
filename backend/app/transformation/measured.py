@@ -152,7 +152,7 @@ def calculate(pack, firm, history, units, payables, caps, t):
     if pack[operations.SETTING] == operations.CONTROL_PROFILE:
         from . import invoice_controls
         previous = history[-1]["kpis"]["ap_match"] if history else 0.5
-        result["ap_match"] = invoice_controls.observe(payables, previous)
+        result["ap_match"] = invoice_controls.observe(payables, previous, history)
     result.update(observations.observe(history, payables, t))
     if result.keys() != LABELS.keys():
         raise DecisionError("Missing operating measure")

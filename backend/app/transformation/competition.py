@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import measured
+from app.transformation import measured, training_audience
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
@@ -468,7 +468,8 @@ def new_section(pack: dict[str, Any],
                 for seg_key, row in (profile.get("segments") or {}).items()
             }
         firm = FirmState(
-            key=key, name=team_name, strategy=strategy, ap_version=1,
+            key=key, name=team_name, strategy=strategy,
+            ap_version=int(pack.get(operations.SETTING) in operations.PROFILES),
             register=invoice_register.start(pack) if pack.get(operations.SETTING) in operations.CREDIT_PROFILES else None,
             objectives=objectives, err=dict(initial_err),
             attributes=start_attrs,
@@ -999,6 +1000,7 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
 
     # Existing-system / existing-application training (any baseline target or bought option).
     baseline_targets = pack.get("baseline_targets") or {}
+    licensed_training = pack.get(operations.SETTING) == operations.CONTROL_PROFILE
     seen_training: set[str] = set()
     trace["training_targets"] = []
     for dec in train_decisions:
@@ -1018,6 +1020,11 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
         cost_mult, effect_mult = _training_profile(pack, dec)
         effective_train = clamp(train_share * effect_mult)
         users = sum(float(pack["unit_groups"][u]["users"]) for u in units if u in pack["unit_groups"])
+        if licensed_training and target in opt_map:
+            option = firm.options.get(target)
+            if option is None:
+                raise DecisionError(f"{firm.name} R{round_no}: purchase {target} before retraining")
+            users = training_audience.licensed_users(pack, option.unit_scope, option.licences)
         cost = float(c["training"]["existing_per_user"]) * users * train_share * cost_mult
         spent += cost
         trace["training_existing_cost"] += cost
@@ -1102,6 +1109,8 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
             raise DecisionError(f"{firm.name} R{round_no}: buy training share must be positive")
         training_cost_mult, training_effect = _training_profile(pack, dec)
         effective_train = clamp(raw_train * training_effect)
+        if licensed_training and rollout == "none":
+            effective_train = 0.0
         licences = clamp(float(dec.get("licences", 1.0)))
         redesign = int(clamp(dec.get("redesign", 0), 0, 100))
         rights = int(clamp(dec.get("rights", 0), 0, 100))
@@ -1124,9 +1133,12 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
         n_installments = max(1, int(option["lead"]))
         installment = gross / n_installments
         units_scope = {k: float(v) for k, v in option["unit_scope"].items()}
-        base_pool = sum(units_scope.get(u, 0.0) * float(pack["unit_groups"][u]["users"])
-                        for u in pack["unit_groups"])
-        pool_users = base_pool * licences
+        if licensed_training:
+            pool_users = training_audience.licensed_users(pack, units_scope, licences)
+        else:
+            base_pool = sum(units_scope.get(u, 0.0) * float(pack["unit_groups"][u]["users"])
+                            for u in pack["unit_groups"])
+            pool_users = base_pool * licences
         training_cost = (float(c["training"]["rollout_cost_per_user"][rollout]) * pool_users
                          * raw_train * training_cost_mult)
         rollout_assets = c["rollout_assets"]
@@ -1345,6 +1357,10 @@ def _support_ratio(pack: dict[str, Any], firm: FirmState, round_no: int) -> tupl
     need = 0.0
     for option in firm.live_options(round_no):
         age = option.live_age(round_no) or 0
+        if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
+            users = training_audience.support_users(pack, firm, option, 0.15 if age < 2 else 0.05)
+            need += users * (1.0 if age < 2 else 0.30)
+            continue
         pool = sum(option.unit_scope.get(u, 0.0) * float(pack["unit_groups"][u]["users"])
                    for u in option.unit_scope if u in pack["unit_groups"])
         prev_adoptions = [float(firm.unit_state[u].get("adoption", 0.0))
@@ -1372,6 +1388,11 @@ def _internal_market(pack: dict[str, Any], firm: FirmState, round_no: int,
     ext_adoption = effects.get("unit_adoption_delta", 0.0) or 0.0
     unit_records: dict[str, Any] = {}
     realized_by_unit: dict[str, float] = {}
+    trained = {
+        opt.key: training_audience.effective_share(opt, firm.train_existing_targets)
+        if pack.get(operations.SETTING) == operations.CONTROL_PROFILE else opt.train
+        for opt in firm.live_options(round_no)
+    }
     appeal_w = c.get("appeal_weights") or {"fit": 0.40, "ease": 0.25, "trust": 0.15, "switching": 0.20}
     for unit_key, unit in pack["unit_groups"].items():
         users = float(unit["users"])
@@ -1419,7 +1440,7 @@ def _internal_market(pack: dict[str, Any], firm: FirmState, round_no: int,
             for opt in serving:
                 promo = float(pack["constants"]["training"]["rollout_promotion"][opt.rollout])
                 cut_score = float(pack["constants"]["training"]["cutover_price_score"][opt.cutover])
-                option_ease = clamp(0.20 + 0.35 * opt.train + 0.25 * promo + 0.20 * cut_score
+                option_ease = clamp(0.20 + 0.35 * trained[opt.key] + 0.25 * promo + 0.20 * cut_score
                                     + 0.05 * opt.power_users / 100.0 + 0.04 * opt.project_team / 100.0, 0.0, 1.0)
                 option_switch = clamp(0.55 * opt.redesign / 100.0
                                       + 0.20 * (0.40 if opt.cutover == "phased" else 0.80)
@@ -1453,7 +1474,7 @@ def _internal_market(pack: dict[str, Any], firm: FirmState, round_no: int,
             bass_p = float(pack["constants"]["training"]["rollout_bass_p"][best_rollout])
             bass_q = float(pack["constants"]["training"]["rollout_bass_q"][best_rollout])
             scope_sum = sum(opt.unit_scope.get(unit_key, 0.0) for opt in serving)
-            avg_train = sum(opt.unit_scope.get(unit_key, 0.0) * opt.train for opt in serving) / scope_sum
+            avg_train = sum(opt.unit_scope.get(unit_key, 0.0) * trained[opt.key] for opt in serving) / scope_sum
             avg_train = avg_train if scope_sum else 0.0
             diffusion_scale = (0.80 + 0.20 * avg_train) * max(
                 float(c["fatigue_adoption_floor"]),
@@ -1479,7 +1500,7 @@ def _internal_market(pack: dict[str, Any], firm: FirmState, round_no: int,
         if serving:
             scope_sum = sum(opt.unit_scope.get(unit_key, 0.0) for opt in serving)
             licence_factor = sum(
-                opt.unit_scope.get(unit_key, 0.0) * (0.50 + 0.50 * opt.train) * clamp(opt.licences, 0.0, 1.0)
+                opt.unit_scope.get(unit_key, 0.0) * (0.50 + 0.50 * trained[opt.key]) * clamp(opt.licences, 0.0, 1.0)
                 for opt in serving
             ) / scope_sum if scope_sum else 0.0
             available = min(1.0, support_ratio * licence_factor)
@@ -1912,6 +1933,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                                 + 0.15 * audit_ratio + 0.05 * E.get("budgeting_planning", 0.0)
                                 + 0.05 * E.get("knowledge_mgmt", 0.0), 0.0, 1.0),
         }
+        if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
+            supplier_evidence["payment"] = purchasing.payment_standing(team.records)
         for attr, delta in (effects_by_team.get(team.key, {}).get("supplier_evidence_deltas") or {}).items():
             if attr in supplier_evidence:
                 supplier_evidence[attr] = clamp(supplier_evidence[attr] + float(delta), 0.0, 1.0)
@@ -2205,13 +2228,20 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 period=t, firm=team.key, suppliers=alloc_rows, required=flex["production"] / yield_eff if yield_eff else 0,
                 caps=fw["E"], sources=fw["cap_sources"], uptime=kpis["uptime"],
                 quality=kpis["dq_index"], policy=team.ap_policy, delivery=deliveries.get(team.key),
+                controls=pack.get(operations.SETTING) == operations.CONTROL_PROFILE,
                 adjustment=(effects_by_team.get(team.key, {}).get("kpi_deltas") or {}).get("ap_match", 0))
             if stock_enabled:
+                # New customer orders lock their segment quote. The dashboard retains
+                # the demand-weighted average and carried orders keep their old price.
+                order_price = fw["price"]
+                if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
+                    order_price = {sk: fw["market_price"] * row["price_factor"]
+                                   for sk, row in fw["segment_offers"].items()}
                 report = purchasing.settle(team, t, goods, flex, p0_planned, yield_eff, demand_potential,
                                            raw_price * material_mult_actual,
                                            traces[team.key].get("stock_count", False), ap_inputs,
                                            customer_demand=market["demand"] if sales_enabled else None,
-                                           price=fw["price"])
+                                           price=order_price)
         available_base = flex["available_base"]
         flex_up, flex_down = flex["flex_up"], flex["flex_down"]
         production, available = flex["production"], flex["available"]

@@ -31,9 +31,9 @@ The table reports averages over Q4–Q10. Each row covers 49 firm-quarters. Firm
 | Original v8 | Connected | 11.31% | 26.82% | 42 | 47.77 |
 | Resized v8 control | Manual | 65.28% | 93.21% | 0 | 55.16 |
 | Resized v8 control | Connected | 88.20% | 98.89% | 0 | 60.09 |
-| Solo v9 | Manual | 65.28% | 93.21% | 0 | 55.48 |
-| Solo v9 | Connected | 88.20% | 98.89% | 0 | 60.26 |
+| Solo v9 | Manual | 65.14% | 93.02% | 0 | 55.99 |
+| Solo v9 | Connected | 88.13% | 98.69% | 0 | 60.63 |
 
-The script checks all 21 score evidence rows at every close. For each path it also reloads the Q5 checkpoint and prior records from JSON, then compares every subsequent close with uninterrupted execution. All 140 operating rows in the resized control matched their v9 counterparts on the exported operating fields. The separate invoice control scoring change accounts for the remaining score differences between those two runs.
+The script checks all 21 score evidence rows at every close. For each path it also reloads the Q5 checkpoint and prior records from JSON, then compares every subsequent close with uninterrupted execution. The resized v8 control and v9 share the same opening demand and market mix. Later operating results can differ because v9 also changes training, supplier terms, AP decisions and billing by segment.
 
 **Course implication.** Most of the change in solo scores comes from the size of the market. Keep comparisons within a common version and market setting. This deterministic exercise covers one purchasing plan and one strategy over ten quarters. It does not establish that solo and multiplayer grades are interchangeable, or that every strategy will avoid shortages.

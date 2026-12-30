@@ -324,12 +324,12 @@ function MigrationPlan({ invoices, target, host, valid, locked, saving, submit }
       {option("rollback")}
       {option("retire")}
     </> : shadow ? <>
-      <p>Parallel run · {system(invoices, shadow.target)} in round {shadow.period}. Switch to make it responsible for the register or end the parallel run to keep the current system.</p>
+      <p>Parallel run · {system(invoices, shadow.target)} in round {shadow.period}. This offline check does not test live connectivity. Switch to make it responsible for the register or end the parallel run to keep the current system.</p>
       <p>The previous system will remain on standby at {money(m.retention_cost)} per round. Retire it once inherited invoices and receipt copies clear or return to it if needed.</p>
       {option("switch")}
       {option("cancel")}
     </> : target && <>
-      <p>Run both systems for a round to compare balances. After a successful comparison you can switch in a later round.</p>
+      <p>Compare open invoices and balances offline for one round. You can switch in a later round if they agree. Check host availability separately before switching.</p>
       {option("parallel")}
     </>}
     {planned && <div className="ap-controls">
@@ -356,7 +356,7 @@ function WorkReport({ report, invoices }) {
       </tbody></table>
     {m && <>
       {m.action && <p>{actions[m.action]} · {system(invoices, m.source)} → {system(invoices, m.target)} · {money(m.fee)} · {m.minutes} min</p>}
-      {comparing && <p>Parallel comparison with {system(invoices, m.target)} · {m.compared} open invoices totaling {money(m.comparison_cents)}. Balances agree.</p>}
+      {comparing && <p>Parallel comparison with {system(invoices, m.target)} · {m.compared} open invoices totaling {money(m.comparison_cents)}. Balances agree in the offline comparison. Live connectivity was not tested.</p>}
       {m.retention_cost > 0 && <p>Standby cost {money(m.retention_cost)}</p>}
     </>}
   </details>;

@@ -6,6 +6,7 @@ import math
 from hashlib import blake2b
 
 POLICIES = {"review": None, "strict": 95, "delegated": 85}
+CONTROL_POLICIES = {**POLICIES, "delegated": 80}
 REGULAR_MINUTES = 960  # Finance time available for this task after other duties
 OVERTIME_CENTS = 75  # per minute
 
@@ -85,6 +86,7 @@ def process(
     adjustment=0,
     delivery=None,
     receipt_lots=None,
+    controls=False,
 ):
     rows, unfilled = [], []
     if delivery and not delivery.feed:
@@ -93,7 +95,7 @@ def process(
     ai = caps.get("ai_invoice_matching", 0)
     integration = caps.get("data_integration", 0)
     collaboration = caps.get("supplier_collaboration", 0)
-    threshold = POLICIES[policy]
+    threshold = (CONTROL_POLICIES if controls else POLICIES)[policy]
     cents = round(cost * 100_000_000)
     purchases = lots(suppliers, required, cents) if receipt_lots is None else receipt_lots
     for i, lot in enumerate(purchases, 1):
