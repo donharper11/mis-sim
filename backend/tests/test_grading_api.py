@@ -554,11 +554,13 @@ def test_transformation_grade_reads_firm_score(tmp_path):
             body = resp.json()
             assert body["grade_source"] == "firm_score"
             team_a = next(t for t in body["teams"] if t["team_id"] == data["team_a"].id)
-            # The old final scorecard would derive 0.6625. The stored firm score is 0.70.
-            assert team_a["derived_grade"] == 0.70
-            assert team_a["final_grade"] == 0.70
+            assert body["config"]["rounds_mode"] == "average"
+            assert team_a["rank"] == 1
+            assert abs(team_a["cumulative_score"] - 0.60) < 1e-10
+            assert team_a["derived_grade"] == 0.60
+            assert team_a["final_grade"] == 0.60
             assert team_a["final_realised_value"] == 0.70
-            assert team_a["scorecard"]["financial"] == 0.70
+            assert abs(team_a["scorecard"]["financial"] - 0.60) < 1e-10
             assert team_a["scorecard"]["internal_process"] == 0.22
             assert team_a["scorecard"]["learning_growth"] == 0.33
             assert team_a["grade_source"] == "firm_score"
@@ -578,6 +580,7 @@ def test_transformation_grade_reads_firm_score(tmp_path):
             weighted = await client.get(f"/api/instructor/instances/{iid}/grades", headers=headers)
             team_a = next(t for t in weighted.json()["teams"] if t["team_id"] == data["team_a"].id)
             assert team_a["derived_grade"] == 0.70
+            assert abs(team_a["cumulative_score"] - 0.60) < 1e-10
 
             average_resp = await client.put(
                 f"/api/instructor/instances/{iid}/grades/config",

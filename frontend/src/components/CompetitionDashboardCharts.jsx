@@ -38,7 +38,7 @@ function money(value) {
 
 function metricNumber(point, mode) {
   if (!point) return null;
-  const raw = mode === "share" ? point.share : point.firm_score;
+  const raw = mode === "share" ? point.share : (point.cumulative_score ?? point.firm_score);
   const n = Number(raw);
   return Number.isFinite(n) ? n : null;
 }
@@ -78,8 +78,8 @@ export function ScoreGauge({ value, opening, delta, roundLabel, rank, advantage,
     <section className="dash-gauge-card" aria-label="Firm index gauge">
       <div className="dash-card-heading">
         <div>
-          <p className="dash-eyebrow">Firm index</p>
-          <h2>Where the firm stands</h2>
+          <p className="dash-eyebrow">Performance index</p>
+          <h2>{rank && advantage === "Cumulative" ? "Cumulative performance index" : "Opening position"}</h2>
         </div>
         <span className="dash-round-chip">{roundLabel}</span>
       </div>
@@ -114,7 +114,7 @@ export function ScoreGauge({ value, opening, delta, roundLabel, rank, advantage,
       <div className="dash-gauge-foot">
         <span>Opening {pct(opening)}</span>
         {delta != null && Number.isFinite(Number(delta)) ? (
-          <span className={Number(delta) >= 0 ? "dash-up" : "dash-down"}>{signedPct(delta)} vs last round</span>
+          <span className={Number(delta) >= 0 ? "dash-up" : "dash-down"}>{signedPct(delta)} this round</span>
         ) : null}
       </div>
       {note ? <p className="dash-muted dash-small">{note}</p> : null}
@@ -179,10 +179,10 @@ export function MultiFirmTrendChart({ competition }) {
     return { name: current.name, point, value: metricNumber(point, mode), isCurrent: current.is_current_team };
   }, [series, mode]);
   const readout = hover || defaultReadout;
-  const title = mode === "share" ? "Market share by round — every firm" : "Firm index by round — all firms";
+  const title = mode === "share" ? "Market share by round — every firm" : "Cumulative index by round";
   const note = mode === "share"
     ? "Weighted market share across the four segments, including the two non-player incumbents."
-    : "Opening position at round 0, then each closed round. Incumbents do not receive a firm index; switch to Market share to include them.";
+    : "Round 0 shows the opening position. The cumulative index averages completed rounds from round 1 onward.";
 
   const toggle = (next) => {
     setMode(next);
@@ -199,7 +199,7 @@ export function MultiFirmTrendChart({ competition }) {
           <p className="dash-muted dash-small">{note}</p>
         </div>
         <div className="dash-toggle" role="group" aria-label="Trend metric">
-          <button type="button" className={mode === "score" ? "is-on" : ""} aria-pressed={mode === "score"} onClick={() => toggle("score")}>Firm index</button>
+          <button type="button" className={mode === "score" ? "is-on" : ""} aria-pressed={mode === "score"} onClick={() => toggle("score")}>Cumulative index</button>
           <button type="button" className={mode === "share" ? "is-on" : ""} aria-pressed={mode === "share"} onClick={() => toggle("share")}>Market share</button>
         </div>
       </div>
@@ -312,7 +312,7 @@ export function FirmBarChart({ competition }) {
     const last = [...(entry.points || [])].reverse().find((point) => Number.isFinite(Number(point.firm_score)));
     return { ...entry, last };
   }).filter((entry) => entry.last);
-  teams.sort((a, b) => Number(b.last.firm_score) - Number(a.last.firm_score));
+  teams.sort((a, b) => (a.last.rank - b.last.rank) || Number(b.last.firm_score) - Number(a.last.firm_score));
   const latestRound = competition.latest?.round || 0;
   return (
     <section className="dash-bars-card" aria-label="Firm index bar chart">
@@ -320,12 +320,12 @@ export function FirmBarChart({ competition }) {
         <div>
           <p className="dash-eyebrow">Market position</p>
           <h2>Industry Overview</h2>
-          <p className="dash-muted dash-small">{latestRound ? `Firm index after round ${latestRound}; every student firm on the same scale.` : "Opening firm index; every student firm on the same scale."} Your firm is highlighted.</p>
+          <p className="dash-muted dash-small">{latestRound ? `Cumulative index through round ${latestRound}.` : "Opening firm index; every student firm on the same scale."} Your firm is highlighted.</p>
         </div>
       </div>
       <div className="dash-bars" role="img" aria-label="Firm index by firm">
         {teams.map((entry, index) => {
-          const value = clamp01(entry.last.firm_score);
+          const value = clamp01(entry.last.cumulative_score ?? entry.last.firm_score);
           const color = entry.is_current_team ? "#0C66E4" : SERIES_COLORS[(index + 2) % SERIES_COLORS.length];
           return (
             <div key={entry.key} className={`dash-bar-row${entry.is_current_team ? " is-you" : ""}`}>
@@ -518,13 +518,13 @@ export default function CompetitionDashboardCharts({ competition, onOpenReports 
     <div className="dash-charts">
       <div className="dash-hero-grid">
         <ScoreGauge
-          value={currentScore}
+          value={latest?.cumulative_score ?? currentScore}
           opening={baseline.opening_index ?? baseline.common_index}
-          delta={scoreDelta}
+          delta={history.length > 1 ? scoreDelta : null}
           roundLabel={roundLabel}
           rank={rank}
-          advantage={latest?.competitive_advantage?.label || ""}
-          note={latest ? latest.competitive_advantage?.summary || "" : ""}
+          advantage={latest ? "Cumulative" : "Opening"}
+          note={latest ? "Latest round " + pct(currentScore) + " · Each completed round counts equally." : ""}
         />
         <MultiFirmTrendChart competition={competition} />
       </div>
@@ -554,7 +554,7 @@ export default function CompetitionDashboardCharts({ competition, onOpenReports 
             <div><span>Revenue</span><strong>{money(revenue)}</strong></div>
             <div><span>Operating profit</span><strong>{money(operatingProfit)}</strong></div>
             <div><span>Market share</span><strong>{pct(currentShare)}</strong>{shareDelta != null ? <em className={shareDelta >= 0 ? "dash-up" : "dash-down"}>{signedPct(shareDelta)}</em> : null}</div>
-            <div><span>Rank</span><strong>{rank ? `#${rank}` : "—"}</strong></div>
+            <div><span>Overall rank</span><strong>{rank ? `#${rank}` : "—"}</strong></div>
           </div>
         </section>
         <FirmBarChart competition={competition} />

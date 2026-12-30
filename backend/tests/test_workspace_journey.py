@@ -274,7 +274,20 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 def grade(report):
                     return next(x for x in report["teams"] if x["team_id"] == team)
 
-                assert grade(report)["final_grade"] == round(outcomes[-1]["score"], 6)
+                expected = sum(r["score"] for r in outcomes) / 10
+                assert report["config"]["rounds_mode"] == "average"
+                assert grade(report)["final_grade"] == round(expected, 6)
+                assert outcomes[-1]["cumulative_score"] == expected
+                await go("")
+                card = page.locator(".dash-gauge-card")
+                await card.get_by_text("Cumulative performance index").wait_for()
+                assert f"{expected * 100:.1f}%" in await card.inner_text()
+                assert f"rank {grade(report)['rank']}" in await card.inner_text()
+                assert f"Latest round {outcomes[-1]['score'] * 100:.1f}%" in await card.inner_text()
+                board = page.locator(".dash-bar-row.is-you")
+                assert f"{expected * 100:.1f}%" in await board.inner_text()
+                assert int(await board.locator(".dash-bar-rank").inner_text()) == grade(report)["rank"]
+                assert not errors, errors
                 config = {
                     key: 0.25
                     for key in (
@@ -300,6 +313,8 @@ def test_workspace_journey(tmp_path, monkeypatch):
                     if r["team_name"] == "Team A"
                 )
                 assert float(row["final_grade"]) == expected
+                assert round(float(row["cumulative_index"]), 6) == expected
+                assert int(row["overall_rank"]) == grade(report)["rank"]
                 assert float(row["final_realised_value"]) == outcomes[-1]["score"]
                 assert row["comparison_group"] == report["comparison_group"]
             except Exception:

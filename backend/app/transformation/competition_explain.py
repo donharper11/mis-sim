@@ -231,10 +231,14 @@ def explain_attributes(record: dict[str, Any]) -> str:
 
 
 def firm_report(pack: dict[str, Any], record: dict[str, Any]) -> str:
+    standing = (
+        f"Cumulative index {record['cumulative_score']:.4f} overall rank {record['rank']}"
+        if "cumulative_score" in record else f"Rank {record.get('rank')}"
+    )
     sections = [
         f"=== {record['firm_name']} R{record['round']} ({record['strategy']}; "
         f"objectives {', '.join(record['objectives'])}) ===",
-        f"Firm score {record['firm_score']:.4f} rank {record.get('rank')} "
+        f"Firm score {record['firm_score']:.4f} {standing} "
         f"competitive {record.get('competitive_advantage', {}).get('label')} "
         f"share {_pct(record['share'])} revenue ${record['kpis']['revenue_growth']:.2f}M "
         f"op margin {_pct(record['kpis']['op_margin'])}",

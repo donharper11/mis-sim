@@ -57,7 +57,8 @@ const groups = {
     ["Customer", "customer", points],
     ["Internal processes", "internal", points],
     ["Learning and growth", "learning", points],
-    ["Overall", "score", points],
+    ["Round index", "score", points],
+    ["Cumulative index", "cumulative_score", points],
   ],
 };
 
@@ -250,7 +251,7 @@ export default function ImplementationResults({ rows, history, names, actions })
       <p>
         Invoice controls combine correct automation (40%), safe handling to date (40%) and time savings (20%).
         Project fees reduce cash, the IT budget and income after change expenses. Operating profit excludes these
-        fees. Deployment earns no direct points. Each perspective contributes 25% to the overall score.
+        fees. Deployment earns no direct points. Each perspective contributes 25% to the round index. The cumulative index averages every completed round from Round 1.
       </p>
     </details>
   );

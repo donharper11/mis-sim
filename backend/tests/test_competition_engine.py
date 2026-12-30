@@ -630,3 +630,17 @@ def test_company_opening_portfolios_genuine_baseline_and_profile_rules():
     assert all(team.opening_profile == "" for team in neutral.teams)
     assert neutral.teams[0].baseline_score["firm_score"] != pytest.approx(
         neutral.teams[1].baseline_score["firm_score"])
+
+
+def test_cumulative_leader_survives_a_lost_quarter():
+    from app.transformation.competition_scoring import standings
+
+    histories = {
+        "steady": [{"firm_score": 0.9}, {"firm_score": 0.5, "share": 0.3}],
+        "late": [{"firm_score": 0.2}, {"firm_score": 0.8, "share": 0.4}],
+        "peer": [{"firm_score": 0.6}, {"firm_score": 0.4, "share": 0.2}],
+    }
+    board = standings(histories)
+    assert board["steady"] == dict(cumulative_score=0.7, round_rank=2, rank=1)
+    assert board["late"] == dict(cumulative_score=0.5, round_rank=1, rank=2)
+    assert board["peer"]["rank"] == 3

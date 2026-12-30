@@ -2690,6 +2690,15 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
 
     team_records = [records_by_team[team.key] for team in section.teams]
     scoring.rank_teams(pack, team_records)
+    if t > 0:
+        histories = {
+            team.key: [r for r in team.records if r["round"] > 0] + [records_by_team[team.key]]
+            for team in section.teams
+        }
+        if any([r["round"] for r in rows] != list(range(1, t + 1)) for rows in histories.values()):
+            raise DecisionError("Incomplete competitive score history")
+        for key, standing in scoring.standings(histories).items():
+            records_by_team[key].update(standing)
     for team in section.teams:
         record = records_by_team[team.key]
         record["value_ledger"] = scoring.capability_value_ledger(pack, record)

@@ -239,6 +239,12 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         if competition_mode and content["competition"].get(operations.SETTING) == operations.CONTROL_PROFILE
         else None,
     )
+    if competition_mode and view["competition"]["latest"]:
+        for entry in view["competition"]["industry_board"]:
+            if entry["kind"] == "team" and entry["team_id"] in records:
+                team_id = entry["team_id"]
+                records[team_id] = dict(records[team_id], cumulative_score=entry["cumulative_score"],
+                                        rank=entry["rank"])
     view["industry"] = build_industry(
         content,
         teams=[{"team_id": row.id, "name": row.name, "strategy": labels.get(row.id, "")} for row in teams],

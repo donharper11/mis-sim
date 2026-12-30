@@ -721,7 +721,7 @@ class GradeConfigIn(BaseModel):
     weight_customer: float
     weight_internal_process: float
     weight_learning_growth: float
-    rounds_mode: str = "final"
+    rounds_mode: str = "average"
 
 
 class GradeOverrideIn(BaseModel):

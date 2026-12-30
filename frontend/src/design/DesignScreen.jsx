@@ -242,6 +242,11 @@ function dashboardLive(view) {
     round: latest?.round ?? null,
     currentRound: view?.round ?? null,
     firmScore: latest?.firm_score || "",
+    cumulative: view?.competition?.latest?.cumulative_score,
+    overallRank: view?.competition?.latest?.rank,
+    change: view?.competition?.history?.length > 1
+      ? (view.competition.latest.firm_score - view.competition.history.at(-2).firm_score) * 100
+      : null,
     revenue: revenue?.text || "",
     perspectives: latest?.perspectives || [],
     baseline,

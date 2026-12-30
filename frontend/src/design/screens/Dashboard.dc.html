@@ -123,7 +123,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <section aria-label="{{scorecardLabel}}" style="display:flex;flex-direction:column;gap:14px;max-width:1240px">
 <sc-if value="{{showClosed}}" hint-placeholder-val="{{ false }}">
 <div style="padding:10px 14px;border:1px solid #DCDFE4;border-radius:7px;background:#F7F8FA;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline">
-<span style="font-size:13px;color:#44546F">Firm score <strong style="font-size:16px;color:#172B4D">{{firmScore}}</strong></span>
+<span style="font-size:13px;color:#44546F">Latest round <strong style="font-size:16px;color:#172B4D">{{firmScore}}</strong> {{changeText}}</span>
 <span style="font-size:13px;color:#44546F">Revenue <strong style="font-size:16px;color:#172B4D">{{revenue}}</strong></span>
 <sc-for list="{{perspectives}}" as="p"><span style="font-size:13px;color:#44546F">{{p.name}} <strong style="color:#172B4D">{{p.text}}</strong></span></sc-for>
 </div>
@@ -166,7 +166,7 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:12px;align-items:stretch">
 <section class="dc-card" aria-label="Performance index" style="background:#172B4D;color:#fff;border-color:#172B4D;min-height:188px;justify-content:space-between">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-<div><div style="font-size:15px;font-weight:700">Performance index</div><div style="font-size:11px;color:#B3B9C4">Four perspectives, weighted</div></div>
+<div><div style="font-size:15px;font-weight:700">{{indexTitle}}</div><div style="font-size:11px;color:#B3B9C4">{{indexSubtitle}}</div></div>
 <svg width="74" height="74" viewBox="0 0 84 84" role="img" aria-label="Performance index {{indexValue}} out of 100"><circle cx="42" cy="42" r="36" fill="none" stroke="#2C3E5D" stroke-width="10"></circle><circle cx="42" cy="42" r="36" fill="none" stroke="#4BCE97" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{indexDash}}" transform="rotate(-90 42 42)"></circle></svg>
 </div>
 <div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums">{{indexValue}}</span><span style="font-size:13px;color:#B3B9C4">/ 100</span></div>
@@ -228,8 +228,8 @@ input[type=text],select,textarea{border-color:#C7CCD4!important;border-radius:3p
 </section>
 <section aria-label="Industry board" class="dc-card" style="padding:0;overflow:hidden;min-height:360px">
 <div style="padding:12px 16px;border-bottom:1px solid #DCDFE4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline"><h2 style="margin:0;font-size:15px;font-weight:700">Industry board</h2><span style="font-size:11px;color:#5E6B81">{{companyCount}} companies · {{industryLabel}}</span></div>
-<div style="overflow-x:auto"><table class="grid" style="min-width:700px"><thead><tr><th scope="col">Rank</th><th scope="col">Company</th><th scope="col">Strategy</th><th scope="col" class="num">Market share</th><th scope="col" class="num">Revenue</th><th scope="col" class="num">Firm score</th><th scope="col">Status</th></tr></thead>
-<tbody><sc-for list="{{companies}}" as="c"><tr style="background:{{c.bg}};font-weight:{{c.fw}}"><td>{{c.rankText}}</td><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dc-tile" style="width:24px;height:24px;border-radius:6px;background:{{c.avatarBg}};color:{{c.avatarFg}};font-size:9px">{{c.initials}}</span>{{c.name}}</span></td><td>{{c.strategy}}</td><td class="num">{{c.shareText}}</td><td class="num">{{c.revenueText}}</td><td class="num">{{c.scoreText}}</td><td><span class="dc-chip" style="background:{{c.statusBg}};color:{{c.statusFg}}"><span class="dc-dot {{c.statusDot}}"></span>{{c.status}}</span></td></tr></sc-for></tbody></table></div>
+<div style="overflow-x:auto"><table class="grid" style="min-width:700px"><thead><tr><th scope="col">Rank</th><th scope="col">Company</th><th scope="col">Strategy</th><th scope="col" class="num">Market share</th><th scope="col" class="num">Revenue</th><th scope="col" class="num">Cumulative / 100</th><th scope="col" class="num">Latest round</th><th scope="col">Status</th></tr></thead>
+<tbody><sc-for list="{{companies}}" as="c"><tr style="background:{{c.bg}};font-weight:{{c.fw}}"><td>{{c.rankText}}</td><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dc-tile" style="width:24px;height:24px;border-radius:6px;background:{{c.avatarBg}};color:{{c.avatarFg}};font-size:9px">{{c.initials}}</span>{{c.name}}</span></td><td>{{c.strategy}}</td><td class="num">{{c.shareText}}</td><td class="num">{{c.revenueText}}</td><td class="num">{{c.overallText}}</td><td class="num">{{c.scoreText}}</td><td><span class="dc-chip" style="background:{{c.statusBg}};color:{{c.statusFg}}"><span class="dc-dot {{c.statusDot}}"></span>{{c.status}}</span></td></tr></sc-for></tbody></table></div>
 </section>
 </div>
 </sc-if>
@@ -524,11 +524,12 @@ class Component extends DCLogic {
     var perspByName = {};
     ((live && live.perspectives) || []).forEach(function (p) { if (p && p.name) perspByName[p.name] = p; });
     var sc = base && base.scorecard ? base.scorecard : { index: 0, perspectives: [] };
-    var indexNumber = closed && live.firmScore ? numOf(live.firmScore) : Number((Number(sc.index || 0) * 100).toFixed(1));
+    var cumulative = closed && live.cumulative != null;
+    var indexNumber = cumulative ? live.cumulative * 100 : closed && live.firmScore ? numOf(live.firmScore) : Number((Number(sc.index || 0) * 100).toFixed(1));
     indexNumber = Math.max(0, Math.min(100, indexNumber));
     var C = 2 * Math.PI * 36;
     var dash = function (v) { return (Math.max(0, Math.min(100, v)) / 100 * C).toFixed(1) + ' ' + C.toFixed(1); };
-    var indexNote = closed ? ('After round ' + live.round + ' · from the four perspectives') : 'Opening position · four perspectives weighted';
+    var indexNote = cumulative ? ('Overall rank #' + live.overallRank + ' · through round ' + live.round) : closed ? ('After round ' + live.round + ' · from the four perspectives') : 'Opening position · four perspectives weighted';
     var perspectiveCards = ((sc && sc.perspectives) || []).map(function (p) {
       var pc = pcol[p.key] || ['#5E6B81', '#F1F2F4', '#44546F', 'PER'];
       var liveP = perspByName[p.name];
@@ -582,7 +583,7 @@ class Component extends DCLogic {
     });
     var shareGradient = segments.length ? ('conic-gradient(' + segments.join(', ') + ')') : 'conic-gradient(#DCDFE4 0 100%)';
     var yourRow = companies.filter(function (c) { return c.is_you; })[0];
-    var industryNote = companies.length ? (closed ? ('Results after round ' + live.round) : ('Round ' + (live.currentRound || 1) + ' open · every company starts from the same baseline')) : '';
+    var industryNote = companies.length ? (closed ? ('Results after round ' + live.round) : ('Round ' + (live.currentRound || 1) + ' open · opening positions before competitive scoring')) : '';
     var initialsOf = function (name) { return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); };
     var liveTabs = [['scorecard', 'Scorecard'], ['performance', 'Performance'], ['industry', 'Industry']].map(function (x) { var on = liveTab === x[0]; return { label: x[1], sel: on ? 'true' : 'false', fg: on ? '#0C66E4' : '#44546F', bd: on ? '#0C66E4' : 'transparent', go: function () { self.setState({ liveTab: x[0] }); } }; });
     var ca = live && live.competitiveAdvantage ? live.competitiveAdvantage : null;
@@ -633,6 +634,9 @@ class Component extends DCLogic {
       liveTabs: liveTabs,
       scorecardLabel: closed ? 'Round result' : 'Scorecard',
       isScorecard: liveTab === 'scorecard', isPerformance: liveTab === 'performance', isIndustry: liveTab === 'industry',
+      indexTitle: cumulative ? 'Cumulative performance index' : 'Performance index',
+      indexSubtitle: cumulative ? 'Equal weight for each completed round' : 'Four perspectives, weighted',
+      changeText: closed && live.change != null ? ('(' + (live.change > 0 ? '+' : '') + live.change.toFixed(2) + ' pts vs prior round)') : '',
       indexValue: indexNumber.toFixed(1), indexDash: dash(indexNumber), indexNote: indexNote,
       perspectiveCards: perspectiveCards, bigNumbers: bigNumbers,
       hasTrend: hasTrend, trendPoints: trendPoints, trendDots: trendDots, trendNote: trendNote,
@@ -645,7 +649,7 @@ class Component extends DCLogic {
         var pal = c.is_you ? ['#0C66E4', '#FFFFFF'] : [col, '#FFFFFF'];
         if (c.kind === 'Incumbent') pal = ['#F1F2F4', '#44546F'];
         var st = c.is_you ? ['#E9F2FF', '#0055CC', 'blue'] : (c.kind === 'Incumbent' ? ['#F1F2F4', '#44546F', 'slate'] : ['#DCFFF1', '#216E4E', '']);
-        return { rankText: c.rank_text || '—', name: c.name, strategy: c.strategy || '', shareText: c.share_text || '—', revenueText: c.revenue_text || '—', scoreText: c.firm_score_text || '—', status: c.status || '', initials: initialsOf(c.name), avatarBg: pal[0], avatarFg: pal[1], statusBg: st[0], statusFg: st[1], statusDot: st[2], bg: c.is_you ? '#E9F2FF' : '#fff', fw: c.is_you ? '700' : '400' };
+        return { rankText: c.rank_text || '—', name: c.name, strategy: c.strategy || '', shareText: c.share_text || '—', revenueText: c.revenue_text || '—', overallText: c.cumulative_score == null ? '—' : (c.cumulative_score * 100).toFixed(2), scoreText: c.firm_score_text || '—', status: c.status || '', initials: initialsOf(c.name), avatarBg: pal[0], avatarFg: pal[1], statusBg: st[0], statusFg: st[1], statusDot: st[2], bg: c.is_you ? '#E9F2FF' : '#fff', fw: c.is_you ? '700' : '400' };
       }),
       pageDesc: live ? 'Firm score, revenue, and the four perspectives.' : 'How Quellis is doing: the balanced scorecard, the plant and offices right now, and the reports for each round.',
       resultRound: closed ? ('Results for round ' + live.round) : '',

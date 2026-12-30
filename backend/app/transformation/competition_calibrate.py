@@ -147,7 +147,7 @@ def _roster_scripts(roster: list[Any]) -> dict[str, str]:
 
 
 def _winner(section) -> str:
-    return max(section.teams, key=lambda team: team.records[-1]["firm_score"]).key
+    return min(section.teams, key=lambda team: team.records[-1]["rank"]).key
 
 
 def _segment_leaders(section) -> list[dict[str, Any]]:

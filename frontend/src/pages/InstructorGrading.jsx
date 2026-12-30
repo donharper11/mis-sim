@@ -32,7 +32,7 @@ export default function InstructorGrading() {
     weight_customer: 0.25,
     weight_internal_process: 0.25,
     weight_learning_growth: 0.25,
-    rounds_mode: "final",
+    rounds_mode: "average",
   });
   const [editOverride, setEditOverride] = useState(null);
   const loadSerial = useRef(0);
@@ -200,7 +200,7 @@ export default function InstructorGrading() {
             <section className="setup-card" aria-labelledby="weights-heading">
               <h3 id="weights-heading">Grade configuration</h3>
               {state.grades?.comparison_group && <p role="note">Compare grades only within the same group. Match the case, rules, market size, support and grading period.<br/><strong>{state.grades.comparison_group}</strong></p>}
-              {firmScore && <p>Weights do not apply. The grade is the stored firm score.</p>}
+              {firmScore && <p>Standings average all completed rounds from Round 1. The grading mode and manual overrides affect grades only.</p>}
               <form onSubmit={saveConfig} className="setup-inline-form" style={{ flexWrap: "wrap", gap: "0.5rem" }}>
                 {!firmScore && <>
                   <label>Financial<input type="number" step="0.01" min="0" max="1" value={weights.weight_financial} onChange={(e) => setWeights({ ...weights, weight_financial: parseFloat(e.target.value) || 0 })} style={{ width: "5rem" }} /></label>
@@ -211,7 +211,7 @@ export default function InstructorGrading() {
                 <label>Mode
                   <select value={weights.rounds_mode} onChange={(e) => setWeights({ ...weights, rounds_mode: e.target.value })}>
                     <option value="final">Final round</option>
-                    <option value="average">Average all rounds</option>
+                    <option value="average">Cumulative average</option>
                   </select>
                 </label>
                 {!firmScore && !weightsValid && <span style={{ color: "var(--status-danger-text)" }}>Weights must sum to 1.0 (current: {weightsSum.toFixed(4)})</span>}
@@ -231,7 +231,8 @@ export default function InstructorGrading() {
                       <tr>
                         <th className="sticky-team">Team</th>
                         <th>Strategy</th>
-                        <th>Realised value</th>
+                        {firmScore && <><th>Overall rank</th><th>Cumulative index</th></>}
+                        <th>{firmScore ? "Latest round" : "Realised value"}</th>
                         <th>Financial</th>
                         <th>Customer</th>
                         <th>{firmScore ? "Internal" : "Internal process"}</th>
@@ -256,6 +257,7 @@ export default function InstructorGrading() {
                             </button>
                           </td>
                           <td>{team.strategy || "\u2014"}</td>
+                          {firmScore && <><td>{team.rank ?? "—"}</td><td>{fmt(team.cumulative_score)}</td></>}
                           <td>{fmt(team.final_realised_value)}</td>
                           <td>{fmt(team.scorecard?.financial)}</td>
                           <td>{fmt(team.scorecard?.customer)}</td>

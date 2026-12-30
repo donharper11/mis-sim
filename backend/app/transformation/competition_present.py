@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from app.transformation import competition_explain as explain, invoice_register
+from app.transformation import competition_explain as explain, invoice_register, competition_scoring
 from app.transformation import score_evidence, operations, workspace, portfolio, implementation
 from app.transformation.competition import DecisionError, COMPANY_OPENING_PROFILES, new_section, section_from_state
 
@@ -348,12 +348,20 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         raise DecisionError("No operating records for this team")
 
     through = round_number if completed else round_number - 1
-    closed_rows = sorted((r for r in rows if int(r.round) <= through), key=lambda r: int(r.round))
+    closed_rows = sorted((r for r in rows if 0 < int(r.round) <= through), key=lambda r: int(r.round))
+    # Reconstruct the same standings for older closes without changing stored results.
+    series = {}
+    standings = {}
+    for row in closed_rows:
+        for key, result in (row.results or {}).items():
+            if isinstance(result, dict) and isinstance(result.get("record"), dict):
+                series.setdefault(key, []).append(result["record"])
+        standings[int(row.round)] = competition_scoring.standings(series)
     history = []
     for row in closed_rows:
         result = (row.results or {}).get(current_key)
         if isinstance(result, dict) and isinstance(result.get("record"), dict):
-            history.append((int(row.round), result["record"]))
+            history.append((int(row.round), {**result["record"], **standings[int(row.round)][current_key]}))
     inherited = [(r["round"], r) for r in content.get("_legacy_records", {}).get(current_key, [])]
     previous = inherited[-1][1] if inherited else None
     latest = history[-1][1] if history else None
@@ -364,7 +372,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
     for row in closed_rows:
         for key, result in (row.results or {}).items():
             if isinstance(result, dict) and isinstance(result.get("record"), dict):
-                latest_records[int(key)] = result["record"]
+                latest_records[int(key)] = {**result["record"], **standings[int(row.round)][key]}
     board = []
     def _segment_rows(actor, record: dict[str, Any] | None) -> list[dict[str, Any]]:
         offers_runtime = (record or {}).get("segment_offers") or {}
@@ -402,6 +410,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "strategy": team.strategy,
             "strategy_label": strategy_labels.get(team_id, team.strategy) if isinstance(team_id, int) else team.strategy,
             "firm_score": record["firm_score"] if record else team.baseline_score["firm_score"],
+            "cumulative_score": record.get("cumulative_score") if record else None,
+            "round_rank": record.get("round_rank") if record else None,
             "rank": record["rank"] if record else (team.baseline_snapshot or {}).get("rank"),
             "competitive_advantage": record["competitive_advantage"] if record else (team.baseline_snapshot or {}).get("competitive_advantage"),
             "perspectives": record["perspectives"] if record else team.baseline_score["perspectives"],
@@ -489,6 +499,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "round": round_no,
             "firm_score": record.get("firm_score"),
             "rank": record.get("rank"),
+            "round_rank": record["round_rank"],
+            "cumulative_score": record["cumulative_score"],
             "competitive_advantage": record.get("competitive_advantage"),
             "perspectives": record.get("perspectives"),
             "kpis": record.get("kpis"),
@@ -508,6 +520,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "round": latest.get("round"),
             "firm_score": latest.get("firm_score"),
             "rank": latest.get("rank"),
+            "round_rank": latest["round_rank"],
+            "cumulative_score": latest["cumulative_score"],
             "competitive_advantage": latest.get("competitive_advantage"),
             "perspectives": latest.get("perspectives"),
             "kpis": latest.get("kpis"),
@@ -577,7 +591,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             score_points.append({
                 "round": int(row.round),
                 "firm_score": record.get("firm_score"),
-                "rank": record.get("rank"),
+                **standings[int(row.round)][str(team.key)],
                 "share": share_value,
             })
             share_points.append({"round": int(row.round), "share": share_value})

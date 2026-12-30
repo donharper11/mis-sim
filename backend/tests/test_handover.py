@@ -71,8 +71,20 @@ def test_handover(tmp_path, monkeypatch):
                     svc.lock(iid, team, t, resp.json()["revision"])
                 for team in headers:
                     svc.advance(iid, team, t, 1)
-                view = (await read())["competition"]
+                dashboard = await read()
+                view = dashboard["competition"]
                 assert len(view["history"]) == t
+                average = sum(r["firm_score"] for r in view["history"]) / t
+                assert view["latest"]["cumulative_score"] == average
+                company = next(c for c in dashboard["industry"]["companies"] if c["is_you"])
+                assert company["cumulative_score"] == average
+                assert company["rank"] == view["latest"]["rank"]
+                grades = await client.get(f"/api/instructor/instances/{iid}/grades", headers=owner)
+                assert grades.status_code == 200, grades.text[:200]
+                grade = next(r for r in grades.json()["teams"] if r["team_id"] == a)
+                assert grade["rank"] == company["rank"]
+                assert grade["final_grade"] == round(average, 6)
+                assert grade["final_realised_value"] == view["latest"]["firm_score"]
                 assert view["payables"]["workspace"]["through_round"] == t
                 assert not view["score_evidence"].get("unavailable")
                 periods = view["payables"]["periods"]

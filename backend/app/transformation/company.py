@@ -327,6 +327,7 @@ def build_industry(
             "share": share,
             "share_text": _percent(share),
             "revenue_text": format_measure(measures["revenue"], revenue) if revenue is not None else None,
+            "cumulative_score": record.get("cumulative_score") if record else None,
             "firm_score": firm,
             "firm_score_text": _percent(float(firm)) if isinstance(firm, (int, float)) else None,
             "rank": None,
@@ -334,7 +335,8 @@ def build_industry(
         })
 
     ranked = sorted([row for row in companies if isinstance(row["firm_score"], (int, float))],
-                    key=lambda row: (-float(row["firm_score"]), row["team_id"]))
+                    key=lambda row: (records[row["team_id"]]["rank"],) if row["cumulative_score"] is not None
+                    else (-float(row["firm_score"]), row["team_id"]))
     for position, row in enumerate(ranked, 1):
         row["rank"] = position
     if ranked:

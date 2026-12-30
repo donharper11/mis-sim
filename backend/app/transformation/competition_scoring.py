@@ -68,6 +68,23 @@ def _percentile(values: list[float], index: int) -> float:
     return _clamp((lower + 0.5 * equal) / (n - 1))
 
 
+def standings(histories: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, Any]]:
+    """Equal weight per course round. The caller supplies only competitive records."""
+    active = {key: rows for key, rows in histories.items() if rows}
+    scores = {key: sum(r["firm_score"] for r in rows) / len(rows) for key, rows in active.items()}
+
+    def ranks(values):
+        order = sorted(active, key=lambda k: (-values[k], -active[k][-1].get("share", 0), k))
+        return {key: i for i, key in enumerate(order, 1)}
+
+    current = ranks({key: rows[-1]["firm_score"] for key, rows in active.items()})
+    overall = ranks(scores)
+    return {
+        key: dict(cumulative_score=scores[key], rank=overall[key], round_rank=current[key])
+        for key in active
+    }
+
+
 def rank_teams(pack: dict[str, Any], records: list[dict[str, Any]]) -> None:
     """Set rank, peer percentiles and competitive advantage on team records."""
     if not records:

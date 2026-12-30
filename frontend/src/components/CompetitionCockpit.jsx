@@ -161,7 +161,7 @@ export function CompetitionDebrief({ transformation, instanceId }) {
             <p className="cc-eyebrow">Debrief</p>
             <h2>Round {latest.round} · firm score {pct(latest.firm_score)}</h2>
             <p className="cc-muted">
-              {latest.competitive_advantage?.label || "Standing"} · rank {latest.rank ?? "—"} · share {pct(latest.share)} · revenue {money(latest.revenue)}
+              {latest.competitive_advantage?.label || "Standing"} · cumulative {pct(latest.cumulative_score)} · overall rank {latest.rank ?? "—"} · share {pct(latest.share)} · revenue {money(latest.revenue)}
             </p>
           </div>
           <div className="cc-tabs">
@@ -630,6 +630,7 @@ function StrategyFitPanel({ competition, transformation, instanceId, onData }) {
 
 export function IndustryBoard({ competition }) {
   const sorted = useMemo(() => [...(competition.industry_board || [])].sort((a, b) => {
+    if (a.rank != null && b.rank != null) return a.rank - b.rank;
     if (a.firm_score === null || a.firm_score === undefined) return 1;
     if (b.firm_score === null || b.firm_score === undefined) return -1;
     const scoreA = Number(a.firm_score) || 0;
@@ -660,7 +661,7 @@ export function IndustryBoard({ competition }) {
             <tr>
               <th>Firm</th><th>Type</th><th>Strategy</th>
               <th>Share start</th><th>Share now</th><th>Revenue</th><th>Op margin</th>
-              <th>Firm index</th><th>Rank / standing</th>
+              <th>Cumulative</th><th>Latest round</th><th>Overall rank / current standing</th>
             </tr>
           </thead>
           <tbody>
@@ -675,6 +676,7 @@ export function IndustryBoard({ competition }) {
                 <td>{pct(row.share)}</td>
                 <td>{row.revenue === null || row.revenue === undefined ? "—" : money(row.revenue)}</td>
                 <td>{row.op_margin === null || row.op_margin === undefined ? "—" : pct(row.op_margin)}</td>
+                <td>{row.cumulative_score == null ? "—" : pct(row.cumulative_score)}</td>
                 <td>{row.firm_score === null || row.firm_score === undefined ? "—" : pct(row.firm_score)}</td>
                 <td>{row.kind === "incumbent" ? "Non-player leader" : `${row.rank ? `#${row.rank}` : "—"} · ${row.competitive_advantage?.label || "—"}`}</td>
               </tr>
@@ -830,7 +832,7 @@ function ScoreExplanation({ competition, record, onKind }) {
     return (
       <div>
         <p className="cc-muted">
-          Firm score {pct(latest.firm_score)} · rank {latest.rank ?? "—"} · {latest.competitive_advantage?.label || "Standing"}.
+          Firm score {pct(latest.firm_score)} · cumulative {pct(latest.cumulative_score)} · overall rank {latest.rank ?? "—"} · {latest.competitive_advantage?.label || "Standing"}.
         </p>
         <div className="cc-bridge-cards">
           {Object.entries(latest.perspectives || {}).map(([key, value]) => (
@@ -857,7 +859,7 @@ function ScoreExplanation({ competition, record, onKind }) {
         </table>
         <h4>Standing</h4>
         <p className="cc-muted">
-          Rank {latest.rank ?? "—"} · {latest.competitive_advantage?.label || "—"} · share {pct(latest.share)} ·
+          Overall rank {latest.rank ?? "—"} · {latest.competitive_advantage?.label || "—"} · share {pct(latest.share)} ·
           {" "}market pool demand {num(latest.ops?.demand_potential, 1)} MWh · sold {num(latest.ops?.sold, 1)} MWh.
         </p>
       </div>

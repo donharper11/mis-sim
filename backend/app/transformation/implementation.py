@@ -608,7 +608,10 @@ def view(firm, commands, history):
         history=[],
         pending=[d for d in commands if d["op"] == "model_implementation"],
     )
-    result["outcomes"] = [observe(record) for _, record in history]
+    result["outcomes"] = [
+        dict(observe(record), cumulative_score=record.get("cumulative_score"))
+        for _, record in history
+    ]
     for period, record in history:
         for action in record.get(STATE, {}).get("events", []):
             result["history"].append(dict(action, round=period))

@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.grading import GradeConfig, GradeOverride
 from app.models.platform import Course, Section, SimulationInstance, Team
 from app.round.models import RoundResult, TeamStateRow
-from app.transformation import operations
+from app.transformation import operations, competition_scoring
 
 
 BSC_DIMS = ("financial", "customer", "internal_process", "learning_growth")
@@ -101,11 +101,11 @@ def _average_scorecards(results: list[dict]) -> dict[str, float]:
     return {dim: totals[dim] / count for dim in BSC_DIMS}
 
 
-async def get_config(session: AsyncSession, instance_id: int) -> dict[str, Any]:
+async def get_config(session: AsyncSession, instance_id: int, *, default_mode: str = "average") -> dict[str, Any]:
     """Return the grade config for the instance, or defaults."""
     row = await session.get(GradeConfig, instance_id)
     if row is None:
-        return {**DEFAULT_WEIGHTS, "rounds_mode": "final"}
+        return {**DEFAULT_WEIGHTS, "rounds_mode": default_mode}
     return {
         "weight_financial": row.weight_financial,
         "weight_customer": row.weight_customer,
@@ -135,7 +135,6 @@ def comparison_group(instance, size, mode, rounds):
 
 async def get_team_grades(session: AsyncSession, instance_id: int) -> dict[str, Any]:
     """Compute the full grade read model for an instance."""
-    config = await get_config(session, instance_id)
 
     # Fetch all teams for this instance
     teams = list((await session.scalars(
@@ -144,13 +143,22 @@ async def get_team_grades(session: AsyncSession, instance_id: int) -> dict[str, 
 
     # Fetch all round results for this instance
     results = list((await session.scalars(
-        select(RoundResult).where(RoundResult.instance_id == instance_id).order_by(RoundResult.round)
+        select(RoundResult).where(RoundResult.instance_id == instance_id, RoundResult.round > 0).order_by(RoundResult.round)
     )).all())
 
     # Group results by team_id
     results_by_team: dict[int, list[dict]] = {}
     for result in results:
         results_by_team.setdefault(result.team_id, []).append(result.payload)
+
+    # Preserve the original default for legacy scorecard-only results.
+    histories = {}
+    for team_id, payloads in results_by_team.items():
+        records = [_transformation_record(payload) for payload in payloads]
+        if all(record is not None for record in records):
+            histories[str(team_id)] = records
+    config = await get_config(session, instance_id, default_mode="final" if results and not histories else "average")
+    standings = competition_scoring.standings(histories)
 
     # Fetch overrides
     overrides = list((await session.scalars(
@@ -206,6 +214,7 @@ async def get_team_grades(session: AsyncSession, instance_id: int) -> dict[str, 
         team_grades.append({
             "team_id": team.id,
             "team_name": team.name,
+            **standings.get(str(team.id), {}),
             "strategy": strategy,
             "final_realised_value": final_realised_value,
             "scorecard": scorecard if scorecard else {dim: None for dim in BSC_DIMS},
@@ -230,6 +239,8 @@ async def get_team_grades(session: AsyncSession, instance_id: int) -> dict[str, 
     else:
         grade_source = "scorecard"
 
+    if standings:
+        team_grades.sort(key=lambda team: team.get("rank", len(teams) + 1))
     return {
         "instance_id": instance_id,
         "config": config,
@@ -280,6 +291,7 @@ async def export_csv(session: AsyncSession, instance_id: int) -> tuple[str, str]
         "financial", "customer", "internal_process", "learning_growth",
         "instructor_override", "final_grade", "override_reason",
         *(["comparison_group"] if group else []),
+        *(["cumulative_index", "overall_rank", "grading_mode"] if grades_data["grade_source"] == "firm_score" else []),
     ])
 
     for team in grades_data["teams"]:
@@ -296,6 +308,8 @@ async def export_csv(session: AsyncSession, instance_id: int) -> tuple[str, str]
             team["final_grade"] if team["final_grade"] is not None else "",
             team["override_reason"] or "",
             *([group] if group else []),
+            *([team.get("cumulative_score"), team.get("rank"), grades_data["config"]["rounds_mode"]]
+              if grades_data["grade_source"] == "firm_score" else []),
         ])
 
     return output.getvalue(), filename

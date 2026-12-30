@@ -50,7 +50,7 @@ class GradeConfig(Base):
     weight_customer: Mapped[float] = mapped_column(Float, default=0.25, nullable=False)
     weight_internal_process: Mapped[float] = mapped_column(Float, default=0.25, nullable=False)
     weight_learning_growth: Mapped[float] = mapped_column(Float, default=0.25, nullable=False)
-    rounds_mode: Mapped[str] = mapped_column(String(16), default="final", nullable=False)
+    rounds_mode: Mapped[str] = mapped_column(String(16), default="average", server_default="average", nullable=False)
     updated_by: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("user.id"),
