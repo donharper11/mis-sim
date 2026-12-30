@@ -171,7 +171,10 @@ def segment_potential(pack: dict[str, Any], seg: dict[str, Any], round_no: int) 
     return float(seg["base_units"]) * growth * season[(round_no - 1) % len(season)]
 
 
-def segment_utility(seg: dict[str, Any], attrs: dict[str, float]) -> float:
+def segment_utility(seg: dict[str, Any], attrs: dict[str, float], service_target=False) -> float:
+    # Service beyond a buyer's requirement earns no further preference or penalty.
+    if service_target:
+        attrs = dict(attrs, service=min(attrs.get("service", 0.0), seg["ideals"]["service"]))
     return sum(float(w) * (1.0 - abs(float(attrs.get(f, 0.0)) - float(seg["ideals"][f])))
                for f, w in seg["weights"].items())
 
@@ -1820,10 +1823,13 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if calibrated:
             value = fw["operating_value"] = operating_value.experience(team.records[-1], E)
             value.update(operating_value.work(E))
-            # Center service on the established market baseline at 80% reliable supply.
             service_closure = clamp(value["experience"] - .50, 0, 1)
             service_contrib = {}
-            service_attr = clamp(.30 + .60*(value["experience"]-.80),0,1)
+            if pack.get(operations.OPERATING_RETURNS):
+                # Match the NPS baseline. Experiences from 50% to 100% span the market scale.
+                service_attr = 2 * service_closure
+            else:
+                service_attr = clamp(.30 + .60*(value["experience"]-.80),0,1)
         innovation = clamp(0.15 + 0.36 * E.get("digital_twin", 0.0)
                            + 0.30 * E.get("innovation_pipeline", 0.0)
                            + 0.24 * E.get("servitization", 0.0)
@@ -1835,7 +1841,12 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         frac_y, contrib_y = _frac_and_contrib(
             {"production_execution": 0.45, "quality_spc": 0.35, "ai_vision_quality": 0.15,
              "process_automation": 0.08, "digital_twin": 0.05}, E)
-        drift_y = -0.003 * (t - 1) if (t > 1 and E.get("production_execution", 0.0) < 0.15) else 0.0
+        execution = E.get("production_execution", 0.0)
+        drift_y = -0.003 * max(0, t - 1)
+        if pack.get(operations.OPERATING_RETURNS):
+            drift_y *= 1 - execution
+        elif execution >= 0.15:
+            drift_y = 0.0
         yield_v = clamp(0.88 + 0.08 * frac_y + drift_y, 0.70, 0.97)
         kpis["yield"] = yield_v
         contribs["yield"] = {cap: 0.08 * val for cap, val in contrib_y.items()}
@@ -2073,10 +2084,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
     u_cur: dict[str, dict[str, float]] = {actor.key: {} for actor in actors}
     for seg in pack["segments"]:
         sk = seg["key"]
+        service_target = bool(pack.get(operations.OPERATING_RETURNS) and t > 0)
         for actor in actors:
             if actor.is_incumbent:
                 affinity = float(c["market"]["incumbent_affinity"]) * float(section.incumbent_opening_scale)
-                u_cur[actor.key][sk] = affinity * segment_utility(seg, actor.attributes)
+                u_cur[actor.key][sk] = affinity * segment_utility(seg, actor.attributes, service_target)
             else:
                 runtime_offer = firmware[actor.key]["segment_offers"][sk]
                 if float(runtime_offer.get("presence", 0.0)) <= 1e-9:
@@ -2085,7 +2097,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 proof = firmware[actor.key].get("market_evidence")
                 affinity = proof["affinity"][sk] if proof else strategy_affinity(pack, actor, sk)
                 u_cur[actor.key][sk] = (
-                    affinity * segment_utility(seg, runtime_offer["attrs"]) * float(runtime_offer["presence"])
+                    affinity * segment_utility(seg, runtime_offer["attrs"], service_target) * float(runtime_offer["presence"])
                     + float(runtime_offer.get("exclusive_bonus", 0.0))
                 )
     total_potential_cur = 0.0
@@ -2816,6 +2828,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.OPERATING_RETURNS: True} if section.pack.get(operations.OPERATING_RETURNS) else {}),
         **({operations.ERP_SHARING: True} if section.pack.get(operations.ERP_SHARING) else {}),
         **({market_evidence.SETTING: True} if section.pack.get(market_evidence.SETTING) else {}),
         **({operations.WORKLOAD_HOSTS: True} if section.pack.get(operations.WORKLOAD_HOSTS) else {}),
@@ -2836,6 +2849,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.OPERATING_RETURNS) != pack.get(operations.OPERATING_RETURNS):
+        raise DecisionError("Operating returns cannot change during a simulation.")
     if state.get(operations.ERP_SHARING) != pack.get(operations.ERP_SHARING):
         raise DecisionError("ERP sharing cannot change during a simulation.")
     if state.get(market_evidence.SETTING) != pack.get(market_evidence.SETTING):

@@ -88,9 +88,11 @@ def technology(stack, t):
     return []
 
 
-def run(job, native=True, *, observe=None, effects=None):
+def run(job, native=True, *, observe=None, effects=None, operating_returns=False):
     stack, strategy, objective, seat = job
-    block, state, h = json.loads(opening(market_rules=True, erp_sharing=native))
+    block, state, h = json.loads(opening(
+        market_rules=True, erp_sharing=native, operating_returns=operating_returns
+    ))
     section = competition.section_from_state(block, state, h)
     key = str(seat)
     rows = []

@@ -384,7 +384,8 @@ def model(pack, firm, record, supply, fill, prior=None):
             process_automation=0.08,
             digital_twin=0.05,
         )
-        - drift("production_execution", 0.003),
+        - (0.003 * max(0, record["round"] - 1) * (1 - cap.get("production_execution", 0))
+           if pack.get(operations.OPERATING_RETURNS) else drift("production_execution", 0.003)),
         0.70,
         0.97,
     )
@@ -669,6 +670,9 @@ def audit(section, firm, history):
                     if k == "nps"
                     else "6% adjusted for prior experience, fatigue and retention analytics"
                 )
+            if k == "yield" and pack.get(operations.OPERATING_RETURNS):
+                formula = ("88% plus process and quality effects. Each elapsed round costs 0.3 percentage "
+                           "points of yield. Effective production execution offsets that loss proportionally.")
             if k == "uptime" and pack.get(operations.WORKLOAD_HOSTS):
                 state = r.get("implementations", {})
                 host = state.get("workloads", {}).get("inventory")
@@ -718,6 +722,7 @@ def audit(section, firm, history):
                     ),
                     **({"market": dict(r["market_evidence"],
                         floor=r["economics"]["floor"], price=r["price_factor"],
+                        **({"service_target": True} if pack.get(operations.OPERATING_RETURNS) else {}),
                         strategy=pack["strategies"][r["strategy"]]["name"],
                         segments={seg["key"]:seg["name"] for seg in pack["segments"]})}
                         if k=="op_margin" and pack.get(market_evidence.SETTING) and t>0 and len(history)>1 else {}),

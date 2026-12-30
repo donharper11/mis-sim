@@ -43,6 +43,8 @@ function MarketEvidence({ market }) {
       <div key={label}><dt>{label}</dt><dd>{pct(value)}</dd></div>)}</dl>
     <p>Existing segment discounts averaged {pct(market.concessions)} of the reference price.
       These count toward the savings passed to customers. The minimum uses four quarters of operating costs.</p>
+    {market.service_target && <p>Service experience from 50% to 100% maps to the full range of buyer preferences.
+      Once a buyer’s service needs are met, better service earns no further preference from that buyer.</p>}
     <h4>Evidence from the prior two quarters</h4>
     <p>Returns {pct(market.damage)} · Estimated service including recovery {pct(market.service)} ·
       Innovation index {pct(market.innovation)}</p>

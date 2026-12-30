@@ -1,12 +1,15 @@
 """Reproduce the W14E comparison and trace each weighted measure to its close."""
 
+import argparse
 import csv
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from io import StringIO
 from itertools import product
 from math import isclose
 
+from app.transformation import operations
 from app.transformation.company_snapshot import download, snapshot
 from app.transformation.score_evidence import audit
 from scripts.w14e_stacks import NAMES, OBJECTIVE, STRATEGY, run
@@ -64,6 +67,9 @@ def observe(section, key, r):
         orders=sales["ordered_milli"] / 1000,
         **{"segment_" + k: v for k, v in r["demand_by_segment"].items()},
     )
+    if section.pack.get(operations.OPERATING_RETURNS):
+        execution = r["capabilities"].get("production_execution", 0)
+        metrics["yield_drift"] = -0.003 * (r["round"] - 1) * (1 - execution)
     if not isclose(
         0.88 + metrics["yield_boost"] + metrics["yield_drift"],
         r["kpis"]["yield"],
@@ -108,21 +114,25 @@ def reliable(t, key):
     return {key: {"receipt_conditions": {"integration": None}}} if t >= 6 else {}
 
 
-def replay(job):
+def replay(job, operating_returns=False):
     label, seat = job
     stack, i = CASES[label]
     rows = run(
         (stack, STRATEGY[i], OBJECTIVE[i], seat),
         observe=observe,
+        operating_returns=operating_returns,
         effects=reliable if label == "reliable_link" else None,
     )
     return [dict(case=label, **r) for r in rows]
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--operating-returns", action="store_true")
+    simulate = partial(replay, operating_returns=parser.parse_args().operating_returns)
     with ProcessPoolExecutor(8) as pool:
         for i, rows in enumerate(
-            pool.map(replay, product(CASES, range(1, len(NAMES) + 1)))
+            pool.map(simulate, product(CASES, range(1, len(NAMES) + 1)))
         ):
             if not i:
                 writer = csv.DictWriter(sys.stdout, fieldnames=rows[0])

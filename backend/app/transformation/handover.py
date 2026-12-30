@@ -14,7 +14,11 @@ def generate(content, specs):
     block = content["competition"]
     if block.get(operations.SETTING) != operations.CONTROL_PROFILE:
         raise DecisionError("Operating history requires invoice controls v9.")
-    section = engine.new_section(block, specs)
+    # The opening probe simulates R1 to seed the first historical score bridge.
+    # Keep it on the same terms as the four inherited quarters.
+    historical = dict(block)
+    returns = historical.pop(operations.OPERATING_RETURNS, False)
+    section = engine.new_section(historical, specs)
     section.pack = dict(section.pack, legacy_year=True)
     section.round_no = periods.FIRST - 1
     for firm in section.teams:
@@ -38,6 +42,8 @@ def generate(content, specs):
         )
     for actor in section.teams + section.incumbents:
         actor.share_history = {k: [v[-1]] for k, v in actor.share_history.items()}
+    if returns:
+        section.pack[operations.OPERATING_RETURNS] = True
     state = engine.section_to_state(section)
     engine.section_from_state(section.pack, state, records)
     return state, records

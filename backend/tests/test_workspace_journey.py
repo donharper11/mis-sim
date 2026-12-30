@@ -292,6 +292,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
                 assert "module migration v4" in report["comparison_group"]
+                assert "operating returns v1" in report["comparison_group"]
                 assert "ERP sharing v1" in report["comparison_group"]
                 assert "market evidence v1" in report["comparison_group"]
                 assert "workload hosts v1" in report["comparison_group"]

@@ -25,6 +25,7 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+OPERATING_RETURNS = "operating_returns_v1"
 ERP_SHARING = "erp_sharing_v1"
 WORKLOAD_HOSTS = "workload_hosts_v1"
 TRAINED_USE = "trained_use_v1"
@@ -162,10 +163,13 @@ def for_instance(content, instance):
                      implementation=settings.get("module_implementation", 0),
                      trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False),
                      market_rules=settings.get(market_evidence.SETTING, False),
+                     operating_returns=settings.get(OPERATING_RETURNS, False),
                      erp_sharing=settings.get(ERP_SHARING, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False):
+    if type(operating_returns) is not bool or (operating_returns and not erp_sharing):
+        raise DecisionError("Operating returns require enterprise ERP sharing.")
     if type(erp_sharing) is not bool or (erp_sharing and not market_rules):
         raise DecisionError("ERP sharing requires enterprise market rules.")
     if type(market_rules) is not bool or (market_rules and not workload_hosts):
@@ -219,6 +223,8 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
             block["module_implementation"] = implementation
     if workload_hosts:
         block = dict(block, **{WORKLOAD_HOSTS: True})
+    if operating_returns:
+        block = dict(block, **{OPERATING_RETURNS: True})
     if erp_sharing:
         block = dict(block, **{ERP_SHARING: True})
     if market_rules:
