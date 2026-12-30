@@ -32,6 +32,36 @@ def _coverage(pack, firm, t):
     return best
 
 
+def _training(pack, firm, units, t, total):
+    if pack.get(operations.TRAINED_USE):
+        from .trained_use import measure
+
+        return measure(pack, firm, units, t)
+    coverage = _coverage(pack, firm, t)
+    training_rows = []
+    trained = 0
+    for key, group in pack["unit_groups"].items():
+        users = group["users"]
+        share, system = coverage[key]
+        trained += users * share
+        training_rows.append(
+            {
+                "Unit": group["name"],
+                "Users": users,
+                "System with greatest reach": system,
+                "Coverage (%)": round(100 * share, 2),
+                "Estimated users trained": round(users * share, 3),
+            }
+        )
+    return dict(
+        value=trained / total,
+        numerator=trained,
+        denominator=total,
+        status="Estimated users trained on live systems. Within each unit only the largest covered audience counts.",
+        details=training_rows,
+    )
+
+
 def _workload(report):
     w = report["workforce"]
     worked = w["processing_minutes"] + w["retry_minutes"]
@@ -168,10 +198,9 @@ def observe(pack, firm, units, payables, t):
         or groups.keys() != units.keys()
     ):
         raise ValueError("Unexpected invoice period, profile or business units")
-    coverage = _coverage(pack, firm, t)
     served, work = _workload(payables)
-    total = trained = health = 0
-    training_rows, health_rows = [], []
+    total = health = 0
+    health_rows = []
     for key, group in groups.items():
         unit = units[key]
         users = group["users"]
@@ -185,17 +214,6 @@ def observe(pack, firm, units, payables, t):
         ):
             raise ValueError("Invalid unit population or change capacity")
         total += users
-        share, system = coverage[key]
-        trained += users * share
-        training_rows.append(
-            {
-                "Unit": group["name"],
-                "Users": users,
-                "System with greatest reach": system,
-                "Coverage (%)": round(100 * share, 2),
-                "Estimated users trained": round(users * share, 3),
-            }
-        )
         readiness = capacity / (capacity + load) if load else 1.0
         if key == "finance":
             readiness *= served
@@ -213,13 +231,7 @@ def observe(pack, firm, units, payables, t):
     if not total:
         raise ValueError("Missing employee population")
     return dict(
-        trained=dict(
-            value=trained / total,
-            numerator=trained,
-            denominator=total,
-            status="Estimated users trained on live systems. Within each unit only the largest covered audience counts.",
-            details=training_rows,
-        ),
+        trained=_training(pack, firm, units, t, total),
         change_health=dict(
             value=health / total,
             numerator=health,

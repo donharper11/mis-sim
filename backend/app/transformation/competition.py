@@ -2615,6 +2615,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "perspectives": score["perspectives"], "firm_score": score["firm_score"],
             "rank": None, "competitive_advantage": None,
             **({"outlook": outlook} if measured_enabled else {}),
+            **({"training_summary": evidence["trained"]["summary"]} if pack.get(operations.TRAINED_USE) else {}),
             **({"payables": fw["payables"]} if team.ap_version else {}),
             "kpi_contributions": contribs,
             "capabilities": fw["E"], "cap_offer": fw["cap_offer"], "cap_sources": fw["cap_sources"],
@@ -2801,6 +2802,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.TRAINED_USE: True} if section.pack.get(operations.TRAINED_USE) else {}),
         **({"operating_value_version": section.pack[implementation.SETTING]}
            if section.pack.get(implementation.SETTING) in (2, 3, 4) else {}),
         **({operations.SETTING: section.pack[operations.SETTING]} if operations.SETTING in section.pack else {}),
@@ -2817,6 +2819,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.TRAINED_USE) != pack.get(operations.TRAINED_USE):
+        raise DecisionError("Training scoring cannot change during a simulation.")
     if state.get("operating_value_version") != (pack.get(implementation.SETTING) if pack.get(implementation.SETTING) in (2, 3, 4) else None):
         raise DecisionError("The operating value model cannot change during a simulation.")
     if state.get(operations.SETTING) != pack.get(operations.SETTING):

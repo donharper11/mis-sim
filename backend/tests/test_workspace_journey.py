@@ -262,6 +262,8 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert await results.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
                 await page.set_viewport_size({"width": 1280, "height": 850})
                 await results.get_by_role("columnheader", name="R10").wait_for()
+                await results.get_by_text("Trained use · scored", exact=True).wait_for()
+                await results.get_by_text("Basic training reach", exact=True).wait_for()
                 assert not errors, errors
                 outcomes = (await view(team))["competition"]["payables"][
                     "implementations"
@@ -270,6 +272,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
                 assert "module migration v4" in report["comparison_group"]
+                assert "trained use v1" in report["comparison_group"]
 
                 def grade(report):
                     return next(x for x in report["teams"] if x["team_id"] == team)
@@ -287,6 +290,11 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 board = page.locator(".dash-bar-row.is-you")
                 assert f"{expected * 100:.1f}%" in await board.inner_text()
                 assert int(await board.locator(".dash-bar-rank").inner_text()) == grade(report)["rank"]
+                await button("View score evidence").click()
+                await button("Employee training").click()
+                dialog = page.get_by_role("dialog")
+                await dialog.locator("summary").filter(has_text="Trained use of deployed applications").wait_for()
+                await dialog.get_by_text("Department adoption (%)", exact=True).first.wait_for()
                 assert not errors, errors
                 config = {
                     key: 0.25

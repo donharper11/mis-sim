@@ -24,7 +24,7 @@ const groups = {
     ["IT hours needed", "required_hours", decimal],
     ["IT hours available", "support_hours", decimal],
     ["Support coverage", "support_coverage", pct],
-    ["Department training reach", "trained", pct],
+
     ["Deployed licences with training", "seat_coverage", pct],
     ["Modeled adoption", "adoption", pct],
   ],
@@ -131,7 +131,16 @@ export default function ImplementationResults({ rows, history, names, actions })
       (r) => (pool ? [pool] : departments).reduce((sum, name) => sum + r.department_work[name][key], 0),
     ]),
   } : {};
-  const measures = { ...workload, ...(current.margin_target != null ? economics : {}), ...(calibrated ? operatingMeasures : {}), ...groups };
+  const trainedUse = current.deployed_apps != null;
+  const training = trainedUse ? {
+    "Training and use": [
+      ["Basic training reach", "basic_reach", pct],
+      ["Trained licences on inactive applications", "inactive_readiness", pct],
+      ["Deployed applications and services", "deployed_apps"],
+      ["Trained use · scored", "trained", pct],
+    ],
+  } : { "Training": [["Department training reach", "trained", pct]] };
+  const measures = { ...training, ...workload, ...(current.margin_target != null ? economics : {}), ...(calibrated ? operatingMeasures : {}), ...groups };
   const gap = current.required_hours - current.support_hours;
   return (
     <details className="ap-reference im-results">
@@ -243,9 +252,8 @@ export default function ImplementationResults({ rows, history, names, actions })
         ))}
       </table>
       <p>
-        Department reach counts the largest trained group in each department. Licence coverage counts training for
-        each deployed product separately. A person can use several products. Adoption estimates the share of work
-        using deployed systems, weighted by department size. Processing time includes partial work on open
+        {trainedUse ? "Only trained use earns training points. For each deployed application, the estimate uses department adoption up to the licence limit, multiplied by the share trained. Each department counts once. Basic training, inactive applications and hosts earn no direct points."
+          : "Department reach counts the largest trained group in each department."} Licence coverage counts each deployed product separately. Adoption estimates the share of work using deployed systems. Processing time includes partial work on open
         invoices. N/A means there was no activity to divide by.
       </p>
       <p>

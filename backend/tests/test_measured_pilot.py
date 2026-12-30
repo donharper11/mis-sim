@@ -142,8 +142,8 @@ def test_measured_course(tmp_path, monkeypatch, control, limited):
                         latest = tables["round_results"][-1]
                         assert latest["ap_match"] == report_ap["rate"]
                         assert latest["ap_index"] == ap["value"]
-            for mode in ("final", "average"):
-                if mode == "average":
+            for mode in ("average", "final"):
+                if mode == "final":
                     resp = await client.put(
                         grades + "/config",
                         headers=owner,

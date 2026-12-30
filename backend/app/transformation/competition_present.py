@@ -208,7 +208,7 @@ def _stakeholder_strip(block: dict[str, Any], record: dict[str, Any] | None, fir
         {
             "key": "employees", "label": "Employees", "status": f"Trust {k['trust'] * 100:.0f}% · Turnover {k['turnover'] * 100:.1f}%",
             "metrics": [
-                {"key": "trained", "label": "Trained coverage", "value": k["trained"], "text": f"{k['trained'] * 100:.0f}%"},
+                {"key": "trained", "label": block["kpis"]["trained"]["name"] if block.get(operations.TRAINED_USE) else "Trained coverage", "value": k["trained"], "text": f"{k['trained'] * 100:.0f}%"},
                 {"key": "turnover", "label": "Turnover", "value": k["turnover"], "text": f"{k['turnover'] * 100:.1f}%"},
                 {"key": "trust", "label": "Trust", "value": k["trust"], "text": f"{k['trust'] * 100:.0f}%"},
                 {"key": "change_health", "label": "Change health", "value": k["change_health"],
@@ -623,6 +623,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
 
     return {
         **training,
+        **({operations.TRAINED_USE: True} if block.get(operations.TRAINED_USE) else {}),
         "enabled": True,
         "round": round_number,
         "total_rounds": int(block["meta"]["rounds"]),

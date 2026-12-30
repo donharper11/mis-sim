@@ -24,6 +24,7 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+TRAINED_USE = "trained_use_v1"
 ERP = ("kingdee", "custom_erp")
 HOSTS = ("onprem", "cloud")
 
@@ -155,10 +156,13 @@ def for_instance(content, instance):
     settings = (instance.settings or {}) if instance else {}
     return configure(content, settings.get(SETTING), limited=settings.get(LIMITED_SUPPORT, False),
                      enterprise=settings.get("enterprise_catalogue", False),
-                     implementation=settings.get("module_implementation", 0))
+                     implementation=settings.get("module_implementation", 0),
+                     trained_use=settings.get(TRAINED_USE, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False):
+    if type(trained_use) is not bool or (trained_use and implementation != 4):
+        raise DecisionError("Trained use requires enterprise implementation v4.")
     if implementation and (type(implementation) is not int or implementation not in (1, 2, 3, 4) or not enterprise):
         raise DecisionError("Invalid module implementation version.")
     if enterprise:
@@ -202,6 +206,14 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
         block = dict(block, enterprise_catalogue=True)
         if implementation:
             block["module_implementation"] = implementation
+    if trained_use:
+        from .trained_use import NAME
+        specs = dict(block["kpis"])
+        specs["trained"] = dict(specs["trained"], name=NAME)
+        block = dict(block, kpis=specs, **{TRAINED_USE: True})
+        measures = dict(content["display"]["measures"])
+        measures["K19_trained"] = dict(measures["K19_trained"], name=NAME)
+        content = dict(content, display=dict(content["display"], measures=measures))
     catalogue = portfolio.PRODUCTS if enterprise else products(profile)
     for key, product in catalogue.items():
         options[key] = dict(content["options"][key], what=product.role)

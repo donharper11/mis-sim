@@ -1709,7 +1709,9 @@ export function planVals(self, kind, opts) {
       : kind === "applications" || kind === "infrastructure"
         ? "Capital costs are paid in equal parts over each system's lead time, starting this round. Operating costs per round start at go-live and are charged every round while the system remains live."
         : kind === "training"
-          ? "Training costs are charged this round. System capital costs are paid over their lead time; system operating costs start at go-live."
+          ? (live?.trainedUse
+            ? "Training costs are charged this round. Learning and growth rewards trained use after deployment. Check licences and department adoption in Workspace. Basic skills training is tracked separately."
+            : "Training costs are charged this round. System capital costs are paid over their lead time and operating costs start at go-live.")
           : "",
     planWizardCostNote: announcementOnly
       ? "Announcement only. No training is delivered or charged. Choose basic or role-based training in Rollout."

@@ -2,6 +2,7 @@
 
 import csv
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
@@ -52,6 +53,7 @@ def opening():
         operations.CONTROL_PROFILE,
         enterprise=True,
         implementation=4,
+        trained_use=os.environ.get("W14_TRAINED_USE") == "1",
         limited=False,
     )
     specs = [

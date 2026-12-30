@@ -597,6 +597,8 @@ def audit(section, firm, history):
             r["capabilities"],
             t,
         )
+        if pack.get(operations.TRAINED_USE) and r.get("training_summary") != observations["trained"]["summary"]:
+            raise ValueError("Training summary differs from operational evidence")
         if r["outlook"] != plan or any(
             r["kpi_contributions"].get(key) for key in observations
         ):
@@ -632,6 +634,9 @@ def audit(section, firm, history):
             if k in observations:
                 kind, formula, source = measured.LABELS[k]
                 low, high = measured.BOUNDS.get(k, (low, high))
+                if k == "trained" and pack.get(operations.TRAINED_USE):
+                    from .trained_use import LABEL
+                    kind, formula, source = LABEL
                 if control and k == "ap_match":
                     kind, formula, source = invoice_controls.LABEL
                     low, high = 0, 1

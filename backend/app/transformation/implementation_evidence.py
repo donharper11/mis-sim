@@ -98,6 +98,7 @@ def observe(r):
         overtime_cents=w["overtime_cents"],
         support_coverage=r["support_ratio"],
         trained=r["kpis"]["trained"],
+        **r.get("training_summary", {}),
         seat_coverage=ratio(
             sum(x["share"] * x["seats"] for x in training),
             sum(x["seats"] for x in training),
