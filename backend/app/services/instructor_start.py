@@ -109,10 +109,12 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         raise InvalidStart("Choose a strategy from this section's registered case for every team.")
     settings = dict(instance.settings or {})
     settings.pop(portfolio.SETTING, None)
+    settings.pop("module_implementation", None)
     if enterprise_catalogue:
         if not (control_pilot and operating_history and readiness.get("enterprise_available")):
             raise InvalidStart("The enterprise catalogue requires a compatible company with operating history.")
         settings[portfolio.SETTING] = True
+        settings["module_implementation"] = 1
     settings.pop(operations.SETTING, None)
     settings.pop(operations.LIMITED_SUPPORT, None)
     if limited_support:

@@ -84,6 +84,8 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
             }})
         elif op in ("model_ap_staff", "model_ap_lifecycle", "model_stock_count", "model_collections", "model_guide_access"):
             first.append({op.removeprefix("model_"): command["choice"]})
+        elif op == "model_implementation":
+            first.append({"implementation": {k: command[k] for k in ("module", "choice", "target", "mapping")}})
         elif op == "model_ap_parallel":
             first.append({"ap_parallel": command["choice"], "host": command.get("target")})
         elif op == "model_ap_transfer":
@@ -167,6 +169,8 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
         except GovernanceError as exc:
             raise DecisionError(str(exc)) from exc
     profile = content.get("competition", {}).get(operations.SETTING)
+    if any("implementation" in d for d in decisions) and not content.get("competition", {}).get("module_implementation"):
+        raise DecisionError("Implementation · This section does not support module deployment.")
     if profile not in operations.PEOPLE_PROFILES and any("guide_access" in d for d in decisions):
         raise DecisionError("Guide access requires the productivity pilot")
     if profile not in operations.SALES_PROFILES and any("collections" in d for d in decisions):

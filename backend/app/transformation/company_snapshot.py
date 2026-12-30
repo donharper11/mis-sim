@@ -1,6 +1,7 @@
 """Read-only, versioned snapshots of a team's committed company records."""
 
 import csv
+from decimal import Decimal
 import hashlib
 import io
 import json
@@ -266,3 +267,32 @@ def download(report, table=None):
         "application/zip",
         f"company-round-{report['through_round']}-{report['snapshot_id'][:10]}.zip",
     )
+
+
+def scoped(report, record, scope, info, requested):
+    """One team, one application and one historical delivery for UI, CSV and ZIP."""
+    from . import implementation as imp
+    selected = set(info["tables"])
+    tables = [table for table in report["tables"] if table["key"] in selected]
+    result = dict(schema_version=report["schema_version"], scope=scope,
+                  requested_round=requested, through_round=info["period"], route=info["route"])
+    if info["route"] in ("book", "archive"):
+        key = info["tables"][0]
+        state = record[imp.STATE]
+        entry = state["books"][key]
+        result["owner"] = entry["owner"]
+        rows = state["copies"][key]
+        fields = imp.layout(key, entry["owner"])
+        if len(rows) != entry["count"] or any(set(row) != set(fields.values()) for row in rows):
+            raise ValueError("Invalid register copy")
+        total = imp.BOOKS[key].total
+        factor = imp.scale(total) if entry["owner"] == "legacy" else 1
+        if sum(Decimal(r[fields[total]]) * factor for r in rows) != entry["total"]:
+            raise ValueError("Invalid register total")
+        tables = [dict(key="local_"+key, label=imp.BOOKS[key].title, columns=list(fields.values()),
+                       row_count=len(rows), rows=rows)]
+    elif {table["key"] for table in tables} != selected:
+        raise ValueError("Missing application table")
+    result["tables"] = tables
+    result["snapshot_id"] = hashlib.sha256(_json([report["snapshot_id"], result])).hexdigest()
+    return result

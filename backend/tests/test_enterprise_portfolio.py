@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 import pytest
 
@@ -91,6 +92,19 @@ def test_each_product(expanded, product):
     assert s.round_no <= 10
 
 
+def rollout(key, target, action="activate"):
+    from app.transformation.implementation import BOOKS
+
+    return dict(
+        key="implement_" + key + "_" + target,
+        op="model_implementation",
+        module=key,
+        choice=action,
+        target=target,
+        mapping={k: k for k in BOOKS[key].mapped} if action == "test" else {},
+    )
+
+
 def test_enterprise_api(tmp_path, monkeypatch):
     async def exercise():
         async with _section(
@@ -123,11 +137,22 @@ def test_enterprise_api(tmp_path, monkeypatch):
                 1: [buy("sap", addons={"automation": 100})],
                 2: [buy("cloud")],
                 3: [ap("staff", "support"), ap("parallel", "sap"), buy("integration")],
-                4: [ap("staff", "support"), ap("transfer", "sap")],
+                4: [
+                    ap("staff", "support"),
+                    ap("transfer", "sap"),
+                    rollout("service", "integration"),
+                ],
                 5: [buy("mysql"), buy("salesforce")],
-                6: [buy("workday")],
+                6: [
+                    buy("workday"),
+                    rollout("service", "mysql"),
+                    rollout("orders", "salesforce", "test"),
+                ],
+                7: [rollout("orders", "salesforce", "deploy")],
+                8: [rollout("employees", "workday", "test")],
+                9: [rollout("employees", "workday", "deploy")],
             }
-            for t in range(1, 9):
+            for t in range(1, 10):
                 for team, auth in headers.items():
                     response = await client.patch(
                         url,
@@ -141,6 +166,33 @@ def test_enterprise_api(tmp_path, monkeypatch):
                     svc.lock(iid, team, t, response.json()["revision"])
                 for team in headers:
                     svc.advance(iid, team, t, 1)
+                if os.getenv("WORKSPACE_FIXTURES") and t in (5, 6, 9):
+                    import json
+
+                    data = dict(
+                        view=await get(a),
+                        opening=await get(a, "/company-history"),
+                        scopes={},
+                    )
+                    if t == 9:
+                        for k in (
+                            "product:salesforce",
+                            "product:mysql",
+                            "product:integration",
+                            "product:cloud",
+                            "product:workday",
+                            "book:orders",
+                            "archive:orders",
+                            "book:employees",
+                            "book:receivables",
+                            "book:inventory",
+                        ):
+                            data["scopes"][k] = await get(
+                                a, "/company-history?scope=" + k
+                            )
+                    (
+                        Path(os.environ["WORKSPACE_FIXTURES"]) / f"imp{t}.json"
+                    ).write_text(json.dumps(data))
             assert not (await get(a))["competition"]["score_evidence"].get(
                 "unavailable"
             )
@@ -155,6 +207,41 @@ def test_enterprise_api(tmp_path, monkeypatch):
                 "sap",
             }
             assert (await get(b))["competition"]["payables"]["portfolio"] == []
+            assert (
+                student["implementations"]["books"]["orders"]["owner"] == "salesforce"
+            )
+            assert (
+                student["implementations"]["books"]["employees"]["owner"] == "workday"
+            )
+            scoped = url + "/company-history"
+            for team, end in ((b, 9), (a, 6)):
+                assert (
+                    await client.get(
+                        scoped,
+                        headers=headers[team],
+                        params=dict(scope="product:salesforce", through_round=end),
+                    )
+                ).status_code == 403
+            crm = await get(a, "/company-history?scope=product:salesforce")
+            assert {t["key"] for t in crm["tables"]} == set(pf.CRM.tables)
+            params = dict(scope="product:salesforce", snapshot_id=crm["snapshot_id"])
+            assert (
+                await client.get(
+                    scoped + "/export",
+                    headers=headers[a],
+                    params=dict(params, table="payroll"),
+                )
+            ).status_code == 422
+            assert (
+                await client.get(scoped + "/export", headers=headers[a], params=params)
+            ).status_code == 200
+            archive = await get(a, "/company-history?scope=archive:orders")
+            assert archive["through_round"] == 6 and archive["owner"] == "legacy"
+            staff = await get(a, "/company-history?scope=book:employees")
+            assert (
+                staff["owner"] == "workday"
+                and "Worker ID" in staff["tables"][0]["columns"]
+            )
             tables = {t["key"] for t in (await get(a, "/company-history"))["tables"]}
             for module in pf.MODULES.values():
                 assert set(module.tables) <= tables
@@ -183,7 +270,14 @@ def test_enterprise_planning_uses_real_prior_orders(expanded):
     assert step(reload(s))["ops"]["forecast"] == r["outlook"]["forecast_milli"] / 1000
 
 
-def test_group_portfolios_replay(expanded):
+@pytest.mark.parametrize("version", [0, 1])
+def test_group_portfolios_replay(expanded, content, version):
+    from test_module_implementation import plan
+
+    if version:
+        expanded = ops.configure(
+            content, ops.CONTROL_PROFILE, enterprise=True, implementation=1
+        )
     from app.transformation import company_history, handover, score_evidence
     from app.transformation.competition import run_round, section_from_state
 
@@ -214,6 +308,17 @@ def test_group_portfolios_replay(expanded):
             choices["5"] = [dict(ap_parallel="netsuite")]
         if quarter == 4:
             choices["5"].append(dict(ap_transfer="netsuite"))
+        if version:
+            for i, (module, path) in enumerate(
+                zip(("orders", "inventory", "employees", None, None, "orders"), paths),
+                1,
+            ):
+                if module and quarter in (5, 6):
+                    choices.setdefault(str(i), []).append(
+                        plan(module, path[0], "test" if quarter == 5 else "deploy")
+                    )
+                if quarter == 9:
+                    choices.setdefault(str(i), []).append(plan("service", path[1]))
         run_round(s, choices)
         s = reload(s)
     for team, path in zip(s.teams, paths, strict=True):

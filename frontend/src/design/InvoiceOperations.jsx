@@ -2,6 +2,7 @@
 import { periodLabel } from "./periodLabel.js";
 import { useState } from "react";
 import "./invoiceOperations.css";
+import Implementation from "./Implementation.jsx";
 import CompanyHistory from "./CompanyHistory.jsx";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -618,7 +619,7 @@ export default function InvoiceOperations({ live, save, workspace, apiClient, in
     try {
       await save(value, key, host);
       const labels = { guide_access: "Guide access saved.", collections: "Collections policy saved.", stock_count: value ? "Stock count scheduled." : "Stock count cancelled.", ap_route: "Delivery method saved.", ap_staff: "Finance staffing saved.", ap_policy: "Policy saved for the open round." };
-      setStatus(labels[key] || (value ? "Migration plan saved for round close." : "Migration plan cleared."));
+      setStatus(key === "implementation" ? (value.choice ? "Implementation plan saved for round close." : "Implementation plan cleared.") : labels[key] || (value ? "Migration plan saved for round close." : "Migration plan cleared."));
     } catch (error) {
       const detail = error.response?.data?.detail;
       setStatus(typeof detail === "string" ? detail : "Could not save. Reload Operations to check the latest plan.");
@@ -636,6 +637,7 @@ export default function InvoiceOperations({ live, save, workspace, apiClient, in
           <Report key={index} initialFilter={index === invoices.periods.length - 1 ? initialFilter : undefined} report={invoices.periods[index]} previous={invoices.periods[index - 1]} invoices={invoices}/>
         </>}
       </> : <>
+      {invoices.implementations && <Implementation {...{live,submit,saving,status}}/>}
       {invoices.register?.sales && <CollectionsPlan data={invoices.register.sales} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.stock && <StockPlan data={invoices.register.stock} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.people && <FinanceAccess invoices={invoices} locked={locked} saving={saving} submit={submit}/>}

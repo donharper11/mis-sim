@@ -5,7 +5,7 @@ See [delivery status](../design/23-workspace-implementation.md) for what student
 
 ## Operating company with enterprise catalogue
 
-These are simulated products. Capabilities are inputs to the operating model. Tables are company reports, with ownership transfers limited to supplier invoices. Each group in parentheses requires one live system. Additional objectives and data quality thresholds apply where listed.
+These are simulated products. Capabilities are inputs to the operating model. Tables are company reports. New enterprise sections support transfers of supplier invoices, orders, customer invoices, inventory and employees. Each group in parentheses requires one live system. Additional objectives and data quality thresholds apply where listed.
 
 Product | Class | Workspace | Capabilities | Company tables | Requirements
 ---|---|---|---|---|---

@@ -293,7 +293,7 @@ const migrationOps = ["model_ap_transfer", "model_ap_parallel", "model_ap_lifecy
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const commands = commandsFrom(plan);
-    commands.push(...(props.live?.decisions || []).filter(c => ["model_ap_policy", ...migrationOps, "model_ap_route", "model_ap_staff", "model_stock_count", "model_collections", "model_guide_access", "model_challenge_response", "model_strategy"].includes(c.op)));
+    commands.push(...(props.live?.decisions || []).filter(c => ["model_implementation", "model_ap_policy", ...migrationOps, "model_ap_route", "model_ap_staff", "model_stock_count", "model_collections", "model_guide_access", "model_challenge_response", "model_strategy"].includes(c.op)));
     const selectedObjectives = props.live?.objectives?.selected || [];
     if (selectedObjectives.length) {
       const withoutOld = commands.filter((command) => command.op !== "model_objectives");

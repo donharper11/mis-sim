@@ -32,11 +32,11 @@ COMMAND_CATEGORIES = {
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
     "model_training": "transformation", "model_objectives": "transformation", "model_strategy": "transformation",
-    "model_governance": "transformation", "model_supply_chain": "transformation", "model_ap_policy": "transformation", "model_ap_transfer": "transformation", "model_ap_route": "transformation", "model_ap_parallel": "transformation", "model_ap_staff": "transformation", "model_stock_count": "transformation", "model_collections": "transformation", "model_guide_access": "transformation", "model_ap_lifecycle": "transformation",
+    "model_governance": "transformation", "model_supply_chain": "transformation", "model_ap_policy": "transformation", "model_ap_transfer": "transformation", "model_ap_route": "transformation", "model_ap_parallel": "transformation", "model_ap_staff": "transformation", "model_stock_count": "transformation", "model_collections": "transformation", "model_guide_access": "transformation", "model_ap_lifecycle": "transformation", "model_implementation": "transformation",
     "model_request_response": "transformation", "model_program": "transformation",
     "model_lab": "transformation", "model_challenge_response": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_ap_transfer", "model_ap_route", "model_ap_parallel", "model_ap_staff", "model_stock_count", "model_collections", "model_guide_access", "model_ap_lifecycle", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
+MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_ap_transfer", "model_ap_route", "model_ap_parallel", "model_ap_staff", "model_stock_count", "model_collections", "model_guide_access", "model_ap_lifecycle", "model_implementation", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
 MODEL_LAB_ACTIONS = {"buy", "configure", "test", "deploy"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
@@ -98,6 +98,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_ap_staff": ("choice",),
     "model_ap_parallel": ("choice",),
     "model_ap_lifecycle": ("choice",),
+    "model_implementation": ("module", "choice", "target", "mapping"),
     "model_request_response": ("request", "choice", "note"),
     "model_program": ("program",),
     "model_lab": ("module", "action"),
@@ -198,6 +199,7 @@ class CommandV1(StrictModel):
     program: str | None = None
     module: str | None = None
     action: str | None = None
+    mapping: dict[StrictStr, StrictStr] | None = None
     lab_config: dict[str, Any] | None = None
     challenge: str | None = None
     # P2 transformation rich decision fields (optional on model_buy; absent = calibrated default).
@@ -261,6 +263,11 @@ class CommandV1(StrictModel):
         if self.op == "set_support" and self.tier is None and self.covered_assets is None:
             raise ValueError("set_support requires tier or covered_assets")
         if self.op in MODEL_OPS:
+            if self.op == "model_implementation" and (
+                self.choice not in {"test", "deploy", "cancel", "rollback", "retire", "activate"}
+                or len(self.mapping) > 12 or not self.target or not self.module
+            ):
+                raise ValueError("Invalid implementation request")
             if self.op == "model_strategy":
                 if self.strategy is None:
                     raise ValueError("model_strategy needs a strategy")

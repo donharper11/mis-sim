@@ -153,7 +153,10 @@ def process(team, t, demand, price, available, delivery):
             previous["payables"]["sales"]["rows"],
             {k: round(offer["price"] * SCALE) for k, offer in quoted.items()},
         )
-    issue = delivery.issue(0) if delivery.feed else None
+    # A spreadsheet cannot supply the automated dispatch feed.
+    deployed = team.register.get("implementations")
+    feed = delivery.feed and (not deployed or deployed["books"]["orders"]["owner"] != "legacy")
+    issue = delivery.issue(0) if feed else None
     team.register["sales"], report = calculate(
         team.key,
         t,
@@ -161,7 +164,7 @@ def process(team, t, demand, price, available, delivery):
         demand,
         price,
         available,
-        delivery.feed,
+        feed,
         issue,
         team.register.get("first_period", 1),
     )
@@ -178,6 +181,8 @@ def history(records, key):
         stock = p["stock"]
         state["policy"] = s["policy"]
         feed = p["delivery"]["route"] == "integration"
+        if "implementations" in r:
+            feed = feed and r["implementations"]["books"]["orders"]["owner"] != "legacy"
         issue = s["interruption"]
         if issue is not None and (
             not feed

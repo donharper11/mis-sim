@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 
 const read = async (path) => JSON.parse(await readFile(path, "utf8"));
 const fixture = await read(process.argv[2]);
-const opening = await read(process.argv[3]);
+const opening = process.argv[3] === "embedded" ? fixture.opening : await read(process.argv[3]);
 const dist = process.argv[4] || "dist";
 const demos = await read("../backend/packs/quellis_transformation_090/learning/vendor-demos.json");
 const browser = await chromium.launch();
@@ -38,6 +38,11 @@ try {
           view.decisions = body.commands;
           view.revision++;
         }
+        const scope = new URL(req.url()).searchParams.get("scope");
+        if (scope && path.endsWith("/company-history")) {
+          assert.ok(fixture.scopes?.[scope], scope);
+          return route.fulfill({ json: fixture.scopes[scope] });
+        }
         const json = path.endsWith("/company-history")
           ? new URL(req.url()).searchParams.get("through_round") === "3" && archived
             ? archived
@@ -50,7 +55,7 @@ try {
                 ? demos
                 : path.endsWith("/dashboard")
                   ? { selected_team_id: 1, teams: [{ id: 1, name: "Demo" }] }
-                  : { instance_id: 1, status: "active", current_round: 1, total_rounds: 10 };
+                  : { instance_id: 1, status: "active", current_round: view.round || 1, total_rounds: 10 };
         return route.fulfill({ json });
       }
       if (path === "/applications" || path === "/workspace" || path.startsWith("/assets/")) {
@@ -70,10 +75,48 @@ try {
     const button = (name) => page.getByRole("button", { name, exact: true }).first();
     await page.getByRole("main", { name: "Workspace" }).waitFor();
     await page.waitForTimeout(400);
+    if (view.competition.payables.implementations && [5, 6].includes(opening.through_round)) {
+      await link("Operations").click();
+      const book = page.locator(".im-book").filter({ hasText: "Customer orders" }).first();
+      await book.locator("summary").click();
+      if (opening.through_round === 5) {
+        await book.getByLabel("Destination").selectOption("salesforce");
+        const mapping = { order_id: "order_id", customer: "customer", open_milli: "open_milli" };
+        for (const [i, v] of Object.keys(mapping).entries())
+          await book.locator(".im-field select").nth(i).selectOption(v);
+        await shot("mapping");
+        await book.getByRole("button", { name: /Run parallel test/ }).click();
+        await page.locator(".im-section [role=status]").filter({ hasText: /saved/ }).waitFor();
+        assert.deepEqual(requests.at(-1).commands.find((c) => c.module === "orders").mapping, mapping);
+      } else {
+        await book.getByText(/Reconciled/).waitFor();
+        await shot("comparison");
+        await book.getByRole("button", { name: /Deploy/ }).click();
+        await page.locator(".im-section [role=status]").filter({ hasText: /saved/ }).waitFor();
+        assert.equal(requests.at(-1).commands.find((c) => c.module === "orders").choice, "deploy");
+      }
+      assert.deepEqual(errors, []);
+      console.log(width, "Operations round", view.round, "passed");
+      await page.close();
+      continue;
+    }
     if (view.competition.payables.portfolio?.length) {
       const active = page.locator(".wd-window.active");
       const closeActive = () => active.getByLabel("Close", { exact: true }).click();
       const apps = view.competition.payables.portfolio.filter((m) => m.kind !== "register");
+      if (view.competition.payables.implementations) {
+        await button("Registers").click();
+        await active.getByText("Company registers").waitFor();
+        await shot("registers");
+        await active
+          .getByRole("button", { name: /Standby · Excel/ })
+          .first()
+          .click();
+        await active.getByText(/Standby copy/).waitFor();
+        await active.getByRole("button", { name: "Employees", exact: true }).click();
+        await active.getByText("Worker ID", { exact: true }).waitFor();
+        await closeActive();
+      }
       await shot("portfolio");
       for (const product of apps) {
         console.log(width, product.key);
@@ -95,7 +138,9 @@ try {
           const input = active.getByPlaceholder("Document ID or keyword");
           await input.waitFor();
           assert.ok((await input.inputValue()).startsWith(product.key === "mysql" ? "SO-" : "C-"));
-          await closeActive();
+          if (view.competition.payables.implementations)
+            await active.getByRole("button", { name: "Overview" }).click();
+          else await closeActive();
         }
         await active.locator(".wd-metrics button").first().click();
         await active
@@ -103,7 +148,7 @@ try {
           .or(active.getByText("No matching records.", { exact: true }))
           .first()
           .waitFor();
-        if (product.key === "ai_invoice") await closeActive();
+        if (!view.competition.payables.implementations && product.key === "ai_invoice") await closeActive();
         await closeActive();
       }
       assert.deepEqual(errors, []);

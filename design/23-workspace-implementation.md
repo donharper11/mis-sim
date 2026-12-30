@@ -6,7 +6,7 @@ A team inherits a running business. In the first quarter, Finance uses Sage 300 
 
 Keep the desktop, company identity, window controls and navigation familiar. Change the applications, available modules, records and work queues as the firm changes. Use representative screens for the work students need to inspect. Preserve purchasing and configuration in Decisions. Workspace reflects completed decisions and provides links back to the relevant decision.
 
-### First walkthrough to ship
+### Target walkthrough for supplier invoices (includes future work)
 
 1. Find a partly paid invoice in Sage. Record the supplier, amount, payment and remaining balance. Check the source receipt in Inventory.
 2. Buy Kingdee Cloud Galaxy. The implementation page shows the planned availability quarter, team training, licences and invoice matching configuration. Sage continues to process invoices.
@@ -30,22 +30,55 @@ Select Operating company in Instructor Setup. This is the default for new compat
 - **W1B** reuses company transactions and the existing strategy, user adoption, data quality, workload, supplier, workforce and production calculations. In the new exercise, CRM pipeline, forecasting, reporting, analytics, decision support, data storage and master data capabilities also inform next quarter's demand plan. The baseline model weights the latest orders by 45% plus up to 50 percentage points from effective capability. The extra weights in measured.PLANNING are initial teaching assumptions. A more responsive plan can overshoot following a temporary spike. No points accrue for owning a product. Review calibration across strategies before graded use.
 - **W1C** projects each firm's latest committed products and effective capabilities to Workspace. Applications appear on the desktop. Hosting, databases and data exchange appear under IT services and in search. Collaboration and knowledge management have shortcuts. The product windows link to company records. For example, use CRM to find a customer and inspect their orders, use MySQL to check invoice links, or compare the new order volume with the demand plan. An ERP can present planning reports before taking over payables. The parallel comparison, active writer, standby and retirement still follow the invoice register.
 
-These views are read-only. Product families share interfaces. A link to a report shows company data available at the close. It does not establish that an application has imported, validated or taken ownership of those records. Database views join company transactions in the simulator. They do not provision external databases or simulate individual database migrations. Quality inspection affects modeled yield without inventing inspection images or defect records. CRM covers actual customers and orders without generating fictional leads. Activity measures describe the firm. Capability levels show the model's attribution, which can favor one of several overlapping products. Only invoice transfers currently require explicit cutover. Other products follow implementation lead time until W3.
+These views are read-only. Product families share interfaces. A link to a report shows company data available at the close. It does not establish that an application has imported, validated or taken ownership of those records. Database views join company transactions in the simulator. They do not provision external databases or simulate individual database migrations. Quality inspection affects modeled yield without inventing inspection images or defect records. CRM covers actual customers and orders without generating fictional leads. Activity measures describe the firm. Capability levels show the model's attribution, which can favor one of several overlapping products. Existing sections retain their original deployment rules. New enterprise sections use the rollout below.
 
 | Package | Delivery and acceptance | Status |
 |---|---|---|
 | W1 | Map all offers and inherited assets to a role, screen and evidence or future scope. Detect omissions, duplicate assignments and profile drift in tests. | Implemented |
 | W1A–C | Enterprise catalogue, operational capabilities, product views and evidence | Implemented |
-| W2 | Define ownership, fields, hosts, read paths and period boundaries. Read committed state for each team. | Supplier invoice ownership and fields implemented. Receipt route and freshness included. Module access remains |
-| W3 | Provide one implementation page in Decisions. Combine existing configuration, prerequisites, readiness, staffing, testing and deployment. | Planned |
-| W4 | Persist mapping choices, validate actual records, show exceptions and rerun controls at cutover. | Existing automatic trial and parallel run available. Student mapping remains |
-| W5 | Generate desktop entries from the committed module list, including parallel, standby, archive and rollback. | Portfolio and invoice ownership drive shortcuts. Explicit deployment of other modules remains |
-| W6 | Build representative screens for active modules and enabled services. | Read-only product views and drill-downs available. Dedicated workflows remain |
-| W7 | Enforce record scope, provenance, freshness and interruption rules on the server and across all views and exports. | Delivery engine available. Access checks remain |
+| W2 | Define ownership, fields, hosts, read paths and period boundaries. Read committed state for each team. | Independent owners and layouts for four additional registers |
+| W3 | Provide one implementation page in Decisions. Combine existing configuration, prerequisites, readiness, staffing, testing and deployment. | Operations handles rollout, staffing costs and readiness. Purchasing and configuration stay in Applications |
+| W4 | Persist mapping choices, validate actual records, show exceptions and rerun controls at cutover. | Four student mappings with automatic conversions and reconciled parallel runs. AP keeps its own automatic checks |
+| W5 | Generate desktop entries from the committed module list, including parallel, standby, archive and rollback. | Committed desktop, active registers and frozen standby copies. Parallel review lives in Operations |
+| W6 | Build representative screens for active modules and enabled services. | Read-only register layouts, product screens and company reports |
+| W7 | Enforce record scope, provenance, freshness and interruption rules on the server and across all views and exports. | Server-scoped register, standby and product downloads. Shared reports retain company access |
 | W8 | Explain costs, effort, failures, adoption and measured outcomes. Verify the scorecard bridge across strategies and team counts. | Existing measures need paired comparisons |
 | W9 | Exercise full student journeys on desktop and phone, including replay, isolation, historical access and upgrade. | Required before rollout |
 
-W2 supplies W3 and W5. W4 and W6 can proceed alongside each other once the contracts are stable. Define W7 access tests with W2 before opening new screens. Establish W8 baseline runs before changing business rules. Add regression cases in each package.
+## W2–W7 implementation v1
+
+Use a **new Operating company** with the enterprise catalogue and four quarters of history. The server pins the version at start. Prior sections keep their previous behavior. The focused AP exercise stays available.
+
+| Register | Inherited | Eligible destination | Control |
+|---|---|---|---|
+| Open customer orders | Excel | Salesforce, HubSpot or ERP | Unfilled units |
+| Outstanding customer invoices | Sage 300 | ERP | Net amount |
+| Inventory | SQL Server 2016 | Oracle SCM or ERP | Recorded quantities and value |
+| Employees | Excel | Workday | Active positions and quarterly employment cost |
+
+The four ERP products can take individual registers independently. Moving orders does not move invoices. Supplier invoices retain the existing separate parallel and transfer decisions. The first walkthrough above describes a teaching goal. Manual supplier matching, staffing assignment and a separate desktop comparison window are still outside this release.
+
+1. Buy and configure a system. Availability marks technical readiness. Ownership and operational use require a separate decision. Technical costs, training and support can begin before transfer. Hosts follow their commissioning dates. Other services such as databases and BI require deployment without taking over a register.
+2. In **Operations → System implementation**, choose a register and destination. Match the three or four required fields using the sample. Stable references and remaining columns carry forward automatically. The simulator converts dollars and units to cents and thousandths exactly. Layouts represent simulated business fields. This exercise does not provision vendor software.
+3. Run a parallel test. The source keeps posting. Compare the closed records, count and control total. Wrong field meanings generate an exception even for an empty register. Correct them and retest. A clean trial refreshes each close until cancelled or deployed.
+4. Deploy in a subsequent decision round. The engine checks the last trial against current opening records. It transfers the records before operations run. A deployment in round N appears on the desktop after N closes. The simulator verifies the owner’s stored rows on reload. It preserves unobserved stock discrepancies and outstanding references.
+5. Open **Workspace → Registers**. Compare the active layout to the standby snapshot through N−1. Rollback transfers the current balances and records to the previous writer. Retiring a standby removes that fallback for the register. Historical company reports remain available.
+6. Open a reporting product and inspect its period. Failed integrated delivery freezes the reporting copy at the last successful close until recovery. File delivery refreshes each quarter. The current model uses a shared feed and catalogue prerequisites. Independent network paths and host selection for each module are outside this version. Company reports in shared files and ERP summaries remain available separately.
+
+Project effort is a case assumption at $90 per hour. Testing takes 90 minutes plus two per opening row. Deployment takes 60 plus one per row and rollback takes 120 plus one per row. Cancellation takes 15 minutes, retirement 30 and service deployment 60. Commands consume IT support capacity and charge cash, change expense and the IT budget once. An automatic refresh adds no second fee. W8 must assess the assumptions and scorecard impact before wider release.
+
+### Verification
+
+Run pytest from backend with PYTHONPATH=. against tests/test_module_implementation.py and tests/test_enterprise_portfolio.py. The latter checks six firms over ten rounds, both versions, and a separate two-team API exercise. To capture disposable browser fixtures set WORKSPACE_FIXTURES to an existing absolute temporary directory during the API test. From frontend, build with npm run build, then run the following with the same directory and Playwright Chromium installed.
+
+```sh
+for t in 5 6 9
+do
+  node tests/workspace-proof.mjs "$WORKSPACE_FIXTURES/imp$t.json" embedded dist
+done
+```
+
+The browser checks use recorded reads and inspect submitted decisions. The API test exercises actual saves, locks and round advances. W9 still requires a full release rehearsal.
 
 ## Rules for the implementation
 

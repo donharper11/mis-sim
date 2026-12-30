@@ -13,7 +13,7 @@ from app.api.runtime_platform import _team_for_user, _runtime_pack
 from app.models.platform import SimulationInstance, User, Team
 from app.round.models import RoundResult
 from app.simulation.models import SimulationRunV1, SimulationCheckpointV1
-from app.transformation import company_snapshot, operations, company_opening, handover
+from app.transformation import company_snapshot, operations, company_opening, handover, implementation
 from app.transformation.catalogue import student_catalogue
 
 router = APIRouter(prefix="/instances/{instance_id}/transformation/company-history")
@@ -25,6 +25,7 @@ async def _snapshot(
     user: Annotated[User, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_session)],
     team_id: int | None = None,
+    scope: str | None = None,
     through_round: Annotated[int | None, Query(ge=0)] = None,
 ):
     profile = (instance.settings or {}).get(operations.SETTING)
@@ -107,9 +108,20 @@ async def _snapshot(
                 specs,
                 team.id,
             )
-        return await run_in_threadpool(
+        records = inherited + [rec for _, rec in rows]
+        info = None
+        if scope is not None:
+            if not records or not instance.settings.get(implementation.SETTING):
+                raise HTTPException(403, "This application is unavailable for that close.")
+            info = implementation.scope_info(records[-1], scope)
+            if not info:
+                raise HTTPException(403, "This application is unavailable for that close.")
+            if not 0 <= info["period"] <= end:
+                raise ValueError("Invalid application period")
+            records = records[:len(inherited) + info["period"]]
+        report = await run_in_threadpool(
             company_snapshot.snapshot,
-            inherited + [rec for _, rec in rows],
+            records,
             historical=len(inherited),
             opening=opening,
             section_id=instance.section_id,
@@ -123,6 +135,9 @@ async def _snapshot(
             people=profile in operations.PEOPLE_PROFILES,
             control=profile == operations.CONTROL_PROFILE,
         )
+        if scope is not None:
+            return company_snapshot.scoped(report, records[-1], scope, info, end)
+        return report
     except (
         KeyError,
         TypeError,

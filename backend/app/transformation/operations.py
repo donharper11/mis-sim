@@ -154,10 +154,13 @@ ROLLOUT_HOURS = 60
 def for_instance(content, instance):
     settings = (instance.settings or {}) if instance else {}
     return configure(content, settings.get(SETTING), limited=settings.get(LIMITED_SUPPORT, False),
-                     enterprise=settings.get("enterprise_catalogue", False))
+                     enterprise=settings.get("enterprise_catalogue", False),
+                     implementation=settings.get("module_implementation", 0))
 
 
-def configure(content, profile, *, limited=False, enterprise=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0):
+    if implementation and (implementation != 1 or not enterprise):
+        raise DecisionError("Invalid module implementation version.")
     if enterprise:
         from . import portfolio
         if profile != CONTROL_PROFILE or not portfolio.supported(content):
@@ -197,6 +200,8 @@ def configure(content, profile, *, limited=False, enterprise=False):
             )
     if enterprise:
         block = dict(block, enterprise_catalogue=True)
+        if implementation:
+            block["module_implementation"] = implementation
     catalogue = portfolio.PRODUCTS if enterprise else products(profile)
     for key, product in catalogue.items():
         options[key] = dict(content["options"][key], what=product.role)

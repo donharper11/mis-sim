@@ -854,3 +854,11 @@ Start readiness includes enterprise_available on compatible packs. The strict bo
 Only this exercise includes competition.payables.portfolio. An empty list means no products contributed to a completed operating round. Each entry contains product key and name, kind, area, tables, measure, effective capabilities, go_live round and optional demand plan. Operational tables remain team-scoped. The portfolio grants no write privileges. The register manifest identifies the active supplier invoice system and any secondary copy. SAP and NetSuite are additionally eligible when offered, purchased and ready. The dictionary supplies grouped prerequisites for this exercise. A group needs one live alternative and all groups must be satisfied.
 
 See design/23-workspace-implementation.md and docs/workspace-catalogue.md for the scope and assumptions.
+
+### Module implementation v1
+
+New enterprise starts pin `module_implementation=1`. An absent setting preserves the earlier exercise. The student projection under `competition.payables.implementations` includes books, services, pending commands and action history. Portfolio go_live describes technical availability. Deployed services and independent application owners also expose deployed. An ERP can own multiple registers at different times.
+
+Submit `model_implementation` with a command key, module (orders, receivables, inventory, employees or service), target product key, choice and mapping. A test maps each required destination field ID to a source field ID. Other choices use an empty mapping. Use deploy after a reconciled close, cancel for a trial, rollback or retire for the standby product, and activate for a service. Only one action is accepted per register or service per round. Supplier invoices retain the AP command family.
+
+Company history and CSV/ZIP downloads accept optional scope values `book:<module>`, `archive:<module>` and `product:<key>`. The server resolves the team, committed ownership, permitted tables and effective period at the requested close. Unavailable scopes return 403. Use requested_round and the same scope and snapshot ID on download. through_round may be earlier for an archive or delayed feed. Omitting scope preserves team-wide company reports.

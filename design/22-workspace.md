@@ -2,6 +2,8 @@
 
 Open Workspace from the student sidebar. MIS-Sim returns to the dashboard. Operations retains the policy and migration decisions. The desktop is a read-only view of the selected company's committed records, with a separate clock for the current decision round and the last reporting period.
 
+In new enterprise sections, open **Registers** to inspect orders, receivables, inventory and employees. Use **Operations → System implementation** to map fields, test, deploy and manage standby copies. See [the walkthrough and rollout limits](23-workspace-implementation.md#w2w7-implementation-v1).
+
 ## Walkthrough
 
 1. Select the Finance team message to list overdue invoices. The widget takes receivables and payables from the last close. Choose an invoice to see the credit, collections and outstanding amount. Due dates reflect the engine's quarterly terms.

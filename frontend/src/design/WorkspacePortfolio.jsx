@@ -39,9 +39,9 @@ function measures(product, data, period, invoicesByHost) {
   const events = rows("events");
   const tasks = rows("work_tasks");
   const ids = new Set(orders.map((r) => r.order_id));
-  const salesIDs = new Set(data.sales_invoices.rows.map((r) => r.invoice_id));
+  const salesIDs = new Set(data.sales_invoices?.rows.map((r) => r.invoice_id));
   const paid = rows("collections");
-  const flow = [
+  const flow = sales && [
     ["Units ordered", units(sales.ordered_milli), "customer_orders"],
     ["Units shipped", units(sales.shipped_milli), "sales_results"],
   ];
@@ -183,16 +183,20 @@ export default function Portfolio({ product, data, period, open, choose, systemN
     }
   }
   const show = (key, filter) => (filter ? open("files", key, filter) : choose(key));
-  const history = data.sales_results.rows.slice(-5);
+  const history = data.sales_results?.rows.slice(-5) || [];
   const peak = Math.max(1, ...history.map((row) => row.revenue_cents));
   return (
     <section className="wd-portfolio">
       <h2>{product.area}</h2>
       <p>
-        Company records · {periodLabel(period)} · Live since {periodLabel(product.go_live)}
+        Company records · {periodLabel(period)} · {product.deployed ? "Deployed" : "Available since"}{" "}
+        {periodLabel(product.deployed ?? product.go_live)}
       </p>
       {product.kind === "register" && (
-        <p>Planning reports only. Supplier invoices remain with the active accounting system.</p>
+        <p>
+          Planning reports · Open assigned registers from the navigation. Supplier invoices remain with the active
+          accounting system.
+        </p>
       )}
       {product.measure === "returns" && (
         <p>

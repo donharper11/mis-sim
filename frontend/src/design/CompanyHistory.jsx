@@ -56,6 +56,7 @@ const controlLabels = {
 const controlRates = ["automation_rate", "safety_rate", "straight_rate", "detection_rate", "error_rate", "efficiency", "score", "first_pass"];
 
 function columnLabel(table, col, controls) {
+  if (table.startsWith("local_")) return col;
   if (table === "ap_controls" && controlLabels[col]) return controlLabels[col];
   if (controls && table === "round_results") {
     if (col === "ap_match") return "Raw first-pass rate";
@@ -73,6 +74,7 @@ const normalize = value => String(value ?? "").toLowerCase().replaceAll("-", "_"
 const money = cents => usd.format(cents / 100);
 
 function formatCell(key, value, invoices, table) {
+  if (table.startsWith("local_")) return value;
   if (key === "entry_period" && value == null) return "Opening staff";
   if (value == null || value === "") return "—";
   if (["period", "round_no", "source_period", "origin", "due_period", "verified_round", "source_round", "entry_period", "exit_period"].includes(key)) return periodLabel(value);
@@ -121,10 +123,10 @@ export function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalR
     setState("loading");
     setMessage("");
     apiClient.get(url, {
-      signal: request.signal, params: { team_id: teamId, through_round: through || undefined },
+      signal: request.signal, params: { team_id: teamId, scope: initialSnapshot?.scope, through_round: initialSnapshot?.requested_round ?? (through || undefined) },
     }).then(({ data }) => {
       if (request.signal.aborted) return;
-      if (![1, 2, 3, 4, 5, 6].includes(data?.schema_version) || !Number.isInteger(data.through_round) ||
+      if ((initialSnapshot?.scope && data?.scope !== initialSnapshot.scope) || ![1, 2, 3, 4, 5, 6].includes(data?.schema_version) || !Number.isInteger(data.through_round) ||
           (through && data.through_round !== Number(through)) || !Array.isArray(data.tables)) throw new Error("Unsupported company data");
       setLastRound(last => through ? Math.max(last, data.through_round) : data.through_round);
       setSnapshot(data);
@@ -213,7 +215,7 @@ export function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalR
     setMessage("");
     try {
       const { data } = await apiClient.get(url + "/export", {
-        params: { team_id: teamId, through_round: snapshot.through_round,
+        params: { team_id: teamId, scope:snapshot.scope, through_round: snapshot.requested_round ?? snapshot.through_round,
           snapshot_id: snapshot.snapshot_id, table: all ? undefined : table.key },
         signal: request.signal, responseType: "blob",
       });
@@ -340,7 +342,7 @@ export function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalR
           <button disabled={stale || downloading || !table.row_count} onClick={() => save(false)}>Download table (CSV)</button>
           <button disabled={stale || downloading} onClick={() => save(true)}>All tables (ZIP)</button>
         </div>
-        <p>Downloads include all rows through round {snapshot.through_round}, regardless of search. Files use USD cents and thousandths of a unit.</p>
+        <p>Downloads include all rows through round {snapshot.through_round}, regardless of search. {table.key.startsWith("local_") ? "Column headings show the units used by this register." : "Files use USD cents and thousandths of a unit."}</p>
         {downloading && <p role="status">Preparing download…</p>}
         {message && <p role="alert">{message} {retry}</p>}
       </>}

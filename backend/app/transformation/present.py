@@ -59,6 +59,8 @@ def format_measure(spec: dict[str, Any], value: float) -> str:
 
 def student_problem(message: str, budget_left: float) -> str:
     """The engine's refusal, without the team id or the $M unit."""
+    if message.startswith("Implementation · "):
+        return message
     if message in {"Choose one of the six systems in the invoice exercise.",
                    "Choose one of the eight systems in the productivity exercise.",
                    "This add-on cannot be used with the selected system."}:

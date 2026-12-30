@@ -32,9 +32,11 @@ import InvoiceOperations from "./InvoiceOperations.jsx";
 import { periodLabel } from "./periodLabel.js";
 import { Migration, Receivables, compact, cash } from "./WorkspaceFinance.jsx";
 import Portfolio from "./WorkspacePortfolio.jsx";
+import { Registers, ScopedProduct } from "./WorkspaceRegisters.jsx";
 import "./workspace.css";
 
 const apps = {
+  registers: ["Registers", BookMarked, "#226d76"],
   systems: ["IT services", Database, "#335488"],
   finance: [
     "Sage 300",
@@ -229,6 +231,11 @@ function BusinessApp({
     totalRounds: live.totalRounds,
     initialSnapshot: snapshot,
   };
+  if (id === "registers") return <Registers {...{ props, period, target }} />;
+  if (product && invoices.implementations && product.kind !== "register")
+    return <ScopedProduct {...{ product, props, period, open }} />;
+  const ownerKey = id === "erp" ? invoices.register.owner : product?.key;
+  const assigned = Object.entries(invoices.implementations?.books || {}).filter(([, b]) => b.owner === ownerKey);
   if (id === "systems")
     return (
       <div className="wd-scroll wd-mail">
@@ -310,6 +317,11 @@ function BusinessApp({
   return (
     <div className="wd-business">
       <nav aria-label="Application sections">
+        {assigned.map(([k, b]) => (
+          <button key={k} onClick={() => open("registers", "book:" + k)}>
+            Active · {b.title} ↗
+          </button>
+        ))}
         {list.map((key) => (
           <button key={key} aria-current={tab === key ? "page" : undefined} onClick={() => choose(key)}>
             {labels[key] || data[key].label}
@@ -378,6 +390,10 @@ export default function Workspace({ company, live, instanceId, teamId }) {
     (invoices.portfolio || [])
       .filter(
         (m) =>
+          (invoices.implementations &&
+            m.kind === "register" &&
+            m.key !== erpKey &&
+            m.key !== register.migration?.shadow?.target) ||
           m.kind !== "register" ||
           ![
             register.owner,
@@ -405,6 +421,7 @@ export default function Workspace({ company, live, instanceId, teamId }) {
   const data = Object.fromEntries((snapshot?.tables || []).map((t) => [t.key, t]));
   const desktop = [
     accounting,
+    ...(invoices.implementations ? ["registers"] : []),
     ...applications,
     ...(services.length ? ["systems"] : []),
     ...(comparison ? ["comparison"] : []),

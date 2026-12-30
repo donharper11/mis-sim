@@ -3,7 +3,7 @@
 from hashlib import blake2b
 from types import SimpleNamespace
 
-from . import operations, periods
+from . import operations, periods, implementation
 from .model import DecisionError
 
 HOSTS = (*operations.HOSTS, "hybrid_plat")
@@ -36,7 +36,7 @@ def view(firm, t, commands):
         host=state["host"],
         hosts=hosts(firm, t),
         pending=len(state["pending"]),
-        connector=any(o.key == "integration" for o in firm.live_options(t)),
+        connector=any(o.key == "integration" for o in firm.live_options(t)) and implementation.allowed(firm.register,"integration",None),
         planned_host=next(
             (
                 c.get("target")
@@ -97,7 +97,7 @@ def probe(firm, t, shadow, overrides):
     state = initial()
     state.update(host=shadow["host"], route=firm.register["delivery"]["route"])
     candidate = SimpleNamespace(
-        register=dict(owner=shadow["target"], delivery=state),
+        register=dict(firm.register, owner=shadow["target"], delivery=state),
         live_options=firm.live_options,
     )
     path = Delivery(candidate, t, None, overrides)
@@ -129,6 +129,7 @@ class Delivery:
             )
         self.feed = (
             self.owner != "erp" and "integration" in live and state["route"] == "auto"
+            and implementation.allowed(book,"integration",None)
         )
         self.link_risk = (
             0.22 * (1 - 0.75 * live["integration"].addons.get("integration", 0) / 100)

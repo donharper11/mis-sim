@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import measured, training_audience
+from app.transformation import measured, training_audience, implementation
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
@@ -755,6 +755,8 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
     if "op" in decision:
         return dict(decision)
     d = decision
+    if "implementation" in d:
+        return dict(d["implementation"], op="implementation")
     for key in ("guide_access", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"):
         if key in d:
             return {"op": key, "choice": d[key], "host": d.get("host")}
@@ -862,7 +864,14 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     program_decisions = [d for d in decisions if d.get("op") == "program"]
     buy_decisions = [d for d in decisions if d.get("op") == "buy"]
     unknown = {d.get("op") for d in decisions} - {"strategy", "objectives", "data", "train_existing",
-                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "guide_access", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"}
+                                                  "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "guide_access", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle", "implementation"}
+    events = implementation.apply(firm, round_no, decisions, pack.get(implementation.SETTING))
+    if events:
+        trace["implementations"] = events
+        cost = sum(e["fee_cents"] for e in events) / invoice_register.SCALE
+        spent += cost
+        _post(firm, round_no, "Application implementation", [("change_expense", cost), ("cash", -cost)],
+              "operating", "implementation")
     access = [d.get("choice") for d in decisions if d.get("op") == "guide_access"]
     if access:
         if (pack.get(operations.SETTING) not in operations.PEOPLE_PROFILES or len(access) != 1
@@ -1342,7 +1351,7 @@ def _merge_contrib(dest: dict[str, float], source: dict[str, float], factor: flo
         dest[key] = dest.get(key, 0.0) + factor * value
 
 
-def _support_ratio(pack: dict[str, Any], firm: FirmState, round_no: int) -> tuple[float, float, float]:
+def _support_ratio(pack: dict[str, Any], firm: FirmState, round_no: int, project_minutes: int = 0) -> tuple[float, float, float]:
     c = pack["constants"]["support"]
     hours = float(c["base_hours"])
     for kind, count in firm.hires.items():
@@ -1354,7 +1363,7 @@ def _support_ratio(pack: dict[str, Any], firm: FirmState, round_no: int) -> tupl
     for option in firm.live_options(round_no):
         if option.project_team:
             hours += option.project_team / 100.0 * project_hours
-    need = 0.0
+    need = project_minutes / 60
     for option in firm.live_options(round_no):
         age = option.live_age(round_no) or 0
         if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
@@ -1641,7 +1650,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
     for team in section.teams:
         coh = _coherence(pack, team, t)
         # Support ratio uses previous adoption (documented one-round lag in capacity planning)
-        support_ratio, support_hours, support_need = _support_ratio(pack, team, t)
+        project_minutes = sum(e["minutes"] for e in traces[team.key].get("implementations", []))
+        support_ratio, support_hours, support_need = _support_ratio(pack, team, t, project_minutes)
         option_offers: dict[str, dict[str, float]] = {}
         cap_offer: dict[str, float] = {}
         cap_sources: dict[str, str] = {}
@@ -1666,6 +1676,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                           * opt.tier_effect * (1.0 + program_capture))
             offer = {}
             for cap in sorted(set(opt.caps) | set(opt.addon_caps)):
+                if pack.get(implementation.SETTING) and not implementation.allowed(team.register, opt.key, cap):
+                    continue
                 if team.register and cap in operations.AP_ROLES and not (
                     pack.get("enterprise_catalogue") and cap == "supplier_collaboration"
                 ):
@@ -2643,6 +2655,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "budget_left": team.budget_left,
             "survival_warning": team.survival_warning,
         }
+        if pack.get(implementation.SETTING):
+            implementation.close(team, record, traces[team.key].get("implementations", []))
         records_by_team[team.key] = record
 
     team_records = [records_by_team[team.key] for team in section.teams]
@@ -2788,6 +2802,12 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
                 purchasing.verify(firm)
             if ("workforce" in firm.register) != (pack.get(operations.SETTING) in operations.WORKFORCE_PROFILES):
                 raise DecisionError("Finance staffing profile mismatch")
+            if pack.get(implementation.SETTING) and int(state["round_no"]) >= 0:
+                if implementation.STATE not in firm.register:
+                    raise DecisionError("Missing module history.")
+                implementation.verify(firm)
+            elif implementation.STATE in firm.register:
+                raise DecisionError("Unexpected module history.")
             invoice_register.verify_opening(firm, int(state.get("round_no", 0)) + 1)
             if ("delivery" in firm.register) != (pack.get(operations.SETTING) in operations.DELIVERY_PROFILES):
                 raise DecisionError("Receipt delivery profile mismatch")

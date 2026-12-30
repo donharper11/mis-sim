@@ -173,8 +173,23 @@ def project(record, firm, block):
     """Only a committed close can supply applications and evidence. Exclude planned purchases."""
     if not record or record["round"] != firm.register["period"]:
         return []
+    from . import implementation
+
     result = []
     for key, meta in record["option_meta"].items():
+        if not implementation.visible(record, key):
+            continue
+        state = record.get(implementation.STATE, {})
+        deployed = state.get("services", {}).get(key)
+        if key not in ERP:
+            deployed = min(
+                (
+                    b["since"]
+                    for b in state.get("books", {}).values()
+                    if b["owner"] == key
+                ),
+                default=deployed,
+            )
         spec = MODULES[key]
         offer = meta["offer"]
         effective = {
@@ -191,12 +206,18 @@ def project(record, firm, block):
                 measure=spec.measure,
                 effective=effective,
                 go_live=firm.options[key].go_live,
+                deployed=deployed,
                 plan=(
                     dict(
                         prior_milli=round(record["ops"]["forecast"] * 1000),
                         **record["outlook"],
                     )
                     if spec.measure in ("demand", "sales", "shortage")
+                    and not (
+                        key in implementation.REPORTING
+                        and record.get(implementation.STATE, {}).get("route")
+                        == "delayed"
+                    )
                     else None
                 ),
                 kind="register"

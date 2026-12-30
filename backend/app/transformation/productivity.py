@@ -1,6 +1,6 @@
 """Link adopted systems to exception work before allocating Finance time."""
 
-from . import team_tasks
+from . import team_tasks, implementation
 from .invoice_register import SCALE
 
 ACCESS = team_tasks.ACCESS
@@ -21,7 +21,7 @@ COLUMNS = (
 
 
 def view(firm, t, commands):
-    live = {o.key for o in firm.live_options(t)}
+    live = {o.key for o in firm.live_options(t) if o.key in ("knowledge", "collab") and implementation.allowed(firm.register, o.key, None)}
     return dict(
         access=next(
             (c["choice"] for c in commands if c["op"] == "model_guide_access"),
