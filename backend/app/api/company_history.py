@@ -13,7 +13,7 @@ from app.api.runtime_platform import _team_for_user, _runtime_pack
 from app.models.platform import SimulationInstance, User, Team
 from app.round.models import RoundResult
 from app.simulation.models import SimulationRunV1, SimulationCheckpointV1
-from app.transformation import company_snapshot, operations, company_opening
+from app.transformation import company_snapshot, operations, company_opening, handover
 from app.transformation.catalogue import student_catalogue
 
 router = APIRouter(prefix="/instances/{instance_id}/transformation/company-history")
@@ -68,10 +68,17 @@ async def _snapshot(
         ):
             raise ValueError("Missing team close")
         opening = None
-        if end == 0:
+        inherited = []
+        if end == 0 or (instance.settings or {}).get(handover.SETTING):
             pack = await _runtime_pack(session, instance)
             if pack is None or pack.pack_digest != run.pack_digest:
                 raise ValueError("Unbound opening case")
+            content = await session.run_sync(handover.bind, instance, student_catalogue(pack))
+            if "_legacy_records" in content:
+                inherited = content["_legacy_records"][str(team.id)]
+                if [r["round"] for r in inherited] != [-3, -2, -1, 0]:
+                    raise ValueError("Missing inherited quarter")
+        if end == 0:
             roster = (
                 await session.execute(
                     select(Team.id, Team.name, SimulationCheckpointV1.state["strategy"])
@@ -96,13 +103,14 @@ async def _snapshot(
                 raise ValueError("Missing opening checkpoint")
             opening = await run_in_threadpool(
                 company_opening.tables,
-                operations.for_instance(student_catalogue(pack), instance),
+                content,
                 specs,
                 team.id,
             )
         return await run_in_threadpool(
             company_snapshot.snapshot,
-            [rec for _, rec in rows],
+            inherited + [rec for _, rec in rows],
+            historical=len(inherited),
             opening=opening,
             section_id=instance.section_id,
             instance_id=iid,

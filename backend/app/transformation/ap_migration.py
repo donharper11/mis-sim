@@ -1,6 +1,7 @@
 """Finance workload and single-writer register lifecycle for the v4 pilot."""
 
-from . import ap_capacity, ap_finance, invoice_register as ap, receipt_delivery
+from . import ap_capacity, ap_finance, periods, receipt_delivery
+from . import invoice_register as ap
 from .model import DecisionError
 
 STANDBY = 150_000
@@ -19,11 +20,11 @@ def validate(firm, t):
     ):
         raise ValueError("Invalid Finance staffing state")
     refs = {r["ref"] for r in book["items"]}
-    period = 1
+    period = book.get("first_period", 1)
     for r in queue:
         if (
             r["ref"] in refs
-            or not r["ref"].startswith(f"{firm.key}-{r['period']:02}-")
+            or not r["ref"].startswith(f"{firm.key}-{periods.code(r['period'])}-")
             or not period <= r["period"] < t
             or not 0 < r["received"] <= r["ordered"]
             or type(r["accepted"]) is not int
@@ -48,7 +49,7 @@ def validate(firm, t):
         key = other["target" if shadow else "owner"]
         names.append(key)
         if (
-            not 1 <= other["period"] < t
+            not book.get("first_period", 1) <= other["period"] < t
             or (
                 key != ap.LEGACY
                 and key not in {o.key for o in firm.live_options(t - 1)}

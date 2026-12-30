@@ -25,7 +25,7 @@ from app.simulation import models as simulation
 from app.simulation.content import load_runtime_pack
 from app.simulation.service import SimulationService
 from app.services.platform import reset_instance, PlatformConflict
-from app.transformation.models import TransformationRoundV1
+from app.transformation.models import TransformationRoundV1, CompanyHandover
 from test_host_scope_migration import migrate, seed_parents
 
 PACK = Path(__file__).parents[1] / 'packs' / 'riverside_grocery'
@@ -59,7 +59,7 @@ def database(request, tmp_path):
     migrate(async_url, '20261006_0012')
     # The current reset path also clears the later transformation model table.
     # These tests run on the 0012 schema so the 0013 repair can be exercised.
-    Base.metadata.create_all(engine, tables=[TransformationRoundV1.__table__])
+    Base.metadata.create_all(engine, tables=[TransformationRoundV1.__table__, CompanyHandover.__table__])
     if engine.dialect.name == 'postgresql':
         # Historical seed uses explicit IDs; align generated IDs for CRUD tests.
         with engine.begin() as c:

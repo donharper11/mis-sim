@@ -11,13 +11,16 @@ import re
 
 from . import (
     ap_capacity,
-    invoice_register,
     invoice_controls,
+    invoice_register,
+    periods,
     physical_stock,
-    purchasing,
-    sales as customer_sales,
     productivity,
+    purchasing,
     work_analysis,
+)
+from . import (
+    sales as customer_sales,
 )
 
 COLUMNS = {
@@ -264,7 +267,7 @@ def _event(
     minutes=None,
 ):
     return dict(
-        event_id=f"{kind}_{t}_{document}",
+        event_id=f"{kind}_{periods.posting(t)}_{document}",
         round_no=t,
         event_type=kind,
         document_id=document,
@@ -296,7 +299,7 @@ def _project(records, team_key, workforce, stock, sales, people):
     open_items = {}
     paid_ids = set()
     pending = {}
-    for t, r in enumerate(records, 1):
+    for t, r in enumerate(records, periods.start(records)):
         p = r["payables"]
         c, d = p["credit"], p["delivery"]
         if (r["firm"], r["round"], p["period"], p["version"]) != (
@@ -312,9 +315,9 @@ def _project(records, team_key, workforce, stock, sales, people):
             ref = x["invoice"]
             if (
                 x["id"] in paid_ids
-                or x["id"] != f"PAY-{t}-{ref}"
+                or x["id"] != f"PAY-{periods.posting(t)}-{ref}"
                 or x["owner"] != owner
-                or x["posting"] != f"AP-{t}"
+                or x["posting"] != f"AP-{periods.posting(t)}"
                 or x["currency"] != "USD"
                 or type(x["amount"]) is not int
                 or not 0 < x["amount"] <= open_items.get(ref, 0)
@@ -374,7 +377,7 @@ def _project(records, team_key, workforce, stock, sales, people):
                 )
         if owner != c["owner"]:
             raise ValueError("Register owner changed without transfer")
-        pattern = re.compile(re.escape(team_key) + f"-{t:02}-[0-9]{{3,}}")
+        pattern = re.compile(re.escape(team_key) + f"-{periods.code(t)}-[0-9]{{3,}}")
         unfilled = set()
         for x in p["unfilled"]:
             ref = x["ref"]
@@ -555,7 +558,7 @@ def _project(records, team_key, workforce, stock, sales, people):
         ):
             raise ValueError("Closed figures differ from documents")
         if stock:
-            physical = _stock(r, movements, physical)
+            physical = _stock(r, movements, physical, periods.start(records))
         rounds.append(
             dict(
                 round_no=t,
@@ -651,7 +654,7 @@ def _workforce(p, queue, documents, open_items, events, retry, balance_sheet):
             _event(
                 t,
                 "migration",
-                f"AP_{t}",
+                f"AP_{periods.posting(t)}",
                 action,
                 system=migration["target"],
                 minutes=w["project_minutes"],
@@ -745,7 +748,7 @@ def _workforce(p, queue, documents, open_items, events, retry, balance_sheet):
     )
 
 
-def _stock(record, movements, opening):
+def _stock(record, movements, opening, first=1):
     """Replay the warehouse ledger. Only the named student fields leave this function."""
     p = record["payables"]
     stock = {key: p["stock"][key] for key in STOCK_COLUMNS["stock"]}
@@ -784,6 +787,7 @@ def _stock(record, movements, opening):
         raise ValueError("Inventory opening, receipt or count mismatch")
     closing, variance, issued, cogs = physical_stock.move(
         opening,
+        first=first,
         period=p["period"],
         received_milli=sum(row["received"] for row in rows),
         recorded_receipts_milli=stock["received_milli"],

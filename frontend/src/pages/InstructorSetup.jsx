@@ -136,6 +136,7 @@ export default function InstructorSetup() {
         confirm_instance_id: readiness.instance_id,
         expected_pack_digest: readiness.pack_digest,
         ...flags,
+        ...(flags.control_pilot ? { operating_history: true } : {}),
         team_strategies: readiness.teams.map((team) => ({ team_id: team.team_id, strategy_key: start.choices[team.team_id] }))
       });
       setStart((previous) => ({ ...previous, confirm: false }));
@@ -346,7 +347,7 @@ export default function InstructorSetup() {
                       <option key={key} value={key}>{label}</option>)}
                   </select>
                   {flags.limited_support && <strong role="note">60 IT support hours per quarter. Teams may need to stagger rollouts or hire support staff. Grade this scenario separately.</strong>}
-                  {flags.control_pilot && <span className="muted-copy">Recommended for groups. The score rewards efficient handling of clean invoices, detection of discrepancies and time saved. A one-team section uses an adjusted market.</span>}
+                  {flags.control_pilot && <span className="muted-copy">Recommended for groups. Firms inherit four quarters of transactions and outstanding balances before grading begins. The score rewards efficient handling of clean invoices, detection of discrepancies and time saved. A one-team section uses an adjusted market.</span>}
                   {flags.measured_pilot && <span className="muted-copy">Students can trace scorecard measures to company records and review forecast errors and AI decisions.</span>}
                   {start.invoicePilot === "measured" && start.readiness.teams.length === 1 && <strong role="note">Use solo sessions for practice. Backlogs can consume shipment capacity and leave delivery credit at zero.</strong>}
                   {flags.people_pilot && <span className="muted-copy">Teams investigate Finance productivity and manage access to shared guides and collaboration tools.</span>}

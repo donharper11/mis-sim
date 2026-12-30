@@ -77,12 +77,15 @@ def initial_team_projection(content: dict[str, Any], key: str) -> Team:
 
 
 def initial_section_state(content: dict[str, Any], team_specs: list[dict[str, Any]]) -> dict[str, Any]:
+    if "_opening_state" in content:
+        return content["_opening_state"]
     return section_to_state(new_section(block(content), copy.deepcopy(team_specs)))
 
 
 def find_firm(content: dict[str, Any], competition_state: dict[str, Any] | None,
               team_key: str, strategy: str = "cost_leadership",
               objectives: list[str] | None = None):
+    competition_state = competition_state or content.get("_opening_state")
     if competition_state:
         section = section_from_state(block(content), competition_state)
         for team in section.teams:
@@ -398,12 +401,14 @@ def run_section_competition(content: dict[str, Any], team_ids: list[int],
         ordered = sorted(prior_rows, key=lambda row: row.round)
         for team_id in team_ids:
             key = str(team_id)
-            history_by_team[key] = [
+            history_by_team[key] = content.get("_legacy_records", {}).get(key, []) + [
                 row.results[key]["record"]
                 for row in ordered
                 if key in (row.results or {}) and isinstance(row.results[key], dict) and "record" in row.results[key]
             ]
         section = section_from_state(pack, prior.state["competition"], records_by_team=history_by_team)
+    elif "_opening_state" in content:
+        section = section_from_state(pack, content["_opening_state"], content["_legacy_records"])
     else:
         names = team_names or {}
         specs = [{"key": str(team_id), "name": names.get(team_id, str(team_id)),

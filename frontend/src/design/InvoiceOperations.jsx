@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import { periodLabel } from "./periodLabel.js";
 import { useState } from "react";
 import "./invoiceOperations.css";
 import CompanyHistory from "./CompanyHistory.jsx";
@@ -60,7 +61,7 @@ function ServiceReport({ report, invoices }) {
   const affected = report.rows.filter(r => r.interruption);
   const host = d.host === "server_room" ? "Inherited server room" : d.host === "kingdee" ? "Kingdee managed hosting" : system(invoices,d.host);
   return <>
-    <h3>Receipt delivery · Round {report.period}</h3>
+    <h3>Receipt delivery · {periodLabel(report.period)}</h3>
     <p>Stock database → {paths[d.route]} → {system(invoices, report.credit.owner)}<br/>Hosted on {host}</p>
     <div className="ap-stats">
       <div>Manual fallback<b>{affected.length}</b>invoices</div>
@@ -74,13 +75,13 @@ function ServiceReport({ report, invoices }) {
     })}
     {affected.length > 0 && <p>Finance must check source documents before posting. These invoices missed first-pass approval. Use the Interruptions filter below to inspect them.</p>}
     <details className="ap-reference">
-      <summary>Receipt history · {d.last_complete ? "Last complete in round " + d.last_complete : "No complete round yet"}</summary>
-      <p>{d.last_feed ? "Last complete MuleSoft delivery in round " + d.last_feed + "." : "No complete MuleSoft delivery recorded."} Manual imports can bring ERP records up to date while the feed is offline.</p>
+      <summary>Receipt history · {d.last_complete != null ? "Last complete in " + periodLabel(d.last_complete) : "No complete round yet"}</summary>
+      <p>{d.last_feed != null ? "Last complete MuleSoft delivery in " + periodLabel(d.last_feed) + "." : "No complete MuleSoft delivery recorded."} Manual imports can bring ERP records up to date while the feed is offline.</p>
       <p>Opening queue {d.opening} · New {report.rows.filter(r => r.receipt_path === "paper").length} · Recovered {d.recovered.length} · Closing queue {d.pending.length}</p>
       <p>Finance imports files at four minutes per ERP receipt. Recovery takes two minutes per copy through MuleSoft or six minutes by file. {report.workforce ? "See Finance workload for minutes completed and carried forward." : "Delivery work is included in Finance time above."}</p>
       <p>Each retry updates the receipt copy only. The original invoice and payment schedule stay in place.</p>
-      {d.pending.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · {faults[m.reason]} · Waiting since round {m.period} · {units(m.quantity)} units received</p>)}
-      {d.recovered.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · Received in round {m.period} · Recovered via {paths[m.via]} · {units(m.quantity)} units received</p>)}
+      {d.pending.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · {faults[m.reason]} · Waiting since {periodLabel(m.period)} · {units(m.quantity)} units received</p>)}
+      {d.recovered.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · Received in {periodLabel(m.period)} · Recovered via {paths[m.via]} · {units(m.quantity)} units received</p>)}
     </details>
   </>;
 }
@@ -133,7 +134,7 @@ function SalesReport({ report, periods }) {
   }).filter(({ row, invoice, payment }) =>
     [row.customer, row.segment, row.order_id, row.shipment_id, invoice?.invoice_id, payment?.collection_id].join(" ").toLowerCase().includes(search));
   return <details className="ap-reference ap-sales">
-    <summary>Order to cash · Round {period} · {money(s.revenue_cents)} net sales</summary>
+    <summary>Order to cash · {periodLabel(period)} · {money(s.revenue_cents)} net sales</summary>
     <div className="ap-stats">
       <div>Shipped<b>{units(s.shipped_milli)} units</b>{units(s.returned_milli)} returned</div>
       <div>Collected<b>{money(s.collected_cents)}</b>{collectionPolicies[s.policy]} · {money(s.fee_cents)} fee</div>
@@ -164,14 +165,14 @@ function SalesReport({ report, periods }) {
         <span>{row.invoice_id ? money(i.net_cents) : units(row.shipped_milli) + " units shipped"}
           {row.returned_milli > 0 && " · Damage return"}{row.cancelled_milli > 0 && " · Cancelled balance"}</span>
       </summary>
-      <p>{row.order_id} · {row.segment} · Ordered in round {row.origin}</p>
-      <p>Round {i?.period ?? period} · {order.origin === (i?.period ?? period) ? "Ordered" : "Carried in"} {units(order.ordered_milli)} units at {money(order.price_cents)} each · Reserved {units(order.reserved_milli)} · Picked {units(order.picked_milli)} · Shipped {units(order.shipped_milli)} · Open {units(order.open_milli)} · Cancelled {units(order.cancelled_milli)}.</p>
+      <p>{row.order_id} · {row.segment} · Ordered in {periodLabel(row.origin)}</p>
+      <p>{periodLabel(i?.period ?? period)} · {order.origin === (i?.period ?? period) ? "Ordered" : "Carried in"} {units(order.ordered_milli)} units at {money(order.price_cents)} each · Reserved {units(order.reserved_milli)} · Picked {units(order.picked_milli)} · Shipped {units(order.shipped_milli)} · Open {units(order.open_milli)} · Cancelled {units(order.cancelled_milli)}.</p>
       {order.ordered_milli > order.reserved_milli && <p>Stock unavailable for {units(order.ordered_milli - order.reserved_milli)} units.</p>}
       {order.reserved_milli > order.picked_milli && <p>Picking capacity ran out with {units(order.reserved_milli - order.picked_milli)} reserved units waiting.</p>}
       {order.returned_milli > 0 && <p>{units(order.returned_milli)} units returned for delivery damage.</p>}
       {i ? <>
-        <p>Shipment {i.shipment_id} · Round {i.period}<br/>Invoice {i.invoice_id} · {money(i.gross_cents)} less {money(i.credit_cents)} credit = {money(i.net_cents)}.</p>
-        {i.net_cents === 0 ? <p>Fully credited. No payment due.</p> : <p>Due round {i.due_period} · {payment ? <>Collected {money(payment.amount_cents)} in round {payment.period} · {payment.collection_id}</> :
+        <p>Shipment {i.shipment_id} · {periodLabel(i.period)}<br/>Invoice {i.invoice_id} · {money(i.gross_cents)} less {money(i.credit_cents)} credit = {money(i.net_cents)}.</p>
+        {i.net_cents === 0 ? <p>Fully credited. No payment due.</p> : <p>Due {periodLabel(i.due_period)} · {payment ? <>Collected {money(payment.amount_cents)} in {periodLabel(payment.period)} · {payment.collection_id}</> :
           i.due_period <= period ? "Overdue at close" : "Not yet due at close"}</p>}
       </> : <p>No shipment or invoice this round.</p>}
     </details>)}
@@ -196,7 +197,7 @@ function StockPlan({ data, locked, saving, submit }) {
 function StockReport({ data: s, sales }) {
   const correction = s.counted ? (s.variance_milli > 0 ? "+" : "") + units(s.variance_milli) : "No count";
   return <details className="ap-reference ap-stock">
-    <summary>Warehouse · Round {s.period} · {s.counted ? "Count correction " + correction + " units" : "No physical count"}</summary>
+    <summary>Warehouse · {periodLabel(s.period)} · {s.counted ? "Count correction " + correction + " units" : "No physical count"}</summary>
     <p>{s.route === "connected" ? "Connected" : "Manual"} warehouse records. Finance keeps signed receipts separately. Connected deliveries use the signed quantity. Manual entries and interrupted deliveries use the quantity dispatched. Use the Warehouse differences filter below to check individual invoices.</p>
     <table>
       <thead><tr><th>Movement</th><th>Raw materials</th><th>Finished goods</th></tr></thead>
@@ -253,7 +254,7 @@ function Productivity({ data, previous, period }) {
     ["INV-" + t.ref, t.department, t.source, t.channel].join(" ").toLowerCase().includes(invoiceSearch(query)));
   const decimal = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
   return <details className="ap-reference ap-people">
-    <summary>Finance productivity · Round {period} · {data.saved_minutes} min saved</summary>
+    <summary>Finance productivity · {periodLabel(period)} · {data.saved_minutes} min saved</summary>
     <p>{guideAccess[data.access]} · Effective adoption for guides {adoption(data.knowledge_bp)} and collaboration {adoption(data.collab_bp)}.</p>
     <table>
       <thead><tr><th>Measure</th><th>This round</th><th>Change from prior round</th></tr></thead>
@@ -302,7 +303,7 @@ function Staffing({ data, locked, saving, submit }) {
 
 function ConnectionCheck({ probe, invoices }) {
   if (!probe) return <p>Live connectivity was not tested.</p>;
-  return <p role="status">Round {probe.period} test receipt · {system(invoices, probe.host)} · {paths[probe.route]} · <strong>{probe.issue ? faults[probe.issue] : "Received"}</strong>. {probe.issue
+  return <p role="status">{periodLabel(probe.period)} test receipt · {system(invoices, probe.host)} · {paths[probe.route]} · <strong>{probe.issue ? faults[probe.issue] : "Received"}</strong>. {probe.issue
     ? "Switching risks missing receipts. Keep both systems running to repeat the test next round."
     : "This checks one delivery window. Conditions can change before the switch."}</p>;
 }
@@ -327,11 +328,11 @@ function MigrationPlan({ invoices, target, host, valid, locked, saving, submit }
   }
   return <>
     {reserve ? <>
-      <p>{system(invoices, reserve.owner)} has been on standby since round {reserve.period}. Keeping a system on standby costs {money(m.retention_cost)} per round, including the round you switch or return. Retirement permanently removes this register from the transfer options.</p>
+      <p>{system(invoices, reserve.owner)} has been on standby since {periodLabel(reserve.period)}. Keeping a system on standby costs {money(m.retention_cost)} per round, including the round you switch or return. Retirement permanently removes this register from the transfer options.</p>
       {option("rollback")}
       {option("retire")}
     </> : shadow ? <>
-      <p>Parallel run · {system(invoices, shadow.target)} in round {shadow.period}. Switch to make it responsible for the register or end the parallel run to keep the current system.</p>
+      <p>Parallel run · {system(invoices, shadow.target)} in {periodLabel(shadow.period)}. Switch to make it responsible for the register or end the parallel run to keep the current system.</p>
       <ConnectionCheck probe={shadow.probe} invoices={invoices}/>
       <p>The previous system will remain on standby at {money(m.retention_cost)} per round. Retire it once inherited invoices and receipt copies clear or return to it if needed.</p>
       {option("switch")}
@@ -489,7 +490,7 @@ function Evidence({ row: r, supplier, invoices }) {
       ? (r.cleared ? "Incorrect approval reversed. " : "Discrepancy confirmed. ") + money(r.amount - r.accepted) + " removed before payment."
       : r.cleared ? "Correct first-pass match." : "Finance verified the original amount."}
       {" "}{r.due ? "Recognized " : "Paid "}{money(r.accepted)} · {r.minutes} min of staff time.</p>}
-    {recognized && r.verified === false && <p>Recognized in round {recognized.period} · {money(r.accepted)}</p>}
+    {recognized && r.verified === false && <p>Recognized in {periodLabel(recognized.period)} · {money(r.accepted)}</p>}
     {r.due && <p>Final due date {r.due}. {r.verified === false && !recognized ? "Still awaiting verification." : <>Outstanding after the latest close <strong>{money(left)}</strong>.</>}
       {payments.map(p => <span key={p.id}><br/>{p.paid} · {money(p.amount)} paid through {system(invoices,p.owner)} · {p.id}</span>)}</p>}
   </details>;
@@ -534,7 +535,7 @@ function Report({ report: r, previous, invoices }) {
   return <>
     {r.sales && <>
       <SalesReport report={r} periods={invoices.periods}/>
-      <h3>Supplier invoices · Round {r.period}</h3>
+      <h3>Supplier invoices · {periodLabel(r.period)}</h3>
     </>}
     <p>{apps.length ? "Contributing systems · " + apps.join(", ") : "Finance · Manual processing"}</p>
     <div className="ap-stats">
@@ -563,7 +564,7 @@ function Report({ report: r, previous, invoices }) {
       {r.unfilled.map(s => <p key={s.ref}>PO-{s.ref} · {name(s)} · {r.stock ? units(s.ordered) : s.ordered} unfilled</p>)}
     </details>
     <h3>Simulated AI decisions</h3>
-    <p>Round {r.period} · {policies(invoices)[r.policy]}. {agents.length
+    <p>{periodLabel(r.period)} · {policies(invoices)[r.policy]}. {agents.length
       ? <>Examined {agents.length} · Approved {agents.filter(x => x.cleared).length} · Incorrect approvals {agents.filter(filters["Wrong approvals"]).length} · Valid invoices referred for review {agents.filter(x => !x.cleared && !x.issue).length}</>
       : "No invoices routed to AI. Routing depends on live invoice automation, adoption and uptime."}</p>
     <h3>Documents and exceptions</h3>
@@ -623,8 +624,8 @@ export default function InvoiceOperations({ live, save, workspace, apiClient, in
         {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices} totalRounds={live.totalRounds}/>}
         {invoices.dictionary && <DataDictionary data={invoices.dictionary}/>}
         {index >= 0 && <>
-          <label>Closed round <select aria-label="Closed round" value={index} onChange={e => setIndex(Number(e.target.value))}>
-            {invoices.periods.map((p, i) => <option key={p.period} value={i}>Round {p.period}</option>)}
+          <label>Reporting period <select aria-label="Closed round" value={index} onChange={e => setIndex(Number(e.target.value))}>
+            {invoices.periods.map((p, i) => <option key={p.period} value={i}>{periodLabel(p.period)}</option>)}
           </select></label>
           <Report key={index} report={invoices.periods[index]} previous={invoices.periods[index - 1]} invoices={invoices}/>
         </>}

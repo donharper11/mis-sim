@@ -72,15 +72,19 @@ def _invoice(row, period):
     )
 
 
-def settle(firm, period, rows, items, policy):
+def settle(firm, period, rows, items, policy, first=1):
     """Collect only prior sales. Every fourth customer in a segment normally pays one quarter late."""
-    if policy not in ("standard", "followup") or type(period) is not int or period < 1:
+    if (
+        policy not in ("standard", "followup")
+        or type(period) is not int
+        or period < first
+    ):
         raise ValueError("Invalid collection policy or period")
     invoices, collections, remaining = [], [], []
     seen = set()
     for item in items:
         _validate_invoice(item)
-        lot = fulfillment.verify_ids(firm, item["period"], item)
+        lot = fulfillment.verify_ids(firm, item["period"], item, first)
         if item["invoice_id"] in seen:
             raise ValueError("Duplicate opening invoice")
         seen.add(item["invoice_id"])
@@ -100,7 +104,7 @@ def settle(firm, period, rows, items, policy):
                 )
             )
     for row in rows:
-        fulfillment.verify_ids(firm, period, row)
+        fulfillment.verify_ids(firm, period, row, first)
         doc = _invoice(row, period)
         if doc is None:
             continue

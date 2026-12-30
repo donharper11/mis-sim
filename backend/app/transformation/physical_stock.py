@@ -23,8 +23,8 @@ def _nonnegative(*values):
         raise ValueError("Stock quantities and values require nonnegative integers")
 
 
-def validate(stock, period):
-    if type(period) is not int or period < 1:
+def validate(stock, period, first=1):
+    if type(period) is not int or period < first:
         raise ValueError("Invalid stock period")
     if not isinstance(stock, dict) or stock.keys() != initial().keys():
         raise ValueError("Invalid inventory fields")
@@ -59,9 +59,10 @@ def move(
     sold_milli,
     counted,
     unit="milli",
+    first=1,
 ):
     """Receive, issue, finish, sell, then optionally count. Return a fresh state."""
-    validate(opening, period)
+    validate(opening, period, first)
     if unit != "milli" or type(counted) is not bool:
         raise ValueError("Expected milli units and a boolean count decision")
     if opening["last_count"] == period:
@@ -103,7 +104,9 @@ def move(
 
 def check_ledger(firm, period, stock, received_cents, cogs_cents):
     """Tie material value to the balance sheet and each movement to one journal."""
-    validate(stock, period)
+    validate(
+        stock, period, (getattr(firm, "register", None) or {}).get("first_period", 1)
+    )
     _nonnegative(received_cents, cogs_cents)
     ledger = firm.ledger
     if (

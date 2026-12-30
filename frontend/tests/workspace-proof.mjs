@@ -16,7 +16,7 @@ try {
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(5000);
     const view = structuredClone(fixture.view);
-    view.competition.payables.periods = [];
+    if (!opening.history_quarters) view.competition.payables.periods = [];
     view.locked = false;
     view.revision = 0;
     const requests = [];
@@ -48,10 +48,19 @@ try {
     await link("Workspace").waitFor();
     assert.equal(await page.getByText("Orders and invoices",{exact:true}).count(),0);
     await link("Workspace").click();
-    await page.getByRole("table",{name:/Inherited systems/}).waitFor();
+    await page.getByRole("table",{name:opening.history_quarters ? /Transaction history/ : /Inherited systems/}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
     await page.getByRole("combobox",{name:"Table",exact:true}).selectOption("vendors");
     await page.getByRole("table",{name:/Supplier register/}).waitFor();
+    if (opening.history_quarters) {
+      const select = page.getByRole("combobox",{name:"Closed round"});
+      assert.deepEqual(await select.locator("option").allTextContents(), ["2025 Q1","2025 Q2","2025 Q3","2025 Q4"]);
+      await select.selectOption("0");
+      await page.getByText("Supplier invoices · 2025 Q1",{exact:true}).waitFor();
+      await page.getByRole("combobox",{name:"Table",exact:true}).selectOption("income_statement");
+      await page.getByRole("table",{name:/Income statement/}).waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
+    }
     assert.equal(requests.length,0);
     await link("Operations").click();
     await page.getByText(/Finance guide access/).first().click();
@@ -62,7 +71,7 @@ try {
     assert.equal(requests[0].expected_revision,0);
     assert.equal(requests[0].commands.find(c=>c.op==="model_guide_access").choice,"limited");
     await page.getByText("View Workspace →",{exact:true}).click();
-    await page.getByRole("table",{name:/Inherited systems/}).waitFor();
+    await page.getByRole("table",{name:opening.history_quarters ? /Transaction history/ : /Inherited systems/}).waitFor();
     assert.deepEqual(errors,[]);
     console.log(width,"px · Workspace, handover, Operations and save verified");
     await page.close();

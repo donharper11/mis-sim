@@ -126,7 +126,8 @@ def comparison_group(instance, size, mode, rounds):
     support = "limited" if settings.get(operations.LIMITED_SUPPORT) else "standard"
     market = "solo" if size == 1 else f"{size} firms"
     return (f"{instance.pack_key} {instance.pack_version} | {profile} | {market} | "
-            f"{support} support | {mode} | {rounds} rounds")
+            f"{support} support | {mode} | {rounds} rounds"
+            + (" | 4 inherited quarters" if settings.get("operating_history") else ""))
 
 
 async def get_team_grades(session: AsyncSession, instance_id: int) -> dict[str, Any]:

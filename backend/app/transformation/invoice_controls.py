@@ -65,7 +65,11 @@ def completions(report, history):
 def measure(report, previous, history=()):
     """Measure arrival effort once and credit a safe outcome once per document."""
     rows = report["rows"]
-    last = history[-1]["payables"]["controls"] if history else {}
+    last = (
+        history[-1]["payables"]["controls"]
+        if history and report.get("period") != 1
+        else {}
+    )
     safe = last.get("safe", 0)
     volume = last.get("volume", 0) + len(rows)
     clean = straight = detected = approvals = incorrect = 0
@@ -86,7 +90,19 @@ def measure(report, previous, history=()):
         pending += wrong and not verified
         reversals += wrong and verified
         safe += automatic or (verified and not wrong)
+    inherited = (
+        {
+            x["ref"]
+            for rec in history
+            if rec.get("round", 1) <= 0
+            for x in rec["payables"]["rows"]
+        }
+        if report.get("period", 1) > 0
+        else set()
+    )
     for x in completions(report, history):
+        if x["ref"] in inherited:
+            continue
         issue, approved, flag = classify(x)
         if issue and approved:
             reversals += 1

@@ -1,7 +1,8 @@
 """Order-to-cash flow using the section's market allocation and physical stock."""
 
 import math
-from . import fulfillment, receivables
+
+from . import fulfillment, periods, receivables
 from .invoice_register import SCALE
 from .ledger import Ledger
 
@@ -90,9 +91,12 @@ def validate(team):
     ] != round(team.ledger.balance("trade_receivable") * SCALE):
         raise ValueError("Opening customer balances differ from receivables")
     # Exercise the same identity and age checks on resume, without issuing documents.
-    fulfillment.fulfill(team.key, book["period"] + 1, {}, state["backlog"], 0, 1, False)
+    first = book.get("first_period", 1)
+    fulfillment.fulfill(
+        team.key, book["period"] + 1, {}, state["backlog"], 0, 1, False, first
+    )
     receivables.settle(
-        team.key, book["period"] + 1, [], state["items"], state["policy"]
+        team.key, book["period"] + 1, [], state["items"], state["policy"], first
     )
 
 
@@ -110,7 +114,7 @@ def quantities(demand):
     return result
 
 
-def calculate(key, t, state, demand, price, available, feed, interruption):
+def calculate(key, t, state, demand, price, available, feed, interruption, first=1):
     connected = feed and interruption is None
     orders = fulfillment.fulfill(
         key,
@@ -122,8 +126,11 @@ def calculate(key, t, state, demand, price, available, feed, interruption):
         if isinstance(price, dict)
         else round(price * SCALE),
         connected,
+        first,
     )
-    money = receivables.settle(key, t, orders["rows"], state["items"], state["policy"])
+    money = receivables.settle(
+        key, t, orders["rows"], state["items"], state["policy"], first
+    )
     next_state = dict(
         backlog=orders.pop("backlog"), items=money.pop("items"), policy=state["policy"]
     )
@@ -138,7 +145,7 @@ def calculate(key, t, state, demand, price, available, feed, interruption):
 
 
 def process(team, t, demand, price, available, delivery):
-    if isinstance(price, dict) and t > 1:
+    if isinstance(price, dict) and team.records:
         previous = team.records[-1]
         quoted = previous["segment_offers"]
         fulfillment.check_open_orders(
@@ -156,6 +163,7 @@ def process(team, t, demand, price, available, delivery):
         available,
         delivery.feed,
         issue,
+        team.register.get("first_period", 1),
     )
     return report
 
@@ -164,7 +172,7 @@ def history(records, key):
     """Rebuild orders from market demand, then reapply credit and collections once."""
     state = dict(backlog=[], items=[], policy="standard")
     tables = {name: [] for name in COLUMNS}
-    for t, r in enumerate(records, 1):
+    for t, r in enumerate(records, periods.start(records)):
         p = r["payables"]
         s = p["sales"]
         stock = p["stock"]
@@ -191,7 +199,15 @@ def history(records, key):
         if "controls" in p:
             price = {k: offer["price"] for k, offer in r["segment_offers"].items()}
         state, expected = calculate(
-            key, t, state, r["demand_by_segment"], price, available, feed, issue
+            key,
+            t,
+            state,
+            r["demand_by_segment"],
+            price,
+            available,
+            feed,
+            issue,
+            periods.start(records),
         )
         if (
             s != expected

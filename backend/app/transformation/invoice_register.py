@@ -9,7 +9,7 @@ from copy import deepcopy
 from datetime import date
 from decimal import Decimal
 
-from . import operations, receipt_delivery
+from . import operations, periods, receipt_delivery
 from .model import DecisionError
 
 SCALE = 100_000_000
@@ -265,8 +265,8 @@ def verify_opening(firm, t):
         raise ValueError("Invoice owner is unavailable")
     for row in book["items"]:
         if (
-            not row["ref"].startswith(f"{firm.key}-{row['period']:02}-")
-            or not (1 if "unverified" in book else t - 2) <= row["period"] < t
+            not row["ref"].startswith(f"{firm.key}-{periods.code(row['period'])}-")
+            or not (book.get("first_period", 1) if "unverified" in book else t - 2) <= row["period"] < t
         ):
             raise ValueError("Invoice belongs to a different firm or period")
         if row["due"] != day(row["period"] + 2):
@@ -280,7 +280,7 @@ def verify_opening(firm, t):
 
 def view(firm, t, commands):
     book = firm.register
-    from . import ap_migration, purchasing, sales, productivity
+    from . import ap_migration, productivity, purchasing, sales
 
     return dict(
         **(
@@ -374,7 +374,7 @@ def recognize(book, r, t):
 
 
 def allocate(row, t, cents, owner):
-    key = f'PAY-{t}-{row["ref"]}'
+    key = f'PAY-{periods.posting(t)}-{row["ref"]}'
     if any(p["id"] == key for p in row["payments"]):
         raise ValueError("Duplicate payment")
     if type(cents) is not int or not 0 < cents <= outstanding(row):
@@ -386,7 +386,7 @@ def allocate(row, t, cents, owner):
         paid=day(t),
         currency="USD",
         owner=owner,
-        posting=f"AP-{t}",
+        posting=f"AP-{periods.posting(t)}",
     )
     row["payments"].append(p)
     return p
@@ -414,7 +414,7 @@ def post(ledger, t, recognized, paid):
     )
     ledger.post(
         t,
-        f"Supplier payments AP-{t}",
+        f"Supplier payments AP-{periods.posting(t)}",
         [("trade_payable", paid / SCALE), ("cash", -paid / SCALE)],
         "operating",
         "ap_payment",

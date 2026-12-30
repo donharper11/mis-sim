@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import { periodLabel } from "./periodLabel.js";
 import { useState } from "react";
 import "./investigation.css";
 
@@ -18,18 +19,18 @@ function sourceTable(metric) {
 }
 
 function series(snapshot, kind, metric) {
-  const totals = Array(snapshot.through_round).fill(0);
+  const totals = Array(snapshot.through_round + (snapshot.history_quarters || 0)).fill(0);
   for (const group of snapshot.tables.find(t => t.key === sourceTable(metric)).rows) {
-    if (kind === dimensions[0] || group.kind === kind) totals[group.period - 1] += group[metric];
+    if (kind === dimensions[0] || group.kind === kind) totals[group.period - 1 + (snapshot.history_quarters || 0)] += group[metric];
   }
   return totals;
 }
 
 function matches(note, snapshot) {
-  return note?.version === 1 && Number.isInteger(note.round) && note.round > 0 &&
-    note.round <= snapshot.through_round && snapshot.evidence_ids[note.round - 1] === note.evidence &&
+  return note?.version === 1 && Number.isInteger(note.round) && note.round >= (snapshot.history_quarters ? 0 : 1) &&
+    note.round <= snapshot.through_round && (note.round ? snapshot.evidence_ids[note.round - 1] : snapshot.opening_evidence_id) === note.evidence &&
     dimensions.includes(note.kind) && Object.hasOwn(metrics, note.metric) &&
-    JSON.stringify(note.chart) === JSON.stringify(series(snapshot, note.kind, note.metric).slice(0, note.round)) &&
+    JSON.stringify(note.chart) === JSON.stringify(series(snapshot, note.kind, note.metric).slice(0, note.round + (snapshot.history_quarters || 0))) &&
     Number.isSafeInteger(note.forecast) && note.forecast >= 0 &&
     ["finding", "action"].every(k => typeof note[k] === "string" && note[k].trim() && note[k].length <= 600);
 }
@@ -56,10 +57,10 @@ export default function Investigation({ snapshot, disabled, finalRound }) {
   const values = series(snapshot, kind, metric);
   const maximum = Math.max(1, ...values);
   const current = { version: 1, round, kind, metric, finding, action, forecast: Number(forecast),
-    evidence: snapshot.evidence_ids[round - 1], snapshot: snapshot.snapshot_id,
+    evidence: round ? snapshot.evidence_ids[round - 1] : snapshot.opening_evidence_id, snapshot: snapshot.snapshot_id,
     chart: values, query: { table: sourceTable(metric), groupBy: "period", kind, sum: metric } };
   const valid = matches(note, snapshot);
-  const actual = valid ? series(snapshot, note.kind, note.metric)[note.round] : null;
+  const actual = valid ? series(snapshot, note.kind, note.metric)[note.round + (snapshot.history_quarters || 0)] : null;
 
   async function restore(event) {
     const file = event.target.files[0];
@@ -92,7 +93,7 @@ export default function Investigation({ snapshot, disabled, finalRound }) {
     <figure aria-label={kind + " · " + metrics[metric]}>
       <figcaption>{metrics[metric]} · {kind}</figcaption>
       {values.map((value, i) => <div className="work-bar" key={i}>
-        <span>Round {i + 1}</span><span><i style={{width:(100 * value / maximum) + "%"}}/></span><b>{value.toLocaleString()}</b>
+        <span>{periodLabel(i + 1 - (snapshot.history_quarters || 0))}</span><span><i style={{width:(100 * value / maximum) + "%"}}/></span><b>{value.toLocaleString()}</b>
       </div>)}
     </figure>
     <p>Compare arrivals and carryover before attributing a change to software. Minutes saved estimates work avoided on new invoices. Minutes worked includes older invoices.</p>

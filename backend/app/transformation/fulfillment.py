@@ -7,6 +7,8 @@ but are not resalable. A new order can wait one quarter at its original price.
 import re
 from fractions import Fraction
 
+from . import periods
+
 LOT_MILLI = 10_000
 MANUAL_LIMIT = 380_000
 CONNECTED_LIMIT = 520_000
@@ -34,7 +36,7 @@ def _integer(value, minimum=0):
 def _order(firm, origin, segment, lot, price, quantity):
     key = f"{_token(segment)}-{lot:03}"
     return dict(
-        order_id=f"SO-{firm}-{origin:02}-{key}",
+        order_id=f"SO-{firm}-{periods.code(origin)}-{key}",
         customer=f"C-{firm}-{key}",
         segment=segment,
         origin=origin,
@@ -56,14 +58,14 @@ def check_open_orders(backlog, previous_rows, price_cents):
         raise ValueError("Outstanding orders differ from original customer terms")
 
 
-def _validate_backlog(firm, period, backlog):
+def _validate_backlog(firm, period, backlog, first):
     if not isinstance(backlog, list):
         raise ValueError("Expected a backlog list")
     last_lot = {}
     for order in backlog:
         if not isinstance(order, dict) or order.keys() != _BACKLOG_FIELDS:
             raise ValueError("Invalid backlog fields")
-        _integer(order["origin"], 1)
+        _integer(order["origin"], first)
         _integer(order["price_cents"], 1)
         _integer(order["open_milli"], 1)
         if order["origin"] != period - 1 or order["open_milli"] > LOT_MILLI:
@@ -90,15 +92,15 @@ def _verify_order(firm, order):
 
 
 def _shipment(order_id, period):
-    return f"SH-{order_id}-{period:02}"
+    return f"SH-{order_id}-{periods.code(period)}"
 
 
-def verify_ids(firm, period, row):
+def verify_ids(firm, period, row, first=1):
     """Verify a shipment or saved invoice and return its customer lot number."""
-    _integer(period, 1)
+    _integer(period, first)
     if not isinstance(row, dict) or "shipment_id" not in row:
         raise ValueError("Incomplete fulfillment row")
-    _integer(row.get("origin"), 1)
+    _integer(row.get("origin"), first)
     if row["origin"] not in (period - 1, period):
         raise ValueError("Invalid customer order period")
     lot = _verify_order(_token(firm), row)
@@ -130,11 +132,18 @@ def _new_orders(firm, period, demand, price):
 
 
 def fulfill(
-    firm, period, demand_milli, backlog, available_milli, price_cents, connected
+    firm,
+    period,
+    demand_milli,
+    backlog,
+    available_milli,
+    price_cents,
+    connected,
+    first=1,
 ):
     """Allocate physical stock FIFO. Summary ordered_milli excludes opening orders."""
     firm = _token(firm)
-    _integer(period, 1)
+    _integer(period, first)
     _integer(available_milli)
     if type(connected) is not bool or not isinstance(demand_milli, dict):
         raise ValueError("Expected a boolean connection and demand by segment")
@@ -146,7 +155,7 @@ def fulfill(
     else:
         _integer(price_cents, 1)
         price_cents = dict.fromkeys(demand_milli, price_cents)
-    _validate_backlog(firm, period, backlog)
+    _validate_backlog(firm, period, backlog, first)
     fresh = _new_orders(firm, period, demand_milli, price_cents)
     opening = sum(o["open_milli"] for o in backlog)
     ordered = sum(demand_milli.values())

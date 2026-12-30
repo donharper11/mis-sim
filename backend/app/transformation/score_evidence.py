@@ -232,7 +232,7 @@ def model(pack, firm, record, supply, fill):
         return min(1, sum(cap.get(k, 0) * w for k, w in weights.items()))
 
     def drift(key, rate):
-        return (record["round"] - 1) * rate if cap.get(key, 0) < 0.15 else 0
+        return max(0, record["round"] - 1) * rate if cap.get(key, 0) < 0.15 else 0
 
     programs = _active_program_rows(pack, firm, record["round"])
     coverage = 0
@@ -391,8 +391,7 @@ def audit(section, firm, history):
     r = history[-1][1]
     if (
         pack.get(operations.SETTING) not in operations.PEOPLE_PROFILES
-        or not t
-        or [n for n, _ in history] != list(range(1, t + 1))
+        or [n for n, _ in history] != list(range(-3 if pack.get("legacy_year") else 1, t + 1))
         or any(rec["firm"] != firm.key or rec["round"] != n for n, rec in history)
     ):
         raise ValueError("Wrong score checkpoint")

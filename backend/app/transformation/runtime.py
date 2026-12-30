@@ -318,7 +318,8 @@ def _section_content(session, instance_id, content):
     from app.models.platform import SimulationInstance
     instance = session.get(SimulationInstance, instance_id)
     try:
-        return operations.for_instance(content, instance)
+        from . import handover
+        return handover.bind(session, instance, content)
     except DecisionError as exc:
         raise SimulationError("invalid_input", "transformation", {"reason":str(exc)}) from exc
 

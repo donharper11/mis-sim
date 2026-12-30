@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import { periodLabel } from "./periodLabel.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Investigation from "./Investigation.jsx";
 import "./companyHistory.css";
@@ -68,6 +69,7 @@ const money = cents => usd.format(cents / 100);
 
 function formatCell(key, value, invoices, table) {
   if (value == null || value === "") return "—";
+  if (["period", "round_no", "source_period", "origin", "due_period", "verified_round", "source_round"].includes(key)) return periodLabel(value);
   if (table === "ap_controls" && controlRates.includes(key)) return rate.format(value);
   if (key === "knowledge_bp" || key === "collab_bp") return rate.format(value / 10000);
   if (key === "market_share" || key === "index") return rate.format(value);
@@ -233,8 +235,9 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
     {state === "loading" && <p role="status">Loading company data… {snapshot && <>Still showing data through round {snapshot.through_round}.</>}</p>}
     {!snapshot ? null :
       table && <>
-        {!snapshot.opening && snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale} finalRound={snapshot.through_round === totalRounds}/>}
-        {snapshot.opening ? <p>{table.key.startsWith("benchmark_")
+        {(!snapshot.opening || snapshot.history_quarters > 0) && snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale} finalRound={snapshot.through_round === totalRounds}/>}
+        {snapshot.history_quarters > 0 && <p>2025 Q1–Q4 show the previous management team’s results. Grading begins in Round 1. In downloads, periods −3 to 0 correspond to the four quarters of 2025.</p>}
+        {snapshot.opening && !snapshot.history_quarters ? <p>{table.key.startsWith("benchmark_")
           ? "The dashboard benchmark shows how this company would perform for a quarter with no new decisions. These figures do not create opening balances."
           : table.key === "quality"
             ? "These are reported problems. Audit the records under Decisions → Data quality & governance to measure the errors."
@@ -243,12 +246,12 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
             : "These records describe the company at handover. Use the Table menu to explore your starting position."}</p> :
         <div className="co-summary">
           {labor ? <>
-            <span>Round {labor.period} verified <strong>{labor.completed_count}</strong></span>
+            <span>{periodLabel(labor.period)} verified <strong>{labor.completed_count}</strong></span>
             <span>Waiting <strong>{labor.backlog_count}</strong></span>
             <span>Verified per hour <strong>{formatCell("per_hour", labor.per_hour, invoices)}</strong></span>
             <span>Extra labor <strong>{money(labor.labor_cents)}</strong></span>
           </> : sales ? totals && <>
-            <span>Round {totals.period} sales <strong>{money(totals.revenue_cents)}</strong></span>
+            <span>{periodLabel(totals.period)} sales <strong>{money(totals.revenue_cents)}</strong></span>
             <span>Collected <strong>{money(totals.collected_cents)}</strong></span>
             <span>Receivables <strong>{money(totals.closing_cents)}</strong></span>
             <span>Overdue <strong>{money(totals.overdue_cents)}</strong></span>
@@ -273,7 +276,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}
         {table.key === "events" && <p>Search by invoice, order, receipt or payment ID to trace its history. A transfer moves an existing balance. Add amounts only within one event type.</p>}
         {rows.length ? <>
-          <div className={snapshot.opening ? "co-grid co-opening" : "co-grid"} role="region" tabIndex={0} aria-label={table.label} ref={results}>
+          <div className={snapshot.opening && !snapshot.history_quarters ? "co-grid co-opening" : "co-grid"} role="region" tabIndex={0} aria-label={table.label} ref={results}>
             <table aria-label={table.label + " through round " + snapshot.through_round}>
               <thead><tr>{columns.map(col => <th key={col} scope="col">{columnLabel(table.key, col, snapshot.schema_version === 6)}</th>)}</tr></thead>
               <tbody>{rows.slice(start, start + PAGE).map((row, i) =>
@@ -299,7 +302,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
 }
 
 export default function CompanyHistory(props) {
-  const [open, setOpen] = useState(!props.invoices.periods.length);
+  const [open, setOpen] = useState(!props.invoices.periods.some(p => p.period > 0));
   return <details className="co-history" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
     <summary>Company data · Records and downloads</summary>
     {open && <CompanyRecords {...props} key={JSON.stringify([props.instanceId, props.teamId])} />}

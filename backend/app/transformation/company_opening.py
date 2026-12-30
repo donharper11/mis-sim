@@ -4,10 +4,23 @@ from . import competition, invoice_register
 
 
 def tables(content, specs, team_id):
-    section = competition.new_section(content["competition"], specs)
+    section = (
+        competition.section_from_state(
+            content["competition"], content["_opening_state"]
+        )
+        if "_opening_state" in content
+        else competition.new_section(content["competition"], specs)
+    )
     firm = next(t for t in section.teams if t.key == str(team_id))
     pack = section.pack
     book = firm.register
+    legacy = "_opening_state" in content
+    shares = firm.baseline_snapshot["shares"] if legacy else firm.start_shares
+    demand = (
+        firm.baseline_snapshot["demand_by_segment"]
+        if legacy
+        else firm.start_demand_by_segment
+    )
     result = []
 
     def add(key, label, rows):
@@ -76,8 +89,8 @@ def tables(content, specs, team_id):
         [
             dict(
                 segment=s["name"],
-                market_share=firm.start_shares[s["key"]],
-                demand_milli=round(1000 * firm.start_demand_by_segment[s["key"]]),
+                market_share=shares[s["key"]],
+                demand_milli=round(1000 * demand[s["key"]]),
             )
             for s in pack["segments"]
         ],
@@ -96,6 +109,8 @@ def tables(content, specs, team_id):
             if k != "balanced"
         ],
     )
+    if legacy:
+        return result
     for key, label in (
         ("income_statement", "Income statement"),
         ("balance_sheet", "Balance sheet"),

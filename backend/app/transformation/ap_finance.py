@@ -1,6 +1,7 @@
 """Quarter close for capacity-limited AP. Monetary document values are USD cents."""
 
 from . import invoice_register as ap
+from . import periods
 
 
 def _late(row, t):
@@ -32,7 +33,7 @@ def _post(ledger, t, received, recognized, paid, staff_cost):
         ),
         (
             paid,
-            f"Supplier payments AP-{t}",
+            f"Supplier payments AP-{periods.posting(t)}",
             "trade_payable",
             "cash",
             "operating",

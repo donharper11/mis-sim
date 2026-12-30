@@ -2,7 +2,7 @@
 
 from math import isfinite
 
-from . import operations
+from . import operations, periods
 from .model import DecisionError
 
 # The position on each scale is clipped to [0,1]. Keep all weights unchanged.
@@ -86,10 +86,10 @@ def next_plan(prior, orders, caps, t):
 
 
 def commitment(firm, history, t):
-    if len(history) != t - 1:
+    if len(history) != t - periods.start(history, t):
         raise DecisionError("Incomplete forecast history")
     forecast = opening(firm)
-    for period, r in enumerate(history, 1):
+    for period, r in enumerate(history, periods.start(history, t)):
         if (
             r["round"] != period
             or r["firm"] != firm.key

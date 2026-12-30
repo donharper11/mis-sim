@@ -1,0 +1,84 @@
+"""Run the inherited business before decisions open. Never create course rounds."""
+
+from starlette.concurrency import run_in_threadpool
+
+from . import company_history, operations, periods
+from . import competition as engine
+from .model import DecisionError
+from .models import CompanyHandover
+
+SETTING = "operating_history"
+
+
+def generate(content, specs):
+    block = content["competition"]
+    if block.get(operations.SETTING) != operations.CONTROL_PROFILE:
+        raise DecisionError("Operating history requires invoice controls v9.")
+    section = engine.new_section(block, specs)
+    section.pack = dict(section.pack, legacy_year=True)
+    section.round_no = periods.FIRST - 1
+    for firm in section.teams:
+        firm.register.update(period=section.round_no, first_period=periods.FIRST)
+        firm.strategy_disruption_until = firm.objective_disruption_until = (
+            section.round_no
+        )
+    for _ in range(periods.FIRST, 1):
+        engine.run_round(section, {})
+    records = {}
+    for firm in section.teams:
+        records[firm.key] = firm.records
+        company_history.project(firm.records, firm.key)
+        last = firm.records[-1]
+        firm.start_shares = dict(last["shares"])
+        firm.baseline_snapshot = engine._opening_snapshot(last)
+        firm.baseline_kpis = dict(last["kpis"])
+        firm.baseline_score = engine._baseline_score(
+            section.pack, firm.baseline_kpis, engine._firm_start(firm)
+        )
+    for actor in section.teams + section.incumbents:
+        actor.share_history = {k: [v[-1]] for k, v in actor.share_history.items()}
+    state = engine.section_to_state(section)
+    engine.section_from_state(section.pack, state, records)
+    return state, records
+
+
+async def create(session, instance, pack, teams, strategies):
+    specs = [
+        dict(
+            key=str(t["team_id"]),
+            name=t["name"],
+            strategy=strategies[t["team_id"]],
+            objectives=[],
+        )
+        for t in sorted(teams, key=lambda team: team["team_id"])
+    ]
+    content = operations.for_instance(pack.transformation, instance)
+    state, records = await run_in_threadpool(generate, content, specs)
+    session.add(
+        CompanyHandover(
+            instance_id=instance.instance_id,
+            pack_digest=instance.pack_digest,
+            state=state,
+            records=records,
+        )
+    )
+    await session.flush()
+
+
+def bind(session, instance, content):
+    configured = operations.for_instance(content, instance)
+    if not instance or not (instance.settings or {}).get(SETTING):
+        return configured
+    row = session.get(CompanyHandover, instance.instance_id)
+    if (
+        row is None
+        or row.pack_digest != instance.pack_digest
+        or row.state["round_no"] != 0
+    ):
+        raise DecisionError("Missing or incompatible company handover")
+    return dict(
+        configured,
+        competition=dict(configured["competition"], legacy_year=True),
+        _opening_state=row.state,
+        _legacy_records=row.records,
+    )

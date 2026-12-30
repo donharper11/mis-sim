@@ -2,7 +2,8 @@
 
 from hashlib import blake2b
 from types import SimpleNamespace
-from . import operations
+
+from . import operations, periods
 from .model import DecisionError
 
 HOSTS = operations.HOSTS
@@ -73,8 +74,8 @@ def validate(firm, t):
         ref = msg["ref"]
         if (
             ref in seen
-            or not ref.startswith(f"{firm.key}-{msg['period']:02}-")
-            or not 0 < msg["period"] <= t
+            or not ref.startswith(f"{firm.key}-{periods.code(msg['period'])}-")
+            or not book.get("first_period", 1) <= msg["period"] <= t
             or msg["quantity"] <= 0
             or msg["target"] != book["owner"]
         ):

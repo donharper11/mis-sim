@@ -849,7 +849,7 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
                              "hires": [], "strategy_change_cost": 0.0, "objective_change_cost": 0.0,
                              "training_existing_cost": 0.0, "cleanse_cost": 0.0, "audit_cost": 0.0}
     spent = 0.0
-    grant = float(c["finance"]["transformation_budget_per_round"])
+    grant = float(c["finance"]["transformation_budget_per_round"]) if round_no > 0 else 0.0
     firm.budget_left += grant
     _post(firm, round_no, "Board transformation grant", [("cash", grant), ("contributed_capital", -grant)],
           "financing", "transformation_grant")
@@ -2468,6 +2468,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 kpis[metric] = observation["value"]
                 contribs.pop(metric, None)
             contribs["ap_match"] = {}
+        if t == 0 and pack.get("legacy_year"):
+            # Denominators of student growth and share measures are the actual
+            # handover quarter. Keep the initial demand seed for forecast replay.
+            team.start_share = kpis["share"]
+            team.start_revenue = kpis["revenue_growth"]
         score = scoring.score_record(pack, kpis, _firm_start(team))
         prev = team.records[-1] if team.records else None
         prev_score = prev["firm_score"] if prev else team.baseline_score["firm_score"]
@@ -2652,7 +2657,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         # Reconcile the candidate before the caller can publish a grade or checkpoint.
         from .score_evidence import audit
         for team in section.teams:
-            audit(section, team, list(enumerate(team.records, 1)))
+            audit(section, team, list(enumerate(team.records, -3 if section.pack.get("legacy_year") else 1)))
     return records_by_team
 
 

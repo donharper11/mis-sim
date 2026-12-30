@@ -59,6 +59,7 @@ def snapshot(
     people=None,
     control=None,
     opening=None,
+    historical=0,
 ):
     """Bind the visible prefix to its run. Newer closes never enter the ID."""
     data = project(
@@ -134,11 +135,50 @@ def snapshot(
         else 2
         if workforce
         else SCHEMA,
-        through_round=len(records),
+        through_round=len(records) - historical,
         tables=tables,
         controls=controls,
     )
-    if opening is not None:
+    if historical:
+        from .invoice_register import SCALE
+
+        result["history_quarters"] = historical
+        result["basis"] = (
+            "Periods -3 through 0 are Q1 through Q4 2025 under previous management. "
+            "H1–H4 identify their documents. Round 1 begins in 2026. "
+            "Opening balances include all outstanding work. Grades begin in Round 1."
+        )
+        for key, label in (
+            ("income_statement", "Income statement"),
+            ("balance_sheet", "Balance sheet"),
+            ("cash_flow", "Cash flow"),
+        ):
+            rows = [
+                dict(
+                    period=r["round"],
+                    line={
+                        "cfo": "Operating cash flow",
+                        "cfi": "Investing cash flow",
+                        "cff": "Financing cash flow",
+                    }.get(k, k.replace("_", " ").capitalize()),
+                    amount_cents=round(value * SCALE),
+                )
+                for r in records
+                for k, value in r[key].items()
+                if not isinstance(value, bool)
+            ]
+            tables.append(
+                dict(
+                    key=key,
+                    label=label,
+                    columns=list(rows[0]),
+                    row_count=len(rows),
+                    rows=rows,
+                )
+            )
+        result["tables"] = tables + (opening or [])
+        result["opening"] = len(records) == historical
+    elif opening is not None:
         if records:
             raise ValueError("Opening data must be requested separately")
         result["opening"] = True
@@ -162,7 +202,10 @@ def snapshot(
         for row in data["work_summary"]:
             groups = [g for g in data["productivity"] if g["period"] == row["period"]]
             digest.update(_json([row, groups]))
-            result["evidence_ids"].append(digest.hexdigest())
+            if historical and row["period"] == 0:
+                result["opening_evidence_id"] = digest.hexdigest()
+            if row["period"] > 0:
+                result["evidence_ids"].append(digest.hexdigest())
     result["snapshot_id"] = hashlib.sha256(_json([scope, result])).hexdigest()
     return result
 

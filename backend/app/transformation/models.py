@@ -29,3 +29,15 @@ class TransformationRoundV1(Base):
     results: Mapped[dict] = mapped_column(JSON, nullable=False)
     state_digest: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class CompanyHandover(Base):
+    """One frozen pre-course year per section, separate from graded results."""
+    __tablename__ = "company_handover"
+
+    instance_id: Mapped[int] = mapped_column(
+        ForeignKey("simulation_instance.instance_id", ondelete="CASCADE"), primary_key=True
+    )
+    pack_digest: Mapped[str] = mapped_column(String(64))
+    state: Mapped[dict] = mapped_column(JSON)
+    records: Mapped[dict] = mapped_column(JSON)

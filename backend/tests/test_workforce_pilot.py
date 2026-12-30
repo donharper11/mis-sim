@@ -27,6 +27,7 @@ async def _section(
     measured=False,
     control=False,
     limited=False,
+    historical=False,
 ):
     measured = measured or control
     people = people or measured
@@ -108,6 +109,7 @@ async def _section(
                     await client.post(start, headers=owner, json=dict(body, limited_support=True))
                 ).status_code == 422
                 body["control_pilot"] = True
+                body["operating_history"] = historical
                 body["limited_support"] = limited
                 assert (
                     await client.post(start, headers=owner, json=body)

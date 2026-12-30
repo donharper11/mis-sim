@@ -153,6 +153,7 @@ def settle(
         recorded += row["warehouse_milli"]
     closing, variance, issue_value, cogs = physical_stock.move(
         stock,
+        first=team.register.get("first_period", 1),
         period=period,
         received_milli=received,
         recorded_receipts_milli=recorded,

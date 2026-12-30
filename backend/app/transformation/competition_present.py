@@ -30,6 +30,7 @@ def _config_section(content: dict[str, Any], teams: list[Any], strategies_by_id:
     comp_state = None
     if prior is not None and isinstance(prior.state, dict):
         comp_state = prior.state.get("competition")
+    comp_state = comp_state or content.get("_opening_state")
     if comp_state:
         return comp_state, section_from_state(block, comp_state)
     specs = [{"key": str(row.id), "name": row.name,
@@ -65,6 +66,7 @@ def _start_demand_by_segment(block: dict[str, Any], firm: Any) -> dict[str, floa
 def _baseline_view(block: dict[str, Any], firm: Any) -> dict[str, Any]:
     score = firm.baseline_score
     snapshot = firm.baseline_snapshot or {}
+    opening = snapshot if block.get("legacy_year") else {}
     return {
         "opening_index": score["firm_score"],
         # Compatibility alias for older clients/tests that still read common_index.
@@ -75,7 +77,7 @@ def _baseline_view(block: dict[str, Any], firm: Any) -> dict[str, Any]:
         "kpis": firm.baseline_kpis,
         "start_share": firm.start_share,
         "start_shares": _start_shares(block, firm),
-        "start_demand_by_segment": _start_demand_by_segment(block, firm),
+        "start_demand_by_segment": opening.get("demand_by_segment") or _start_demand_by_segment(block, firm),
         "start_revenue": firm.start_revenue,
         "rank": snapshot.get("rank"),
         "shares": copy.deepcopy(snapshot.get("shares") or _start_shares(block, firm)),
@@ -352,11 +354,13 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         result = (row.results or {}).get(current_key)
         if isinstance(result, dict) and isinstance(result.get("record"), dict):
             history.append((int(row.round), result["record"]))
+    inherited = [(r["round"], r) for r in content.get("_legacy_records", {}).get(current_key, [])]
+    previous = inherited[-1][1] if inherited else None
     latest = history[-1][1] if history else None
 
     baseline = _baseline_view(block, firm)
     # Industry board: teams + incumbents with differentiated starting and current shares.
-    latest_records = {}
+    latest_records = {int(key): rows[-1] for key, rows in content.get("_legacy_records", {}).items()}
     for row in closed_rows:
         for key, result in (row.results or {}).items():
             if isinstance(result, dict) and isinstance(result.get("record"), dict):
@@ -610,7 +614,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "total_rounds": int(block["meta"]["rounds"]),
         "team_key": current_key,
         "closed_rounds": closed_rounds,
-        **score_evidence.project(section, firm, history),
+        **score_evidence.project(section, firm, inherited + history if history else []),
+        "history_quarters": len(inherited),
         "score_trend": score_trend,
         "share_trend": share_trend,
         "common_yardstick": {
@@ -620,16 +625,16 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "baseline": baseline,
         "industry_board": board,
         "stakeholder_strip": _stakeholder_strip(
-            block, latest, firm, team_names,
+            block, latest or previous, firm, team_names,
             open_budget=firm.budget_left if completed else _round_budget(block, round_number, firm), round_number=round_number,
         ),
         "stakeholder_history": _stakeholder_history(block, firm, history),
-        "unit_kpis": _unit_kpi_report(block, firm, latest),
+        "unit_kpis": _unit_kpi_report(block, firm, latest or previous),
         "payables": {
             **({"register": invoice_register.view(firm, round_number, commands)} if firm.register else {}),
             **({"support_base": block["constants"]["support"]["base_hours"]}
                if block.get(operations.SETTING) == operations.CONTROL_PROFILE else {}),
-            "periods": [r["payables"] for _, r in history if r.get("payables")],
+            "periods": [r["payables"] for _, r in inherited + history if r.get("payables")],
             "policy": next((cmd["choice"] for cmd in commands if cmd.get("op") == "model_ap_policy"),
                            firm.ap_policy),
         } if firm.ap_version else None,

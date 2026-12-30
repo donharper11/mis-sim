@@ -2,6 +2,7 @@
 
 from datetime import date, timedelta
 
+from . import periods
 from .invoice_register import day
 
 
@@ -126,7 +127,7 @@ def _orders(sales, opening, t, start, stop):
             carry[key] = waiting, accepted, row["segment"]
         shipment = row["shipment_id"]
         _check(
-            shipment == (f"SH-{key}-{t:02}" if sent else None),
+            shipment == (f"SH-{key}-{periods.code(t)}" if sent else None),
             "Invalid shipment identity",
         )
         promised = accepted + timedelta(days=14)
@@ -213,14 +214,16 @@ def _delivery(sales, opening, pending, t, previous):
 def observe(history, payables, t):
     """Replay the closed prefix in order. No private stock field or later close is consulted."""
     _check(
-        type(t) is int and t > 0 and len(history) == t - 1,
+        type(t) is int and len(history) == t - periods.start(history, t),
         "Incomplete observation history",
     )
     physical = book = 0
     stock = {"value": 0.985}
     delivery = {"value": 0.82}
     carry, pending = {}, []
-    for period, p in enumerate([r["payables"] for r in history] + [payables], 1):
+    for period, p in enumerate(
+        [r["payables"] for r in history] + [payables], periods.start(history, t)
+    ):
         _check(
             p["version"] == 7
             and p["period"] == period

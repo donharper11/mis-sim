@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from hashlib import blake2b
 
+from . import periods
+
 POLICIES = {"review": None, "strict": 95, "delegated": 85}
 CONTROL_POLICIES = {**POLICIES, "delegated": 80}
 REGULAR_MINUTES = 960  # Finance time available for this task after other duties
@@ -101,7 +103,7 @@ def process(
     for i, lot in enumerate(purchases, 1):
         key, ordered, received, accepted = lot[:4]
         dispatched = lot[4] if receipt_lots is not None else received
-        ref = f"{firm}-{period:02}-{i:03}"
+        ref = f"{firm}-{periods.code(period)}-{i:03}"
         if not received:
             unfilled.append(dict(ref=ref, supplier=key, ordered=ordered))
             continue

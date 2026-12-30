@@ -22,7 +22,7 @@ export default function CompanyPage({ view, context }) {
   const live = current?.competition?.payables ? mapLive(current) : null;
   const instanceId = instance?.instance_id;
   const periods = live?.invoices?.periods || [];
-  const opening = workspace && !periods.length;
+  const opening = workspace && !periods.some(p => p.period > 0);
   const locked = live?.locked || schedule?.decisions_locked || ["paused", "completed", "archived"].includes(instance?.status);
 
   async function save(choice, key, host) {
@@ -41,7 +41,7 @@ export default function CompanyPage({ view, context }) {
       <div className="company-title">
         <div>
           <h1>{workspace ? "Workspace" : "Operations"}</h1>
-          {live && <p>{opening ? "Round 0 · Company handover" : workspace
+          {live && <p>{opening && periods.length ? "Company handover · Explore 2025 Q1–Q4 before making your first decisions. Unpaid invoices, inventory and open orders carry into Round 1." : opening ? "Round 0 · Company handover" : workspace
             ? "Review company records and results from closed rounds."
             : locked ? "This round is closed for decisions." : "Set operating policies and plan changes for this round."}</p>}
         </div>

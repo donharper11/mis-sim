@@ -11,13 +11,13 @@ from app.round import models as round_models
 from app.simulation import models as simulation_models
 from app.simulation.service import SimulationService
 from app.services.platform import PlatformConflict, PlatformNotFound, lock_setup_section, setup_instance
-from app.transformation.models import TransformationRoundV1
+from app.transformation.models import TransformationRoundV1, CompanyHandover
 from app.transformation import operations
 from app.transformation.competition import OPENING_COMPANY_NAMES
 
 RUNTIME_TABLES = (*scheduling.ALL_TABLES, *host_platform.ALL_TABLES,
                  *simulation_models.ALL_TABLES, *round_models.ALL_TABLES, *grading.ALL_TABLES,
-                 TransformationRoundV1)
+                 TransformationRoundV1, CompanyHandover)
 
 
 class InvalidStart(ValueError):
@@ -89,7 +89,7 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
     return payload, pack
 
 
-async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False, people_pilot: bool = False, measured_pilot: bool = False, control_pilot: bool = False, limited_support: bool = False):
+async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False, people_pilot: bool = False, measured_pilot: bool = False, control_pilot: bool = False, limited_support: bool = False, operating_history: bool = False):
     section_id = await session.scalar(select(SimulationInstance.section_id).where(SimulationInstance.instance_id == instance_id))
     if section_id is None:
         raise PlatformNotFound(f"Simulation instance {instance_id} was not found")
@@ -137,7 +137,15 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         settings[operations.SETTING] = operations.MEASURED_PROFILE if measured_pilot else operations.PEOPLE_PROFILE
         if control_pilot:
             settings[operations.SETTING] = operations.CONTROL_PROFILE
+    from app.transformation import handover
+    settings.pop(handover.SETTING, None)
+    if operating_history:
+        if not control_pilot:
+            raise InvalidStart("Operating history requires invoice controls v9.")
+        settings[handover.SETTING] = 4
     instance.settings = settings
+    if operating_history:
+        await handover.create(session, instance, pack, readiness["teams"], strategies)
     service = SimulationService(session.get_bind(), pack)
     for team_id in sorted(strategies):
         await session.run_sync(lambda sync, tid=team_id: service.initialize_in_session(sync, instance_id, tid, strategies[tid]))

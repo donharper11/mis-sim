@@ -32,7 +32,7 @@ from app.round import models as round_models
 from app.round.models import RoundResult, TeamStateRow
 from app.services.auth import create_access_token, hash_password
 from app.simulation.models import SimulationCheckpointV1, SimulationRunV1, SimulationSheetV1
-from app.transformation.models import TransformationRoundV1
+from app.transformation.models import TransformationRoundV1, CompanyHandover
 
 
 PACK = Path(__file__).resolve().parents[1] / "packs" / "riverside_grocery"
@@ -54,7 +54,7 @@ async def _fixture(tmp_path):
         SimulationInstance.__table__, Team.__table__, Enrollment.__table__,
         Casepack.__table__, RoundSchedule.__table__, RoundScheduleTeam.__table__,
         SimulationRunV1.__table__, SimulationSheetV1.__table__,
-        SimulationCheckpointV1.__table__, TransformationRoundV1.__table__,
+        SimulationCheckpointV1.__table__, TransformationRoundV1.__table__, CompanyHandover.__table__,
         GradeOverride.__table__, GradeConfig.__table__,
     ] + [m.__table__ for m in (*round_models.ALL_TABLES, *host_models.ALL_TABLES)]
     async with engine.begin() as conn:

@@ -7,7 +7,7 @@ the quarter they are worked.
 
 import re
 
-from . import payables, team_tasks
+from . import payables, periods, team_tasks
 
 COLUMNS = {
     "work_tasks": (
@@ -47,7 +47,7 @@ COLUMNS = {
 
 def _arrivals(report, team_key):
     period, people = report["period"], report["people"]
-    prefix = re.compile(re.escape(team_key) + f"-{period:02}-[0-9]{{3,}}")
+    prefix = re.compile(re.escape(team_key) + f"-{periods.code(period)}-[0-9]{{3,}}")
     access = people["access"]
     knowledge, collaboration = people["knowledge_bp"], people["collab_bp"]
     if access not in team_tasks.ACCESS or any(
@@ -166,7 +166,7 @@ def history(records, team_key):
     """Return the full team prefix. Never sample exceptions or mutate stored evidence."""
     tasks, productivity, queue = [], [], []
     try:
-        for t, record in enumerate(records, 1):
+        for t, record in enumerate(records, periods.start(records)):
             report = record["payables"]
             if (
                 record["firm"],
