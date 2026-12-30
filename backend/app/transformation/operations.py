@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.transformation.model import DecisionError
+from . import market_evidence
 
 OLD_PROFILE = "invoice_operations_v1"
 CREDIT_PROFILE = "invoice_operations_v2"
@@ -158,10 +159,13 @@ def for_instance(content, instance):
     return configure(content, settings.get(SETTING), limited=settings.get(LIMITED_SUPPORT, False),
                      enterprise=settings.get("enterprise_catalogue", False),
                      implementation=settings.get("module_implementation", 0),
-                     trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False))
+                     trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False),
+                     market_rules=settings.get(market_evidence.SETTING, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False):
+    if type(market_rules) is not bool or (market_rules and not workload_hosts):
+        raise DecisionError("Market evidence requires enterprise workload hosting.")
     if type(workload_hosts) is not bool or (workload_hosts and implementation != 4):
         raise DecisionError("Workload hosting requires enterprise implementation v4.")
     if type(trained_use) is not bool or (trained_use and implementation != 4):
@@ -211,6 +215,8 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
             block["module_implementation"] = implementation
     if workload_hosts:
         block = dict(block, **{WORKLOAD_HOSTS: True})
+    if market_rules:
+        block = dict(block, **{market_evidence.SETTING: True})
     if trained_use:
         from .trained_use import NAME
         specs = dict(block["kpis"])

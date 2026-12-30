@@ -12,7 +12,7 @@ from app.simulation import models as simulation_models
 from app.simulation.service import SimulationService
 from app.services.platform import PlatformConflict, PlatformNotFound, lock_setup_section, setup_instance
 from app.transformation.models import TransformationRoundV1, CompanyHandover
-from app.transformation import operations, portfolio
+from app.transformation import operations, portfolio, market_evidence
 from app.transformation.competition import OPENING_COMPANY_NAMES
 
 RUNTIME_TABLES = (*scheduling.ALL_TABLES, *host_platform.ALL_TABLES,
@@ -112,6 +112,7 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
     settings.pop("module_implementation", None)
     settings.pop(operations.TRAINED_USE, None)
     settings.pop(operations.WORKLOAD_HOSTS, None)
+    settings.pop(market_evidence.SETTING, None)
     if enterprise_catalogue:
         if not (control_pilot and operating_history and readiness.get("enterprise_available")):
             raise InvalidStart("The enterprise catalogue requires a compatible company with operating history.")
@@ -119,6 +120,7 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         settings["module_implementation"] = 4
         settings[operations.TRAINED_USE] = True
         settings[operations.WORKLOAD_HOSTS] = True
+        settings[market_evidence.SETTING] = True
     settings.pop(operations.SETTING, None)
     settings.pop(operations.LIMITED_SUPPORT, None)
     if limited_support:

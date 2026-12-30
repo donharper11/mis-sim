@@ -26,6 +26,36 @@ const topics = {
   change_health: "Change health",
 };
 
+function MarketEvidence({ market }) {
+  const pct = (v) => v == null ? "No activity" : percent.format(v);
+  const factors = [
+    ["Strategy premium", market.premium],
+    ["Additional discount", market.discount],
+    ["Minimum price", market.floor],
+    ["Average quoted price", market.price],
+  ];
+  return <div className="se-records se-market">
+    <h4>Pricing and customer preference</h4>
+    <p><strong>{market.strategy}</strong> · Prices start at 100% of the market reference.
+      The firm adds its premium and subtracts any additional discount.
+      Segment terms and price limits determine the final quotes.</p>
+    <dl>{factors.map(([label, value]) =>
+      <div key={label}><dt>{label}</dt><dd>{pct(value)}</dd></div>)}</dl>
+    <p>Existing segment discounts averaged {pct(market.concessions)} of the reference price.
+      These count toward the savings passed to customers. The minimum uses four quarters of operating costs.</p>
+    <h4>Evidence from the prior two quarters</h4>
+    <p>Returns {pct(market.damage)} · Estimated service including recovery {pct(market.service)} ·
+      Innovation index {pct(market.innovation)}</p>
+    <p>Each row shows the share of new units shipped and kept in the order quarter, then the adjustment to customer preference.
+      A factor of 1.00× is neutral.</p>
+    <dl>{Object.entries(market.segments).map(([key, name]) =>
+      <div key={key}><dt>{name}</dt>
+        <dd>{pct(market.delivery[key])} · {market.affinity[key].toFixed(3)}×</dd>
+      </div>)}</dl>
+    <p>Volume buyers value fulfillment. Premium, industrial and EV buyers also consider damage, service and innovation respectively.</p>
+  </div>;
+}
+
 function Measure({ row, weight, round, jump, controls }) {
   const panel = useRef(null);
   const [open, setOpen] = useState(false);
@@ -53,6 +83,7 @@ function Measure({ row, weight, round, jump, controls }) {
       {ratio && row.denominator === 0 && <p>Numerator {numeric.format(row.numerator)} · Denominator 0</p>}
       {relative && <p>Current {row.key === "share" ? "market share " + percent.format(row.raw) : "revenue $" + numeric.format(row.raw) + "M"}. The opening level is 1×.</p>}
       {row.status && <p><strong>Status</strong> · {row.status}</p>}
+      {row.market && <MarketEvidence market={row.market} />}
       <h4>How it contributed</h4>
       <p>Scored value <strong>{value}</strong>. {row.high < row.low ? "Lower" : "Higher"} is better. The scale runs from {format(row.key, row.low)} for zero credit to {format(row.key, row.high)} for full credit.</p>
       <div className="se-scale" aria-hidden="true"><span style={{ width: percent.format(row.index) }}/></div>

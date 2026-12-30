@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.grading import GradeConfig, GradeOverride
 from app.models.platform import Course, Section, SimulationInstance, Team
 from app.round.models import RoundResult, TeamStateRow
-from app.transformation import operations, competition_scoring
+from app.transformation import operations, competition_scoring, market_evidence
 
 
 BSC_DIMS = ("financial", "customer", "internal_process", "learning_growth")
@@ -128,6 +128,7 @@ def comparison_group(instance, size, mode, rounds):
     return (f"{instance.pack_key} {instance.pack_version} | {profile} | {market} | "
             f"{support} support | {mode} | {rounds} rounds"
             + (f" | module migration v{settings['module_implementation']}" if settings.get("module_implementation") else "")
+            + (" | market evidence v1" if settings.get(market_evidence.SETTING) else "")
             + (" | workload hosts v1" if settings.get(operations.WORKLOAD_HOSTS) else "")
             + (" | trained use v1" if settings.get(operations.TRAINED_USE) else "")
             + (" | enterprise catalogue" if settings.get("enterprise_catalogue") else "")

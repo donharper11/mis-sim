@@ -291,6 +291,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
                 assert "module migration v4" in report["comparison_group"]
+                assert "market evidence v1" in report["comparison_group"]
                 assert "workload hosts v1" in report["comparison_group"]
                 assert "trained use v1" in report["comparison_group"]
 
@@ -311,6 +312,13 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert f"{expected * 100:.1f}%" in await board.inner_text()
                 assert int(await board.locator(".dash-bar-rank").inner_text()) == grade(report)["rank"]
                 await button("View score evidence").click()
+                market = page.locator(".se-market")
+                await page.locator(".se-measure summary").filter(has_text=re.compile("Operating margin", re.I)).click()
+                await market.get_by_text("Pricing and customer preference").wait_for()
+                assert await market.locator("dl").last.locator("dt").count() == 4
+                await page.set_viewport_size({"width": 390, "height": 850})
+                assert await market.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+                await page.set_viewport_size({"width": 1280, "height": 850})
                 await button("Employee training").click()
                 dialog = page.get_by_role("dialog")
                 await dialog.locator("summary").filter(has_text="Trained use of deployed applications").wait_for()

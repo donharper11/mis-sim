@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import hosting, measured, training_audience, implementation, operating_value, economics
+from app.transformation import market_evidence, hosting, measured, training_audience, implementation, operating_value, economics
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
@@ -2009,6 +2009,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if calibrated and pack.get(implementation.SETTING) in (3, 4):
             quote = fw["economics"] = economics.quote(
                 team.records, policy["min_margin"], market_price, price_factor, market)
+            if pack.get(market_evidence.SETTING):
+                proof = fw["market_evidence"] = market_evidence.evidence(team.records, strategy, quote)
+                price_factor = clamp(1 + proof["premium"] - proof["discount"],
+                                     float(market["price_factor_min"]), float(market["price_factor_max"]))
+                quote["proposed"] = price_factor * market_price
             min_factor = quote["floor"]
             price_factor = max(price_factor, min_factor)
         price = market_price * price_factor
@@ -2077,7 +2082,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 if float(runtime_offer.get("presence", 0.0)) <= 1e-9:
                     u_cur[actor.key][sk] = 0.0
                     continue
-                affinity = strategy_affinity(pack, actor, sk)
+                proof = firmware[actor.key].get("market_evidence")
+                affinity = proof["affinity"][sk] if proof else strategy_affinity(pack, actor, sk)
                 u_cur[actor.key][sk] = (
                     affinity * segment_utility(seg, runtime_offer["attrs"]) * float(runtime_offer["presence"])
                     + float(runtime_offer.get("exclusive_bonus", 0.0))
@@ -2666,6 +2672,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 "pl": pl_bridge,
                 "score": score_bridge,
             },
+            **({"market_evidence": fw["market_evidence"]} if "market_evidence" in fw else {}),
             **({"economics": fw["economics"]} if "economics" in fw else {}),
             **({"operating_value":fw["operating_value"]} if "operating_value" in fw else {}),
             **({"administration": fw["administration"]} if "administration" in fw else {}),
@@ -2807,6 +2814,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({market_evidence.SETTING: True} if section.pack.get(market_evidence.SETTING) else {}),
         **({operations.WORKLOAD_HOSTS: True} if section.pack.get(operations.WORKLOAD_HOSTS) else {}),
         **({operations.TRAINED_USE: True} if section.pack.get(operations.TRAINED_USE) else {}),
         **({"operating_value_version": section.pack[implementation.SETTING]}
@@ -2825,6 +2833,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(market_evidence.SETTING) != pack.get(market_evidence.SETTING):
+        raise DecisionError("Market rules cannot change during a simulation.")
     if state.get(operations.WORKLOAD_HOSTS) != pack.get(operations.WORKLOAD_HOSTS):
         raise DecisionError("Host rules cannot change during a simulation.")
     if state.get(operations.TRAINED_USE) != pack.get(operations.TRAINED_USE):

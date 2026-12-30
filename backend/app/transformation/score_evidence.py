@@ -2,7 +2,7 @@
 
 from math import isclose, isfinite
 
-from . import measured, operations
+from . import market_evidence, measured, operations
 from .competition import _active_program_rows
 from .invoice_register import SCALE
 
@@ -467,6 +467,28 @@ def audit(section, firm, history):
             max(market["price_factor_min"], (q["target"] or 0) / reference),
         )
         check(q["floor"], floor, "margin floor")
+        if pack.get(market_evidence.SETTING):
+            strategy = pack["strategies"][r["strategy"]]
+            proof = market_evidence.evidence([rec for _, rec in window], strategy, q)
+            proposed = 1 + proof["premium"] - proof["discount"]
+            if proof != r.get("market_evidence"):
+                raise ValueError("Commercial evidence differs from previous closes")
+            proposed = clamp(proposed, market["price_factor_min"], market["price_factor_max"])
+            check(q["proposed"], reference * proposed, "commercial price")
+            if r["segment_offers"].keys() != proof["affinity"].keys():
+                raise ValueError("Missing segment quotes")
+            base = max(floor, proposed)
+            demand = r["demand_by_segment"]
+            volume = sum(demand.values())
+            total = 0
+            for key, offer in r["segment_offers"].items():
+                offset = firm.segment_offers.get(key, {}).get("price_offset", 0)
+                check(offer["price_offset"], offset, "segment terms")
+                expected_price = (clamp(base + offset, floor, market["price_factor_max"])
+                                  if offer["presence"] else base)
+                check(offer["price_factor"], expected_price, "segment quote")
+                total += expected_price * demand[key]
+            check(r["price_factor"], total / volume if volume > 1e-9 else base, "average market quote")
         for offer in r["segment_offers"].values():
             if (
                 offer["price_factor"] + 1e-10 < floor
@@ -694,6 +716,11 @@ def audit(section, firm, history):
                         if k in observations
                         else {}
                     ),
+                    **({"market": dict(r["market_evidence"],
+                        floor=r["economics"]["floor"], price=r["price_factor"],
+                        strategy=pack["strategies"][r["strategy"]]["name"],
+                        segments={seg["key"]:seg["name"] for seg in pack["segments"]})}
+                        if k=="op_margin" and pack.get(market_evidence.SETTING) and t>0 and len(history)>1 else {}),
                     key=k,
                     name=spec["name"],
                     perspective=group,
