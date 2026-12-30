@@ -56,6 +56,32 @@ def observe(r):
             uptime=r["kpis"]["uptime"],
             downtime_cents=r["administration"]["charges"]["downtime"],
         )
+    if "economics" in r:
+        quote = r["economics"]
+        income = r["income_statement"]
+        impact.update(
+            contract_cents=effects["contract_cents"],
+            retired_savings_cents=effects["retired_savings_cents"],
+            margin_target=quote["margin"],
+            target_price_cents=round(quote["target"] * SCALE)
+            if quote["target"] is not None
+            else None,
+            actual_quote_cents=round(r["price"] * SCALE),
+            depreciation_cents=round(income["depreciation"] * SCALE),
+            equipment_cents=paid("capex_payment"),
+            change_cents=round(income["change_expense"] * SCALE),
+            gross_profit_cents=round(
+                (
+                    income["revenue"]
+                    - income["materials_cogs"]
+                    - income["fixed_conversion"]
+                )
+                * SCALE
+            ),
+            free_cash_cents=round(
+                (r["cash_flow"]["cfo"] + r["cash_flow"]["cfi"]) * SCALE
+            ),
+        )
     return dict(
         **impact,
         round=r["round"],

@@ -147,14 +147,14 @@ def decide(team, mode, t, prior, variant="base"):
     return actions, reasons
 
 
-def play(args, variant="base"):
+def play(args, variant="base", *, version=2, measures=None, policy=decide):
     rotation, limited, common, mode = args
     raw = load_runtime_pack(PACK).transformation
     c = operations.configure(
         raw,
         operations.CONTROL_PROFILE,
         enterprise=True,
-        implementation=2,
+        implementation=version,
         limited=limited,
     )
     seats = {str(i + 1): tuple(PORTFOLIOS)[(i + rotation) % 6] for i in range(6)}
@@ -172,7 +172,7 @@ def play(args, variant="base"):
     rows = []
     for t in range(1, 11):
         plans = {
-            f.key: decide(
+            f.key: policy(
                 seats[f.key], mode, t, f.records[-1] if t > 1 else None, variant
             )
             for f in s.teams
@@ -220,6 +220,7 @@ def play(args, variant="base"):
                     reason="|".join(plans[f.key][1]),
                     **owners,
                     **m,
+                    **(measures(r) if measures else {}),
                 )
             )
     for f in s.teams:

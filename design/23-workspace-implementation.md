@@ -46,6 +46,7 @@ These views are read-only. Product families share interfaces. A link to a report
 | W9 | Exercise full student journeys on desktop and phone, including replay, isolation, historical access and upgrade. | [Rehearsed. Hold graded competition for balance review](25-workspace-readiness.md) |
 | W10 | Calibrate customer experience, fulfillment, recruitment and collections. Replay the competition with unchanged score weights. | [Implemented and rehearsed. Recommend an ungraded group pilot](26-operating-value.md) |
 | W11 | Rehearse group competition, failed migrations, recovery and investment returns. | [Completed. Hold graded rollout for financial review](27-classroom-pilot.md) |
+| W12 | Reconcile investment cash flows and earnings, calibrate pricing and measure handling of legacy contracts. | [Implemented. Hold rank-based grading](28-investment-economics.md) |
 
 ## W2–W7 implementation v1
 

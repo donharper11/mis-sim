@@ -240,6 +240,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 results = page.locator(".im-results")
                 await results.locator("summary").click()
                 await results.get_by_label("Compare with").select_option("4")
+                await results.get_by_text("Cash before financing",exact=True).wait_for()
                 await results.get_by_text(
                     "Prior service reliability", exact=True
                 ).wait_for()
@@ -254,7 +255,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert [r["round"] for r in outcomes] == list(range(1, 11))
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
-                assert "module migration v2" in report["comparison_group"]
+                assert "module migration v3" in report["comparison_group"]
 
                 def grade(report):
                     return next(x for x in report["teams"] if x["team_id"] == team)

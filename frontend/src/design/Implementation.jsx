@@ -68,6 +68,9 @@ function Book({ id, book, names, pending, send, round, disabled, last }) {
             {name(standby.product)} has been on standby since {periodLabel(standby.round)}. Rollback moves current
             records back. Retirement ends this option and preserves the historical reports.
           </p>
+          {standby.product === "legacy" && book.contract_cents > 0 && (
+            <p>Retiring this register ends {cash(book.contract_cents)} in outside services per quarter, starting at close.</p>
+          )}
           <div className="ap-controls">
             {button("rollback", standby.product)}
             {button("retire", standby.product)}

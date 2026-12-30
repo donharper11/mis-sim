@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import measured, training_audience, implementation, operating_value
+from app.transformation import measured, training_audience, implementation, operating_value, economics
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
@@ -368,7 +368,7 @@ def _segment_capability_signal(pack: dict[str, Any], segment_key: str, E: dict[s
                           "data_mining": 0.20, "customer_analytics": 0.20},
     }
     weights = weights_by_segment.get(segment_key, {})
-    if pack.get("module_implementation")==2:
+    if pack.get("module_implementation") in (2, 3):
         # Customer records support recovery. They are not a second sales channel.
         weights={k:w for k,w in weights.items() if k not in ("customer_360","service_case_mgmt","customer_analytics")}
     return clamp(sum(float(w) * float(E.get(cap, 0.0) or 0.0) for cap, w in weights.items()), 0.0, 1.0)
@@ -2000,6 +2000,12 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                         + float(policy["innovation_premium"]) * attrs["innovation"]
                         - float(policy["pass_through"]) * max(0.0, cost_advantage))
         price_factor = clamp(price_factor, float(market["price_factor_min"]), float(market["price_factor_max"]))
+        min_factor = float(market["price_factor_min"])
+        if calibrated and pack.get(implementation.SETTING) == 3:
+            quote = fw["economics"] = economics.quote(
+                team.records, policy["min_margin"], market_price, price_factor, market)
+            min_factor = quote["floor"]
+            price_factor = max(price_factor, min_factor)
         price = market_price * price_factor
         price_value = clamp(0.50 + (1.0 - price_factor) * float(market["price_sensitivity"]), 0.0, 1.0)
         attrs["price_value"] = price_value
@@ -2025,7 +2031,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 for attr, delta in (offer.get("attrs") or {}).items():
                     seg_attrs[attr] = clamp(seg_attrs.get(attr, 0.0) + float(delta), 0.0, 1.0)
                 seg_pf = clamp(price_factor + float(offer.get("price_offset", 0.0)),
-                               float(market["price_factor_min"]), float(market["price_factor_max"]))
+                               min_factor, float(market["price_factor_max"]))
                 seg_attrs["price_value"] = clamp(
                     0.50 + (1.0 - seg_pf) * float(market["price_sensitivity"]), 0.0, 1.0)
                 presence = _effective_segment_presence(pack, team, sk, base_presence, E)
@@ -2654,6 +2660,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 "pl": pl_bridge,
                 "score": score_bridge,
             },
+            **({"economics": fw["economics"]} if "economics" in fw else {}),
             **({"operating_value":fw["operating_value"]} if "operating_value" in fw else {}),
             **({"administration": fw["administration"]} if "administration" in fw else {}),
             "ledger_entries": team.ledger.round_entries_json(t),
@@ -2785,7 +2792,8 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
-        **({"operating_value_version":2} if section.pack.get(implementation.SETTING)==2 else {}),
+        **({"operating_value_version": section.pack[implementation.SETTING]}
+           if section.pack.get(implementation.SETTING) in (2, 3) else {}),
         **({operations.SETTING: section.pack[operations.SETTING]} if operations.SETTING in section.pack else {}),
         "round_no": section.round_no,
         "prev_utilities": section.prev_utilities,
@@ -2800,7 +2808,7 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
-    if state.get("operating_value_version") != (2 if pack.get(implementation.SETTING)==2 else None):
+    if state.get("operating_value_version") != (pack.get(implementation.SETTING) if pack.get(implementation.SETTING) in (2, 3) else None):
         raise DecisionError("The operating value model cannot change during a simulation.")
     if state.get(operations.SETTING) != pack.get(operations.SETTING):
         raise DecisionError("The invoice exercise must stay the same throughout this section.")

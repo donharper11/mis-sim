@@ -256,7 +256,7 @@ def model(pack, firm, record, supply, fill, prior=None):
         / 0.60,
     )
     calibrated = (
-        pack.get("module_implementation") == 2
+        pack.get("module_implementation") in (2, 3)
         and record["round"] > 0
         and prior is not None
     )
@@ -434,6 +434,46 @@ def audit(section, firm, history):
         or any(rec["firm"] != firm.key or rec["round"] != n for n, rec in history)
     ):
         raise ValueError("Wrong score checkpoint")
+    if pack.get("module_implementation") == 3 and t > 0 and len(history) > 1:
+        # Reconcile the quote against closed profit statements and individual shipments.
+        q = r["economics"]
+        margin = pack["strategies"][r["strategy"]]["price_policy"]["min_margin"]
+        market = pack["constants"]["market"]
+        reference = market["reference_price"] * (1 - market["price_decline"]) ** (t - 1)
+        window = history[-5:-1]
+        units = (
+            sum(
+                row["shipped_milli"] - row["returned_milli"]
+                for _, rec in window
+                for row in rec["payables"]["sales"]["rows"]
+            )
+            / 1000
+        )
+        costs = sum(
+            rec["income_statement"]["revenue"]
+            - rec["income_statement"]["operating_profit"]
+            for _, rec in window
+        )
+        for key, expected in dict(
+            costs=costs, units=units, margin=margin, reference=reference
+        ).items():
+            check(q[key], expected, key)
+        if units:
+            check(q["target"], costs / (units * (1 - margin)), "target price")
+        elif q["target"] is not None:
+            raise ValueError("No historical shipments to price")
+        floor = min(
+            market["price_factor_max"],
+            max(market["price_factor_min"], (q["target"] or 0) / reference),
+        )
+        check(q["floor"], floor, "margin floor")
+        for offer in r["segment_offers"].values():
+            if (
+                offer["price_factor"] + 1e-10 < floor
+                or offer["price_factor"] > market["price_factor_max"] + 1e-10
+            ):
+                raise ValueError("Offer outside pricing policy")
+            check(offer["price"], reference * offer["price_factor"], "quoted price")
     p = r["payables"]
     sales, stock = p["sales"], p["stock"]
     if p["period"] != t or p["version"] != 7 or r["kpi_contributions"]["ap_match"]:

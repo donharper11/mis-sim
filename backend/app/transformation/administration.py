@@ -151,6 +151,14 @@ def close(firm, pack, t, kpis, production, work, value=None):
             overhead["recruitment"] * 0.5 * value["recruiting"]
         )
         overhead["recruitment"] -= value["recruitment_saved_cents"]
+    if pack.get("module_implementation") == 3 and t > 0:
+        # Each inherited register reserves 5% of the base outside-services budget.
+        # The contract ends only on explicit retirement. AP has its own standby bill.
+        books = firm.register["implementations"]["books"]
+        rate = round((base - round(base * 0.70) - provision) * 0.05)
+        saving = rate * sum("legacy" in b["retired"] for b in books.values())
+        value.update(contract_cents=rate, retired_savings_cents=saving)
+        overhead["office_services"] -= saving
     for category, amount in overhead.items():
         post(
             firm,
@@ -312,6 +320,13 @@ def tables(records, key):
             ):
                 raise ValueError("Unreconciled expense " + category)
 
+        if "economics" in r:
+            v = r["operating_value"]
+            count = sum(
+                "legacy" in b["retired"] for b in r["implementations"]["books"].values()
+            )
+            if v["retired_savings_cents"] != v["contract_cents"] * count:
+                raise ValueError("Incorrect legacy service savings")
         payroll = data["payroll"]
         regular = [p for p in payroll if p[2] == "regular"]
         work = r["payables"]["workforce"]

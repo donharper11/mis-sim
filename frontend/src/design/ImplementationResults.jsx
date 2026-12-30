@@ -61,6 +61,18 @@ const groups = {
   ],
 };
 
+const economics = {
+  "Investment and operating results": [
+    ["Target unit price", "target_price_cents", cash],
+    ["Average quoted price", "actual_quote_cents", cash],
+    ["Gross profit", "gross_profit_cents", cash],
+    ["Change expenses", "change_cents", cash],
+    ["Depreciation", "depreciation_cents", cash],
+    ["Outside services saved", "retired_savings_cents", cash],
+    ["Capital payments", "equipment_cents", cash],
+    ["Cash before financing", "free_cash_cents", cash],
+  ],
+};
 const operatingMeasures = {
   "Customer experience · estimates": [
     ["Prior service reliability", "reliable", pct],
@@ -93,6 +105,7 @@ export default function ImplementationResults({ rows, history, names, actions })
   const base = prior.find((r) => r.round === Number(selected)) || prior.at(-1);
   const comparison = base ? [base, current] : [current];
   const calibrated = current.customer_experience != null;
+  const measures = { ...(current.margin_target != null ? economics : {}), ...(calibrated ? operatingMeasures : {}), ...groups };
   const gap = current.required_hours - current.support_hours;
   return (
     <details className="ap-reference im-results">
@@ -141,6 +154,13 @@ export default function ImplementationResults({ rows, history, names, actions })
           revenue.
         </p>
       )}
+      {current.margin_target != null && (
+        <p>
+          The target price uses four quarters of operating costs per unit kept by customers and a {pct(current.margin_target)} margin.
+          Market limits can prevent reaching it. Depreciation reduces profit. Capital payments reduce cash.
+          Change expenses include training and project fees. Time saved frees capacity unless paid hours also fall.
+        </p>
+      )}
       <table aria-label="Implementation results">
         <thead>
           <tr>
@@ -150,7 +170,7 @@ export default function ImplementationResults({ rows, history, names, actions })
             ))}
           </tr>
         </thead>
-        {Object.entries(calibrated ? { ...operatingMeasures, ...groups } : groups).map(([title, fields]) => (
+        {Object.entries(measures).map(([title, fields]) => (
           <tbody key={title}>
             <tr>
               <th colSpan={comparison.length + 1}>{title}</th>

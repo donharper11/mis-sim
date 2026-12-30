@@ -617,6 +617,8 @@ def view(firm, commands, history):
         spec = BOOKS[key]
         trial = s["trial"]
         result["books"][key] = dict(
+            **({"contract_cents":result["outcomes"][-1]["contract_cents"]}
+               if result["outcomes"] and "contract_cents" in result["outcomes"][-1] else {}),
             compatible=[
                 p for p in spec.products if p not in s["retired"] and p != s["owner"]
             ],
