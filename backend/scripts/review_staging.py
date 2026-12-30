@@ -137,6 +137,7 @@ async def seed(url, measured, control):
                     people_pilot=True,
                     measured_pilot=measured or control,
                     control_pilot=control,
+                    limited_support=control and iid == CLASSES[-1],
                 )
                 await session.commit()
     finally:
@@ -266,6 +267,10 @@ async def verify_final_reports(url):
                     student = await session.get(User, tid + 1)
                     view = await read_transformation(instance, student, session, None)
                     comp = view["competition"]
+                    limited = iid == CLASSES[-1]
+                    assert comp["payables"]["support_base"] == (60 if limited else 2000)
+                    assert all(p["it_support"]["available"] >= comp["payables"]["support_base"]
+                               for p in comp["payables"]["periods"])
                     results = (
                         await session.scalars(
                             select(RoundResult.payload)
@@ -317,6 +322,9 @@ async def verify_final_reports(url):
                         and {r["team_name"] for r in rows} == scores.keys()
                     )
                     for row in rows:
+                        group = row["comparison_group"]
+                        assert ("limited support" if limited else "standard support") in group
+                        assert "10 firms" in group and f"{mode} | 10 rounds" in group
                         values = scores[row["team_name"]]
                         expected = (
                             values[-1] if mode == "final" else sum(values) / len(values)

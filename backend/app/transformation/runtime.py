@@ -318,7 +318,7 @@ def _section_content(session, instance_id, content):
     from app.models.platform import SimulationInstance
     instance = session.get(SimulationInstance, instance_id)
     try:
-        return operations.configure(content, (instance.settings or {}).get(operations.SETTING) if instance else None)
+        return operations.for_instance(content, instance)
     except DecisionError as exc:
         raise SimulationError("invalid_input", "transformation", {"reason":str(exc)}) from exc
 

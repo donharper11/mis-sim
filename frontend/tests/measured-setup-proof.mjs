@@ -57,7 +57,7 @@ try {
       if (f.path.endsWith(".css")) await page.addStyleTag({content:f.text});
       else await page.addScriptTag({content:f.text});
     }
-    for (const version of [7,8,9]) {
+    for (const [version, limited] of [[7,false],[8,false],[9,false],[9,true]]) {
       await page.evaluate(v=>window.setup(v),version);
       const catalogue = page.getByLabel("Technology catalogue");
       await catalogue.waitFor();
@@ -67,16 +67,17 @@ try {
       if (version === 8) await measured.waitFor({state:"attached"});
       assert.equal(await control.count(),Number(version === 9));
       assert.equal(await measured.count(), Number(version >= 8));
-      await catalogue.selectOption(version === 9 ? "control" : version === 8 ? "measured" : "people");
+      await catalogue.selectOption(limited ? "limited" : version === 9 ? "control" : version === 8 ? "measured" : "people");
       assert.equal(await page.getByText(/Use solo sessions for practice/).count(),Number(version === 8));
       assert.equal(await page.getByText(/Recommended for groups/).count(), Number(version === 9));
       await page.getByLabel("Starting strategy for Firm").selectOption("cost");
       await page.getByRole("button",{name:"Start simulation"}).click();
       const confirm = page.getByRole("dialog");
-      if (version === 9) assert.match(await confirm.innerText(),/Invoice controls · 8 systems · v9/);
+      if (version === 9) assert.match(await confirm.innerText(),limited ? /Limited IT support/ : /Invoice controls · 8 systems · v9/);
       if (version === 8) assert.match(await confirm.innerText(),/Measured performance · 8 systems · v8/);
       await confirm.getByRole("button",{name:"Confirm start"}).click();
       const sent = await page.evaluate(()=>window.sent);
+      assert.equal(!!sent.limited_support,limited);
       const flags = Object.keys(sent).filter(k=>k.endsWith("_pilot") && sent[k]);
       const expected = ["invoice","workforce","stock","sales","people"];
       if (version >= 8) expected.push("measured");
@@ -96,7 +97,18 @@ try {
       last.delivery.pending = [{ ref, quantity: 4853, period: 1, reason: "failed" }];
       last.delivery.recovered = [{ ref: "1-01-002", quantity: 2719, period: 1, via: "file" }];
       if (v9) Object.assign(last.controls, { pending_incorrect: 1, incorrect: 1, approvals: 1, reversed: 0 });
+      if (v9) {
+        book.support_base = 60;
+        last.it_support = { available:60, required:120, coverage:0.5 };
+        last.migration = { action:"parallel", source:"erp", target:"kingdee", compared:1,
+          comparison_cents:500, fee:0, minutes:120, probe:{ period:last.period, host:"kingdee", route:"integration", issue:"failed" } };
+      }
       await page.evaluate(data=>window.company(data),scenario);
+      if (v9) {
+        await page.locator("summary",{hasText:"Finance workload"}).click();
+        await page.getByText(/50.0% covered/).waitFor();
+        await page.getByText(/Switching risks missing receipts/).waitFor();
+      }
       await page.locator("summary",{hasText:"Finance guide access"}).click();
       await page.getByLabel("Finance guide access").selectOption("limited");
       await page.getByRole("button",{name:"Save guide access"}).click();

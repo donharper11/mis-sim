@@ -199,6 +199,7 @@ export default function InstructorGrading() {
           <>
             <section className="setup-card" aria-labelledby="weights-heading">
               <h3 id="weights-heading">Grade configuration</h3>
+              {state.grades?.comparison_group && <p role="note">Compare grades only within the same group. Match the case, rules, market size, support and grading period.<br/><strong>{state.grades.comparison_group}</strong></p>}
               {firmScore && <p>Weights do not apply. The grade is the stored firm score.</p>}
               <form onSubmit={saveConfig} className="setup-inline-form" style={{ flexWrap: "wrap", gap: "0.5rem" }}>
                 {!firmScore && <>

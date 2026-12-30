@@ -808,3 +808,9 @@ The schema 6 company snapshot retains schema 5 tables and adds `ap_controls` wit
 Full-catalogue competitive sections start with ap_version 0 unless they select an invoice profile. Restoration uses the saved firm version, including untagged prototype checkpoints. Completed runs use the last committed period across the competition dashboard, company history, invoice reports and grade exports. The final sheet is never applied a second time.
 
 V9 uses the licensed audience for purchased-system training, includes paid retraining in active adoption, preserves the original order's segment quote and uses prior paid and overdue principal for supplier payment standing. The delegated threshold is 80 for v9 and remains 85 for earlier invoice profiles. V9 K15 uses correct automation, cumulative safe handling and time saved with fixed weights 40/40/20. Safe handling advances once per correct automatic decision or completed manual verification. Earlier task closures have dated evidence. Reversals never turn an incorrect approval into a correct one.
+
+### Operating company follow-up · 30 December 2026
+
+The optional start flag `limited_support` requires `control_pilot`. Instance setting `limited_it_support` selects a 60-hour base by overlaying the v9 case at load time. Its absence preserves standard capacity. The student payables view includes `support_base`. New v9 periods report `it_support` in hours and fractional coverage. An active parallel run stores the last test receipt as `migration.shadow.probe` and copies it into the corresponding period's `migration.probe`. An absent probe means untested and a null issue means received. Probe results do not alter purchase or switch eligibility.
+
+Instructor grades expose `comparison_group` and invoice-profile exports append that CSV column. Legacy CSV columns retain their order. See the [exercise and verification notes](docs/company-lab/operating-limits.md).

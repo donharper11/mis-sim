@@ -300,6 +300,13 @@ function Staffing({ data, locked, saving, submit }) {
   </details>;
 }
 
+function ConnectionCheck({ probe, invoices }) {
+  if (!probe) return <p>Live connectivity was not tested.</p>;
+  return <p role="status">Round {probe.period} test receipt · {system(invoices, probe.host)} · {paths[probe.route]} · <strong>{probe.issue ? faults[probe.issue] : "Received"}</strong>. {probe.issue
+    ? "Switching risks missing receipts. Keep both systems running to repeat the test next round."
+    : "This checks one delivery window. Conditions can change before the switch."}</p>;
+}
+
 function MigrationPlan({ invoices, target, host, valid, locked, saving, submit }) {
   const m = invoices.register.migration;
   const { shadow, reserve, planned } = m;
@@ -324,12 +331,13 @@ function MigrationPlan({ invoices, target, host, valid, locked, saving, submit }
       {option("rollback")}
       {option("retire")}
     </> : shadow ? <>
-      <p>Parallel run · {system(invoices, shadow.target)} in round {shadow.period}. This offline check does not test live connectivity. Switch to make it responsible for the register or end the parallel run to keep the current system.</p>
+      <p>Parallel run · {system(invoices, shadow.target)} in round {shadow.period}. Switch to make it responsible for the register or end the parallel run to keep the current system.</p>
+      <ConnectionCheck probe={shadow.probe} invoices={invoices}/>
       <p>The previous system will remain on standby at {money(m.retention_cost)} per round. Retire it once inherited invoices and receipt copies clear or return to it if needed.</p>
       {option("switch")}
       {option("cancel")}
     </> : target && <>
-      <p>Compare open invoices and balances offline for one round. You can switch in a later round if they agree. Check host availability separately before switching.</p>
+      <p>Compare open invoices and balances offline for one round. {invoices.support_base ? "A separate test receipt checks the target connection." : "Check host availability separately before switching."}</p>
       {option("parallel")}
     </>}
     {planned && <div className="ap-controls">
@@ -346,6 +354,7 @@ function WorkReport({ report, invoices }) {
   const comparing = m && (m.action === "parallel" || (!m.action && !m.retention_cost));
   return <details className="ap-reference">
     <summary>Finance workload · {w.completed_count} verified · {w.backlog_count} still waiting{m?.action && " · " + actions[m.action]}</summary>
+    {report.it_support && <p>IT support across all systems · {report.it_support.required.toFixed(1)} hours needed · {report.it_support.available.toFixed(1)} available · {(100 * report.it_support.coverage).toFixed(1)}% covered. {report.it_support.coverage < 1 && "Shortfalls limit adoption. Stagger new projects or hire IT support."}</p>}
     <p>{staffing[w.policy]} · {hours(w.regular)} regular time available plus up to {hours(w.limit)} overtime. Extra staffing cost {money(w.staff_cost)}.</p>
     <p>{w.used} minutes worked, including {w.overtime_minutes} minutes of overtime.</p>
     <table><thead><tr><th>Task</th><th>Minutes worked</th><th>Minutes left</th></tr></thead>
@@ -356,7 +365,8 @@ function WorkReport({ report, invoices }) {
       </tbody></table>
     {m && <>
       {m.action && <p>{actions[m.action]} · {system(invoices, m.source)} → {system(invoices, m.target)} · {money(m.fee)} · {m.minutes} min</p>}
-      {comparing && <p>Parallel comparison with {system(invoices, m.target)} · {m.compared} open invoices totaling {money(m.comparison_cents)}. Balances agree in the offline comparison. Live connectivity was not tested.</p>}
+      {comparing && <p>Parallel comparison with {system(invoices, m.target)} · {m.compared} open invoices totaling {money(m.comparison_cents)}. Balances agree in the offline comparison.</p>}
+      {comparing && <ConnectionCheck probe={m.probe} invoices={invoices}/>}
       {m.retention_cost > 0 && <p>Standby cost {money(m.retention_cost)}</p>}
     </>}
   </details>;
@@ -620,6 +630,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
       {invoices.register?.sales && <CollectionsPlan data={invoices.register.sales} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.stock && <StockPlan data={invoices.register.stock} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.people && <FinanceAccess invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
+      {invoices.support_base && <p>IT support · {invoices.support_base.toLocaleString()} base hours per quarter. New systems require more help during their first two quarters. Review actual demand in Finance workload.</p>}
       {invoices.register?.workforce && <Staffing data={invoices.register.workforce} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register && <Transfer invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.delivery && <ReceiptSettings invoices={invoices} locked={locked} saving={saving} submit={submit}/>}

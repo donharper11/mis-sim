@@ -140,7 +140,18 @@ def supports(content):
     )
 
 
-def configure(content, profile):
+LIMITED_SUPPORT = "limited_it_support"
+ROLLOUT_HOURS = 60
+
+
+def for_instance(content, instance):
+    settings = (instance.settings or {}) if instance else {}
+    return configure(content, settings.get(SETTING), limited=settings.get(LIMITED_SUPPORT, False))
+
+
+def configure(content, profile, *, limited=False):
+    if limited and profile != CONTROL_PROFILE:
+        raise DecisionError("Limited IT support requires invoice controls v9.")
     if profile is None:
         return content
     if profile not in PROFILES or not supports(content):
@@ -154,6 +165,10 @@ def configure(content, profile):
         from .measured import scoring_pack
         block = scoring_pack(block)
         if profile == CONTROL_PROFILE:
+            if limited:
+                constants = block["constants"]
+                support = dict(constants["support"], base_hours=ROLLOUT_HOURS)
+                block = dict(block, constants=dict(constants, support=support))
             name = "Invoice processing and controls"
             block["kpis"]["ap_match"] = dict(block["kpis"]["ap_match"], low=0., high=1., name=name)
             # The strategy brief, map and history use the original case display keys.

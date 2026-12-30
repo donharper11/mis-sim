@@ -21,10 +21,10 @@ from test_workforce_pilot import _section
 from test_operations_pilot import buy, PACK
 
 
-@pytest.mark.parametrize("control", [False, True])
-def test_measured_course(tmp_path, monkeypatch, control):
+@pytest.mark.parametrize("control,limited", [(False, False), (True, False), (True, True)])
+def test_measured_course(tmp_path, monkeypatch, control, limited):
     async def exercise():
-        async with _section(tmp_path, monkeypatch, measured=True, control=control) as (
+        async with _section(tmp_path, monkeypatch, measured=True, control=control, limited=limited) as (
             client,
             svc,
             iid,
@@ -74,6 +74,11 @@ def test_measured_course(tmp_path, monkeypatch, control):
                 for team, auth in headers.items():
                     payload = (await client.get(url, headers=auth)).json()
                     view = payload["competition"]
+                    if control:
+                        base = 60 if limited else 2000
+                        assert view["payables"]["support_base"] == base
+                        assert view["payables"]["periods"][-1]["it_support"]["available"] == base
+                        assert any("400 IT support hours" in r["cost_text"] for r in payload["hires"])
                     baseline = next(
                         x
                         for x in payload["baseline"]["kpis"]
@@ -149,6 +154,10 @@ def test_measured_course(tmp_path, monkeypatch, control):
                 assert len(rows) == 2
                 for team, name in ((a, "Team A"), (b, "Team B")):
                     row = next(x for x in rows if x["team_name"] == name)
+                    group = row["comparison_group"]
+                    assert ("limited support" if limited else "standard support") in group
+                    assert ("v9" if control else "v8") in group
+                    assert f"{mode} | 3 rounds" in group
                     scores = [x["firm_score"] for x in history[team]]
                     expected = (
                         scores[-1] if mode == "final" else sum(scores) / len(scores)

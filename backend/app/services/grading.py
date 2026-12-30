@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.grading import GradeConfig, GradeOverride
 from app.models.platform import Course, Section, SimulationInstance, Team
 from app.round.models import RoundResult, TeamStateRow
+from app.transformation import operations
 
 
 BSC_DIMS = ("financial", "customer", "internal_process", "learning_growth")
@@ -114,6 +115,20 @@ async def get_config(session: AsyncSession, instance_id: int) -> dict[str, Any]:
     }
 
 
+def comparison_group(instance, size, mode, rounds):
+    """Label grading assumptions without changing any stored or exported grade."""
+    if not instance:
+        return None
+    settings = instance.settings or {}
+    profile = settings.get(operations.SETTING)
+    if not profile:
+        return None
+    support = "limited" if settings.get(operations.LIMITED_SUPPORT) else "standard"
+    market = "solo" if size == 1 else f"{size} firms"
+    return (f"{instance.pack_key} {instance.pack_version} | {profile} | {market} | "
+            f"{support} support | {mode} | {rounds} rounds")
+
+
 async def get_team_grades(session: AsyncSession, instance_id: int) -> dict[str, Any]:
     """Compute the full grade read model for an instance."""
     config = await get_config(session, instance_id)
@@ -197,6 +212,12 @@ async def get_team_grades(session: AsyncSession, instance_id: int) -> dict[str, 
             "grade_source": grade_source,
         })
 
+    instance = await session.get(SimulationInstance, instance_id)
+    counts = {len(results_by_team.get(team.id, ())) for team in teams}
+    comparison = comparison_group(
+        instance, len(teams), config["rounds_mode"],
+        next(iter(counts)) if len(counts) == 1 else "unequal",
+    )
     present = {team["grade_source"] for team in team_grades if team["grade_source"]}
     if present == {"firm_score"}:
         grade_source = "firm_score"
@@ -209,6 +230,7 @@ async def get_team_grades(session: AsyncSession, instance_id: int) -> dict[str, 
         "instance_id": instance_id,
         "config": config,
         "grade_source": grade_source,
+        "comparison_group": comparison,
         "teams": team_grades,
     }
 
@@ -248,10 +270,12 @@ async def export_csv(session: AsyncSession, instance_id: int) -> tuple[str, str]
 
     output = io.StringIO()
     writer = csv.writer(output)
+    group = grades_data.get("comparison_group")
     writer.writerow([
         "team_name", "strategy", "final_realised_value",
         "financial", "customer", "internal_process", "learning_growth",
         "instructor_override", "final_grade", "override_reason",
+        *(["comparison_group"] if group else []),
     ])
 
     for team in grades_data["teams"]:
@@ -267,6 +291,7 @@ async def export_csv(session: AsyncSession, instance_id: int) -> tuple[str, str]
             team["override"] if team["override"] is not None else "",
             team["final_grade"] if team["final_grade"] is not None else "",
             team["override_reason"] or "",
+            *([group] if group else []),
         ])
 
     return output.getvalue(), filename

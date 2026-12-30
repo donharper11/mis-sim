@@ -1,6 +1,7 @@
 """Receipt delivery for the v3 pilot. A retry can update evidence, never the journal."""
 
 from hashlib import blake2b
+from types import SimpleNamespace
 from . import operations
 from .model import DecisionError
 
@@ -85,6 +86,19 @@ def draw(period, window, service):
     # Identical disruption schedule for teams using the same service.
     data = f"receipt-v1/{period}/{window}/{service}".encode()
     return int.from_bytes(blake2b(data, digest_size=4).digest(), "big") / 2**32
+
+
+def probe(firm, t, shadow, overrides):
+    """Record a test receipt from the opening window without touching either register or retry queue."""
+    state = initial()
+    state.update(host=shadow["host"], route=firm.register["delivery"]["route"])
+    candidate = SimpleNamespace(
+        register=dict(owner=shadow["target"], delivery=state),
+        live_options=firm.live_options,
+    )
+    path = Delivery(candidate, t, None, overrides)
+    return dict(host=path.host, route="integration" if path.feed else "file",
+                issue=path.issue(0), period=t)
 
 
 class Delivery:

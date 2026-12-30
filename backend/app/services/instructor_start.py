@@ -89,7 +89,7 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
     return payload, pack
 
 
-async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False, people_pilot: bool = False, measured_pilot: bool = False, control_pilot: bool = False):
+async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False, people_pilot: bool = False, measured_pilot: bool = False, control_pilot: bool = False, limited_support: bool = False):
     section_id = await session.scalar(select(SimulationInstance.section_id).where(SimulationInstance.instance_id == instance_id))
     if section_id is None:
         raise PlatformNotFound(f"Simulation instance {instance_id} was not found")
@@ -108,6 +108,11 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         raise InvalidStart("Choose a strategy from this section's registered case for every team.")
     settings = dict(instance.settings or {})
     settings.pop(operations.SETTING, None)
+    settings.pop(operations.LIMITED_SUPPORT, None)
+    if limited_support:
+        if not control_pilot:
+            raise InvalidStart("Limited IT support requires invoice controls v9.")
+        settings[operations.LIMITED_SUPPORT] = True
     if control_pilot and (not measured_pilot or not readiness.get("control_pilot_available")):
         raise InvalidStart("Invoice controls require measured performance.")
     if measured_pilot and (not people_pilot or not readiness.get("measured_pilot_available")):

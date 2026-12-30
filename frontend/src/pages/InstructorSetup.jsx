@@ -24,11 +24,12 @@ const pilots = [
   ["people", "people_pilot", "Company operations and employee productivity · 8 systems"],
   ["measured", "measured_pilot", "Measured performance · 8 systems · v8"],
   ["control", "control_pilot", "Invoice controls · 8 systems · v9"],
+  ["limited", "limited_support", "Invoice controls · Limited IT support · v9"],
 ];
 
 function available(key, readiness) {
   if (!readiness?.invoice_pilot_available) return false;
-  if (key === "control") return readiness.control_pilot_available;
+  if (key === "control" || key === "limited") return readiness.control_pilot_available;
   if (key === "measured") return readiness.measured_pilot_available;
   if (key === "people") return readiness.people_pilot_available;
   return true;
@@ -344,6 +345,7 @@ export default function InstructorSetup() {
                     {pilots.filter(([key]) => available(key, start.readiness)).map(([key, , label]) =>
                       <option key={key} value={key}>{label}</option>)}
                   </select>
+                  {flags.limited_support && <strong role="note">60 IT support hours per quarter. Teams may need to stagger rollouts or hire support staff. Grade this scenario separately.</strong>}
                   {flags.control_pilot && <span className="muted-copy">Recommended for groups. The score rewards efficient handling of clean invoices, detection of discrepancies and time saved. A one-team section uses an adjusted market.</span>}
                   {flags.measured_pilot && <span className="muted-copy">Students can trace scorecard measures to company records and review forecast errors and AI decisions.</span>}
                   {start.invoicePilot === "measured" && start.readiness.teams.length === 1 && <strong role="note">Use solo sessions for practice. Backlogs can consume shipment capacity and leave delivery credit at zero.</strong>}

@@ -2324,6 +2324,15 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 if people_enabled:
                     productivity.prepare(team, report, fw["E"], fw["cap_sources"])
                 ap_migration.close(team, report, credit_events[team.key], traces[team.key].get("ap_plan"))
+                if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
+                    report["it_support"] = dict(
+                        available=fw["support_hours"], required=fw["support_need"], coverage=fw["support_ratio"]
+                    )
+                    plan = report["migration"]
+                    shadow = team.register["migration"]["shadow"]
+                    if shadow and shadow["period"] == t:
+                        probe = receipt_delivery.probe(team, t, shadow, deliveries[team.key].overrides)
+                        shadow["probe"] = plan["probe"] = probe
                 if stock_enabled:
                     report["version"] = 6 if sales_enabled else 5
                 if people_enabled:

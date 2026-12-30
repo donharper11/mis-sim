@@ -26,6 +26,7 @@ async def _section(
     people=False,
     measured=False,
     control=False,
+    limited=False,
 ):
     measured = measured or control
     people = people or measured
@@ -103,7 +104,11 @@ async def _section(
                 assert missing_stock.status_code == 422
             if control:
                 assert readiness["control_pilot_available"]
+                assert (
+                    await client.post(start, headers=owner, json=dict(body, limited_support=True))
+                ).status_code == 422
                 body["control_pilot"] = True
+                body["limited_support"] = limited
                 assert (
                     await client.post(start, headers=owner, json=body)
                 ).status_code == 422

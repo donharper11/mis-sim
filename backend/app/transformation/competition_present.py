@@ -627,6 +627,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "unit_kpis": _unit_kpi_report(block, firm, latest),
         "payables": {
             **({"register": invoice_register.view(firm, round_number, commands)} if firm.register else {}),
+            **({"support_base": block["constants"]["support"]["base_hours"]}
+               if block.get(operations.SETTING) == operations.CONTROL_PROFILE else {}),
             "periods": [r["payables"] for _, r in history if r.get("payables")],
             "policy": next((cmd["choice"] for cmd in commands if cmd.get("op") == "model_ap_policy"),
                            firm.ap_policy),
