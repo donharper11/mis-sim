@@ -2,7 +2,7 @@
 
 from math import isclose, isfinite
 
-from . import market_evidence, measured, operations
+from . import market_evidence, measured, operations, strategic_alignment
 from .competition import _active_program_rows
 from .invoice_register import SCALE
 
@@ -470,7 +470,9 @@ def audit(section, firm, history):
         check(q["floor"], floor, "margin floor")
         if pack.get(market_evidence.SETTING):
             strategy = pack["strategies"][r["strategy"]]
-            proof = market_evidence.evidence([rec for _, rec in window], strategy, q)
+            proof = market_evidence.evidence(
+                [rec for _, rec in window], strategy, q,
+                coverage=strategic_alignment.follow_up(r.get("option_meta", {})))
             proposed = 1 + proof["premium"] - proof["discount"]
             if proof != r.get("market_evidence"):
                 raise ValueError("Commercial evidence differs from previous closes")

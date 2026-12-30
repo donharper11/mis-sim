@@ -45,6 +45,8 @@ function MarketEvidence({ market }) {
       These count toward the savings passed to customers. The minimum uses four quarters of operating costs.</p>
     {market.service_target && <p>Service experience from 50% to 100% maps to the full range of buyer preferences.
       Once a buyer’s service needs are met, better service earns no further preference from that buyer.</p>}
+    {market.coverage > 0 && <p>Customer records and sales pipeline coverage support follow-up on {pct(market.coverage)} of accounts (estimated).
+      Prior service and orders customers kept support an additional {pct(market.negotiated)} of the reference price, included in the strategy premium.</p>}
     <h4>Evidence from the prior two quarters</h4>
     <p>Returns {pct(market.damage)} · Estimated service including recovery {pct(market.service)} ·
       Innovation index {pct(market.innovation)}</p>
@@ -144,7 +146,35 @@ function IndexBreakdown({ evidence, history }) {
   </details>;
 }
 
-function Breakdown({ evidence, history }) {
+const capabilityNames = {
+  customer_360: "Customer records", quality_spc: "Quality control", service_case_mgmt: "Service case management",
+  sales_pipeline: "Sales pipeline", production_execution: "Production execution",
+};
+function Alignment({ latest }) {
+  if (!latest.alignment) return null;
+  const reasons = {
+    transition: "Strategy or objective change in progress", file: "File transfer only",
+    delayed: "Data connection delayed", failed: "Data connection failed", stale: "Previous data refresh incomplete",
+  };
+  return <details className="se-index se-alignment">
+    <summary>Strategy and application fit · Round {latest.round}</summary>
+    <p>These percentages show how much of a capability the firm can use before and after strategic alignment.
+      Configuration, staff adoption and system availability limit the gain. Scorecard weights stay the same.</p>
+    {!latest.alignment.length && <p>No deployed system supplied an objective-linked capability this round.</p>}
+    {latest.alignment.map(({ product, objective, blocked, gains }) => <div key={product}>
+      <h3>{product}{objective && " · " + objective}</h3>
+      {!objective ? <p>No matching objective. Ordinary operational benefits still apply.</p>
+        : blocked ? <p>{reasons[blocked] || "Required system unavailable"}. No additional benefit this round.</p>
+        : !Object.keys(gains).length ? <p>No additional capability realized this round.</p>
+        : <ul>{Object.entries(gains).map(([key, gain]) => {
+          const level = latest.capabilities[key];
+          return <li key={key}>{capabilityNames[key] || key.replaceAll("_", " ")} · {percent.format(level - gain)} → {percent.format(level)}</li>;
+        })}</ul>}
+    </div>)}
+  </details>;
+}
+
+function Breakdown({ evidence, history, latest }) {
   const { weights, perspectives, rows } = evidence;
   const keys = Object.keys(perspectives);
   const [active, select] = useState(keys[0]);
@@ -153,6 +183,7 @@ function Breakdown({ evidence, history }) {
   const records = rows.filter(row => Array.isArray(row.details));
   return <div className="se-body">
     <IndexBreakdown evidence={evidence} history={history}/>
+    <Alignment latest={latest}/>
     {(controls || evidence.profile === "invoice_operations_v8") && records.length > 0 && <div className="se-topics">
       <h3>Explore company records</h3>
       <div>{records.map(row =>
@@ -195,7 +226,7 @@ export default function ScoreEvidence({ competition }) {
         </div>
         <button type="button" className="cc-button cc-button--ghost" onClick={() => dialog.current.close()}>Close</button>
       </div>
-      <Breakdown evidence={evidence} history={competition.history}/>
+      <Breakdown evidence={evidence} history={competition.history} latest={competition.latest}/>
     </dialog>
   </>;
 }

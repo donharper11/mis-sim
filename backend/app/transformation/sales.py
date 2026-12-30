@@ -160,15 +160,7 @@ def process(team, t, demand, price, available, delivery, value=None):
     # A spreadsheet cannot supply the automated dispatch feed.
     deployed = team.register.get("implementations")
     if erp_routes.enabled(deployed):
-        path = erp_routes.dispatch(deployed)
-        feed = path != "file"
-        issue = (
-            erp_routes.unavailable(deployed, delivery, ("orders", "inventory"), 0)
-            if feed
-            else None
-        )
-        if path == "integration" and not issue:
-            issue = delivery.link_issue(0)
+        feed, issue = erp_routes.dispatch_status(deployed, delivery)
     else:
         feed = delivery.feed and (
             not deployed or deployed["books"]["orders"]["owner"] != "legacy"

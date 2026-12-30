@@ -17,6 +17,7 @@ def generate(content, specs):
     # The opening probe simulates R1 to seed the first historical score bridge.
     # Keep it on the same terms as the four inherited quarters.
     historical = dict(block)
+    alignment = historical.pop(operations.STRATEGIC_ALIGNMENT, False)
     returns = historical.pop(operations.OPERATING_RETURNS, False)
     section = engine.new_section(historical, specs)
     section.pack = dict(section.pack, legacy_year=True)
@@ -42,6 +43,8 @@ def generate(content, specs):
         )
     for actor in section.teams + section.incumbents:
         actor.share_history = {k: [v[-1]] for k, v in actor.share_history.items()}
+    if alignment:
+        section.pack[operations.STRATEGIC_ALIGNMENT] = True
     if returns:
         section.pack[operations.OPERATING_RETURNS] = True
     state = engine.section_to_state(section)

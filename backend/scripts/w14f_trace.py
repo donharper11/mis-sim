@@ -107,6 +107,16 @@ def observe(section, key, r):
         ]
         if actual != expected:
             raise ValueError("Income statement export did not reconcile")
+    if section.pack.get(operations.STRATEGIC_ALIGNMENT):
+        proof = r["market_evidence"]
+        metrics.update(
+            account_coverage=proof.get("coverage", 0),
+            negotiated=proof.get("negotiated", 0),
+        )
+        for product in ("salesforce", "siemens_mes"):
+            match = r["option_meta"].get(product, {}).get("alignment", {})
+            metrics[product + "_rate"] = match.get("rate", 0)
+            metrics[product + "_blocked"] = match.get("blocked") or ""
     return metrics
 
 
@@ -114,13 +124,14 @@ def reliable(t, key):
     return {key: {"receipt_conditions": {"integration": None}}} if t >= 6 else {}
 
 
-def replay(job, operating_returns=False):
+def replay(job, operating_returns=False, strategic_alignment=False):
     label, seat = job
     stack, i = CASES[label]
     rows = run(
         (stack, STRATEGY[i], OBJECTIVE[i], seat),
         observe=observe,
-        operating_returns=operating_returns,
+        operating_returns=operating_returns or strategic_alignment,
+        strategic_alignment=strategic_alignment,
         effects=reliable if label == "reliable_link" else None,
     )
     return [dict(case=label, **r) for r in rows]
@@ -129,7 +140,8 @@ def replay(job, operating_returns=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--operating-returns", action="store_true")
-    simulate = partial(replay, operating_returns=parser.parse_args().operating_returns)
+    parser.add_argument("--strategic-alignment", action="store_true")
+    simulate = partial(replay, **vars(parser.parse_args()))
     with ProcessPoolExecutor(8) as pool:
         for i, rows in enumerate(
             pool.map(simulate, product(CASES, range(1, len(NAMES) + 1)))

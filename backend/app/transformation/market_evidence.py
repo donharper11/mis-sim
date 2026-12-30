@@ -11,7 +11,7 @@ def bounded(value):
     return max(0.0, min(1.0, value))
 
 
-def evidence(history, strategy, quote):
+def evidence(history, strategy, quote, *, coverage=0):
     """Only closed quarters can support a price or reputation claim."""
     recent = history[-2:]
     totals = {key: [0, 0] for key in strategy["segment_affinity"]}
@@ -78,11 +78,21 @@ def evidence(history, strategy, quote):
         affinity[key] = 1 + 0.30 * (
             (fit - center) * 0.25 + 0.75 * fit * (performance - 0.5)
         )
+    # A qualified sales opportunity can recover only unused service pricing
+    # headroom, within the strategy ceiling and backed by prior service.
+    negotiated = 0
+    if coverage and service is not None and ordered:
+        earned = attrs["service"] * (0.25 + 0.75 * proof["service"])
+        kept_share = sum(pair[0] for pair in totals.values()) / ordered
+        negotiated = (policy["service_premium"] * (1 - earned) * bounded(coverage)
+                      * bounded(kept_share) * proof["service"])
+        premium += negotiated
     # Count the firm's usual segment discounts toward its savings commitment.
     concessions = concessions / ordered if ordered else 0
     headroom = max(0, 1 - quote["floor"]) if quote["units"] else 0
     discount = max(0, policy["pass_through"] * headroom - concessions)
     return dict(
+        **(dict(coverage=coverage, negotiated=negotiated) if coverage else {}),
         concessions=concessions,
         discount=discount,
         delivery=delivery,

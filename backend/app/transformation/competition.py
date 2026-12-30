@@ -16,7 +16,7 @@ from typing import Any
 from app.transformation.ledger import Ledger
 from app.transformation import market_evidence, hosting, measured, training_audience, implementation, operating_value, economics
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
-from app.transformation import competition_scoring as scoring
+from app.transformation import competition_scoring as scoring, strategic_alignment
 from app.transformation.model import DecisionError
 
 EPS = 1e-9
@@ -1717,6 +1717,10 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             option_offers[opt.key] = offer
             option_meta[opt.key] = {"strategy_fit": strategy_fit, "combined_mult": mult,
                                     "capture": capture, "offer": offer}
+            if pack.get(operations.STRATEGIC_ALIGNMENT) and t > 0 and offer:
+                match = strategic_alignment.match(pack, team, opt.key, strategy_fit, t, deliveries[team.key])
+                if match:
+                    option_meta[opt.key]["alignment"] = match
         cap_offer.pop("supplier_collaboration__max", None)
         # Hire capability bonuses add to the effective offer (non-cosmetic for every role).
         for kind, count in team.hires.items():
@@ -1763,6 +1767,10 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                         adoption_weighted += w * realized_by_unit.get(unit_key, 0.0)
             adoption_weight = adoption_weighted / weights_sum if weights_sum > 0 else avg_adoption
             E[cap] = clamp(offer_value * adoption_weight, 0.0, 1.0)
+            match = option_meta.get(source, {}).get("alignment")
+            if match:
+                own = option_offers[source].get(cap, 0.0) * adoption_weight
+                E[cap] = strategic_alignment.apply(match, cap, E[cap], own)
         derived_caps: dict[str, float] = {}
         for cap, level in (effects_by_team.get(team.key, {}).get("derived_caps") or {}).items():
             lvl = clamp(float(level or 0.0), 0.0, 1.0)
@@ -1770,6 +1778,13 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 E[cap] = max(E.get(cap, 0.0), lvl)
                 cap_sources.setdefault(cap, "derived")
                 derived_caps[cap] = lvl
+        for cap, level in derived_caps.items():
+            meta = option_meta.get(cap_sources.get(cap), {}).get("alignment")
+            if meta and cap in meta["gains"]:
+                # Independent capabilities can supply a higher baseline.
+                meta["gains"][cap] = min(meta["gains"][cap], E[cap] - level)
+                if not meta["gains"][cap]:
+                    del meta["gains"][cap]
         operations.restrict(pack, E, cap_sources, live_keys)
         operations.restrict(pack, derived_caps, cap_sources, live_keys)
         avg_unit_fit = sum(unit_records[u]["fit"] * float(pack["unit_groups"][u]["users"])
@@ -2021,7 +2036,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             quote = fw["economics"] = economics.quote(
                 team.records, policy["min_margin"], market_price, price_factor, market)
             if pack.get(market_evidence.SETTING):
-                proof = fw["market_evidence"] = market_evidence.evidence(team.records, strategy, quote)
+                proof = fw["market_evidence"] = market_evidence.evidence(
+                    team.records, strategy, quote,
+                    coverage=strategic_alignment.follow_up(fw["option_meta"]))
                 price_factor = clamp(1 + proof["premium"] - proof["discount"],
                                      float(market["price_factor_min"]), float(market["price_factor_max"]))
                 quote["proposed"] = price_factor * market_price
@@ -2828,6 +2845,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.STRATEGIC_ALIGNMENT: True} if section.pack.get(operations.STRATEGIC_ALIGNMENT) else {}),
         **({operations.OPERATING_RETURNS: True} if section.pack.get(operations.OPERATING_RETURNS) else {}),
         **({operations.ERP_SHARING: True} if section.pack.get(operations.ERP_SHARING) else {}),
         **({market_evidence.SETTING: True} if section.pack.get(market_evidence.SETTING) else {}),
@@ -2849,6 +2867,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.STRATEGIC_ALIGNMENT) != pack.get(operations.STRATEGIC_ALIGNMENT):
+        raise DecisionError("Strategic alignment cannot change during a simulation.")
     if state.get(operations.OPERATING_RETURNS) != pack.get(operations.OPERATING_RETURNS):
         raise DecisionError("Operating returns cannot change during a simulation.")
     if state.get(operations.ERP_SHARING) != pack.get(operations.ERP_SHARING):

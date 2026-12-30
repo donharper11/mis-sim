@@ -128,6 +128,7 @@ def comparison_group(instance, size, mode, rounds):
     return (f"{instance.pack_key} {instance.pack_version} | {profile} | {market} | "
             f"{support} support | {mode} | {rounds} rounds"
             + (f" | module migration v{settings['module_implementation']}" if settings.get("module_implementation") else "")
+            + (" | strategic alignment v1" if settings.get(operations.STRATEGIC_ALIGNMENT) else "")
             + (" | operating returns v1" if settings.get(operations.OPERATING_RETURNS) else "")
             + (" | ERP sharing v1" if settings.get(operations.ERP_SHARING) else "")
             + (" | market evidence v1" if settings.get(market_evidence.SETTING) else "")

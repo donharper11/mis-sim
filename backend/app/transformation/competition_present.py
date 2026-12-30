@@ -537,6 +537,14 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "customer_attributes": latest.get("customer_attributes"),
             "supplier_evidence": latest.get("supplier_evidence"),
             "capabilities": latest.get("capabilities"),
+            **({"alignment": [
+                dict(product=block["options"][key]["name"],
+                     objective=objective_labels.get(meta.get("alignment", {}).get("objective")),
+                     blocked=meta.get("alignment", {}).get("blocked"),
+                     gains=meta.get("alignment", {}).get("gains", {}))
+                for key, meta in latest["option_meta"].items()
+                if meta["offer"] and block["options"][key].get("objective_fit")
+            ]} if block.get(operations.STRATEGIC_ALIGNMENT) else {}),
             "cap_offer": latest.get("cap_offer"),
             "cap_sources": latest.get("cap_sources"),
             "coherence": latest.get("coherence"),

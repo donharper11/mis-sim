@@ -292,6 +292,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
                 assert "module migration v4" in report["comparison_group"]
+                assert "strategic alignment v1" in report["comparison_group"]
                 assert "operating returns v1" in report["comparison_group"]
                 assert "ERP sharing v1" in report["comparison_group"]
                 assert "market evidence v1" in report["comparison_group"]
@@ -315,7 +316,11 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert f"{expected * 100:.1f}%" in await board.inner_text()
                 assert int(await board.locator(".dash-bar-rank").inner_text()) == grade(report)["rank"]
                 await button("View score evidence").click()
-                index = page.locator(".se-index")
+                alignment = page.locator(".se-alignment")
+                await alignment.locator("summary").click(timeout=5000)
+                assert "Round 10" in await alignment.inner_text()
+                await alignment.locator("summary").click()
+                index = page.locator(".se-index:not(.se-alignment)")
                 await index.locator("summary").click(timeout=5000)
                 assert await index.locator("tbody tr:not(:first-child)").count() == 21
                 assert await index.locator("tfoot td").nth(1).inner_text() == f"{expected * 100:.2f}"

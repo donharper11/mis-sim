@@ -38,3 +38,14 @@ def unavailable(state, delivery, modules, window):
     if delivery.down("stock_database", window):
         return "stock_database"
     return None
+
+
+def dispatch_status(state, delivery):
+    """Opening dispatch availability shared by sales and strategic use."""
+    path = dispatch(state)
+    if path == "file":
+        return False, None
+    issue = unavailable(state, delivery, ("orders", "inventory"), 0)
+    if path == "integration" and not issue:
+        issue = delivery.link_issue(0)
+    return True, issue
