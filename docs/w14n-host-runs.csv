@@ -1,0 +1,289 @@
+strategy,objective,host,application,security_pct,firm,index,net_M,uptime,offline,dispatch_interruptions
+cost_leadership,operational_excellence,onprem,salesforce,0,Ampfield Energy,47.223495382055255,6.586542625100009,0.90129607353088,1,2
+cost_leadership,operational_excellence,onprem,salesforce,0,Cellmark Power,43.957416831983274,-1.2002569785000017,0.90129607353088,1,2
+cost_leadership,operational_excellence,onprem,salesforce,0,Northstar Cell Works,44.95726993545739,0.6799949822999997,0.90129607353088,1,2
+cost_leadership,operational_excellence,onprem,salesforce,0,Kestrel Batteries,46.0802174917678,3.919677895899997,0.90129607353088,1,2
+cost_leadership,operational_excellence,onprem,salesforce,0,Helio Storage,43.53692006957124,-1.9437398790999987,0.90129607353088,1,2
+cost_leadership,operational_excellence,onprem,salesforce,0,Brimstone Cells,44.21876223285576,0.9548238775999911,0.90129607353088,1,2
+cost_leadership,operational_excellence,onprem,salesforce,100,Ampfield Energy,48.159152075437376,7.538600014500002,0.9176248269176077,0,1
+cost_leadership,operational_excellence,onprem,salesforce,100,Cellmark Power,44.47683208661492,-0.650854415200005,0.9176248269176077,0,1
+cost_leadership,operational_excellence,onprem,salesforce,100,Northstar Cell Works,45.71390521377083,1.499190898000002,0.9176248269176077,0,1
+cost_leadership,operational_excellence,onprem,salesforce,100,Kestrel Batteries,47.09295525235796,4.938161810500002,0.9176248269176077,0,1
+cost_leadership,operational_excellence,onprem,salesforce,100,Helio Storage,43.97921900279619,-1.5927269850000028,0.9176248269176077,0,1
+cost_leadership,operational_excellence,onprem,salesforce,100,Brimstone Cells,44.91972153534409,1.5959615222999985,0.9176248269176077,0,1
+cost_leadership,operational_excellence,onprem,siemens_mes,0,Ampfield Energy,48.51891776821801,8.311051643999997,0.90129607353088,1,1
+cost_leadership,operational_excellence,onprem,siemens_mes,0,Cellmark Power,45.51532317451614,2.1808006549999943,0.90129607353088,1,1
+cost_leadership,operational_excellence,onprem,siemens_mes,0,Northstar Cell Works,46.33491256479716,3.630078083099998,0.90129607353088,1,1
+cost_leadership,operational_excellence,onprem,siemens_mes,0,Kestrel Batteries,47.194849518435525,5.390872332199997,0.90129607353088,1,1
+cost_leadership,operational_excellence,onprem,siemens_mes,0,Helio Storage,45.21720321187066,1.0497526095999974,0.90129607353088,1,1
+cost_leadership,operational_excellence,onprem,siemens_mes,0,Brimstone Cells,45.13339932493054,2.589993153599993,0.90129607353088,1,1
+cost_leadership,operational_excellence,onprem,siemens_mes,100,Ampfield Energy,49.19233870065358,9.4800689685,0.9176248269176077,0,0
+cost_leadership,operational_excellence,onprem,siemens_mes,100,Cellmark Power,46.2548511930058,3.7969299429999928,0.9176248269176077,0,0
+cost_leadership,operational_excellence,onprem,siemens_mes,100,Northstar Cell Works,47.177738655607065,5.310742862499996,0.9176248269176077,0,0
+cost_leadership,operational_excellence,onprem,siemens_mes,100,Kestrel Batteries,48.09091458529388,6.708579909499997,0.9176248269176077,0,0
+cost_leadership,operational_excellence,onprem,siemens_mes,100,Helio Storage,46.10934395331384,2.7468212316000007,0.9176248269176077,0,0
+cost_leadership,operational_excellence,onprem,siemens_mes,100,Brimstone Cells,45.99499718962171,3.958544951399995,0.9176248269176077,0,0
+cost_leadership,operational_excellence,cloud,salesforce,0,Ampfield Energy,48.578373516857845,7.820602591600006,0.9323373201119846,0,1
+cost_leadership,operational_excellence,cloud,salesforce,0,Cellmark Power,44.79611053867807,-0.2385882205000019,0.9323373201119846,0,1
+cost_leadership,operational_excellence,cloud,salesforce,0,Northstar Cell Works,46.01970027010341,1.823038310800001,0.9323373201119846,0,1
+cost_leadership,operational_excellence,cloud,salesforce,0,Kestrel Batteries,47.314236276514585,5.163846644999993,0.9323373201119846,0,1
+cost_leadership,operational_excellence,cloud,salesforce,0,Helio Storage,44.19767755141254,-1.198836092300006,0.9323373201119846,0,1
+cost_leadership,operational_excellence,cloud,salesforce,0,Brimstone Cells,45.19318663974366,1.8990349574000052,0.9323373201119846,0,1
+cost_leadership,operational_excellence,cloud,salesforce,100,Ampfield Energy,48.56619101373577,7.772556020200001,0.9329597549624016,0,1
+cost_leadership,operational_excellence,cloud,salesforce,100,Cellmark Power,44.804355445797164,-0.2948829583000029,0.9329597549624016,0,1
+cost_leadership,operational_excellence,cloud,salesforce,100,Northstar Cell Works,46.01777982579633,1.762872518299996,0.9329597549624016,0,1
+cost_leadership,operational_excellence,cloud,salesforce,100,Kestrel Batteries,47.305837552766015,5.1015229297999936,0.9329597549624016,0,1
+cost_leadership,operational_excellence,cloud,salesforce,100,Helio Storage,44.20549752546424,-1.2675343684000029,0.9329597549624016,0,1
+cost_leadership,operational_excellence,cloud,salesforce,100,Brimstone Cells,45.18504360367468,1.8431985585999993,0.9329597549624016,0,1
+cost_leadership,operational_excellence,cloud,siemens_mes,0,Ampfield Energy,49.44234222927075,9.711236167999992,0.9323373201119846,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,0,Cellmark Power,46.511429571014304,4.146303686799994,0.9323373201119846,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,0,Northstar Cell Works,47.460016656177544,5.640931640099995,0.9323373201119846,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,0,Kestrel Batteries,48.29836996650561,6.908330472299998,0.9323373201119846,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,0,Helio Storage,46.36052326262787,3.113769977299996,0.9323373201119846,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,0,Brimstone Cells,46.243277868288104,4.225227815699998,0.9323373201119846,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,100,Ampfield Energy,49.55258591181776,9.681546187500008,0.9329597549624016,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,100,Cellmark Power,46.49777865170044,4.0573333738,0.9329597549624016,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,100,Northstar Cell Works,47.43628198341566,5.552633816099999,0.9329597549624016,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,100,Kestrel Batteries,48.285747199967936,6.855665239499994,0.9329597549624016,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,100,Helio Storage,46.33892923136531,3.0162879514,0.9329597549624016,0,0
+cost_leadership,operational_excellence,cloud,siemens_mes,100,Brimstone Cells,46.2360168551298,4.178917454299997,0.9329597549624016,0,0
+cost_leadership,operational_excellence,hybrid_plat,salesforce,0,Ampfield Energy,48.464494909729936,7.8088438796,0.9338934072380269,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,0,Cellmark Power,44.87799103284617,-0.18128367989999916,0.9338934072380269,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,0,Northstar Cell Works,46.09680330190627,1.8785614755999958,0.9338934072380269,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,0,Kestrel Batteries,47.38241564478946,5.183448310299997,0.9338934072380269,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,0,Helio Storage,44.29683370507003,-1.1356745684000038,0.9338934072380269,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,0,Brimstone Cells,45.251406719074,1.8989157433999897,0.9338934072380269,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,100,Ampfield Energy,48.448562804482606,7.757422813599992,0.934515842088444,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,100,Cellmark Power,44.85961122155806,-0.26646972590000206,0.934515842088444,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,100,Northstar Cell Works,46.073211181378205,1.797076394099999,0.934515842088444,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,100,Kestrel Batteries,47.370982244952735,5.124012211400003,0.934515842088444,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,100,Helio Storage,44.27873208001443,-1.225005153299999,0.934515842088444,0,1
+cost_leadership,operational_excellence,hybrid_plat,salesforce,100,Brimstone Cells,45.236930482153824,1.8418795088999917,0.934515842088444,0,1
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,0,Ampfield Energy,49.45333808097222,9.691790739699995,0.9338934072380269,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,0,Cellmark Power,46.577696933257315,4.1715748096,0.9338934072380269,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,0,Northstar Cell Works,47.51722434394658,5.665282998300001,0.9338934072380269,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,0,Kestrel Batteries,48.36232151016603,6.933120321699997,0.9338934072380269,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,0,Helio Storage,46.44665547599685,3.152067262700002,0.9338934072380269,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,0,Brimstone Cells,46.28848459645325,4.203354887899999,0.9338934072380269,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,100,Ampfield Energy,49.441045146632604,9.650220944499994,0.934515842088444,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,100,Cellmark Power,46.559668982654756,4.0865799615999965,0.934515842088444,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,100,Northstar Cell Works,47.4897905800443,5.581779278000001,0.934515842088444,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,100,Kestrel Batteries,48.34577078093635,6.883751303700005,0.934515842088444,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,100,Helio Storage,46.42283766745553,3.059975486399999,0.934515842088444,0,0
+cost_leadership,operational_excellence,hybrid_plat,siemens_mes,100,Brimstone Cells,46.27619979328486,4.159224249699998,0.934515842088444,0,0
+differentiation,innovation,onprem,salesforce,0,Ampfield Energy,48.44020562232198,9.8926866935,0.90129607353088,1,2
+differentiation,innovation,onprem,salesforce,0,Cellmark Power,43.79612949351282,-1.3477086147000013,0.90129607353088,1,2
+differentiation,innovation,onprem,salesforce,0,Northstar Cell Works,45.29773294925696,1.2241030798999986,0.90129607353088,1,2
+differentiation,innovation,onprem,salesforce,0,Kestrel Batteries,46.261163726138854,4.510143895500001,0.90129607353088,1,2
+differentiation,innovation,onprem,salesforce,0,Helio Storage,43.56593989266263,-1.9207308081000007,0.90129607353088,1,2
+differentiation,innovation,onprem,salesforce,0,Brimstone Cells,44.79659223014749,3.3165669948000023,0.90129607353088,1,2
+differentiation,innovation,onprem,salesforce,100,Ampfield Energy,49.48280855719835,10.984461767399996,0.9176248269176077,0,1
+differentiation,innovation,onprem,salesforce,100,Cellmark Power,44.31927768530398,-0.943227303599997,0.9176248269176077,0,1
+differentiation,innovation,onprem,salesforce,100,Northstar Cell Works,45.971821538297995,1.898730928899997,0.9176248269176077,0,1
+differentiation,innovation,onprem,salesforce,100,Kestrel Batteries,47.32676352478702,5.636592658600003,0.9176248269176077,0,1
+differentiation,innovation,onprem,salesforce,100,Helio Storage,44.07170041911049,-1.5582765904000013,0.9176248269176077,0,1
+differentiation,innovation,onprem,salesforce,100,Brimstone Cells,45.43753622588779,3.9107047386000033,0.9176248269176077,0,1
+differentiation,innovation,onprem,siemens_mes,0,Ampfield Energy,49.254268841674495,11.086551465499994,0.90129607353088,1,1
+differentiation,innovation,onprem,siemens_mes,0,Cellmark Power,44.42226852490135,0.40996855129999843,0.90129607353088,1,1
+differentiation,innovation,onprem,siemens_mes,0,Northstar Cell Works,45.748661220704015,2.6056258665999974,0.90129607353088,1,1
+differentiation,innovation,onprem,siemens_mes,0,Kestrel Batteries,47.051858845811644,5.738956636999999,0.90129607353088,1,1
+differentiation,innovation,onprem,siemens_mes,0,Helio Storage,44.21049121121236,-0.5829971325000034,0.90129607353088,1,1
+differentiation,innovation,onprem,siemens_mes,0,Brimstone Cells,45.42127565482539,4.654739544100006,0.90129607353088,1,1
+differentiation,innovation,onprem,siemens_mes,100,Ampfield Energy,50.08428121139609,12.318018803799998,0.9176248269176077,0,0
+differentiation,innovation,onprem,siemens_mes,100,Cellmark Power,45.171222215688545,1.447237705500002,0.9176248269176077,0,0
+differentiation,innovation,onprem,siemens_mes,100,Northstar Cell Works,46.52792592747696,3.7018794442999936,0.9176248269176077,0,0
+differentiation,innovation,onprem,siemens_mes,100,Kestrel Batteries,47.89835795102647,6.761536657900001,0.9176248269176077,0,0
+differentiation,innovation,onprem,siemens_mes,100,Helio Storage,45.081074278012146,0.6177689778999969,0.9176248269176077,0,0
+differentiation,innovation,onprem,siemens_mes,100,Brimstone Cells,46.05615286879279,5.251729742800008,0.9176248269176077,0,0
+differentiation,innovation,cloud,salesforce,0,Ampfield Energy,49.77946365040397,11.323632911299994,0.9323373201119846,0,1
+differentiation,innovation,cloud,salesforce,0,Cellmark Power,44.63495889431367,-0.5451100207000021,0.9323373201119846,0,1
+differentiation,innovation,cloud,salesforce,0,Northstar Cell Works,46.26989998624983,2.2225504017999995,0.9323373201119846,0,1
+differentiation,innovation,cloud,salesforce,0,Kestrel Batteries,47.616946512884,5.943728708600005,0.9323373201119846,0,1
+differentiation,innovation,cloud,salesforce,0,Helio Storage,44.321019212957715,-1.1592482542000027,0.9323373201119846,0,1
+differentiation,innovation,cloud,salesforce,0,Brimstone Cells,45.745304920800685,4.2568996017,0.9323373201119846,0,1
+differentiation,innovation,cloud,salesforce,100,Ampfield Energy,49.764125599539945,11.240557846199994,0.9329597549624016,0,1
+differentiation,innovation,cloud,salesforce,100,Cellmark Power,44.65145387728631,-0.6068226967999993,0.9329597549624016,0,1
+differentiation,innovation,cloud,salesforce,100,Northstar Cell Works,46.26772747085218,2.1625301069000002,0.9329597549624016,0,1
+differentiation,innovation,cloud,salesforce,100,Kestrel Batteries,47.60345487137324,5.869049524899998,0.9329597549624016,0,1
+differentiation,innovation,cloud,salesforce,100,Helio Storage,44.33738785869157,-1.2227886337000016,0.9329597549624016,0,1
+differentiation,innovation,cloud,salesforce,100,Brimstone Cells,45.728206076686924,4.176577779400005,0.9329597549624016,0,1
+differentiation,innovation,cloud,siemens_mes,0,Ampfield Energy,50.313571058758995,12.611033652499989,0.9323373201119846,0,0
+differentiation,innovation,cloud,siemens_mes,0,Cellmark Power,45.456576979469034,1.8325122081999963,0.9323373201119846,0,0
+differentiation,innovation,cloud,siemens_mes,0,Northstar Cell Works,46.82421074774293,4.0579072514000005,0.9323373201119846,0,0
+differentiation,innovation,cloud,siemens_mes,0,Kestrel Batteries,48.181398612764596,7.0642611748,0.9323373201119846,0,0
+differentiation,innovation,cloud,siemens_mes,0,Helio Storage,45.30988307015827,1.0151616312999927,0.9323373201119846,0,0
+differentiation,innovation,cloud,siemens_mes,0,Brimstone Cells,46.3672437489243,5.633053275699998,0.9323373201119846,0,0
+differentiation,innovation,cloud,siemens_mes,100,Ampfield Energy,50.29478438216426,12.526726642899991,0.9329597549624016,0,0
+differentiation,innovation,cloud,siemens_mes,100,Cellmark Power,45.44083396892613,1.7404251100999983,0.9329597549624016,0,0
+differentiation,innovation,cloud,siemens_mes,100,Northstar Cell Works,46.80543330552516,3.9723443965999996,0.9329597549624016,0,0
+differentiation,innovation,cloud,siemens_mes,100,Kestrel Batteries,48.15316528557499,6.9781642148,0.9329597549624016,0,0
+differentiation,innovation,cloud,siemens_mes,100,Helio Storage,45.29690335617508,0.9246863165999984,0.9329597549624016,0,0
+differentiation,innovation,cloud,siemens_mes,100,Brimstone Cells,46.34099448572917,5.554148782800007,0.9329597549624016,0,0
+differentiation,innovation,hybrid_plat,salesforce,0,Ampfield Energy,49.83873761959017,11.361243873999996,0.9338934072380269,0,1
+differentiation,innovation,hybrid_plat,salesforce,0,Cellmark Power,44.72583860151125,-0.4866422427999983,0.9338934072380269,0,1
+differentiation,innovation,hybrid_plat,salesforce,0,Northstar Cell Works,46.3362875507528,2.2781059227999996,0.9338934072380269,0,1
+differentiation,innovation,hybrid_plat,salesforce,0,Kestrel Batteries,47.67241325860549,5.983061233500001,0.9338934072380269,0,1
+differentiation,innovation,hybrid_plat,salesforce,0,Helio Storage,44.4174075903989,-1.1066160154000069,0.9338934072380269,0,1
+differentiation,innovation,hybrid_plat,salesforce,0,Brimstone Cells,45.801150894929336,4.294041878800006,0.9338934072380269,0,1
+differentiation,innovation,hybrid_plat,salesforce,100,Ampfield Energy,49.816979977807115,11.285538095599998,0.934515842088444,0,1
+differentiation,innovation,hybrid_plat,salesforce,100,Cellmark Power,44.70918356434551,-0.5700555414000007,0.934515842088444,0,1
+differentiation,innovation,hybrid_plat,salesforce,100,Northstar Cell Works,46.312446458080224,2.1970817386999983,0.934515842088444,0,1
+differentiation,innovation,hybrid_plat,salesforce,100,Kestrel Batteries,47.654487831382035,5.913091120799998,0.934515842088444,0,1
+differentiation,innovation,hybrid_plat,salesforce,100,Helio Storage,44.401983669338904,-1.192443983100006,0.934515842088444,0,1
+differentiation,innovation,hybrid_plat,salesforce,100,Brimstone Cells,45.77949174173494,4.218439724600006,0.934515842088444,0,1
+differentiation,innovation,hybrid_plat,siemens_mes,0,Ampfield Energy,50.36989582796066,12.636711420599994,0.9338934072380269,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,0,Cellmark Power,45.5119390678438,1.8552610737999993,0.9338934072380269,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,0,Northstar Cell Works,46.87557576752117,4.08811631579999,0.9338934072380269,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,0,Kestrel Batteries,48.219007380160065,7.089118855499998,0.9338934072380269,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,0,Helio Storage,45.37752051526992,1.0480211907999988,0.9338934072380269,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,0,Brimstone Cells,46.41882042412826,5.677376145700004,0.9338934072380269,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,100,Ampfield Energy,50.34824803929219,12.557401801299996,0.934515842088444,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,100,Cellmark Power,45.49098679926307,1.7679527385999996,0.934515842088444,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,100,Northstar Cell Works,46.85121993178387,4.006878133099997,0.934515842088444,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,100,Kestrel Batteries,48.18480096253667,7.008416686700004,0.934515842088444,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,100,Helio Storage,45.36039907223361,0.9628831337999989,0.934515842088444,0,0
+differentiation,innovation,hybrid_plat,siemens_mes,100,Brimstone Cells,46.392358172485395,5.603721953100003,0.934515842088444,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,0,Ampfield Energy,48.77006370481297,10.088518260100003,0.90129607353088,1,2
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,0,Cellmark Power,44.295095650763336,-0.5428999886999978,0.90129607353088,1,2
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,0,Northstar Cell Works,44.995864468721436,0.9520127000000016,0.90129607353088,1,2
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,0,Kestrel Batteries,46.125008833680944,3.9617690050000007,0.90129607353088,1,2
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,0,Helio Storage,44.44437513441154,-0.44343045009999976,0.90129607353088,1,2
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,0,Brimstone Cells,44.89916955744127,3.0416683674999963,0.90129607353088,1,2
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,100,Ampfield Energy,49.688429709171594,11.146398294100004,0.9176248269176077,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,100,Cellmark Power,44.9727602400085,0.25160226129999835,0.9176248269176077,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,100,Northstar Cell Works,45.80173794876325,1.8032388282000005,0.9176248269176077,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,100,Kestrel Batteries,47.18061776431781,5.060788815999995,0.9176248269176077,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,100,Helio Storage,45.079288355553075,0.12490291440000328,0.9176248269176077,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,salesforce,100,Brimstone Cells,45.78664438476966,4.0421600891,0.9176248269176077,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,0,Ampfield Energy,48.833993025131775,10.106070369500001,0.90129607353088,1,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,0,Cellmark Power,44.27997327326623,-0.25093070029999953,0.90129607353088,1,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,0,Northstar Cell Works,44.993136630054074,1.2002809317999992,0.90129607353088,1,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,0,Kestrel Batteries,46.26445367786509,4.298386102199998,0.90129607353088,1,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,0,Helio Storage,44.55322079510102,-0.4201361938000019,0.90129607353088,1,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,0,Brimstone Cells,44.7452100833277,3.0508018662999947,0.90129607353088,1,1
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,100,Ampfield Energy,49.6549416315902,10.943981429500003,0.9176248269176077,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,100,Cellmark Power,45.14456286506519,0.9548743285000009,0.9176248269176077,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,100,Northstar Cell Works,45.741894554912676,2.2062371302000012,0.9176248269176077,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,100,Kestrel Batteries,47.118286635183814,5.098719112199999,0.9176248269176077,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,100,Helio Storage,45.41329446702283,0.779355742899998,0.9176248269176077,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,onprem,siemens_mes,100,Brimstone Cells,45.50134259710622,3.944655283699996,0.9176248269176077,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,0,Ampfield Energy,49.944994360424054,11.434110571599998,0.9323373201119846,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,0,Cellmark Power,45.26647292254663,0.6602735763000003,0.9323373201119846,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,0,Northstar Cell Works,46.0944367513868,2.1398264835000007,0.9323373201119846,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,0,Kestrel Batteries,47.423031046785226,5.2961974836999985,0.9323373201119846,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,0,Helio Storage,45.382487882848885,0.5128787852999954,0.9323373201119846,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,0,Brimstone Cells,46.02221950134931,4.337249403699997,0.9323373201119846,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,100,Ampfield Energy,49.925206136482174,11.348824076699996,0.9329597549624016,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,100,Cellmark Power,45.268886040173335,0.6015917236999991,0.9329597549624016,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,100,Northstar Cell Works,46.09010395468428,2.0807336540000034,0.9329597549624016,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,100,Kestrel Batteries,47.40777270882088,5.2288828386,0.9329597549624016,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,100,Helio Storage,45.382778844740415,0.44690043209999936,0.9329597549624016,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,salesforce,100,Brimstone Cells,46.011697360171325,4.256649698499997,0.9329597549624016,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,0,Ampfield Energy,49.90872676776204,11.229190629500005,0.9323373201119846,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,0,Cellmark Power,45.43535071617613,1.4229794996000007,0.9323373201119846,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,0,Northstar Cell Works,46.04055553556673,2.6063020484000017,0.9323373201119846,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,0,Kestrel Batteries,47.343876514374536,5.280894142199997,0.9323373201119846,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,0,Helio Storage,45.62297202673863,1.1702585166000006,0.9323373201119846,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,0,Brimstone Cells,45.74813690682665,4.213719123999997,0.9323373201119846,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,100,Ampfield Energy,49.88931767385639,11.144322099500004,0.9329597549624016,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,100,Cellmark Power,45.42463574220393,1.3407882845000023,0.9329597549624016,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,100,Northstar Cell Works,46.032562755659725,2.5303977253999985,0.9329597549624016,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,100,Kestrel Batteries,47.33122515987823,5.224475912199998,0.9329597549624016,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,100,Helio Storage,45.61582050224746,1.0762115932999985,0.9329597549624016,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,cloud,siemens_mes,100,Brimstone Cells,45.7354177551319,4.139736017799998,0.9329597549624016,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Ampfield Energy,49.98749044955459,11.456889069599997,0.9338934072380269,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Cellmark Power,45.340229195605815,0.7241442322999949,0.9338934072380269,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Northstar Cell Works,46.16055621393657,2.198597673899998,0.9338934072380269,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Kestrel Batteries,47.47416677727412,5.333901263299999,0.9338934072380269,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Helio Storage,45.47696334103533,0.5814518173000064,0.9338934072380269,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Brimstone Cells,46.076280685604566,4.360667045899997,0.9338934072380269,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Ampfield Energy,49.963649963452724,11.376521982400005,0.934515842088444,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Cellmark Power,45.32154602070723,0.6419348336999988,0.934515842088444,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Northstar Cell Works,46.13637559618382,2.1185289675000014,0.934515842088444,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Kestrel Batteries,47.4527421272724,5.271457277500003,0.934515842088444,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Helio Storage,45.453389809577715,0.49576208960000334,0.934515842088444,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Brimstone Cells,46.0573986151769,4.284435978899999,0.934515842088444,0,1
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Ampfield Energy,49.9513877936395,11.252002549500004,0.9338934072380269,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Cellmark Power,45.49581214488277,1.460197840799996,0.9338934072380269,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Northstar Cell Works,46.104608646360425,2.651019573100001,0.9338934072380269,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Kestrel Batteries,47.39146572029925,5.3268848621999965,0.9338934072380269,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Helio Storage,45.705087210281974,1.2110554957999966,0.9338934072380269,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Brimstone Cells,45.80102031643104,4.240681644399995,0.9338934072380269,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Ampfield Energy,49.927359157803345,11.1710623195,0.934515842088444,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Cellmark Power,45.47629860390404,1.3766142917999984,0.934515842088444,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Northstar Cell Works,46.08082425905663,2.5668526615999974,0.934515842088444,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Kestrel Batteries,47.374464331376274,5.273939832199995,0.934515842088444,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Helio Storage,45.68470709044535,1.122541933999996,0.934515842088444,0,0
+customer_supplier_intimacy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Brimstone Cells,45.780127141485224,4.171047392600004,0.934515842088444,0,0
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,0,Ampfield Energy,48.90694474276888,10.097195603100001,0.90129607353088,1,2
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,0,Cellmark Power,43.96656366381615,-0.9078011928999985,0.90129607353088,1,2
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,0,Northstar Cell Works,45.28876281625583,1.3812272151999927,0.90129607353088,1,2
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,0,Kestrel Batteries,46.239100444631234,4.138123190199993,0.90129607353088,1,2
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,0,Helio Storage,44.502205872754004,-0.32211054370000225,0.90129607353088,1,2
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,0,Brimstone Cells,45.202764410835165,3.389502121299997,0.90129607353088,1,2
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,100,Ampfield Energy,49.948843474435215,11.383936480700001,0.9176248269176077,0,1
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,100,Cellmark Power,44.65492698111854,-0.1212079372,0.9176248269176077,0,1
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,100,Northstar Cell Works,46.0841770200338,2.225855736699996,0.9176248269176077,0,1
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,100,Kestrel Batteries,47.44047672120398,5.502266016699994,0.9176248269176077,0,1
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,100,Helio Storage,45.1457489891897,0.24171165170000014,0.9176248269176077,0,1
+focus_strategy,customer_supplier_intimacy,onprem,salesforce,100,Brimstone Cells,46.12782474157678,4.478762940199998,0.9176248269176077,0,1
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,0,Ampfield Energy,49.477156931897184,10.884048481100006,0.90129607353088,1,1
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,0,Cellmark Power,44.311858448050515,0.25120377460000215,0.90129607353088,1,1
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,0,Northstar Cell Works,45.5605930361334,2.3084535325999944,0.90129607353088,1,1
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,0,Kestrel Batteries,46.6512326604895,5.024837784199991,0.90129607353088,1,1
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,0,Helio Storage,44.70231322753966,0.13384223359999778,0.90129607353088,1,1
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,0,Brimstone Cells,45.29159775956655,3.8469152837999974,0.90129607353088,1,1
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,100,Ampfield Energy,50.28158706582586,11.7932661833,0.9176248269176077,0,0
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,100,Cellmark Power,45.05128249386562,1.312588457399999,0.9176248269176077,0,0
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,100,Northstar Cell Works,46.357686344488435,3.4245105868999945,0.9176248269176077,0,0
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,100,Kestrel Batteries,47.45184458608826,5.852479717199994,0.9176248269176077,0,0
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,100,Helio Storage,45.51397356402502,1.2921664753999988,0.9176248269176077,0,0
+focus_strategy,customer_supplier_intimacy,onprem,siemens_mes,100,Brimstone Cells,46.077565993555694,4.716284864299997,0.9176248269176077,0,0
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,0,Ampfield Energy,50.20609285249867,11.6854701319,0.9323373201119846,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,0,Cellmark Power,44.94873653512331,0.28665937209999837,0.9323373201119846,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,0,Northstar Cell Works,46.3759129375448,2.5629512514999955,0.9323373201119846,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,0,Kestrel Batteries,47.679786745516836,5.742439522499996,0.9323373201119846,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,0,Helio Storage,45.42817374847238,0.6258514625999998,0.9323373201119846,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,0,Brimstone Cells,46.360953874095195,4.775042953199995,0.9323373201119846,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,100,Ampfield Energy,50.18607076529107,11.59897746,0.9329597549624016,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,100,Cellmark Power,44.95002477360287,0.22724091689999806,0.9329597549624016,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,100,Northstar Cell Works,46.370712522567864,2.504208986499997,0.9329597549624016,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,100,Kestrel Batteries,47.66175157306255,5.674590979499998,0.9329597549624016,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,100,Helio Storage,45.421971574138375,0.5581303806000014,0.9329597549624016,0,1
+focus_strategy,customer_supplier_intimacy,cloud,salesforce,100,Brimstone Cells,46.35060207006955,4.695240924999995,0.9329597549624016,0,1
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,0,Ampfield Energy,50.53789121827995,12.087574626900002,0.9323373201119846,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,0,Cellmark Power,45.33343597344623,1.6977645068999991,0.9323373201119846,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,0,Northstar Cell Works,46.64842662331468,3.7899147797999957,0.9323373201119846,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,0,Kestrel Batteries,47.637362827969845,6.111785985399995,0.9323373201119846,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,0,Helio Storage,45.739427264378236,1.6890137914000038,0.9323373201119846,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,0,Brimstone Cells,46.35025997752214,5.066797894900006,0.9323373201119846,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,100,Ampfield Energy,50.443420041437506,12.0034987827,0.9329597549624016,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,100,Cellmark Power,45.31790627379377,1.6060106512000036,0.9329597549624016,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,100,Northstar Cell Works,46.63442338451448,3.7098765241000047,0.9329597549624016,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,100,Kestrel Batteries,47.61692395735496,6.040880338399989,0.9329597549624016,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,100,Helio Storage,45.72541620749304,1.5967077024999985,0.9329597549624016,0,0
+focus_strategy,customer_supplier_intimacy,cloud,siemens_mes,100,Brimstone Cells,46.33835288934613,4.985408527000008,0.9329597549624016,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Ampfield Energy,50.247429850126515,11.709510551600005,0.9338934072380269,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Cellmark Power,45.02172377539221,0.35026670670000304,0.9338934072380269,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Northstar Cell Works,46.44017754026047,2.6212645342999967,0.9338934072380269,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Kestrel Batteries,47.72122741875878,5.779745899799993,0.9338934072380269,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Helio Storage,45.51298821961908,0.6897730924999989,0.9338934072380269,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,0,Brimstone Cells,46.412929735293595,4.794686541799999,0.9338934072380269,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Ampfield Energy,50.22304360348805,11.627829955400001,0.934515842088444,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Cellmark Power,45.002946597866476,0.2687395871000019,0.934515842088444,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Northstar Cell Works,46.416248249353984,2.5414204663999986,0.934515842088444,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Kestrel Batteries,47.69874955763383,5.716524112599998,0.934515842088444,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Helio Storage,45.49378430145906,0.607758942600001,0.934515842088444,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,salesforce,100,Brimstone Cells,46.39403918041225,4.718681183999997,0.934515842088444,0,1
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Ampfield Energy,50.50473764728074,12.113378126199997,0.9338934072380269,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Cellmark Power,45.387901717864246,1.7212455088999996,0.9338934072380269,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Northstar Cell Works,46.70477619759453,3.825784890000001,0.9338934072380269,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Kestrel Batteries,47.67841941973535,6.148429162599995,0.9338934072380269,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Helio Storage,45.81082077823738,1.7309337313000022,0.9338934072380269,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,0,Brimstone Cells,46.407072312405454,5.0950029583,0.9338934072380269,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Ampfield Energy,50.480427977973505,12.034244315200004,0.934515842088444,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Cellmark Power,45.36664908036908,1.633729142399998,0.934515842088444,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Northstar Cell Works,46.6806987403218,3.7453818066999944,0.934515842088444,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Kestrel Batteries,47.653941657389694,6.082220105599994,0.934515842088444,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Helio Storage,45.79279696212476,1.6444356132999964,0.934515842088444,0,0
+focus_strategy,customer_supplier_intimacy,hybrid_plat,siemens_mes,100,Brimstone Cells,46.383790926695106,5.016542813099999,0.934515842088444,0,0
