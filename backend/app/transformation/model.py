@@ -938,6 +938,23 @@ def _effective_train(c: dict[str, Any], decision: dict) -> float:
     return min(1.0, float(decision["train"]) * effect)
 
 
+def _licensed_training(c: dict[str, Any]) -> bool:
+    # Local import avoids a cycle through DecisionError during pack loading.
+    from . import operations
+
+    return (c.get("competition") or {}).get(operations.SETTING) == operations.CONTROL_PROFILE
+
+
+def _active_training(c: dict[str, Any], team: Team, key: str) -> float:
+    """Mirror competition training for the optional role and chapter previews."""
+    buy = team.buy[key]
+    if not _licensed_training(c):
+        return _effective_train(c, buy)
+    rollout = 0.0 if buy["rollout"] == "none" else _effective_train(c, buy)
+    program = team.existing_training.get(key)
+    return max(rollout, _effective_train(c, program) if program else 0.0)
+
+
 def _existing_units(c: dict[str, Any], target: str) -> list[str]:
     """Units served by an existing/inherited system targeted by a training-only decision."""
     if target in c["options"]:
@@ -1028,8 +1045,14 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
                 raise DecisionError(f"{team.name} R{t}: {target} is not an existing system in this case")
             if not _existing_units(c, target):
                 raise DecisionError(f"{team.name} R{t}: {target} has no training audience")
-            _spend(team, f"training existing {target}", _existing_training_cost(c, d))
-            team.existing_training[target] = dict(d)
+            cost = _existing_training_cost(c, d)
+            licensed = _licensed_training(c)
+            if licensed and target in team.buy:
+                cost *= float(team.buy[target]["licences"])
+            _spend(team, f"training existing {target}", cost)
+            previous = team.existing_training.get(target)
+            if not licensed or not previous or _effective_train(c, d) >= _effective_train(c, previous):
+                team.existing_training[target] = dict(d)
         if "buy" in d:
             key = d["buy"]; o = c["options"][key]
             ok, why = unlock_ok(c, key, team, t)
@@ -1061,6 +1084,8 @@ def apply_decisions(c: dict[str, Any], team: Team, t: int, decisions: list[dict]
             if o.get("platform"):
                 team.platform_pending = (o["platform"], t + lead)
             pool = _pool(c, o["units"])
+            if _licensed_training(c):
+                pool *= float(d["licences"])
             train_cost_multiplier, _train_effect = _training_profile(c, d)
             _spend(team, "training", c["rollout"][d["rollout"]]["training_per_user"] * pool * d["train"] * train_cost_multiplier)
             rollout_asset_cost = _rollout_asset_cost(c, d)
@@ -1185,7 +1210,7 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
                 init_factor -= float(effects.get("redesign_penalty", 0.0)) * (redesign - penalty_start) / (100.0 - penalty_start)
             if init_factor != 1.0:
                 init_factor = max(0.5, min(float(effects.get("initial_cap", 1.0)), init_factor))
-            team.adopt[key] = use["initial_adoption"] * _effective_train(c, d) * fit * init_factor
+            team.adopt[key] = use["initial_adoption"] * _active_training(c, team, key) * fit * init_factor
         else:
             A = team.adopt[key]
             p = r["bass_p"] + float(effects.get("bass_p_power_users", 0.0)) * power_users / 100.0 + float(effects.get("bass_p_sponsor", 0.0)) * sponsor / 100.0
@@ -1202,13 +1227,14 @@ def effective_use(c: dict[str, Any], team: Team, t: int) -> tuple[dict[str, floa
             if adoption:
                 team.adopt[key] = min(1.0, team.adopt[key] + adoption * (1.0 - team.adopt[key]))
         rounds_live = t - team.golive[key]
-        support_need += pool * team.adopt[key] * (use["support_need_new"] if rounds_live < use["settle_rounds"] else use["support_need_settled"])
+        usage = min(d["licences"], team.adopt[key]) if _licensed_training(c) else team.adopt[key]
+        support_need += pool * usage * (use["support_need_new"] if rounds_live < use["settle_rounds"] else use["support_need_settled"])
     support_ratio = min(1.0, support_hours / support_need) if support_need else 1.0
     throughput = use["legacy_throughput"] if team.platform == use["legacy_platform"] else 1.0
     for key in live:
         d = team.buy[key]
         A = team.adopt[key]
-        train_share = _effective_train(c, d)
+        train_share = _active_training(c, team, key)
         trained = train_share + (1 - train_share) * use["on_the_job"] * c["rollout"][d["rollout"]]["promotion"]
         cap_ratio = min(1.0, d["licences"] / max(A, 1e-9), trained / max(A, 1e-9), support_ratio, throughput)
         tier_effect = _tier_row(c, d)["effect_multiplier"]
