@@ -2240,6 +2240,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
     # 8. Operations agent, flex band, inventory, supplier terms
     for team in section.teams:
         fw = firmware[team.key]
+        contribs = team._round_contribs  # type: ignore[attr-defined]
         kpis = team._round_kpis  # type: ignore[attr-defined]
         market = team._round_market  # type: ignore[attr-defined]
         alloc_rows = suppliers_allocation[team.key]

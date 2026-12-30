@@ -94,7 +94,55 @@ function Measure({ row, weight, round, jump, controls }) {
   </details>;
 }
 
-function Breakdown({ evidence }) {
+function IndexBreakdown({ evidence, history }) {
+  const { rows, weights, round_no: n } = evidence;
+  const missing = <p className="se-note">Cumulative breakdown unavailable for this history.</p>;
+  if (!Array.isArray(history) || history.length !== n) return missing;
+  const sums = Object.fromEntries(rows.map(row => [row.key, 0]));
+  let total = 0;
+  for (const [i, record] of history.entries()) {
+    if (record.round !== i + 1 || !Number.isFinite(record.firm_score) ||
+        !Number.isFinite(record.cumulative_score)) return missing;
+    let score = 0;
+    for (const row of rows) {
+      const value = record.kpi_indices?.[row.key];
+      if (!Number.isFinite(value) || value < 0 || value > 1) return missing;
+      const earned = value * row.weight * weights[row.perspective] * 100;
+      if (i === n - 1 && Math.abs(earned - row.points) > 1e-7) return missing;
+      sums[row.key] += earned;
+      score += earned;
+    }
+    total += score;
+    if (Math.abs(score - record.firm_score * 100) > 1e-7 ||
+        Math.abs(total / (i + 1) - record.cumulative_score * 100) > 1e-7) return missing;
+  }
+
+  function cells(latest, average) {
+    const delta = n > 1 ? (latest - average) / (n - 1) : 0;
+    return <><td>{points(latest)}</td><td>{points(average)}</td>
+      <td>{n === 1 ? "—" : (delta >= 0.005 ? "+" : "") + points(Math.abs(delta) < 0.005 ? 0 : delta)}</td></>;
+  }
+  return <details className="se-index">
+    <summary>Cumulative performance index · {points(total / n)} / 100</summary>
+    <p>Each scored round counts equally. Average points across rounds 1 to {n} add up to your index.
+      {n > 1 && " Change shows how much this round moved each average."} Figures are rounded.</p>
+    <table aria-label="Cumulative weighted points">
+      <thead><tr><th>Measure</th><th>Round {n}</th><th>Average</th><th>Change</th></tr></thead>
+      {Object.keys(weights).map(group => {
+        const measures = rows.filter(row => row.perspective === group);
+        return <tbody key={group}>
+          <tr><th scope="row">{labels[group]}</th>
+            {cells(measures.reduce((s, r) => s + r.points, 0), measures.reduce((s, r) => s + sums[r.key], 0) / n)}</tr>
+          {measures.map(row => <tr key={row.key}><th scope="row">{row.name}</th>
+            {cells(row.points, sums[row.key] / n)}</tr>)}
+        </tbody>;
+      })}
+      <tfoot><tr><th scope="row">Total points</th>{cells(evidence.firm_score * 100, total / n)}</tr></tfoot>
+    </table>
+  </details>;
+}
+
+function Breakdown({ evidence, history }) {
   const { weights, perspectives, rows } = evidence;
   const keys = Object.keys(perspectives);
   const [active, select] = useState(keys[0]);
@@ -102,6 +150,7 @@ function Breakdown({ evidence }) {
   const controls = evidence.profile === "invoice_operations_v9";
   const records = rows.filter(row => Array.isArray(row.details));
   return <div className="se-body">
+    <IndexBreakdown evidence={evidence} history={history}/>
     {(controls || evidence.profile === "invoice_operations_v8") && records.length > 0 && <div className="se-topics">
       <h3>Explore company records</h3>
       <div>{records.map(row =>
@@ -144,7 +193,7 @@ export default function ScoreEvidence({ competition }) {
         </div>
         <button type="button" className="cc-button cc-button--ghost" onClick={() => dialog.current.close()}>Close</button>
       </div>
-      <Breakdown evidence={evidence}/>
+      <Breakdown evidence={evidence} history={competition.history}/>
     </dialog>
   </>;
 }

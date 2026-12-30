@@ -88,7 +88,7 @@ def technology(stack, t):
     return []
 
 
-def run(job, native=True):
+def run(job, native=True, *, observe=None, effects=None):
     stack, strategy, objective, seat = job
     block, state, h = json.loads(opening(market_rules=True, erp_sharing=native))
     section = competition.section_from_state(block, state, h)
@@ -105,7 +105,7 @@ def run(job, native=True):
         decisions[key] = (
             [dict(strategy=strategy), dict(objectives=[objective])] if t == 1 else []
         ) + actions
-        r = competition.run_round(section, decisions)[key]
+        r = competition.run_round(section, decisions, effects(t, key) if effects else None)[key]
         im = r["implementations"]
         if t >= 6 and stack != "legacy":
             assert all(im["books"][k]["owner"] == v for k, v in owners(stack).items())
@@ -161,6 +161,8 @@ def run(job, native=True):
             },
             technology=json.dumps(actions, sort_keys=True),
         )
+        if observe:
+            row.update(observe(section, key, r))
         rows.append(row)
         if abs(mean(x["score"] for x in rows) - row["cpi"]) > 1e-8:
             raise ValueError("Unexpected cumulative score")

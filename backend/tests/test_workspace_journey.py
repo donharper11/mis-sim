@@ -314,6 +314,14 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert f"{expected * 100:.1f}%" in await board.inner_text()
                 assert int(await board.locator(".dash-bar-rank").inner_text()) == grade(report)["rank"]
                 await button("View score evidence").click()
+                index = page.locator(".se-index")
+                await index.locator("summary").click(timeout=5000)
+                assert await index.locator("tbody tr:not(:first-child)").count() == 21
+                assert await index.locator("tfoot td").nth(1).inner_text() == f"{expected * 100:.2f}"
+                await page.set_viewport_size({"width": 390, "height": 850})
+                assert await index.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+                await page.set_viewport_size({"width": 1280, "height": 850})
+                await index.locator("summary").click()
                 market = page.locator(".se-market")
                 await page.locator(".se-measure summary").filter(has_text=re.compile("Operating margin", re.I)).click()
                 await market.get_by_text("Pricing and customer preference").wait_for()

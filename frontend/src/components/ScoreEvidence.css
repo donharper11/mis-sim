@@ -48,3 +48,11 @@
   .se-topics button,.se-pages { font-size:13px }
   .se-records .cc-button { padding:6px 8px }
 }
+.se-index { margin:8px 0; font-size:13px }
+.se-index summary { padding:12px; background:#e9f2ff; color:#0747a6; border-radius:8px; cursor:pointer; font-weight:650 }
+.se-index table { width:100%; border-collapse:collapse; font-size:clamp(11px,3vw,13px); text-align:right }
+.se-index :is(th,td) { padding:6px 3px; border-bottom:1px solid #dcdfe4 }
+.se-index th:first-child { text-align:left; width:43% }
+.se-index td { white-space:nowrap }
+.se-index tbody th { font-weight:inherit }
+.se-index tbody tr:first-child,.se-index tfoot { background:#f1f5fa; font-weight:700 }
