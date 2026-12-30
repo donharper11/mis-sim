@@ -14,7 +14,7 @@ from app.transformation.operations import (
     PRODUCTS,
     SETTING,
     SALES_PROFILES,
-    products,
+    catalogue_for,
 )
 
 
@@ -186,10 +186,13 @@ def reference(content):
                 inherited=key in INHERITED,
                 records=[RECORDS[r].name for r in product.records],
                 requires=[names[k] for k in product.requires],
+                **({"requirements": [[names[k] for k in group] for group in
+                                     content["competition"]["options"][key]["requires_live"]]}
+                   if content["competition"].get("enterprise_catalogue") and key not in INHERITED else {}),
             )
             for key, product in {
                 **INHERITED,
-                **products(content["competition"][SETTING]),
+                **catalogue_for(content["competition"]),
             }.items()
         ],
     }
@@ -236,7 +239,7 @@ def reference(content):
                 dict(key=key, name=name, purpose=purpose, fields=fields)
             )
             for system in result["systems"]:
-                if system["key"] in ("erp", "kingdee", "custom_erp") or (
+                if system["key"] in ("erp", "kingdee", "custom_erp", "sap", "netsuite", "sql_server", "oracle_db", "mysql", "salesforce", "hubspot") or (
                     system["key"] == "integration" and key == "customer_orders"
                 ):
                     system["records"].append(name)

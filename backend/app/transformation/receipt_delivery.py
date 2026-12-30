@@ -6,12 +6,15 @@ from types import SimpleNamespace
 from . import operations, periods
 from .model import DecisionError
 
-HOSTS = operations.HOSTS
+HOSTS = (*operations.HOSTS, "hybrid_plat")
 BASE_RISK = {
     "server_room": 0.06,
     "onprem": 0.08,
     "cloud": 0.045,
     "kingdee": 0.03,
+    "sap": 0.03,
+    "netsuite": 0.03,
+    "hybrid_plat": 0.035,
     "custom_erp": 0.025,
     "ai_invoice": 0.04,
     "stock_database": 0.025,
@@ -116,7 +119,7 @@ class Delivery:
             for msg in state["pending"]:
                 msg["target"] = self.owner
         self.host = state["host"] or (
-            "server_room" if self.owner == "erp" else "kingdee"
+            "server_room" if self.owner == "erp" else self.owner
         )
         live = {o.key: o for o in firm.live_options(t)}
         self.risk = dict(BASE_RISK)

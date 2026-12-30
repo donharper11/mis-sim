@@ -69,6 +69,13 @@ PEOPLE_PRODUCTS = {
 }
 
 
+def catalogue_for(block):
+    if block.get("enterprise_catalogue"):
+        from .portfolio import PRODUCTS as expanded
+        return expanded
+    return products(block[SETTING])
+
+
 def products(profile):
     return PEOPLE_PRODUCTS if profile in PEOPLE_PROFILES else PRODUCTS
 
@@ -146,10 +153,16 @@ ROLLOUT_HOURS = 60
 
 def for_instance(content, instance):
     settings = (instance.settings or {}) if instance else {}
-    return configure(content, settings.get(SETTING), limited=settings.get(LIMITED_SUPPORT, False))
+    return configure(content, settings.get(SETTING), limited=settings.get(LIMITED_SUPPORT, False),
+                     enterprise=settings.get("enterprise_catalogue", False))
 
 
-def configure(content, profile, *, limited=False):
+def configure(content, profile, *, limited=False, enterprise=False):
+    if enterprise:
+        from . import portfolio
+        if profile != CONTROL_PROFILE or not portfolio.supported(content):
+            raise DecisionError("The enterprise catalogue requires a compatible operating company.")
+        content = portfolio.extend(content)
     if limited and profile != CONTROL_PROFILE:
         raise DecisionError("Limited IT support requires invoice controls v9.")
     if profile is None:
@@ -182,17 +195,24 @@ def configure(content, profile, *, limited=False):
                 display=dict(content["display"], measures=measures),
                 scoring=dict(content["scoring"], kpis=kpis),
             )
-    catalogue = products(profile)
+    if enterprise:
+        block = dict(block, enterprise_catalogue=True)
+    catalogue = portfolio.PRODUCTS if enterprise else products(profile)
     for key, product in catalogue.items():
         options[key] = dict(content["options"][key], what=product.role)
         groups = [list(product.requires)] if product.requires else []
+        if enterprise and not groups:
+            groups = [[k for k in group if k in catalogue] for group in block["options"][key].get("requires_live", [])]
+            if any(not group for group in groups):
+                raise DecisionError("Missing prerequisite for " + key)
         rules[key] = dict(block["options"][key], requires_live=groups)
-        if groups:
-            names = " or ".join(content["options"][k]["name"] for k in product.requires)
+        if groups or rules[key].get("max_error"):
+            names = " and ".join(" or ".join(content["options"][k]["name"] for k in group)
+                                 for group in groups)
             unlocks[key] = dict(
                 requires=groups,
                 max_error=rules[key].get("max_error", {}),
-                why=f"Requires {names} live.",
+                why=f"Requires {names} live." if names else "Check data quality.",
             )
     for key, allowed in BOOSTS.items():
         raw = block["addons"][key]
@@ -247,7 +267,9 @@ def configure(content, profile, *, limited=False):
 def check_purchase(block, key, addons):
     if block.get(SETTING) is None:
         return
-    catalogue = products(block[SETTING])
+    catalogue = catalogue_for(block)
+    if block.get("enterprise_catalogue") and key not in catalogue:
+        raise DecisionError("Choose a system from the enterprise catalogue.")
     if block[SETTING] in PEOPLE_PROFILES and key not in catalogue:
         raise DecisionError(
             "Choose one of the eight systems in the productivity exercise."
@@ -267,14 +289,20 @@ def restrict(block, strengths, sources, live):
     """An employee, programme or external bonus cannot stand in for a live system."""
     if block.get(SETTING) not in PROFILES:
         return
-    for cap, allowed in AP_ROLES.items():
+    catalogue = catalogue_for(block)
+    roles = AP_ROLES
+    if block.get("enterprise_catalogue"):
+        from . import portfolio
+        roles = dict(AP_ROLES, ap_three_way_match=portfolio.ERP,
+                     supplier_collaboration=("supplier_exchange", "scm_suite"))
+    for cap, allowed in roles.items():
         source = sources.get(cap)
         if (
             source not in allowed
             or source not in live
             or (
-                PRODUCTS[source].requires
-                and not live.intersection(PRODUCTS[source].requires)
+                catalogue[source].requires
+                and not live.intersection(catalogue[source].requires)
             )
         ):
             strengths.pop(cap, None)

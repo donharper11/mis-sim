@@ -12,7 +12,7 @@ from app.simulation import models as simulation_models
 from app.simulation.service import SimulationService
 from app.services.platform import PlatformConflict, PlatformNotFound, lock_setup_section, setup_instance
 from app.transformation.models import TransformationRoundV1, CompanyHandover
-from app.transformation import operations
+from app.transformation import operations, portfolio
 from app.transformation.competition import OPENING_COMPANY_NAMES
 
 RUNTIME_TABLES = (*scheduling.ALL_TABLES, *host_platform.ALL_TABLES,
@@ -82,6 +82,7 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
         "strategies": [{"key": item.key, "label": pack.casepack.labels.strategies.get(item.key, item.key.replace("_", " ").title())}
                        for item in pack.casepack.strategies] if pack else [],
         **({"invoice_pilot_available": True} if competition_pack and operations.supports(pack.transformation) else {}),
+        **({"enterprise_available": True} if competition_pack and portfolio.supported(pack.transformation) else {}),
         **({"people_pilot_available": True, "measured_pilot_available": True, "control_pilot_available": True} if competition_pack and operations.supports_people(pack.transformation) else {}),
         "opening_company_names": list(OPENING_COMPANY_NAMES) if competition_pack else [],
         "teams": [{"team_id": t.id, "name": t.name, "student_count": counts[t.id]} for t in teams],
@@ -89,7 +90,7 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
     return payload, pack
 
 
-async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False, people_pilot: bool = False, measured_pilot: bool = False, control_pilot: bool = False, limited_support: bool = False, operating_history: bool = False):
+async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False, people_pilot: bool = False, measured_pilot: bool = False, control_pilot: bool = False, limited_support: bool = False, operating_history: bool = False, enterprise_catalogue: bool = False):
     section_id = await session.scalar(select(SimulationInstance.section_id).where(SimulationInstance.instance_id == instance_id))
     if section_id is None:
         raise PlatformNotFound(f"Simulation instance {instance_id} was not found")
@@ -107,6 +108,11 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
     if pack and any(key not in {s.key for s in pack.casepack.strategies} for key in strategies.values()):
         raise InvalidStart("Choose a strategy from this section's registered case for every team.")
     settings = dict(instance.settings or {})
+    settings.pop(portfolio.SETTING, None)
+    if enterprise_catalogue:
+        if not (control_pilot and operating_history and readiness.get("enterprise_available")):
+            raise InvalidStart("The enterprise catalogue requires a compatible company with operating history.")
+        settings[portfolio.SETTING] = True
     settings.pop(operations.SETTING, None)
     settings.pop(operations.LIMITED_SUPPORT, None)
     if limited_support:

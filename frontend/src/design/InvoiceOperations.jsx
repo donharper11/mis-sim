@@ -32,6 +32,7 @@ const system = (invoices, key) => key === "erp" ? "Sage 300 and Excel" : invoice
 const faults = {
   server_room: "Server room unavailable", cloud: "Amazon EC2 unavailable",
   onprem: "Lenovo server unavailable", custom_erp: "Custom ERP unavailable",
+  sap: "SAP service unavailable", netsuite: "NetSuite service unavailable", hybrid_plat: "Hybrid host unavailable",
   kingdee: "Kingdee service unavailable", ai_invoice: "Basware unavailable",
   stock_database: "Stock database unavailable", delayed: "Receipt feed late", failed: "Connection failed",
 };
@@ -576,6 +577,11 @@ function Report({ report: r, previous, invoices, initialFilter }) {
   </>;
 }
 
+function Requirements({ system }) {
+  const groups = system.requirements ?? (system.requires.length ? [system.requires] : []);
+  return groups.map(group => <span key={group.join()}><br/>Requires {group.join(" or ")} live.</span>);
+}
+
 function DataDictionary({ data }) {
   const [selected, setSelected] = useState("invoice");
   const current = data.records.find(r => r.key === selected);
@@ -591,12 +597,12 @@ function DataDictionary({ data }) {
     <h3>Systems that use this record</h3>
     {data.systems.filter(s => s.records.includes(current.name)).map(s => <p key={s.key}>
       <strong>{s.name}</strong> · {s.inherited ? "Inherited" : "Catalogue"}<br/>{s.role}
-      {s.requires.length > 0 && <><br/>Requires {s.requires.join(" or ")} live.</>}
+      <Requirements system={s} />
     </p>)}
     {current.key === "copy" && <p>Each system can have its own copy. The owner maintains the authoritative version.</p>}
     <details><summary>Hosting and system requirements</summary>
       {data.systems.map(s => <p key={s.key}><strong>{s.name}</strong> · {s.role}
-        {s.requires.length > 0 && <><br/>Requires {s.requires.join(" or ")} live.</>}</p>)}
+        <Requirements system={s} /></p>)}
     </details>
   </details>;
 }

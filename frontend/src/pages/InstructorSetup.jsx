@@ -24,11 +24,13 @@ const pilots = [
   ["people", "people_pilot", "Company operations and employee productivity · 8 systems"],
   ["measured", "measured_pilot", "Measured performance · 8 systems · v8"],
   ["control", "control_pilot", "Invoice controls · 8 systems · v9"],
+  ["enterprise", "enterprise_catalogue", "Operating company · 17 applications and 15 infrastructure products"],
   ["limited", "limited_support", "Invoice controls · Limited IT support · v9"],
 ];
 
 function available(key, readiness) {
   if (!readiness?.invoice_pilot_available) return false;
+  if (key === "enterprise") return readiness.enterprise_available;
   if (key === "control" || key === "limited") return readiness.control_pilot_available;
   if (key === "measured") return readiness.measured_pilot_available;
   if (key === "people") return readiness.people_pilot_available;
@@ -95,7 +97,7 @@ export default function InstructorSetup() {
       const teamsResponse = selectedSection?.instance ? await getInstanceTeams(selectedSection.instance.instance_id) : { data: [] };
       const readiness = selectedSection?.instance ? (await apiClient.get(`/instructor/instances/${selectedSection.instance.instance_id}/start-readiness`)).data : null;
       if (serial !== loadSerial.current) return;
-      setStart((previous) => ({ ...previous, readiness, invoicePilot: previous.readiness?.instance_id === readiness?.instance_id && available(previous.invoicePilot, readiness) && previous.invoicePilot, choices: previous.readiness?.instance_id === readiness?.instance_id ? previous.choices : {}, confirm: false }));
+      setStart((previous) => ({ ...previous, readiness, invoicePilot: previous.readiness?.instance_id === readiness?.instance_id ? available(previous.invoicePilot, readiness) && previous.invoicePilot : readiness?.enterprise_available ? "enterprise" : false, choices: previous.readiness?.instance_id === readiness?.instance_id ? previous.choices : {}, confirm: false }));
       setState((previous) => ({ ...previous, loading: false, me: meResponse.data, courses, packs: packsResponse.data, setup, courseId: selectedCourseId, sectionId: selectedSectionId, roster: rosterResponse.data, teams: teamsResponse.data, error: "" }));
       if (packsResponse.data[0]) setPackKey((previous) => previous || `${packsResponse.data[0].pack_key}@${packsResponse.data[0].pack_version}`);
     } catch (error) {
@@ -114,7 +116,7 @@ export default function InstructorSetup() {
   const selectedSection = useMemo(() => state.setup?.sections?.find((item) => item.id === state.sectionId), [state.setup, state.sectionId]);
   const selectedPack = state.packs.find((pack) => `${pack.pack_key}@${pack.pack_version}` === packKey);
   const pilotIndex = pilots.findIndex(([key]) => key === start.invoicePilot);
-  const flags = Object.fromEntries(pilots.slice(0, pilotIndex + 1).map(([, flag]) => [flag, true]));
+  const flags = Object.fromEntries(pilots.slice(0, pilotIndex + 1).filter(([key]) => key !== "enterprise" || start.invoicePilot === "enterprise").map(([, flag]) => [flag, true]));
   const openingCompanyNames = start.readiness?.opening_company_names || [];
 
   async function perform(action, success) {
@@ -342,12 +344,13 @@ export default function InstructorSetup() {
                 {start.readiness.invoice_pilot_available && <label>Technology catalogue
                   <select aria-label="Technology catalogue" value={start.invoicePilot || "full"}
                     onChange={e => setStart({ ...start, invoicePilot: e.target.value === "full" ? false : e.target.value })}>
-                    <option value="full">Full catalogue</option>
+                    <option value="full">Classic catalogue · no operating history</option>
                     {pilots.filter(([key]) => available(key, start.readiness)).map(([key, , label]) =>
                       <option key={key} value={key}>{label}</option>)}
                   </select>
+                  {flags.enterprise_catalogue && <strong>Recommended for groups. Explore CRM, ERP, supply chain, manufacturing, HR, analytics and databases in Workspace.</strong>}
                   {flags.limited_support && <strong role="note">60 IT support hours per quarter. Teams may need to stagger rollouts or hire support staff. Grade this scenario separately.</strong>}
-                  {flags.control_pilot && <span className="muted-copy">Recommended for groups. Firms inherit four quarters of transactions and outstanding balances before grading begins. The score rewards efficient handling of clean invoices, detection of discrepancies and time saved. A one-team section uses an adjusted market.</span>}
+                  {flags.control_pilot && <span className="muted-copy">Firms inherit four quarters of transactions and outstanding balances before grading begins. The score rewards efficient handling of clean invoices, detection of discrepancies and time saved. A one-team section uses an adjusted market.</span>}
                   {flags.measured_pilot && <span className="muted-copy">Students can trace scorecard measures to company records and review forecast errors and AI decisions.</span>}
                   {start.invoicePilot === "measured" && start.readiness.teams.length === 1 && <strong role="note">Use solo sessions for practice. Backlogs can consume shipment capacity and leave delivery credit at zero.</strong>}
                   {flags.people_pilot && <span className="muted-copy">Teams investigate Finance productivity and manage access to shared guides and collaboration tools.</span>}

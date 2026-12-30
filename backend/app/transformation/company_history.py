@@ -290,7 +290,7 @@ def _project(records, team_key, workforce, stock, sales, people):
     retry = 0
     version = 7 if people else 6 if sales else 5 if stock else 4 if workforce else 3
     destinations = (
-        ("custom_erp", "kingdee", "erp") if workforce else ("custom_erp", "kingdee")
+        ("custom_erp", "kingdee", "erp", "sap", "netsuite") if workforce else ("custom_erp", "kingdee")
     )
     events = []
     owner = "erp"

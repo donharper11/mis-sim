@@ -846,3 +846,11 @@ The student transformation view adds `competition.payables.workspace` for invoic
 Each register carries product, phase, host and fields with stable business key, local field and format. Host is the inherited server, selected custom host or managed product ID. The secondary event_round is the latest comparison quarter for parallel or the switch quarter for standby. Active event_round is null. Readiness and draft choices remain in the existing decision payload. This projection grants no additional record access. See [implementation plan](design/23-workspace-implementation.md).
 
 The supplier invoice receipt_route comes from the matching close (file or integration), or null if unavailable. last_complete and last_feed give the most recent complete receipt delivery and integrated delivery periods for this owner. A route alone does not establish success.
+
+## Enterprise operating company
+
+Start readiness includes enterprise_available on compatible packs. The strict boolean enterprise_catalogue defaults to false at the API. The instructor UI selects it for new compatible sections. Start requires the full control_pilot chain and operating_history. The server freezes the choice in instance settings, keeps the pack digest unchanged and identifies the catalogue in grading comparisons. Existing instances keep their settings.
+
+Only this exercise includes competition.payables.portfolio. An empty list means no products contributed to a completed operating round. Each entry contains product key and name, kind, area, tables, measure, effective capabilities, go_live round and optional demand plan. Operational tables remain team-scoped. The portfolio grants no write privileges. The register manifest identifies the active supplier invoice system and any secondary copy. SAP and NetSuite are additionally eligible when offered, purchased and ready. The dictionary supplies grouped prerequisites for this exercise. A group needs one live alternative and all groups must be satisfied.
+
+See design/23-workspace-implementation.md and docs/workspace-catalogue.md for the scope and assumptions.

@@ -31,9 +31,11 @@ import { CompanyRecords } from "./CompanyHistory.jsx";
 import InvoiceOperations from "./InvoiceOperations.jsx";
 import { periodLabel } from "./periodLabel.js";
 import { Migration, Receivables, compact, cash } from "./WorkspaceFinance.jsx";
+import Portfolio from "./WorkspacePortfolio.jsx";
 import "./workspace.css";
 
 const apps = {
+  systems: ["IT services", Database, "#335488"],
   finance: [
     "Sage 300",
     BookMarked,
@@ -107,8 +109,28 @@ const apps = {
     ],
   ],
 };
+const productIcons = {
+  salesforce: [Users, "#137ec1"],
+  hubspot: [Users, "#d65332"],
+  workday: [Users, "#2268bb"],
+  tableau: [ChartColumn, "#2255ad"],
+  power_bi: [ChartColumn, "#b17c03"],
+  bi_olap: [ChartColumn, "#3450ae"],
+  scm_suite: [Box, "#bd4927"],
+  siemens_mes: [Settings, "#007976"],
+  ai_invoice: [ClipboardCheck, "#6551ac"],
+  knowledge: [BookMarked, "#2356a6"],
+  collab: [Mail, "#993c89"],
+};
+function appearance(id) {
+  if (apps[id]) return apps[id];
+  const [icon, color] =
+    productIcons[id] || (id.startsWith("service-") ? [Database, "#375984"] : [PanelsTopLeft, "#23669a"]);
+  return [id, icon, color];
+}
 const shortcuts = ["excel", "stock", "purchasing", "hr", "mail", "files", "plant"];
 const labels = {
+  overview: "Overview",
   migration: "Migration",
   receivables: "Receivables",
   invoices: "Payables",
@@ -117,7 +139,7 @@ const labels = {
   round_results: "Invoice results",
 };
 function Tile({ id }) {
-  const [, Icon, color] = apps[id];
+  const [, Icon, color] = appearance(id);
   return (
     <span aria-hidden="true" className={"wd-tile " + id} style={{ "--tile": color }}>
       <Icon strokeWidth={1.8} />
@@ -139,7 +161,7 @@ function Window({ id, title, active, hidden, focus, close, minimize, children })
       aria-label={title}
       hidden={hidden}
       className={"wd-window" + (full ? " full" : "") + (active ? " active" : "")}
-      style={{ "--accent": apps[id][2], "--wx": pos[0] + "px", "--wy": pos[1] + "px" }}
+      style={{ "--accent": appearance(id)[2], "--wx": pos[0] + "px", "--wy": pos[1] + "px" }}
       onPointerDown={focus}
       onFocus={focus}
     >
@@ -182,7 +204,21 @@ function Window({ id, title, active, hidden, focus, close, minimize, children })
   );
 }
 
-function BusinessApp({ id, target, query, data, open, period, snapshot, live, instanceId, teamId, alerts }) {
+function BusinessApp({
+  modules,
+  product,
+  id,
+  target,
+  query,
+  data,
+  open,
+  period,
+  snapshot,
+  live,
+  instanceId,
+  teamId,
+  alerts,
+}) {
   const [selected, choose] = useState(target);
   const { invoices } = live;
   const props = {
@@ -193,6 +229,25 @@ function BusinessApp({ id, target, query, data, open, period, snapshot, live, in
     totalRounds: live.totalRounds,
     initialSnapshot: snapshot,
   };
+  if (id === "systems")
+    return (
+      <div className="wd-scroll wd-mail">
+        <h2>IT services</h2>
+        <p>Company systems · {periodLabel(period)}</p>
+        {Object.entries(modules)
+          .filter(([key]) => key.startsWith("service-"))
+          .map(([key, m]) => (
+            <button key={key} onClick={() => open(key)}>
+              <Tile id={key} />
+              <span>
+                <strong>{m.name}</strong>
+                {m.area}
+              </span>
+              <ChevronRight />
+            </button>
+          ))}
+      </div>
+    );
   if (id === "archive") {
     const cut = data.round_results.rows.findLast(
       (r) => r.migration_action === "switch" && r.migration_source === "erp",
@@ -237,8 +292,14 @@ function BusinessApp({ id, target, query, data, open, period, snapshot, live, in
         <CompanyRecords {...props} initialTable={target} initialQuery={query} />
       </div>
     );
-  const list = (id === "erp" && invoices.register.migration?.shadow ? ["migration"] : apps[id][3]).filter((key) =>
-    key === "migration"
+  const comparing = id === "erp" && invoices.register.owner === "erp" && invoices.register.migration?.shadow;
+  const sections = product
+    ? ["overview", ...product.tables]
+    : comparing || id === "comparison"
+      ? ["migration"]
+      : apps[id][3];
+  const list = sections.filter((key) =>
+    key === "overview" || key === "migration"
       ? !!invoices.register.migration
       : key === "receivables"
         ? data.sales_invoices && data.collections && data.sales_results?.rows.length
@@ -261,12 +322,14 @@ function BusinessApp({ id, target, query, data, open, period, snapshot, live, in
       <div className="wd-scroll">
         {id === "erp" && (
           <div className="wd-sync">
-            <Database size={16} /> {invoices.register.migration?.shadow ? "Parallel run" : "Active register"} ·{" "}
+            <Database size={16} /> {comparing ? "Parallel run" : "Active register"} ·{" "}
             {latest?.sales?.connected ? "Dispatch connected" : "Separate dispatch log"}
             <button onClick={() => choose("migration")}>Transfer history ↗</button>
           </div>
         )}
-        {tab === "migration" ? (
+        {tab === "overview" ? (
+          <Portfolio systemNames={invoices.names} {...{ product, data, period, open, choose }} />
+        ) : tab === "migration" ? (
           <Migration {...{ data, invoices, open }} />
         ) : tab === "receivables" ? (
           <Receivables
@@ -311,7 +374,30 @@ export default function Workspace({ company, live, instanceId, teamId }) {
   const erp = register.owner !== "erp";
   const accounting = erp ? "erp" : "finance";
   const erpKey = erp ? register.owner : register.migration?.shadow?.target;
+  const modules = Object.fromEntries(
+    (invoices.portfolio || [])
+      .filter(
+        (m) =>
+          m.kind !== "register" ||
+          ![
+            register.owner,
+            register.migration?.shadow?.target,
+            register.migration?.reserve?.owner,
+            ...(register.migration?.retired || []),
+          ].includes(m.key),
+      )
+      .map((m) => (m.kind === "register" ? { ...m, area: "ERP planning", tables: ["sales_results", "stock"] } : m))
+      .map((m) => [
+        m.kind === "infrastructure" && !["knowledge", "collab"].includes(m.key) ? "service-" + m.key : m.key,
+        m,
+      ]),
+  );
+  const services = Object.keys(modules).filter((id) => id.startsWith("service-"));
+  const applications = Object.keys(modules).filter((id) => !services.includes(id));
+  const comparison = erp && register.migration?.shadow?.target;
   const names = {
+    ...Object.fromEntries(Object.entries(modules).map(([id, m]) => [id, m.name])),
+    comparison: invoices.names?.[comparison] || "Parallel run",
     erp: erpKey === "kingdee" ? "Kingdee ERP" : invoices.names?.[erpKey] || "ERP",
     finance: "Sage 300",
   };
@@ -319,6 +405,9 @@ export default function Workspace({ company, live, instanceId, teamId }) {
   const data = Object.fromEntries((snapshot?.tables || []).map((t) => [t.key, t]));
   const desktop = [
     accounting,
+    ...applications,
+    ...(services.length ? ["systems"] : []),
+    ...(comparison ? ["comparison"] : []),
     ...shortcuts,
     ...(!erp && erpKey ? ["erp"] : []),
     ...(erp &&
@@ -404,7 +493,7 @@ export default function Workspace({ company, live, instanceId, teamId }) {
       () => open("hr", "staffing"),
     ]);
   if (!notices.length) notices.push(["Company records", "Review the latest company records", () => open("files")]);
-  const appList = [...desktop, "reports"];
+  const appList = [...desktop, ...services, "reports"];
   const matches = (text) => text.toLowerCase().includes(term.trim().toLowerCase());
   const showApps = appList.filter((id) => matches(name(id)));
   const showFiles = term.trim() ? Object.values(data).filter((t) => matches(t.label + " " + t.key)) : [];
@@ -449,7 +538,7 @@ export default function Workspace({ company, live, instanceId, teamId }) {
           if (menu) dismiss();
         }}
       >
-        <div className="wd-apps">
+        <div className={"wd-apps" + (desktop.length > 10 ? " expanded" : "")}>
           {desktop.map((id) => (
             <button key={id} onClick={() => open(id)}>
               <Tile id={id} />
@@ -505,6 +594,8 @@ export default function Workspace({ company, live, instanceId, teamId }) {
         >
           {snapshot || ["mail", "reports"].includes(w.id) ? (
             <BusinessApp
+              modules={modules}
+              product={modules[w.id]}
               key={w.token}
               {...w}
               {...{ data, open, period, snapshot, live, instanceId, teamId }}

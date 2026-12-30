@@ -288,7 +288,7 @@ class CommandV1(StrictModel):
                 raise ValueError("invalid staffing policy")
             if self.op == "model_ap_lifecycle" and self.choice not in {"cancel", "rollback", "retire"}:
                 raise ValueError("invalid migration action")
-            if self.op in {"model_ap_transfer", "model_ap_parallel"} and self.choice not in {"kingdee", "custom_erp"}:
+            if self.op in {"model_ap_transfer", "model_ap_parallel"} and self.choice not in {"kingdee", "custom_erp", "sap", "netsuite"}:
                 raise ValueError("invalid invoice destination")
             if self.op == "model_ap_policy" and self.choice not in {"review", "strict", "delegated"}:
                 raise ValueError("invalid invoice policy")

@@ -186,7 +186,7 @@ def history(records, key):
                 "server_room",
                 "onprem",
                 "cloud",
-                "kingdee",
+                "kingdee", "sap", "netsuite", "hybrid_plat",
                 "custom_erp",
                 "stock_database",
                 "failed",

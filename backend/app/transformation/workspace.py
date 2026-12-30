@@ -25,7 +25,7 @@ CORE = {
     "collab": Role("Coordination", "Purchasing referrals", "Exception tasks and time saved"),
 }
 
-# Design targets only. These entries never grant runtime access.
+# Roles outside the focused v9 exercise. See portfolio.MODULES for enterprise access.
 FUTURE = {
     "Hybrid hosting": ("hybrid_plat",),
     "Reporting data and refresh status": ("warehouse", "lake", "data_mart"),

@@ -62,7 +62,17 @@ def opening(firm):
     return round(sum(firm.start_demand_by_segment.values()) * 1000)
 
 
-def next_plan(prior, orders, caps, t):
+# Additional planning signals in the enterprise exercise only. Preserve the
+# calibrated response limit and do not use any information from future orders.
+PLANNING = (
+    ("demand_forecasting", .25), ("sales_pipeline", .12),
+    ("reporting_olap", .08), ("visual_analytics", .06),
+    ("dss_decision_support", .08), ("data_store", .08),
+    ("nosql_store", .04), ("master_data_mgmt", .05),
+)
+
+
+def next_plan(prior, orders, caps, t, *, enterprise=False):
     # Fixed-point volume. More planning support gives more weight to recent orders.
     signal = min(
         1.0,
@@ -74,7 +84,7 @@ def next_plan(prior, orders, caps, t):
                 ("data_integration", 0.20),
                 ("knowledge_mgmt", 0.10),
                 ("enterprise_collaboration", 0.10),
-            )
+            ) + (PLANNING if enterprise else ())
         ),
     )
     responsiveness = round(0.45 + 0.5 * signal, 6)
@@ -85,7 +95,7 @@ def next_plan(prior, orders, caps, t):
     )
 
 
-def commitment(firm, history, t):
+def commitment(firm, history, t, *, enterprise=False):
     if len(history) != t - periods.start(history, t):
         raise DecisionError("Incomplete forecast history")
     forecast = opening(firm)
@@ -97,7 +107,8 @@ def commitment(firm, history, t):
         ):
             raise DecisionError("Wrong company or forecast period")
         plan = next_plan(
-            forecast, r["payables"]["sales"]["ordered_milli"], r["capabilities"], period
+            forecast, r["payables"]["sales"]["ordered_milli"], r["capabilities"], period,
+            enterprise=enterprise,
         )
         if r.get("outlook") != plan:
             raise DecisionError("Closed demand plan does not reconcile")
@@ -113,13 +124,14 @@ def calculate(pack, firm, history, units, payables, caps, t):
         or payables["period"] != t
     ):
         raise DecisionError("Incorrect measurement period or scoring profile")
-    forecast = commitment(firm, history, t)
+    enterprise = pack.get("enterprise_catalogue", False)
+    forecast = commitment(firm, history, t, enterprise=enterprise)
     orders = payables["sales"]["ordered_milli"]
     if orders != sum(
         row["ordered_milli"] for row in payables["sales"]["rows"] if row["origin"] == t
     ):
         raise DecisionError("Unreconciled new orders")
-    plan = next_plan(forecast, orders, caps, t)
+    plan = next_plan(forecast, orders, caps, t, enterprise=enterprise)
     n, d = min(forecast, orders), max(forecast, orders)
     previous = history[-1]["kpis"]["forecast_accuracy"] if history else 0.85
     detail = {

@@ -127,6 +127,7 @@ def comparison_group(instance, size, mode, rounds):
     market = "solo" if size == 1 else f"{size} firms"
     return (f"{instance.pack_key} {instance.pack_version} | {profile} | {market} | "
             f"{support} support | {mode} | {rounds} rounds"
+            + (" | enterprise catalogue" if settings.get("enterprise_catalogue") else "")
             + (" | 4 inherited quarters" if settings.get("operating_history") else "")
             + (" | payroll and plant v1" if settings.get("company_administration") else ""))
 

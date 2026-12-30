@@ -1666,7 +1666,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                           * opt.tier_effect * (1.0 + program_capture))
             offer = {}
             for cap in sorted(set(opt.caps) | set(opt.addon_caps)):
-                if team.register and cap in operations.AP_ROLES:
+                if team.register and cap in operations.AP_ROLES and not (
+                    pack.get("enterprise_catalogue") and cap == "supplier_collaboration"
+                ):
                     owner = team.register["owner"]
                     if owner == invoice_register.LEGACY or (cap == "ap_three_way_match" and opt.key != owner):
                         continue
@@ -2128,7 +2130,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         market = team._round_market  # type: ignore[attr-defined]
         forecast_q = kpis["forecast_accuracy"]
         if measured_enabled:
-            forecast = measured.commitment(team, team.records, t) / 1000
+            forecast = measured.commitment(team, team.records, t, enterprise=pack.get("enterprise_catalogue", False)) / 1000
         else:
             forecast = forecast_q * market["potential_sales"] + (1.0 - forecast_q) * team.last_demand
         capacity_eff = float(plant["capacity0"]) * kpis["uptime"]

@@ -179,7 +179,7 @@ def student_catalogue(pack: Any) -> dict[str, Any]:
 def product_details(content: dict[str, Any], key: str, team: Any, round_number: int) -> dict[str, Any]:
     """Derive relationships from the same rules used for the purchase checks."""
     row = content["options"][key]
-    if key not in CATALOGUE or not row.get("vendor") or not row.get("what") or "competition" not in content:
+    if not row.get("vendor") or not row.get("what") or "competition" not in content:
         return {}
     rules = content["competition"]["options"]
     modules = content["lab"]["modules"].values()

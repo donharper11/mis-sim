@@ -28,6 +28,7 @@ async def _section(
     control=False,
     limited=False,
     historical=False,
+    enterprise=False,
 ):
     measured = measured or control
     people = people or measured
@@ -110,6 +111,9 @@ async def _section(
                 ).status_code == 422
                 body["control_pilot"] = True
                 body["operating_history"] = historical
+                if enterprise:
+                    assert readiness["enterprise_available"]
+                    body["enterprise_catalogue"] = True
                 body["limited_support"] = limited
                 assert (
                     await client.post(start, headers=owner, json=body)

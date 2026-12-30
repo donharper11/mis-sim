@@ -957,3 +957,89 @@
 .wd .wd-window:not(.active) {
   z-index: 1;
 }
+
+.wd-apps button {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 901px) {
+  .wd-apps.expanded {
+    grid-template-columns: repeat(3, clamp(96px, 9vw, 135px));
+  }
+}
+.wd-portfolio {
+  max-width: 880px;
+  margin: 0 auto;
+}
+.wd-portfolio h3 {
+  margin: 20px 0 10px;
+}
+.wd-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
+.wd-metrics button {
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  padding: 15px;
+  border: 1px solid #cfdee9;
+  background: #f5f9fc;
+  align-content: space-between;
+}
+.wd-metrics b {
+  color: var(--accent);
+  font-size: clamp(18px, 2vw, 25px);
+  overflow-wrap: anywhere;
+}
+.wd-portfolio input {
+  max-width: 100%;
+  border: 1px solid #b5c6d8;
+  padding: 10px;
+  border-radius: 7px;
+  color: #1d3345;
+  background: white;
+  font: inherit;
+}
+.wd-accounts {
+  max-height: 215px;
+  overflow: auto;
+  margin: 10px 0;
+}
+.wd-accounts button,
+.wd button.wd-linkrow {
+  width: 100%;
+  padding: 10px;
+  border-bottom: 1px solid #d6e3eb;
+  justify-content: space-between;
+  text-align: left;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.wd-usage,
+.wd-revenue div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.wd-usage span {
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+.wd-usage meter {
+  width: 100%;
+  height: 17px;
+}
+.wd-portfolio small {
+  display: block;
+  color: #476078;
+  margin-top: 10px;
+}
+.wd-revenue i {
+  height: 15px;
+  border-radius: 4px;
+  background: var(--accent);
+}

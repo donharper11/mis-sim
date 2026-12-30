@@ -9,7 +9,7 @@ from copy import deepcopy
 from datetime import date
 from decimal import Decimal
 
-from . import operations, periods, receipt_delivery
+from . import operations, periods, receipt_delivery, portfolio
 from .model import DecisionError
 
 SCALE = 100_000_000
@@ -19,6 +19,8 @@ TERMS = "Half next quarter, remainder the following quarter"
 # Destination names in the exercise, not vendor API definitions.
 FIELDS = {
     LEGACY: ("Vendor", "Invoice", "AmountUSD", "Received"),
+    "sap": ("Supplier", "DocumentNumber", "GrossCents", "QuantityMilli"),
+    "netsuite": ("VendorID", "BillReference", "AmountCents", "UnitsMilli"),
     "kingdee": ("SupplierCode", "BillNo", "TotalCents", "ReceivedMilli"),
     "custom_erp": ("supplier_id", "invoice_ref", "gross_cents", "qty_milli"),
 }
@@ -192,7 +194,7 @@ def balance(book):
 
 def transfer(book, target, verified):
     """Pure trial and final conversion. Replays against the current owner are no-ops."""
-    if target not in operations.ERP and not (
+    if target not in portfolio.ERP and not (
         target == LEGACY
         and (book.get("migration", {}).get("reserve") or {}).get("owner") == LEGACY
     ):
@@ -329,7 +331,7 @@ def view(firm, t, commands):
                 ready=firm.options[k].go_live <= t,
                 trials=[trial(book, k, v) for v in (False, True)],
             )
-            for k in operations.ERP
+            for k in portfolio.ERP
             if k in firm.options
             and k != book["owner"]
             and k not in book.get("migration", {}).get("retired", [])
@@ -340,7 +342,7 @@ def view(firm, t, commands):
 def authorize(firm, t, target):
     if (
         not firm.register
-        or target not in operations.ERP
+        or target not in portfolio.ERP
         or target == firm.register["owner"]
         or target not in {o.key for o in firm.live_options(t)}
     ):

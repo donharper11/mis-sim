@@ -70,6 +70,47 @@ try {
     const button = (name) => page.getByRole("button", { name, exact: true }).first();
     await page.getByRole("main", { name: "Workspace" }).waitFor();
     await page.waitForTimeout(400);
+    if (view.competition.payables.portfolio?.length) {
+      const active = page.locator(".wd-window.active");
+      const closeActive = () => active.getByLabel("Close", { exact: true }).click();
+      const apps = view.competition.payables.portfolio.filter((m) => m.kind !== "register");
+      await shot("portfolio");
+      for (const product of apps) {
+        console.log(width, product.key);
+        await button("Launcher").click();
+        await page.getByLabel("Find apps or tables").fill(product.name);
+        await page.locator(".wd-menu").getByRole("button", { name: product.name, exact: true }).click();
+        await active.getByRole("heading", { name: product.area, exact: true }).waitFor();
+        await active.locator(".wd-metrics button").first().waitFor();
+        assert.ok(
+          await active.locator(".wd-scroll").evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+          product.key,
+        );
+        if (["salesforce", "mysql"].includes(product.key)) {
+          await shot(product.key);
+          await active
+            .locator(product.key === "mysql" ? ".wd-linkrow" : ".wd-accounts button")
+            .first()
+            .click();
+          const input = active.getByPlaceholder("Document ID or keyword");
+          await input.waitFor();
+          assert.ok((await input.inputValue()).startsWith(product.key === "mysql" ? "SO-" : "C-"));
+          await closeActive();
+        }
+        await active.locator(".wd-metrics button").first().click();
+        await active
+          .getByRole("table")
+          .or(active.getByText("No matching records.", { exact: true }))
+          .first()
+          .waitFor();
+        if (product.key === "ai_invoice") await closeActive();
+        await closeActive();
+      }
+      assert.deepEqual(errors, []);
+      console.log(width, apps.length, "Workspace product views passed");
+      await page.close();
+      continue;
+    }
     await shot("home");
     await button("Launcher").click();
     await page.getByLabel("Find apps or tables").fill("Excel");

@@ -305,7 +305,7 @@ def file_silo_diagnostics(
         or [0]
     )
 
-    data_keys = ("warehouse", "lake", "nosql_store", "hadoop_platform", "data_mart")
+    data_keys = ("warehouse", "lake", "nosql_store", "sql_server", "oracle_db", "mysql", "hadoop_platform", "data_mart")
     foundation_keys = ("integration", "mdm") + data_keys
     sharing_keys = ("integration", "mdm", "collab", "knowledge", "warehouse", "lake", "supplier_exchange")
     stores_live, stores_planned, _ = _live_or_planned(content, team, round_number, data_keys)

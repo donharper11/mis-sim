@@ -256,7 +256,7 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
                 if extra:
                     role["cost_text"] += f" · Adds {extra:g} IT support hours per quarter"
         for option in view["options"]:
-            option["allowed_addons"] = list(operations.products(content["competition"][operations.SETTING])[option["key"]].addons)
+            option["allowed_addons"] = list(operations.catalogue_for(content["competition"])[option["key"]].addons)
     return view
 
 

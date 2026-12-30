@@ -25,7 +25,7 @@ SHORT_ASSET_LABELS = {
     "erp": "Sage 300",
 }
 
-INFRA_CORE = ("integration", "mdm", "warehouse", "lake", "collab", "knowledge", "nosql_store", "hadoop_platform")
+INFRA_CORE = ("integration", "mdm", "warehouse", "lake", "collab", "knowledge", "nosql_store", "sql_server", "oracle_db", "mysql", "hadoop_platform")
 PLATFORM_KEYS = ("cloud", "onprem", "hybrid_plat")
 ANALYTICS_KEYS = ("bi_olap", "data_mart", "ml_forecast", "ai_vision", "ai_invoice", "ai_churn",
                   "data_mining_workbench", "power_bi", "tableau", "decision_modeler", "executive_cockpit")
@@ -83,7 +83,7 @@ def _entity_names(content: dict[str, Any], key: str) -> list[str]:
     raw = content["options"][key]
     names: set[str] = set()
     entities = list(content["data"]["entities"])
-    if key in {"integration", "mdm", "warehouse", "lake", "data_mart", "nosql_store", "hadoop_platform"}:
+    if key in {"integration", "mdm", "warehouse", "lake", "data_mart", "nosql_store", "sql_server", "oracle_db", "mysql", "hadoop_platform"}:
         names.update(entities)
     for cap in (raw.get("caps") or {}):
         dep = content["data"]["cap_entity"].get(cap)
@@ -324,7 +324,7 @@ def build_enterprise_map(
 
     # Core data spine edges.
     master_count = len(content["data"]["entities"])
-    for target_key in ("warehouse", "lake", "nosql_store"):
+    for target_key in ("warehouse", "lake", "nosql_store", "sql_server", "oracle_db", "mysql"):
         add_edge("opt:integration", f"opt:{target_key}", lens="data", label="Cleansed feed",
                  volume_label=f"{master_count} data entities", bend=0.12)
         add_edge("opt:mdm", f"opt:{target_key}", lens="master", label="Governed master data",
@@ -336,7 +336,7 @@ def build_enterprise_map(
     for bi_key in ("power_bi", "tableau"):
         if f"opt:{bi_key}" not in nodes_by_id:
             continue
-        for store_key in ("warehouse", "lake", "nosql_store"):
+        for store_key in ("warehouse", "lake", "nosql_store", "sql_server", "oracle_db", "mysql"):
             if f"opt:{store_key}" in nodes_by_id:
                 add_edge(f"opt:{store_key}", f"opt:{bi_key}", lens="data", label="Cleansed data feed",
                          volume_label=f"{master_count} data entities", bend=0.10)

@@ -1006,6 +1006,7 @@ class StartIn(BaseModel):
     team_strategies: list[TeamStartChoice]
     invoice_pilot: bool = False
     measured_pilot: bool = Field(False, strict=True)
+    enterprise_catalogue: bool = Field(False, strict=True)
     operating_history: bool = Field(False, strict=True)
     control_pilot: bool = Field(False, strict=True)
     limited_support: bool = Field(False, strict=True)
@@ -1048,6 +1049,7 @@ async def start_simulation(instance_id: int, payload: StartIn,
                                       people_pilot=payload.people_pilot, measured_pilot=payload.measured_pilot,
                                       control_pilot=payload.control_pilot,
                                       operating_history=payload.operating_history,
+                                      enterprise_catalogue=payload.enterprise_catalogue,
                                       limited_support=payload.limited_support)
         await session.commit()
         return result
