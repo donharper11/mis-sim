@@ -176,6 +176,13 @@ def snapshot(
                     rows=rows,
                 )
             )
+        if any("administration" in r for r in records):
+            from . import administration
+            tables.extend(administration.tables(records, str(team_id)))
+            result["basis"] += (
+                " Payroll includes withholding. Employer tax is additional. "
+                "Tax payments and overhead show components already in the financial statements."
+            )
         result["tables"] = tables + (opening or [])
         result["opening"] = len(records) == historical
     elif opening is not None:

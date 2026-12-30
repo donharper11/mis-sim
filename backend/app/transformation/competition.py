@@ -2367,11 +2367,15 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if cogs:
             _post(team, t, "Cost of goods sold", [("materials_cogs", cogs), ("inventory", -cogs)],
                   "noncash", "cogs")
-        if fixed_conversion:
+        if team.register and "personnel" in team.register:
+            from . import administration
+            fw["administration"], unit_run, fixed_conversion = administration.close(
+                team, pack, t, kpis, production, report["workforce"])
+        elif fixed_conversion:
             _post(team, t, "Fixed conversion and downtime",
                   [("fixed_conversion", fixed_conversion), ("cash", -fixed_conversion)],
                   "operating", "fixed_conversion")
-        if unit_run:
+        if unit_run and "administration" not in fw:
             _post(team, t, "Unit run cost", [("unit_run_cost", unit_run), ("cash", -unit_run)],
                   "operating", "unit_run")
         if overtime:
@@ -2405,6 +2409,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         interim = team.ledger.income_statement(t)
         pretax = interim["pretax_income"]
         tax = max(0.0, pretax) * float(plant["base_net_income_tax_rate"])
+        if "administration" in fw:
+            tax = round(tax * invoice_register.SCALE) / invoice_register.SCALE
         if tax:
             _post(team, t, "Income tax", [("tax_expense", tax), ("cash", -tax)], "operating", "tax")
         # Emergency borrowing if cash is negative
@@ -2613,6 +2619,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 "pl": pl_bridge,
                 "score": score_bridge,
             },
+            **({"administration": fw["administration"]} if "administration" in fw else {}),
             "ledger_entries": team.ledger.round_entries_json(t),
             "external_effects": effects_by_team.get(team.key, {}),
             "programs_active": [row.get("program") for row in _active_program_rows(pack, team, t)],
@@ -2658,6 +2665,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         from .score_evidence import audit
         for team in section.teams:
             audit(section, team, list(enumerate(team.records, -3 if section.pack.get("legacy_year") else 1)))
+            if team.register and "personnel" in team.register:
+                from . import administration
+                administration.tables(team.records, team.key)
     return records_by_team
 
 

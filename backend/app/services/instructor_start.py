@@ -139,10 +139,12 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
             settings[operations.SETTING] = operations.CONTROL_PROFILE
     from app.transformation import handover
     settings.pop(handover.SETTING, None)
+    settings.pop("company_administration", None)
     if operating_history:
         if not control_pilot:
             raise InvalidStart("Operating history requires invoice controls v9.")
         settings[handover.SETTING] = 4
+        settings["company_administration"] = 1
     instance.settings = settings
     if operating_history:
         await handover.create(session, instance, pack, readiness["teams"], strategies)

@@ -2,7 +2,7 @@
 
 from starlette.concurrency import run_in_threadpool
 
-from . import company_history, operations, periods
+from . import administration, company_history, operations, periods
 from . import competition as engine
 from .model import DecisionError
 from .models import CompanyHandover
@@ -18,6 +18,7 @@ def generate(content, specs):
     section.pack = dict(section.pack, legacy_year=True)
     section.round_no = periods.FIRST - 1
     for firm in section.teams:
+        administration.initialize(firm)
         firm.register.update(period=section.round_no, first_period=periods.FIRST)
         firm.strategy_disruption_until = firm.objective_disruption_until = (
             section.round_no
@@ -76,6 +77,10 @@ def bind(session, instance, content):
         or row.state["round_no"] != 0
     ):
         raise DecisionError("Missing or incompatible company handover")
+    if instance.settings.get("company_administration") and any(
+        "personnel" not in team["register"] for team in row.state["teams"]
+    ):
+        raise DecisionError("Missing personnel register")
     return dict(
         configured,
         competition=dict(configured["competition"], legacy_year=True),

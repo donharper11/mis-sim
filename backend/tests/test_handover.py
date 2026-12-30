@@ -26,6 +26,14 @@ def test_handover(tmp_path, monkeypatch):
             opening = await read("/company-history")
             assert opening["opening"] and opening["through_round"] == 0
             tables = {t["key"]: t["rows"] for t in opening["tables"]}
+            assert len(tables["payroll"]) == 4 * 273
+            assert len(tables["taxes"]) == 12
+            assert len(tables["facilities"]) == 16
+            assert all(
+                x["employee_id"].startswith(f"E-{a}-") for x in tables["employees"]
+            )
+            assert tables["staffing"][0]["opening"] == 273
+            assert tables["staffing"][0]["additions"] == 0
             before = (await read())["competition"]
             assert before["baseline"]["start_revenue"] == before["baseline"]["revenue"]
             assert not before["history"] and not before.get("score_evidence")
@@ -78,6 +86,16 @@ def test_handover(tmp_path, monkeypatch):
                 assert periods[4]["controls"]["volume"] == len(periods[4]["rows"])
                 assert await read("/company-history", through_round=0) == opening
                 current = await read("/company-history")
+                people = {x["key"]: x["rows"] for x in current["tables"]}
+                assert (
+                    people["staffing"][4]["opening"]
+                    == tables["staffing"][-1]["closing"]
+                )
+                assert (
+                    people["staffing"][4]["additions"]
+                    == tables["staffing"][-1]["vacancies"]
+                )
+                assert people["payroll"][: 4 * 273] == tables["payroll"]
                 assert (
                     current["through_round"] == t and len(current["evidence_ids"]) == t
                 )

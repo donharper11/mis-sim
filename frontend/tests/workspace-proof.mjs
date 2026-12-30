@@ -59,6 +59,16 @@ try {
       await page.getByText("Supplier invoices · 2025 Q1",{exact:true}).waitFor();
       await page.getByRole("combobox",{name:"Table",exact:true}).selectOption("income_statement");
       await page.getByRole("table",{name:/Income statement/}).waitFor();
+      if (opening.tables.some(t=>t.key==="payroll")) {
+        const choose = page.getByRole("combobox",{name:"Table",exact:true});
+        await choose.selectOption("employees");
+        await page.getByRole("table",{name:/Employee register/}).getByRole("button",{name:/^E-/}).first().click();
+        await page.getByRole("table",{name:/Payroll and deductions/}).waitFor();
+        for (const key of ["staff_events","staffing","taxes","overhead","facilities"]) {
+          await choose.selectOption(key);
+          await page.getByRole("table",{name:new RegExp(opening.tables.find(t=>t.key===key).label)}).waitFor();
+        }
+      }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
     }
     assert.equal(requests.length,0);

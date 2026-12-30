@@ -8,6 +8,8 @@ const PAGE = 12;
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const rate = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
 const labels = {
+  employee_id: "Employee ID", payslip_id: "Payslip ID", exit_period: "Left", entry_period: "Joined",
+  employer_tax_cents: "Employer tax", net_pay_cents: "Net pay", turnover_rate: "Expected turnover",
   knowledge_bp: "Knowledge adoption", collab_bp: "Collaboration adoption", source_period: "Arrival round",
   per_hour: "Verified per hour", labor_cents: "Extra labor", labor_per_invoice_cents: "Extra labor per verification",
   shipment_id: "Shipment ID", collection_id: "Collection ID", origin: "Order round", due_period: "Due round",
@@ -29,6 +31,9 @@ const displayName = key => labels[key] || key.replace(/_(cents|milli)$/, "").rep
 const unavailable = error => [401, 403, 404].includes(error.response?.status ?? error.status);
 const salesTables = ["sales_results", "customer_orders", "sales_invoices", "collections"];
 const links = {
+  employees: { employee_id: "payroll" },
+  staff_events: { employee_id: "employees" },
+  payroll: { employee_id: "staff_events" },
   invoices: { invoice_id: "events" },
   work_tasks: { invoice_id: "events" },
   payments: { invoice_id: "events" },
@@ -68,11 +73,12 @@ const normalize = value => String(value ?? "").toLowerCase().replaceAll("-", "_"
 const money = cents => usd.format(cents / 100);
 
 function formatCell(key, value, invoices, table) {
+  if (key === "entry_period" && value == null) return "Opening staff";
   if (value == null || value === "") return "—";
-  if (["period", "round_no", "source_period", "origin", "due_period", "verified_round", "source_round"].includes(key)) return periodLabel(value);
+  if (["period", "round_no", "source_period", "origin", "due_period", "verified_round", "source_round", "entry_period", "exit_period"].includes(key)) return periodLabel(value);
   if (table === "ap_controls" && controlRates.includes(key)) return rate.format(value);
   if (key === "knowledge_bp" || key === "collab_bp") return rate.format(value / 10000);
-  if (key === "market_share" || key === "index") return rate.format(value);
+  if (["market_share", "index", "rate", "uptime", "turnover_rate"].includes(key)) return rate.format(value);
   if (key === "per_hour") return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
   if (key.endsWith("_cents") || key === "count_cost") return money(value);
   if (key.endsWith("_milli")) return (value / 1000).toLocaleString("en-US");
@@ -84,7 +90,7 @@ function formatCell(key, value, invoices, table) {
     return value === "erp" ? "Sage 300" : invoices.names?.[value] || displayName(value);
   }
   if (["systems", "vendors", "departments", "materials", "markets", "quality"].includes(table)) return value;
-  if (key === "customer" || key.endsWith("_id") || key === "journal" || key === "due_date") return value;
+  if (key === "customer" || key.endsWith("_id") || key === "journal" || key === "due_date" || key === "paid_on") return value;
   return typeof value === "string" ? displayName(value) : value;
 }
 
@@ -158,6 +164,12 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
   const start = page * PAGE;
   const sales = salesTables.includes(table?.key);
   const work = ["work_tasks", "productivity", "work_summary"].includes(table?.key);
+  const personnel = ["employees", "staff_events", "staffing", "payroll"].includes(table?.key);
+  const staffing = personnel && snapshot.tables.find(t => t.key === "staffing")?.rows.at(-1);
+  const expense = ["overhead", "facilities", "taxes"].includes(table?.key);
+  const latest = snapshot?.through_round;
+  const quarterTotal = (name, field) => snapshot.tables.find(t => t.key === name)?.rows
+    .reduce((total, row) => total + (row.period === latest ? row[field] : 0), 0);
   const labor = work && snapshot.tables.find(t => t.key === "work_summary")?.rows.at(-1);
   const totals = sales && snapshot.tables.find(t => t.key === "sales_results")?.rows.at(-1);
 
@@ -245,7 +257,15 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
             ? "The simulation starts a fresh ledger at handover. It carries no earlier invoices, stock or outstanding payments. The first IT grant posts at the Round 1 close."
             : "These records describe the company at handover. Use the Table menu to explore your starting position."}</p> :
         <div className="co-summary">
-          {labor ? <>
+          {staffing ? <>
+            <span>{periodLabel(latest)} opening staff <strong>{staffing.opening}</strong></span>
+            <span>Hired <strong>{staffing.additions}</strong></span>
+            <span>Departed <strong>{staffing.departures}</strong></span>
+            <span>Closing staff <strong>{staffing.closing}</strong></span>
+            <span>Gross pay <strong>{money(quarterTotal("payroll", "gross_cents"))}</strong></span>
+          </> : expense ? <>
+            <span>{periodLabel(latest)} · {table.label} <strong>{money(quarterTotal(table.key, table.key === "taxes" ? "paid_cents" : "amount_cents"))}</strong></span>
+          </> : labor ? <>
             <span>{periodLabel(labor.period)} verified <strong>{labor.completed_count}</strong></span>
             <span>Waiting <strong>{labor.backlog_count}</strong></span>
             <span>Verified per hour <strong>{formatCell("per_hour", labor.per_hour, invoices)}</strong></span>
@@ -271,6 +291,9 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
         </label>
         {snapshot.schema_version === 6 && ["round_results", "ap_controls"].includes(table.key) &&
           <p>The raw first-pass rate shows how many new invoices matched correctly on the first attempt. K15 combines correct automation on new invoices (40%), safe handling to date (40%) and time saved (20%). Round results show K15 as the AP index.</p>}
+        {["employees", "staff_events", "staffing"].includes(table.key) && <p>Opening staff were already employed at the start of 2025. Departures take effect at quarter end. Vacancies are filled at the next quarter’s start. Turnover is the model’s expected rate.</p>}
+        {["payroll", "taxes", "overhead"].includes(table.key) && <p>Gross pay includes employee withholding. Employer tax adds to salary costs. Taxes are settled quarterly under simulated rates. Payroll, overhead and tax tables overlap. Use the income statement for total expenses.</p>}
+        {table.key === "facilities" && <p>Power costs vary with output. Downtime costs rise when uptime falls. These charges are included in plant conversion costs.</p>}
         {work && <p>Base time and savings apply to new tasks. Carried tasks start with their remaining minutes. Follow the invoice ID to trace payment and verification.</p>}
         {sales && <p>Quantities are in units. Follow a shipment to its invoice and any collection through the selected round. Carried orders retain their original order ID.</p>}
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}
