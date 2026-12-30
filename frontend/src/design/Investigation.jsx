@@ -44,7 +44,7 @@ function download(note) {
   window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
-export default function Investigation({ snapshot, disabled }) {
+export default function Investigation({ snapshot, disabled, finalRound }) {
   const [kind, setKind] = useState("Price");
   const [metric, setMetric] = useState("search_minutes");
   const [finding, explain] = useState("");
@@ -96,6 +96,7 @@ export default function Investigation({ snapshot, disabled }) {
       </div>)}
     </figure>
     <p>Compare arrivals and carryover before attributing a change to software. Minutes saved estimates work avoided on new invoices. Minutes worked includes older invoices.</p>
+    {finalRound ? <p>The simulation is complete. Open a saved investigation to compare its prediction with the final results.</p> : <>
     <label>What does the evidence suggest?<textarea maxLength={600} value={finding} onChange={e => explain(e.target.value)}/></label>
     <label>What would you change next round?<textarea maxLength={600} value={action} onChange={e => propose(e.target.value)}/></label>
     <label>Round {round + 1} prediction · {metrics[metric]} · {kind}
@@ -104,6 +105,7 @@ export default function Investigation({ snapshot, disabled }) {
     <div className="co-downloads"><button disabled={disabled || !forecast || !matches(current, snapshot)}
       onClick={() => { setNote(current); setError(""); download(current); }}>Save investigation</button></div>
     <p>Save the chart data, findings and prediction as a file on your device. Apply your decision separately. Open the file after the next close to compare the outcome.</p>
+    </>}
     <label>Open saved investigation<input type="file" accept=".json" disabled={disabled} onChange={restore}/></label>
     {error && <p role="alert">{error}</p>}
     {valid && <div className="work-result" role="status">

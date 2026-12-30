@@ -81,8 +81,12 @@ def test_measured_course(tmp_path, monkeypatch, control):
                     )
                     if control:
                         assert baseline["name"] == "Invoice processing and controls"
+                        assert (
+                            payload["baseline"]["scorecard"]["index"]
+                            == view["baseline"]["firm_score"]
+                        )
                         assert (baseline["value"], baseline["best"]) == (
-                            "50.0%",
+                            f"{view['baseline']['kpis']['ap_match']:.1%}",
                             "100.0%",
                         )
                         assert any(
@@ -105,7 +109,7 @@ def test_measured_course(tmp_path, monkeypatch, control):
                         ap = next(r for r in report["rows"] if r["key"] == "ap_match")
                         report_ap = history[team][-1]["payables"]
                         assert ap["value"] == report_ap["controls"]["score"]
-                        assert len(ap["details"]) == 1 + len(report_ap["rows"])
+                        assert len(ap["details"]) >= 1 + len(report_ap["rows"])
                         assert (ap["low"], ap["high"]) == (0, 1)
                     evidence = next(r for r in report["rows"] if r["key"] == "on_time")
                     assert all(
@@ -227,3 +231,83 @@ def test_orders_are_unknown_at_forecast_time_and_no_proxy_grade_is_added():
         + (changed["payables"]["sales"]["ordered_milli"] - frozen)
         * changed["outlook"]["recent_weight"]
     )
+
+
+@pytest.mark.parametrize("control", [False, True])
+def test_terminal_view_uses_last_commit_and_no_next_round(
+    tmp_path, monkeypatch, control
+):
+    async def exercise():
+        async with _section(tmp_path, monkeypatch, measured=True, control=control) as (
+            client,
+            svc,
+            iid,
+            headers,
+            owner,
+        ):
+            a, _ = headers
+            url = f"/api/instances/{iid}/transformation"
+            for t in range(1, 11):
+                for team, auth in headers.items():
+                    if t == 10:
+                        resp = await client.patch(
+                            url,
+                            headers=auth,
+                            json=dict(
+                                expected_revision=0,
+                                commands=[
+                                    dict(
+                                        key="stock_count",
+                                        op="model_stock_count",
+                                        choice="count",
+                                    )
+                                ],
+                            ),
+                        )
+                        assert resp.status_code == 200, resp.text[:500]
+                    svc.lock(iid, team, t, int(t == 10))
+                for team in headers:
+                    result = svc.advance(iid, team, t, int(t == 10))
+                    if t == 10 and team == a:
+                        record = result["transformation"]["record"]
+
+            payload = (await client.get(url, headers=headers[a])).json()
+            view = payload["competition"]
+            assert payload["locked"] and not payload["decisions"]
+            assert payload["round"] == view["round"] == 10
+            assert view["closed_rounds"] == list(range(1, 11))
+            assert view["history"][-1]["round"] == view["latest"]["round"] == 10
+            assert view["latest"]["balance_sheet"] == record["balance_sheet"]
+            assert view["score_evidence"]["round_no"] == 10
+            assert view["score_evidence"]["firm_score"] == record["firm_score"]
+            assert "Next quarter forecast" not in json.dumps(view["score_evidence"])
+            ap = view["payables"]
+            assert len(ap["periods"]) == 10
+            assert ap["periods"][-1]["stock"]["counted"]
+            assert not ap["register"]["stock"]["planned"]
+            assert ap["register"]["balance"] == record["payables"]["credit"]["closing"]
+            budget = payload["budget"]
+            assert (
+                budget["available"]
+                == budget["after_decisions"]
+                == round(record["budget_left"] * 1_000_000)
+            )
+            snapshot = (
+                await client.get(url + "/company-history", headers=headers[a])
+            ).json()
+            assert snapshot["through_round"] == 10
+            results = next(t for t in snapshot["tables"] if t["key"] == "round_results")
+            assert results["rows"][-1]["firm_score"] == record["firm_score"]
+            grades = await client.get(
+                f"/api/instructor/instances/{iid}/grades/export", headers=owner
+            )
+            row = next(
+                x
+                for x in csv.DictReader(io.StringIO(grades.text))
+                if x["team_name"] == "Team A"
+            )
+            assert float(row["final_realised_value"]) == pytest.approx(
+                record["firm_score"], abs=1e-6
+            )
+
+    asyncio.run(exercise())

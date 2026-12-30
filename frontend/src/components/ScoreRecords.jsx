@@ -52,11 +52,11 @@ export default function ScoreRecords({ row, round, controls }) {
         <button className="cc-button cc-button--ghost" type="button"
           onClick={() => download([overview], round, "invoice-controls")}>Download summary as CSV</button>
       </div>
-      <p>The first-pass rate describes new invoices. K15 combines automation, detection and time saved. Detection reaches full weight at five discrepancies. An incorrect approval counts as a missed discrepancy once.</p>
+      <p>The first-pass rate describes new invoices. K15 combines correct automation (40%), safe handling to date (40%) and time saved (20%). Earlier invoices can appear again when Finance finishes a check or reverses an incorrect approval.</p>
       <Record record={overview} />
     </>}
     <div className="se-toolbar">
-      <h4>{controls ? "Invoice decisions" : "Supporting records"} ({rows.length})</h4>
+      <h4>{controls ? "Invoice decisions and follow-up" : "Supporting records"} ({rows.length})</h4>
       {rows.length > 0 && <button className="cc-button cc-button--ghost" type="button"
         onClick={() => download(rows, round, controls ? "invoice-decisions" : row.key)}>Download all {rows.length} as CSV</button>}
     </div>

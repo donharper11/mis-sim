@@ -217,10 +217,15 @@ function estimateBuy(df, product, buy, cutoverRow, rolloutRow) {
   const cutoverMult = Number((cutoverRow && cutoverRow.capexMultiplier) || 1);
   const licences = clampPct((buy && buy.licences != null ? buy.licences : 1) * 100) / 100;
   const baseCapex = Number((product && product.capex) || 0) * cutoverMult * tierMult;
-  const baseOpex = Number((product && product.opex) || 0) * licences * tierMult;
+  const baseOpex = Number((product && product.opex) || 0) * (df.licensedTraining ? 1 : licences) * tierMult;
+  if (df.licensedTraining) {
+    addon.capex *= tierMult;
+    addon.opex *= tierMult;
+  }
   const trainShare = Number(buy && buy.train != null ? buy.train : 0);
   const trainingCost = Number((rolloutRow && rolloutRow.trainingPerUser) || 0)
-    * Number((product && product.pool) || 0) * trainShare * trainingCostMultiplier(df, buy || {});
+    * (df.licensedTraining ? product.userPool * licences : Number((product && product.pool) || 0))
+    * trainShare * trainingCostMultiplier(df, buy || {});
   const assetCost = ((df && df.rollout_assets) || []).reduce((sum, row) => {
     const field = `rollout_${row.key}`;
     return sum + Number(row.cost_max || 0) * Number((buy && buy[field]) || 0) / 100;
@@ -328,6 +333,8 @@ function inheritedItems(kind, live, cfg) {
 export function planVals(self, kind, opts) {
   opts = opts || {};
   const live = self.props.live || null;
+  const licensedTraining = live?.invoices?.dictionary?.version === "invoice_operations_v9";
+  const audience = (product, plan) => Number(product.userPool || product.pool || 0) * (licensedTraining ? (plan.licences ?? 1) : 1);
   const st = self.state || {};
   const cfg = CONFIG[kind] || CONFIG.applications;
   const overlayOpen = (kind === "applications" && st.view === "demo") || (kind === "training" && st.view === "lesson");
@@ -378,7 +385,7 @@ export function planVals(self, kind, opts) {
       name: product.name, cat: product.cat, assetClass: product.assetClass || "application",
       assetClassLabel: product.assetClassLabel || assetClassLabelOf(product.assetClass),
       type: product.type, mono: product.mono || codeFor(own.option),
-      pool: Number(product.userPool || product.pool || 0), units: product.units || [],
+      pool: audience(product, own), units: product.units || [],
       detail: `Existing system · owned in an earlier round${own.golive != null ? ` · go-live round ${own.golive}` : ""}`,
     });
   }
@@ -391,7 +398,7 @@ export function planVals(self, kind, opts) {
       optionKey: buy.option, name: product.name, cat: product.cat,
       assetClass: product.assetClass || "application", assetClassLabel: product.assetClassLabel || assetClassLabelOf(product.assetClass),
       type: product.type, mono: product.mono || codeFor(buy.option),
-      pool: Number(product.userPool || product.pool || 0), units: product.units || [],
+      pool: audience(product, buy), units: product.units || [],
       detail: `New system planned this round · ${product.capexText} capital · ${product.perText}`,
       product, buy,
     });
@@ -424,7 +431,7 @@ export function planVals(self, kind, opts) {
   const rolloutOpts = rollouts.map((row) => ({ v: row.key, label: row.label }));
   const defaultRollout = ((rolloutOpts.find((row) => row.v === "basic") || rolloutOpts[0] || {}).v) || "";
   const cutoverOpts = cutovers.map((row) => ({ v: row.key, label: row.label }));
-  const decisionFields = (live && live.decisionFields) || {};
+  const decisionFields = { ...live?.decisionFields, licensedTraining };
   const tierOptions = Array.isArray(decisionFields.tiers) ? decisionFields.tiers : [];
   const addonScale = decisionFields.addon_scale || { min: 0, max: 100, step: 5 };
   const trainingDef = decisionFields.training || {};
@@ -497,7 +504,10 @@ export function planVals(self, kind, opts) {
     const licPct = Math.round(Number(buy.licences || 0) * 100);
     const assetClass = product.assetClass || "application";
     const assetClassLabel = product.assetClassLabel || assetClassLabelOf(assetClass);
-    const summary = kind === "training"
+    const announcement = licensedTraining && buy.rollout === "none";
+    const summary = announcement && ["training", "rollout"].includes(kind)
+      ? "Announcement only · No training delivered or charged. Choose basic or role-based training in Rollout."
+      : kind === "training"
       ? `Training coverage ${trainPct}% · new system · rollout ${labelOf(rollouts, buy.rollout)} · ${product.name}`
       : kind === "rollout"
         ? `${assetClassLabel} · ${labelOf(rollouts, buy.rollout)} · ${labelOf(cutovers, buy.cutover)} · ${trainPct}% trained · ${licPct}% licensed`
@@ -526,7 +536,7 @@ export function planVals(self, kind, opts) {
       const tone = TONES[Number(product.needId)] || NEUTRAL;
       const liveNow = own.golive != null && Number(own.golive) <= Number(live.round || 0);
       const status = liveNow ? "Live" : "On order";
-      const trainPct = Math.round(Number(own.train || 0) * 100);
+      const trainPct = Math.round(Number(live.trainingCoverage?.[own.option] ?? own.train ?? 0) * 100);
       const assetClass = product.assetClass || "application";
       const assetClassLabel = product.assetClassLabel || assetClassLabelOf(assetClass);
       const summary = kind === "training"
@@ -659,8 +669,9 @@ export function planVals(self, kind, opts) {
   const draftAddonRows = addonDefsFor(decisionFields, selectedProduct).map((row) => {
     const level = draftAddons[row.key] || 0;
     const band = addonBand(row, level);
-    const capex = Number(row.capex || 0) * level / 100;
-    const opex = Number(row.opex || 0) * level / 100;
+    const tierCost = licensedTraining ? tierMultiplier(decisionFields, draft.tier) : 1;
+    const capex = Number(row.capex || 0) * level / 100 * tierCost;
+    const opex = Number(row.opex || 0) * level / 100 * tierCost;
     return {
       key: row.key, label: row.label, description: row.description || "",
       value: String(level), min: Number(addonScale.min || 0), max: Number(addonScale.max || 100), step: Number(addonScale.step || 5),
@@ -698,7 +709,7 @@ export function planVals(self, kind, opts) {
   const draftAddonSummary = addonSummary(decisionFields, draftAddons, selectedProduct);
   const draftCandidate = selectedProduct ? {
     ...defaults,
-    option: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
+    option: licensedTraining && selectedTarget?.buy ? selectedTarget.buy.option : draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
     train: clampPct(draft.train) / 100, licences: clampPct(draft.licences) / 100,
     tier: draftTier, addons: draftAddons,
     training_format: draftTrainingFormat, training_provider: draftTrainingProvider,
@@ -764,6 +775,10 @@ export function planVals(self, kind, opts) {
           pick: () => self.setState({
             liveDraft: {
               ...draft, optionKey: target.key, train: String(trainPct),
+              ...(isNew && licensedTraining ? {
+                rollout: buy.rollout, cutover: buy.cutover, licences: String(Math.round((buy.licences ?? 1) * 100)),
+                tier: buy.tier, addons: buy.addons,
+              } : {}),
               training_format: (existingPlan && existingPlan.training_format) || (isNew && buy.training_format) || defaults.training_format,
               training_provider: (existingPlan && existingPlan.training_provider) || (isNew && buy.training_provider) || defaults.training_provider,
               training_hours: String((existingPlan && existingPlan.training_hours) || (isNew && buy.training_hours) || defaults.training_hours),
@@ -967,7 +982,7 @@ export function planVals(self, kind, opts) {
     const buy = {
       ...defaults,
       ...(currentBuy || {}),
-      option: draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
+      option: licensedTraining && selectedTarget?.buy ? selectedTarget.buy.option : draft.optionKey, rollout: draft.rollout, cutover: draft.cutover,
       train: currentBuy ? currentBuy.train : clampPct(draft.train) / 100, licences: clampPct(draft.licences) / 100,
       tier: (currentBuy && currentBuy.tier) || draft.tier || defaults.tier,
       addons: currentBuy && currentBuy.addons ? currentBuy.addons : sanitizeAddons(decisionFields, draft.addons, selectedProduct),
@@ -1063,8 +1078,9 @@ export function planVals(self, kind, opts) {
     const addonRows = addonDefsFor(decisionFields, targetProduct).map((row) => {
       const level = editableAddons[row.key] || 0;
       const band = addonBand(row, level);
-      const capex = Number(row.capex || 0) * level / 100;
-      const opex = Number(row.opex || 0) * level / 100;
+      const tierCost = licensedTraining ? tierMultiplier(decisionFields, editableTier) : 1;
+      const capex = Number(row.capex || 0) * level / 100 * tierCost;
+      const opex = Number(row.opex || 0) * level / 100 * tierCost;
       return {
         key: row.key, label: row.label, description: row.description || "",
         value: String(level), min: Number(addonScale.min || 0), max: Number(addonScale.max || 100), step: Number(addonScale.step || 5),
@@ -1268,7 +1284,7 @@ export function planVals(self, kind, opts) {
           : "Capital cost is paid in equal parts over the lead time, starting this round. Operating cost per round starts at go-live and is charged every round while the system remains live."),
       isExistingTraining,
       showTrainingRolloutContext: isTraining && !isExistingTraining,
-      trainingCoverageLine: `${pctText(editableTrain)} trained — set on the Training screen.`,
+      trainingCoverageLine: licensedTraining && editableRollout === "none" ? "Announcement only. No training is delivered or charged." : `${pctText(editableTrain)} trained — set on the Training screen.`,
       trainingHoursMin: Number(trainingDef.hours_min != null ? trainingDef.hours_min : 2),
       trainingHoursMax: Number(trainingDef.hours_max != null ? trainingDef.hours_max : 40),
       trainingPracticeMin: Number(trainingDef.practice_min != null ? trainingDef.practice_min : 0),
@@ -1438,7 +1454,8 @@ export function planVals(self, kind, opts) {
       fg: active ? "#fff" : (done ? "#0055CC" : "#5E6B81"),
     };
   });
-  const selectedTrain = clampPct(draft.train);
+  const announcementOnly = licensedTraining && !draftExistingTarget && draft.rollout === "none";
+  const selectedTrain = announcementOnly ? 0 : clampPct(draft.train);
   const selectedLicences = clampPct(draft.licences);
   const product = selectedProduct;
   const draftFormatLabel = (trainingFormats.find((row) => row.key === draftTrainingFormat) || {}).label || draftTrainingFormat;
@@ -1665,7 +1682,7 @@ export function planVals(self, kind, opts) {
     planWizardShowTrained: kind === "training",
     planWizardExistingTraining: kind === "training" && !!draftExistingTarget,
     planWizardShowTrainingRolloutLine: kind === "training" && !draftExistingTarget,
-    planWizardTrainingCoverageLine: `${pctText(selectedTrain)} trained — set on the Training screen.`,
+    planWizardTrainingCoverageLine: licensedTraining && draft.rollout === "none" ? "Announcement only. No training is delivered or charged." : `${pctText(selectedTrain)} trained — set on the Training screen.`,
     planWizardRolloutLine: `${labelOf(rollouts, draft.rollout)} — set on the Rollout screen`,
     planWizardDeliveryNote: kind === "applications" || kind === "infrastructure"
       ? "Rollout, cut-over, training and licences are managed on the Rollout and Training screens."
@@ -1683,7 +1700,7 @@ export function planVals(self, kind, opts) {
       ? (kind === "training" && draftExistingTarget
         ? `${selectedTarget.name} · ${selectedTarget.assetClassLabel} · existing system. Training ${pctText(selectedTrain)} of ${draftTrainingPool} system users · ${draftTrainingSummary}. Cost ${moneyText(draftTrainingCost)} at ${trainingDef.existing_per_user_text || rateLine(existingTrainingRate)} per person.`
         : kind === "training"
-        ? `${product.name} · ${product.assetClassLabel || "Application"} · new system this round · training ${pctText(selectedTrain)} of the unit's people · ${draftTrainingSummary}. ${planTrainingDefaultsFor(cutovers, draft.cutover, selectedLicences)}`
+        ? `${product.name} · ${product.assetClassLabel || "Application"} · new system this round · training ${pctText(selectedTrain)} of ${licensedTraining ? "licensed users" : "the unit's people"} · ${draftTrainingSummary}. ${planTrainingDefaultsFor(cutovers, draft.cutover, selectedLicences)}`
         : kind === "rollout"
           ? `${product.name} · ${product.assetClassLabel || "Application"} · rollout ${labelOf(rollouts, draft.rollout)} (${planRolloutHelpFor(rollouts, draft.rollout)}) · cut-over ${labelOf(cutovers, draft.cutover)} · ${pctText(selectedLicences)} licences.`
           : `${product.name} · ${product.assetClassLabel || "Application"} · ${product.cat} · tier ${draftTierRow ? draftTierRow.label : draftTier} · add-ons ${draftAddonSummary}.`)
@@ -1695,7 +1712,9 @@ export function planVals(self, kind, opts) {
         : kind === "training"
           ? "Training costs are charged this round. System capital costs are paid over their lead time; system operating costs start at go-live."
           : "",
-    planWizardCostNote: kind === "rollout"
+    planWizardCostNote: announcementOnly
+      ? "Announcement only. No training is delivered or charged. Choose basic or role-based training in Rollout."
+      : kind === "rollout"
       ? "Rollout assets are charged this round; training coverage and program design are set on the Training screen."
       : kind === "applications" || kind === "infrastructure"
         ? (product

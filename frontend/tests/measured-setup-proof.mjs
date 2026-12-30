@@ -85,14 +85,42 @@ try {
     }
     if (fixture) {
       assert.match(fixture.view.competition.score_evidence.profile,/^invoice_operations_v[89]$/);
-      await page.evaluate(data=>window.company(data),fixture);
+      const v9 = fixture.view.competition.score_evidence.profile === "invoice_operations_v9";
+      // Stress the last snapshot and copies stored in thousandths.
+      const scenario = structuredClone(fixture);
+      scenario.view.total_rounds = scenario.history.through_round;
+      const book = scenario.view.competition.payables;
+      const last = book.periods.at(-1);
+      const ref = book.register.items[0].ref;
+      const id = "INV_" + ref.replaceAll("-", "_");
+      last.delivery.pending = [{ ref, quantity: 4853, period: 1, reason: "failed" }];
+      last.delivery.recovered = [{ ref: "1-01-002", quantity: 2719, period: 1, via: "file" }];
+      if (v9) Object.assign(last.controls, { pending_incorrect: 1, incorrect: 1, approvals: 1, reversed: 0 });
+      await page.evaluate(data=>window.company(data),scenario);
       await page.locator("summary",{hasText:"Finance guide access"}).click();
       await page.getByLabel("Finance guide access").selectOption("limited");
       await page.getByRole("button",{name:"Save guide access"}).click();
       assert.deepEqual(await page.evaluate(()=>window.saved),{key:"guide_access",value:"limited"});
       await page.locator("summary",{hasText:"Company data"}).click();
       await page.locator("summary",{hasText:"Investigate productivity"}).waitFor();
-      const v9 = fixture.view.competition.score_evidence.profile === "invoice_operations_v9";
+      await page.locator("summary",{hasText:"Investigate productivity"}).click();
+      assert.equal(await page.getByText(/The simulation is complete/).count(),1);
+      assert.equal(await page.getByLabel(/prediction ·/).count(),0);
+      await page.locator("summary",{hasText:"AI policy"}).click();
+      assert.match(await page.getByLabel("AI approval policy").innerText(),v9 ? /80 or above/ : /85 or above/);
+      await page.locator("summary",{hasText:"Receipt history"}).click();
+      await page.getByText(/4.853 units received/).waitFor();
+      await page.getByText(/2.719 units received/).waitFor();
+      await page.locator("summary",{hasText:"Standard collections"}).click();
+      await page.getByText(/Standard collections have no fee/).waitFor();
+      await page.locator("summary",{hasText:"Finance productivity"}).click();
+      await page.locator("summary",{hasText:"Invoice transfer"}).click();
+      await page.locator("summary",{hasText:"Open register"}).click();
+      for (const label of ["Search Finance tasks","Search open invoices","Search invoices"]) {
+        await page.getByLabel(label,{exact:true}).fill(id);
+      }
+      assert.equal(await page.locator(".ap-doc > summary:visible",{hasText:"INV-" + ref}).count(),3);
+      if (v9) await page.getByText(/1 of those still await verification/).waitFor();
       assert.equal(await page.getByText("K15 · Invoice processing and controls").count(), Number(v9));
       await page.getByRole("combobox", {name:"Table",exact:true}).selectOption("round_results");
       assert.equal(await page.getByRole("columnheader",{name:"Raw first-pass rate"}).count(), Number(v9));

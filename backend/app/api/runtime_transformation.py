@@ -101,13 +101,18 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
     sheet = await session.get(SimulationSheetV1, (instance.instance_id, team.id, t))
     raw_commands = list(sheet.commands) if sheet is not None and isinstance(sheet.commands, list) else []
     competition_mode = isinstance(content.get("competition"), dict)
+    # At completion current_round stays on the last sheet. Its choices have
+    # already been applied and must not be previewed a second time.
+    completed = competition_mode and run.status == "completed"
+    if completed:
+        raw_commands = []
     commands = [c for c in raw_commands if c.get("op") in MODEL_OPS]
     pending_strategy = next((str(c.get("strategy")) for c in raw_commands
                              if c.get("op") in ("declare_strategy", "model_strategy") and c.get("strategy")), "")
     rows = list((await session.scalars(select(TransformationRoundV1).where(
         TransformationRoundV1.instance_id == instance.instance_id,
         TransformationRoundV1.round <= run.advanced_round).order_by(TransformationRoundV1.round))).all())
-    prior = next((r for r in reversed(rows) if r.round < t), None)
+    prior = next((r for r in reversed(rows) if completed or r.round < t), None)
     key = str(team.id)
     teams = list((await session.scalars(select(Team).where(
         Team.instance_id == instance.instance_id).order_by(Team.id))).all())
@@ -115,7 +120,7 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         # Latest closed round record carries the firm's declared strategy for 0.9 sections.
         async def _current_strategy(team_row: Team) -> str:
             for row in reversed(rows):
-                if row.round >= t:
+                if not completed and row.round >= t:
                     continue
                 result = (row.results or {}).get(str(team_row.id))
                 if isinstance(result, dict) and isinstance(result.get("record"), dict) and result["record"].get("strategy"):
@@ -150,7 +155,8 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         content,
         round_number=t,
         revision=sheet.revision if sheet is not None else 0,
-        locked=sheet is not None and sheet.locked_revision is not None,
+        completed=completed,
+        locked=completed or (sheet is not None and sheet.locked_revision is not None),
         commands=commands,
         team=team_state,
         history=history,
@@ -205,20 +211,6 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
         }
         for option_key, buy in sorted(team_state.buy.items())
     ]
-    view["baseline"] = build_baseline(
-        content,
-        company=team.name,
-        strategy=effective_label,
-        unit_labels=unit_labels,
-        strategy_key=effective_key,
-        team_count=len(teams),
-    )
-    view["industry"] = build_industry(
-        content,
-        teams=[{"team_id": row.id, "name": row.name, "strategy": labels.get(row.id, "")} for row in teams],
-        current_team_id=team.id,
-        records=records,
-    )
     if competition_mode:
         pending_objectives = pending_objective_selection(content, raw_commands)
         view["competition"] = competition_present.build_competition_view(
@@ -233,7 +225,25 @@ async def _view(session: AsyncSession, instance: SimulationInstance, team: Team,
             strategy_labels=labels,
             pending_strategy=pending_strategy,
             pending_objectives=pending_objectives,
+            completed=completed,
         )
+    view["baseline"] = build_baseline(
+        content,
+        company=team.name,
+        strategy=effective_label,
+        unit_labels=unit_labels,
+        strategy_key=effective_key,
+        team_count=len(teams),
+        opening=view["competition"]["baseline"]
+        if competition_mode and content["competition"].get(operations.SETTING) == operations.CONTROL_PROFILE
+        else None,
+    )
+    view["industry"] = build_industry(
+        content,
+        teams=[{"team_id": row.id, "name": row.name, "strategy": labels.get(row.id, "")} for row in teams],
+        current_team_id=team.id,
+        records=records,
+    )
     if competition_mode and content["competition"].get(operations.SETTING):
         from app.transformation.enterprise_data import reference
         view["competition"]["payables"]["dictionary"] = reference(content)

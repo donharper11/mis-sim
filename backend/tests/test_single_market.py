@@ -111,6 +111,20 @@ def test_student_segments_match_opening_and_restored_market(content):
             view["baseline"]["start_demand_by_segment"].values()
         ) == pytest.approx(252)
         assert view["kpi_names"]["ap_match"] == "Invoice processing and controls"
+        from app.transformation.company import build_baseline
+
+        inherited = build_baseline(
+            configured,
+            company=firm.name,
+            strategy="Cost leadership",
+            strategy_key="cost_leadership",
+            unit_labels={},
+            opening=view["baseline"],
+        )
+        for group in ("strategy_kpis", "kpis"):
+            k15 = next(x for x in inherited[group] if x["key"] == "K15_ap_match")
+            assert k15["value"] == f"{view['baseline']['kpis']['ap_match']:.1%}"
+        assert inherited["scorecard"]["index"] == view["baseline"]["firm_score"]
         if not rows:
             record = run_round(section, {})["1"]
             rows.append(

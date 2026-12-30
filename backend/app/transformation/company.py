@@ -190,8 +190,20 @@ def build_baseline(
     unit_labels: dict[str, str],
     strategy_key: str = "",
     team_count: int = 1,
+    opening: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The inherited company every rival starts with (design/10 §2, design/09 S37/S38)."""
+    if opening is not None:
+        # Match legacy field names to the same simulated opening used by
+        # the competitive scorecard, without changing the shared case.
+        from app.transformation.competition_runtime import LEGACY_KPI_MAP
+
+        keys = dict(LEGACY_KPI_MAP, revenue="revenue_growth", op_margin="op_margin")
+        kpis = dict(content["scoring"]["kpis"])
+        for key, measure in keys.items():
+            if key in kpis and measure in opening["kpis"]:
+                kpis[key] = dict(kpis[key], start=opening["kpis"][measure])
+        content = dict(content, scoring=dict(content["scoring"], kpis=kpis))
     baseline = content["baseline"]
     display = content["display"]
     scoring = content["scoring"]
@@ -231,7 +243,17 @@ def build_baseline(
         "note": "No formal training programs yet: learning is on the job and spreadsheet-based.",
     }
     kpi_rows = _baseline_kpi_rows(content, team_count)
-    scorecard = _baseline_scorecard(content, team_count)
+    if opening is None:
+        scorecard = _baseline_scorecard(content, team_count)
+    else:
+        index = opening["firm_score"]
+        scorecard = dict(index=index, index_text=_percent(index), perspectives=[])
+        for key, weight in content["competition"]["perspectives"].items():
+            score = opening["perspectives"][key]
+            scorecard["perspectives"].append(dict(
+                key=key, name=display["perspectives"][key], weight=weight,
+                weight_text=f"{weight:.0%}", score=score, score_text=_percent(score),
+            ))
     perspective_rows = scorecard["perspectives"]
     return {
         "company": company,

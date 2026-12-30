@@ -36,6 +36,10 @@ const links = {
   collections: { invoice_id: "sales_invoices" },
 };
 const controlLabels = {
+  automated: "Correct automated decisions", automation_rate: "Correct automation rate",
+  safe: "Safely handled to date", volume: "Invoices to date", safety_rate: "Safe handling to date",
+  pending_incorrect: "Incorrect approvals awaiting verification", reversed: "Reversals completed",
+  late_detected: "Earlier discrepancies detected this round",
   clean: "Clean invoices", straight: "Clean ERP or AI approvals", exceptions: "Discrepancies",
   detected: "Detected", approvals: "ERP or AI approvals", incorrect: "Incorrect approvals",
   manual_minutes: "Manual minutes", required_minutes: "Required minutes",
@@ -43,7 +47,7 @@ const controlLabels = {
   error_rate: "Approval error rate", efficiency: "Time savings vs target", score: "K15 combined score",
   first_pass: "Raw first-pass rate",
 };
-const controlRates = ["straight_rate", "detection_rate", "error_rate", "efficiency", "score", "first_pass"];
+const controlRates = ["automation_rate", "safety_rate", "straight_rate", "detection_rate", "error_rate", "efficiency", "score", "first_pass"];
 
 function columnLabel(table, col, controls) {
   if (table === "ap_controls" && controlLabels[col]) return controlLabels[col];
@@ -80,7 +84,7 @@ function formatCell(key, value, invoices, table) {
   return typeof value === "string" ? displayName(value) : value;
 }
 
-function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
+function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }) {
   const url = `/instances/${instanceId}/transformation/company-history`;
   const [through, setThrough] = useState("");
   const [lastRound, setLastRound] = useState(0);
@@ -226,7 +230,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
     {state === "loading" && <p role="status">Loading company data… {snapshot && <>Still showing data through round {snapshot.through_round}.</>}</p>}
     {!snapshot ? null : !snapshot.through_round ? <p>Company data will be available after the first round closes.</p> :
       table && <>
-        {snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale}/>}
+        {snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale} finalRound={snapshot.through_round === totalRounds}/>}
         <div className="co-summary">
           {labor ? <>
             <span>Round {labor.period} verified <strong>{labor.completed_count}</strong></span>
@@ -253,7 +257,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices }) {
             onChange={e => { setQuery(e.target.value); move(0); }} />
         </label>
         {snapshot.schema_version === 6 && ["round_results", "ap_controls"].includes(table.key) &&
-          <p>The raw first-pass rate shows how many new invoices matched correctly on the first attempt. K15 divides the weighted total by the available weight. Clean automation carries 40, detection 8 per discrepancy up to 40, and time saved 20. Round results show K15 as the AP index.</p>}
+          <p>The raw first-pass rate shows how many new invoices matched correctly on the first attempt. K15 combines correct automation on new invoices (40%), safe handling to date (40%) and time saved (20%). Round results show K15 as the AP index.</p>}
         {work && <p>Base time and savings apply to new tasks. Carried tasks start with their remaining minutes. Follow the invoice ID to trace payment and verification.</p>}
         {sales && <p>Quantities are in units. Follow a shipment to its invoice and any collection through the selected round. Carried orders retain their original order ID.</p>}
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}

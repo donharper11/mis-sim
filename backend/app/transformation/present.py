@@ -248,11 +248,14 @@ def build_student_view(
     unit_labels: dict[str, str],
     competition_state: dict[str, Any] | None = None,
     initial_strategy: str = "cost_leadership",
+    completed: bool = False,
 ) -> dict[str, Any]:
     """The marketplace payload. `team` is the state before this round's decisions."""
     display = content["display"]
     competition_mode = isinstance(content.get("competition"), dict)
-    if competition_mode:
+    if completed:
+        available = team.budget_left
+    elif competition_mode:
         available = team.budget_left + float(content["competition"]["constants"]["finance"]["transformation_budget_per_round"])
     else:
         available = team.budget_left + content["budget_per_round"]
@@ -262,7 +265,9 @@ def build_student_view(
     try:
         decisions = model_decisions(commands)
         _known(content, decisions)
-        if competition_mode:
+        if completed:
+            projected = available
+        elif competition_mode:
             from app.transformation.competition_runtime import preview_budget
             projected = preview_budget(content, competition_state, round_number, team, decisions,
                                        initial_strategy=initial_strategy)
@@ -300,7 +305,7 @@ def build_student_view(
     for option_key, option in content["options"].items():
         ok, why = unlock_ok(content, option_key, gate_team, round_number)
         live_round = team.golive.get(option_key)
-        if live_round is not None and live_round <= round_number - 1:
+        if live_round is not None and live_round <= (round_number if completed else round_number - 1):
             status = "live"
         elif live_round is not None:
             status = "ordered"

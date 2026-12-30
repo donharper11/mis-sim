@@ -7,7 +7,12 @@ const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" 
 const money = cents => usd.format(cents / 100);
 const units = milli => (milli / 1000).toLocaleString("en-US");
 const hours = mins => (mins / 60).toFixed(1) + " h";
-const policies = { review: "Human sign-off", strict: "Approve at 95 or above", delegated: "Approve at 85 or above" };
+const policies = invoices => ({
+  review: "Human sign-off",
+  strict: "Approve at 95 or above",
+  delegated: invoices.dictionary?.version === "invoice_operations_v9" ? "Approve at 80 or above" : "Approve at 85 or above",
+});
+const invoiceSearch = value => value.trim().toLowerCase().replaceAll("_", "-");
 const filters = {
   All: () => true,
   Discrepancies: r => r.issue,
@@ -74,8 +79,8 @@ function ServiceReport({ report, invoices }) {
       <p>Opening queue {d.opening} · New {report.rows.filter(r => r.receipt_path === "paper").length} · Recovered {d.recovered.length} · Closing queue {d.pending.length}</p>
       <p>Finance imports files at four minutes per ERP receipt. Recovery takes two minutes per copy through MuleSoft or six minutes by file. {report.workforce ? "See Finance workload for minutes completed and carried forward." : "Delivery work is included in Finance time above."}</p>
       <p>Each retry updates the receipt copy only. The original invoice and payment schedule stay in place.</p>
-      {d.pending.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · {faults[m.reason]} · Waiting since round {m.period} · {m.quantity} received</p>)}
-      {d.recovered.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · Received in round {m.period} · Recovered via {paths[m.via]} · {m.quantity} received</p>)}
+      {d.pending.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · {faults[m.reason]} · Waiting since round {m.period} · {units(m.quantity)} units received</p>)}
+      {d.recovered.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · Received in round {m.period} · Recovered via {paths[m.via]} · {units(m.quantity)} units received</p>)}
     </details>
   </>;
 }
@@ -97,7 +102,8 @@ function CollectionsPlan({ data, locked, saving, submit }) {
       </select>
       <button disabled={locked || saving || choice === data.policy} onClick={() => submit(choice, "collections")}>Save collections policy</button>
     </div>
-    <p>Follow-up fee this round · {money(data.fee_cents)}. The fee applies each round that starts with unpaid invoices. Revenue is recorded when goods ship, less credits for damage.</p>
+    <p>{data.policy === "followup" ? <>Follow-up fee this round · {money(data.fee_cents)}.</> :
+      <>Standard collections have no fee. Follow-up would cost {money(data.fee_cents)} this round.</>} Follow-up charges a fee each round that starts with unpaid invoices. Revenue is recorded when goods ship, less credits for damage.</p>
   </details>;
 }
 
@@ -244,7 +250,7 @@ function Productivity({ data, previous, period }) {
   const [query, setQuery] = useState("");
   const kinds = [...new Set(data.tasks.map(t => t.kind))];
   const visible = data.tasks.filter(t => (!kind || t.kind === kind) &&
-    ["INV-" + t.ref, t.department, t.source, t.channel].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+    ["INV-" + t.ref, t.department, t.source, t.channel].join(" ").toLowerCase().includes(invoiceSearch(query)));
   const decimal = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
   return <details className="ap-reference ap-people">
     <summary>Finance productivity · Round {period} · {data.saved_minutes} min saved</summary>
@@ -364,7 +370,7 @@ function Transfer({ invoices, locked, saving, submit }) {
   const target = shadow?.target || destination;
   const [verified, verify] = useState(!!book.planned || !!shadow);
   const [query, search] = useState("");
-  const open = book.items.filter(r => (r.ref + " " + (invoices.suppliers[r.supplier] || r.supplier)).toLowerCase().includes(query.toLowerCase().replace(/^inv-/, "").trim()));
+  const open = book.items.filter(r => (r.ref + " " + (invoices.suppliers[r.supplier] || r.supplier)).toLowerCase().includes(invoiceSearch(query).replace(/^inv-/, "")));
   const choice = book.targets.find(row => row.key === target);
   const trial = choice?.trials[Number(verified)];
   const pending = book.planned;
@@ -485,13 +491,15 @@ function InvoiceControls({ data }) {
     <h3>K15 · Invoice processing and controls</h3>
     <div className="ap-stats">
       <div>Combined score<b>{rate(data.score)}</b>{(3 * data.score).toFixed(2)} of 3 firm points</div>
+      <div>Correct automation · 40%<b>{rate(data.automation_rate)}</b>{data.automated} of {data.clean + data.exceptions} new invoices</div>
+      <div>Safe handling · 40%<b>{rate(data.safety_rate)}</b>{data.safe} of {data.volume} invoices to date</div>
       <div>Clean invoices approved by ERP or AI<b>{rate(data.straight_rate)}</b>{data.straight} of {data.clean} clean invoices</div>
-      <div>Discrepancies detected<b>{rate(data.detection_rate)}</b>{data.detected} of {data.exceptions} caught</div>
-      <div>Time savings vs target<b>{rate(data.efficiency)}</b>{data.required_minutes} min required vs {data.manual_minutes} min manually</div>
+      <div>New discrepancies detected<b>{rate(data.detection_rate)}</b>{data.detected} of {data.exceptions} caught</div>
+      <div>Time savings vs target · 20%<b>{rate(data.efficiency)}</b>{data.required_minutes} min required vs {data.manual_minutes} min manually</div>
     </div>
-    <p>{data.clean + data.exceptions === 0 && "No new invoices. K15 carries forward. "}Finance reversed {data.incorrect} of {data.approvals} ERP or AI approvals. Each incorrect approval counts once as a missed discrepancy. A dash means no eligible records. K15 divides the weighted total by the available weight. Clean automation carries 40, detection 8 per discrepancy up to 40, and time saved 20.</p>
+    <p>{data.clean + data.exceptions === 0 && "No new invoices. Automation and time scores carry forward. "}Of {data.approvals} new automated approvals, {data.incorrect} were incorrect and {data.pending_incorrect} of those still await verification. Finance completed {data.reversed} reversals this round and detected {data.late_detected} discrepancies on earlier invoices. A dash means no eligible records.</p>
     <details><summary>What earns credit?</summary>
-      <p>Finance, the ERP or AI must flag a real price or quantity difference while the system is online and the receipt is available. Sending an invoice for review because a receipt is missing earns no detection credit.</p>
+      <p>Correct automation includes clean invoices approved by ERP or AI and real discrepancies flagged using available evidence. Safe handling includes those decisions and completed manual checks. Incorrect approvals stay outside the safe count even after reversal. A missing receipt alone cannot establish a discrepancy.</p>
       <p>Required time includes retries after failed deliveries. Saving 14 minutes per new invoice earns full credit for efficiency. Extra time earns zero credit.</p>
     </details>
   </section>;
@@ -506,7 +514,7 @@ function Report({ report: r, previous, invoices }) {
   if (r.stock) options["Warehouse differences"] = row => row.warehouse_milli != null && row.warehouse_milli !== row.received;
   if (r.workforce) options["Queued at close"] = row => row.verified === false;
   const visible = r.rows.filter(options[filter]).filter(row =>
-    ("INV-" + row.ref + " PO-" + row.ref + " GR-" + row.ref + " " + name(row)).toLowerCase().includes(query.trim().toLowerCase()));
+    ("INV-" + row.ref + " PO-" + row.ref + " GR-" + row.ref + " " + name(row)).toLowerCase().includes(invoiceSearch(query)));
   const speed = perInvoice(r);
   const prior = perInvoice(previous);
   const diff = speed != null && prior != null ? +(speed - prior).toFixed(2) : null;
@@ -545,7 +553,7 @@ function Report({ report: r, previous, invoices }) {
       {r.unfilled.map(s => <p key={s.ref}>PO-{s.ref} · {name(s)} · {r.stock ? units(s.ordered) : s.ordered} unfilled</p>)}
     </details>
     <h3>Simulated AI decisions</h3>
-    <p>Round {r.period} · {policies[r.policy]}. {agents.length
+    <p>Round {r.period} · {policies(invoices)[r.policy]}. {agents.length
       ? <>Examined {agents.length} · Approved {agents.filter(x => x.cleared).length} · Incorrect approvals {agents.filter(filters["Wrong approvals"]).length} · Valid invoices referred for review {agents.filter(x => !x.cleared && !x.issue).length}</>
       : "No invoices routed to AI. Routing depends on live invoice automation, adoption and uptime."}</p>
     <h3>Documents and exceptions</h3>
@@ -608,7 +616,7 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
   return <dialog ref={dialog} className="ap-ops" aria-labelledby="ap-title" onCancel={e => { e.preventDefault(); if (!saving) close(); }}>
     <header><h2 id="ap-title">{invoices.register?.sales ? "Orders and invoices" : "Invoice operations"}</h2><button disabled={saving} onClick={close}>Close</button></header>
     <div className="ap-body">
-      {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices}/>}
+      {invoices.register?.delivery && apiClient && instanceId && <CompanyHistory apiClient={apiClient} instanceId={instanceId} teamId={teamId} invoices={invoices} totalRounds={live.totalRounds}/>}
       {invoices.register?.sales && <CollectionsPlan data={invoices.register.sales} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.stock && <StockPlan data={invoices.register.stock} locked={locked} saving={saving} submit={submit}/>}
       {invoices.register?.people && <FinanceAccess invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
@@ -617,10 +625,10 @@ export default function InvoiceOperations({ live, save, close, apiClient, instan
       {invoices.register?.delivery && <ReceiptSettings invoices={invoices} locked={locked} saving={saving} submit={submit}/>}
       <span role="status">{status}</span>
       {invoices.dictionary && <DataDictionary data={invoices.dictionary}/>}
-      <details className="ap-policy"><summary>AI policy · {policies[invoices.policy]}</summary>
+      <details className="ap-policy"><summary>AI policy · {policies(invoices)[invoices.policy]}</summary>
         <p>Applies to future invoices routed to AI. The match score compares quantities and prices. It is not a probability. A lower threshold permits more approvals. Finance reconciles all payments.</p>
         <div className="ap-controls"><select aria-label="AI approval policy" disabled={locked || saving} value={choice} onChange={e => { setChoice(e.target.value); setStatus(""); }}>
-          {Object.entries(policies).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+          {Object.entries(policies(invoices)).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
         </select><button disabled={locked || saving || invoices.policy === choice} onClick={() => submit(choice, "ap_policy")}>{locked ? "Locked" : saving ? "Saving…" : "Save policy"}</button></div>
 
       </details>

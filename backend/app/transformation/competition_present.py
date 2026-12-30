@@ -335,7 +335,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
                            rows: list[Any], prior: Any, round_number: int,
                            commands: list[dict[str, Any]], strategies_by_id: dict[int, str],
                            strategy_labels: dict[int, str], pending_strategy: str,
-                           pending_objectives: list[str] | None) -> dict[str, Any]:
+                           pending_objectives: list[str] | None, completed: bool = False) -> dict[str, Any]:
     """Assemble the additive `competition` payload for the student transformation view."""
     current_key = str(current_team.id)
     team_names = {str(row.id): row.name for row in teams}
@@ -345,10 +345,10 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
     if firm is None:
         raise DecisionError("No operating records for this team")
 
+    through = round_number if completed else round_number - 1
+    closed_rows = sorted((r for r in rows if int(r.round) <= through), key=lambda r: int(r.round))
     history = []
-    for row in sorted(rows, key=lambda r: r.round):
-        if row.round >= round_number:
-            continue  # current round is not closed yet
+    for row in closed_rows:
         result = (row.results or {}).get(current_key)
         if isinstance(result, dict) and isinstance(result.get("record"), dict):
             history.append((int(row.round), result["record"]))
@@ -357,9 +357,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
     baseline = _baseline_view(block, firm)
     # Industry board: teams + incumbents with differentiated starting and current shares.
     latest_records = {}
-    for row in sorted(rows, key=lambda r: r.round):
-        if row.round >= round_number:
-            continue
+    for row in closed_rows:
         for key, result in (row.results or {}).items():
             if isinstance(result, dict) and isinstance(result.get("record"), dict):
                 latest_records[int(key)] = result["record"]
@@ -541,7 +539,6 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
 
     # Multi-firm trend series for the dashboard: opening position plus every closed round.
     # Firm index is only defined for student teams; market share also covers incumbents.
-    closed_rows = [row for row in sorted(rows, key=lambda r: int(r.round)) if int(row.round) < int(round_number)]
     closed_rounds = [int(row.round) for row in closed_rows]
     score_trend: list[dict[str, Any]] = []
     share_trend: list[dict[str, Any]] = []
@@ -598,7 +595,16 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "points": points,
         })
 
+    training = {}
+    if block.get(operations.SETTING) == operations.CONTROL_PROFILE:
+        from .training_audience import effective_share
+        training = {"training_coverage": {
+            option.key: effective_share(option, firm.train_existing_targets)
+            for option in firm.options.values()
+        }}
+
     return {
+        **training,
         "enabled": True,
         "round": round_number,
         "total_rounds": int(block["meta"]["rounds"]),
@@ -615,7 +621,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "industry_board": board,
         "stakeholder_strip": _stakeholder_strip(
             block, latest, firm, team_names,
-            open_budget=_round_budget(block, round_number, firm), round_number=round_number,
+            open_budget=firm.budget_left if completed else _round_budget(block, round_number, firm), round_number=round_number,
         ),
         "stakeholder_history": _stakeholder_history(block, firm, history),
         "unit_kpis": _unit_kpi_report(block, firm, latest),

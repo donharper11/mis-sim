@@ -205,6 +205,7 @@ export function mapLive(view) {
     round: view?.round,
     totalRounds: view?.total_rounds,
     owned: view?.owned || [],
+    trainingCoverage: view?.competition?.training_coverage,
     decisionFields: view?.decision_fields || {},
     platform: view?.platform?.label || "",
     objectives: view?.objectives || null,
