@@ -201,3 +201,33 @@ def test_deployed_training_is_frozen(inherited):
     assert observe(reload(s).teams[0].records[-2])["seat_coverage"] == pytest.approx(
         0.2
     )
+
+
+@pytest.mark.parametrize("key", ["orders", "inventory", "receivables"])
+def test_second_erp_holds_current_open_work(inherited, key):
+    s = deepcopy(inherited)
+    step(s, [dict(buy="kingdee")])
+    step(s, [dict(buy="netsuite")])
+    step(s, [plan(key, "kingdee", "test")])
+    step(s, [plan(key, "kingdee", "deploy")])
+    blocked(s, [plan(key, "netsuite", "test")])
+    step(s, [plan(key, "legacy", "retire")])
+    compared = step(s, [plan(key, "netsuite", "test")])
+    assert not compared[im.STATE]["books"][key]["trial"]["issues"]
+    s = reload(s)
+    moved = step(s, [plan(key, "netsuite", "deploy")])
+    assert (
+        moved[im.STATE]["events"][0]["total"]
+        == compared[im.STATE]["books"][key]["total"]
+    )
+    assert im.scope_info(moved, "archive:" + key)["period"] == 6
+    current = step(s)
+    s = reload(s)
+    restored = step(s, [plan(key, "kingdee", "rollback")])
+    assert (
+        restored[im.STATE]["events"][0]["total"]
+        == current[im.STATE]["books"][key]["total"]
+    )
+    assert restored[im.STATE]["books"][key]["owner"] == "kingdee"
+    assert restored["payables"]["credit"]["owner"] == "erp"
+    company_history.project(s.teams[0].records, "A")

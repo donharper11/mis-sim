@@ -43,7 +43,7 @@ These views are read-only. Product families share interfaces. A link to a report
 | W6 | Build representative screens for active modules and enabled services. | Read-only register layouts, product screens and company reports |
 | W7 | Enforce record scope, provenance, freshness and interruption rules on the server and across all views and exports. | Server-scoped register, standby and product downloads. Shared reports retain company access |
 | W8 | Explain costs, effort, failures, adoption and measured outcomes. Verify the scorecard bridge across strategies and team counts. | [Matched replays and student comparison implemented](24-workspace-calibration.md) |
-| W9 | Exercise full student journeys on desktop and phone, including replay, isolation, historical access and upgrade. | Required before rollout |
+| W9 | Exercise full student journeys on desktop and phone, including replay, isolation, historical access and upgrade. | [Rehearsed. Hold graded competition for balance review](25-workspace-readiness.md) |
 
 ## W2–W7 implementation v1
 
@@ -78,7 +78,7 @@ do
 done
 ```
 
-The browser checks use recorded reads and inspect submitted decisions. The API test exercises actual saves, locks and round advances. W9 still requires a full release rehearsal.
+The browser checks use recorded reads and inspect submitted decisions. The API test exercises actual saves, locks and round advances. The W9 browser journey also uses the application API and an isolated database.
 
 ## Rules for the implementation
 

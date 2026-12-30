@@ -26,7 +26,8 @@ def report(t=1, new=0, stock=100000, backlog=(), connected=False, segment="A"):
 
 
 def run(*reports):
-    return observe([{"payables": p} for p in reports[:-1]], reports[-1], len(reports))
+    history = [{"round": p["period"], "payables": p} for p in reports[:-1]]
+    return observe(history, reports[-1], len(reports))
 
 
 def test_count_cannot_erase_preexisting_error_or_double_count_units():
