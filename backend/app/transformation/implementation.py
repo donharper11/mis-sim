@@ -514,19 +514,55 @@ def close(firm, record, events):
             for key, s in state["books"].items()
         },
     )
+    from .training_audience import effective_share
+
+    # Freeze training at the close. One person may use several products.
+    record[STATE]["training"] = {
+        o.key: dict(
+            seats=o.licences
+            * sum(
+                record["units"][u]["users"]
+                for u, weight in o.unit_scope.items()
+                if weight > 0
+            ),
+            share=effective_share(o, firm.train_existing_targets),
+        )
+        for o in firm.live_options(t)
+        if visible(record, o.key) and o.key not in portfolio.HOSTS
+    }
     refresh(firm, record)
+
+
+def active(state, ap_owner, product):
+    return (
+        product in portfolio.HOSTS
+        or product in state["services"]
+        or ap_owner == product
+        or any(s["owner"] == product for s in state["books"].values())
+    )
+
+
+def operating_age(firm, option, t):
+    """Start adoption and rollout pressure on first use after any inactive stretch."""
+    state = (firm.register or {}).get(STATE)
+    if state is None or option.key in portfolio.HOSTS:
+        return option.live_age(t)
+    if not active(state, firm.register["owner"], option.key):
+        return None
+    age = 0
+    for record in reversed(firm.records):
+        if record["round"] < option.go_live or not visible(record, option.key):
+            break
+        age += 1
+        if age == 2:
+            break
+    return age
 
 
 def visible(record, product):
     if STATE not in record:
         return True
-    state = record[STATE]
-    return (
-        product in portfolio.HOSTS
-        or product in state["services"]
-        or record["payables"]["credit"]["owner"] == product
-        or any(s["owner"] == product for s in state["books"].values())
-    )
+    return active(record[STATE], record["payables"]["credit"]["owner"], product)
 
 
 REPORTING = {
@@ -562,6 +598,8 @@ def refresh(firm, record):
 
 
 def view(firm, commands, history):
+    from .implementation_evidence import observe
+
     book = firm.register
     state = book[STATE]
     result = dict(
@@ -570,6 +608,7 @@ def view(firm, commands, history):
         history=[],
         pending=[d for d in commands if d["op"] == "model_implementation"],
     )
+    result["outcomes"] = [observe(record) for _, record in history]
     for period, record in history:
         for action in record.get(STATE, {}).get("events", []):
             result["history"].append(dict(action, round=period))

@@ -77,6 +77,23 @@ try {
     await page.waitForTimeout(400);
     if (view.competition.payables.implementations && [5, 6].includes(opening.through_round)) {
       await link("Operations").click();
+      const results = page.locator(".im-results");
+      await results.locator("summary").click();
+      await results.getByLabel("Compare with").selectOption("1");
+      await results.getByRole("columnheader", { name: "R1", exact: true }).waitFor();
+      const outcome = view.competition.payables.implementations.outcomes.at(-1);
+      assert.equal(
+        await results
+          .getByRole("row", { name: /Overall/ })
+          .locator("td")
+          .last()
+          .innerText(),
+        (100 * outcome.score).toFixed(2),
+      );
+      assert.ok(await results.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+      await results.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await shot("implementation-results");
+      await results.locator("summary").click();
       const book = page.locator(".im-book").filter({ hasText: "Customer orders" }).first();
       await book.locator("summary").click();
       if (opening.through_round === 5) {

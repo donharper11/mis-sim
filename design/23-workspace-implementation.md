@@ -42,7 +42,7 @@ These views are read-only. Product families share interfaces. A link to a report
 | W5 | Generate desktop entries from the committed module list, including parallel, standby, archive and rollback. | Committed desktop, active registers and frozen standby copies. Parallel review lives in Operations |
 | W6 | Build representative screens for active modules and enabled services. | Read-only register layouts, product screens and company reports |
 | W7 | Enforce record scope, provenance, freshness and interruption rules on the server and across all views and exports. | Server-scoped register, standby and product downloads. Shared reports retain company access |
-| W8 | Explain costs, effort, failures, adoption and measured outcomes. Verify the scorecard bridge across strategies and team counts. | Existing measures need paired comparisons |
+| W8 | Explain costs, effort, failures, adoption and measured outcomes. Verify the scorecard bridge across strategies and team counts. | [Matched replays and student comparison implemented](24-workspace-calibration.md) |
 | W9 | Exercise full student journeys on desktop and phone, including replay, isolation, historical access and upgrade. | Required before rollout |
 
 ## W2–W7 implementation v1
@@ -65,7 +65,7 @@ The four ERP products can take individual registers independently. Moving orders
 5. Open **Workspace → Registers**. Compare the active layout to the standby snapshot through N−1. Rollback transfers the current balances and records to the previous writer. Retiring a standby removes that fallback for the register. Historical company reports remain available.
 6. Open a reporting product and inspect its period. Failed integrated delivery freezes the reporting copy at the last successful close until recovery. File delivery refreshes each quarter. The current model uses a shared feed and catalogue prerequisites. Independent network paths and host selection for each module are outside this version. Company reports in shared files and ERP summaries remain available separately.
 
-Project effort is a case assumption at $90 per hour. Testing takes 90 minutes plus two per opening row. Deployment takes 60 plus one per row and rollback takes 120 plus one per row. Cancellation takes 15 minutes, retirement 30 and service deployment 60. Commands consume IT support capacity and charge cash, change expense and the IT budget once. An automatic refresh adds no second fee. W8 must assess the assumptions and scorecard impact before wider release.
+Project effort is a case assumption at $90 per hour. Testing takes 90 minutes plus two per opening row. Deployment takes 60 plus one per row and rollback takes 120 plus one per row. Cancellation takes 15 minutes, retirement 30 and service deployment 60. Commands consume IT support capacity and charge cash, change expense and the IT budget once. An automatic refresh adds no second fee. See W8 for the measured effects and assumptions to revisit in classroom rehearsal.
 
 ### Verification
 

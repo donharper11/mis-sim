@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import ImplementationResults from "./ImplementationResults.jsx";
 import { useState } from "react";
 import { periodLabel } from "./periodLabel.js";
 import { cash } from "./WorkspaceFinance.jsx";
@@ -242,6 +243,7 @@ export default function Implementation({ live, submit, saving, status }) {
           })}
         </details>
       )}
+      <ImplementationResults rows={plan.outcomes || []} history={plan.history} names={names} actions={actions} />
       {plan.history.length > 0 && (
         <details className="ap-reference">
           <summary>Implementation history</summary>

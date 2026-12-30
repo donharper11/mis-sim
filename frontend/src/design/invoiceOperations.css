@@ -53,3 +53,9 @@
 .im-book button {margin:6px 8px 10px 0}
 .im-check {background:#f1f6fb;padding:12px;margin:10px 0;border-left:3px solid #1f66c5}
 .im-section [role=status]:not(:empty){background:#e9f2ff;padding:10px}
+.im-results table {width:100%;table-layout:fixed;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.im-results th,.im-results td {padding:7px 5px;overflow-wrap:anywhere;border-bottom:1px solid #dce4ed;white-space:normal}
+.im-results th:first-child {width:39%;text-align:left}
+.im-results th[scope=row] {font-weight:400}
+.im-results th[colspan] {background:#eaf2fc;color:#164479}
+@media(max-width:540px){.im-results table{font-size:12px}.im-results th,.im-results td{padding:6px 2px}}

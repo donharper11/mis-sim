@@ -1365,7 +1365,11 @@ def _support_ratio(pack: dict[str, Any], firm: FirmState, round_no: int, project
             hours += option.project_team / 100.0 * project_hours
     need = project_minutes / 60
     for option in firm.live_options(round_no):
-        age = option.live_age(round_no) or 0
+        age = implementation.operating_age(firm, option, round_no)
+        if age is None:
+            # Commissioned equipment and software still need maintenance.
+            need += training_audience.licensed_users(pack, option.unit_scope, option.licences) * 0.05 * 0.30
+            continue
         if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
             users = training_audience.support_users(pack, firm, option, 0.15 if age < 2 else 0.05)
             need += users * (1.0 if age < 2 else 0.30)
@@ -1402,13 +1406,14 @@ def _internal_market(pack: dict[str, Any], firm: FirmState, round_no: int,
         if pack.get(operations.SETTING) == operations.CONTROL_PROFILE else opt.train
         for opt in firm.live_options(round_no)
     }
+    ages = {o.key: implementation.operating_age(firm, o, round_no) for o in firm.live_options(round_no)}
     appeal_w = c.get("appeal_weights") or {"fit": 0.40, "ease": 0.25, "trust": 0.15, "switching": 0.20}
     for unit_key, unit in pack["unit_groups"].items():
         users = float(unit["users"])
-        serving = [opt for opt in firm.live_options(round_no) if opt.unit_scope.get(unit_key, 0.0) > 0]
+        serving = [opt for opt in firm.live_options(round_no) if ages[opt.key] is not None and opt.unit_scope.get(unit_key, 0.0) > 0]
         change_load = 0.0
         for opt in serving:
-            age = opt.live_age(round_no)
+            age = ages[opt.key]
             if age is not None and age <= 1:
                 relief = min(0.35, 0.12 * opt.power_users / 100.0 + 0.08 * opt.sponsor / 100.0
                              + 0.05 * opt.incentives / 100.0 + 0.06 * opt.project_team / 100.0)

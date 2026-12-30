@@ -160,3 +160,44 @@ def test_multiple_modules_one_erp(inherited):
     assert r[im.STATE]["books"]["inventory"]["owner"] == "netsuite"
     assert r[im.STATE]["books"]["receivables"]["owner"] == "netsuite"
     assert r["payables"]["credit"]["owner"] == "erp"
+
+
+def test_readiness_and_outcome_evidence(inherited):
+    from app.transformation.implementation_evidence import observe, ratio
+
+    s = deepcopy(inherited)
+    step(s, [dict(buy="salesforce")])
+    step(s)
+    r = step(s, [plan("orders", "salesforce", "test", order_id="customer")])
+    assert r["live_option_costs"]["salesforce"]["opex"] > 0
+    assert observe(r)["mapping_errors"] > 0
+    assert all(u["adoption"] == 0 for u in r["units"].values())
+    step(s, [plan("orders", "salesforce", "test")])
+    waiting = step(deepcopy(s))
+    deployed = step(reload(s), [plan("orders", "salesforce", "deploy")])
+    assert observe(waiting)["adoption"] == 0
+    x = observe(deployed)
+    assert x["adoption"] > 0 and x["project_minutes"] > 0
+    assert x["project_cents"] == 150 * x["project_minutes"]
+    assert x["score"] == pytest.approx(sum(deployed["perspectives"].values()) / 4)
+    assert deployed["units"]["sales_marketing"]["change_load"] > 0
+    assert ratio(0, 0) is None and ratio(0, 3) == 0
+    deployed["implementations"]["events"][0]["fee_cents"] += 1
+    with pytest.raises(ValueError, match="posted cash"):
+        observe(deployed)
+
+
+def test_deployed_training_is_frozen(inherited):
+    from app.transformation.implementation_evidence import observe
+
+    s = deepcopy(inherited)
+    step(s, [dict(buy="salesforce", train=0.2)])
+    step(s)
+    trial = step(s, [plan("orders", "salesforce", "test")])
+    assert observe(trial)["seat_coverage"] is None
+    step(s, [plan("orders", "salesforce", "deploy")])
+    r = step(s, [dict(existing_training="salesforce", train=1)])
+    assert observe(r)["seat_coverage"] == 1
+    assert observe(reload(s).teams[0].records[-2])["seat_coverage"] == pytest.approx(
+        0.2
+    )
