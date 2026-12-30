@@ -35,6 +35,10 @@ def test_handover(tmp_path, monkeypatch):
             assert tables["staffing"][0]["opening"] == 273
             assert tables["staffing"][0]["additions"] == 0
             before = (await read())["competition"]
+            workspace = before["payables"]["workspace"]
+            assert workspace["through_round"] == 0
+            assert workspace["supplier_invoices"]["active"]["product"] == "erp"
+            assert workspace["supplier_invoices"]["receipt_route"] == "file"
             assert before["baseline"]["start_revenue"] == before["baseline"]["revenue"]
             assert not before["history"] and not before.get("score_evidence")
             assert [p["period"] for p in before["payables"]["periods"]] == [
@@ -69,6 +73,7 @@ def test_handover(tmp_path, monkeypatch):
                     svc.advance(iid, team, t, 1)
                 view = (await read())["competition"]
                 assert len(view["history"]) == t
+                assert view["payables"]["workspace"]["through_round"] == t
                 assert not view["score_evidence"].get("unavailable")
                 periods = view["payables"]["periods"]
                 assert (

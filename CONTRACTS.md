@@ -838,3 +838,11 @@ An instructor start with operating history now also selects `company_administrat
 * Company history exports add `employees`, `staff_events`, `staffing`, `payroll`, `overhead`, `facilities` and `taxes`. A null employee entry period means an inherited worker, and a null exit means still active at the selected close. The register is reconstructed only through the requested period. Employee IDs link appointments, exits and pay. Invoices, salaries, plant bills, tax and general ledger amounts use the same cents convention. Validation rejects duplicate payments, inconsistent worker identities, headcount discontinuities, unexplained costs and meter breaks.
 
 The integration tests cover quarter-zero exports, subsequent closes and ERP migration. See `backend/tests/test_administration.py`, `backend/tests/test_handover.py` and `frontend/tests/workspace-proof.mjs`.
+
+## Workspace supplier invoice ownership (v9)
+
+The student transformation view adds `competition.payables.workspace` for invoice controls v9. Version 1 returns `through_round` from the committed register and `supplier_invoices`. The latter includes one active register, a nullable secondary register, retired product IDs, and counts of pending receipt copies and unverified items. Counts describe distinct queues.
+
+Each register carries product, phase, host and fields with stable business key, local field and format. Host is the inherited server, selected custom host or managed product ID. The secondary event_round is the latest comparison quarter for parallel or the switch quarter for standby. Active event_round is null. Readiness and draft choices remain in the existing decision payload. This projection grants no additional record access. See [implementation plan](design/23-workspace-implementation.md).
+
+The supplier invoice receipt_route comes from the matching close (file or integration), or null if unavailable. last_complete and last_feed give the most recent complete receipt delivery and integrated delivery periods for this owner. A route alone does not establish success.

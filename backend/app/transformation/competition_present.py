@@ -5,7 +5,7 @@ import copy
 from typing import Any
 
 from app.transformation import competition_explain as explain, invoice_register
-from app.transformation import score_evidence, operations
+from app.transformation import score_evidence, operations, workspace
 from app.transformation.competition import DecisionError, COMPANY_OPENING_PROFILES, new_section, section_from_state
 
 ATTR_LABELS = {
@@ -632,7 +632,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "unit_kpis": _unit_kpi_report(block, firm, latest or previous),
         "payables": {
             **({"register": invoice_register.view(firm, round_number, commands)} if firm.register else {}),
-            **({"support_base": block["constants"]["support"]["base_hours"]}
+            **({"support_base": block["constants"]["support"]["base_hours"],
+                "workspace": workspace.manifest(firm, latest or previous)}
                if block.get(operations.SETTING) == operations.CONTROL_PROFILE else {}),
             "periods": [r["payables"] for _, r in inherited + history if r.get("payables")],
             "policy": next((cmd["choice"] for cmd in commands if cmd.get("op") == "model_ap_policy"),
