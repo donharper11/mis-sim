@@ -12,6 +12,36 @@ from .invoice_register import SCALE
 COUNT_COST = 250_000
 
 
+def payment_standing(history):
+    """Share of principal due that was paid at the last close, on credit terms.
+
+    The first installment is rounded down in cents. The final installment
+    includes any residual cent. An overdue installment remains due until paid,
+    including when the goods were received but Finance has not verified them.
+    """
+    opening = 0.25
+    if not history:
+        return opening
+    prior = history[-1]["payables"]
+    credit = prior["credit"]
+    paid = sum(p["amount"] for p in credit["payments"])
+    late = credit["late_cents"]
+    due = 0
+    if len(history) >= 2:
+        earlier = history[-2]["payables"]
+        due = earlier["credit"]["late_cents"] + sum(
+            row["accepted"] // 2 for row in earlier["rows"]
+        )
+    if len(history) >= 3:
+        due += sum(
+            row["accepted"] - row["accepted"] // 2
+            for row in history[-3]["payables"]["rows"]
+        )
+    if paid != prior["settled"] or min(paid, late) < 0 or paid + late != due:
+        raise ValueError("Prior supplier payments do not reconcile to installments due")
+    return paid / due if due else opening
+
+
 def view(stock, commands):
     return dict(
         planned=any(c["op"] == "model_stock_count" for c in commands),

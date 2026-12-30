@@ -43,6 +43,19 @@ def _order(firm, origin, segment, lot, price, quantity):
     )
 
 
+def check_open_orders(backlog, previous_rows, price_cents):
+    """A resumed order keeps the original quote, remaining quantity and FIFO position."""
+    expected = [
+        {k: row[k] for k in _BACKLOG_FIELDS}
+        for row in previous_rows
+        if row["open_milli"]
+    ]
+    if backlog != expected or any(
+        row["price_cents"] != price_cents[row["segment"]] for row in backlog
+    ):
+        raise ValueError("Outstanding orders differ from original customer terms")
+
+
 def _validate_backlog(firm, period, backlog):
     if not isinstance(backlog, list):
         raise ValueError("Expected a backlog list")
@@ -111,7 +124,7 @@ def _new_orders(firm, period, demand, price):
         n = (qty + LOT_MILLI - 1) // LOT_MILLI
         for i in range(n):
             quantity = qty * (i + 1) // n - qty * i // n
-            order = _order(firm, period, segment, i + 1, price, quantity)
+            order = _order(firm, period, segment, i + 1, price[segment], quantity)
             queue.append((Fraction(2 * i + 1, 2 * n), segment, order))
     return [order for _, _, order in sorted(queue)]
 
@@ -123,9 +136,16 @@ def fulfill(
     firm = _token(firm)
     _integer(period, 1)
     _integer(available_milli)
-    _integer(price_cents, 1)
     if type(connected) is not bool or not isinstance(demand_milli, dict):
         raise ValueError("Expected a boolean connection and demand by segment")
+    if isinstance(price_cents, dict):
+        if price_cents.keys() != demand_milli.keys():
+            raise ValueError("Segment prices must cover the current market")
+        for amount in price_cents.values():
+            _integer(amount, 1)
+    else:
+        _integer(price_cents, 1)
+        price_cents = dict.fromkeys(demand_milli, price_cents)
     _validate_backlog(firm, period, backlog)
     fresh = _new_orders(firm, period, demand_milli, price_cents)
     opening = sum(o["open_milli"] for o in backlog)

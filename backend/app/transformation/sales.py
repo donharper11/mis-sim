@@ -118,7 +118,9 @@ def calculate(key, t, state, demand, price, available, feed, interruption):
         quantities(demand),
         state["backlog"],
         available,
-        round(price * SCALE),
+        {segment: round(value * SCALE) for segment, value in price.items()}
+        if isinstance(price, dict)
+        else round(price * SCALE),
         connected,
     )
     money = receivables.settle(key, t, orders["rows"], state["items"], state["policy"])
@@ -136,6 +138,14 @@ def calculate(key, t, state, demand, price, available, feed, interruption):
 
 
 def process(team, t, demand, price, available, delivery):
+    if isinstance(price, dict) and t > 1:
+        previous = team.records[-1]
+        quoted = previous["segment_offers"]
+        fulfillment.check_open_orders(
+            team.register["sales"]["backlog"],
+            previous["payables"]["sales"]["rows"],
+            {k: round(offer["price"] * SCALE) for k, offer in quoted.items()},
+        )
     issue = delivery.issue(0) if delivery.feed else None
     team.register["sales"], report = calculate(
         team.key,
@@ -177,8 +187,11 @@ def history(records, key):
         ):
             raise ValueError("Invalid dispatch interruption")
         available = stock["finished_open_milli"] + stock["produced_milli"]
+        price = r["price"]
+        if "controls" in p:
+            price = {k: offer["price"] for k, offer in r["segment_offers"].items()}
         state, expected = calculate(
-            key, t, state, r["demand_by_segment"], r["price"], available, feed, issue
+            key, t, state, r["demand_by_segment"], price, available, feed, issue
         )
         if (
             s != expected
