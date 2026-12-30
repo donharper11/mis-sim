@@ -148,3 +148,7 @@ Join in order. First link staffing and preparation so the same minute cannot be 
 [Student exercise and release assessment](../docs/company-lab/scorecard.md) · [paired AI experiments](../docs/company-lab/calibration.md) · [quarterly class replay](../docs/company-lab/replay.md) · [contract](../CONTRACTS.md#fcli-evidence-review--e6).
 
 P1 is checked for all 21 competitive Quellis 0.9 measures on v7. P5 covers the implemented quarterly clock and local SQLite recovery. P6 includes grading, debrief, instructor monitoring, round controls, legacy transformation tests and the competitive score display. The pilot preserves the original results. A separate scoring profile would be required to change the AP floor or substitute new measures. Managed Nexus publication, three internal monthly cycles, production database load and live classroom validation remain unproven.
+
+### Post-E6 calibration and rollout review
+
+[Release assessment and 21-measure review](../docs/company-lab/release-review.md) covers training scope, grading modes, AP controls, warehouse and sales observations, and concurrent PostgreSQL closes. Existing scores are preserved. The recommended next graded profile must correct the training audience and distinguish active coverage from implementation preparation.
