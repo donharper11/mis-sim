@@ -647,6 +647,14 @@ def audit(section, firm, history):
                     if k == "nps"
                     else "6% adjusted for prior experience, fatigue and retention analytics"
                 )
+            if k == "uptime" and pack.get(operations.WORKLOAD_HOSTS):
+                state = r.get("implementations", {})
+                host = state.get("workloads", {}).get("inventory")
+                if host:
+                    label = pack["options"][host]["name"]
+                    source = label + (" was unavailable at opening." if host in state["offline"] else " hosts the inventory register.")
+                else:
+                    source = "Inventory has no team-managed host. Unassigned capacity and invoice hosting do not increase plant uptime."
             spec = pack["kpis"][k]
             relative = {"share": "share", "revenue_growth": "revenue"}.get(k)
             if (

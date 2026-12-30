@@ -145,7 +145,7 @@ def test_enterprise_api(tmp_path, monkeypatch):
                 5: [buy("mysql"), buy("salesforce")],
                 6: [
                     buy("workday"),
-                    rollout("service", "mysql"),
+                    dict(rollout("service", "mysql"), host="cloud"),
                     rollout("orders", "salesforce", "test"),
                 ],
                 7: [rollout("orders", "salesforce", "deploy")],
@@ -198,6 +198,7 @@ def test_enterprise_api(tmp_path, monkeypatch):
             )
             student = (await get(a))["competition"]["payables"]
             assert student["register"]["owner"] == "sap"
+            assert student["implementations"]["hosting"]["workloads"] == {"mysql": "cloud"}
             assert {m["key"] for m in student["portfolio"]} == {
                 "cloud",
                 "integration",

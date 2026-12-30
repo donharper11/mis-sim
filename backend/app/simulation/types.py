@@ -152,6 +152,7 @@ class CommandV1(StrictModel):
     # The union of the frozen operation fields.  The validator below supplies
     # the closed discriminated vocabulary while keeping a convenient public DTO.
     catalog: str | None = None
+    host: str | None = None
     placement: str | None = None
     config: str | None = None
     primary_for: str | None = None
@@ -229,6 +230,7 @@ class CommandV1(StrictModel):
         extra = (MODEL_BUY_OPTIONAL_FIELDS if self.op == "model_buy"
                  else MODEL_TRAINING_OPTIONAL_FIELDS if self.op == "model_training"
                  else {"target"} if self.op in {"model_program", "model_ap_transfer", "model_ap_parallel"}
+                 else {"host"} if self.op == "model_implementation"
                  else {"lab_config"} if self.op == "model_lab" else set())
         unexpected = self.model_fields_set - (set(fields) | {"key", "op"} | extra)
         if unexpected:

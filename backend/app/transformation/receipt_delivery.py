@@ -123,10 +123,9 @@ class Delivery:
         )
         live = {o.key: o for o in firm.live_options(t)}
         self.risk = dict(BASE_RISK)
-        if self.host in HOSTS:
-            self.risk[self.host] *= (
-                1 - 0.75 * live[self.host].addons.get("security", 0) / 100
-            )
+        for host in HOSTS:
+            if host in live:
+                self.risk[host] *= 1 - 0.75 * live[host].addons.get("security", 0) / 100
         self.feed = (
             self.owner != "erp" and "integration" in live and state["route"] == "auto"
             and implementation.allowed(book,"integration",None)

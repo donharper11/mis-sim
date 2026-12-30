@@ -24,6 +24,7 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+WORKLOAD_HOSTS = "workload_hosts_v1"
 TRAINED_USE = "trained_use_v1"
 ERP = ("kingdee", "custom_erp")
 HOSTS = ("onprem", "cloud")
@@ -157,10 +158,12 @@ def for_instance(content, instance):
     return configure(content, settings.get(SETTING), limited=settings.get(LIMITED_SUPPORT, False),
                      enterprise=settings.get("enterprise_catalogue", False),
                      implementation=settings.get("module_implementation", 0),
-                     trained_use=settings.get(TRAINED_USE, False))
+                     trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False):
+    if type(workload_hosts) is not bool or (workload_hosts and implementation != 4):
+        raise DecisionError("Workload hosting requires enterprise implementation v4.")
     if type(trained_use) is not bool or (trained_use and implementation != 4):
         raise DecisionError("Trained use requires enterprise implementation v4.")
     if implementation and (type(implementation) is not int or implementation not in (1, 2, 3, 4) or not enterprise):
@@ -206,6 +209,8 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
         block = dict(block, enterprise_catalogue=True)
         if implementation:
             block["module_implementation"] = implementation
+    if workload_hosts:
+        block = dict(block, **{WORKLOAD_HOSTS: True})
     if trained_use:
         from .trained_use import NAME
         specs = dict(block["kpis"])

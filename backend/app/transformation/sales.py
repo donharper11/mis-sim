@@ -163,6 +163,10 @@ def process(team, t, demand, price, available, delivery, value=None):
         not deployed or deployed["books"]["orders"]["owner"] != "legacy"
     )
     issue = delivery.issue(0) if feed else None
+    if deployed and feed and issue is None:
+        host = deployed.get("workloads", {}).get("orders")
+        if host in deployed.get("offline", ()):
+            issue = host
     team.register["sales"], report = calculate(
         team.key,
         t,

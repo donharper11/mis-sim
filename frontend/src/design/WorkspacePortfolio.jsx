@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import HostAssignments from "./HostAssignments.jsx";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { compact } from "./WorkspaceFinance.jsx";
@@ -168,7 +169,7 @@ function measures(product, data, period, invoicesByHost) {
   }
 }
 
-export default function Portfolio({ product, data, period, open, choose, systemNames }) {
+export default function Portfolio({ plan, product, data, period, open, choose, systemNames }) {
   const [query, search] = useState("");
   const capabilities = Object.entries(product.effective);
   const contacts = new Map();
@@ -203,13 +204,17 @@ export default function Portfolio({ product, data, period, open, choose, systemN
           Production yield compares output with material issued. Customer credits can also reflect shipping damage.
         </p>
       )}
-      {product.area === "Hosting" && (
+      {product.area === "Hosting" && plan?.hosting && (
+        <HostAssignments plan={plan} names={systemNames} period={period} only={product.key} />
+      )}
+      {product.area === "Hosting" && !plan?.hosting && (
         <p>
           {data.round_results.rows.at(-1).host === product.key
             ? "Hosting the supplier invoice register."
             : "Available capacity. The supplier invoice register runs elsewhere."}
         </p>
       )}
+      {product.area === "Hosting" && plan?.hosting && <h3>Company invoice processing</h3>}
       <div className="wd-metrics">
         {measures(product, data, period, (key) =>
           key === "server_room" ? "Dell PowerEdge" : systemNames?.[key] || key,

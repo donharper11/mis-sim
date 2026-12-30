@@ -650,7 +650,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             **({"support_base": block["constants"]["support"]["base_hours"],
                 "workspace": workspace.manifest(firm, latest or previous)}
                if block.get(operations.SETTING) == operations.CONTROL_PROFILE else {}),
-            **({"implementations": implementation.view(firm, commands, history)} if block.get(implementation.SETTING) else {}),
+            **({"implementations": implementation.view(firm, commands, history, round_number)} if block.get(implementation.SETTING) else {}),
             **({"portfolio": portfolio.project(latest, firm, block)} if block.get(portfolio.SETTING) else {}),
             "periods": [r["payables"] for _, r in inherited + history if r.get("payables")],
             "policy": next((cmd["choice"] for cmd in commands if cmd.get("op") == "model_ap_policy"),

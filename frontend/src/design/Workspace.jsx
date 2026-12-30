@@ -29,6 +29,7 @@ import {
 import { apiClient } from "../api/client.js";
 import { CompanyRecords } from "./CompanyHistory.jsx";
 import InvoiceOperations from "./InvoiceOperations.jsx";
+import HostAssignments from "./HostAssignments.jsx";
 import { periodLabel } from "./periodLabel.js";
 import { Migration, Receivables, compact, cash } from "./WorkspaceFinance.jsx";
 import Portfolio from "./WorkspacePortfolio.jsx";
@@ -242,6 +243,7 @@ function BusinessApp({
       <div className="wd-scroll wd-mail">
         <h2>IT services</h2>
         <p>Company systems · {periodLabel(period)}</p>
+        <HostAssignments plan={invoices.implementations} names={invoices.names} period={period} />
         {Object.entries(modules)
           .filter(([key]) => key.startsWith("service-"))
           .map(([key, m]) => (
@@ -341,7 +343,7 @@ function BusinessApp({
           </div>
         )}
         {tab === "overview" ? (
-          <Portfolio systemNames={invoices.names} {...{ product, data, period, open, choose }} />
+          <Portfolio plan={invoices.implementations} systemNames={invoices.names} {...{ product, data, period, open, choose }} />
         ) : tab === "migration" ? (
           <Migration {...{ data, invoices, open }} />
         ) : tab === "receivables" ? (
@@ -424,7 +426,7 @@ export default function Workspace({ company, live, instanceId, teamId }) {
     accounting,
     ...(invoices.implementations ? ["registers"] : []),
     ...applications,
-    ...(services.length ? ["systems"] : []),
+    ...(services.length || Object.values(invoices.implementations?.hosting?.hosts || {}).some((t) => t <= period) ? ["systems"] : []),
     ...(comparison ? ["comparison"] : []),
     ...shortcuts,
     ...(!erp && erpKey ? ["erp"] : []),

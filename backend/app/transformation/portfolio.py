@@ -215,8 +215,13 @@ def project(record, firm, block):
                     if spec.measure in ("demand", "sales", "shortage")
                     and not (
                         key in implementation.REPORTING
-                        and record.get(implementation.STATE, {}).get("route")
-                        == "delayed"
+                        and (
+                            state.get("route") == "delayed"
+                            or state.get("database_refresh", {}).get(
+                                key, record["round"]
+                            )
+                            < record["round"]
+                        )
                     )
                     else None
                 ),

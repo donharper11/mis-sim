@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from test_operations_pilot import buy
 from test_workforce_pilot import _section
 
 
@@ -242,8 +243,26 @@ def test_workspace_journey(tmp_path, monkeypatch):
                     assert response.status_code == code
                     if code == 200:
                         assert response.json()["owner"] == "salesforce"
-                for t in range(7, 11):
+                for t, product in [(7, "cloud"), (8, "mysql")]:
+                    response = await client.patch(
+                        path, headers=headers[team],
+                        json=dict(expected_revision=0, commands=[buy(product)]),
+                    )
+                    assert response.status_code == 200, response.text[:300]
                     await close(t)
+                await go("workspace")
+                await button("IT services").click()
+                await page.get_by_text(re.compile("No deployed workload")).first.wait_for()
+                await go("operations")
+                await page.locator(".im-section summary").filter(has_text="Applications and IT services").click()
+                service = page.locator(".im-service").filter(has_text="MySQL").first
+                assert await service.get_by_label("Hosting platform").input_value() == "cloud"
+                await submit(service.get_by_role("button", name=re.compile("Deploy")))
+                await close(9)
+                await go("workspace")
+                await button("IT services").click()
+                await page.locator(".wd-window.active section p").filter(has_text="MySQL").first.wait_for()
+                await close(10)
                 await go("operations")
                 results = page.locator(".im-results")
                 await results.locator("summary").click()
@@ -272,6 +291,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
                 assert "module migration v4" in report["comparison_group"]
+                assert "workload hosts v1" in report["comparison_group"]
                 assert "trained use v1" in report["comparison_group"]
 
                 def grade(report):

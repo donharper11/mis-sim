@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import measured, training_audience, implementation, operating_value, economics
+from app.transformation import hosting, measured, training_audience, implementation, operating_value, economics
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
@@ -1364,6 +1364,9 @@ def _support_ratio(pack: dict[str, Any], firm: FirmState, round_no: int, project
         hours += float(c.get("hours_per_support_hire", 400)) * firm.support_hires
     project_hours = float((pack["constants"].get("rollout_assets") or {}).get("project_team_support_hours", 80))
     for option in firm.live_options(round_no):
+        if (pack.get(operations.WORKLOAD_HOSTS) and option.key in receipt_delivery.HOSTS
+                and implementation.operating_age(firm, option, round_no) is None):
+            continue
         if option.project_team:
             hours += option.project_team / 100.0 * project_hours
     need = project_minutes / 60
@@ -1608,6 +1611,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             deliveries[team.key] = receipt_delivery.Delivery(
                 team, t, traces[team.key].get("ap_transfer"),
                 (effects_by_team.get(team.key) or {}).get("receipt_conditions"))
+            if pack.get(operations.WORKLOAD_HOSTS) and implementation.STATE in team.register:
+                hosting.at_close(team, deliveries[team.key])
     # External-effects hooks (existing 0.8 modules): budget debit, lead slips, cost events, notes.
     for team in section.teams:
         effects = effects_by_team.get(team.key) or {}
@@ -2686,7 +2691,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "survival_warning": team.survival_warning,
         }
         if pack.get(implementation.SETTING):
-            implementation.close(team, record, traces[team.key].get("implementations", []))
+            implementation.close(team, record, traces[team.key].get("implementations", []), workload_hosts=pack.get(operations.WORKLOAD_HOSTS, False))
         records_by_team[team.key] = record
 
     team_records = [records_by_team[team.key] for team in section.teams]
@@ -2802,6 +2807,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.WORKLOAD_HOSTS: True} if section.pack.get(operations.WORKLOAD_HOSTS) else {}),
         **({operations.TRAINED_USE: True} if section.pack.get(operations.TRAINED_USE) else {}),
         **({"operating_value_version": section.pack[implementation.SETTING]}
            if section.pack.get(implementation.SETTING) in (2, 3, 4) else {}),
@@ -2819,6 +2825,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.WORKLOAD_HOSTS) != pack.get(operations.WORKLOAD_HOSTS):
+        raise DecisionError("Host rules cannot change during a simulation.")
     if state.get(operations.TRAINED_USE) != pack.get(operations.TRAINED_USE):
         raise DecisionError("Training scoring cannot change during a simulation.")
     if state.get("operating_value_version") != (pack.get(implementation.SETTING) if pack.get(implementation.SETTING) in (2, 3, 4) else None):
@@ -2851,6 +2859,8 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
             if pack.get(implementation.SETTING) and int(state["round_no"]) >= 0:
                 if implementation.STATE not in firm.register:
                     raise DecisionError("Missing module history.")
+                if bool(pack.get(operations.WORKLOAD_HOSTS)) != (hosting.FIELD in firm.register[implementation.STATE]):
+                    raise DecisionError("Missing or unexpected host assignments.")
                 implementation.verify(firm)
             elif implementation.STATE in firm.register:
                 raise DecisionError("Unexpected module history.")

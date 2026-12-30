@@ -17,11 +17,32 @@ export const total = (s) =>
   s.unit.endsWith("milli") ? (s.total / 1000).toLocaleString("en-US") + " units" : cash(s.total);
 export const ownerName = (key, book, names) => (key === "legacy" ? book.inherited : names[key] || key);
 
-function Book({ id, book, names, pending, send, round, disabled, last }) {
+function HostPicker({ hosting, names, value, change, disabled }) {
+  const hosts = Object.keys(hosting.hosts);
+  return (
+    <label>
+      Hosting platform{" "}
+      <select disabled={disabled || !hosts.length} value={value} onChange={(e) => change(e.target.value)}>
+        <option value="">{hosts.length ? "Choose a host" : "Bring a server or cloud platform online first"}</option>
+        {hosts.map((h) => <option key={h} value={h}>{names[h] || h}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function defaultHost(hosting) {
+  const hosts = Object.keys(hosting?.hosts || {});
+  return hosts.length === 1 ? hosts[0] : "";
+}
+
+function Book({ hosting, id, book, names, pending, send, round, disabled, last }) {
   const { trial, standby, source, mapped, sample, targets } = book;
   const [selected, pick] = useState(pending?.target || trial?.product || "");
   const [mapping, map] = useState(pending?.choice === "test" ? pending.mapping : trial?.mapping || {});
   const target = targets.find((r) => r.product === selected) || targets[0];
+  const needsHost = hosting && target?.product === "custom_erp";
+  const tested = hosting?.bindings["trial:" + id];
+  const [host, setHost] = useState(pending?.host || tested || defaultHost(hosting));
   const name = (key) => ownerName(key, book, names);
   const ready = target && target.ready <= round;
   const status = pending
@@ -42,7 +63,7 @@ function Book({ id, book, names, pending, send, round, disabled, last }) {
     <button
       type="button"
       disabled={disabled || blocked}
-      onClick={() => send(id, destination, choice, choice === "test" ? mapping : {})}
+      onClick={() => send(id, destination, choice, choice === "test" ? mapping : {}, choice === "test" && needsHost ? host : undefined)}
     >
       {actions[choice]} · {fee(book.costs[choice])}
     </button>
@@ -55,6 +76,9 @@ function Book({ id, book, names, pending, send, round, disabled, last }) {
       <p>
         {book.count} records · {total(book)} {id === "employees" ? "quarterly employment cost" : ""}
       </p>
+      {hosting?.workloads[id] && <p>Hosted on {name(hosting.workloads[id])}</p>}
+      {tested && <p>Tested on {name(tested)}</p>}
+      {pending?.host && <p>Planned host · {name(pending.host)}</p>}
       {pending ? (
         <p>
           {actions[pending.choice]} · {name(pending.target)} · {fee(book.costs[pending.choice])} · Round {round}{" "}
@@ -125,6 +149,7 @@ function Book({ id, book, names, pending, send, round, disabled, last }) {
                     Match each new field to the existing business record. The importer converts dollars to cents
                     and units to thousandths where required. References and dates carry forward.
                   </p>
+                  {needsHost && <HostPicker {...{ hosting, names, disabled }} value={host} change={setHost} />}
                   {mapped.map((field) => (
                     <div key={field} className="im-field">
                       <label>
@@ -150,7 +175,7 @@ function Book({ id, book, names, pending, send, round, disabled, last }) {
                     </div>
                   ))}
                   {last && <p>Testing requires a later round for deployment.</p>}
-                  {button("test", target.product, !complete || last)}
+                  {button("test", target.product, !complete || last || (needsHost && !host))}
                 </>
               ) : (
                 <>
@@ -199,8 +224,9 @@ function Book({ id, book, names, pending, send, round, disabled, last }) {
 export default function Implementation({ live, submit, saving, status }) {
   const { names, implementations: plan } = live.invoices;
   const disabled = live.locked || saving;
-  const send = (module, target, choice, mapping = {}) =>
-    submit({ module, target, choice, mapping }, "implementation");
+  const [hosts, setHosts] = useState({});
+  const send = (module, target, choice, mapping = {}, host) =>
+    submit({ module, target, choice, mapping, ...(host ? { host } : {}) }, "implementation");
   return (
     <section className="im-section">
       <h2>System implementation</h2>
@@ -211,6 +237,7 @@ export default function Implementation({ live, submit, saving, status }) {
       {Object.entries(plan.books).map(([id, book]) => (
         <Book
           key={id}
+          hosting={plan.hosting}
           {...{ id, book, names, disabled, send }}
           pending={plan.pending.find((c) => c.module === id)}
           round={live.round}
@@ -225,18 +252,27 @@ export default function Implementation({ live, submit, saving, status }) {
             implementation is complete.
           </p>
           {plan.services.map((service) => {
-            const pending = plan.pending.some((c) => c.module === "service" && c.target === service.product);
+            const needsHost = plan.hosting?.databases.includes(service.product);
+            const pending = plan.pending.find((c) => c.module === "service" && c.target === service.product);
+            const host = needsHost ? pending?.host ?? hosts[service.product] ?? defaultHost(plan.hosting) : "";
+            const activeHost = plan.hosting?.workloads[service.product];
             return (
               <div key={service.product} className="im-service">
                 <strong>{names[service.product]}</strong>
+                {activeHost && <span>Hosted on {names[activeHost]}</span>}
+                {pending && host && <span>Planned host · {names[host]}</span>}
+                {needsHost && !pending && !service.active && service.ready <= live.round && (
+                  <HostPicker hosting={plan.hosting} {...{ names, disabled }} value={host}
+                    change={(h) => setHosts({ ...hosts, [service.product]: h })} />
+                )}
                 {service.active ? (
                   "Deployed in round " + service.active
                 ) : service.ready > live.round ? (
                   "Ready in round " + service.ready
                 ) : (
                   <button
-                    disabled={disabled}
-                    onClick={() => send("service", service.product, pending ? null : "activate")}
+                    disabled={disabled || (needsHost && !pending && !host)}
+                    onClick={() => send("service", service.product, pending ? null : "activate", {}, pending ? undefined : host)}
                   >
                     {pending ? "Clear plan" : "Deploy"} · {fee(service)}
                   </button>

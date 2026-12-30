@@ -54,6 +54,7 @@ def opening():
         enterprise=True,
         implementation=4,
         trained_use=os.environ.get("W14_TRAINED_USE") == "1",
+        workload_hosts=os.environ.get("W14_WORKLOAD_HOSTS") == "1",
         limited=False,
     )
     specs = [
@@ -85,6 +86,11 @@ MARKETS = [
 
 
 def plan(case, t):
+    if case == "host_inventory":
+        actions = plan("host", t)
+        if t in (7, 8):
+            actions.append(command("inventory", "custom_erp", "test" if t == 7 else "deploy"))
+        return actions
     if case.startswith("host"):
         return {
             1: [
@@ -303,7 +309,7 @@ VARIANTS = (
     + MARKETS
 )
 if __name__ == "__main__":
-    if set(sys.argv[1:]) - set(VARIANTS):
+    if set(sys.argv[1:]) - set(VARIANTS) - {"host_inventory"}:
         raise SystemExit("Unknown scenario")
     tasks = [(v, None) for v in ("base", "sales_preferences")] + [
         (v, str(i)) for v in (sys.argv[1:] or VARIANTS) for i in range(1, 7)

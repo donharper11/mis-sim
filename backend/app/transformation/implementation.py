@@ -3,7 +3,7 @@
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal
-from . import portfolio
+from . import hosting, portfolio
 from .model import DecisionError
 
 SETTING = "module_implementation"
@@ -276,6 +276,8 @@ def verify(firm):
             ):
                 fail("Repeat the comparison against current records.")
 
+    hosting.verify(state, firm)
+
 
 def initial():
     return dict(
@@ -375,6 +377,7 @@ def apply(firm, t, decisions, enabled):
         if token in seen or (action != "test" and mapping):
             fail("Choose one action per module and map fields only for a test.")
         seen.add(token)
+        hosting.apply(state, key, target, action, d.get("host"), live)
         if key == "service":
             if (
                 action != "activate"
@@ -457,6 +460,8 @@ def apply(firm, t, decisions, enabled):
 
 def allowed(book, product, cap):
     state = book.get(STATE)
+    if state and hosting.FIELD in state and not hosting.available(state, product, cap):
+        return False
     if not state or product in portfolio.HOSTS:
         return True
     if product in SERVICES:
@@ -478,11 +483,15 @@ def allowed(book, product, cap):
     return state["books"][module]["owner"] == product
 
 
-def close(firm, record, events):
+def close(firm, record, events, *, workload_hosts=False):
     book = firm.register
     t = record["round"]
     if t == 0:
         book[STATE] = initial()
+        if workload_hosts:
+            book[STATE].update(
+                bindings={}, workloads={}, offline=[], database_refresh={}
+            )
     if t < 0 or STATE not in book:
         return
     state = book[STATE]
@@ -494,6 +503,11 @@ def close(firm, record, events):
             s["trial"] = compare(book, key, s, trial["product"], trial["mapping"], t)
     verify(firm)
     record[STATE] = dict(
+        **(
+            {k: deepcopy(state[k]) for k in (hosting.FIELD, "workloads", "offline")}
+            if hosting.FIELD in state
+            else {}
+        ),
         copies={
             k: encode(k, s["owner"], current(book, k))
             for k, s in state["books"].items()
@@ -534,6 +548,8 @@ def close(firm, record, events):
 
 
 def active(state, ap_owner, product):
+    if product in portfolio.HOSTS and hosting.FIELD in state:
+        return product in state["workloads"].values()
     return (
         product in portfolio.HOSTS
         or product in state["services"]
@@ -545,7 +561,7 @@ def active(state, ap_owner, product):
 def operating_age(firm, option, t):
     """Start adoption and rollout pressure on first use after any inactive stretch."""
     state = (firm.register or {}).get(STATE)
-    if state is None or option.key in portfolio.HOSTS:
+    if state is None or (option.key in portfolio.HOSTS and hosting.FIELD not in state):
         return option.live_age(t)
     if not active(state, firm.register["owner"], option.key):
         return None
@@ -591,18 +607,27 @@ def refresh(firm, record):
     )
     if not connected or not interrupted:
         state["refresh"] = t
+    if hosting.FIELD in state:
+        refreshed = state["database_refresh"]
+        for db in sorted(portfolio.DATABASES & state["services"].keys()):
+            if hosting.available(state, db, None) and (
+                not connected or not interrupted
+            ):
+                refreshed[db] = t
+        record[STATE]["database_refresh"] = dict(refreshed)
     record[STATE]["refresh"] = state.get("refresh", 0)
     record[STATE]["route"] = (
         "delayed" if connected and interrupted else delivery["route"]
     )
 
 
-def view(firm, commands, history):
+def view(firm, commands, history, period=None):
     from .implementation_evidence import observe
 
     book = firm.register
     state = book[STATE]
     result = dict(
+        **hosting.view(firm, period or book["period"] + 1),
         books={},
         services=[],
         history=[],
@@ -620,8 +645,11 @@ def view(firm, commands, history):
         spec = BOOKS[key]
         trial = s["trial"]
         result["books"][key] = dict(
-            **({"contract_cents":result["outcomes"][-1]["contract_cents"]}
-               if result["outcomes"] and "contract_cents" in result["outcomes"][-1] else {}),
+            **(
+                {"contract_cents": result["outcomes"][-1]["contract_cents"]}
+                if result["outcomes"] and "contract_cents" in result["outcomes"][-1]
+                else {}
+            ),
             compatible=[
                 p for p in spec.products if p not in s["retired"] and p != s["owner"]
             ],
@@ -670,6 +698,13 @@ def scope_info(record, scope):
         if key in portfolio.ERP:
             return None
         remote = key in REPORTING
+        if key in state.get("database_refresh", {}):
+            period = state["database_refresh"][key]
+            return dict(
+                period=period,
+                tables=list(spec.tables),
+                route="delayed" if period < record["round"] else state["route"],
+            )
         return dict(
             period=state["refresh"] if remote else record["round"],
             tables=list(spec.tables),

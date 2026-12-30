@@ -85,7 +85,7 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
         elif op in ("model_ap_staff", "model_ap_lifecycle", "model_stock_count", "model_collections", "model_guide_access"):
             first.append({op.removeprefix("model_"): command["choice"]})
         elif op == "model_implementation":
-            first.append({"implementation": {k: command[k] for k in ("module", "choice", "target", "mapping")}})
+            first.append({"implementation": {k: command[k] for k in ("module", "choice", "target", "mapping", "host") if k in command}})
         elif op == "model_ap_parallel":
             first.append({"ap_parallel": command["choice"], "host": command.get("target")})
         elif op == "model_ap_transfer":

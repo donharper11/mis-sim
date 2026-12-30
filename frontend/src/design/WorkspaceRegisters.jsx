@@ -160,7 +160,7 @@ export function ScopedProduct({ product, props, period, open }) {
             <div className="wd-scroll">
               <div className="wd-sync">
                 {snapshot.route === "delayed"
-                  ? "Update interrupted · Last successful copy"
+                  ? snapshot.through_round === 0 ? "Update interrupted · Inherited records" : "Update interrupted · Last successful copy"
                   : snapshot.route === "integration"
                     ? "Integrated feed"
                     : snapshot.route === "file"
@@ -170,6 +170,7 @@ export function ScopedProduct({ product, props, period, open }) {
               </div>
               {tab === "overview" ? (
                 <Portfolio
+                  plan={implementations}
                   product={product}
                   data={data}
                   period={snapshot.through_round}
