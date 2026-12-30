@@ -16,7 +16,7 @@ from typing import Any
 from app.transformation.ledger import Ledger
 from app.transformation import market_evidence, hosting, measured, training_audience, implementation, operating_value, economics
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
-from app.transformation import competition_scoring as scoring, strategic_alignment
+from app.transformation import competition_scoring as scoring, strategic_alignment, family_priorities
 from app.transformation.model import DecisionError
 
 EPS = 1e-9
@@ -1321,6 +1321,10 @@ def _option_strategy_fit(pack: dict[str, Any], firm: FirmState, option: OptionSt
 
 def _combined_option_multiplier(pack: dict[str, Any], firm: FirmState, option: OptionState,
                                 objective_mult: float, round_no: int) -> tuple[float, float]:
+    if pack.get(operations.FAMILY_PRIORITIES):
+        return family_priorities.multiplier(
+            family_priorities.role(firm.strategy, option.key), objective_mult,
+            round_no <= firm.strategy_disruption_until)
     c = pack["constants"]["coherence"]
     strategy_fit = _option_strategy_fit(pack, firm, option)
     option_mult = float(c["option_mult_base"]) + float(c["option_mult_span"]) * strategy_fit
@@ -1717,6 +1721,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             option_offers[opt.key] = offer
             option_meta[opt.key] = {"strategy_fit": strategy_fit, "combined_mult": mult,
                                     "capture": capture, "offer": offer}
+            if pack.get(operations.FAMILY_PRIORITIES):
+                priority = family_priorities.role(team.strategy, opt.key)
+                option_meta[opt.key].update(family=family_priorities.FAMILY[opt.key], priority=priority)
+                if priority != "Primary":
+                    continue
             if pack.get(operations.STRATEGIC_ALIGNMENT) and t > 0 and offer:
                 match = strategic_alignment.match(pack, team, opt.key, strategy_fit, t, deliveries[team.key])
                 if match:
@@ -2845,6 +2854,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.FAMILY_PRIORITIES: True} if section.pack.get(operations.FAMILY_PRIORITIES) else {}),
         **({operations.STRATEGIC_ALIGNMENT: True} if section.pack.get(operations.STRATEGIC_ALIGNMENT) else {}),
         **({operations.OPERATING_RETURNS: True} if section.pack.get(operations.OPERATING_RETURNS) else {}),
         **({operations.ERP_SHARING: True} if section.pack.get(operations.ERP_SHARING) else {}),
@@ -2867,6 +2877,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.FAMILY_PRIORITIES) != pack.get(operations.FAMILY_PRIORITIES):
+        raise DecisionError("Family priorities cannot change during a simulation.")
     if state.get(operations.STRATEGIC_ALIGNMENT) != pack.get(operations.STRATEGIC_ALIGNMENT):
         raise DecisionError("Strategic alignment cannot change during a simulation.")
     if state.get(operations.OPERATING_RETURNS) != pack.get(operations.OPERATING_RETURNS):

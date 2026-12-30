@@ -292,6 +292,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
                 assert "module migration v4" in report["comparison_group"]
+                assert "family priorities v1" in report["comparison_group"]
                 assert "strategic alignment v1" in report["comparison_group"]
                 assert "operating returns v1" in report["comparison_group"]
                 assert "ERP sharing v1" in report["comparison_group"]
@@ -319,6 +320,8 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 alignment = page.locator(".se-alignment")
                 await alignment.locator("summary").click(timeout=5000)
                 assert "Round 10" in await alignment.inner_text()
+                assert "Hosting · Shared · 1.00×" in await alignment.inner_text()
+                assert "Data infrastructure · Shared · 1.00×" in await alignment.inner_text()
                 await alignment.locator("summary").click()
                 index = page.locator(".se-index:not(.se-alignment)")
                 await index.locator("summary").click(timeout=5000)

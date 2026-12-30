@@ -25,6 +25,7 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+FAMILY_PRIORITIES = "family_priorities_v1"
 STRATEGIC_ALIGNMENT = "strategic_alignment_v1"
 OPERATING_RETURNS = "operating_returns_v1"
 ERP_SHARING = "erp_sharing_v1"
@@ -164,12 +165,15 @@ def for_instance(content, instance):
                      implementation=settings.get("module_implementation", 0),
                      trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False),
                      market_rules=settings.get(market_evidence.SETTING, False),
+                     family_priorities=settings.get(FAMILY_PRIORITIES, False),
                      strategic_alignment=settings.get(STRATEGIC_ALIGNMENT, False),
                      operating_returns=settings.get(OPERATING_RETURNS, False),
                      erp_sharing=settings.get(ERP_SHARING, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False):
+    if type(family_priorities) is not bool or (family_priorities and not strategic_alignment):
+        raise DecisionError("Family priorities require strategic alignment.")
     if type(strategic_alignment) is not bool or (strategic_alignment and not operating_returns):
         raise DecisionError("Strategic alignment requires operating returns.")
     if type(operating_returns) is not bool or (operating_returns and not erp_sharing):
@@ -227,6 +231,8 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
             block["module_implementation"] = implementation
     if workload_hosts:
         block = dict(block, **{WORKLOAD_HOSTS: True})
+    if family_priorities:
+        block = dict(block, **{FAMILY_PRIORITIES: True})
     if strategic_alignment:
         block = dict(block, **{STRATEGIC_ALIGNMENT: True})
     if operating_returns:

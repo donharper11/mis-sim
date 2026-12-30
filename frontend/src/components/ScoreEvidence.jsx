@@ -160,10 +160,14 @@ function Alignment({ latest }) {
     <summary>Strategy and application fit · Round {latest.round}</summary>
     <p>These percentages show how much of a capability the firm can use before and after strategic alignment.
       Configuration, staff adoption and system availability limit the gain. Scorecard weights stay the same.</p>
-    {!latest.alignment.length && <p>No deployed system supplied an objective-linked capability this round.</p>}
-    {latest.alignment.map(({ product, objective, blocked, gains }) => <div key={product}>
+    {!latest.alignment.length && <p>No deployed system is available for this comparison yet.</p>}
+    {latest.alignment.map(({ product, family, priority, multiplier, objective, blocked, gains }) => <div key={product}>
       <h3>{product}{objective && " · " + objective}</h3>
-      {!objective ? <p>No matching objective. Ordinary operational benefits still apply.</p>
+      {priority && <p><strong>{family} · {priority}</strong> · {multiplier.toFixed(2)}× before adoption</p>}
+      {priority === "Shared" ? <p>The same configuration receives the same multiplier under every strategy.</p>
+        : priority === "Supporting" ? <p>The system contributes through ordinary operations.</p>
+        : priority === "Mismatch" ? <p>This family falls outside the strategy’s priorities. Its contribution is reduced and it receives no strategic gain.</p>
+        : !objective ? <p>No matching objective. Ordinary operational benefits still apply.</p>
         : blocked ? <p>{reasons[blocked] || "Required system unavailable"}. No additional benefit this round.</p>
         : !Object.keys(gains).length ? <p>No additional capability realized this round.</p>
         : <ul>{Object.entries(gains).map(([key, gain]) => {
