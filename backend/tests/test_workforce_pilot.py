@@ -17,7 +17,10 @@ from app.transformation import operations
 
 
 @asynccontextmanager
-async def _section(tmp_path, monkeypatch, *, stock=False, sales=False, people=False):
+async def _section(
+    tmp_path, monkeypatch, *, stock=False, sales=False, people=False, measured=False
+):
+    people = people or measured
     sales = sales or people
     monkeypatch.setattr(rc, "PACK", PACK)
     engine, factory, data = await rc._fixture(tmp_path)
@@ -29,6 +32,14 @@ async def _section(tmp_path, monkeypatch, *, stock=False, sales=False, people=Fa
             await conn.run_sync(
                 Base.metadata.create_all, tables=[m.__table__ for m in RUNTIME_TABLES]
             )
+        if measured:
+            from app.models.grading import GradeConfig, GradeOverride
+
+            async with engine.begin() as conn:
+                await conn.run_sync(
+                    Base.metadata.create_all,
+                    tables=[GradeConfig.__table__, GradeOverride.__table__],
+                )
         iid = data["instance"].instance_id
         a, b = data["team_a"].id, data["team_b"].id
         async with factory() as session:
@@ -82,6 +93,12 @@ async def _section(tmp_path, monkeypatch, *, stock=False, sales=False, people=Fa
                     start, headers=owner, json=dict(body, stock_pilot=False)
                 )
                 assert missing_stock.status_code == 422
+            if measured:
+                assert readiness["measured_pilot_available"]
+                body["measured_pilot"] = True
+                assert (
+                    await client.post(start, headers=owner, json=body)
+                ).status_code == 422
             if people:
                 assert readiness["people_pilot_available"]
                 body["people_pilot"] = True
@@ -102,8 +119,11 @@ async def _section(tmp_path, monkeypatch, *, stock=False, sales=False, people=Fa
                     profile = "invoice_operations_v6"
                 if people:
                     profile = "invoice_operations_v7"
+                if measured:
+                    profile = "invoice_operations_v8"
                 assert instance.settings[operations.SETTING] == profile
-            yield client, SimulationService(sync, data["runtime"]), iid, headers
+            result = client, SimulationService(sync, data["runtime"]), iid, headers
+            yield (*result, owner) if measured else result
     finally:
         sync.dispose()
         await engine.dispose()

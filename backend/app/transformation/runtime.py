@@ -167,7 +167,7 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
         except GovernanceError as exc:
             raise DecisionError(str(exc)) from exc
     profile = content.get("competition", {}).get(operations.SETTING)
-    if profile != operations.PEOPLE_PROFILE and any("guide_access" in d for d in decisions):
+    if profile not in operations.PEOPLE_PROFILES and any("guide_access" in d for d in decisions):
         raise DecisionError("Guide access requires the productivity pilot")
     if profile not in operations.SALES_PROFILES and any("collections" in d for d in decisions):
         raise DecisionError("Customer collections require the order to cash pilot")

@@ -15,6 +15,23 @@ import {
 } from "../api/client.js";
 import { errorMessage } from "../api/errors.js";
 
+// Each successive pilot adds one module to all earlier modules.
+const pilots = [
+  ["pilot", "invoice_pilot", "Invoice operations pilot · 6 systems"],
+  ["workforce", "workforce_pilot", "Invoice operations with Finance staffing and migration · 6 systems"],
+  ["stock", "stock_pilot", "Purchasing, inventory and Finance · 6 systems"],
+  ["sales", "sales_pilot", "Purchasing, inventory and order to cash · 6 systems"],
+  ["people", "people_pilot", "Company operations and employee productivity · 8 systems"],
+  ["measured", "measured_pilot", "Measured performance · 8 systems · v8"],
+];
+
+function available(key, readiness) {
+  if (!readiness?.invoice_pilot_available) return false;
+  if (key === "measured") return readiness.measured_pilot_available;
+  if (key === "people") return readiness.people_pilot_available;
+  return true;
+}
+
 function requestError(error) {
   return errorMessage(error, "Check the selected settings and try again.");
 }
@@ -75,7 +92,7 @@ export default function InstructorSetup() {
       const teamsResponse = selectedSection?.instance ? await getInstanceTeams(selectedSection.instance.instance_id) : { data: [] };
       const readiness = selectedSection?.instance ? (await apiClient.get(`/instructor/instances/${selectedSection.instance.instance_id}/start-readiness`)).data : null;
       if (serial !== loadSerial.current) return;
-      setStart((previous) => ({ ...previous, readiness, invoicePilot: previous.readiness?.instance_id === readiness?.instance_id && !!readiness?.invoice_pilot_available && previous.invoicePilot, choices: previous.readiness?.instance_id === readiness?.instance_id ? previous.choices : {}, confirm: false }));
+      setStart((previous) => ({ ...previous, readiness, invoicePilot: previous.readiness?.instance_id === readiness?.instance_id && available(previous.invoicePilot, readiness) && previous.invoicePilot, choices: previous.readiness?.instance_id === readiness?.instance_id ? previous.choices : {}, confirm: false }));
       setState((previous) => ({ ...previous, loading: false, me: meResponse.data, courses, packs: packsResponse.data, setup, courseId: selectedCourseId, sectionId: selectedSectionId, roster: rosterResponse.data, teams: teamsResponse.data, error: "" }));
       if (packsResponse.data[0]) setPackKey((previous) => previous || `${packsResponse.data[0].pack_key}@${packsResponse.data[0].pack_version}`);
     } catch (error) {
@@ -93,6 +110,8 @@ export default function InstructorSetup() {
 
   const selectedSection = useMemo(() => state.setup?.sections?.find((item) => item.id === state.sectionId), [state.setup, state.sectionId]);
   const selectedPack = state.packs.find((pack) => `${pack.pack_key}@${pack.pack_version}` === packKey);
+  const pilotIndex = pilots.findIndex(([key]) => key === start.invoicePilot);
+  const flags = Object.fromEntries(pilots.slice(0, pilotIndex + 1).map(([, flag]) => [flag, true]));
   const openingCompanyNames = start.readiness?.opening_company_names || [];
 
   async function perform(action, success) {
@@ -113,7 +132,7 @@ export default function InstructorSetup() {
       await apiClient.post(`/instructor/instances/${readiness.instance_id}/start`, {
         confirm_instance_id: readiness.instance_id,
         expected_pack_digest: readiness.pack_digest,
-        ...(start.invoicePilot && readiness.invoice_pilot_available ? { invoice_pilot: true, ...(["workforce", "stock", "sales", "people"].includes(start.invoicePilot) ? { workforce_pilot: true, stock_pilot: ["stock", "sales", "people"].includes(start.invoicePilot), sales_pilot: ["sales","people"].includes(start.invoicePilot), people_pilot: start.invoicePilot === "people" } : {}) } : {}),
+        ...flags,
         team_strategies: readiness.teams.map((team) => ({ team_id: team.team_id, strategy_key: start.choices[team.team_id] }))
       });
       setStart((previous) => ({ ...previous, confirm: false }));
@@ -320,16 +339,15 @@ export default function InstructorSetup() {
                   <select aria-label="Technology catalogue" value={start.invoicePilot || "full"}
                     onChange={e => setStart({ ...start, invoicePilot: e.target.value === "full" ? false : e.target.value })}>
                     <option value="full">Full catalogue</option>
-                    <option value="pilot">Invoice operations pilot · 6 systems</option>
-                    {start.readiness.people_pilot_available && <option value="people">Company operations and employee productivity · 8 systems</option>}
-                    <option value="sales">Purchasing, inventory and order to cash · 6 systems</option>
-                    <option value="stock">Purchasing, inventory and Finance · 6 systems</option>
-                    <option value="workforce">Invoice operations with Finance staffing and migration · 6 systems</option>
+                    {pilots.filter(([key]) => available(key, start.readiness)).map(([key, , label]) =>
+                      <option key={key} value={key}>{label}</option>)}
                   </select>
-                  {start.invoicePilot === "people" && <span className="muted-copy">Teams investigate Finance productivity and manage access to shared guides and collaboration tools.</span>}
-                  {["sales","people"].includes(start.invoicePilot) && <span className="muted-copy">Teams ship customer orders on credit, handle returns and manage collections. Cash arrives in later rounds.</span>}
-                  {["stock", "sales", "people"].includes(start.invoicePilot) && <span className="muted-copy">Warehouse records drive purchasing. Teams can count raw materials and reconcile differences before the next plan.</span>}
-                  {["workforce", "stock", "sales", "people"].includes(start.invoicePilot) && <span className="muted-copy">Finance capacity limits verification. Run both systems in parallel before switching. Unfinished work and overdue balances carry forward.</span>}
+                  {flags.measured_pilot && <span className="muted-copy">Students can trace scorecard measures to company records and review forecast errors and AI decisions.</span>}
+                  {flags.measured_pilot && start.readiness.teams.length === 1 && <strong role="note">Use solo sessions for practice. Backlogs can consume shipment capacity and leave delivery credit at zero.</strong>}
+                  {flags.people_pilot && <span className="muted-copy">Teams investigate Finance productivity and manage access to shared guides and collaboration tools.</span>}
+                  {flags.sales_pilot && <span className="muted-copy">Teams ship customer orders on credit, handle returns and manage collections. Cash arrives in later rounds.</span>}
+                  {flags.stock_pilot && <span className="muted-copy">Warehouse records drive purchasing. Teams can count raw materials and reconcile differences before the next plan.</span>}
+                  {flags.workforce_pilot && <span className="muted-copy">Finance capacity limits verification. Run both systems in parallel before switching. Unfinished work and overdue balances carry forward.</span>}
                   {start.invoicePilot && <span className="muted-copy">All teams use the same catalogue. Supplier balances carry forward. Teams decide when to transfer their records to a live ERP. The choice lasts for the section. Compare results only within this pilot.</span>}
                 </label>}
                 {start.readiness.teams.map((team) => <label key={team.team_id}>{team.name} — starting strategy
@@ -353,7 +371,7 @@ export default function InstructorSetup() {
       <div className="modal-dialog modal-body" role="dialog" aria-modal="true" aria-labelledby="start-confirm-heading" onClick={(event) => event.stopPropagation()}>
         <h3 id="start-confirm-heading">Start this simulation?</h3>
         <p>{selectedSection.section_name} · {selectedSection.instance.pack_key} · {start.readiness.total_rounds} rounds</p>
-        {start.invoicePilot && <p>Invoice operations pilot{start.invoicePilot === "sales" && " with inventory and order to cash"}{start.invoicePilot === "stock" && " with purchasing, inventory and Finance"}{start.invoicePilot === "workforce" && " with Finance staffing and migration"} · {start.invoicePilot === "people" ? "Eight systems with productivity analysis" : "Six systems"} for all teams</p>}
+        {pilotIndex >= 0 && <p>{pilots[pilotIndex][2]} for all teams</p>}
         <ul>{start.readiness.teams.map((team) => <li key={team.team_id}>{team.name}: {start.readiness.strategies.find((strategy) => strategy.key === start.choices[team.team_id])?.label}</li>)}</ul>
         <div className="modal-actions">
           <button type="button" disabled={start.pending} onClick={() => setStart((previous) => ({ ...previous, confirm: false }))}>Cancel</button>

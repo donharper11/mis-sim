@@ -152,3 +152,7 @@ P1 is checked for all 21 competitive Quellis 0.9 measures on v7. P5 covers the i
 ### Post-E6 calibration and rollout review
 
 [Release assessment and 21-measure review](../docs/company-lab/release-review.md) covers training scope, grading modes, AP controls, warehouse and sales observations, and concurrent PostgreSQL closes. Existing scores are preserved. The recommended next graded profile must correct the training audience and distinguish active coverage from implementation preparation.
+
+### E7 · Measured performance
+
+[Implementation, assumptions and classroom evidence](../docs/company-lab/measured-performance.md) · [interface](../CONTRACTS.md#measured-company-performance--e7). New sections can opt into v8 for active training coverage, change and Finance workload, AP risk and threshold comparison, pre-correction inventory evidence, delivery dates and forecasts committed before demand is known. The v7 review is retained as historical evidence. Earlier sections remain on their original rules.

@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useEffect } from "react";
 import "./ScoreEvidence.css";
+import ScoreRecords from "./ScoreRecords.jsx";
 
 const labels = {
   financial: "Financial", customer: "Customer", internal: "Internal process", learning: "Learning and growth",
@@ -16,29 +17,48 @@ function format(key, value) {
   return numeric.format(value);
 }
 
-function Measure({ row, weight }) {
+const topics = {
+  ap_match: "Invoice matching and AI control risk",
+  forecast_accuracy: "Forecast and actual demand",
+  inventory_accuracy: "Inventory discrepancies",
+  on_time: "Delivery performance",
+  trained: "Employee training",
+  change_health: "Change health",
+};
+
+function Measure({ row, weight, round, jump }) {
+  const panel = useRef(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (jump?.key !== row.key) return;
+    panel.current.open = true;
+    const summary = panel.current.querySelector("summary");
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({ block: "start" });
+  }, [jump, row.key]);
   const relative = row.key === "share" || row.key === "revenue_growth";
   const ratio = row.numerator != null && row.denominator != null;
   const value = format(row.key, row.value);
   const quotient = ratio && row.denominator !== 0 ? row.numerator / row.denominator : null;
-  return <details className="se-measure">
+  return <details ref={panel} className="se-measure" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>
       <span>{row.name}<small>{row.owner} · {value}{relative && " opening level"}</small></span>
       <strong>{points(row.points)} pts</strong>
     </summary>
     <div className="se-data">
       <h4>Where the result came from</h4>
-      <p>{row.source} · {row.kind}</p>
+      <p><strong>Source</strong> · {row.source} · {row.kind}</p>
       <p>{row.formula}</p>
       {quotient != null && <p className="se-calc">{numeric.format(row.numerator)} ÷ {numeric.format(row.denominator)} ≈ {format(row.key, quotient)}</p>}
       {ratio && row.denominator === 0 && <p>Numerator {numeric.format(row.numerator)} · Denominator 0</p>}
       {relative && <p>Current {row.key === "share" ? "market share " + percent.format(row.raw) : "revenue $" + numeric.format(row.raw) + "M"}. The opening level is 1×.</p>}
-      {row.status && <p>{row.status}</p>}
+      {row.status && <p><strong>Status</strong> · {row.status}</p>}
       <h4>How it contributed</h4>
       <p>Scored value <strong>{value}</strong>. {row.high < row.low ? "Lower" : "Higher"} is better. The scale runs from {format(row.key, row.low)} for zero credit to {format(row.key, row.high)} for full credit.</p>
       <div className="se-scale" aria-hidden="true"><span style={{ width: percent.format(row.index) }}/></div>
       <p>Scale position {percent.format(row.index)} · Measure weight {percent.format(row.weight)} · Perspective weight {percent.format(weight)}</p>
       <p className="se-calc">{percent.format(row.index)} × {percent.format(row.weight)} × {percent.format(weight)} × 100 ≈ <strong>{points(row.points)} points</strong></p>
+      {open && Array.isArray(row.details) && <ScoreRecords row={row} round={round} />}
     </div>
   </details>;
 }
@@ -47,17 +67,28 @@ function Breakdown({ evidence }) {
   const { weights, perspectives, rows } = evidence;
   const keys = Object.keys(perspectives);
   const [active, select] = useState(keys[0]);
+  const [jump, setJump] = useState(null);
+  const records = rows.filter(row => Array.isArray(row.details));
   return <div className="se-body">
+    {evidence.profile === "invoice_operations_v8" && records.length > 0 && <div className="se-topics">
+      <h3>Explore company records</h3>
+      <div>{records.map(row =>
+        <button key={row.key} type="button" onClick={() => {
+          select(row.perspective);
+          setJump({ key: row.key });
+        }}>{topics[row.key] || row.name}</button>
+      )}</div>
+    </div>}
     <p>Choose a perspective, then open a measure to see its source and calculation.</p>
     <div className="se-options" role="group" aria-label="Scorecard perspectives">
-      {keys.map(key => <button key={key} type="button" aria-pressed={active === key} onClick={() => select(key)}>
+      {keys.map(key => <button key={key} type="button" aria-pressed={active === key} onClick={() => { setJump(null); select(key); }}>
         <span>{labels[key] || key}</span>
         <strong>{points(perspectives[key] * weights[key] * 100)} pts</strong>
         <small>{percent.format(perspectives[key])} × {percent.format(weights[key])} weight</small>
       </button>)}
     </div>
     <h3 aria-live="polite">{labels[active] || active} measures</h3>
-    {rows.filter(row => row.perspective === active).map(row => <Measure key={row.key} row={row} weight={weights[active]}/>)}
+    {rows.filter(row => row.perspective === active).map(row => <Measure key={row.key} row={row} weight={weights[active]} round={evidence.round_no} jump={jump}/>)}
     <p className="se-note">Scale positions range from 0% to 100%. Points add up to the firm score out of 100. Displayed values are rounded.</p>
   </div>;
 }
@@ -76,7 +107,7 @@ export default function ScoreEvidence({ competition }) {
     <dialog key={round} className="se-dialog" aria-labelledby={title} ref={dialog}>
       <div className="se-head">
         <div>
-          <p>Balanced Scorecard · Round {round}</p>
+          <p>Balanced Scorecard · Round {round}{evidence.profile === "invoice_operations_v8" && " · v8"}</p>
           <h2 id={title}>Firm score · {points(evidence.firm_score * 100)} / 100</h2>
         </div>
         <button type="button" className="cc-button cc-button--ghost" onClick={() => dialog.current.close()}>Close</button>

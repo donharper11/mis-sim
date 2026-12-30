@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
+from app.transformation import measured
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
@@ -860,7 +861,7 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
                                                   "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "guide_access", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle"}
     access = [d.get("choice") for d in decisions if d.get("op") == "guide_access"]
     if access:
-        if (pack.get(operations.SETTING) != operations.PEOPLE_PROFILE or len(access) != 1
+        if (pack.get(operations.SETTING) not in operations.PEOPLE_PROFILES or len(access) != 1
                 or access[0] not in productivity.ACCESS):
             raise DecisionError("Choose one guide access policy in the productivity pilot.")
         firm.register["guide_access"] = access[0]
@@ -1541,6 +1542,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                     external_effects: dict[str, dict[str, Any]] | None = None) -> dict[str, dict[str, Any]]:
     pack = section.pack
     c = pack["constants"]
+    measured_enabled = pack.get(operations.SETTING) == operations.MEASURED_PROFILE
     effects_by_team = external_effects or {}
     t = section.round_no + 1
     if t > int(pack["meta"]["rounds"]):
@@ -1884,6 +1886,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             float(delta) for prow in _active_program_rows(pack, team, t)
             for key, delta in (prow.get("kpi_effects") or {}).items() if key == "visibility"
         )
+        if measured_enabled:
+            # The last closed forecast is the only evidence available to suppliers.
+            kpis["forecast_accuracy"] = team.records[-1]["kpis"]["forecast_accuracy"] if team.records else 0.35
         supplier_evidence = {
             "visibility": clamp(0.05 + 0.35 * E.get("supplier_collaboration", 0.0)
                                 + 0.25 * E.get("supplier_visibility", 0.0)
@@ -2085,7 +2090,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "total_potential": total_potential_cur,
         }
 
-    people_enabled = pack.get(operations.SETTING) == operations.PEOPLE_PROFILE
+    people_enabled = pack.get(operations.SETTING) in operations.PEOPLE_PROFILES
     sales_enabled = pack.get(operations.SETTING) in operations.SALES_PROFILES
     stock_enabled = pack.get(operations.SETTING) in operations.STOCK_PROFILES
     # 7. Production plan and supplier clearing
@@ -2096,7 +2101,10 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         kpis = team._round_kpis  # type: ignore[attr-defined]
         market = team._round_market  # type: ignore[attr-defined]
         forecast_q = kpis["forecast_accuracy"]
-        forecast = forecast_q * market["potential_sales"] + (1.0 - forecast_q) * team.last_demand
+        if measured_enabled:
+            forecast = measured.commitment(team, team.records, t) / 1000
+        else:
+            forecast = forecast_q * market["potential_sales"] + (1.0 - forecast_q) * team.last_demand
         capacity_eff = float(plant["capacity0"]) * kpis["uptime"]
         target_stock = float(plant["safety_stock"]) * forecast
         fw["backorders"] = 0.0
@@ -2297,7 +2305,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if not team.ap_version:
             unit_run -= 0.50 * (kpis["ap_match"] - 0.70)
         unit_run += 0.015 * (kpis["close_days"] - 12.0)
-        unit_run -= 2.00 * (kpis["inventory_accuracy"] - 0.85)
+        if not measured_enabled:
+            unit_run -= 2.00 * (kpis["inventory_accuracy"] - 0.85)
         unit_run += 4.912 * (kpis["turnover"] - 0.045)
         unit_run = max(0.5, unit_run) * cm
         overtime = fw.get("payables", {}).get("overtime", 0) / 100_000_000
@@ -2408,6 +2417,13 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         fw = firmware[team.key]
         kpis = team._round_kpis  # type: ignore[attr-defined]
         contribs = team._round_contribs  # type: ignore[attr-defined]
+        if measured_enabled:
+            evidence, outlook = measured.calculate(
+                pack, team, team.records, fw["units"], fw["payables"], fw["E"], t)
+            for metric, observation in evidence.items():
+                kpis[metric] = observation["value"]
+                contribs.pop(metric, None)
+            contribs["ap_match"] = {}
         score = scoring.score_record(pack, kpis, _firm_start(team))
         prev = team.records[-1] if team.records else None
         prev_score = prev["firm_score"] if prev else team.baseline_score["firm_score"]
@@ -2502,6 +2518,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "kpis": kpis, "kpi_indices": score["kpi_indices"],
             "perspectives": score["perspectives"], "firm_score": score["firm_score"],
             "rank": None, "competitive_advantage": None,
+            **({"outlook": outlook} if measured_enabled else {}),
             **({"payables": fw["payables"]} if team.ap_version else {}),
             "kpi_contributions": contribs,
             "capabilities": fw["E"], "cap_offer": fw["cap_offer"], "cap_sources": fw["cap_sources"],
@@ -2587,6 +2604,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
     section.prev_shares = new_prev_shares
     section.prev_potential = potential_cur
     section.round_no = t
+    if measured_enabled:
+        # Reconcile the candidate before the caller can publish a grade or checkpoint.
+        from .score_evidence import audit
+        for team in section.teams:
+            audit(section, team, list(enumerate(team.records, 1)))
     return records_by_team
 
 
@@ -2688,7 +2710,7 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
         if bool(firm.register) != (pack.get(operations.SETTING) in operations.CREDIT_PROFILES):
             raise DecisionError("Invoice register missing or unexpected")
         if firm.register:
-            if ("guide_access" in firm.register) != (pack.get(operations.SETTING) == operations.PEOPLE_PROFILE):
+            if ("guide_access" in firm.register) != (pack.get(operations.SETTING) in operations.PEOPLE_PROFILES):
                 raise DecisionError("Productivity profile mismatch")
             if "guide_access" in firm.register and firm.register["guide_access"] not in productivity.ACCESS:
                 raise DecisionError("Invalid guide access policy")

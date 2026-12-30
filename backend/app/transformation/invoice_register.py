@@ -61,7 +61,7 @@ def start(pack):
         ),
         **(
             {"guide_access": "shared"}
-            if pack.get(operations.SETTING) == operations.PEOPLE_PROFILE
+            if pack.get(operations.SETTING) in operations.PEOPLE_PROFILES
             else {}
         ),
         owner=LEGACY,

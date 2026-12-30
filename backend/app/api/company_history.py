@@ -77,7 +77,7 @@ async def _snapshot(
             workforce=profile in operations.WORKFORCE_PROFILES,
             stock=profile in operations.STOCK_PROFILES,
             sales=profile in operations.SALES_PROFILES,
-            people=profile == operations.PEOPLE_PROFILE,
+            people=profile in operations.PEOPLE_PROFILES,
         )
     except (
         KeyError,

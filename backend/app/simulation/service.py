@@ -422,7 +422,7 @@ class SimulationService:
             # boundary, after preview and under the existing run lock.
             if instance_row is not None:
                 from app.transformation import operations
-                if (instance_row.settings or {}).get(operations.SETTING) == operations.PEOPLE_PROFILE:
+                if (instance_row.settings or {}).get(operations.SETTING) in operations.PEOPLE_PROFILES:
                     _require_open_window(session, instance_id, round)
             sheet.commands = [_command_payload(command) for command in merged]
             sheet.revision += 1

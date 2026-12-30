@@ -13,7 +13,9 @@ WORKFORCE_PROFILE = "invoice_operations_v4"
 STOCK_PROFILE = "invoice_operations_v5"
 SALES_PROFILE = "invoice_operations_v6"
 PEOPLE_PROFILE = "invoice_operations_v7"
-SALES_PROFILES = (SALES_PROFILE, PEOPLE_PROFILE)
+MEASURED_PROFILE = "invoice_operations_v8"
+PEOPLE_PROFILES = (PEOPLE_PROFILE, MEASURED_PROFILE)
+SALES_PROFILES = (SALES_PROFILE, *PEOPLE_PROFILES)
 STOCK_PROFILES = (STOCK_PROFILE, *SALES_PROFILES)
 WORKFORCE_PROFILES = (WORKFORCE_PROFILE, *STOCK_PROFILES)
 DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
@@ -66,7 +68,7 @@ PEOPLE_PRODUCTS = {
 
 
 def products(profile):
-    return PEOPLE_PRODUCTS if profile == PEOPLE_PROFILE else PRODUCTS
+    return PEOPLE_PRODUCTS if profile in PEOPLE_PROFILES else PRODUCTS
 
 
 def supports_people(content):
@@ -144,8 +146,11 @@ def configure(content, profile):
     block = content["competition"]
     fields = content["decision_fields"]
     unlocks, options, rules, addons, definitions = {}, {}, {}, {}, {}
-    if profile == PEOPLE_PROFILE and not supports_people(content):
+    if profile in PEOPLE_PROFILES and not supports_people(content):
         raise DecisionError("This case cannot run the productivity exercise.")
+    if profile == MEASURED_PROFILE:
+        from .measured import scoring_pack
+        block = scoring_pack(block)
     catalogue = products(profile)
     for key, product in catalogue.items():
         options[key] = dict(content["options"][key], what=product.role)
@@ -212,7 +217,7 @@ def check_purchase(block, key, addons):
     if block.get(SETTING) is None:
         return
     catalogue = products(block[SETTING])
-    if block[SETTING] == PEOPLE_PROFILE and key not in catalogue:
+    if block[SETTING] in PEOPLE_PROFILES and key not in catalogue:
         raise DecisionError(
             "Choose one of the eight systems in the productivity exercise."
         )

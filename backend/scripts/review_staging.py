@@ -1,4 +1,4 @@
-"""Two concurrent v7 classrooms in a new socket-only PostgreSQL 16 cluster."""
+"""Two concurrent v7 or v8 classrooms in a new socket-only PostgreSQL 16 cluster."""
 
 import asyncio
 import os
@@ -42,7 +42,7 @@ def roster(iid):
     return range((iid - 1) * 10 + 1, iid * 10 + 1)
 
 
-async def seed(url):
+async def seed(url, measured):
     engine = create_async_engine(url)
     try:
         async with async_sessionmaker(engine, expire_on_commit=False)() as session:
@@ -135,6 +135,7 @@ async def seed(url):
                     stock_pilot=True,
                     sales_pilot=True,
                     people_pilot=True,
+                    measured_pilot=measured,
                 )
                 await session.commit()
     finally:
@@ -241,7 +242,7 @@ def validate(engine, t):
                 )
 
 
-def rehearse():
+def rehearse(measured=False):
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     with TemporaryDirectory(prefix="mis-pg-", dir="/tmp") as tmp:
@@ -302,7 +303,7 @@ def rehearse():
             finally:
                 engine.dispose()
             run(sys.executable, "-m", "alembic", "upgrade", "head")
-            asyncio.run(seed(url))
+            asyncio.run(seed(url, measured))
             close(url, 1)
             control("stop", "-m", "fast")
             start()
@@ -331,4 +332,10 @@ if __name__ == "__main__":
     for key in tuple(os.environ):
         if key.startswith("PG"):
             del os.environ[key]
-    rehearse()
+    import argparse
+
+    cli = argparse.ArgumentParser()
+    cli.add_argument(
+        "--measured", action="store_true", help="Rehearse v8 instead of v7"
+    )
+    rehearse(cli.parse_args().measured)

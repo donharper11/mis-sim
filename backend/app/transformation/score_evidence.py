@@ -2,7 +2,7 @@
 
 from math import isclose, isfinite
 
-from . import operations
+from . import measured, operations
 from .competition import _active_program_rows
 from .invoice_register import SCALE
 
@@ -390,7 +390,7 @@ def audit(section, firm, history):
     t = section.round_no
     r = history[-1][1]
     if (
-        pack.get(operations.SETTING) != operations.PEOPLE_PROFILE
+        pack.get(operations.SETTING) not in operations.PEOPLE_PROFILES
         or not t
         or [n for n, _ in history] != list(range(1, t + 1))
         or any(rec["firm"] != firm.key or rec["round"] != n for n, rec in history)
@@ -493,6 +493,30 @@ def audit(section, firm, history):
         "supplier_fill": "No requests. Full credit.",
         "inventory_turns": "No average stock. 30 with shipments, otherwise zero.",
     }
+    observations = {}
+    if pack.get(operations.SETTING) == operations.MEASURED_PROFILE:
+        observations, plan = measured.calculate(
+            pack,
+            firm,
+            [rec for _, rec in history[:-1]],
+            r["units"],
+            p,
+            r["capabilities"],
+            t,
+        )
+        if r["outlook"] != plan or any(
+            r["kpi_contributions"].get(key) for key in observations
+        ):
+            raise ValueError("Unreconciled demand plan or duplicated measured benefit")
+        check(
+            r["ops"]["forecast"],
+            observations["forecast_accuracy"]["details"][0]["Forecast units"],
+            "frozen forecast",
+        )
+        check(observations["ap_match"]["value"], ap_rate, "first-pass evidence")
+        for key, item in observations.items():
+            values[key] = item["value"]
+            pairs[key] = (item["numerator"], item["denominator"])
     rows = []
     perspectives = {}
     weights = pack["perspectives"]
@@ -508,6 +532,9 @@ def audit(section, firm, history):
     for group, items in SCALES.items():
         total = 0
         for k, (weight, low, high, owner, kind, formula, source) in items.items():
+            if k in observations:
+                kind, formula, source = measured.LABELS[k]
+                low, high = measured.BOUNDS.get(k, (low, high))
             spec = pack["kpis"][k]
             relative = {"share": "share", "revenue_growth": "revenue"}.get(k)
             if (
@@ -525,7 +552,13 @@ def audit(section, firm, history):
                 if d == 0
                 else "Current quarter"
             )
-            delta = float(deltas.get(k, 0)) if k != "ap_match" else 0
+            if k in observations:
+                status = observations[k]["status"]
+            delta = (
+                float(deltas.get(k, 0))
+                if k != "ap_match" and k not in observations
+                else 0
+            )
             if delta:
                 status += f" · external adjustment {delta:+g}"
             raw = values[k] + delta
@@ -536,6 +569,11 @@ def audit(section, firm, history):
             total += index * weight
             rows.append(
                 dict(
+                    **(
+                        {"details": observations[k]["details"]}
+                        if k in observations
+                        else {}
+                    ),
                     key=k,
                     name=spec["name"],
                     perspective=group,
@@ -560,6 +598,7 @@ def audit(section, firm, history):
     score = sum(perspectives[g] * weights[g] for g in weights)
     check(r["firm_score"], score, "firm score")
     return dict(
+        **({"profile": operations.MEASURED_PROFILE} if observations else {}),
         round_no=t,
         firm_score=score,
         perspectives=perspectives,
@@ -569,7 +608,10 @@ def audit(section, firm, history):
 
 
 def project(section, firm, history):
-    if section.pack.get(operations.SETTING) != operations.PEOPLE_PROFILE or not history:
+    if (
+        section.pack.get(operations.SETTING) not in operations.PEOPLE_PROFILES
+        or not history
+    ):
         return {}
     try:
         return {"score_evidence": audit(section, firm, history)}
