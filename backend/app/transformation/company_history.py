@@ -11,6 +11,7 @@ import re
 
 from . import (
     ap_capacity,
+    erp_routes,
     invoice_controls,
     invoice_register,
     periods,
@@ -377,6 +378,14 @@ def _project(records, team_key, workforce, stock, sales, people):
                 )
         if owner != c["owner"]:
             raise ValueError("Register owner changed without transfer")
+        if d["route"] == "native" and not erp_routes.stock_shared(
+            r.get("implementations"), owner, d["host"]
+        ):
+            raise ValueError("Shared receipts require one inventory and payables ERP")
+        if erp_routes.enabled(r.get("implementations")) and any(
+            line["receipt_path"] not in ("paper", d["route"]) for line in p["rows"]
+        ):
+            raise ValueError("Receipt path differs from the selected delivery route")
         pattern = re.compile(re.escape(team_key) + f"-{periods.code(t)}-[0-9]{{3,}}")
         unfilled = set()
         for x in p["unfilled"]:
@@ -763,13 +772,13 @@ def _stock(record, movements, opening, first=1):
         or type(row["received"]) is not int
         or not row["received"] <= row["warehouse_milli"] <= row["ordered"]
         or (
-            row["receipt_path"] == "integration"
+            row["receipt_path"] in ("integration", "native")
             and row["warehouse_milli"] != row["received"]
         )
         for row in rows
     ):
         raise ValueError("Invalid warehouse receipt")
-    route = "connected" if p["delivery"]["route"] == "integration" else "manual"
+    route = "connected" if p["delivery"]["route"] in ("integration", "native") else "manual"
     if (
         stock["period"] != p["period"]
         or stock["opening_milli"] != opening["recorded_milli"]

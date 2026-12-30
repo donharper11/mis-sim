@@ -161,7 +161,7 @@ function measures(product, data, period, invoicesByHost) {
     case "interruptions":
       return [
         ["Invoice host", invoicesByHost(ap.host), "round_results"],
-        ["Receipt route", ap.receipt_route, "round_results"],
+        ["Receipt route", ap.receipt_route === "native" ? "Shared ERP records" : ap.receipt_route, "round_results"],
         ["Copies waiting", ap.waiting, "receipt_history"],
       ];
     default:

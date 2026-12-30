@@ -2698,7 +2698,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "survival_warning": team.survival_warning,
         }
         if pack.get(implementation.SETTING):
-            implementation.close(team, record, traces[team.key].get("implementations", []), workload_hosts=pack.get(operations.WORKLOAD_HOSTS, False))
+            implementation.close(team, record, traces[team.key].get("implementations", []), workload_hosts=pack.get(operations.WORKLOAD_HOSTS, False),
+                                 erp_sharing=pack.get(operations.ERP_SHARING, False))
         records_by_team[team.key] = record
 
     team_records = [records_by_team[team.key] for team in section.teams]
@@ -2814,6 +2815,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.ERP_SHARING: True} if section.pack.get(operations.ERP_SHARING) else {}),
         **({market_evidence.SETTING: True} if section.pack.get(market_evidence.SETTING) else {}),
         **({operations.WORKLOAD_HOSTS: True} if section.pack.get(operations.WORKLOAD_HOSTS) else {}),
         **({operations.TRAINED_USE: True} if section.pack.get(operations.TRAINED_USE) else {}),
@@ -2833,6 +2835,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.ERP_SHARING) != pack.get(operations.ERP_SHARING):
+        raise DecisionError("ERP sharing cannot change during a simulation.")
     if state.get(market_evidence.SETTING) != pack.get(market_evidence.SETTING):
         raise DecisionError("Market rules cannot change during a simulation.")
     if state.get(operations.WORKLOAD_HOSTS) != pack.get(operations.WORKLOAD_HOSTS):
@@ -2871,6 +2875,8 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
                     raise DecisionError("Missing module history.")
                 if bool(pack.get(operations.WORKLOAD_HOSTS)) != (hosting.FIELD in firm.register[implementation.STATE]):
                     raise DecisionError("Missing or unexpected host assignments.")
+                if pack.get(operations.ERP_SHARING) != firm.register[implementation.STATE].get(operations.ERP_SHARING):
+                    raise DecisionError("Inconsistent ERP sharing rules.")
                 implementation.verify(firm)
             elif implementation.STATE in firm.register:
                 raise DecisionError("Unexpected module history.")

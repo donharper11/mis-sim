@@ -47,7 +47,7 @@ CORE_CASES = [
 
 
 @lru_cache
-def opening(market_rules=False):
+def opening(market_rules=False, erp_sharing=False):
     c = operations.configure(
         load_runtime_pack(PACK).transformation,
         operations.CONTROL_PROFILE,
@@ -56,6 +56,7 @@ def opening(market_rules=False):
         trained_use=market_rules or os.environ.get("W14_TRAINED_USE") == "1",
         workload_hosts=market_rules or os.environ.get("W14_WORKLOAD_HOSTS") == "1",
         market_rules=market_rules,
+        erp_sharing=erp_sharing,
         limited=False,
     )
     specs = [

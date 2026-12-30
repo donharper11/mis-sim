@@ -151,8 +151,14 @@ def settle(
     for row, g in zip(report["rows"], (g for g in goods if g[2]), strict=True):
         if (row["supplier"], row["ordered"], row["received"], row["accepted"]) != g[:4]:
             raise ValueError("Signed receipt differs from supplier delivery")
-        row["warehouse_milli"] = g[2] if row["receipt_path"] == "integration" else g[4]
-        if value is not None and row["receipt_path"] != "integration" and g[4] != g[2]:
+        row["warehouse_milli"] = (
+            g[2] if row["receipt_path"] in ("integration", "native") else g[4]
+        )
+        if (
+            value is not None
+            and row["receipt_path"] not in ("integration", "native")
+            and g[4] != g[2]
+        ):
             # Scan a throughput-limited share of discrepancies using the signed receipt.
             if (int(row["ref"].rsplit("-", 1)[-1]) * 37 + period * 17) % 100 < value[
                 "routing"
@@ -193,7 +199,9 @@ def settle(
         short_milli=shortage,
         flex_milli=spot,
         count_cost=COUNT_COST if counted else 0,
-        route="connected" if report["delivery"]["route"] == "integration" else "manual",
+        route="connected"
+        if report["delivery"]["route"] in ("integration", "native")
+        else "manual",
         received_cents=amount,
     )
     flex.update(

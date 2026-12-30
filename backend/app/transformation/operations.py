@@ -25,6 +25,7 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+ERP_SHARING = "erp_sharing_v1"
 WORKLOAD_HOSTS = "workload_hosts_v1"
 TRAINED_USE = "trained_use_v1"
 ERP = ("kingdee", "custom_erp")
@@ -160,10 +161,13 @@ def for_instance(content, instance):
                      enterprise=settings.get("enterprise_catalogue", False),
                      implementation=settings.get("module_implementation", 0),
                      trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False),
-                     market_rules=settings.get(market_evidence.SETTING, False))
+                     market_rules=settings.get(market_evidence.SETTING, False),
+                     erp_sharing=settings.get(ERP_SHARING, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False):
+    if type(erp_sharing) is not bool or (erp_sharing and not market_rules):
+        raise DecisionError("ERP sharing requires enterprise market rules.")
     if type(market_rules) is not bool or (market_rules and not workload_hosts):
         raise DecisionError("Market evidence requires enterprise workload hosting.")
     if type(workload_hosts) is not bool or (workload_hosts and implementation != 4):
@@ -215,6 +219,8 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
             block["module_implementation"] = implementation
     if workload_hosts:
         block = dict(block, **{WORKLOAD_HOSTS: True})
+    if erp_sharing:
+        block = dict(block, **{ERP_SHARING: True})
     if market_rules:
         block = dict(block, **{market_evidence.SETTING: True})
     if trained_use:

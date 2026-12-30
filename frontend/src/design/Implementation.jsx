@@ -234,6 +234,10 @@ export default function Implementation({ live, submit, saving, status }) {
         Test each register before deploying it. The current system keeps processing transactions during testing.
         Plans take effect at round close.
       </p>
+      {live.invoices.register?.delivery?.dispatch && (
+        <p>Deploy inventory with orders or supplier invoices in the same ERP to share records directly.
+          Custom ERP modules must also share a host. Separate systems need an integration platform for automatic exchange.</p>
+      )}
       {Object.entries(plan.books).map(([id, book]) => (
         <Book
           key={id}

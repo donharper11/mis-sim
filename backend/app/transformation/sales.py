@@ -2,7 +2,7 @@
 
 import math
 
-from . import fulfillment, operating_value, periods, receivables
+from . import erp_routes, fulfillment, operating_value, periods, receivables
 from .invoice_register import SCALE
 from .ledger import Ledger
 
@@ -159,14 +159,25 @@ def process(team, t, demand, price, available, delivery, value=None):
         )
     # A spreadsheet cannot supply the automated dispatch feed.
     deployed = team.register.get("implementations")
-    feed = delivery.feed and (
-        not deployed or deployed["books"]["orders"]["owner"] != "legacy"
-    )
-    issue = delivery.issue(0) if feed else None
-    if deployed and feed and issue is None:
-        host = deployed.get("workloads", {}).get("orders")
-        if host in deployed.get("offline", ()):
-            issue = host
+    if erp_routes.enabled(deployed):
+        path = erp_routes.dispatch(deployed)
+        feed = path != "file"
+        issue = (
+            erp_routes.unavailable(deployed, delivery, ("orders", "inventory"), 0)
+            if feed
+            else None
+        )
+        if path == "integration" and not issue:
+            issue = delivery.link_issue(0)
+    else:
+        feed = delivery.feed and (
+            not deployed or deployed["books"]["orders"]["owner"] != "legacy"
+        )
+        issue = delivery.issue(0) if feed else None
+        if deployed and feed and issue is None:
+            host = deployed.get("workloads", {}).get("orders")
+            if host in deployed.get("offline", ()):
+                issue = host
     team.register["sales"], report = calculate(
         team.key,
         t,
@@ -196,7 +207,12 @@ def history(records, key):
                     raise ValueError(f"Invalid work share for {name}")
         state["policy"] = s["policy"]
         feed = p["delivery"]["route"] == "integration"
-        if "implementations" in r:
+        if erp_routes.enabled(r.get("implementations")):
+            path = erp_routes.dispatch(r["implementations"])
+            feed = path != "file"
+            if path == "native" and s["interruption"] in ("failed", "delayed"):
+                raise ValueError("Shared order records do not use a connector")
+        elif "implementations" in r:
             feed = feed and r["implementations"]["books"]["orders"]["owner"] != "legacy"
         issue = s["interruption"]
         if issue is not None and (

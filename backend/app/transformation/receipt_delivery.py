@@ -3,7 +3,7 @@
 from hashlib import blake2b
 from types import SimpleNamespace
 
-from . import operations, periods, implementation
+from . import operations, periods, implementation, erp_routes
 from .model import DecisionError
 
 HOSTS = (*operations.HOSTS, "hybrid_plat")
@@ -36,7 +36,20 @@ def view(firm, t, commands):
         host=state["host"],
         hosts=hosts(firm, t),
         pending=len(state["pending"]),
-        connector=any(o.key == "integration" for o in firm.live_options(t)) and implementation.allowed(firm.register,"integration",None),
+        **(
+            dict(
+                shared_stock=erp_routes.stock_shared(
+                    firm.register["implementations"],
+                    firm.register["owner"],
+                    state["host"],
+                ),
+                dispatch=erp_routes.dispatch(firm.register["implementations"]),
+            )
+            if erp_routes.enabled(firm.register.get("implementations"))
+            else {}
+        ),
+        connector=any(o.key == "integration" for o in firm.live_options(t))
+        and implementation.allowed(firm.register, "integration", None),
         planned_host=next(
             (
                 c.get("target")
@@ -101,8 +114,7 @@ def probe(firm, t, shadow, overrides):
         live_options=firm.live_options,
     )
     path = Delivery(candidate, t, None, overrides)
-    return dict(host=path.host, route="integration" if path.feed else "file",
-                issue=path.issue(0), period=t)
+    return dict(host=path.host, route=path.path, issue=path.issue(0), period=t)
 
 
 class Delivery:
@@ -126,13 +138,20 @@ class Delivery:
         for host in HOSTS:
             if host in live:
                 self.risk[host] *= 1 - 0.75 * live[host].addons.get("security", 0) / 100
-        self.feed = (
-            self.owner != "erp" and "integration" in live and state["route"] == "auto"
-            and implementation.allowed(book,"integration",None)
+        self.modules = book.get("implementations")
+        self.native = state["route"] == "auto" and erp_routes.stock_shared(
+            self.modules, self.owner, state["host"]
         )
+        self.feed = self.native or (
+            self.owner != "erp"
+            and "integration" in live
+            and state["route"] == "auto"
+            and implementation.allowed(book, "integration", None)
+        )
+        self.path = "native" if self.native else "integration" if self.feed else "file"
         self.link_risk = (
             0.22 * (1 - 0.75 * live["integration"].addons.get("integration", 0) / 100)
-            if self.feed
+            if "integration" in live
             else 0
         )
         self.recovered = []
@@ -144,9 +163,7 @@ class Delivery:
             if issue:
                 retained.append(dict(msg, reason=issue))
             else:
-                self.recovered.append(
-                    dict(msg, via="integration" if self.feed else "file")
-                )
+                self.recovered.append(dict(msg, via=self.path))
         state["pending"] = retained
 
     def down(self, key, w):
@@ -157,9 +174,18 @@ class Delivery:
             return self.host
         if self.owner == "custom_erp" and self.down("custom_erp", w):
             return "custom_erp"
-        if self.down("stock_database", w):
+        if erp_routes.enabled(self.modules):
+            outage = erp_routes.unavailable(self.modules, self, ("inventory",), w)
+            if outage:
+                return outage
+        elif self.down("stock_database", w):
             return "stock_database"
-        if self.feed:
+        if self.path == "integration":
+            return self.link_issue(w)
+        return None
+
+    def link_issue(self, w):
+        if self.link_risk:
             score = draw(self.t, w, "integration")
             return self.overrides.get(
                 "integration",
@@ -193,11 +219,7 @@ class Delivery:
             interruption=reason,
             extra=extra,
             window=window,
-            receipt_path="paper"
-            if reason and reason != "ai_invoice"
-            else "integration"
-            if self.feed
-            else "file",
+            receipt_path="paper" if reason and reason != "ai_invoice" else self.path,
         )
 
     def finish(self, rows):
@@ -212,7 +234,7 @@ class Delivery:
             raise ValueError("Receipt copies do not reconcile")
         return dict(
             host=self.host,
-            route="integration" if self.feed else "file",
+            route=self.path,
             opening=self.opening,
             last_complete=self.state["last_complete"],
             previous_complete=self.last,

@@ -37,7 +37,7 @@ const faults = {
   kingdee: "Kingdee service unavailable", ai_invoice: "Basware unavailable",
   stock_database: "Stock database unavailable", delayed: "Receipt feed late", failed: "Connection failed",
 };
-const paths = { file: "Manual file", integration: "MuleSoft", paper: "Original documents" };
+const paths = { native: "Shared ERP records", file: "Manual file", integration: "MuleSoft", paper: "Original documents" };
 
 function ReceiptSettings({ invoices, locked, saving, submit }) {
   const data = invoices.register.delivery;
@@ -46,8 +46,11 @@ function ReceiptSettings({ invoices, locked, saving, submit }) {
     <summary>Receipt delivery · {data.route === "manual" ? "Manual file" : "Automatic when available"}</summary>
     <p>Purchasing sends stock receipts to {system(invoices, invoices.register.owner)}.
       {data.host && <> The ERP runs on {system(invoices, data.host)}.</>} {data.pending} copies await delivery.</p>
-    <p>Automatic delivery uses MuleSoft with a live ERP. Otherwise Finance imports a file.
-      {data.connector ? " If the connection fails, a manual file can bypass it while the ERP and stock database are working." : " MuleSoft is not live."}</p>
+    {data.dispatch && <p>Order dispatch · {paths[data.dispatch]}. Changing receipt delivery affects Finance only.</p>}
+    {data.shared_stock ? (
+      <p>Inventory and supplier invoices share one ERP. Automatic delivery reads receipts directly. A manual file is still available.</p>
+    ) : <p>Automatic delivery uses MuleSoft with a live ERP. Otherwise Finance imports a file.
+      {data.connector ? " If the connection fails, a manual file can bypass it while the ERP and stock database are working." : " MuleSoft is not live."}</p>}
     <div className="ap-controls">
       <select aria-label="Receipt delivery method" value={choice} disabled={locked || saving} onChange={e => setChoice(e.target.value)}>
         <option value="auto">Automatic when available</option>
@@ -78,9 +81,9 @@ function ServiceReport({ report, invoices }) {
     {affected.length > 0 && <p>Finance must check source documents before posting. These invoices missed first-pass approval. Use the Interruptions filter below to inspect them.</p>}
     <details className="ap-reference">
       <summary>Receipt history · {d.last_complete != null ? "Last complete in " + periodLabel(d.last_complete) : "No complete round yet"}</summary>
-      <p>{d.last_feed != null ? "Last complete MuleSoft delivery in " + periodLabel(d.last_feed) + "." : "No complete MuleSoft delivery recorded."} Manual imports can bring ERP records up to date while the feed is offline.</p>
+      <p>{d.last_feed != null ? "Last complete automatic delivery in " + periodLabel(d.last_feed) + "." : "No complete automatic delivery recorded."} Manual imports can bring ERP records up to date while the feed is offline.</p>
       <p>Opening queue {d.opening} · New {report.rows.filter(r => r.receipt_path === "paper").length} · Recovered {d.recovered.length} · Closing queue {d.pending.length}</p>
-      <p>Finance imports files at four minutes per ERP receipt. Recovery takes two minutes per copy through MuleSoft or six minutes by file. {report.workforce ? "See Finance workload for minutes completed and carried forward." : "Delivery work is included in Finance time above."}</p>
+      <p>Finance imports files at four minutes per ERP receipt. Recovery takes two minutes per copy with automatic delivery or six minutes by file. {report.workforce ? "See Finance workload for minutes completed and carried forward." : "Delivery work is included in Finance time above."}</p>
       <p>Each retry updates the receipt copy only. The original invoice and payment schedule stay in place.</p>
       {d.pending.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · {faults[m.reason]} · Waiting since {periodLabel(m.period)} · {units(m.quantity)} units received</p>)}
       {d.recovered.map(m => <p key={m.ref}><b>GR-{m.ref}</b> · Received in {periodLabel(m.period)} · Recovered via {paths[m.via]} · {units(m.quantity)} units received</p>)}

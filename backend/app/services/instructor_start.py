@@ -113,6 +113,7 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
     settings.pop(operations.TRAINED_USE, None)
     settings.pop(operations.WORKLOAD_HOSTS, None)
     settings.pop(market_evidence.SETTING, None)
+    settings.pop(operations.ERP_SHARING, None)
     if enterprise_catalogue:
         if not (control_pilot and operating_history and readiness.get("enterprise_available")):
             raise InvalidStart("The enterprise catalogue requires a compatible company with operating history.")
@@ -121,6 +122,7 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         settings[operations.TRAINED_USE] = True
         settings[operations.WORKLOAD_HOSTS] = True
         settings[market_evidence.SETTING] = True
+        settings[operations.ERP_SHARING] = True
     settings.pop(operations.SETTING, None)
     settings.pop(operations.LIMITED_SUPPORT, None)
     if limited_support:

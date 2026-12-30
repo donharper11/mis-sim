@@ -156,6 +156,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
 
                 async def orders():
                     await go("operations")
+                    await page.get_by_text(re.compile("Deploy inventory with orders")).wait_for()
                     book = (
                         page.locator(".im-book")
                         .filter(has_text="Customer orders")
@@ -291,6 +292,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
                 assert "module migration v4" in report["comparison_group"]
+                assert "ERP sharing v1" in report["comparison_group"]
                 assert "market evidence v1" in report["comparison_group"]
                 assert "workload hosts v1" in report["comparison_group"]
                 assert "trained use v1" in report["comparison_group"]

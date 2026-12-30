@@ -3,7 +3,7 @@
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal
-from . import hosting, portfolio
+from . import hosting, portfolio, operations
 from .model import DecisionError
 
 SETTING = "module_implementation"
@@ -483,11 +483,13 @@ def allowed(book, product, cap):
     return state["books"][module]["owner"] == product
 
 
-def close(firm, record, events, *, workload_hosts=False):
+def close(firm, record, events, *, workload_hosts=False, erp_sharing=False):
     book = firm.register
     t = record["round"]
     if t == 0:
         book[STATE] = initial()
+        if erp_sharing:
+            book[STATE][operations.ERP_SHARING] = True
         if workload_hosts:
             book[STATE].update(
                 bindings={}, workloads={}, offline=[], database_refresh={}
@@ -503,6 +505,7 @@ def close(firm, record, events, *, workload_hosts=False):
             s["trial"] = compare(book, key, s, trial["product"], trial["mapping"], t)
     verify(firm)
     record[STATE] = dict(
+        **({operations.ERP_SHARING: True} if state.get(operations.ERP_SHARING) else {}),
         **(
             {k: deepcopy(state[k]) for k in (hosting.FIELD, "workloads", "offline")}
             if hosting.FIELD in state
@@ -601,7 +604,11 @@ def refresh(firm, record):
     state = firm.register[STATE]
     t = record["round"]
     delivery = record["payables"]["delivery"]
-    connected = delivery["route"] == "integration"
+    route = delivery["route"]
+    if state.get(operations.ERP_SHARING) and route == "native":
+        # External reporting still needs a connector or a file.
+        route = "integration" if "integration" in state["services"] else "file"
+    connected = route == "integration"
     interrupted = bool(
         delivery["pending"] or record["payables"]["sales"]["interruption"]
     )
@@ -616,9 +623,7 @@ def refresh(firm, record):
                 refreshed[db] = t
         record[STATE]["database_refresh"] = dict(refreshed)
     record[STATE]["refresh"] = state.get("refresh", 0)
-    record[STATE]["route"] = (
-        "delayed" if connected and interrupted else delivery["route"]
-    )
+    record[STATE]["route"] = "delayed" if connected and interrupted else route
 
 
 def view(firm, commands, history, period=None):

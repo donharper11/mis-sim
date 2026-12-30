@@ -91,6 +91,10 @@ def process(
     controls=False,
 ):
     rows, unfilled = [], []
+    if delivery and getattr(delivery, "native", False):
+        # Shared stock evidence is limited by actual inventory tracking adoption.
+        caps = dict(caps, data_integration=caps.get("inventory_tracking", 0))
+        sources = dict(sources, data_integration=delivery.owner)
     if delivery and not delivery.feed:
         caps = {key: value for key, value in caps.items() if key != "data_integration"}
     erp = caps.get("ap_three_way_match", 0)
@@ -99,7 +103,9 @@ def process(
     collaboration = caps.get("supplier_collaboration", 0)
     threshold = (CONTROL_POLICIES if controls else POLICIES)[policy]
     cents = round(cost * 100_000_000)
-    purchases = lots(suppliers, required, cents) if receipt_lots is None else receipt_lots
+    purchases = (
+        lots(suppliers, required, cents) if receipt_lots is None else receipt_lots
+    )
     for i, lot in enumerate(purchases, 1):
         key, ordered, received, accepted = lot[:4]
         dispatched = lot[4] if receipt_lots is not None else received
