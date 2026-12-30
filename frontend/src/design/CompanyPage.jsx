@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { apiClient } from "../api/client.js";
 import DesignShell from "../components/DesignShell.jsx";
 import { mapLive } from "./marketLive.js";
+import Workspace from "./Workspace.jsx";
 import InvoiceOperations from "./InvoiceOperations.jsx";
 
 const transfers = ["model_ap_transfer", "model_ap_parallel", "model_ap_lifecycle"];
@@ -34,6 +35,13 @@ export default function CompanyPage({ view, context }) {
       expected_revision: live.revision, commands,
     });
     setSaved(response.data);
+  }
+
+  if (workspace && live?.invoices?.register?.delivery) {
+    const { team_key, industry_board } = current.competition;
+    const name = industry_board.find(team => team.is_current_team)?.name || "Company";
+    return <Workspace key={[instanceId,team_key,periods.length].join("/")} company={name}
+      instanceId={instanceId} teamId={team_key} live={live} />;
   }
 
   return <DesignShell transformation={current} activePath={"/" + view} instance={instance} dashboard={dashboard} schedule={schedule}>

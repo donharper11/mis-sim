@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const read = async path => JSON.parse(await readFile(path, "utf8"));
+const read = async (path) => JSON.parse(await readFile(path, "utf8"));
 const fixture = await read(process.argv[2]);
 const opening = await read(process.argv[3]);
 const dist = process.argv[4] || "dist";
@@ -11,16 +11,24 @@ const demos = await read("../backend/packs/quellis_transformation_090/learning/v
 const browser = await chromium.launch();
 try {
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({viewport:{width,height:850}});
+    const page = await browser.newPage({ viewport: { width, height: 850 } });
     const errors = [];
-    page.on("pageerror", e => errors.push(e.message));
+    page.on("pageerror", (e) => {
+      console.error(e);
+      errors.push(e.message);
+    });
+    page.on("console", (msg) => {
+      if (msg.type() === "error") console.error(msg.text().slice(0, 300));
+    });
     page.setDefaultTimeout(5000);
-    const view = structuredClone(fixture.view);
+    let view = structuredClone(fixture.view);
+    let history = opening;
+    let archived;
     if (!opening.history_quarters) view.competition.payables.periods = [];
     view.locked = false;
     view.revision = 0;
     const requests = [];
-    await page.route("**/*", route => {
+    await page.route("**/*", (route) => {
       const req = route.request();
       const path = new URL(req.url()).pathname;
       if (path.startsWith("/api/")) {
@@ -30,60 +38,154 @@ try {
           view.decisions = body.commands;
           view.revision++;
         }
-        const json = path.endsWith("/company-history") ? opening
-          : path.endsWith("/auth/me") ? {instance_id:1,role:"student",name:"Sample"}
-          : path.endsWith("/transformation") ? view
-          : path.endsWith("/demos") ? demos
-          : path.endsWith("/dashboard") ? {selected_team_id:1,teams:[{id:1,name:"Demo"}]}
-          : {instance_id:1,status:"active",current_round:1,total_rounds:10};
-        return route.fulfill({json});
+        const json = path.endsWith("/company-history")
+          ? new URL(req.url()).searchParams.get("through_round") === "3" && archived
+            ? archived
+            : history
+          : path.endsWith("/auth/me")
+            ? { instance_id: 1, role: "student", name: "Sample" }
+            : path.endsWith("/transformation")
+              ? view
+              : path.endsWith("/demos")
+                ? demos
+                : path.endsWith("/dashboard")
+                  ? { selected_team_id: 1, teams: [{ id: 1, name: "Demo" }] }
+                  : { instance_id: 1, status: "active", current_round: 1, total_rounds: 10 };
+        return route.fulfill({ json });
       }
-      if (path === "/applications" || path.startsWith("/assets/")) {
-        return route.fulfill({path:dist + (path === "/applications" ? "/index.html" : path)});
+      if (path === "/applications" || path === "/workspace" || path.startsWith("/assets/")) {
+        return route.fulfill({ path: dist + (!path.startsWith("/assets/") ? "/index.html" : path) });
       }
       return route.abort();
     });
     await page.goto("http://localhost/applications");
-    const link = name => page.getByRole("link",{name,exact:true}).first();
+    const link = (name) => page.getByRole("link", { name, exact: true }).first();
     await link("Workspace").waitFor();
-    assert.equal(await page.getByText("Orders and invoices",{exact:true}).count(),0);
+    assert.equal(await page.getByText("Orders and invoices", { exact: true }).count(), 0);
     await link("Workspace").click();
-    await page.getByRole("table",{name:opening.history_quarters ? /Transaction history/ : /Inherited systems/}).waitFor();
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
-    await page.getByRole("combobox",{name:"Table",exact:true}).selectOption("vendors");
-    await page.getByRole("table",{name:/Supplier register/}).waitFor();
+    const shot = async (id) => {
+      if (process.env.WORKSPACE_SHOTS)
+        await page.screenshot({ path: process.env.WORKSPACE_SHOTS + "/" + id + width + ".jpg", quality: 85 });
+    };
+    const button = (name) => page.getByRole("button", { name, exact: true }).first();
+    await page.getByRole("main", { name: "Workspace" }).waitFor();
+    await page.waitForTimeout(400);
+    await shot("home");
+    await button("Launcher").click();
+    await page.getByLabel("Find apps or tables").fill("Excel");
+    await page.getByLabel("Find apps or tables").press("Enter");
     if (opening.history_quarters) {
-      const select = page.getByRole("combobox",{name:"Closed round"});
-      assert.deepEqual(await select.locator("option").allTextContents(), ["2025 Q1","2025 Q2","2025 Q3","2025 Q4"]);
+      await page.locator(".wd-window.active th button").first().click();
+      await page.locator("th[aria-sort=ascending]").waitFor();
+    }
+    if (width > 760) {
+      await button("Maximize").click();
+      await button("Restore").click();
+    }
+    await button("Close").click();
+    if (opening.history_quarters) {
+      await button("Sage 300").click();
+      await page.getByRole("heading", { name: "Accounts receivable" }).waitFor();
+      await shot("finance");
+      await page.getByLabel("Invoice status").selectOption("Overdue");
+      await page.locator(".wd-line[aria-pressed]").first().click();
+      await button("Open Shared files").click();
+      await page.getByRole("table", { name: /Customer orders and shipments/ }).waitFor();
+      await shot("dispatch");
+      assert.ok((await page.getByRole("searchbox").last().inputValue()).startsWith("SO-"));
+      await page.locator(".wd-window.active").getByLabel("Close", { exact: true }).click();
+      await page.locator(".wd-window.active").getByLabel("Minimize").click();
+    }
+    await button("Shared files").click();
+    await page
+      .getByRole("table", { name: opening.history_quarters ? /Transaction history/ : /Inherited systems/ })
+      .waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.getByRole("combobox", { name: "Table", exact: true }).selectOption("vendors");
+    await page.getByRole("table", { name: /Supplier register/ }).waitFor();
+    if (opening.history_quarters) {
+      await page.locator(".wd-window.active").getByLabel("Minimize").click();
+      await button("Reports").click();
+      const select = page.getByRole("combobox", { name: "Closed round" });
+      assert.deepEqual(await select.locator("option").allTextContents(), [
+        "2025 Q1",
+        "2025 Q2",
+        "2025 Q3",
+        "2025 Q4",
+      ]);
       await select.selectOption("0");
-      await page.getByText("Supplier invoices · 2025 Q1",{exact:true}).waitFor();
-      await page.getByRole("combobox",{name:"Table",exact:true}).selectOption("income_statement");
-      await page.getByRole("table",{name:/Income statement/}).waitFor();
-      if (opening.tables.some(t=>t.key==="payroll")) {
-        const choose = page.getByRole("combobox",{name:"Table",exact:true});
+      await page.getByText("Supplier invoices · 2025 Q1", { exact: true }).waitFor();
+      await page.locator(".wd-window.active").getByLabel("Close", { exact: true }).click();
+      await button("Shared files").click();
+      await page.getByRole("combobox", { name: "Table", exact: true }).selectOption("income_statement");
+      await page.getByRole("table", { name: /Income statement/ }).waitFor();
+      if (opening.tables.some((t) => t.key === "payroll")) {
+        const choose = page.getByRole("combobox", { name: "Table", exact: true });
         await choose.selectOption("employees");
-        await page.getByRole("table",{name:/Employee register/}).getByRole("button",{name:/^E-/}).first().click();
-        await page.getByRole("table",{name:/Payroll and deductions/}).waitFor();
-        for (const key of ["staff_events","staffing","taxes","overhead","facilities"]) {
+        await page
+          .getByRole("table", { name: /Employee register/ })
+          .getByRole("button", { name: /^E-/ })
+          .first()
+          .click();
+        await page.getByRole("table", { name: /Payroll and deductions/ }).waitFor();
+        for (const key of ["staff_events", "staffing", "taxes", "overhead", "facilities"]) {
           await choose.selectOption(key);
-          await page.getByRole("table",{name:new RegExp(opening.tables.find(t=>t.key===key).label)}).waitFor();
+          await page
+            .getByRole("table", { name: new RegExp(opening.tables.find((t) => t.key === key).label) })
+            .waitFor();
         }
       }
-      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     }
-    assert.equal(requests.length,0);
+    assert.equal(requests.length, 0);
+    await page.locator(".wd-window.active").getByLabel("Close", { exact: true }).click();
     await link("Operations").click();
-    await page.getByText(/Finance guide access/).first().click();
-    assert.equal(await page.getByText(/Records and downloads/).count(),0);
+    await page
+      .getByText(/Finance guide access/)
+      .first()
+      .click();
+    assert.equal(await page.getByText(/Records and downloads/).count(), 0);
     await page.getByLabel("Finance guide access").selectOption("limited");
-    await page.getByRole("button",{name:"Save guide access"}).click();
+    await page.getByRole("button", { name: "Save guide access" }).click();
     await page.getByText("Guide access saved.").waitFor();
-    assert.equal(requests[0].expected_revision,0);
-    assert.equal(requests[0].commands.find(c=>c.op==="model_guide_access").choice,"limited");
-    await page.getByText("View Workspace →",{exact:true}).click();
-    await page.getByRole("table",{name:opening.history_quarters ? /Transaction history/ : /Inherited systems/}).waitFor();
-    assert.deepEqual(errors,[]);
-    console.log(width,"px · Workspace, handover, Operations and save verified");
+    assert.equal(requests[0].expected_revision, 0);
+    assert.equal(requests[0].commands.find((c) => c.op === "model_guide_access").choice, "limited");
+    await page.getByText("View Workspace →", { exact: true }).click();
+    await button("Shared files").click();
+    await page
+      .getByRole("table", { name: opening.history_quarters ? /Transaction history/ : /Inherited systems/ })
+      .waitFor();
+    if (process.argv[5]) {
+      const loadERP = async (number) => {
+        const sample = await read(process.argv[5] + number + ".json");
+        view = sample.view;
+        history = sample.opening;
+        await page.reload();
+        if (new URL(page.url()).pathname !== "/workspace") await link("Workspace").click();
+        await page.getByRole("main", { name: "Workspace" }).waitFor();
+      };
+      await loadERP(3);
+      archived = history;
+      await button("Kingdee ERP").click();
+      await page.getByRole("heading", { name: "Supplier register" }).waitFor();
+      await page.getByText(/Parallel comparison/).waitFor();
+      await loadERP(6);
+      await button("Sage archive").click();
+      await page.getByText("Archived at Round 3").waitFor();
+      await page.locator(".wd-window.active").getByLabel("Close", { exact: true }).click();
+      await button("Kingdee ERP").click();
+      await page.locator(".wd-line[aria-pressed]").first().click();
+      await page.getByRole("heading", { name: "Order to cash" }).waitFor();
+      await shot("erp");
+      await page.locator(".wd-flow button").nth(1).click();
+      await page.getByRole("table", { name: /Customer orders and shipments/ }).waitFor();
+      await page.locator(".wd-window.active").getByLabel("Close", { exact: true }).click();
+      await page.getByText("Transfer history", { exact: false }).click();
+      await page.getByRole("heading", { name: /Round 4 · Switch/ }).waitFor();
+      await shot("transfer");
+    }
+    assert.deepEqual(errors, []);
+    console.log(width, "px · Workspace, handover, Operations and save verified");
     await page.close();
   }
 } finally {

@@ -516,8 +516,8 @@ function InvoiceControls({ data }) {
   </section>;
 }
 
-function Report({ report: r, previous, invoices }) {
-  const [filter, setFilter] = useState("All");
+function Report({ report: r, previous, invoices, initialFilter }) {
+  const [filter, setFilter] = useState(initialFilter || "All");
   const [query, setQuery] = useState("");
   const name = row => invoices.suppliers[row.supplier] || (row.supplier === "flex" ? "Flex purchase" : row.supplier);
   const options = { ...filters };
@@ -601,7 +601,7 @@ function DataDictionary({ data }) {
   </details>;
 }
 
-export default function InvoiceOperations({ live, save, workspace, apiClient, instanceId, teamId }) {
+export default function InvoiceOperations({ live, save, workspace, apiClient, instanceId, teamId, initialFilter }) {
   const { invoices, locked } = live;
   const [index, setIndex] = useState(invoices.periods.length - 1);
   const [choice, setChoice] = useState(invoices.policy);
@@ -627,7 +627,7 @@ export default function InvoiceOperations({ live, save, workspace, apiClient, in
           <label>Reporting period <select aria-label="Closed round" value={index} onChange={e => setIndex(Number(e.target.value))}>
             {invoices.periods.map((p, i) => <option key={p.period} value={i}>{periodLabel(p.period)}</option>)}
           </select></label>
-          <Report key={index} report={invoices.periods[index]} previous={invoices.periods[index - 1]} invoices={invoices}/>
+          <Report key={index} initialFilter={index === invoices.periods.length - 1 ? initialFilter : undefined} report={invoices.periods[index]} previous={invoices.periods[index - 1]} invoices={invoices}/>
         </>}
       </> : <>
       {invoices.register?.sales && <CollectionsPlan data={invoices.register.sales} locked={locked} saving={saving} submit={submit}/>}

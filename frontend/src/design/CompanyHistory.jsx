@@ -94,16 +94,16 @@ function formatCell(key, value, invoices, table) {
   return typeof value === "string" ? displayName(value) : value;
 }
 
-function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }) {
+export function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds, initialTable, initialQuery = "", initialSnapshot, frozenRound, focus = false, spreadsheet = false }) {
   const url = `/instances/${instanceId}/transformation/company-history`;
-  const [through, setThrough] = useState("");
+  const [through, setThrough] = useState(frozenRound == null ? "" : String(frozenRound));
   const [lastRound, setLastRound] = useState(0);
   const [snapshot, setSnapshot] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState("loading");
   const stale = state !== "ready" || (through !== "" && Number(through) !== snapshot?.through_round);
-  const [key, setKey] = useState(invoices.periods.length ? "events" : "systems");
-  const [query, setQuery] = useState("");
+  const [key, setKey] = useState(initialTable || (invoices.periods.length ? "events" : "systems"));
+  const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [message, setMessage] = useState("");
@@ -111,6 +111,12 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
   const results = useRef(null);
 
   useEffect(() => {
+    if (through === "" && initialSnapshot && !attempt) {
+      setLastRound(initialSnapshot.through_round);
+      setSnapshot(initialSnapshot);
+      setState("ready");
+      return () => download.current?.abort();
+    }
     const request = new AbortController();
     setState("loading");
     setMessage("");
@@ -136,13 +142,14 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
       request.abort();
       download.current?.abort();
     };
-  }, [apiClient, url, teamId, through, attempt]);
+  }, [apiClient, url, teamId, through, attempt, initialSnapshot]);
 
   const table = snapshot?.tables.find(item => item.key === key) || snapshot?.tables[0];
   // Keep the document and action together in a narrow phone viewport.
   const columns = table?.key === "events"
     ? [...table.columns.filter(col => col !== "event_id"), "event_id"] : table?.columns;
-  const rows = useMemo(() => {
+  const [sort, sortBy] = useState(null);
+  const filtered = useMemo(() => {
     if (!table) return [];
     const value = normalize(query);
     if (!value) return table.rows;
@@ -161,6 +168,16 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
       normalize(row[col]).includes(value) || normalize(formatCell(col, row[col], invoices, table.key)).includes(value)
     ));
   }, [snapshot, table, query, invoices]);
+  const rows = useMemo(() => {
+    if (!sort) return filtered;
+    return [...filtered].sort((a,b) => {
+      const left = a[sort.key], right = b[sort.key];
+      const order = typeof left === "number" && typeof right === "number"
+        ? left-right : String(left ?? "").localeCompare(String(right ?? ""), undefined, { numeric:true });
+      return sort.desc ? -order : order;
+    });
+  }, [filtered,sort]);
+  const values = sort && rows.map(row=>row[sort.key]).filter(Number.isFinite);
   const start = page * PAGE;
   const sales = salesTables.includes(table?.key);
   const work = ["work_tasks", "productivity", "work_summary"].includes(table?.key);
@@ -175,7 +192,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
 
   function cell(row, col) {
     const destination = links[table.key]?.[col];
-    if (!destination || !row[col]) return formatCell(col, row[col], invoices, table.key);
+    if (focus || !destination || !row[col]) return formatCell(col, row[col], invoices, table.key);
     const target = snapshot.tables.find(t => t.key === destination);
     if (!target || !target.rows.some(item => item[col] === row[col])) return row[col];
     return <button className="co-jump" disabled={downloading} title={"Show related " + target.label.toLowerCase()} onClick={() => {
@@ -223,12 +240,12 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
 
   const retry = <button onClick={() => {
     move(0);
-    if (!snapshot) setThrough("");
+    if (!snapshot && frozenRound == null) setThrough("");
     setAttempt(n => n + 1);
   }}>Reload company data</button>;
   return <section aria-label="Company data records">
-    <div className="co-choices">
-      <label>Snapshot
+    {!focus && <div className="co-choices">
+      {frozenRound != null ? <p>Archived at {periodLabel(frozenRound)}</p> : <label>Snapshot
         <select aria-label="Snapshot" value={through} disabled={downloading || !lastRound}
           onChange={e => { move(0); setQuery(""); setKey(e.target.value === "0" ? "systems" : "events"); setState("loading"); setThrough(e.target.value); }}>
           <option value="">{lastRound ? `Latest close · Round ${lastRound}` : "Round 0 · Handover"}</option>
@@ -236,19 +253,19 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
           {Array.from({ length: Math.max(0, lastRound - 1) }, (_, i) => lastRound - i - 1).map(n =>
             <option key={n} value={n}>Through round {n}</option>)}
         </select>
-      </label>
+      </label>}
       {table && <label>Table
         <select value={table.key} disabled={downloading} onChange={e => { setKey(e.target.value); setQuery(""); move(0); }}>
           {snapshot.tables.map(t => <option key={t.key} value={t.key}>{t.label} ({t.row_count})</option>)}
         </select>
       </label>}
-    </div>
+    </div>}
     {state === "failed" && <p role="alert">Company data could not be refreshed. {snapshot && <>Showing the last available data through round {snapshot.through_round}. Downloads are paused. </>}{retry}</p>}
     {state === "loading" && <p role="status">Loading company data… {snapshot && <>Still showing data through round {snapshot.through_round}.</>}</p>}
     {!snapshot ? null :
       table && <>
-        {(!snapshot.opening || snapshot.history_quarters > 0) && snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale} finalRound={snapshot.through_round === totalRounds}/>}
-        {snapshot.history_quarters > 0 && <p>2025 Q1–Q4 show the previous management team’s results. Grading begins in Round 1. In downloads, periods −3 to 0 correspond to the four quarters of 2025.</p>}
+        {!focus && (!snapshot.opening || snapshot.history_quarters > 0) && snapshot.schema_version >= 5 && <Investigation snapshot={snapshot} disabled={stale} finalRound={snapshot.through_round === totalRounds}/>}
+        {!focus && snapshot.history_quarters > 0 && <p>2025 Q1–Q4 show the previous management team’s results. Grading begins in Round 1. In downloads, periods −3 to 0 correspond to the four quarters of 2025.</p>}
         {snapshot.opening && !snapshot.history_quarters ? <p>{table.key.startsWith("benchmark_")
           ? "The dashboard benchmark shows how this company would perform for a quarter with no new decisions. These figures do not create opening balances."
           : table.key === "quality"
@@ -256,7 +273,7 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
           : table.key === "opening_accounts"
             ? "The simulation starts a fresh ledger at handover. It carries no earlier invoices, stock or outstanding payments. The first IT grant posts at the Round 1 close."
             : "These records describe the company at handover. Use the Table menu to explore your starting position."}</p> :
-        <div className="co-summary">
+        !focus && <div className="co-summary">
           {staffing ? <>
             <span>{periodLabel(latest)} opening staff <strong>{staffing.opening}</strong></span>
             <span>Hired <strong>{staffing.additions}</strong></span>
@@ -298,10 +315,16 @@ function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalRounds }
         {sales && <p>Quantities are in units. Follow a shipment to its invoice and any collection through the selected round. Carried orders retain their original order ID.</p>}
         {table.key === "stock" && <p>Quantities are warehouse records in units. A dash in Count correction means no physical count. Compare warehouse receipts with signed receipts in Transaction history.</p>}
         {table.key === "events" && <p>Search by invoice, order, receipt or payment ID to trace its history. A transfer moves an existing balance. Add amounts only within one event type.</p>}
+        {spreadsheet && <p className="wd-formula">{sort && values.length ?
+          <>Count {values.length} · Min {formatCell(sort.key, Math.min(...values), invoices, table.key)} · Max {formatCell(sort.key, Math.max(...values), invoices, table.key)}</>
+          : "Read-only worksheet · Select a column to sort. Download CSV to edit a copy."}</p>}
         {rows.length ? <>
           <div className={snapshot.opening && !snapshot.history_quarters ? "co-grid co-opening" : "co-grid"} role="region" tabIndex={0} aria-label={table.label} ref={results}>
             <table aria-label={table.label + " through round " + snapshot.through_round}>
-              <thead><tr>{columns.map(col => <th key={col} scope="col">{columnLabel(table.key, col, snapshot.schema_version === 6)}</th>)}</tr></thead>
+              <thead><tr>{columns.map(col => <th key={col} scope="col" aria-sort={sort?.key===col ? (sort.desc?"descending":"ascending") : undefined}>
+                {spreadsheet ? <button onClick={()=>{sortBy({key:col,desc:sort?.key===col && !sort.desc});move(0);}}>
+                  {columnLabel(table.key,col,snapshot.schema_version===6)} {sort?.key===col ? (sort.desc?"↓":"↑") : "↕"}</button>
+                : columnLabel(table.key, col, snapshot.schema_version === 6)}</th>)}</tr></thead>
               <tbody>{rows.slice(start, start + PAGE).map((row, i) =>
                 <tr key={start + i}>{columns.map(col =>
                   <td key={col}>{cell(row, col)}</td>)}</tr>)}</tbody>
