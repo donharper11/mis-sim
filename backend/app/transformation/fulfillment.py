@@ -140,6 +140,7 @@ def fulfill(
     price_cents,
     connected,
     first=1,
+    value=None,
 ):
     """Allocate physical stock FIFO. Summary ordered_milli excludes opening orders."""
     firm = _token(firm)
@@ -166,6 +167,15 @@ def fulfill(
         else min(MANUAL_LIMIT, ((opening + ordered) * 94 + 99) // 100)
     )
     damage_interval = 500 if connected else 100
+    if value is not None:
+        if not connected:
+            # Local route planning still works when the automated order feed is unavailable.
+            capacity += round(
+                (min(MANUAL_LIMIT, opening + ordered) - capacity) * value["routing"]
+            )
+        damage_interval = round(
+            damage_interval * (1 + value["routing"] + 0.5 * value["learning"])
+        )
     rows, carry = [], []
     shipped = returned = 0
     for order in backlog + fresh:

@@ -44,6 +44,7 @@ These views are read-only. Product families share interfaces. A link to a report
 | W7 | Enforce record scope, provenance, freshness and interruption rules on the server and across all views and exports. | Server-scoped register, standby and product downloads. Shared reports retain company access |
 | W8 | Explain costs, effort, failures, adoption and measured outcomes. Verify the scorecard bridge across strategies and team counts. | [Matched replays and student comparison implemented](24-workspace-calibration.md) |
 | W9 | Exercise full student journeys on desktop and phone, including replay, isolation, historical access and upgrade. | [Rehearsed. Hold graded competition for balance review](25-workspace-readiness.md) |
+| W10 | Calibrate customer experience, fulfillment, recruitment and collections. Replay the competition with unchanged score weights. | [Implemented and rehearsed. Recommend an ungraded group pilot](26-operating-value.md) |
 
 ## W2–W7 implementation v1
 

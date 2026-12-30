@@ -48,7 +48,7 @@ def post(firm, t, account, category, description, amount):
     )
 
 
-def close(firm, pack, t, kpis, production, work):
+def close(firm, pack, t, kpis, production, work, value=None):
     state = firm.register["personnel"]
     if state["period"] != t - 1:
         raise ValueError("Wrong personnel opening period")
@@ -145,6 +145,12 @@ def close(firm, pack, t, kpis, production, work):
         - provision
         + cents(0.015 * (kpis["close_days"] - 12) * cm),
     }
+    if value is not None:
+        # Up to half of recruitment expense is search and screening work.
+        value["recruitment_saved_cents"] = round(
+            overhead["recruitment"] * 0.5 * value["recruiting"]
+        )
+        overhead["recruitment"] -= value["recruitment_saved_cents"]
     for category, amount in overhead.items():
         post(
             firm,

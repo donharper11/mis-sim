@@ -240,6 +240,12 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 results = page.locator(".im-results")
                 await results.locator("summary").click()
                 await results.get_by_label("Compare with").select_option("4")
+                await results.get_by_text(
+                    "Prior service reliability", exact=True
+                ).wait_for()
+                await page.set_viewport_size({"width": 390, "height": 850})
+                assert await results.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+                await page.set_viewport_size({"width": 1280, "height": 850})
                 await results.get_by_role("columnheader", name="R10").wait_for()
                 assert not errors, errors
                 outcomes = (await view(team))["competition"]["payables"][
@@ -248,7 +254,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert [r["round"] for r in outcomes] == list(range(1, 11))
                 grades = f"/api/instructor/instances/{iid}/grades"
                 report = (await client.get(grades, headers=instructor)).json()
-                assert "module migration v1" in report["comparison_group"]
+                assert "module migration v2" in report["comparison_group"]
 
                 def grade(report):
                     return next(x for x in report["teams"] if x["team_id"] == team)

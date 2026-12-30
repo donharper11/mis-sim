@@ -30,7 +30,34 @@ def observe(r):
     units = r["units"].values()
     sales = p["sales"]
     training = r["implementations"].get("training", {}).values()
+    impact = {}
+    if "operating_value" in r:
+        effects = r["operating_value"]
+        reminded = set(sales["reminded"])
+        impact = dict(
+            customer_experience=effects["experience"],
+            reliable=effects["reliable"],
+            recovered_share=effects["recovered"],
+            nps=r["kpis"]["nps"],
+            churn=r["kpis"]["churn"],
+            on_time=r["kpis"]["on_time"],
+            returned_milli=sales["returned_milli"],
+            verified_receipts=effects["verified_receipts"],
+            recruitment_cents=r["administration"]["overhead"]["recruitment"],
+            exits=r["administration"]["vacancies"],
+            recruiting_saved_cents=effects["recruitment_saved_cents"],
+            early_count=len(reminded),
+            ar_overdue_cents=sales["overdue_cents"],
+            early_cents=sum(
+                x["amount_cents"]
+                for x in sales["collections"]
+                if x["invoice_id"] in reminded
+            ),
+            uptime=r["kpis"]["uptime"],
+            downtime_cents=r["administration"]["charges"]["downtime"],
+        )
     return dict(
+        **impact,
         round=r["round"],
         project_minutes=minutes,
         project_cents=fees,

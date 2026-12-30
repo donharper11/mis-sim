@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from app.transformation.ledger import Ledger
-from app.transformation import measured, training_audience, implementation
+from app.transformation import measured, training_audience, implementation, operating_value
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
 from app.transformation import competition_scoring as scoring
 from app.transformation.model import DecisionError
@@ -368,6 +368,9 @@ def _segment_capability_signal(pack: dict[str, Any], segment_key: str, E: dict[s
                           "data_mining": 0.20, "customer_analytics": 0.20},
     }
     weights = weights_by_segment.get(segment_key, {})
+    if pack.get("module_implementation")==2:
+        # Customer records support recovery. They are not a second sales channel.
+        weights={k:w for k,w in weights.items() if k not in ("customer_360","service_case_mgmt","customer_analytics")}
     return clamp(sum(float(w) * float(E.get(cap, 0.0) or 0.0) for cap, w in weights.items()), 0.0, 1.0)
 
 
@@ -1794,7 +1797,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                              + 0.10 * E.get("supplier_visibility", 0.0)
                              + 0.08 * E.get("big_data_processing", 0.0)
                              + 0.05 * E.get("visual_analytics", 0.0), 0.0, 1.0)
-        ease = clamp(0.30 + 0.32 * E.get("customer_portal", 0.0)
+        calibrated = operating_value.enabled(pack, t) and bool(team.records)
+        portal_weight = 0.10 if calibrated else 0.32
+        ease = clamp(0.30 + portal_weight * E.get("customer_portal", 0.0)
                      + 0.26 * E.get("edi_customer", 0.0)
                      + 0.12 * E.get("process_automation", 0.0)
                      + 0.10 * E.get("enterprise_collaboration", 0.0)
@@ -1807,6 +1812,13 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         }
         service_closure, service_contrib = _frac_and_contrib(service_weights, E)
         service_attr = clamp(0.30 + 0.60 * service_closure, 0.0, 1.0)
+        if calibrated:
+            value = fw["operating_value"] = operating_value.experience(team.records[-1], E)
+            value.update(operating_value.work(E))
+            # Center service on the established market baseline at 80% reliable supply.
+            service_closure = clamp(value["experience"] - .50, 0, 1)
+            service_contrib = {}
+            service_attr = clamp(.30 + .60*(value["experience"]-.80),0,1)
         innovation = clamp(0.15 + 0.36 * E.get("digital_twin", 0.0)
                            + 0.30 * E.get("innovation_pipeline", 0.0)
                            + 0.24 * E.get("servitization", 0.0)
@@ -2260,7 +2272,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                                            raw_price * material_mult_actual,
                                            traces[team.key].get("stock_count", False), ap_inputs,
                                            customer_demand=market["demand"] if sales_enabled else None,
-                                           price=order_price)
+                                           price=order_price, value=fw.get("operating_value"))
         available_base = flex["available_base"]
         flex_up, flex_down = flex["flex_up"], flex["flex_down"]
         production, available = flex["production"], flex["available"]
@@ -2316,14 +2328,18 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         service_closure, service_contrib, _service_attr = team._round_service  # type: ignore[attr-defined]
         churn_terms: dict[str, float] = {
             "ai_churn_prediction": 0.40 * fw["E"].get("ai_churn_prediction", 0.0),
-            "customer_360": 0.30 * fw["E"].get("customer_360", 0.0),
         }
-        for cap, val in service_contrib.items():
-            churn_terms[cap] = churn_terms.get(cap, 0.0) + 0.30 * val
+        if "operating_value" not in fw:
+            churn_terms["customer_360"] = 0.30 * fw["E"].get("customer_360", 0.0)
+            for cap, val in service_contrib.items():
+                churn_terms[cap] = churn_terms.get(cap, 0.0) + 0.30 * val
         raw_churn = sum(churn_terms.values())
         frac_churn = min(1.0, raw_churn)
         scale_churn = frac_churn / raw_churn if raw_churn > 1e-12 else 0.0
-        churn_penalty = 0.02 * (1.0 - fill) + 0.008 * fw["avg_fatigue"]
+        if "operating_value" in fw:
+            churn_penalty = 0.04 * (0.80 - fw["operating_value"]["experience"]) + 0.008 * fw["avg_fatigue"]
+        else:
+            churn_penalty = 0.02 * (1.0 - fill) + 0.008 * fw["avg_fatigue"]
         kpis["churn"] = clamp(0.06 - 0.04 * frac_churn + churn_penalty, 0.02, 0.12)
         fw["contribs_churn"] = {cap: -0.04 * val * scale_churn for cap, val in churn_terms.items()
                                 if abs(val) > 1e-12}
@@ -2389,7 +2405,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if team.register and "personnel" in team.register:
             from . import administration
             fw["administration"], unit_run, fixed_conversion = administration.close(
-                team, pack, t, kpis, production, report["workforce"])
+                team, pack, t, kpis, production, report["workforce"], fw.get("operating_value"))
         elif fixed_conversion:
             _post(team, t, "Fixed conversion and downtime",
                   [("fixed_conversion", fixed_conversion), ("cash", -fixed_conversion)],
@@ -2638,6 +2654,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 "pl": pl_bridge,
                 "score": score_bridge,
             },
+            **({"operating_value":fw["operating_value"]} if "operating_value" in fw else {}),
             **({"administration": fw["administration"]} if "administration" in fw else {}),
             "ledger_entries": team.ledger.round_entries_json(t),
             "external_effects": effects_by_team.get(team.key, {}),
@@ -2768,6 +2785,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({"operating_value_version":2} if section.pack.get(implementation.SETTING)==2 else {}),
         **({operations.SETTING: section.pack[operations.SETTING]} if operations.SETTING in section.pack else {}),
         "round_no": section.round_no,
         "prev_utilities": section.prev_utilities,
@@ -2782,6 +2800,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get("operating_value_version") != (2 if pack.get(implementation.SETTING)==2 else None):
+        raise DecisionError("The operating value model cannot change during a simulation.")
     if state.get(operations.SETTING) != pack.get(operations.SETTING):
         raise DecisionError("The invoice exercise must stay the same throughout this section.")
     if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:

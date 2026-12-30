@@ -61,6 +61,30 @@ const groups = {
   ],
 };
 
+const operatingMeasures = {
+  "Customer experience · estimates": [
+    ["Prior service reliability", "reliable", pct],
+    ["Share recovered through service", "recovered_share", pct],
+    ["Customer experience", "customer_experience", pct],
+    ["Customer satisfaction (NPS)", "nps", decimal],
+    ["Customer churn", "churn", pct],
+  ],
+  "Delivery and collections": [
+    ["On-time delivery", "on_time", pct],
+    ["Damaged returns (units)", "returned_milli", (n) => (n / 1000).toFixed(3)],
+    ["Receipt discrepancies corrected", "verified_receipts"],
+    ["Invoices paid after automatic reminders", "early_count"],
+    ["Cash received a round sooner", "early_cents", cash],
+    ["Overdue customer balances", "ar_overdue_cents", cash],
+  ],
+  "Staffing and plant operations": [
+    ["Departures", "exits"],
+    ["Recruitment expense", "recruitment_cents", cash],
+    ["Estimated screening savings", "recruiting_saved_cents", cash],
+    ["Estimated uptime", "uptime", pct],
+    ["Downtime cost", "downtime_cents", cash],
+  ],
+};
 export default function ImplementationResults({ rows, history, names, actions }) {
   const [selected, set] = useState("");
   const current = rows.at(-1);
@@ -68,6 +92,7 @@ export default function ImplementationResults({ rows, history, names, actions })
   const prior = rows.slice(0, -1);
   const base = prior.find((r) => r.round === Number(selected)) || prior.at(-1);
   const comparison = base ? [base, current] : [current];
+  const calibrated = current.customer_experience != null;
   const gap = current.required_hours - current.support_hours;
   return (
     <details className="ap-reference im-results">
@@ -109,6 +134,13 @@ export default function ImplementationResults({ rows, history, names, actions })
       {current.mapping_errors > 0 && (
         <p className="im-check">Mapping failed. Correct the fields in the register above and run another test.</p>
       )}
+      {calibrated && (
+        <p>
+          Customer experience uses the previous quarter’s shipments, returns and on-time delivery. Service tools
+          can help recover dissatisfied customers. Automatic reminders can bring cash in sooner without increasing
+          revenue.
+        </p>
+      )}
       <table aria-label="Implementation results">
         <thead>
           <tr>
@@ -118,7 +150,7 @@ export default function ImplementationResults({ rows, history, names, actions })
             ))}
           </tr>
         </thead>
-        {Object.entries(groups).map(([title, fields]) => (
+        {Object.entries(calibrated ? { ...operatingMeasures, ...groups } : groups).map(([title, fields]) => (
           <tbody key={title}>
             <tr>
               <th colSpan={comparison.length + 1}>{title}</th>

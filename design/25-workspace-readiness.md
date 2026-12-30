@@ -1,5 +1,7 @@
 # W9 · Enterprise Workspace rehearsal
 
+See [W10](26-operating-value.md) for the subsequent calibration and rollout recommendation.
+
 ## Release decision
 
 Use the enterprise catalogue for instructor rehearsal and ungraded group exercises. Hold graded competition pending the balance review below. Keep earlier sessions on their original rules. Changing the grading mode alone does not resolve the advantage. W9 changes tests, rehearsal tools and documentation. It leaves the score weights and operating rules unchanged.

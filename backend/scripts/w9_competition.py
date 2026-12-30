@@ -1,6 +1,7 @@
-"""Six rival firms. Run from backend with PYTHONPATH=. python3 scripts/w9_competition.py."""
+"""Four or six rival firms. Run from backend with PYTHONPATH=. python3 scripts/w9_competition.py."""
 
 import csv
+from functools import partial
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -71,14 +72,14 @@ SCENARIOS = (
 )
 
 
-def play(args):
+def play(args, version=1, firms=6):
     rotation, limited, (common_orders, shift, delay, upgraded) = args
     raw = load_runtime_pack(PACK).transformation
     c = operations.configure(
         raw,
         operations.CONTROL_PROFILE,
         enterprise=True,
-        implementation=1,
+        implementation=version,
         limited=limited,
     )
     specs = [
@@ -88,7 +89,7 @@ def play(args):
             strategy=STRATEGIES[(i + shift) % 4],
             objectives=[],
         )
-        for i in range(6)
+        for i in range(firms)
     ]
     state, h = handover.generate(c, specs)
     s = section_from_state(dict(c["competition"], legacy_year=True), state, h)
@@ -161,6 +162,29 @@ def play(args):
                     for k, spec in s.pack["kpis"].items()
                 },
                 live_score=100 * mean(x["firm_score"] for x in live),
+                **(
+                    dict(
+                        departures=sum(x["administration"]["vacancies"] for x in live),
+                        recruitment=sum(
+                            x["administration"]["overhead"]["recruitment"] for x in live
+                        )
+                        / 100,
+                        returns=sum(
+                            x["payables"]["sales"]["returned_milli"] for x in live
+                        )
+                        / 1000,
+                        checked=sum(
+                            x["operating_value"]["verified_receipts"] for x in live
+                        ),
+                        overdue=mean(
+                            x["payables"]["sales"]["overdue_cents"] for x in live
+                        )
+                        / 100,
+                        delivered=mean(x["kpis"]["on_time"] for x in live),
+                    )
+                    if version == 2
+                    else {}
+                ),
                 connected=sum(x["payables"]["sales"]["connected"] for x in live),
                 fill=mean(x["kpis"]["fill"] for x in live),
                 net_income=sum(x["income_statement"]["net_income"] for x in rounds),
@@ -169,19 +193,23 @@ def play(args):
     return out
 
 
-def summarize(source):
+FOUR = [(True, shift, False, False) for shift in (1, 3)]
+
+
+def summarize(source, firms=6):
     """Read the full replay CSV and write a small, auditable comparison."""
     rows = list(csv.DictReader(source))
-    require(len(rows) == len(SCENARIOS) * 12 * 6, "Incomplete matrix")
+    cases = FOUR if firms == 4 else SCENARIOS
+    require(len(rows) == len(cases) * 12 * firms, "Incomplete matrix")
     writer = None
-    for shared, shift, late, upgraded in SCENARIOS:
+    for shared, shift, late, upgraded in cases:
         batch = [
             row
             for row in rows
             if (row["common_orders"], row["shift"], row["delay"], row["upgraded"])
             == (str(shared), str(shift), str(late), str(upgraded))
         ]
-        require(len(batch) == 72, "Incomplete scenario")
+        require(len(batch) == 12 * firms, "Incomplete scenario")
         for row in batch:
             total = sum(float(v) for k, v in row.items() if k.startswith("points_"))
             require(abs(total - float(row["final"])) < 1e-8, "Points do not reconcile")
@@ -193,8 +221,9 @@ def summarize(source):
                 if (r["rotation"], r["limited"]) == (str(i), str(limited))
             ]
             require(
-                len(group) == 6
-                and {(r["module"], r["product"]) for r in group} == set(PATHS),
+                len(group) == firms
+                and {(r["module"], r["product"]) for r in group}
+                == {PATHS[(i + j) % 6] for j in range(firms)},
                 "Missing rival",
             )
             for k in winners:
@@ -205,7 +234,9 @@ def summarize(source):
         for key, target in PATHS:
             rivals = [r for r in batch if r["module"] == key and r["product"] == target]
             require(
-                len({(r["seat"], r["limited"]) for r in rivals}) == 12,
+                len(rivals)
+                == len({(r["seat"], r["limited"]) for r in rivals})
+                == 2 * firms,
                 "Unbalanced rotation",
             )
             summary = dict(
@@ -224,6 +255,18 @@ def summarize(source):
                 "connected",
                 "fill",
                 "net_income",
+                *[
+                    k
+                    for k in (
+                        "departures",
+                        "recruitment",
+                        "returns",
+                        "checked",
+                        "overdue",
+                        "delivered",
+                    )
+                    if k in rivals[0]
+                ],
                 *[k for k in rivals[0] if k.startswith("points_")],
             ):
                 summary[k] = round(mean(float(r[k]) for r in rivals), 4)
@@ -236,13 +279,25 @@ def summarize(source):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--summary"]:
-        summarize(sys.stdin)
+    if sys.argv[1:] in (["--summary"], ["--summary-four"]):
+        summarize(sys.stdin, 4 if sys.argv[1] == "--summary-four" else 6)
         sys.exit(0)
+    if sys.argv[1:] not in ([], ["--calibrated"], ["--four-firm"]):
+        sys.exit(
+            "Use --summary, --summary-four, --calibrated, --four-firm or no option for W9"
+        )
     with ProcessPoolExecutor(max_workers=3) as pool:
         writer = None
         scenarios = product(range(6), (False, True), SCENARIOS)
-        for chunk in pool.map(play, scenarios):
+        firms = 4 if sys.argv[1:] == ["--four-firm"] else 6
+        if firms == 4:
+            scenarios = product(
+                range(6),
+                (False, True),
+                FOUR,
+            )
+        version = 2 if sys.argv[1:] else 1
+        for chunk in pool.map(partial(play, version=version, firms=firms), scenarios):
             if writer is None:
                 writer = csv.DictWriter(sys.stdout, fieldnames=chunk[0])
                 writer.writeheader()

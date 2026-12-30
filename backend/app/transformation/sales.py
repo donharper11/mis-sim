@@ -2,7 +2,7 @@
 
 import math
 
-from . import fulfillment, periods, receivables
+from . import fulfillment, operating_value, periods, receivables
 from .invoice_register import SCALE
 from .ledger import Ledger
 
@@ -114,7 +114,9 @@ def quantities(demand):
     return result
 
 
-def calculate(key, t, state, demand, price, available, feed, interruption, first=1):
+def calculate(
+    key, t, state, demand, price, available, feed, interruption, first=1, value=None
+):
     connected = feed and interruption is None
     orders = fulfillment.fulfill(
         key,
@@ -127,9 +129,10 @@ def calculate(key, t, state, demand, price, available, feed, interruption, first
         else round(price * SCALE),
         connected,
         first,
+        value,
     )
     money = receivables.settle(
-        key, t, orders["rows"], state["items"], state["policy"], first
+        key, t, orders["rows"], state["items"], state["policy"], first, value
     )
     next_state = dict(
         backlog=orders.pop("backlog"), items=money.pop("items"), policy=state["policy"]
@@ -140,11 +143,12 @@ def calculate(key, t, state, demand, price, available, feed, interruption, first
         policy=state["policy"],
         connected=connected,
         interruption=interruption,
+        **({"routing": value["routing"]} if value is not None else {}),
     )
     return next_state, report
 
 
-def process(team, t, demand, price, available, delivery):
+def process(team, t, demand, price, available, delivery, value=None):
     if isinstance(price, dict) and team.records:
         previous = team.records[-1]
         quoted = previous["segment_offers"]
@@ -155,7 +159,9 @@ def process(team, t, demand, price, available, delivery):
         )
     # A spreadsheet cannot supply the automated dispatch feed.
     deployed = team.register.get("implementations")
-    feed = delivery.feed and (not deployed or deployed["books"]["orders"]["owner"] != "legacy")
+    feed = delivery.feed and (
+        not deployed or deployed["books"]["orders"]["owner"] != "legacy"
+    )
     issue = delivery.issue(0) if feed else None
     team.register["sales"], report = calculate(
         team.key,
@@ -167,6 +173,7 @@ def process(team, t, demand, price, available, delivery):
         feed,
         issue,
         team.register.get("first_period", 1),
+        value,
     )
     return report
 
@@ -179,6 +186,10 @@ def history(records, key):
         p = r["payables"]
         s = p["sales"]
         stock = p["stock"]
+        if "operating_value" in r:
+            for name, share in operating_value.work(r["capabilities"]).items():
+                if r["operating_value"][name] != share:
+                    raise ValueError(f"Invalid work share for {name}")
         state["policy"] = s["policy"]
         feed = p["delivery"]["route"] == "integration"
         if "implementations" in r:
@@ -191,7 +202,10 @@ def history(records, key):
                 "server_room",
                 "onprem",
                 "cloud",
-                "kingdee", "sap", "netsuite", "hybrid_plat",
+                "kingdee",
+                "sap",
+                "netsuite",
+                "hybrid_plat",
                 "custom_erp",
                 "stock_database",
                 "failed",
@@ -213,6 +227,7 @@ def history(records, key):
             feed,
             issue,
             periods.start(records),
+            r.get("operating_value"),
         )
         if (
             s != expected

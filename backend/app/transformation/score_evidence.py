@@ -219,7 +219,7 @@ def clamp(v, low=0, high=1):
     return min(high, max(low, v))
 
 
-def model(pack, firm, record, supply, fill):
+def model(pack, firm, record, supply, fill, prior=None):
     """Rebuild proxies from effective capabilities and closing business unit state."""
     cap = record["capabilities"]
     units = record["units"]
@@ -255,6 +255,35 @@ def model(pack, firm, record, supply, fill):
         )
         / 0.60,
     )
+    calibrated = (
+        pack.get("module_implementation") == 2
+        and record["round"] > 0
+        and prior is not None
+    )
+    if calibrated:
+        # Rebuild from the prior order lines independently of the quarterly totals.
+        lines = prior["payables"]["sales"]["rows"]
+        due = sum(row["ordered_milli"] for row in lines)
+        good = sum(row["shipped_milli"] - row["returned_milli"] for row in lines)
+        reliable = good * prior["kpis"]["on_time"] / due if due else 0.8
+        recovery = (
+            (1 - reliable)
+            * effect(service_case_mgmt=0.50, customer_360=0.30, customer_portal=0.20)
+            if due
+            else 0
+        )
+        experience = reliable + recovery
+        for k, v in dict(
+            reliable=reliable,
+            recovered=recovery,
+            experience=experience,
+            recruiting=effect(recruiting=1, hr_core=0.5),
+            learning=effect(learning_mgmt=1, hr_core=0.5),
+            routing=effect(transport_management=1, inventory_tracking=0.5),
+            reminders=effect(gl_consolidation=1, budgeting_planning=0.5),
+        ).items():
+            check(record["operating_value"][k], v, k)
+        service = clamp(experience - 0.50)
     inventory = effect(
         inventory_tracking=0.60,
         master_data_mgmt=0.25,
@@ -379,6 +408,15 @@ def model(pack, firm, record, supply, fill):
         0.02,
         0.12,
     )
+    if calibrated:
+        values["churn"] = clamp(
+            0.06
+            - 0.04 * effect(ai_churn_prediction=0.40)
+            + 0.04 * (0.80 - experience)
+            + 0.008 * fatigue,
+            0.02,
+            0.12,
+        )
     return values, {
         "trust": (mean("trust") * users, users),
         "dq_index": (values["dq_index"] * len(firm.err), len(firm.err)),
@@ -391,7 +429,8 @@ def audit(section, firm, history):
     r = history[-1][1]
     if (
         pack.get(operations.SETTING) not in operations.PEOPLE_PROFILES
-        or [n for n, _ in history] != list(range(-3 if pack.get("legacy_year") else 1, t + 1))
+        or [n for n, _ in history]
+        != list(range(-3 if pack.get("legacy_year") else 1, t + 1))
         or any(rec["firm"] != firm.key or rec["round"] != n for n, rec in history)
     ):
         raise ValueError("Wrong score checkpoint")
@@ -448,7 +487,9 @@ def audit(section, firm, history):
     ordered = sum(s["want"] for s in r["suppliers"].values()) * 1000
     supply = min(1, received / ordered) if ordered else 1
     fill = shipped / due if due else 1
-    values, pairs = model(pack, firm, r, supply, fill)
+    values, pairs = model(
+        pack, firm, r, supply, fill, history[-2][1] if len(history) > 1 else None
+    )
     revenue = (sales["gross_cents"] - sales["credit_cents"]) / SCALE
     check(sales["revenue_cents"] / SCALE, revenue, "net sales")
     income = r["income_statement"]
@@ -554,6 +595,13 @@ def audit(section, firm, history):
                 if control and k == "ap_match":
                     kind, formula, source = invoice_controls.LABEL
                     low, high = 0, 1
+            if "operating_value" in r and k in ("nps", "churn"):
+                source = "Previous orders, returns and delivery performance. Service recovery is estimated."
+                formula = (
+                    "12 plus 60 times estimated experience above 50%, floored at 12"
+                    if k == "nps"
+                    else "6% adjusted for prior experience, fatigue and retention analytics"
+                )
             spec = pack["kpis"][k]
             relative = {"share": "share", "revenue_growth": "revenue"}.get(k)
             if (

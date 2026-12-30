@@ -857,7 +857,7 @@ See design/23-workspace-implementation.md and docs/workspace-catalogue.md for th
 
 ### Module implementation v1
 
-New enterprise starts pin `module_implementation=1`. An absent setting preserves the earlier exercise. The student projection under `competition.payables.implementations` includes books, services, pending commands and action history. Portfolio go_live describes technical availability. Deployed services and independent application owners also expose deployed. An ERP can own multiple registers at different times.
+New enterprise starts pin `module_implementation=2` and checkpoint `operating_value_version=2`. Existing v1 sections keep the original operating rules and untagged checkpoints. Resuming across the v2 boundary fails. Grade comparison groups include the module version. See [W10](design/26-operating-value.md) for the operating assumptions, optional result fields and replay checks. An absent setting preserves the earlier exercise. The student projection under `competition.payables.implementations` includes books, services, pending commands and action history. Portfolio go_live describes technical availability. Deployed services and independent application owners also expose deployed. An ERP can own multiple registers at different times.
 
 Submit `model_implementation` with a command key, module (orders, receivables, inventory, employees or service), target product key, choice and mapping. A test maps each required destination field ID to a source field ID. Other choices use an empty mapping. Use deploy after a reconciled close, cancel for a trial, rollback or retire for the standby product, and activate for a service. Only one action is accepted per register or service per round. Supplier invoices retain the AP command family.
 

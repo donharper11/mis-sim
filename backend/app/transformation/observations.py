@@ -142,7 +142,8 @@ def _orders(sales, opening, t, start, stop):
                 + 7 * int(key.rsplit("-", 1)[-1])
                 + 3 * t
             )
-            arrival = dispatched + timedelta(days=4 + lane % 10)
+            saved = int((lane * 37) % 100 < sales.get("routing", 0) * 100)
+            arrival = dispatched + timedelta(days=4 + lane % 10 - saved)
         shipments.append((row, accepted, promised, dispatched, arrival))
     for field in ("open_milli", "cancelled_milli"):
         _check(

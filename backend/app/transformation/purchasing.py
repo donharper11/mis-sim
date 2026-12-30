@@ -121,6 +121,7 @@ def settle(
     *,
     customer_demand=None,
     price=None,
+    value=None,
 ):
     """Issue available material, spot-buy only for flex, and release cost on sale."""
     stock = team.register["stock"]
@@ -139,16 +140,25 @@ def settle(
     sold = min(math.floor(demand * 1000 + 1e-9), available)
     if customer_demand is not None:
         customer = sales.process(
-            team, period, customer_demand, price, available, inputs["delivery"]
+            team, period, customer_demand, price, available, inputs["delivery"], value
         )
         sold = customer["shipped_milli"]
     amount = sum(g[3] for g in goods)
     report = payables.process(**inputs, cost=amount / SCALE, receipt_lots=goods)
     received = recorded = 0
+    if value is not None:
+        value["verified_receipts"] = 0
     for row, g in zip(report["rows"], (g for g in goods if g[2]), strict=True):
         if (row["supplier"], row["ordered"], row["received"], row["accepted"]) != g[:4]:
             raise ValueError("Signed receipt differs from supplier delivery")
         row["warehouse_milli"] = g[2] if row["receipt_path"] == "integration" else g[4]
+        if value is not None and row["receipt_path"] != "integration" and g[4] != g[2]:
+            # Scan a throughput-limited share of discrepancies using the signed receipt.
+            if (int(row["ref"].rsplit("-", 1)[-1]) * 37 + period * 17) % 100 < value[
+                "routing"
+            ] * 100:
+                row["warehouse_milli"] = g[2]
+                value["verified_receipts"] += 1
         received += g[2]
         recorded += row["warehouse_milli"]
     closing, variance, issue_value, cogs = physical_stock.move(

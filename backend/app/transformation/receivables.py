@@ -72,7 +72,7 @@ def _invoice(row, period):
     )
 
 
-def settle(firm, period, rows, items, policy, first=1):
+def settle(firm, period, rows, items, policy, first=1, value=None):
     """Collect only prior sales. Every fourth customer in a segment normally pays one quarter late."""
     if (
         policy not in ("standard", "followup")
@@ -82,6 +82,8 @@ def settle(firm, period, rows, items, policy, first=1):
         raise ValueError("Invalid collection policy or period")
     invoices, collections, remaining = [], [], []
     seen = set()
+    eligible = 0
+    reminded = []
     for item in items:
         _validate_invoice(item)
         lot = fulfillment.verify_ids(firm, item["period"], item, first)
@@ -91,9 +93,20 @@ def settle(firm, period, rows, items, policy, first=1):
         age = period - item["period"]
         if not item["net_cents"] or age not in (1, 2) or (age == 2 and lot % 4):
             raise ValueError("Invalid opening customer balance")
-        if policy == "standard" and age == 1 and lot % 4 == 0:
+        deferred = policy == "standard" and age == 1 and lot % 4 == 0
+        if deferred:
+            eligible += 1
+        prompt = (
+            deferred
+            and value is not None
+            and round(eligible * value["reminders"])
+            > round((eligible - 1) * value["reminders"])
+        )
+        if deferred and not prompt:
             remaining.append(dict(item))
         else:
+            if deferred:
+                reminded.append(item["invoice_id"])
             collections.append(
                 dict(
                     collection_id="RC-" + item["invoice_id"],
@@ -117,6 +130,7 @@ def settle(firm, period, rows, items, policy, first=1):
 
     result = dict(
         items=remaining,
+        **({"reminded": reminded} if value is not None else {}),
         invoices=invoices,
         collections=collections,
         opening_cents=sum(x["net_cents"] for x in items),
