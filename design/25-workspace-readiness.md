@@ -64,3 +64,19 @@ diff -u ../design/25-workspace-competition.csv /tmp/w9-summary.csv
 ```
 
 The upgrade check creates disposable legacy checkpoint files from the release commit after five rounds and compares every subsequent round record against the candidate under both support settings. It reads no production data. The competition replay checks the score bridge each close, register ownership and identical results after restoring the pre-deployment checkpoint.
+
+## Technical release record · 2026-12-30
+
+The candidate passed the technical rehearsal for an ungraded pilot. The public site remained on 5fa3935. No deployment or live database migration was performed.
+
+| Check | Result |
+|---|---|
+| Backend regression suite | Initial run had 1,550 passes, 16 skips and four failures. The four observation fixtures omitted the round on prior records. Corrected the shared helper to include each report’s period. All six observation tests passed on rerun. Production measurement code was unchanged. |
+| Separate database checks | 43 tests passed with dedicated disposable PostgreSQL databases for archive, host lifecycle, host scope and setup, covering the skipped database cases. Instructor start also used a disposable PostgreSQL database in the broad run. |
+| Additional journeys | Eleven register tests passed including the three second-ERP scenarios. The opt-in browser test passed through login, desktop and phone layouts, ZIP contents and grade export. The broad run started before the additional tests were collected. Results combine separate runs. |
+| Release checks | All 13 repository guards including the fixture matrix passed. Five frontend catalogue checks passed. Frontend lint, production build and deployment dry run passed. Vite still warns about large chunks. |
+| API and compatibility | The candidate API image started against a fresh isolated PostgreSQL 16 database. Alembic reached 20261230_0017 and the health endpoint returned 200. Both legacy V9 checkpoint continuations matched the previous release. No database model, migration or pack file changed from the public release. |
+
+The browser used Chromium at 1,280 and 390 CSS pixels. This rehearsal did not simulate a full class using the public network concurrently or test physical phones. The group exercises ran in the engine. Neither case validates classroom load capacity.
+
+For a pilot, deploy the same reviewed revision through the normal release job, verify the frontend version and API health, then start a new disposable enterprise section and check the opening registers. Retain the pre-release database and frontend backups. If rollback becomes necessary, pause any new enterprise sections first. The old server lacks the new module commands. The successful forward replay of older sections does not establish backward compatibility for newly created sections.
