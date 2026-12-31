@@ -1,0 +1,5 @@
+Mode,Mean gain,Gain count,Solo climbed,Solo new first,All changed ranks,All new winners,Climbed vs aligned
+Equal,0.0,0,0,0,0,0,3
+Aligned,1.3836021079637144,50,27,13,40,6,0
+Swapped,0.7680242816962848,45,26,13,44,8,18
+Opportunistic,2.8385731301982076,72,52,24,44,3,31
