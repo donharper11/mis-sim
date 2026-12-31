@@ -6,6 +6,7 @@ import { errorMessage } from "../api/errors.js";
 import DebriefNarration from "./DebriefNarration.jsx";
 import { DesignPageHeader } from "./DesignShell.jsx";
 import CompetitionDashboardCharts, { FirmKpiMeters, StakeholderTrends } from "./CompetitionDashboardCharts.jsx";
+import TeamScorecard from "./TeamScorecard.jsx";
 import ScoreEvidence from "./ScoreEvidence.jsx";
 import "./CompetitionCockpit.css";
 
@@ -174,6 +175,7 @@ export function CompetitionDebrief({ transformation, instanceId }) {
           <div className="cc-grid-2">
             <div>
               <h3>Score bridge</h3>
+              <WeightChange bridge={latest.bridges?.score} />
               <p className="cc-muted">Previous {pct(latest.bridges?.score?.previous_score ?? competition.baseline?.opening_index ?? competition.baseline?.common_index)} → current {pct(latest.firm_score)} ({signed(latest.bridges?.score?.delta || 0, 4)}).</p>
               <table className="cc-table cc-table--numbers">
                 <thead><tr><th>Perspective</th><th>Contribution to score change</th></tr></thead>
@@ -466,6 +468,13 @@ function OrientationModal({ onClose, budgetText }) {
   );
 }
 
+function WeightChange({ bridge }) {
+  if (bridge?.weight_effect == null) return null;
+  return <p>Changing the weights at previous KPI levels contributed {signed(100 * bridge.weight_effect, 2)} points.
+    KPI changes at the new weights contributed {signed(100 * (bridge.delta - bridge.weight_effect), 2)} points.
+    The breakdown includes both effects.</p>;
+}
+
 function StrategyFitPanel({ competition, transformation, instanceId, onData }) {
   const fit = competition.strategy_fit || {};
   const catalog = competition.strategy_catalog || [];
@@ -620,7 +629,7 @@ function StrategyFitPanel({ competition, transformation, instanceId, onData }) {
       {notice ? <p className="cc-notice" role="status">{notice}</p> : null}
       <h3>Why strategy matters</h3>
       <p className="cc-muted">
-        Your strategy does not change the scorecard weights. It changes which customers you attract, how well each
+        Set weights separately on the <a href="/scorecard">Balanced scorecard</a> through round 2. Strategy changes which customers you attract, how well each
         objective and system fits, how your commercial team prices, and how strongly capabilities turn into results.
         A mismatched objective or portfolio weakens the effect of every purchase.
       </p>
@@ -642,10 +651,10 @@ export function IndustryBoard({ competition }) {
   const profiledCount = teamRows.filter((row) => row.opening_profile).length;
   const genericCount = teamRows.length - profiledCount;
   const boardNote = profiledCount === 0
-    ? "Same balanced scorecard for every firm. Every team starts from the neutral opening portfolio on the shared scorecard scales and weights."
+    ? "All teams use the same KPIs. Every team starts from the neutral opening portfolio on the shared KPI scales."
     : genericCount === 0
-      ? "Same balanced scorecard for every firm. Each company's opening index reflects its own segment positions, products, price points, revenues and cost structures; identical starting profiles begin level."
-      : "Same balanced scorecard for every firm. Named companies open with their own segment positions, products, price points, revenues and cost structures; generic teams use the neutral opening portfolio.";
+      ? "All teams use the same KPIs. Each company's opening index reflects its own segment positions, products, price points, revenues and cost structures; identical starting profiles begin level."
+      : "All teams use the same KPIs. Named companies open with their own segment positions, products, price points, revenues and cost structures; generic teams use the neutral opening portfolio.";
   return (
     <section className="cc-card" aria-label="Industry board">
       <div className="cc-head-row">
@@ -685,7 +694,7 @@ export function IndustryBoard({ competition }) {
         </table>
       </div>
       <p className="cc-muted cc-small">
-        Scores and standing use the same scorecard scales and weights for every firm, measured from each firm&apos;s own opening position.
+        All firms use the same KPI scales. Teams choose their perspective weights through round 2.
       </p>
     </section>
   );
@@ -870,6 +879,7 @@ function ScoreExplanation({ competition, record, onKind }) {
       <p className="cc-muted">
         Firm score {pct(latest.firm_score)} (previous {pct(bridge.previous_score)}; change {signed(bridge.delta, 4)}).
       </p>
+      <WeightChange bridge={bridge} />
       <div className="cc-bridge-cards">
         {Object.entries(bridge.perspective_contributions || {}).map(([key, value]) => (
           <article key={key} className="cc-bridge-card">
@@ -1231,6 +1241,8 @@ export default function CompetitionCockpit({ view, context }) {
   }, [active?.enabled, active?.team_key, instanceId]);
 
   if (!active?.enabled) return null;
+  if (view === "scorecard") return <TeamScorecard key={active.team_key + "/" + active.round + "/" + localView.revision}
+    data={localView} instanceId={instanceId} onSave={setLocalView} />;
   if (!["dashboard", "strategy"].includes(view)) return null;
 
   const dismissOrientation = () => {

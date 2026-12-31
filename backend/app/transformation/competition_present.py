@@ -1,6 +1,7 @@
 """Student-facing competitive payload (baseline, industry board, stakeholder strip, bridges)."""
 from __future__ import annotations
 
+from app import scorecard_weights
 import copy
 from typing import Any
 
@@ -534,6 +535,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "round_rank": record["round_rank"],
             "cumulative_score": record["cumulative_score"],
             "competitive_advantage": record.get("competitive_advantage"),
+            "weight_effect": (record.get("bridges") or {}).get("score", {}).get("weight_effect"),
+            "perspective_weights": record.get("perspective_weights", block["perspectives"]),
             "perspectives": record.get("perspectives"),
             "kpis": record.get("kpis"),
             "kpi_indices": record.get("kpi_indices"),
@@ -555,6 +558,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "round_rank": latest["round_rank"],
             "cumulative_score": latest["cumulative_score"],
             "competitive_advantage": latest.get("competitive_advantage"),
+            "perspective_weights": latest.get("perspective_weights", block["perspectives"]),
             "perspectives": latest.get("perspectives"),
             "kpis": latest.get("kpis"),
             "kpi_indices": latest.get("kpi_indices"),
@@ -679,9 +683,15 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "history_quarters": len(inherited),
         "score_trend": score_trend,
         "share_trend": share_trend,
+        "scorecard": {
+            "weights": next((c["weights"] for c in commands if c.get("op") == "model_bsc"),
+                            firm.bsc or {k: round(v * 100) for k, v in block["perspectives"].items()}),
+            "lock_round": scorecard_weights.LOCK_ROUND,
+            "locked": completed or not 1 <= round_number < scorecard_weights.LOCK_ROUND,
+        },
         "common_yardstick": {
             "perspectives": block["perspectives"],
-            "note": "Every firm is scored on the same balanced-scorecard scales and weights; strategy and objectives act through fit, coherence and market outcomes.",
+            "note": "All firms use common KPI scales. Teams can set perspective weights through round 2.",
         },
         "baseline": baseline,
         "industry_board": board,

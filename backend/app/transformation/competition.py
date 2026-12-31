@@ -8,6 +8,7 @@ common-yardstick BSC with attribution bridges.
 """
 from __future__ import annotations
 
+from app import scorecard_weights
 import copy
 import math
 from dataclasses import asdict, dataclass, field
@@ -76,6 +77,7 @@ class FirmState:
     is_incumbent: bool = False
     strategy: str = "cost_leadership"
     objectives: list[str] = field(default_factory=list)
+    bsc: dict[str, int] = field(default_factory=dict)
     focus_segment: str | None = None
     assurance_launch: str = "full"
     budget_left: float = 0.0
@@ -793,6 +795,8 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
         return item
     if "strategy" in d:
         return dict(op="strategy", **{k: d[k] for k in ("strategy", "focus_segment", "assurance_launch") if k in d})
+    if "bsc" in d:
+        return {"op": "bsc", "bsc": d["bsc"]}
     if "objectives" in d:
         return {"op": "objectives", "objectives": list(d.get("objectives") or [])}
     if "hire" in d:
@@ -864,6 +868,14 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     _post(firm, round_no, "Board transformation grant", [("cash", grant), ("contributed_capital", -grant)],
           "financing", "transformation_grant")
 
+    cards = [d.get("bsc") for d in decisions if d.get("op") == "bsc"]
+    if cards:
+        if not 1 <= round_no < scorecard_weights.LOCK_ROUND:
+            raise DecisionError("Scorecard weights are locked from round 3.")
+        if len(cards) != 1 or not scorecard_weights.valid(cards[0]):
+            raise DecisionError("Choose one scorecard with four whole percentages totaling 100.")
+        firm.bsc = dict(cards[0])
+        trace["bsc"] = dict(firm.bsc)
     strategies = [d for d in decisions if d.get("op") == "strategy"]
     objectives_dec = [d for d in decisions if d.get("op") == "objectives"]
     data_decisions = [d for d in decisions if d.get("op") == "data"]
@@ -871,7 +883,7 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     hire_decisions = [d for d in decisions if d.get("op") == "hire"]
     program_decisions = [d for d in decisions if d.get("op") == "program"]
     buy_decisions = [d for d in decisions if d.get("op") == "buy"]
-    unknown = {d.get("op") for d in decisions} - {"strategy", "objectives", "data", "train_existing",
+    unknown = {d.get("op") for d in decisions} - {"bsc", "strategy", "objectives", "data", "train_existing",
                                                   "hire", "program", "buy", "ap_policy", "ap_transfer", "ap_route", "guide_access", "collections", "stock_count", "ap_staff", "ap_parallel", "ap_lifecycle", "implementation"}
     events = implementation.apply(firm, round_no, decisions, pack.get(implementation.SETTING))
     if events:
@@ -2674,18 +2686,26 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             # handover quarter. Keep the initial demand seed for forecast replay.
             team.start_share = kpis["share"]
             team.start_revenue = kpis["revenue_growth"]
-        score = scoring.score_record(pack, kpis, _firm_start(team))
+        defaults = pack["perspectives"]
+        weights = scorecard_weights.fractions(team.bsc, defaults) if team.bsc else defaults
+        score = scoring.score_record(dict(pack, perspectives=weights), kpis, _firm_start(team))
         prev = team.records[-1] if team.records else None
         prev_score = prev["firm_score"] if prev else team.baseline_score["firm_score"]
         prev_indices = prev["kpi_indices"] if prev else team.baseline_score["kpi_indices"]
-        # Score bridge (exact via KPI indices)
+        previous_weights = (prev or {}).get("perspective_weights", defaults)
+        # Score bridge includes the change of basis at the previous KPI levels.
         kpi_contrib_score: list[dict[str, Any]] = []
+        weight_effect = 0.0
         perspective_contrib = {name: 0.0 for name in pack["perspectives"]}
         for kpi_key, idx in score["kpi_indices"].items():
             idx_prev = float(prev_indices.get(kpi_key, 0.0))
             delta_idx = idx - idx_prev
             spec = pack["kpis"][kpi_key]
-            contribution = float(pack["perspectives"][spec["perspective"]]) * float(spec["weight"]) * delta_idx
+            group = spec["perspective"]
+            contribution = weights[group] * float(spec["weight"]) * delta_idx
+            revalued = (weights[group] - previous_weights[group]) * float(spec["weight"]) * idx_prev
+            weight_effect += revalued
+            contribution += revalued
             perspective_contrib[spec["perspective"]] += contribution
             kpi_contrib_score.append({
                 "kpi": kpi_key, "perspective": spec["perspective"], "delta_index": delta_idx,
@@ -2694,6 +2714,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             })
         kpi_contrib_score.sort(key=lambda row: -abs(row["contribution"]))
         score_bridge = {
+            **({"weight_effect": weight_effect} if weights != previous_weights else {}),
             "previous_score": prev_score, "current_score": score["firm_score"],
             "delta": score["firm_score"] - prev_score,
             "perspective_contributions": perspective_contrib,
@@ -2768,6 +2789,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             **({"assurance_launch": team.assurance_launch} if pack.get(operations.PLANNING) else {}),
             **({"focus_segment": team.focus_segment} if pack.get(operations.COMMITMENTS) else {}),
             "kpis": kpis, "kpi_indices": score["kpi_indices"],
+            **({"perspective_weights": dict(weights)} if team.bsc else {}),
             "perspectives": score["perspectives"], "firm_score": score["firm_score"],
             "rank": None, "competitive_advantage": None,
             **({"outlook": outlook} if measured_enabled else {}),
@@ -2930,6 +2952,8 @@ def _firm_to_state(firm: FirmState) -> dict[str, Any]:
         data.pop("assurance_launch", None)
     if firm.focus_segment is None:
         data.pop("focus_segment", None)
+    if not firm.bsc:
+        data.pop("bsc", None)
     data.pop("records", None)
     return data
 
@@ -2942,6 +2966,8 @@ def _firm_from_state(data: dict[str, Any], keep_records: bool = True) -> FirmSta
     values["ledger"] = Ledger.from_state(values.get("ledger"))
     raw_options = values.get("options") or {}
     values["options"] = {key: OptionState(**row) for key, row in raw_options.items()}
+    if "bsc" in values and not scorecard_weights.valid(values["bsc"]):
+        raise ValueError("Invalid saved scorecard weights")
     firm = FirmState(**values)
     if keep_records:
         firm.records = copy.deepcopy(data.get("records") or [])

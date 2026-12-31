@@ -111,7 +111,7 @@ function IndexBreakdown({ evidence, history }) {
     for (const row of rows) {
       const value = record.kpi_indices?.[row.key];
       if (!Number.isFinite(value) || value < 0 || value > 1) return missing;
-      const earned = value * row.weight * weights[row.perspective] * 100;
+      const earned = value * row.weight * (record.perspective_weights?.[row.perspective] ?? 0.25) * 100;
       if (i === n - 1 && Math.abs(earned - row.points) > 1e-7) return missing;
       sums[row.key] += earned;
       score += earned;
@@ -128,7 +128,7 @@ function IndexBreakdown({ evidence, history }) {
   }
   return <details className="se-index">
     <summary>Cumulative performance index · {points(total / n)} / 100</summary>
-    <p>Each scored round counts equally. Average points across rounds 1 to {n} add up to your index.
+    <p>Each round uses its own saved weights and counts equally. Average points across rounds 1 to {n} add up to your index.
       {n > 1 && " Change shows how much this round moved each average."} Figures are rounded.</p>
     <table aria-label="Cumulative weighted points">
       <thead><tr><th>Measure</th><th>Round {n}</th><th>Average</th><th>Change</th></tr></thead>
@@ -200,7 +200,7 @@ function Alignment({ latest }) {
   return <details className="se-index se-alignment">
     <summary>Strategy and application fit · Round {latest.round}</summary>
     <p>These percentages show how much of a capability the firm can use before and after strategic alignment.
-      Configuration, staff adoption and system availability limit the gain. Scorecard weights stay the same.</p>
+      Configuration, staff adoption and system availability limit the gain. Adoption does not change scorecard weights.</p>
     <JointPlanning plan={latest.planning}/>
     {!latest.alignment.length && <p>No deployed system is available for this comparison yet.</p>}
     {latest.alignment.map(({ product, family, priority, multiplier, objective, blocked, gains, process }) => <div key={product}>
@@ -237,7 +237,7 @@ function OutcomePilot({ pilot, official, target }) {
     <summary>Experimental scorecard · Ungraded</summary>
     <div className="se-data">
       <p><strong>Cumulative {points(pilot.cumulative * 100)} / 100</strong> · This round {points(pilot.score * 100)} · Official round score {points(official * 100)}</p>
-      <p>Each perspective retains 25 points. Only Financial and Customer use different measures here. Grades and rankings still use the official score.</p>
+      <p>This experiment uses 25 points per perspective regardless of team weights. Only Financial and Customer use different measures here. Grades and rankings still use the official score.</p>
       <h4>Financial · {points(25 * pilot.perspectives.financial)} / 25</h4>
       <ul>{Object.entries(metrics).map(([k, label]) =>
         <li key={k}>{label} · {points(6.25 * pilot.financial[k])} / 6.25</li>)}</ul>

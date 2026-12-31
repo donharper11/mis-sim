@@ -73,6 +73,8 @@ def model_decisions(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 if command.get(field) is not None:
                     item[field] = command[field]
             first.append(item)
+        elif op == "model_bsc":
+            first.append({"bsc": command["weights"]})
         elif op == "model_objectives":
             first.append({"objectives": list(command.get("objectives") or [])})
         elif op == "model_strategy":
@@ -144,6 +146,8 @@ def _known(content: dict[str, Any], decisions: list[dict[str, Any]]) -> None:
     entities = set(content["data"]["entities"])
     fields = content.get("decision_fields") or {}
     baseline_targets = {asset["key"] for asset in (content.get("baseline") or {}).get("assets") or []}
+    if "competition" not in content and any("bsc" in d for d in decisions):
+        raise DecisionError("This case does not use team scorecard weights.")
     strategy_decisions = [d for d in decisions if "strategy" in d]
     if len(strategy_decisions) > 1:
         raise DecisionError("save only one strategy choice each round")

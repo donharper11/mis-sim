@@ -151,6 +151,13 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 await page.locator('input[type="password"]').fill("pw")
                 await page.locator('button[type="submit"]').click()
                 await button("Dismiss").click()
+                if os.getenv("WORKSPACE_WEIGHTS"):
+                    await page.get_by_role("link", name="Balanced scorecard", exact=True).first.click()
+                    await page.locator("#bsc-financial").fill("35")
+                    assert await button("Save weights").is_disabled()
+                    await page.locator("#bsc-customer").fill("15")
+                    await submit(button("Save weights"))
+                    await page.get_by_text("Weights saved for this round").wait_for()
                 await page.get_by_role(
                     "link", name="Workspace", exact=True
                 ).first.click()
@@ -189,6 +196,25 @@ def test_workspace_journey(tmp_path, monkeypatch):
                     return book
 
                 for t in (2, 3):
+                    if os.getenv("WORKSPACE_WEIGHTS"):
+                        await go("scorecard")
+                        field = page.locator("#bsc-financial")
+                        assert await field.input_value() == ("35" if t == 2 else "15")
+                        assert await page.locator(".team-bsc").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+                        if t == 2:
+                            await field.fill("15")
+                            await page.locator("#bsc-customer").fill("35")
+                            await submit(button("Save weights"))
+                        else:
+                            assert await field.is_disabled()
+                            response = await client.patch(
+                                path, headers=headers[team],
+                                json=dict(expected_revision=0, commands=[dict(
+                                    op="model_bsc", key="scorecard_current",
+                                    weights=dict(financial=35, customer=15, internal=25, learning=25),
+                                )]),
+                            )
+                            assert response.status_code in (400, 409, 422) and "locked" in response.text.lower(), response.text[:300]
                     book = await orders()
                     if t == 3:
                         await book.get_by_text(

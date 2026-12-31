@@ -1,5 +1,6 @@
 """Read-only cross-check of the Quellis 0.9 v7 score from one closed checkpoint."""
 
+from app import scorecard_weights
 from math import isclose, isfinite
 
 from . import customer_value, market_evidence, process_rules, measured, operations, strategic_alignment
@@ -756,6 +757,10 @@ def audit(section, firm, history):
         or set(r["perspectives"]) != set(weights)
     ):
         raise ValueError("Unexpected score definition")
+    if firm.bsc:
+        weights = scorecard_weights.fractions(firm.bsc, weights)
+    if r.get("perspective_weights", pack["perspectives"]) != weights:
+        raise ValueError("Scorecard weights differ from the closed decision")
     deltas = r["external_effects"].get("kpi_deltas") or {}
     for group, items in SCALES.items():
         total = 0

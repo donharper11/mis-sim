@@ -29,6 +29,7 @@ export default function App() {
       <Suspense fallback={<main className="app-shell plain-state"><div className="loading-state"><div className="loading-spinner" /><span>Loading…</span></div></main>}>
       <Routes>
         <Route path="/" element={<Shell />} />
+        <Route path="/scorecard" element={<Shell view="scorecard" />} />
         <Route path="/strategy" element={<Shell view="strategy" />} />
         <Route path="/infrastructure" element={<Shell view="infrastructure" />} />
         <Route path="/workspace" element={<Shell view="workspace" />} />

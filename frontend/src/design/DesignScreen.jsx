@@ -298,7 +298,7 @@ const migrationOps = ["model_ap_transfer", "model_ap_parallel", "model_ap_lifecy
 async function saveMarket(instanceId, props, facts, plan) {
   try {
     const commands = commandsFrom(plan);
-    commands.push(...(props.live?.decisions || []).filter(c => ["model_implementation", "model_ap_policy", ...migrationOps, "model_ap_route", "model_ap_staff", "model_stock_count", "model_collections", "model_guide_access", "model_challenge_response", "model_strategy"].includes(c.op)));
+    commands.push(...(props.live?.decisions || []).filter(c => ["model_implementation", "model_ap_policy", ...migrationOps, "model_ap_route", "model_ap_staff", "model_stock_count", "model_collections", "model_guide_access", "model_challenge_response", "model_strategy", "model_bsc"].includes(c.op)));
     const selectedObjectives = props.live?.objectives?.selected || [];
     if (selectedObjectives.length) {
       const withoutOld = commands.filter((command) => command.op !== "model_objectives");
@@ -907,9 +907,9 @@ export default function DesignScreen({ view, context }) {
   }, [view, navigate, instanceId, selectedTeam, strategyName, facts.team, facts.budget, facts.lock, facts.round, facts.roundNumber]);
 
   const competition = context?.transformation?.competition;
-  if (competition?.enabled && (view === "dashboard" || view === "strategy")) {
+  if (competition?.enabled && ["dashboard", "strategy", "scorecard"].includes(view)) {
     const instance = context?.instance;
-    const pageTitle = view === "dashboard" ? "Dashboard" : "Strategy";
+    const pageTitle = view === "dashboard" ? "Dashboard" : view === "scorecard" ? "Balanced scorecard" : "Strategy";
     return (
       <DesignShell
         transformation={context?.transformation}

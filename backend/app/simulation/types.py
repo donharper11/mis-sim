@@ -8,6 +8,7 @@ estate, organisation, consequence and service packets.
 from __future__ import annotations
 
 import math
+from app import scorecard_weights
 import re
 import copy
 from contextlib import contextmanager
@@ -31,12 +32,12 @@ COMMAND_CATEGORIES = {
     "respond": "event_response", "request_capital": "capital_request",
     # P2 transformation model (design/14): only packs that carry the model accept these.
     "model_buy": "transformation", "model_data": "transformation", "model_hire": "transformation",
-    "model_training": "transformation", "model_objectives": "transformation", "model_strategy": "transformation",
+    "model_bsc": "transformation", "model_training": "transformation", "model_objectives": "transformation", "model_strategy": "transformation",
     "model_governance": "transformation", "model_supply_chain": "transformation", "model_ap_policy": "transformation", "model_ap_transfer": "transformation", "model_ap_route": "transformation", "model_ap_parallel": "transformation", "model_ap_staff": "transformation", "model_stock_count": "transformation", "model_collections": "transformation", "model_guide_access": "transformation", "model_ap_lifecycle": "transformation", "model_implementation": "transformation",
     "model_request_response": "transformation", "model_program": "transformation",
     "model_lab": "transformation", "model_challenge_response": "transformation",
 }
-MODEL_OPS = {"model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_ap_transfer", "model_ap_route", "model_ap_parallel", "model_ap_staff", "model_stock_count", "model_collections", "model_guide_access", "model_ap_lifecycle", "model_implementation", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
+MODEL_OPS = {"model_bsc", "model_buy", "model_data", "model_hire", "model_training", "model_objectives", "model_strategy", "model_governance", "model_supply_chain", "model_ap_policy", "model_ap_transfer", "model_ap_route", "model_ap_parallel", "model_ap_staff", "model_stock_count", "model_collections", "model_guide_access", "model_ap_lifecycle", "model_implementation", "model_request_response", "model_program", "model_lab", "model_challenge_response"}
 MODEL_LAB_ACTIONS = {"buy", "configure", "test", "deploy"}
 MODEL_DATA_ACTIONS = {"audit", "cleanse", "govern"}
 MODEL_TIERS = {"basic", "standard", "advanced", "premium"}
@@ -85,6 +86,7 @@ COMMAND_FIELDS: dict[str, tuple[str, ...]] = {
     "model_data": ("action", "entity"),
     "model_hire": ("kind", "units"),
     "model_training": ("target", "train"),
+    "model_bsc": ("weights",),
     "model_objectives": ("objectives",),
     "model_strategy": ("strategy",),
     "model_governance": ("ownership", "access", "quality_gate", "retention", "audit_cadence"),
@@ -189,6 +191,7 @@ class CommandV1(StrictModel):
     licences: float | None = None
     cutover: str | None = None
     action: str | None = None
+    weights: dict[str, StrictInt] | None = None
     objectives: list[StrictStr] | None = None
     ownership: str | None = None
     access: str | None = None
@@ -270,6 +273,8 @@ class CommandV1(StrictModel):
                 or len(self.mapping) > 12 or not self.target or not self.module
             ):
                 raise ValueError("Invalid implementation request")
+            if self.op == "model_bsc" and not scorecard_weights.valid(self.weights):
+                raise ValueError("Use four whole percentages totaling 100.")
             if self.op == "model_strategy":
                 if self.strategy is None:
                     raise ValueError("model_strategy needs a strategy")

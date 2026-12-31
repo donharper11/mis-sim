@@ -106,6 +106,7 @@ const NAV_PATHS = {
   inbox: "/inbox",
   research: "/research",
   strategy: "/strategy",
+  scorecard: "/scorecard",
   infrastructure: "/infrastructure",
   lab: "/lab",
   applications: "/applications",
@@ -122,6 +123,7 @@ export const DESIGN_VIEW_PATHS = {
   inbox: "/inbox",
   research: "/research",
   strategy: "/strategy",
+  scorecard: "/scorecard",
   infrastructure: "/infrastructure",
   lab: "/lab",
   applications: "/applications",
@@ -186,6 +188,7 @@ export function DesignSidebar({ transformation, activePath, onSignOut }) {
   const company = !!transformation?.competition?.payables;
   const decisions = [
     links.strategy,
+    ...(transformation?.competition?.enabled ? [{ label: "Balanced scorecard", path: NAV_PATHS.scorecard, sub: true }] : []),
     links.infrastructure,
     links.applications,
     ...(company ? [{ label: "Operations", path: "/operations", sub: true }] : []),

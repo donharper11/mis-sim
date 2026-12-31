@@ -1,0 +1,53 @@
+import json
+
+import pytest
+from pydantic import ValidationError
+
+from app.simulation.types import CommandV1
+from app.transformation import competition
+from scripts.w22_review import opening
+
+
+CL = dict(financial=40, customer=15, internal=30, learning=15)
+CI = dict(financial=20, customer=40, internal=20, learning=20)
+
+
+@pytest.mark.parametrize("bad", [
+    {}, dict(CL, financial=39), dict(CL, financial=40.0),
+    dict(CL, financial=-1, customer=56), dict(CL, extra=0),
+    dict(CL, financial=True, customer=54),
+])
+def test_require_whole_percentages(bad):
+    with pytest.raises(ValidationError):
+        CommandV1(key="card", op="model_bsc", weights=bad)
+
+
+def test_team_weights_survive_reload_and_lock_without_changing_prior_scores():
+    section = competition.section_from_state(*json.loads(opening(*([True] * 13))))
+    with pytest.raises(competition.DecisionError, match="one scorecard"):
+        competition.validate_team_round(section.pack, section.teams[0], 1, [{"bsc": CL}, {"bsc": CI}])
+    competition.run_round(section, {"1": [{"bsc": CL}]})
+    competition.run_round(section, {"1": [{"bsc": CI}]})
+    section = competition.section_from_state(
+        section.pack, competition.section_to_state(section),
+        {f.key: f.records for f in section.teams},
+    )
+    for team in section.teams[:2]:
+        with pytest.raises(competition.DecisionError, match="locked"):
+            competition.validate_team_round(section.pack, team, 3, [{"bsc": CL}])
+    competition.run_round(section, {})
+    first, second = section.teams[:2]
+    for r, weights in zip(first.records[-3:], [CL, CI, CI], strict=True):
+        assert r["perspective_weights"] == {k: v / 100 for k, v in weights.items()}
+        assert r["firm_score"] == pytest.approx(sum(
+            r["perspectives"][k] * v / 100 for k, v in weights.items()
+        ))
+        assert r["bridges"]["score"]["check"] < 1e-10
+    before, after, stable = first.records[-3:]
+    assert after["bridges"]["score"]["weight_effect"] == pytest.approx(
+        sum(before["perspectives"][k] * (CI[k] - CL[k]) / 100 for k in CI)
+    )
+    assert "weight_effect" not in stable["bridges"]["score"]
+    assert not second.bsc
+    for r in second.records[-3:]:
+        assert r["firm_score"] == pytest.approx(sum(r["perspectives"].values()) / 4)

@@ -1,0 +1,9 @@
+.team-bsc .bsc-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between; }
+.team-bsc .bsc-band { display:flex; height:12px; margin:20px 0; background:#eef2f7; border-radius:8px; overflow:hidden; }
+.team-bsc .bsc-group { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; border-left:4px solid; padding:8px 0 8px 14px; margin:14px 0; }
+.team-bsc .bsc-group p { margin:4px 0 0; font-size:13px; line-height:1.5; color:#526379; overflow-wrap:anywhere; }
+.team-bsc label { font-weight:700; }
+.team-bsc input { width:4.5em; font:inherit; font-size:16px; padding:8px 4px; border:1px solid #a7b6c7; border-radius:6px; text-align:center; color:#142e49; }
+.team-bsc input:disabled { opacity:1; background:#eef3f8; }
+.team-bsc .bsc-ok { color:#147567; }
+.team-bsc .bsc-invalid, .team-bsc [role=alert] { color:#ad3e12; }

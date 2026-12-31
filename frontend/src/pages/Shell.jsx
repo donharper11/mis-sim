@@ -22,7 +22,7 @@ const CoachPage = lazy(() => import("./Coach.jsx"));
 const EnterpriseMap = lazy(() => import("./EnterpriseMap.jsx"));
 const CompanyPage = lazy(() => import("../design/CompanyPage.jsx"));
 const DesignScreen = lazy(() => import("../design/DesignScreen.jsx"));
-const DESIGN_VIEWS = new Set(["dashboard", "inbox", "research", "strategy", "infrastructure", "lab", "applications", "training", "rollout", "powerhouse", "market", "data"]);
+const DESIGN_VIEWS = new Set(["dashboard", "inbox", "research", "scorecard", "strategy", "infrastructure", "lab", "applications", "training", "rollout", "powerhouse", "market", "data"]);
 
 const viewTitles = {
   dashboard: "Dashboard",
@@ -120,6 +120,10 @@ export default function Shell({ view = "dashboard" }) {
 
   useEffect(() => {
     if (!context) return;
+    if (view === "scorecard" && !context.transformation?.competition?.enabled) {
+      navigate("/", { replace: true });
+      return;
+    }
     if (!context.transformation?.enabled) {
       if (["inbox", "lab", "training", "powerhouse"].includes(view)) navigate("/", { replace: true });
       return;
