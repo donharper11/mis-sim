@@ -611,6 +611,7 @@ def refresh(firm, record):
     connected = route == "integration"
     interrupted = bool(
         delivery["pending"] or record["payables"]["sales"]["interruption"]
+        or record.get("connector", {}).get("issue")
     )
     if not connected or not interrupted:
         state["refresh"] = t

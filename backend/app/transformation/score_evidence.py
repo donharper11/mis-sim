@@ -278,13 +278,29 @@ def model(pack, firm, record, supply, fill, prior=None, records=None):
             snapshot = copy(firm)
             snapshot.register = deepcopy(firm.register)
             snapshot.records = records or [prior]
-            delivery = Delivery(snapshot, record["round"], None, record["external_effects"].get("receipt_conditions"))
+            delivery = Delivery(snapshot, record["round"], None, record["external_effects"].get("receipt_conditions"),
+                                continuity=pack.get(operations.CONTINUITY, False))
             expected = process_rules.plan(snapshot, delivery, units, cap)
             if pack.get(operations.CUSTOMERS):
                 customer_value.prioritize(expected["renewals"],prior)
             if pack.get(operations.SPECIALISTS):
                 from . import specialist_workflows
-                policy = specialist_workflows.plan(snapshot, delivery, units, pack["strategies"][firm.strategy])
+                policy = specialist_workflows.plan(snapshot, delivery, units, pack["strategies"][firm.strategy],
+                                                    commitments=pack.get(operations.COMMITMENTS, False))
+                if pack.get(operations.COMMITMENTS):
+                    if record["focus_segment"] != firm.focus_segment:
+                        raise ValueError("Focus declaration differs from saved segment")
+                    issue = delivery.link_issue(0) if "integration" in delivery.modules["services"] else None
+                    for window in {row["window"] for row in record["payables"]["rows"]}:
+                        delivery.issue(window)
+                    if record["connector"] != dict(issue=issue, retries=sorted(delivery.retries)):
+                        raise ValueError("Connector recovery differs from operating evidence")
+                    ops = record["ops"]
+                    stock = ops["forecast"] * pack["constants"]["plant"]["safety_stock"]
+                    stock += (policy or {}).get("buffer_milli", 0) / 1000
+                    backlog = record["payables"]["sales"]["opening_milli"] / 1000
+                    planned = max(0, ops["forecast"] + stock + backlog - ops["begin_inventory"])
+                    check(ops["p0_planned"], min(planned, ops["capacity_effective"]), "niche production plan")
                 if record["operating_value"]["specialist"] != policy:
                     raise ValueError("Specialist policy differs from closed orders")
             if expected["renewals"] != record["processes"]["renewals"]:
@@ -524,6 +540,15 @@ def audit(section, firm, history):
                 check(offer["price_offset"], offset, "segment terms")
                 expected_price = (clamp(base + offset, floor, market["price_factor_max"])
                                   if offer["presence"] else base)
+                if pack.get(operations.COMMITMENTS) and offer["presence"]:
+                    from .specialist_workflows import terms
+                    segment = next(s for s in pack["segments"] if s["key"] == key)
+                    expected_terms = terms([rec for _, rec in window], r["operating_value"]["specialist"],
+                                           segment, strategy, expected_price, market)
+                    if offer.get("commitment") != expected_terms:
+                        raise ValueError("Segment terms differ from closed shipment evidence")
+                    if expected_terms:
+                        expected_price = min(market["price_factor_max"], expected_price + expected_terms["premium"])
                 check(offer["price_factor"], expected_price, "segment quote")
                 total += expected_price * demand[key]
             check(r["price_factor"], total / volume if volume > 1e-9 else base, "average market quote")

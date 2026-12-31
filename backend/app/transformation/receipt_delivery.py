@@ -118,7 +118,7 @@ def probe(firm, t, shadow, overrides):
 
 
 class Delivery:
-    def __init__(self, firm, t, transfer, overrides=None):
+    def __init__(self, firm, t, transfer, overrides=None, *, continuity=False):
         book = firm.register
         self.state = state = book["delivery"]
         self.t = t
@@ -154,6 +154,16 @@ class Delivery:
             if "integration" in live
             else 0
         )
+        connector = live.get("integration")
+        self.retry_delays = (
+            continuity
+            and connector is not None
+            and connector.tier == "premium"
+            and connector.addons.get("integration") == 100
+            and self.modules is not None
+            and "integration" in self.modules["services"]
+        )
+        self.retries = []
         self.recovered = []
         self.last = state["last_complete"]
         self.opening = len(state["pending"])
@@ -187,7 +197,7 @@ class Delivery:
     def link_issue(self, w):
         if self.link_risk:
             score = draw(self.t, w, "integration")
-            return self.overrides.get(
+            issue = self.overrides.get(
                 "integration",
                 "failed"
                 if score < self.link_risk / 3
@@ -195,6 +205,12 @@ class Delivery:
                 if score < self.link_risk
                 else None,
             )
+            if issue == "delayed" and self.retry_delays:
+                # All consumers share one successful retry in this window.
+                if w not in self.retries:
+                    self.retries.append(w)
+                return None
+            return issue
         return None
 
     def route(self, i, ref, quantity, agent):

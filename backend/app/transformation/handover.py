@@ -17,6 +17,8 @@ def generate(content, specs):
     # The opening probe simulates R1 to seed the first historical score bridge.
     # Keep it on the same terms as the four inherited quarters.
     historical = dict(block)
+    continuity = historical.pop(operations.CONTINUITY, False)
+    commitments = historical.pop(operations.COMMITMENTS, False)
     specialists = historical.pop(operations.SPECIALISTS, False)
     customers = historical.pop(operations.CUSTOMERS, False)
     processes = historical.pop(operations.PROCESSES, False)
@@ -47,6 +49,10 @@ def generate(content, specs):
         )
     for actor in section.teams + section.incumbents:
         actor.share_history = {k: [v[-1]] for k, v in actor.share_history.items()}
+    if continuity:
+        section.pack[operations.CONTINUITY] = True
+    if commitments:
+        section.pack[operations.COMMITMENTS] = True
     if specialists:
         section.pack[operations.SPECIALISTS] = True
     if customers:

@@ -25,6 +25,8 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+CONTINUITY = "connector_recovery_v1"
+COMMITMENTS = "segment_commitments_v1"
 SPECIALISTS = "specialist_workflows_v1"
 CUSTOMERS = "customer_agreements_v1"
 PROCESSES = "operating_processes_v1"
@@ -168,6 +170,8 @@ def for_instance(content, instance):
                      implementation=settings.get("module_implementation", 0),
                      trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False),
                      market_rules=settings.get(market_evidence.SETTING, False),
+                     continuity=settings.get(CONTINUITY, False),
+                     commitments=settings.get(COMMITMENTS, False),
                      specialists=settings.get(SPECIALISTS, False),
                      customers=settings.get(CUSTOMERS, False),
                      processes=settings.get(PROCESSES, False),
@@ -177,7 +181,11 @@ def for_instance(content, instance):
                      erp_sharing=settings.get(ERP_SHARING, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False, customers=False, specialists=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False, customers=False, specialists=False, commitments=False, continuity=False):
+    if type(continuity) is not bool or (continuity and not commitments):
+        raise DecisionError("Connector recovery requires segment commitments.")
+    if type(commitments) is not bool or (commitments and not specialists):
+        raise DecisionError("Segment commitments require specialist workflows.")
     if type(specialists) is not bool or (specialists and not customers):
         raise DecisionError("Specialist workflows require customer agreements.")
     if type(customers) is not bool or (customers and not processes):
@@ -243,6 +251,10 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
             block["module_implementation"] = implementation
     if workload_hosts:
         block = dict(block, **{WORKLOAD_HOSTS: True})
+    if continuity:
+        block = dict(block, **{CONTINUITY: True})
+    if commitments:
+        block = dict(block, **{COMMITMENTS: True})
     if specialists:
         block = dict(block, **{SPECIALISTS: True})
     if customers:

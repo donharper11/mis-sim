@@ -128,6 +128,8 @@ def comparison_group(instance, size, mode, rounds):
     return (f"{instance.pack_key} {instance.pack_version} | {profile} | {market} | "
             f"{support} support | {mode} | {rounds} rounds"
             + (f" | module migration v{settings['module_implementation']}" if settings.get("module_implementation") else "")
+            + (" | connector recovery v1" if settings.get(operations.CONTINUITY) else "")
+            + (" | segment commitments v1" if settings.get(operations.COMMITMENTS) else "")
             + (" | specialist workflows v1" if settings.get(operations.SPECIALISTS) else "")
             + (" | customer agreements v1" if settings.get(operations.CUSTOMERS) else "")
             + (" | operating processes v1" if settings.get(operations.PROCESSES) else "")

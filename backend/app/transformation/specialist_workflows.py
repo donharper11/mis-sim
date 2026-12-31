@@ -3,7 +3,7 @@
 from . import erp_routes, process_rules
 
 
-def plan(firm, delivery, units, strategy):
+def plan(firm, delivery, units, strategy, *, commitments=False):
     state = delivery.modules
     rows = firm.records[-1]["payables"]["sales"]["rows"]
     if firm.strategy == "differentiation":
@@ -29,6 +29,10 @@ def plan(firm, delivery, units, strategy):
     ready["blocked"] = ready["blocked"] or issue or (None if feed else "file")
     if product == "knowledge":
         return inspection(rows, ready)
+    if commitments:
+        from . import niche
+
+        return niche.plan(firm.records[-1], ready, firm.focus_segment, strategy)
     return reservation(rows, ready, strategy["segment_affinity"])
 
 
@@ -95,3 +99,49 @@ def prioritize(fresh, agreements, policy):
         - (lead if pair[1]["segment"] == policy["target"] else 0),
     )
     return fresh[:count] + [order for _, order in ranked]
+
+
+def terms(history, policy, segment, strategy, base, market):
+    if not policy or policy["blocked"]:
+        return None
+    if policy["product"] == "knowledge":
+        from . import assurance
+
+        evidence = assurance.offer(history, policy, segment, strategy)
+        if not evidence["proof_milli"]:
+            return None
+        return dict(
+            evidence,
+            premium=min(evidence["premium"], max(0, market["price_factor_max"] - base)),
+        )
+    if policy["target"] == segment["key"]:
+        return dict(availability=policy["availability"], premium=0)
+    return None
+
+
+def apply_terms(row, policy, history, segment, strategy, market):
+    offer = terms(history, policy, segment, strategy, row["price_factor"], market)
+    if offer is None:
+        return
+    row["commitment"] = offer
+    attrs = row["attrs"]
+    # A partial proof applies only to the covered share. Uncovered buyers
+    # still see the ordinary offer. Poor fulfillment can reduce confidence.
+    if "quality" in offer:
+        ideal = segment["ideals"]["quality"]
+        if ideal:
+            fraction = offer["quality"] / ideal
+            attrs["quality"] += max(0, ideal - attrs["quality"]) * fraction
+    elif policy["observed_milli"]:
+        share = coverage(policy)
+        if share:
+            delivered = offer["availability"] / share
+            target = min(segment["ideals"]["availability"], delivered)
+            attrs["availability"] += share * (target - attrs["availability"])
+    if offer["premium"]:
+        row["price_factor"] = min(
+            market["price_factor_max"], row["price_factor"] + offer["premium"]
+        )
+        attrs["price_value"] = min(
+            1, max(0, 0.5 + (1 - row["price_factor"]) * market["price_sensitivity"])
+        )
