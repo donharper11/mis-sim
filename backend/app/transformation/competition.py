@@ -77,6 +77,7 @@ class FirmState:
     strategy: str = "cost_leadership"
     objectives: list[str] = field(default_factory=list)
     focus_segment: str | None = None
+    assurance_launch: str = "full"
     budget_left: float = 0.0
     ledger: Ledger = field(default_factory=Ledger)
     options: dict[str, OptionState] = field(default_factory=dict)
@@ -791,7 +792,7 @@ def _normalize_decision(decision: dict[str, Any]) -> dict[str, Any]:
                 item[field] = d[field]
         return item
     if "strategy" in d:
-        return {"op": "strategy", "strategy": d["strategy"], **({"focus_segment": d["focus_segment"]} if "focus_segment" in d else {})}
+        return dict(op="strategy", **{k: d[k] for k in ("strategy", "focus_segment", "assurance_launch") if k in d})
     if "objectives" in d:
         return {"op": "objectives", "objectives": list(d.get("objectives") or [])}
     if "hire" in d:
@@ -953,7 +954,14 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
                     or firm.segment_offers.get(target, {}).get("presence", 1) <= 0):
                 raise DecisionError("Select a reachable market segment under Focus.")
             trace["focus_segment"] = target
-        if new_strategy != firm.strategy or firm.focus_segment != target:
+        launch = firm.assurance_launch if new_strategy == "differentiation" else "full"
+        if "assurance_launch" in dec:
+            launch = dec["assurance_launch"]
+            if (not pack.get(operations.PLANNING) or new_strategy != "differentiation"
+                    or launch not in ("full", "staged")):
+                raise DecisionError("Select full or staged assurance under Differentiation.")
+            trace["assurance_launch"] = launch
+        if new_strategy != firm.strategy or firm.focus_segment != target or firm.assurance_launch != launch:
             free_until = int(rule_s["free_through_round"])
             if round_no > free_until:
                 if (round_no >= int(rule_s["lock_round"]) or round_no > int(rule_s["change_until_round"])
@@ -966,6 +974,7 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
                       "operating", "strategy_change")
                 firm.strategy_changed_after = True
                 firm.strategy_disruption_until = round_no + int(rule_s["disruption_rounds"]) - 1
+            firm.assurance_launch = launch
             firm.focus_segment = target
             firm.strategy = new_strategy
             trace["strategy"] = new_strategy
@@ -1871,6 +1880,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                         team, deliveries[team.key], fw["units"], pack["strategies"][team.strategy],
                         commitments=pack.get(operations.COMMITMENTS, False),
                     )
+                if pack.get(operations.PLANNING):
+                    from . import joint_planning
+                    value["planning"] = joint_planning.prepare(
+                        pack, team, deliveries[team.key], fw["units"], value["specialist"], processes
+                    )
                 process_rules.recover(value, processes, team.records[-1])
             service_closure = clamp(value["experience"] - .50, 0, 1)
             service_contrib = {}
@@ -2273,7 +2287,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         market = team._round_market  # type: ignore[attr-defined]
         forecast_q = kpis["forecast_accuracy"]
         if measured_enabled:
-            forecast = measured.commitment(team, team.records, t, enterprise=pack.get("enterprise_catalogue", False)) / 1000
+            forecast = measured.commitment(team, team.records, t, enterprise=pack.get("enterprise_catalogue", False), joint=pack.get(operations.PLANNING, False)) / 1000
         else:
             forecast = forecast_q * market["potential_sales"] + (1.0 - forecast_q) * team.last_demand
         capacity_eff = float(plant["capacity0"]) * kpis["uptime"]
@@ -2282,7 +2296,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         target_stock = float(plant["safety_stock"]) * forecast
         if pack.get(operations.COMMITMENTS) and t > 0:
             policy = fw["operating_value"]["specialist"] or {}
-            target_stock += policy.get("buffer_milli", 0) / 1000
+            reserve = fw["operating_value"].get("planning", {}).get("reserve_milli", policy.get("buffer_milli", 0))
+            target_stock += reserve / 1000
         fw["backorders"] = 0.0
         if sales_enabled:
             sales.validate(team)
@@ -2638,7 +2653,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         contribs = team._round_contribs  # type: ignore[attr-defined]
         if measured_enabled:
             evidence, outlook = measured.calculate(
-                pack, team, team.records, fw["units"], fw["payables"], fw["E"], t)
+                pack, team, team.records, fw["units"], fw["payables"], fw["E"], t,
+                planning=fw.get("operating_value", {}).get("planning"))
             if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
                 fw["payables"]["controls"] = evidence["ap_match"]["controls"]
             if "processes" in fw:
@@ -2743,6 +2759,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         record = {
             "round": t, "firm": team.key, "firm_name": team.name, "strategy": team.strategy,
             "objectives": list(team.objectives),
+            **({"assurance_launch": team.assurance_launch} if pack.get(operations.PLANNING) else {}),
             **({"focus_segment": team.focus_segment} if pack.get(operations.COMMITMENTS) else {}),
             "kpis": kpis, "kpi_indices": score["kpi_indices"],
             "perspectives": score["perspectives"], "firm_score": score["firm_score"],
@@ -2897,6 +2914,8 @@ def _firm_to_state(firm: FirmState) -> dict[str, Any]:
         data[name] = sorted(firm.__dict__[name])
     if firm.register is None:
         data.pop("register", None)
+    if firm.assurance_launch == "full":
+        data.pop("assurance_launch", None)
     if firm.focus_segment is None:
         data.pop("focus_segment", None)
     data.pop("records", None)
@@ -2947,6 +2966,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.PLANNING: True} if section.pack.get(operations.PLANNING) else {}),
         **({operations.CONTINUITY: True} if section.pack.get(operations.CONTINUITY) else {}),
         **({operations.COMMITMENTS: True} if section.pack.get(operations.COMMITMENTS) else {}),
         **({operations.SPECIALISTS: True} if section.pack.get(operations.SPECIALISTS) else {}),
@@ -2975,6 +2995,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.PLANNING) != pack.get(operations.PLANNING):
+        raise DecisionError("Joint planning cannot change during a simulation.")
     if state.get(operations.CONTINUITY) != pack.get(operations.CONTINUITY):
         raise DecisionError("Connector recovery cannot change during a simulation.")
     if state.get(operations.COMMITMENTS) != pack.get(operations.COMMITMENTS):
@@ -3051,6 +3073,12 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
             raise DecisionError("Invalid saved Focus segment.")
         if pack.get(operations.COMMITMENTS) and firm.records and firm.records[-1].get("focus_segment") != firm.focus_segment:
             raise DecisionError("Saved Focus segment differs from last close.")
+        if firm.assurance_launch != "full" and (
+                not pack.get(operations.PLANNING) or firm.strategy != "differentiation"
+                or firm.assurance_launch != "staged"):
+            raise DecisionError("Invalid saved assurance launch.")
+        if pack.get(operations.PLANNING) and firm.records and firm.records[-1].get("assurance_launch", "full") != firm.assurance_launch:
+            raise DecisionError("Saved assurance launch differs from last close.")
         teams.append(firm)
     incumbents = [_firm_from_state(row, keep_records=False) for row in (state.get("incumbents") or [])]
     if "incumbent_opening_scale" in state:

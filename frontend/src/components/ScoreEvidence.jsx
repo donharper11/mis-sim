@@ -150,6 +150,31 @@ const capabilityNames = {
   customer_360: "Customer records", quality_spc: "Quality control", service_case_mgmt: "Service case management",
   sales_pipeline: "Sales pipeline", production_execution: "Production execution",
 };
+function JointPlanning({ plan }) {
+  if (!plan) return null;
+  const constraints = {
+    staff: "trained staff using the system", capability: "configured capability",
+    redesign: "process redesign", authority: "decision rights",
+    delayed: "Data transfer delayed", failed: "Data transfer failed",
+  };
+  const units = value => numeric.format(value / 1000);
+  return <div>
+    <h3>Sales and production planning</h3>
+    <p>Inventory · {plan.stock === "legacy" ? "Spreadsheet" : plan.stock}
+      {plan.launch && <> · {plan.launch === "staged" ? "Staged" : "Full"} quality rollout</>}</p>
+    <ul>{plan.actions.map(action => <li key={action.name}>
+      <strong>{action.name}</strong>{action.source && <> · {action.source}</>}<br />
+      {action.blocked ? (constraints[action.blocked] || action.blocked) :
+        <>{percent.format(action.share)} coverage, limited by {constraints[action.constraint]} in {action.limiting_product}.
+          {action.request != null && <> Requested {units(action.request)} extra units.</>}</>}
+    </li>)}</ul>
+    <p>Additional stock target · {units(plan.reserve)} units. Overlapping requests share stock and available cash limits the target.</p>
+    <p>Production · {numeric.format(plan.planned)} planned · {numeric.format(plan.actual)} produced</p>
+    {plan.forecast != null && <p>Next quarter forecast · {units(plan.forecast)} units
+      {plan.base != null && <> · Base {units(plan.base)} · Same quarter last year {units(plan.seasonal)}</>}</p>}
+  </div>;
+}
+
 function Alignment({ latest }) {
   if (!latest.alignment) return null;
   const reasons = {
@@ -160,6 +185,7 @@ function Alignment({ latest }) {
     <summary>Strategy and application fit · Round {latest.round}</summary>
     <p>These percentages show how much of a capability the firm can use before and after strategic alignment.
       Configuration, staff adoption and system availability limit the gain. Scorecard weights stay the same.</p>
+    <JointPlanning plan={latest.planning}/>
     {!latest.alignment.length && <p>No deployed system is available for this comparison yet.</p>}
     {latest.alignment.map(({ product, family, priority, multiplier, objective, blocked, gains, process }) => <div key={product}>
       <h3>{product}{objective && " · " + objective}</h3>

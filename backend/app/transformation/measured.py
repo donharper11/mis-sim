@@ -95,11 +95,12 @@ def next_plan(prior, orders, caps, t, *, enterprise=False):
     )
 
 
-def commitment(firm, history, t, *, enterprise=False):
+def commitment(firm, history, t, *, enterprise=False, joint=False):
     if len(history) != t - periods.start(history, t):
         raise DecisionError("Incomplete forecast history")
     forecast = opening(firm)
-    for period, r in enumerate(history, periods.start(history, t)):
+    first = periods.start(history, t)
+    for period, r in enumerate(history, first):
         if (
             r["round"] != period
             or r["firm"] != firm.key
@@ -110,13 +111,16 @@ def commitment(firm, history, t, *, enterprise=False):
             forecast, r["payables"]["sales"]["ordered_milli"], r["capabilities"], period,
             enterprise=enterprise,
         )
+        if joint and period > 0:
+            from .joint_planning import seasonal
+            plan = seasonal(plan, history[:period-first], r["operating_value"]["planning"], r["payables"])
         if r.get("outlook") != plan:
             raise DecisionError("Closed demand plan does not reconcile")
         forecast = plan["forecast_milli"]
     return forecast
 
 
-def calculate(pack, firm, history, units, payables, caps, t):
+def calculate(pack, firm, history, units, payables, caps, t, *, planning=None):
     from . import observations, people_measures
 
     if (
@@ -125,13 +129,16 @@ def calculate(pack, firm, history, units, payables, caps, t):
     ):
         raise DecisionError("Incorrect measurement period or scoring profile")
     enterprise = pack.get("enterprise_catalogue", False)
-    forecast = commitment(firm, history, t, enterprise=enterprise)
+    forecast = commitment(firm, history, t, enterprise=enterprise, joint=pack.get(operations.PLANNING, False))
     orders = payables["sales"]["ordered_milli"]
     if orders != sum(
         row["ordered_milli"] for row in payables["sales"]["rows"] if row["origin"] == t
     ):
         raise DecisionError("Unreconciled new orders")
     plan = next_plan(forecast, orders, caps, t, enterprise=enterprise)
+    if pack.get(operations.PLANNING) and t > 0:
+        from .joint_planning import seasonal
+        plan = seasonal(plan, history, planning, payables)
     n, d = min(forecast, orders), max(forecast, orders)
     previous = history[-1]["kpis"]["forecast_accuracy"] if history else 0.85
     detail = {
@@ -147,6 +154,11 @@ def calculate(pack, firm, history, units, payables, caps, t):
                 "Recent order weight (%)": round(plan["recent_weight"] * 100, 4),
             }
         )
+    if "seasonal_share" in plan and t < pack["meta"]["rounds"]:
+        detail["Base forecast units"] = plan["base_milli"] / 1000
+        detail["Same quarter last year"] = plan["seasonal_milli"] / 1000
+        detail["Seasonal share (%)"] = round(plan["seasonal_share"] * 100, 4)
+        detail["Recent order weight (%)"] = round(plan["recent_weight"] * (1 - plan["seasonal_share"]) * 100, 4)
     result = dict(
         forecast_accuracy=dict(
             value=n / d if d else previous,

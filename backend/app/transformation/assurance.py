@@ -35,6 +35,8 @@ def offer(previous, policy, segment, strategy):
     current = _coverage(policy)
     if not previous or not current:
         return empty
+    if "launch_segments" in policy and segment["key"] not in policy["launch_segments"]:
+        return empty
     last = previous[-1]
     inspected = _coverage(last.get("operating_value", {}).get("specialist"))
     if not inspected:

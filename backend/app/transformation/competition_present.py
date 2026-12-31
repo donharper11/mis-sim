@@ -597,6 +597,10 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
             "operating_profit": latest.get("operating_profit"),
         }
 
+        if "planning" in latest.get("operating_value", {}):
+            from .joint_planning import summary
+            latest_payload["planning"] = summary(latest, block, objective_labels)
+
     # Multi-firm trend series for the dashboard: opening position plus every closed round.
     # Firm index is only defined for student teams; market share also covers incumbents.
     closed_rounds = [int(row.round) for row in closed_rows]

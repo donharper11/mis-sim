@@ -21,6 +21,25 @@ from test_workforce_pilot import _section
 def test_workspace_journey(tmp_path, monkeypatch):
     from playwright.async_api import async_playwright
 
+    planning = os.getenv("WORKSPACE_PLANNING") == "1"
+    if planning:
+        # Exercise the research version in this disposable database only.
+        from app.transformation import handover, operations
+
+        create = handover.create
+
+        async def pilot(session, instance, *args):
+            instance.settings = {
+                **instance.settings,
+                operations.SPECIALISTS: True,
+                operations.COMMITMENTS: True,
+                operations.CONTINUITY: True,
+                operations.PLANNING: True,
+            }
+            return await create(session, instance, *args)
+
+        monkeypatch.setattr(handover, "create", pilot)
+
     async def exercise():
         dist = Path(os.environ["WORKSPACE_DIST"]).resolve()
         async with (
@@ -343,6 +362,13 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 alignment = page.locator(".se-alignment")
                 await alignment.locator("summary").click(timeout=5000)
                 assert "Round 10" in await alignment.inner_text()
+                assert ("Sales and production planning" in await alignment.inner_text()) == planning
+                if planning:
+                    assert "joint planning v1" in report["comparison_group"]
+                    assert "Next quarter forecast" not in await alignment.inner_text()
+                    await page.set_viewport_size({"width": 390, "height": 850})
+                    assert await alignment.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+                    await page.set_viewport_size({"width": 1280, "height": 850})
                 assert "Hosting · Shared · 1.00×" in await alignment.inner_text()
                 assert "Data infrastructure · Shared · 1.00×" in await alignment.inner_text()
                 await alignment.locator("summary").click()

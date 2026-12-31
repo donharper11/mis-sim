@@ -25,6 +25,7 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+PLANNING = "joint_planning_v1"
 CONTINUITY = "connector_recovery_v1"
 COMMITMENTS = "segment_commitments_v1"
 SPECIALISTS = "specialist_workflows_v1"
@@ -170,6 +171,7 @@ def for_instance(content, instance):
                      implementation=settings.get("module_implementation", 0),
                      trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False),
                      market_rules=settings.get(market_evidence.SETTING, False),
+                     planning=settings.get(PLANNING, False),
                      continuity=settings.get(CONTINUITY, False),
                      commitments=settings.get(COMMITMENTS, False),
                      specialists=settings.get(SPECIALISTS, False),
@@ -181,7 +183,9 @@ def for_instance(content, instance):
                      erp_sharing=settings.get(ERP_SHARING, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False, customers=False, specialists=False, commitments=False, continuity=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False, customers=False, specialists=False, commitments=False, continuity=False, planning=False):
+    if type(planning) is not bool or (planning and not continuity):
+        raise DecisionError("Joint planning requires connector recovery.")
     if type(continuity) is not bool or (continuity and not commitments):
         raise DecisionError("Connector recovery requires segment commitments.")
     if type(commitments) is not bool or (commitments and not specialists):
@@ -251,6 +255,8 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
             block["module_implementation"] = implementation
     if workload_hosts:
         block = dict(block, **{WORKLOAD_HOSTS: True})
+    if planning:
+        block = dict(block, **{PLANNING: True})
     if continuity:
         block = dict(block, **{CONTINUITY: True})
     if commitments:

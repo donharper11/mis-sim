@@ -297,7 +297,15 @@ def model(pack, firm, record, supply, fill, prior=None, records=None):
                         raise ValueError("Connector recovery differs from operating evidence")
                     ops = record["ops"]
                     stock = ops["forecast"] * pack["constants"]["plant"]["safety_stock"]
-                    stock += (policy or {}).get("buffer_milli", 0) / 1000
+                    reserve = (policy or {}).get("buffer_milli", 0)
+                    if pack.get(operations.PLANNING):
+                        from .joint_planning import prepare
+                        evidence = prepare(pack, snapshot, delivery, units, policy, expected)
+                        if (record["assurance_launch"] != firm.assurance_launch
+                                or record["operating_value"]["planning"] != evidence):
+                            raise ValueError("Joint planning differs from closed evidence")
+                        reserve = evidence["reserve_milli"]
+                    stock += reserve / 1000
                     backlog = record["payables"]["sales"]["opening_milli"] / 1000
                     planned = max(0, ops["forecast"] + stock + backlog - ops["begin_inventory"])
                     check(ops["p0_planned"], min(planned, ops["capacity_effective"]), "niche production plan")
@@ -705,6 +713,7 @@ def audit(section, firm, history):
             p,
             r["capabilities"],
             t,
+            planning=r.get("operating_value", {}).get("planning"),
         )
         if pack.get(operations.TRAINED_USE) and r.get("training_summary") != observations["trained"]["summary"]:
             raise ValueError("Training summary differs from operational evidence")
