@@ -205,14 +205,32 @@ def fulfill(
         damage_interval = round(
             damage_interval * (1 + value["routing"] + 0.5 * value["learning"])
         )
-    rows, carry = [], []
-    shipped = returned = 0
-    for order in backlog + fresh:
+    policy = (value or {}).get("specialist")
+    if policy and connected:
+        from . import specialist_workflows
+        dispatch = specialist_workflows.prioritize(fresh, value["agreements"], policy)
+        # Inspection takes up to 5% of dispatch time. At full coverage it
+        # intercepts three of every four residual defects before dispatch.
+        inspection = policy["coverage"] if policy["product"] == "knowledge" else 0
+        capacity = round(capacity * (1 - 0.05 * inspection))
+        damage_interval = round(damage_interval / (1 - 0.75 * inspection))
+    else:
+        dispatch = fresh
+    # Allocate stock in dispatch priority order. Keep the original intake
+    # sequence for acceptance dates, promises, damage rounding and backlog.
+    allocations = {}
+    for order in backlog + dispatch:
         qty = order["open_milli"]
         reserved = min(qty, available_milli)
         available_milli -= reserved
         picked = min(reserved, capacity)
         capacity -= picked
+        allocations[order["order_id"]] = reserved, picked
+    rows, carry = [], []
+    shipped = returned = 0
+    for order in backlog + fresh:
+        qty = order["open_milli"]
+        reserved, picked = allocations[order["order_id"]]
         shipped += picked
         # Round across all dispatches so splitting a lot cannot erase damage.
         damaged = shipped // damage_interval - returned

@@ -282,6 +282,11 @@ def model(pack, firm, record, supply, fill, prior=None, records=None):
             expected = process_rules.plan(snapshot, delivery, units, cap)
             if pack.get(operations.CUSTOMERS):
                 customer_value.prioritize(expected["renewals"],prior)
+            if pack.get(operations.SPECIALISTS):
+                from . import specialist_workflows
+                policy = specialist_workflows.plan(snapshot, delivery, units, pack["strategies"][firm.strategy])
+                if record["operating_value"]["specialist"] != policy:
+                    raise ValueError("Specialist policy differs from closed orders")
             if expected["renewals"] != record["processes"]["renewals"]:
                 raise ValueError("Renewal queue differs from prior orders")
             if due:

@@ -1854,6 +1854,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 processes = fw["processes"] = process_rules.plan(team, deliveries[team.key], fw["units"], E)
                 if pack.get(operations.CUSTOMERS):
                     customer_value.prioritize(processes["renewals"], team.records[-1])
+                if pack.get(operations.SPECIALISTS):
+                    from . import specialist_workflows
+                    value["specialist"] = specialist_workflows.plan(
+                        team, deliveries[team.key], fw["units"], pack["strategies"][team.strategy]
+                    )
                 process_rules.recover(value, processes, team.records[-1])
             service_closure = clamp(value["experience"] - .50, 0, 1)
             service_contrib = {}
@@ -2915,6 +2920,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.SPECIALISTS: True} if section.pack.get(operations.SPECIALISTS) else {}),
         **({operations.CUSTOMERS: True} if section.pack.get(operations.CUSTOMERS) else {}),
         **({operations.PROCESSES: True} if section.pack.get(operations.PROCESSES) else {}),
         **({operations.FAMILY_PRIORITIES: True} if section.pack.get(operations.FAMILY_PRIORITIES) else {}),
@@ -2940,6 +2946,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.SPECIALISTS) != pack.get(operations.SPECIALISTS):
+        raise DecisionError("Specialist workflows cannot change during a simulation.")
     if state.get(operations.CUSTOMERS) != pack.get(operations.CUSTOMERS):
         raise DecisionError("Customer agreements cannot change during a simulation.")
     if state.get(operations.PROCESSES) != pack.get(operations.PROCESSES):
