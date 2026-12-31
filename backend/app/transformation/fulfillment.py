@@ -45,15 +45,22 @@ def _order(firm, origin, segment, lot, price, quantity):
     )
 
 
-def check_open_orders(backlog, previous_rows, price_cents):
+def check_open_orders(backlog, previous_rows, price_cents, agreements=None):
     """A resumed order keeps the original quote, remaining quantity and FIFO position."""
     expected = [
         {k: row[k] for k in _BACKLOG_FIELDS}
         for row in previous_rows
         if row["open_milli"]
     ]
+    locked = {
+        a["customer"]: a["price_cents"]
+        for group in (agreements or {}).values()
+        for a in group
+        if a["status"] == "Renewed"
+    }
     if backlog != expected or any(
-        row["price_cents"] != price_cents[row["segment"]] for row in backlog
+        row["price_cents"] != locked.get(row["customer"], price_cents[row["segment"]])
+        for row in backlog
     ):
         raise ValueError("Outstanding orders differ from original customer terms")
 
@@ -116,19 +123,41 @@ def verify_ids(firm, period, row, first=1):
     return lot
 
 
-def _new_orders(firm, period, demand, price):
+def _new_orders(firm, period, demand, price, agreements=None):
     # Spread each segment's arrivals evenly across the quarter. A stable tie
     # break prevents dictionary insertion order deciding who gets scarce stock.
     queue = []
     for segment, qty in demand.items():
         _token(segment)
         _integer(qty)
+        returns = sorted(
+            (
+                a
+                for a in (agreements or {}).get(segment, [])
+                if a["status"] == "Renewed"
+            ),
+            key=lambda a: a["lot"],
+        )
+        for a in returns:
+            qty -= a["quantity_milli"]
+            order = _order(
+                firm, period, segment, a["lot"], a["price_cents"], a["quantity_milli"]
+            )
+            if (
+                a["customer"] != order["customer"]
+                or not 0 < a["quantity_milli"] <= LOT_MILLI
+            ):
+                raise ValueError("Agreement identity or quantity mismatch")
+            queue.append((Fraction(0), segment, order))
+        if qty < 0:
+            raise ValueError("Reserved sales exceed segment allocation")
         n = (qty + LOT_MILLI - 1) // LOT_MILLI
         for i in range(n):
             quantity = qty * (i + 1) // n - qty * i // n
-            order = _order(firm, period, segment, i + 1, price[segment], quantity)
+            lot = (period * 1000 if agreements is not None else 0) + i + 1
+            order = _order(firm, period, segment, lot, price[segment], quantity)
             queue.append((Fraction(2 * i + 1, 2 * n), segment, order))
-    return [order for _, _, order in sorted(queue)]
+    return [order for _, _, order in sorted(queue, key=lambda x: x[:2])]
 
 
 def fulfill(
@@ -157,7 +186,7 @@ def fulfill(
         _integer(price_cents, 1)
         price_cents = dict.fromkeys(demand_milli, price_cents)
     _validate_backlog(firm, period, backlog, first)
-    fresh = _new_orders(firm, period, demand_milli, price_cents)
+    fresh = _new_orders(firm, period, demand_milli, price_cents, (value or {}).get("agreements"))
     opening = sum(o["open_milli"] for o in backlog)
     ordered = sum(demand_milli.values())
     # Manual paperwork delays 6% of work even below the warehouse ceiling.

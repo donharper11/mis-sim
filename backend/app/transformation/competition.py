@@ -16,7 +16,7 @@ from typing import Any
 from app.transformation.ledger import Ledger
 from app.transformation import market_evidence, hosting, measured, training_audience, implementation, operating_value, economics
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
-from app.transformation import competition_scoring as scoring, strategic_alignment, family_priorities, process_rules
+from app.transformation import competition_scoring as scoring, strategic_alignment, family_priorities, process_rules, customer_value
 from app.transformation.model import DecisionError
 
 EPS = 1e-9
@@ -1852,6 +1852,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             value.update(operating_value.work(E))
             if pack.get(operations.PROCESSES):
                 processes = fw["processes"] = process_rules.plan(team, deliveries[team.key], fw["units"], E)
+                if pack.get(operations.CUSTOMERS):
+                    customer_value.prioritize(processes["renewals"], team.records[-1])
                 process_rules.recover(value, processes, team.records[-1])
             service_closure = clamp(value["experience"] - .50, 0, 1)
             service_contrib = {}
@@ -2157,8 +2159,22 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         u_prev_all = {actor.key: float(section.prev_utilities[actor.key][sk]) for actor in actors}
         c_prev_stored = {actor.key: float(section.prev_choices[actor.key][sk]) for actor in actors}
         c_all = normalize_utilities({actor.key: u_cur[actor.key][sk] for actor in actors}, beta)
-        switching = process_rules.clear(sk, lam, {a.key: section.prev_shares[a.key][sk] for a in actors},
-                                         c_all, firmware) if pack.get(operations.PROCESSES) and t > 0 else {}
+        switching = {}
+        if pack.get(operations.PROCESSES) and t > 0:
+            prior = {a.key: section.prev_shares[a.key][sk] for a in actors}
+            if pack.get(operations.CUSTOMERS):
+                switching = customer_value.clear(
+                    seg,
+                    potential,
+                    prior,
+                    c_all,
+                    firmware,
+                    section.teams,
+                    t,
+                    c["market"]["price_factor_max"],
+                )
+            else:
+                switching = process_rules.clear(sk, lam, prior, c_all, firmware)
         for actor in actors:
             choice_cur[actor.key][sk] = c_all[actor.key]
             prev_share = float(section.prev_shares[actor.key][sk])
@@ -2491,6 +2507,15 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                   "noncash", "cogs")
         if team.register and "personnel" in team.register:
             from . import administration
+
+            if pack.get(operations.CUSTOMERS) and t > 0:
+                fees = customer_value.costs(
+                    report["sales"],
+                    fw["operating_value"]["agreements"],
+                    fw["processes"]["renewals"],
+                    t,
+                )
+                fw["operating_value"]["account_service"] = sum(fees.values())
             fw["administration"], unit_run, fixed_conversion = administration.close(
                 team, pack, t, kpis, production, report["workforce"], fw.get("operating_value"), report, fw["E"])
         elif fixed_conversion:
@@ -2773,6 +2798,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if pack.get(implementation.SETTING):
             implementation.close(team, record, traces[team.key].get("implementations", []), workload_hosts=pack.get(operations.WORKLOAD_HOSTS, False),
                                  erp_sharing=pack.get(operations.ERP_SHARING, False))
+        if pack.get(operations.CUSTOMERS) and t > 0:
+            record["customers"] = customer_value.close(team.records[-1], record)
         records_by_team[team.key] = record
 
     team_records = [records_by_team[team.key] for team in section.teams]
@@ -2888,6 +2915,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.CUSTOMERS: True} if section.pack.get(operations.CUSTOMERS) else {}),
         **({operations.PROCESSES: True} if section.pack.get(operations.PROCESSES) else {}),
         **({operations.FAMILY_PRIORITIES: True} if section.pack.get(operations.FAMILY_PRIORITIES) else {}),
         **({operations.STRATEGIC_ALIGNMENT: True} if section.pack.get(operations.STRATEGIC_ALIGNMENT) else {}),
@@ -2912,6 +2940,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.CUSTOMERS) != pack.get(operations.CUSTOMERS):
+        raise DecisionError("Customer agreements cannot change during a simulation.")
     if state.get(operations.PROCESSES) != pack.get(operations.PROCESSES):
         raise DecisionError("Operating processes cannot change during a simulation.")
     if state.get(operations.FAMILY_PRIORITIES) != pack.get(operations.FAMILY_PRIORITIES):

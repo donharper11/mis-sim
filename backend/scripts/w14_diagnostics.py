@@ -47,7 +47,7 @@ CORE_CASES = [
 
 
 @lru_cache
-def opening(market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False):
+def opening(market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False, customers=False):
     c = operations.configure(
         load_runtime_pack(PACK).transformation,
         operations.CONTROL_PROFILE,
@@ -61,6 +61,7 @@ def opening(market_rules=False, erp_sharing=False, operating_returns=False, stra
         strategic_alignment=strategic_alignment,
         family_priorities=family_priorities,
         processes=processes,
+        customers=customers,
         limited=False,
     )
     specs = [

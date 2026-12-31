@@ -184,6 +184,27 @@ def snapshot(
                 " Payroll includes withholding. Employer tax is additional. "
                 "Tax payments and overhead show components already in the financial statements."
             )
+        if records and "customers" in records[-1]:
+            from .customer_value import close
+
+            activity = []
+            for index, record in enumerate(records):
+                if record["round"] <= 0:
+                    continue
+                expected = close(records[index - 1], record)
+                if expected != record["customers"]:
+                    raise ValueError("Customer history differs from sales or costs")
+                activity.extend(expected["activity"])
+            if activity:
+                tables.append(
+                    dict(
+                        key="customer_value",
+                        label="Customer contribution",
+                        columns=list(activity[0]),
+                        row_count=len(activity),
+                        rows=activity,
+                    )
+                )
         result["tables"] = tables + (opening or [])
         result["opening"] = len(records) == historical
     elif opening is not None:

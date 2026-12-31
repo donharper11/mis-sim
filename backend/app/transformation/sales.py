@@ -145,6 +145,18 @@ def calculate(
         interruption=interruption,
         **({"routing": value["routing"]} if value is not None else {}),
     )
+    if value is not None and "agreements" in value:
+        priority = {
+            a["customer"]
+            for group in value["agreements"].values()
+            for a in group
+            if a["service_cents"]
+        }
+        report["priority_orders"] = [
+            row["order_id"]
+            for row in report["rows"]
+            if row["origin"] == t and row["customer"] in priority
+        ]
     return next_state, report
 
 
@@ -156,6 +168,7 @@ def process(team, t, demand, price, available, delivery, value=None):
             team.register["sales"]["backlog"],
             previous["payables"]["sales"]["rows"],
             {k: round(offer["price"] * SCALE) for k, offer in quoted.items()},
+            previous.get("operating_value",{}).get("agreements"),
         )
     # A spreadsheet cannot supply the automated dispatch feed.
     deployed = team.register.get("implementations")

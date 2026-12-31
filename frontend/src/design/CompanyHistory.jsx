@@ -8,6 +8,10 @@ const PAGE = 12;
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const rate = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
 const labels = {
+  clv_cents: "Expected contribution · next 4 rounds", service_cost_cents: "Account costs",
+  realized_cents: "Contribution to date", contribution_cents: "Round contribution",
+  fulfillment_cents: "Flex costs", materials_cents: "Materials", prior_order: "Prior order",
+  committed_milli: "Units offered", next_review: "Next review", tenure: "Orders to date",
   employee_id: "Employee ID", payslip_id: "Payslip ID", exit_period: "Left", entry_period: "Joined",
   employer_tax_cents: "Employer tax", net_pay_cents: "Net pay", turnover_rate: "Expected turnover",
   knowledge_bp: "Knowledge adoption", collab_bp: "Collaboration adoption", source_period: "Arrival round",
@@ -37,6 +41,7 @@ const links = {
   invoices: { invoice_id: "events" },
   work_tasks: { invoice_id: "events" },
   payments: { invoice_id: "events" },
+  customer_value: { order_id: "customer_orders", prior_order: "customer_orders", customer: "sales_invoices" },
   customer_orders: { shipment_id: "sales_invoices" },
   sales_invoices: { order_id: "customer_orders", invoice_id: "collections" },
   collections: { invoice_id: "sales_invoices" },
@@ -77,7 +82,7 @@ function formatCell(key, value, invoices, table) {
   if (table.startsWith("local_")) return value;
   if (key === "entry_period" && value == null) return "Opening staff";
   if (value == null || value === "") return "—";
-  if (["period", "round_no", "source_period", "origin", "due_period", "verified_round", "source_round", "entry_period", "exit_period"].includes(key)) return periodLabel(value);
+  if (["next_review", "period", "round_no", "source_period", "origin", "due_period", "verified_round", "source_round", "entry_period", "exit_period"].includes(key)) return periodLabel(value);
   if (table === "ap_controls" && controlRates.includes(key)) return rate.format(value);
   if (key === "knowledge_bp" || key === "collab_bp") return rate.format(value / 10000);
   if (["market_share", "index", "rate", "uptime", "turnover_rate"].includes(key)) return rate.format(value);

@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+import CustomerReview from "./CustomerReview.jsx";
 import HostAssignments from "./HostAssignments.jsx";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -252,6 +253,7 @@ export default function Portfolio({ plan, product, data, period, open, choose, s
       )}
       {product.measure === "customers" && (
         <>
+          <CustomerReview table={data.customer_value} period={period} show={show} />
           <input
             type="search"
             aria-label="Find customer"

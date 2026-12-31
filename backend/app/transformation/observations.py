@@ -143,7 +143,9 @@ def _orders(sales, opening, t, start, stop, delay=0):
                 + 3 * t
             )
             saved = int((lane * 37) % 100 < sales.get("routing", 0) * 100)
-            arrival = dispatched + timedelta(days=4 + lane % 10 - saved)
+            # Paid priority carriage shortens the transport leg, never the promise date.
+            express = 2 if key in sales.get("priority_orders", ()) else 0
+            arrival = dispatched + timedelta(days=4 + lane % 10 - saved - express)
         shipments.append((row, accepted, promised, dispatched, arrival))
     for field in ("open_milli", "cancelled_milli"):
         _check(

@@ -224,7 +224,10 @@ def test_enterprise_api(tmp_path, monkeypatch):
                     )
                 ).status_code == 403
             crm = await get(a, "/company-history?scope=product:salesforce")
-            assert {t["key"] for t in crm["tables"]} == set(pf.CRM.tables)
+            assert {t["key"] for t in crm["tables"]} == {*pf.CRM.tables, "customer_value"}
+            activity = next(t for t in crm["tables"] if t["key"] == "customer_value")
+            assert activity["row_count"] > 0 and "clv_cents" in activity["columns"]
+            assert all(1 <= r["period"] <= crm["through_round"] for r in activity["rows"])
             params = dict(scope="product:salesforce", snapshot_id=crm["snapshot_id"])
             assert (
                 await client.get(

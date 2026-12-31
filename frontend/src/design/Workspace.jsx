@@ -33,6 +33,7 @@ import HostAssignments from "./HostAssignments.jsx";
 import { periodLabel } from "./periodLabel.js";
 import { Migration, Receivables, compact, cash } from "./WorkspaceFinance.jsx";
 import Portfolio from "./WorkspacePortfolio.jsx";
+import CustomerReview from "./CustomerReview.jsx";
 import { Registers, ScopedProduct } from "./WorkspaceRegisters.jsx";
 import "./workspace.css";
 
@@ -209,7 +210,7 @@ function Window({ id, title, active, hidden, focus, close, minimize, children })
   );
 }
 
-function OperatingReview({ report, period, open }) {
+function OperatingReview({ report, period, open, data }) {
   const { renewals, schedule, measures } = report;
   const pct = (x) => (100 * x).toFixed(1) + "%";
   const cases = renewals.queue.filter((r) => r.resolved > 0);
@@ -221,6 +222,7 @@ function OperatingReview({ report, period, open }) {
       <small>{periodLabel(period)} · Closed results</small>
       <h2>Operating review</h2>
       <p>Based on orders and delivery promises assessed in {periodLabel(period - 1)}. Customer responses are estimates.</p>
+      <CustomerReview table={data.customer_value} period={period} show={(key, query) => open("files", key, query)} />
       <section>
         <h3>Customer retention</h3>
         <p>{status(renewals)}</p>
@@ -230,7 +232,7 @@ function OperatingReview({ report, period, open }) {
           <div><dt>Churn</dt><dd>{pct(measures.churn)}</dd></div>
           <div><dt>Estimated NPS</dt><dd>{measures.nps.toFixed(1)}</dd></div>
         </dl>
-        <p>Trained staff prioritize late or damaged shipments by value at risk. They cannot resolve missing deliveries through follow-up.</p>
+        <p>Trained staff prioritize late or damaged shipments by {data.customer_value ? "expected customer contribution at risk" : "sales value at risk"}. They cannot resolve missing deliveries through follow-up.</p>
         <details>
           <summary>Review {renewals.queue.length} orders by priority</summary>
           {renewals.queue.map((r) => (
@@ -325,7 +327,7 @@ function BusinessApp({
     );
   }
   if (id === "processes")
-    return <OperatingReview report={invoices.workspace.processes} period={period} open={open} />;
+    return <OperatingReview report={invoices.workspace.processes} data={data} period={period} open={open} />;
   if (id === "reports")
     return (
       <div className="wd-scroll company-page">

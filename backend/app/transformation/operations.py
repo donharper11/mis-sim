@@ -25,6 +25,7 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+CUSTOMERS = "customer_agreements_v1"
 PROCESSES = "operating_processes_v1"
 FAMILY_PRIORITIES = "family_priorities_v1"
 STRATEGIC_ALIGNMENT = "strategic_alignment_v1"
@@ -166,6 +167,7 @@ def for_instance(content, instance):
                      implementation=settings.get("module_implementation", 0),
                      trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False),
                      market_rules=settings.get(market_evidence.SETTING, False),
+                     customers=settings.get(CUSTOMERS, False),
                      processes=settings.get(PROCESSES, False),
                      family_priorities=settings.get(FAMILY_PRIORITIES, False),
                      strategic_alignment=settings.get(STRATEGIC_ALIGNMENT, False),
@@ -173,7 +175,9 @@ def for_instance(content, instance):
                      erp_sharing=settings.get(ERP_SHARING, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False, customers=False):
+    if type(customers) is not bool or (customers and not processes):
+        raise DecisionError("Customer agreements require operating processes.")
     if type(processes) is not bool or (processes and not family_priorities):
         raise DecisionError("Operating processes require family priorities.")
     if type(family_priorities) is not bool or (family_priorities and not strategic_alignment):
@@ -235,6 +239,8 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
             block["module_implementation"] = implementation
     if workload_hosts:
         block = dict(block, **{WORKLOAD_HOSTS: True})
+    if customers:
+        block = dict(block, **{CUSTOMERS: True})
     if processes:
         block = dict(block, **{PROCESSES: True})
     if family_priorities:

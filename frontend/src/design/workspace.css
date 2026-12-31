@@ -1054,3 +1054,10 @@
 .wd-review summary, .wd-review button { color: #155b96; cursor: pointer; font-weight: 600; }
 .wd-review button { margin-top: 14px; padding: 6px 0; background: none; border: none; }
 .wd-case { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #dee7ee; font-size: 13px; }
+.wd-customer-review { padding: 14px; margin: 14px 0; border: 1px solid #c8dfdd; border-radius: 12px; overflow-wrap: anywhere; }
+.wd-customer-review details { padding: 10px 0; border-top: 1px solid #dbe8e6; }
+.wd-customer-review summary { cursor: pointer; color: #155b96; font-weight: 600; }
+.wd-customer-review dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 10px; }
+.wd-customer-review dl div { padding: 10px; background: #ecf6f4; border-radius: 8px; }
+.wd-customer-review dd { margin: 4px 0 0; font-weight: 650; font-size: 18px; color: #066b68; }
+.wd-customer-review button { background: none; border: none; padding: 8px 0; color: #155b96; cursor: pointer; font-weight: 600; }

@@ -2,7 +2,7 @@
 
 from math import isclose, isfinite
 
-from . import market_evidence, process_rules, measured, operations, strategic_alignment
+from . import customer_value, market_evidence, process_rules, measured, operations, strategic_alignment
 from .competition import _active_program_rows
 from .invoice_register import SCALE
 
@@ -280,6 +280,8 @@ def model(pack, firm, record, supply, fill, prior=None, records=None):
             snapshot.records = records or [prior]
             delivery = Delivery(snapshot, record["round"], None, record["external_effects"].get("receipt_conditions"))
             expected = process_rules.plan(snapshot, delivery, units, cap)
+            if pack.get(operations.CUSTOMERS):
+                customer_value.prioritize(expected["renewals"],prior)
             if expected["renewals"] != record["processes"]["renewals"]:
                 raise ValueError("Renewal queue differs from prior orders")
             if due:
@@ -527,6 +529,29 @@ def audit(section, firm, history):
             ):
                 raise ValueError("Offer outside pricing policy")
             check(offer["price"], reference * offer["price_factor"], "quoted price")
+    if pack.get(operations.CUSTOMERS) and t > 0:
+        from .competition import segment_potential
+
+        for seg in pack["segments"]:
+            key = seg["key"]
+            share = r["bridges"]["share"]["segments"][key]["share_prev"]
+            budget = int(
+                seg["inertia"] * share * segment_potential(pack, seg, t) * 1000
+            )
+            expected = customer_value.terms(
+                history[-2][1],
+                r["processes"]["renewals"],
+                seg,
+                budget,
+                r["segment_offers"][key]["price"],
+                reference,
+                market["price_factor_max"],
+                t,
+            )
+            if expected != r["operating_value"]["agreements"][key]:
+                raise ValueError("Customer agreements do not reconcile")
+        if r["customers"] != customer_value.close(history[-2][1], r):
+            raise ValueError("Customer contributions differ from transactions")
     p = r["payables"]
     sales, stock = p["sales"], p["stock"]
     if p["period"] != t or p["version"] != 7 or r["kpi_contributions"]["ap_match"]:
@@ -716,6 +741,8 @@ def audit(section, firm, history):
                     formula = "72% of satisfied volume recommends the firm. Unresolved volume detracts. The remaining customers are passive."
             if "processes" in r and k == "on_time":
                 formula += " Unused setup time can recover delayed dispatches."
+                if "customers" in r:
+                    formula += " Paid priority carriage shortens transit by two days."
             if k == "uptime" and pack.get(operations.WORKLOAD_HOSTS):
                 state = r.get("implementations", {})
                 host = state.get("workloads", {}).get("inventory")

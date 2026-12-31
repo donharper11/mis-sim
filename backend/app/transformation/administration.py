@@ -174,6 +174,8 @@ def close(firm, pack, t, kpis, production, work, value=None, report=None, caps=N
         saving = rate * sum("legacy" in b["retired"] for b in books.values())
         value.update(contract_cents=rate, retired_savings_cents=saving)
         overhead["office_services"] -= saving
+    if value is not None and "account_service" in value:
+        overhead["account_service"] = value["account_service"]
     for category, amount in overhead.items():
         post(
             firm,

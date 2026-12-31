@@ -712,7 +712,7 @@ def scope_info(record, scope):
             )
         return dict(
             period=state["refresh"] if remote else record["round"],
-            tables=list(spec.tables),
+            tables=list(spec.tables)+(["customer_value"] if spec is portfolio.CRM and "customers" in record else []),
             route=state["route"] if remote else "company",
         )
     if kind in ("book", "archive") and key in BOOKS:
