@@ -16,7 +16,7 @@ from typing import Any
 from app.transformation.ledger import Ledger
 from app.transformation import market_evidence, hosting, measured, training_audience, implementation, operating_value, economics
 from app.transformation import payables, operations, invoice_register, receipt_delivery, ap_migration, purchasing, physical_stock, sales, receivables, productivity
-from app.transformation import competition_scoring as scoring, strategic_alignment, family_priorities
+from app.transformation import competition_scoring as scoring, strategic_alignment, family_priorities, process_rules
 from app.transformation.model import DecisionError
 
 EPS = 1e-9
@@ -1724,6 +1724,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             if pack.get(operations.FAMILY_PRIORITIES):
                 priority = family_priorities.role(team.strategy, opt.key)
                 option_meta[opt.key].update(family=family_priorities.FAMILY[opt.key], priority=priority)
+                if pack.get(operations.PROCESSES) and opt.key in (*process_rules.CRM, process_rules.MES):
+                    # Actual case handling and scheduling replace the extra alignment gain.
+                    continue
                 if priority != "Primary":
                     continue
             if pack.get(operations.STRATEGIC_ALIGNMENT) and t > 0 and offer:
@@ -1847,6 +1850,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         if calibrated:
             value = fw["operating_value"] = operating_value.experience(team.records[-1], E)
             value.update(operating_value.work(E))
+            if pack.get(operations.PROCESSES):
+                processes = fw["processes"] = process_rules.plan(team, deliveries[team.key], fw["units"], E)
+                process_rules.recover(value, processes, team.records[-1])
             service_closure = clamp(value["experience"] - .50, 0, 1)
             service_contrib = {}
             if pack.get(operations.OPERATING_RETURNS):
@@ -1872,6 +1878,10 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         elif execution >= 0.15:
             drift_y = 0.0
         yield_v = clamp(0.88 + 0.08 * frac_y + drift_y, 0.70, 0.97)
+        if "processes" in fw:
+            schedule = fw["processes"]["schedule"]
+            schedule["yield_gain"] = (0.97 - yield_v) * schedule["scrap_recovery"]
+            yield_v += schedule["yield_gain"]
         kpis["yield"] = yield_v
         contribs["yield"] = {cap: 0.08 * val for cap, val in contrib_y.items()}
         # --- uptime
@@ -1912,7 +1922,12 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         contribs["inventory_accuracy"] = {cap: 0.14 * val for cap, val in contrib_inv.items()}
         # --- NPS and churn base (churn updated after fill/fatigue)
         nps_raw = 12.0 + 60.0 * service_closure
-        kpis["nps"] = clamp(nps_raw, 0.0, 100.0)
+        if "processes" in fw:
+            satisfied = fw["operating_value"]["experience"]
+            nps_raw = 100 * (0.72 * satisfied - (1 - satisfied))
+            kpis["nps"] = clamp(nps_raw, -100.0, 100.0)
+        else:
+            kpis["nps"] = clamp(nps_raw, 0.0, 100.0)
         contribs["nps"] = {cap: 60.0 * val for cap, val in service_contrib.items()}
         # --- trained coverage
         coverage = {}
@@ -2142,11 +2157,13 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         u_prev_all = {actor.key: float(section.prev_utilities[actor.key][sk]) for actor in actors}
         c_prev_stored = {actor.key: float(section.prev_choices[actor.key][sk]) for actor in actors}
         c_all = normalize_utilities({actor.key: u_cur[actor.key][sk] for actor in actors}, beta)
+        switching = process_rules.clear(sk, lam, {a.key: section.prev_shares[a.key][sk] for a in actors},
+                                         c_all, firmware) if pack.get(operations.PROCESSES) and t > 0 else {}
         for actor in actors:
             choice_cur[actor.key][sk] = c_all[actor.key]
             prev_share = float(section.prev_shares[actor.key][sk])
             share_new = lam * prev_share + (1.0 - lam) * c_all[actor.key]
-            share_cur[actor.key][sk] = share_new
+            share_cur[actor.key][sk] = share_new + switching.get(actor.key, 0)
         # Team-level exact share bridges
         team_keys = [team.key for team in section.teams]
         inc_keys = [inc.key for inc in section.incumbents]
@@ -2171,9 +2188,14 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             prev_share = float(section.prev_shares[i][sk])
             prev_prev_share = float(history[-2]) if len(history) >= 2 else prev_share
             inertia_term = lam * (prev_share - prev_prev_share) if len(history) >= 2 else 0.0
+            if switching:
+                # Previous share includes last period's re-contested orders.
+                inertia_term = (1 - lam) * (c_prev_stored[i] - prev_share)
+                own_effect += switching[i]
             actual_delta = share_cur[i][sk] - prev_share
             residual = actual_delta - (own_effect + rival_teams_effect + incumbent_effect + inertia_term)
             seg_bridges[i][sk] = {
+                **({"renewal_net": switching[i]} if switching else {}),
                 "own": own_effect, "rival_teams": rival_teams_effect, "incumbents": incumbent_effect,
                 "inertia": inertia_term, "residual": residual, "actual_delta": actual_delta,
                 "choice": c_cur_norm[i], "choice_prev": c_prev_stored[i],
@@ -2218,6 +2240,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         else:
             forecast = forecast_q * market["potential_sales"] + (1.0 - forecast_q) * team.last_demand
         capacity_eff = float(plant["capacity0"]) * kpis["uptime"]
+        if "processes" in fw:
+            capacity_eff = min(float(plant["capacity0"]), capacity_eff * (1 + fw["processes"]["schedule"]["capacity_gain"]))
         target_stock = float(plant["safety_stock"]) * forecast
         fw["backorders"] = 0.0
         if sales_enabled:
@@ -2378,6 +2402,10 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         drift_on = -0.012 * (t - 1) if (t > 1 and fw["E"].get("mrp_planning", 0.0) < 0.15) else 0.0
         supply_penalty = 0.05 * max(0.0, 1.0 - supply_fill)
         kpis["on_time"] = clamp(0.82 + 0.16 * frac_on + drift_on - supply_penalty, 0.50, 0.995)
+        if "processes" in fw:
+            report["advance_days"] = process_rules.dispatch_days(
+                fw["processes"]["schedule"], capacity_eff, production,
+                float(plant["capacity0"]) * kpis["uptime"])
         fw["contribs_on_time"] = {cap: 0.16 * val * scale_on for cap, val in on_terms.items()
                                   if abs(val) > 1e-12}
         # churn
@@ -2397,6 +2425,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
         else:
             churn_penalty = 0.02 * (1.0 - fill) + 0.008 * fw["avg_fatigue"]
         kpis["churn"] = clamp(0.06 - 0.04 * frac_churn + churn_penalty, 0.02, 0.12)
+        if "processes" in fw:
+            kpis["churn"] = process_rules.churn(fw["processes"], kpis["churn"])
+            churn_terms = {}
         fw["contribs_churn"] = {cap: -0.04 * val * scale_churn for cap, val in churn_terms.items()
                                 if abs(val) > 1e-12}
         # shares and flows
@@ -2561,6 +2592,8 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                 pack, team, team.records, fw["units"], fw["payables"], fw["E"], t)
             if pack.get(operations.SETTING) == operations.CONTROL_PROFILE:
                 fw["payables"]["controls"] = evidence["ap_match"]["controls"]
+            if "processes" in fw:
+                fw["processes"]["assessed"] = process_rules.assessed(evidence["on_time"]["details"])
             for metric, observation in evidence.items():
                 kpis[metric] = observation["value"]
                 contribs.pop(metric, None)
@@ -2713,6 +2746,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             },
             **({"market_evidence": fw["market_evidence"]} if "market_evidence" in fw else {}),
             **({"economics": fw["economics"]} if "economics" in fw else {}),
+            **({"processes": fw["processes"]} if "processes" in fw else {}),
             **({"operating_value":fw["operating_value"]} if "operating_value" in fw else {}),
             **({"administration": fw["administration"]} if "administration" in fw else {}),
             "ledger_entries": team.ledger.round_entries_json(t),
@@ -2854,6 +2888,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.PROCESSES: True} if section.pack.get(operations.PROCESSES) else {}),
         **({operations.FAMILY_PRIORITIES: True} if section.pack.get(operations.FAMILY_PRIORITIES) else {}),
         **({operations.STRATEGIC_ALIGNMENT: True} if section.pack.get(operations.STRATEGIC_ALIGNMENT) else {}),
         **({operations.OPERATING_RETURNS: True} if section.pack.get(operations.OPERATING_RETURNS) else {}),
@@ -2877,6 +2912,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.PROCESSES) != pack.get(operations.PROCESSES):
+        raise DecisionError("Operating processes cannot change during a simulation.")
     if state.get(operations.FAMILY_PRIORITIES) != pack.get(operations.FAMILY_PRIORITIES):
         raise DecisionError("Family priorities cannot change during a simulation.")
     if state.get(operations.STRATEGIC_ALIGNMENT) != pack.get(operations.STRATEGIC_ALIGNMENT):

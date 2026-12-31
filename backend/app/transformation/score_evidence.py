@@ -2,7 +2,7 @@
 
 from math import isclose, isfinite
 
-from . import market_evidence, measured, operations, strategic_alignment
+from . import market_evidence, process_rules, measured, operations, strategic_alignment
 from .competition import _active_program_rows
 from .invoice_register import SCALE
 
@@ -219,7 +219,7 @@ def clamp(v, low=0, high=1):
     return min(high, max(low, v))
 
 
-def model(pack, firm, record, supply, fill, prior=None):
+def model(pack, firm, record, supply, fill, prior=None, records=None):
     """Rebuild proxies from effective capabilities and closing business unit state."""
     cap = record["capabilities"]
     units = record["units"]
@@ -272,6 +272,18 @@ def model(pack, firm, record, supply, fill, prior=None):
             if due
             else 0
         )
+        if pack.get(operations.PROCESSES):
+            from copy import copy, deepcopy
+            from .receipt_delivery import Delivery
+            snapshot = copy(firm)
+            snapshot.register = deepcopy(firm.register)
+            snapshot.records = records or [prior]
+            delivery = Delivery(snapshot, record["round"], None, record["external_effects"].get("receipt_conditions"))
+            expected = process_rules.plan(snapshot, delivery, units, cap)
+            if expected["renewals"] != record["processes"]["renewals"]:
+                raise ValueError("Renewal queue differs from prior orders")
+            if due:
+                recovery = min(1-reliable, recovery + sum(row["resolved"] for row in expected["renewals"]["queue"]) / due)
         experience = reliable + recovery
         for k, v in dict(
             reliable=reliable,
@@ -389,6 +401,15 @@ def model(pack, firm, record, supply, fill, prior=None):
         0.70,
         0.97,
     )
+    if calibrated and pack.get(operations.PROCESSES):
+        values["nps"] = clamp(172 * experience - 100, -100, 100)
+        schedule = expected["schedule"]
+        schedule["yield_gain"] = (0.97 - values["yield"]) * schedule["scrap_recovery"]
+        actual = dict(record["processes"]["schedule"])
+        check(actual.pop("yield_gain"), schedule["yield_gain"], "material savings")
+        values["yield"] += schedule.pop("yield_gain")
+        if actual != schedule:
+            raise ValueError("Production plan differs from prior lots")
     for p in programs:
         for k, delta in (p.get("kpi_effects") or {}).items():
             if k in values:
@@ -418,6 +439,13 @@ def model(pack, firm, record, supply, fill, prior=None):
             0.02,
             0.12,
         )
+    if calibrated and pack.get(operations.PROCESSES):
+        base_capacity = pack["constants"]["plant"]["capacity0"] * values["uptime"]
+        expected_days = process_rules.dispatch_days(schedule, record["ops"]["capacity_effective"],
+                                                     record["ops"]["production"], base_capacity)
+        if expected_days != record["payables"]["advance_days"]:
+            raise ValueError("Dispatch time differs from available plant hours")
+        values["churn"] = process_rules.churn(expected, values["churn"])
     return values, {
         "trust": (mean("trust") * users, users),
         "dq_index": (values["dq_index"] * len(firm.err), len(firm.err)),
@@ -553,7 +581,8 @@ def audit(section, firm, history):
     supply = min(1, received / ordered) if ordered else 1
     fill = shipped / due if due else 1
     values, pairs = model(
-        pack, firm, r, supply, fill, history[-2][1] if len(history) > 1 else None
+        pack, firm, r, supply, fill, history[-2][1] if len(history) > 1 else None,
+        [rec for _,rec in history[:-1]]
     )
     revenue = (sales["gross_cents"] - sales["credit_cents"]) / SCALE
     check(sales["revenue_cents"] / SCALE, revenue, "net sales")
@@ -638,6 +667,8 @@ def audit(section, firm, history):
             ap_index if control else ap_rate,
             "invoice evidence",
         )
+        if "processes" in r and r["processes"]["assessed"] != process_rules.assessed(observations["on_time"]["details"]):
+            raise ValueError("Service evidence differs from shipment dates")
         for key, item in observations.items():
             values[key] = item["value"]
             pairs[key] = (item["numerator"], item["denominator"])
@@ -675,6 +706,16 @@ def audit(section, firm, history):
             if k == "yield" and pack.get(operations.OPERATING_RETURNS):
                 formula = ("88% plus process and quality effects. Each elapsed round costs 0.3 percentage "
                            "points of yield. Effective production execution offsets that loss proportionally.")
+            if "processes" in r and k in ("yield", "churn", "nps"):
+                source = "Previous order lines and deployed systems. Outcomes are modeled."
+                if k == "yield":
+                    formula += " Regrouping lots recovers up to half the remaining gap to 97%."
+                elif k == "churn":
+                    formula = "2% plus 20% of unresolved order volume, capped at 12% per segment. Weighted by new order volume. Prior experience applies without orders."
+                else:
+                    formula = "72% of satisfied volume recommends the firm. Unresolved volume detracts. The remaining customers are passive."
+            if "processes" in r and k == "on_time":
+                formula += " Unused setup time can recover delayed dispatches."
             if k == "uptime" and pack.get(operations.WORKLOAD_HOSTS):
                 state = r.get("implementations", {})
                 host = state.get("workloads", {}).get("inventory")

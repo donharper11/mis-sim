@@ -88,6 +88,7 @@ const apps = {
   mail: ["Mail", Mail, "#028fc9"],
   files: ["Shared files", FolderOpen, "#2179d9"],
   plant: ["Plant log", Settings, "#c78812", ["facilities", "stock", "overhead", "customer_orders"]],
+  processes: ["Operating review", ChartColumn, "#066b68"],
   reports: ["Reports", ChartColumn, "#505bbe"],
   archive: ["Sage archive", BookMarked, "#647572"],
   erp: [
@@ -208,6 +209,56 @@ function Window({ id, title, active, hidden, focus, close, minimize, children })
   );
 }
 
+function OperatingReview({ report, period, open }) {
+  const { renewals, schedule, measures } = report;
+  const pct = (x) => (100 * x).toFixed(1) + "%";
+  const cases = renewals.queue.filter((r) => r.resolved > 0);
+  const status = (r) => r.blocked
+    ? "Inactive · " + r.blocked
+    : pct(r.active) + " trained and active · " + pct(r.redesign) + " redesign · " + pct(r.rights) + " decision rights";
+  return (
+    <div className="wd-scroll wd-review">
+      <small>{periodLabel(period)} · Closed results</small>
+      <h2>Operating review</h2>
+      <p>Based on orders and delivery promises assessed in {periodLabel(period - 1)}. Customer responses are estimates.</p>
+      <section>
+        <h3>Customer retention</h3>
+        <p>{status(renewals)}</p>
+        <dl>
+          <div><dt>Cases worked</dt><dd>{cases.length}</dd></div>
+          <div><dt>Minutes used</dt><dd>{renewals.used} / {renewals.minutes}</dd></div>
+          <div><dt>Churn</dt><dd>{pct(measures.churn)}</dd></div>
+          <div><dt>Estimated NPS</dt><dd>{measures.nps.toFixed(1)}</dd></div>
+        </dl>
+        <p>Trained staff prioritize late or damaged shipments by value at risk. They cannot resolve missing deliveries through follow-up.</p>
+        <details>
+          <summary>Review {renewals.queue.length} orders by priority</summary>
+          {renewals.queue.map((r) => (
+            <div key={r.order} className="wd-case">
+              <span>{r.customer} · {r.status}<br />{r.order}</span>
+              <span>{(r.exposed / 1000).toFixed(2)} units at risk<br />{(r.resolved / 1000).toFixed(2)} resolved</span>
+            </div>
+          ))}
+        </details>
+        <button onClick={() => open("files", "customer_orders")}>Customer orders ↗</button>
+      </section>
+      <section>
+        <h3>Production scheduling</h3>
+        <p>{status(schedule)}</p>
+        <dl>
+          <div><dt>Planned setups</dt><dd>{schedule.before} → {schedule.after}</dd></div>
+          <div><dt>Hours freed</dt><dd>{(schedule.saved_minutes / 60).toFixed(1)}</dd></div>
+          <div><dt>Material yield</dt><dd>{pct(measures.yield)}</dd></div>
+          <div><dt>Cost per kWh</dt><dd>${measures.cost_kwh.toFixed(2)}</dd></div>
+        </dl>
+        <p>Grouping similar orders added {(100 * schedule.yield_gain).toFixed(2)} percentage points to planned yield. Estimated on-time delivery was {pct(measures.on_time)}.</p>
+        <details><summary>Planning sequence from prior orders</summary><p>{schedule.sequence.join(" · ") || "No orders"}</p></details>
+        <button onClick={() => open("files", "stock")}>Inventory movements ↗</button>
+      </section>
+    </div>
+  );
+}
+
 function BusinessApp({
   modules,
   product,
@@ -273,6 +324,8 @@ function BusinessApp({
       </div>
     );
   }
+  if (id === "processes")
+    return <OperatingReview report={invoices.workspace.processes} period={period} open={open} />;
   if (id === "reports")
     return (
       <div className="wd-scroll company-page">
@@ -428,6 +481,7 @@ export default function Workspace({ company, live, instanceId, teamId }) {
     ...applications,
     ...(services.length || Object.values(invoices.implementations?.hosting?.hosts || {}).some((t) => t <= period) ? ["systems"] : []),
     ...(comparison ? ["comparison"] : []),
+    ...(invoices.workspace?.processes ? ["processes"] : []),
     ...shortcuts,
     ...(!erp && erpKey ? ["erp"] : []),
     ...(erp &&
@@ -612,7 +666,7 @@ export default function Workspace({ company, live, instanceId, teamId }) {
           close={() => close(w.id)}
           minimize={() => minimize(w.id)}
         >
-          {snapshot || ["mail", "reports"].includes(w.id) ? (
+          {snapshot || ["mail", "reports", "processes"].includes(w.id) ? (
             <BusinessApp
               modules={modules}
               product={modules[w.id]}

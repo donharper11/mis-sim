@@ -113,6 +113,7 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
     settings.pop(operations.TRAINED_USE, None)
     settings.pop(operations.WORKLOAD_HOSTS, None)
     settings.pop(market_evidence.SETTING, None)
+    settings.pop(operations.PROCESSES, None)
     settings.pop(operations.FAMILY_PRIORITIES, None)
     settings.pop(operations.STRATEGIC_ALIGNMENT, None)
     settings.pop(operations.OPERATING_RETURNS, None)
@@ -128,6 +129,7 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
         settings[operations.ERP_SHARING] = True
         settings[operations.OPERATING_RETURNS] = True
         settings[operations.STRATEGIC_ALIGNMENT] = True
+        settings[operations.PROCESSES] = True
         settings[operations.FAMILY_PRIORITIES] = True
     settings.pop(operations.SETTING, None)
     settings.pop(operations.LIMITED_SUPPORT, None)

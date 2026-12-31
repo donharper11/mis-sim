@@ -195,6 +195,12 @@ def test_workspace_journey(tmp_path, monkeypatch):
                     "books"
                 ]["orders"]["owner"] == "legacy"
                 await go("workspace")
+                await button("Operating review").click()
+                await page.get_by_role("heading", name="Customer retention").wait_for()
+                await page.get_by_role("heading", name="Production scheduling").wait_for()
+                await page.locator(".wd-review summary").first.click()
+                await page.locator(".wd-case").first.wait_for()
+                await page.locator(".wd-window.active button[aria-label=Close]").click()
                 await button("Registers").click()
                 await button(re.compile("Standby · Excel")).click()
                 await page.get_by_text(re.compile("Standby copy")).wait_for()

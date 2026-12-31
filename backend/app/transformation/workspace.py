@@ -102,6 +102,10 @@ def manifest(firm, record=None):
     return {
         "version": 1,
         "through_round": book["period"],
+        **({"processes": {
+            **record["processes"],
+            "measures": {k: record["kpis"][k] for k in ("churn", "nps", "yield", "on_time", "cost_kwh")},
+        }} if evidence and "processes" in record else {}),
         "supplier_invoices": {
             "active": active,
             "secondary": secondary,

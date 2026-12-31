@@ -1043,3 +1043,14 @@
   border-radius: 4px;
   background: var(--accent);
 }
+
+.wd-review { color: #203848; background: #f4f8fa; }
+.wd-review h2, .wd-review h3 { margin: .4rem 0; }
+.wd-review section { background: white; border: 1px solid #d5e3e7; border-radius: 12px; margin: 1rem 0; padding: 1rem; overflow-wrap: anywhere; }
+.wd-review p, .wd-review dt { color: #4a6371; line-height: 1.5; }
+.wd-review dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; }
+.wd-review dl div { background: #ecf6f4; border-radius: 8px; padding: 10px; }
+.wd-review dd { margin: 4px 0 0; font-size: 18px; font-weight: 650; color: #066b68; }
+.wd-review summary, .wd-review button { color: #155b96; cursor: pointer; font-weight: 600; }
+.wd-review button { margin-top: 14px; padding: 6px 0; background: none; border: none; }
+.wd-case { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #dee7ee; font-size: 13px; }

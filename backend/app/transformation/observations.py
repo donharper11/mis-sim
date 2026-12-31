@@ -241,6 +241,6 @@ def observe(history, payables, t):
             else {}
         )
         carry, pending, delivery = _delivery(
-            p["sales"], carry, pending, period, delivery["value"], delay(previous)
+            p["sales"], carry, pending, period, delivery["value"], delay(previous) - p.get("advance_days", 0)
         )
     return dict(inventory_accuracy=stock, on_time=delivery)
