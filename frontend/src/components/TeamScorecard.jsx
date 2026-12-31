@@ -24,10 +24,11 @@ export default function TeamScorecard({ data, instanceId, onSave }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const locked = scorecard.locked || data.locked;
+  const { minimum, maximum } = scorecard;
   const suggested = suggestions[fit.strategy];
   const total = groups.reduce((sum, [key]) => sum + Number(draft[key]), 0);
   const valid = total === 100 && groups.every(([k]) => draft[k] !== "" &&
-    Number.isInteger(+draft[k]) && +draft[k] >= 0 && +draft[k] <= 100);
+    Number.isInteger(+draft[k]) && +draft[k] >= minimum && +draft[k] <= maximum);
   const changed = groups.some(([key]) => String(draft[key]) !== String(scorecard.weights[key]));
   const preset = values => setDraft(Object.fromEntries(groups.map(([key], i) => [key, values[i]])));
   async function save(e) {
@@ -59,7 +60,7 @@ export default function TeamScorecard({ data, instanceId, onSave }) {
           <h2>{scorecard.locked ? "Weights locked" : locked ? "Round closed for edits" : "Set your team’s priorities"}</h2></div>
         <strong aria-live="polite" className={valid ? "bsc-ok" : "bsc-invalid"}>Total {total}% / 100%</strong>
       </div>
-      <p>Weights lock at the start of round {scorecard.lock_round}, even if you keep the 25% defaults.
+      <p>Give each perspective {minimum}% to {maximum}%. Weights lock at the start of round {scorecard.lock_round}, even if you keep the 25% defaults.
         Changes apply from this round forward. All closed rounds count equally toward your cumulative index and rank.</p>
       {!locked && <div className="bsc-actions">
         {suggested && <button type="button" className="cc-button" disabled={busy} onClick={() => preset(suggested)}>Use strategy suggestion</button>}
@@ -71,11 +72,10 @@ export default function TeamScorecard({ data, instanceId, onSave }) {
         <div><label htmlFor={"bsc-" + key}>{title}</label>
           <p>{Object.keys(kpi_names).filter(k => kpi_perspectives[k] === key).map(k => kpi_names[k]).join(" · ")}</p>
         </div>
-        <div><input type="number" min="0" max="100" step="1" required id={"bsc-" + key}
+        <div><input type="number" min={minimum} max={maximum} step="1" required id={"bsc-" + key}
           disabled={locked || busy} value={draft[key]} onChange={e => setDraft({...draft, [key]: e.target.value})} /> %</div>
       </div>)}
-      {!valid && <p role="alert">Enter four whole percentages between 0 and 100 that add up to 100%.</p>}
-      {valid && groups.some(([k]) => +draft[k] === 0) && <p role="alert">A perspective at 0% contributes no points to your score.</p>}
+      {!valid && <p role="alert">Enter four whole percentages from {minimum}% to {maximum}% that add up to 100%.</p>}
       {error && <p className="cc-alert" role="alert">{error}</p>}
       {!locked && <div className="bsc-actions">
         <span role="status">{changed ? "Unsaved changes" : data.decisions.some(c => c.op === "model_bsc") ? "Weights saved for this round" : "Current weights in effect"}</span>

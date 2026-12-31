@@ -274,7 +274,7 @@ class CommandV1(StrictModel):
             ):
                 raise ValueError("Invalid implementation request")
             if self.op == "model_bsc" and not scorecard_weights.valid(self.weights):
-                raise ValueError("Use four whole percentages totaling 100.")
+                raise ValueError(scorecard_weights.ERROR)
             if self.op == "model_strategy":
                 if self.strategy is None:
                     raise ValueError("model_strategy needs a strategy")

@@ -153,6 +153,12 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 await button("Dismiss").click()
                 if os.getenv("WORKSPACE_WEIGHTS"):
                     await page.get_by_role("link", name="Balanced scorecard", exact=True).first.click()
+                    await page.locator("#bsc-financial").fill("41")
+                    await page.locator("#bsc-customer").fill("9")
+                    assert await button("Save weights").is_disabled()
+                    await page.locator("#bsc-financial").fill("40")
+                    await page.locator("#bsc-customer").fill("10")
+                    assert await button("Save weights").is_enabled()
                     await page.locator("#bsc-financial").fill("35")
                     assert await button("Save weights").is_disabled()
                     await page.locator("#bsc-customer").fill("15")

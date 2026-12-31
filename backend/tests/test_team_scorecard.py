@@ -13,6 +13,7 @@ CI = dict(financial=20, customer=40, internal=20, learning=20)
 
 
 @pytest.mark.parametrize("bad", [
+    dict(CL, financial=41, customer=14), dict(CL, customer=9, learning=21),
     {}, dict(CL, financial=39), dict(CL, financial=40.0),
     dict(CL, financial=-1, customer=56), dict(CL, extra=0),
     dict(CL, financial=True, customer=54),
@@ -24,6 +25,13 @@ def test_require_whole_percentages(bad):
 
 def test_team_weights_survive_reload_and_lock_without_changing_prior_scores():
     section = competition.section_from_state(*json.loads(opening(*([True] * 13))))
+    competition.validate_team_round(section.pack, section.teams[0], 1, [
+        {"bsc": dict(CL, customer=10, learning=20)}
+    ])
+    with pytest.raises(competition.DecisionError, match="10% to 40%"):
+        competition.validate_team_round(section.pack, section.teams[0], 1, [
+            {"bsc": dict(CL, financial=41, customer=14)}
+        ])
     with pytest.raises(competition.DecisionError, match="one scorecard"):
         competition.validate_team_round(section.pack, section.teams[0], 1, [{"bsc": CL}, {"bsc": CI}])
     competition.run_round(section, {"1": [{"bsc": CL}]})

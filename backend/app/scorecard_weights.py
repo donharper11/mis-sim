@@ -1,6 +1,9 @@
 """Perspective weights in whole percentages on decisions, fractions in results."""
 
 LOCK_ROUND = 3
+MIN_WEIGHT = 10
+MAX_WEIGHT = 40
+ERROR = f"Use whole percentages from {MIN_WEIGHT}% to {MAX_WEIGHT}% totaling 100%."
 GROUPS = ("financial", "customer", "internal", "learning")
 
 
@@ -8,12 +11,12 @@ def valid(weights):
     return (
         isinstance(weights, dict)
         and set(weights) == set(GROUPS)
-        and all(type(v) is int and 0 <= v <= 100 for v in weights.values())
+        and all(type(v) is int and MIN_WEIGHT <= v <= MAX_WEIGHT for v in weights.values())
         and sum(weights.values()) == 100
     )
 
 
 def fractions(weights, defaults):
     if not valid(weights):
-        raise ValueError("Use four whole percentages totaling 100.")
+        raise ValueError(ERROR)
     return {k: weights[k] / 100 for k in defaults}

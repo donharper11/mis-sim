@@ -686,6 +686,8 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         "scorecard": {
             "weights": next((c["weights"] for c in commands if c.get("op") == "model_bsc"),
                             firm.bsc or {k: round(v * 100) for k, v in block["perspectives"].items()}),
+            "minimum": scorecard_weights.MIN_WEIGHT,
+            "maximum": scorecard_weights.MAX_WEIGHT,
             "lock_round": scorecard_weights.LOCK_ROUND,
             "locked": completed or not 1 <= round_number < scorecard_weights.LOCK_ROUND,
         },

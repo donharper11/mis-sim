@@ -872,8 +872,10 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
     if cards:
         if not 1 <= round_no < scorecard_weights.LOCK_ROUND:
             raise DecisionError("Scorecard weights are locked from round 3.")
-        if len(cards) != 1 or not scorecard_weights.valid(cards[0]):
+        if len(cards) != 1:
             raise DecisionError("Choose one scorecard with four whole percentages totaling 100.")
+        if not scorecard_weights.valid(cards[0]):
+            raise DecisionError(scorecard_weights.ERROR)
         firm.bsc = dict(cards[0])
         trace["bsc"] = dict(firm.bsc)
     strategies = [d for d in decisions if d.get("op") == "strategy"]
