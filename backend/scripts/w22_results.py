@@ -20,7 +20,7 @@ def read(name):
         return list(csv.DictReader(f))
 
 
-def aggregate():
+def aggregate(prefix="w22"):
     b, _, _ = json.loads(opening(*([True] * 11)))
     spec = b["kpis"]
     weights = {
@@ -33,7 +33,7 @@ def aggregate():
     }
     assert isclose(sum(weights.values()), 1)
     trials = defaultdict(list)
-    for r in read("w22-rounds.csv"):
+    for r in read(prefix + "-rounds.csv"):
         i = STRATEGY.index(r["strategy"])
         case = r["case"]
         j = APPS.index(r["app"]) if r["app"] != "none" else i
@@ -47,7 +47,7 @@ def aggregate():
         (i, j, c, NAMES[s - 1]) for i, j, c, s in chain(jobs(), additional())
     }
     fields = defaultdict(list)
-    for row in read("w22-league.csv"):
+    for row in read(prefix + "-league.csv"):
         fields[
             int(row["field"]),
             STRATEGY.index(row["strategy"]),

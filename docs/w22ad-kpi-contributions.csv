@@ -1,0 +1,421 @@
+Strategy,Compared with,Perspective,Measure,Index points
+Cost Leadership,Comparison,financial,op_margin,1.473896
+Cost Leadership,Comparison,internal,yield,0.998015
+Cost Leadership,Comparison,financial,cost_kwh,0.577994
+Cost Leadership,Comparison,customer,share,0.541536
+Cost Leadership,Comparison,internal,supplier_fill,-0.253208
+Cost Leadership,Comparison,customer,fill,-0.244234
+Cost Leadership,Comparison,internal,forecast_accuracy,-0.220069
+Cost Leadership,Comparison,financial,revenue_growth,0.211657
+Cost Leadership,Comparison,customer,on_time,0.181011
+Cost Leadership,Comparison,internal,inventory_accuracy,0.073463
+Cost Leadership,Comparison,learning,turnover,0.069587
+Cost Leadership,Comparison,learning,change_health,-0.05287
+Cost Leadership,Comparison,customer,churn,0.049505
+Cost Leadership,Comparison,internal,ap_match,0.031196
+Cost Leadership,Comparison,internal,close_days,0.020769
+Cost Leadership,Comparison,customer,nps,0.007227
+Cost Leadership,Comparison,learning,trained,-0.00497
+Cost Leadership,Comparison,internal,inventory_turns,1.7e-05
+Cost Leadership,Comparison,internal,uptime,0.0
+Cost Leadership,Comparison,learning,trust,0.0
+Cost Leadership,Comparison,learning,dq_index,0.0
+Cost Leadership,W19,customer,nps,0.698398
+Cost Leadership,W19,internal,supplier_fill,-0.169489
+Cost Leadership,W19,financial,revenue_growth,0.113938
+Cost Leadership,W19,customer,share,0.105647
+Cost Leadership,W19,internal,inventory_turns,0.104917
+Cost Leadership,W19,internal,forecast_accuracy,0.091249
+Cost Leadership,W19,financial,op_margin,-0.057881
+Cost Leadership,W19,customer,fill,-0.021266
+Cost Leadership,W19,customer,on_time,0.014676
+Cost Leadership,W19,customer,churn,0.007106
+Cost Leadership,W19,internal,inventory_accuracy,0.006601
+Cost Leadership,W19,internal,ap_match,-0.00528
+Cost Leadership,W19,internal,yield,0.002608
+Cost Leadership,W19,financial,cost_kwh,-0.00111
+Cost Leadership,W19,internal,close_days,0.0
+Cost Leadership,W19,internal,uptime,0.0
+Cost Leadership,W19,learning,trained,0.0
+Cost Leadership,W19,learning,turnover,0.0
+Cost Leadership,W19,learning,trust,0.0
+Cost Leadership,W19,learning,dq_index,0.0
+Cost Leadership,W19,learning,change_health,0.0
+Cost Leadership,No redesign or rights,financial,op_margin,0.595979
+Cost Leadership,No redesign or rights,customer,nps,0.571094
+Cost Leadership,No redesign or rights,internal,yield,0.488378
+Cost Leadership,No redesign or rights,customer,churn,0.384897
+Cost Leadership,No redesign or rights,customer,on_time,0.35629
+Cost Leadership,No redesign or rights,customer,share,0.285206
+Cost Leadership,No redesign or rights,financial,cost_kwh,0.241549
+Cost Leadership,No redesign or rights,internal,supplier_fill,-0.12645
+Cost Leadership,No redesign or rights,learning,trained,-0.095314
+Cost Leadership,No redesign or rights,customer,fill,-0.078286
+Cost Leadership,No redesign or rights,learning,turnover,0.062239
+Cost Leadership,No redesign or rights,internal,inventory_accuracy,0.050657
+Cost Leadership,No redesign or rights,financial,revenue_growth,0.048825
+Cost Leadership,No redesign or rights,internal,close_days,0.040788
+Cost Leadership,No redesign or rights,internal,ap_match,0.035533
+Cost Leadership,No redesign or rights,internal,forecast_accuracy,-0.017345
+Cost Leadership,No redesign or rights,internal,uptime,0.0
+Cost Leadership,No redesign or rights,internal,inventory_turns,0.0
+Cost Leadership,No redesign or rights,learning,trust,0.0
+Cost Leadership,No redesign or rights,learning,dq_index,0.0
+Cost Leadership,No redesign or rights,learning,change_health,0.0
+Cost Leadership,Low training,learning,trained,0.801224
+Cost Leadership,Low training,customer,nps,0.628117
+Cost Leadership,Low training,financial,op_margin,0.597154
+Cost Leadership,Low training,internal,yield,0.480653
+Cost Leadership,Low training,customer,churn,0.422578
+Cost Leadership,Low training,customer,on_time,0.371066
+Cost Leadership,Low training,customer,share,0.305555
+Cost Leadership,Low training,financial,cost_kwh,0.244246
+Cost Leadership,Low training,internal,supplier_fill,-0.13317
+Cost Leadership,Low training,customer,fill,-0.077423
+Cost Leadership,Low training,financial,revenue_growth,0.068251
+Cost Leadership,Low training,internal,inventory_accuracy,0.058713
+Cost Leadership,Low training,internal,close_days,0.053474
+Cost Leadership,Low training,internal,ap_match,0.045699
+Cost Leadership,Low training,internal,forecast_accuracy,-0.041702
+Cost Leadership,Low training,internal,uptime,0.0
+Cost Leadership,Low training,internal,inventory_turns,0.0
+Cost Leadership,Low training,learning,turnover,0.0
+Cost Leadership,Low training,learning,trust,0.0
+Cost Leadership,Low training,learning,dq_index,0.0
+Cost Leadership,Low training,learning,change_health,0.0
+Cost Leadership,CRM,financial,op_margin,1.473896
+Cost Leadership,CRM,internal,yield,0.998015
+Cost Leadership,CRM,financial,cost_kwh,0.577994
+Cost Leadership,CRM,customer,share,0.541536
+Cost Leadership,CRM,internal,supplier_fill,-0.253208
+Cost Leadership,CRM,customer,fill,-0.244234
+Cost Leadership,CRM,internal,forecast_accuracy,-0.220069
+Cost Leadership,CRM,financial,revenue_growth,0.211657
+Cost Leadership,CRM,customer,on_time,0.181011
+Cost Leadership,CRM,internal,inventory_accuracy,0.073463
+Cost Leadership,CRM,learning,turnover,0.069587
+Cost Leadership,CRM,learning,change_health,-0.05287
+Cost Leadership,CRM,customer,churn,0.049505
+Cost Leadership,CRM,internal,ap_match,0.031196
+Cost Leadership,CRM,internal,close_days,0.020769
+Cost Leadership,CRM,customer,nps,0.007227
+Cost Leadership,CRM,learning,trained,-0.00497
+Cost Leadership,CRM,internal,inventory_turns,1.7e-05
+Cost Leadership,CRM,internal,uptime,0.0
+Cost Leadership,CRM,learning,trust,0.0
+Cost Leadership,CRM,learning,dq_index,0.0
+Differentiation,Comparison,financial,op_margin,0.642484
+Differentiation,Comparison,internal,supplier_fill,-0.573176
+Differentiation,Comparison,financial,revenue_growth,0.529771
+Differentiation,Comparison,customer,nps,-0.447104
+Differentiation,Comparison,customer,share,0.383894
+Differentiation,Comparison,customer,churn,-0.313114
+Differentiation,Comparison,internal,forecast_accuracy,-0.252317
+Differentiation,Comparison,customer,on_time,-0.230658
+Differentiation,Comparison,customer,fill,-0.217786
+Differentiation,Comparison,learning,turnover,0.167219
+Differentiation,Comparison,learning,trained,0.139795
+Differentiation,Comparison,financial,cost_kwh,0.125675
+Differentiation,Comparison,internal,inventory_accuracy,0.073662
+Differentiation,Comparison,learning,change_health,0.035337
+Differentiation,Comparison,internal,ap_match,0.0194
+Differentiation,Comparison,internal,close_days,0.014852
+Differentiation,Comparison,internal,inventory_turns,-5e-06
+Differentiation,Comparison,internal,yield,0.0
+Differentiation,Comparison,internal,uptime,0.0
+Differentiation,Comparison,learning,trust,0.0
+Differentiation,Comparison,learning,dq_index,0.0
+Differentiation,W19,customer,nps,0.498151
+Differentiation,W19,financial,op_margin,0.425423
+Differentiation,W19,financial,revenue_growth,0.34594
+Differentiation,W19,internal,supplier_fill,-0.270887
+Differentiation,W19,customer,share,0.218912
+Differentiation,W19,customer,fill,-0.077738
+Differentiation,W19,internal,forecast_accuracy,0.064051
+Differentiation,W19,customer,on_time,-0.059387
+Differentiation,W19,financial,cost_kwh,0.044391
+Differentiation,W19,internal,inventory_accuracy,0.039872
+Differentiation,W19,customer,churn,-0.017181
+Differentiation,W19,internal,ap_match,-0.00618
+Differentiation,W19,internal,inventory_turns,-0.001882
+Differentiation,W19,internal,yield,0.0
+Differentiation,W19,internal,close_days,0.0
+Differentiation,W19,internal,uptime,0.0
+Differentiation,W19,learning,trained,0.0
+Differentiation,W19,learning,turnover,0.0
+Differentiation,W19,learning,trust,0.0
+Differentiation,W19,learning,dq_index,0.0
+Differentiation,W19,learning,change_health,0.0
+Differentiation,No redesign or rights,internal,supplier_fill,-0.350685
+Differentiation,No redesign or rights,customer,nps,-0.339655
+Differentiation,No redesign or rights,financial,op_margin,0.235355
+Differentiation,No redesign or rights,customer,churn,-0.223101
+Differentiation,No redesign or rights,customer,share,0.211679
+Differentiation,No redesign or rights,customer,fill,-0.186376
+Differentiation,No redesign or rights,financial,revenue_growth,0.186295
+Differentiation,No redesign or rights,customer,on_time,-0.172868
+Differentiation,No redesign or rights,internal,forecast_accuracy,-0.168102
+Differentiation,No redesign or rights,learning,trained,-0.156097
+Differentiation,No redesign or rights,financial,cost_kwh,0.068061
+Differentiation,No redesign or rights,internal,inventory_accuracy,0.062708
+Differentiation,No redesign or rights,learning,turnover,0.055352
+Differentiation,No redesign or rights,internal,close_days,0.041059
+Differentiation,No redesign or rights,internal,ap_match,0.02492
+Differentiation,No redesign or rights,internal,yield,0.0
+Differentiation,No redesign or rights,internal,uptime,0.0
+Differentiation,No redesign or rights,internal,inventory_turns,0.0
+Differentiation,No redesign or rights,learning,trust,0.0
+Differentiation,No redesign or rights,learning,dq_index,0.0
+Differentiation,No redesign or rights,learning,change_health,0.0
+Differentiation,Low training,learning,trained,0.914862
+Differentiation,Low training,internal,supplier_fill,-0.311997
+Differentiation,Low training,customer,nps,-0.292803
+Differentiation,Low training,financial,op_margin,0.282591
+Differentiation,Low training,customer,share,0.230347
+Differentiation,Low training,financial,revenue_growth,0.20127
+Differentiation,Low training,customer,churn,-0.194
+Differentiation,Low training,customer,fill,-0.176363
+Differentiation,Low training,customer,on_time,-0.153158
+Differentiation,Low training,internal,forecast_accuracy,-0.126647
+Differentiation,Low training,financial,cost_kwh,0.077883
+Differentiation,Low training,internal,inventory_accuracy,0.067909
+Differentiation,Low training,internal,close_days,0.063807
+Differentiation,Low training,internal,ap_match,0.044951
+Differentiation,Low training,learning,turnover,0.019513
+Differentiation,Low training,internal,yield,0.0
+Differentiation,Low training,internal,uptime,0.0
+Differentiation,Low training,internal,inventory_turns,0.0
+Differentiation,Low training,learning,trust,0.0
+Differentiation,Low training,learning,dq_index,0.0
+Differentiation,Low training,learning,change_health,0.0
+Differentiation,CRM,customer,nps,-0.860929
+Differentiation,CRM,customer,churn,-0.610538
+Differentiation,CRM,internal,supplier_fill,-0.31302
+Differentiation,CRM,internal,forecast_accuracy,-0.183293
+Differentiation,CRM,customer,on_time,-0.180543
+Differentiation,CRM,customer,fill,-0.177653
+Differentiation,CRM,customer,share,0.162717
+Differentiation,CRM,financial,op_margin,0.138427
+Differentiation,CRM,financial,revenue_growth,0.097655
+Differentiation,CRM,learning,trained,0.053757
+Differentiation,CRM,financial,cost_kwh,0.046273
+Differentiation,CRM,internal,inventory_accuracy,0.040113
+Differentiation,CRM,internal,ap_match,0.027622
+Differentiation,CRM,learning,turnover,0.018532
+Differentiation,CRM,internal,close_days,-0.009088
+Differentiation,CRM,learning,change_health,0.007113
+Differentiation,CRM,internal,inventory_turns,1.2e-05
+Differentiation,CRM,internal,yield,0.0
+Differentiation,CRM,internal,uptime,0.0
+Differentiation,CRM,learning,trust,0.0
+Differentiation,CRM,learning,dq_index,0.0
+Customer Intimacy,Comparison,customer,nps,1.580898
+Customer Intimacy,Comparison,customer,churn,1.156528
+Customer Intimacy,Comparison,financial,op_margin,0.432541
+Customer Intimacy,Comparison,internal,yield,-0.219831
+Customer Intimacy,Comparison,internal,supplier_fill,-0.199272
+Customer Intimacy,Comparison,financial,revenue_growth,0.172348
+Customer Intimacy,Comparison,customer,share,0.161718
+Customer Intimacy,Comparison,learning,trained,0.098769
+Customer Intimacy,Comparison,learning,turnover,0.077498
+Customer Intimacy,Comparison,financial,cost_kwh,-0.068533
+Customer Intimacy,Comparison,learning,change_health,0.05287
+Customer Intimacy,Comparison,customer,fill,-0.045409
+Customer Intimacy,Comparison,customer,on_time,0.042106
+Customer Intimacy,Comparison,internal,inventory_accuracy,0.040943
+Customer Intimacy,Comparison,internal,ap_match,-0.012885
+Customer Intimacy,Comparison,internal,close_days,0.004595
+Customer Intimacy,Comparison,internal,forecast_accuracy,0.0005
+Customer Intimacy,Comparison,internal,inventory_turns,-1.8e-05
+Customer Intimacy,Comparison,internal,uptime,0.0
+Customer Intimacy,Comparison,learning,trust,0.0
+Customer Intimacy,Comparison,learning,dq_index,0.0
+Customer Intimacy,W19,customer,nps,0.334124
+Customer Intimacy,W19,financial,revenue_growth,0.196816
+Customer Intimacy,W19,internal,forecast_accuracy,0.107564
+Customer Intimacy,W19,internal,supplier_fill,-0.104708
+Customer Intimacy,W19,internal,inventory_turns,0.088555
+Customer Intimacy,W19,customer,fill,0.06918
+Customer Intimacy,W19,customer,churn,0.056338
+Customer Intimacy,W19,customer,share,0.045076
+Customer Intimacy,W19,financial,cost_kwh,-0.019224
+Customer Intimacy,W19,internal,inventory_accuracy,0.018906
+Customer Intimacy,W19,customer,on_time,-0.012511
+Customer Intimacy,W19,financial,op_margin,0.000204
+Customer Intimacy,W19,internal,ap_match,-1.1e-05
+Customer Intimacy,W19,internal,yield,0.0
+Customer Intimacy,W19,internal,close_days,0.0
+Customer Intimacy,W19,internal,uptime,0.0
+Customer Intimacy,W19,learning,trained,0.0
+Customer Intimacy,W19,learning,turnover,0.0
+Customer Intimacy,W19,learning,trust,0.0
+Customer Intimacy,W19,learning,dq_index,0.0
+Customer Intimacy,W19,learning,change_health,0.0
+Customer Intimacy,No redesign or rights,customer,nps,0.914929
+Customer Intimacy,No redesign or rights,financial,op_margin,0.683779
+Customer Intimacy,No redesign or rights,customer,churn,0.667797
+Customer Intimacy,No redesign or rights,internal,supplier_fill,-0.220503
+Customer Intimacy,No redesign or rights,financial,revenue_growth,0.217599
+Customer Intimacy,No redesign or rights,customer,share,0.205149
+Customer Intimacy,No redesign or rights,learning,trained,-0.119597
+Customer Intimacy,No redesign or rights,financial,cost_kwh,0.068222
+Customer Intimacy,No redesign or rights,learning,turnover,0.065562
+Customer Intimacy,No redesign or rights,customer,fill,-0.06168
+Customer Intimacy,No redesign or rights,internal,inventory_accuracy,0.058574
+Customer Intimacy,No redesign or rights,internal,close_days,0.04476
+Customer Intimacy,No redesign or rights,internal,ap_match,0.021625
+Customer Intimacy,No redesign or rights,customer,on_time,-0.020021
+Customer Intimacy,No redesign or rights,internal,forecast_accuracy,-0.005884
+Customer Intimacy,No redesign or rights,internal,yield,0.0
+Customer Intimacy,No redesign or rights,internal,uptime,0.0
+Customer Intimacy,No redesign or rights,internal,inventory_turns,0.0
+Customer Intimacy,No redesign or rights,learning,trust,0.0
+Customer Intimacy,No redesign or rights,learning,dq_index,0.0
+Customer Intimacy,No redesign or rights,learning,change_health,0.0
+Customer Intimacy,Low training,learning,trained,0.851647
+Customer Intimacy,Low training,customer,nps,0.685847
+Customer Intimacy,Low training,financial,op_margin,0.670987
+Customer Intimacy,Low training,customer,churn,0.486208
+Customer Intimacy,Low training,financial,revenue_growth,0.198446
+Customer Intimacy,Low training,customer,share,0.188481
+Customer Intimacy,Low training,internal,supplier_fill,-0.147284
+Customer Intimacy,Low training,financial,cost_kwh,0.06627
+Customer Intimacy,Low training,internal,close_days,0.062228
+Customer Intimacy,Low training,internal,inventory_accuracy,0.05656
+Customer Intimacy,Low training,internal,ap_match,0.038969
+Customer Intimacy,Low training,internal,forecast_accuracy,0.017135
+Customer Intimacy,Low training,customer,fill,-0.016322
+Customer Intimacy,Low training,customer,on_time,0.003141
+Customer Intimacy,Low training,internal,yield,0.0
+Customer Intimacy,Low training,internal,uptime,0.0
+Customer Intimacy,Low training,internal,inventory_turns,0.0
+Customer Intimacy,Low training,learning,turnover,0.0
+Customer Intimacy,Low training,learning,trust,0.0
+Customer Intimacy,Low training,learning,dq_index,0.0
+Customer Intimacy,Low training,learning,change_health,0.0
+Customer Intimacy,CRM,financial,revenue_growth,0.0
+Customer Intimacy,CRM,financial,op_margin,0.0
+Customer Intimacy,CRM,financial,cost_kwh,0.0
+Customer Intimacy,CRM,customer,share,0.0
+Customer Intimacy,CRM,customer,fill,0.0
+Customer Intimacy,CRM,customer,on_time,0.0
+Customer Intimacy,CRM,customer,nps,0.0
+Customer Intimacy,CRM,customer,churn,0.0
+Customer Intimacy,CRM,internal,yield,0.0
+Customer Intimacy,CRM,internal,ap_match,0.0
+Customer Intimacy,CRM,internal,close_days,0.0
+Customer Intimacy,CRM,internal,forecast_accuracy,0.0
+Customer Intimacy,CRM,internal,uptime,0.0
+Customer Intimacy,CRM,internal,inventory_turns,0.0
+Customer Intimacy,CRM,internal,supplier_fill,0.0
+Customer Intimacy,CRM,internal,inventory_accuracy,0.0
+Customer Intimacy,CRM,learning,trained,0.0
+Customer Intimacy,CRM,learning,turnover,0.0
+Customer Intimacy,CRM,learning,trust,0.0
+Customer Intimacy,CRM,learning,dq_index,0.0
+Customer Intimacy,CRM,learning,change_health,0.0
+Focus,Comparison,internal,supplier_fill,0.187025
+Focus,Comparison,customer,nps,0.184164
+Focus,Comparison,financial,revenue_growth,-0.169866
+Focus,Comparison,customer,churn,0.15092
+Focus,Comparison,learning,trained,-0.123389
+Focus,Comparison,learning,turnover,-0.095409
+Focus,Comparison,customer,on_time,0.090394
+Focus,Comparison,financial,op_margin,-0.057229
+Focus,Comparison,internal,forecast_accuracy,0.055209
+Focus,Comparison,customer,share,-0.051307
+Focus,Comparison,learning,change_health,-0.035337
+Focus,Comparison,customer,fill,0.015782
+Focus,Comparison,internal,inventory_accuracy,0.015588
+Focus,Comparison,internal,close_days,-0.010719
+Focus,Comparison,financial,cost_kwh,-0.006972
+Focus,Comparison,internal,ap_match,-0.003101
+Focus,Comparison,internal,inventory_turns,7e-06
+Focus,Comparison,internal,yield,0.0
+Focus,Comparison,internal,uptime,0.0
+Focus,Comparison,learning,trust,0.0
+Focus,Comparison,learning,dq_index,0.0
+Focus,W19,customer,nps,0.529395
+Focus,W19,financial,revenue_growth,0.296605
+Focus,W19,financial,op_margin,0.290824
+Focus,W19,customer,share,0.115067
+Focus,W19,customer,churn,0.093039
+Focus,W19,internal,supplier_fill,-0.081298
+Focus,W19,internal,forecast_accuracy,0.061796
+Focus,W19,customer,fill,0.057736
+Focus,W19,customer,on_time,0.055093
+Focus,W19,internal,inventory_turns,0.030476
+Focus,W19,financial,cost_kwh,0.019559
+Focus,W19,internal,inventory_accuracy,0.014265
+Focus,W19,internal,ap_match,-0.009184
+Focus,W19,internal,yield,0.0
+Focus,W19,internal,close_days,0.0
+Focus,W19,internal,uptime,0.0
+Focus,W19,learning,trained,0.0
+Focus,W19,learning,turnover,0.0
+Focus,W19,learning,trust,0.0
+Focus,W19,learning,dq_index,0.0
+Focus,W19,learning,change_health,0.0
+Focus,No redesign or rights,financial,op_margin,0.208065
+Focus,No redesign or rights,learning,trained,-0.14003
+Focus,No redesign or rights,financial,revenue_growth,0.121464
+Focus,No redesign or rights,internal,forecast_accuracy,-0.089919
+Focus,No redesign or rights,customer,share,0.088213
+Focus,No redesign or rights,internal,supplier_fill,-0.050277
+Focus,No redesign or rights,learning,turnover,0.038754
+Focus,No redesign or rights,internal,close_days,0.036995
+Focus,No redesign or rights,financial,cost_kwh,0.03697
+Focus,No redesign or rights,internal,inventory_accuracy,0.025563
+Focus,No redesign or rights,internal,ap_match,0.01435
+Focus,No redesign or rights,customer,nps,-0.011987
+Focus,No redesign or rights,customer,fill,-0.011829
+Focus,No redesign or rights,customer,churn,-0.006951
+Focus,No redesign or rights,customer,on_time,-0.006529
+Focus,No redesign or rights,internal,yield,0.0
+Focus,No redesign or rights,internal,uptime,0.0
+Focus,No redesign or rights,internal,inventory_turns,0.0
+Focus,No redesign or rights,learning,trust,0.0
+Focus,No redesign or rights,learning,dq_index,0.0
+Focus,No redesign or rights,learning,change_health,0.0
+Focus,Low training,learning,trained,0.786436
+Focus,Low training,financial,op_margin,0.219619
+Focus,Low training,financial,revenue_growth,0.136824
+Focus,Low training,internal,forecast_accuracy,-0.089816
+Focus,Low training,customer,share,0.086136
+Focus,Low training,internal,close_days,0.064666
+Focus,Low training,internal,ap_match,0.039298
+Focus,Low training,internal,supplier_fill,-0.038572
+Focus,Low training,financial,cost_kwh,0.037284
+Focus,Low training,internal,inventory_accuracy,0.024483
+Focus,Low training,customer,nps,0.015615
+Focus,Low training,customer,churn,0.013724
+Focus,Low training,customer,fill,-0.010303
+Focus,Low training,customer,on_time,0.007101
+Focus,Low training,internal,yield,0.0
+Focus,Low training,internal,uptime,0.0
+Focus,Low training,internal,inventory_turns,0.0
+Focus,Low training,learning,turnover,0.0
+Focus,Low training,learning,trust,0.0
+Focus,Low training,learning,dq_index,0.0
+Focus,Low training,learning,change_health,0.0
+Focus,CRM,customer,nps,-0.348967
+Focus,CRM,financial,revenue_growth,-0.295172
+Focus,CRM,internal,supplier_fill,0.259974
+Focus,CRM,customer,churn,-0.232978
+Focus,CRM,financial,op_margin,-0.188433
+Focus,CRM,customer,on_time,0.182654
+Focus,CRM,learning,turnover,-0.13404
+Focus,CRM,customer,share,-0.128404
+Focus,CRM,learning,trained,-0.074963
+Focus,CRM,internal,forecast_accuracy,0.03688
+Focus,CRM,customer,fill,0.03611
+Focus,CRM,financial,cost_kwh,-0.028442
+Focus,CRM,learning,change_health,-0.028224
+Focus,CRM,internal,close_days,-0.022005
+Focus,CRM,internal,ap_match,0.015632
+Focus,CRM,internal,inventory_accuracy,-0.010348
+Focus,CRM,internal,inventory_turns,2e-05
+Focus,CRM,internal,yield,0.0
+Focus,CRM,internal,uptime,0.0
+Focus,CRM,learning,trust,0.0
+Focus,CRM,learning,dq_index,0.0

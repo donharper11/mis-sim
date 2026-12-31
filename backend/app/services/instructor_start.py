@@ -113,6 +113,7 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
     settings.pop(operations.TRAINED_USE, None)
     settings.pop(operations.WORKLOAD_HOSTS, None)
     settings.pop(market_evidence.SETTING, None)
+    settings.pop(operations.COMMERCIAL, None)
     settings.pop(operations.PLANNING, None)
     settings.pop(operations.CONTINUITY, None)
     settings.pop(operations.COMMITMENTS, None)

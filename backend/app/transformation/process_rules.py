@@ -47,7 +47,17 @@ def readiness(firm, delivery, units, product, department, strategy, objective):
     )
 
 
-def renewals(lines, prior_t, assessed_shipments, handling, ready, users, pending=()):
+def renewals(
+    lines,
+    prior_t,
+    assessed_shipments,
+    handling,
+    ready,
+    users,
+    pending=(),
+    *,
+    cohort=False,
+):
     """Only new orders enter once. Late work is estimated, never retrospectively shipped."""
     queue = []
     for line in [*pending, *(r for r in lines if r["origin"] == prior_t)]:
@@ -75,6 +85,15 @@ def renewals(lines, prior_t, assessed_shipments, handling, ready, users, pending
                 ordered=ordered,
                 exposed=exposed + actionable,
                 actionable=actionable,
+                **(
+                    dict(
+                        handled=(line["shipped_milli"] - good * on_time) * handling
+                        if status
+                        else 0
+                    )
+                    if cohort
+                    else {}
+                ),
                 value=actionable * line["price_cents"] / 1000,
             )
         )
@@ -139,7 +158,7 @@ def schedule(lines, prior_t, ready):
     )
 
 
-def plan(firm, delivery, units, caps):
+def plan(firm, delivery, units, caps, *, cohort=False):
     last = firm.records[-1]
     lines = last["payables"]["sales"]["rows"]
     state = delivery.modules
@@ -188,6 +207,7 @@ def plan(firm, delivery, units, caps):
             service,
             units["service"]["users"],
             pending,
+            cohort=cohort,
         ),
         schedule=schedule(lines, last["round"], plant),
     )

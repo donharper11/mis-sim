@@ -110,9 +110,18 @@ def terms(history, policy, segment, strategy, base, market):
         evidence = assurance.offer(history, policy, segment, strategy)
         if not evidence["proof_milli"]:
             return None
+        from .commercial import innovation
+
+        extra = innovation(history, policy, segment, strategy)
+        room = max(0, market["price_factor_max"] - base)
+        if extra:
+            extra["innovation_premium"] = min(
+                extra["innovation_premium"], max(0, room - evidence["premium"])
+            )
         return dict(
             evidence,
-            premium=min(evidence["premium"], max(0, market["price_factor_max"] - base)),
+            **extra,
+            premium=min(evidence["premium"], room) + extra.get("innovation_premium", 0),
         )
     if policy["target"] == segment["key"]:
         return dict(availability=policy["availability"], premium=0)
@@ -138,6 +147,10 @@ def apply_terms(row, policy, history, segment, strategy, market):
             delivered = offer["availability"] / share
             target = min(segment["ideals"]["availability"], delivered)
             attrs["availability"] += share * (target - attrs["availability"])
+    if offer.get("released"):
+        attrs["innovation"] += offer["released"] * max(
+            0, segment["ideals"]["innovation"] - attrs["innovation"]
+        )
     if offer["premium"]:
         row["price_factor"] = min(
             market["price_factor_max"], row["price_factor"] + offer["premium"]

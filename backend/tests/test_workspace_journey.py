@@ -22,6 +22,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
     from playwright.async_api import async_playwright
 
     planning = os.getenv("WORKSPACE_PLANNING") == "1"
+    commercial = os.getenv("WORKSPACE_COMMERCIAL") == "1"
     if planning:
         # Exercise the research version in this disposable database only.
         from app.transformation import handover, operations
@@ -35,6 +36,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 operations.COMMITMENTS: True,
                 operations.CONTINUITY: True,
                 operations.PLANNING: True,
+                **({operations.COMMERCIAL: True} if commercial else {}),
             }
             return await create(session, instance, *args)
 
@@ -364,6 +366,8 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert "Round 10" in await alignment.inner_text()
                 assert ("Sales and production planning" in await alignment.inner_text()) == planning
                 if planning:
+                    assert ("Segment performance" in await alignment.inner_text()) == commercial
+                    assert ("commercial execution v1" in report["comparison_group"]) == commercial
                     assert "joint planning v1" in report["comparison_group"]
                     assert "Next quarter forecast" not in await alignment.inner_text()
                     await page.set_viewport_size({"width": 390, "height": 850})

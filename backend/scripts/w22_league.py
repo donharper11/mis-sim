@@ -18,10 +18,12 @@ from scripts.w22_review import (
 )
 
 
-def league(job):
+def league(job, *, commercial=False):
     field, shift = job
     roles = [(i, i) for i in range(4)] + [(i, PAIRS[i]) for i in (field, field + 2)]
-    section = competition.section_from_state(*json.loads(opening(*([True] * 11))))
+    section = competition.section_from_state(
+        *json.loads(opening(*([True] * 11), commercial=commercial))
+    )
     seats = {
         str((position + shift) % 6 + 1): pair for position, pair in enumerate(roles)
     }

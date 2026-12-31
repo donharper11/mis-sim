@@ -1,0 +1,49 @@
+Strategy,Comparison,First,Second,Gap,Wins of 6,Min gap,Max gap
+Cost Leadership,Matched vs comparison,54.425742,50.96522,3.460522,6,3.096383,4.300946
+Cost Leadership,Matched vs comparison R5–10,61.111092,55.385497,5.725595,6,5.134573,7.141327
+Cost Leadership,W19 matched vs comparison,53.535626,49.692661,3.842965,6,3.084838,5.110893
+Cost Leadership,Prepared rivals,53.053031,49.765039,3.287993,6,2.509789,4.259587
+Cost Leadership,Planning vs W19,54.425742,53.535626,0.890116,5,-0.039242,2.200773
+Cost Leadership,With vs without redesign and rights,54.425742,51.581701,2.844041,6,2.222948,3.595521
+Cost Leadership,80% vs 10% training,54.425742,50.601308,3.824433,6,3.127037,4.489599
+Cost Leadership,Premium vs standard connection,54.425742,53.843135,0.582607,6,0.385815,0.96269
+Cost Leadership,BI added to specialist,54.425742,53.926598,0.499144,6,0.359095,0.601859
+Cost Leadership,Specialist added to BI,54.425742,50.667426,3.758316,6,3.256197,4.680753
+Cost Leadership,Decision objective added,54.425742,54.415489,0.010252,5,-0.03474,0.037586
+Cost Leadership,Prepared vs ERP and connector,54.425742,50.156654,4.269088,6,3.9185,4.879007
+Differentiation,Matched vs comparison,52.141278,52.043349,0.097929,3,-0.475201,0.975659
+Differentiation,Matched vs comparison R5–10,57.033173,56.879215,0.153958,3,-0.742271,1.588043
+Differentiation,W19 matched vs comparison,50.937792,50.415631,0.522162,4,-0.749974,1.607663
+Differentiation,Prepared rivals,50.667852,51.664005,-0.996154,0,-1.775858,-0.197224
+Differentiation,Planning vs W19,52.141278,50.937792,1.203486,5,-0.207503,3.396747
+Differentiation,With vs without redesign and rights,52.141278,52.852734,-0.711456,1,-1.586892,0.032679
+Differentiation,80% vs 10% training,52.141278,51.493112,0.648166,6,0.080474,1.278003
+Differentiation,Premium vs standard connection,52.141278,51.949563,0.191715,4,-0.279856,0.492482
+Differentiation,BI added to specialist,52.141278,51.658693,0.482585,6,0.095295,0.851807
+Differentiation,Specialist added to BI,52.141278,51.980608,0.16067,4,-0.460903,0.723734
+Differentiation,Decision objective added,52.141278,52.014522,0.126756,6,0.002193,0.24949
+Differentiation,Prepared vs ERP and connector,52.141278,51.600271,0.541007,5,-0.655352,1.40306
+Customer Intimacy,Matched vs comparison,55.368031,52.092666,3.275366,6,1.872438,4.601182
+Customer Intimacy,Matched vs comparison R5–10,62.450794,56.945671,5.505124,6,3.148048,7.695148
+Customer Intimacy,W19 matched vs comparison,54.587723,50.397319,4.190404,6,2.155261,6.447104
+Customer Intimacy,Prepared rivals,54.295109,51.422153,2.872956,6,1.994235,3.548558
+Customer Intimacy,Planning vs W19,55.368031,54.587723,0.780308,6,0.359855,1.546798
+Customer Intimacy,With vs without redesign and rights,55.368031,52.847722,2.520309,6,1.233054,3.430828
+Customer Intimacy,80% vs 10% training,55.368031,52.20572,3.162312,6,1.658882,4.00522
+Customer Intimacy,Premium vs standard connection,55.368031,54.627294,0.740737,6,0.52571,0.94477
+Customer Intimacy,BI added to specialist,55.368031,54.657006,0.711026,6,0.546957,0.866544
+Customer Intimacy,Specialist added to BI,55.368031,51.335797,4.032234,6,2.723171,5.076487
+Customer Intimacy,Decision objective added,55.368031,55.203667,0.164364,6,0.061926,0.229684
+Customer Intimacy,Prepared vs ERP and connector,55.368031,51.044555,4.323476,6,3.31903,5.324802
+Focus,Matched vs comparison,52.82497,52.679209,0.14576,3,-0.401338,0.705434
+Focus,Matched vs comparison R5–10,58.070065,57.817654,0.252411,4,-0.718035,1.21134
+Focus,W19 matched vs comparison,51.351595,51.138955,0.21264,3,-0.287124,0.900649
+Focus,Prepared rivals,52.054782,51.826046,0.228736,4,-0.200367,1.003192
+Focus,Planning vs W19,52.82497,51.351595,1.473374,6,0.160543,3.882463
+Focus,With vs without redesign and rights,52.82497,52.572118,0.252852,4,-0.310988,0.651344
+Focus,80% vs 10% training,52.82497,51.532474,1.292496,6,0.529017,1.619302
+Focus,Premium vs standard connection,52.82497,51.553469,1.271501,6,0.763595,2.217511
+Focus,BI added to specialist,52.82497,52.362079,0.462891,6,0.009555,0.947028
+Focus,Specialist added to BI,52.82497,52.210165,0.614805,5,-0.126609,1.173421
+Focus,Decision objective added,52.82497,52.671131,0.153839,6,0.017783,0.579716
+Focus,Prepared vs ERP and connector,52.82497,51.505418,1.319552,6,0.575199,1.762855

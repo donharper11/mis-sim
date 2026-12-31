@@ -157,6 +157,11 @@ def calculate(pack, firm, history, units, payables, caps, t, *, planning=None):
     if "seasonal_share" in plan and t < pack["meta"]["rounds"]:
         detail["Base forecast units"] = plan["base_milli"] / 1000
         detail["Same quarter last year"] = plan["seasonal_milli"] / 1000
+        if "adjusted_milli" in plan:
+            detail["Seasonal change forecast units"] = plan["adjusted_milli"] / 1000
+            detail["Quarters compared"] = plan["samples"]
+            detail["Base absolute error units"] = plan["base_error"] / 1000
+            detail["Seasonal absolute error units"] = plan["seasonal_error"] / 1000
         detail["Seasonal share (%)"] = round(plan["seasonal_share"] * 100, 4)
         detail["Recent order weight (%)"] = round(plan["recent_weight"] * (1 - plan["seasonal_share"]) * 100, 4)
     result = dict(

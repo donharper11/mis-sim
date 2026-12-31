@@ -171,7 +171,19 @@ function JointPlanning({ plan }) {
     <p>Additional stock target · {units(plan.reserve)} units. Overlapping requests share stock and available cash limits the target.</p>
     <p>Production · {numeric.format(plan.planned)} planned · {numeric.format(plan.actual)} produced</p>
     {plan.forecast != null && <p>Next quarter forecast · {units(plan.forecast)} units
-      {plan.base != null && <> · Base {units(plan.base)} · Same quarter last year {units(plan.seasonal)}</>}</p>}
+      {plan.base != null && <> · Base {units(plan.base)} · Same quarter last year {units(plan.seasonal)}</>}
+      {plan.adjusted != null && <> · Seasonal change forecast {units(plan.adjusted)} · Weight {percent.format(plan.weight)} based on {plan.samples} recent quarters</>}</p>}
+    {plan.segments && <>
+      <h3>Segment performance</h3>
+      <ul>{plan.segments.map(row => <li key={row.name}>
+        <strong>{row.name}{row.target && " · Target segment"}</strong><br />
+        {units(row.orders_milli)} units ordered · {row.penetration == null ? "No market" : percent.format(row.penetration) + " market share"} · {" "}
+        {row.retention == null ? "No renewal offers" : percent.format(row.retention) + " of offered units renewed"}<br />
+        Sales ${points(row.sales_cents / 1e8)}M · Contribution ${points(row.contribution_cents / 1e8)}M
+        {row.project && <><br />Design complete {percent.format(row.project.completed)} · Released {percent.format(row.project.released)} · Innovation premium {percent.format(row.premium)} of reference price</>}
+      </li>)}</ul>
+      <p>Contribution deducts materials, production run costs, flexible capacity and account service from net sales. Shared overhead and IT costs remain at company level.</p>
+    </>}
   </div>;
 }
 

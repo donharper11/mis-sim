@@ -1871,7 +1871,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             value = fw["operating_value"] = operating_value.experience(team.records[-1], E)
             value.update(operating_value.work(E))
             if pack.get(operations.PROCESSES):
-                processes = fw["processes"] = process_rules.plan(team, deliveries[team.key], fw["units"], E)
+                processes = fw["processes"] = process_rules.plan(team, deliveries[team.key], fw["units"], E, cohort=pack.get(operations.COMMERCIAL, False))
                 if pack.get(operations.CUSTOMERS):
                     customer_value.prioritize(processes["renewals"], team.records[-1])
                 if pack.get(operations.SPECIALISTS):
@@ -1885,7 +1885,11 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                     value["planning"] = joint_planning.prepare(
                         pack, team, deliveries[team.key], fw["units"], value["specialist"], processes
                     )
-                process_rules.recover(value, processes, team.records[-1])
+                if pack.get(operations.COMMERCIAL):
+                    from .commercial import service
+                    value.update(service(processes))
+                else:
+                    process_rules.recover(value, processes, team.records[-1])
             service_closure = clamp(value["experience"] - .50, 0, 1)
             service_contrib = {}
             if pack.get(operations.OPERATING_RETURNS):
@@ -2095,6 +2099,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             if pack.get(market_evidence.SETTING):
                 proof = fw["market_evidence"] = market_evidence.evidence(
                     team.records, strategy, quote,
+                    cohort=pack.get(operations.COMMERCIAL, False),
                     coverage=strategic_alignment.follow_up(fw["option_meta"]))
                 price_factor = clamp(1 + proof["premium"] - proof["discount"],
                                      float(market["price_factor_min"]), float(market["price_factor_max"]))
@@ -2847,6 +2852,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
                                  erp_sharing=pack.get(operations.ERP_SHARING, False))
         if pack.get(operations.CUSTOMERS) and t > 0:
             record["customers"] = customer_value.close(team.records[-1], record)
+            if pack.get(operations.COMMERCIAL):
+                from .commercial import close
+                record["commercial"] = close(record, pack)
         records_by_team[team.key] = record
 
     team_records = [records_by_team[team.key] for team in section.teams]
@@ -2966,6 +2974,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.COMMERCIAL: True} if section.pack.get(operations.COMMERCIAL) else {}),
         **({operations.PLANNING: True} if section.pack.get(operations.PLANNING) else {}),
         **({operations.CONTINUITY: True} if section.pack.get(operations.CONTINUITY) else {}),
         **({operations.COMMITMENTS: True} if section.pack.get(operations.COMMITMENTS) else {}),
@@ -2995,6 +3004,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.COMMERCIAL) != pack.get(operations.COMMERCIAL):
+        raise DecisionError("Commercial execution cannot change during a simulation.")
     if state.get(operations.PLANNING) != pack.get(operations.PLANNING):
         raise DecisionError("Joint planning cannot change during a simulation.")
     if state.get(operations.CONTINUITY) != pack.get(operations.CONTINUITY):

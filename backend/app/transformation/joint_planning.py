@@ -187,6 +187,37 @@ def prepare(pack, firm, delivery, units, specialist, processes):
             share=0, blocked="No niche declared", constraint=None, limiting_product=None
         )
         accounts = 0
+    from . import operations
+
+    if pack.get(operations.COMMERCIAL):
+        rules[DECISIONS]["adaptive"] = True
+        if specialist and specialist["product"] == "knowledge":
+            from .commercial import develop
+
+            specialist["development"] = develop(pack, firm, specialist, launch)
+        if specialist and specialist["product"] == "scm_suite" and specialist["target"]:
+            target = specialist["target"]
+            deals = {
+                x["customer"]: x
+                for x in processes["renewals"]["queue"]
+                if x["segment"] == target
+            }
+            margin = {}
+            for rec in firm.records[-2:]:
+                for x in rec.get("customers", {}).get("activity", []):
+                    buyer = x["customer"]
+                    if (
+                        buyer in deals
+                        and x["order_id"] == deals[buyer]["order"]
+                        and x["ordered_milli"]
+                        and x["shipped_milli"]
+                    ):
+                        margin[buyer] = x["contribution_cents"] / x["ordered_milli"]
+            processes["renewals"]["niche"] = dict(
+                margin=margin,
+                segment=specialist["target"],
+                availability=specialist["availability"] if not block else 0,
+            )
     # Plan for the demonstrated quality gap on the previous shipment mix.
     # Buyer choice is independent and actual demand can be lower or higher.
     launch_lots = {}
@@ -266,7 +297,7 @@ def seasonal(plan, history, planning, payables):
         raise ValueError("Incorrect seasonal source")
     seasonal = prior["payables"]["sales"]["ordered_milli"]
     base = plan["forecast_milli"]
-    return dict(
+    result = dict(
         plan,
         base_milli=base,
         seasonal_milli=seasonal,
@@ -274,6 +305,12 @@ def seasonal(plan, history, planning, payables):
         seasonal_share=share,
         forecast_milli=round(base + (seasonal - base) * share),
     )
+
+    if planning["rules"][DECISIONS].get("adaptive"):
+        from .commercial import adapt
+
+        return adapt(result, history, payables["sales"]["ordered_milli"], share)
+    return result
 
 
 def summary(record, block, labels):
@@ -299,7 +336,31 @@ def summary(record, block, labels):
             )
         )
     outlook = record["outlook"]
+    extra = {}
+    if "commercial" in record:
+        specialist = record["operating_value"]["specialist"] or {}
+        segments = []
+        for seg in block["segments"]:
+            key = seg["key"]
+            project = specialist.get("development", {}).get(key)
+            offer = record["segment_offers"][key].get("commitment") or {}
+            segments.append(
+                dict(
+                    name=seg["name"],
+                    target=record.get("focus_segment") == key,
+                    **record["commercial"][key],
+                    project=project,
+                    premium=offer.get("innovation_premium", 0),
+                )
+            )
+        extra = dict(
+            segments=segments,
+            adjusted=outlook.get("adjusted_milli"),
+            weight=outlook.get("seasonal_share"),
+            samples=outlook.get("samples"),
+        )
     return dict(
+        **extra,
         actions=decisions,
         reserve=plan["reserve_milli"],
         niche=plan["niche_milli"],

@@ -11,7 +11,7 @@ def bounded(value):
     return max(0.0, min(1.0, value))
 
 
-def evidence(history, strategy, quote, *, coverage=0):
+def evidence(history, strategy, quote, *, coverage=0, cohort=False):
     """Only closed quarters can support a price or reputation claim."""
     recent = history[-2:]
     totals = {key: [0, 0] for key in strategy["segment_affinity"]}
@@ -35,7 +35,12 @@ def evidence(history, strategy, quote, *, coverage=0):
 
     active = [r for r in recent if r["payables"]["sales"]["rows"]]
     service = (
-        mean(experience(r, r["capabilities"])["experience"] for r in active)
+        mean(
+            r["operating_value"]["experience"]
+            if cohort and r["round"] > 0
+            else experience(r, r["capabilities"])["experience"]
+            for r in active
+        )
         if active
         else None
     )
@@ -84,8 +89,13 @@ def evidence(history, strategy, quote, *, coverage=0):
     if coverage and service is not None and ordered:
         earned = attrs["service"] * (0.25 + 0.75 * proof["service"])
         kept_share = sum(pair[0] for pair in totals.values()) / ordered
-        negotiated = (policy["service_premium"] * (1 - earned) * bounded(coverage)
-                      * bounded(kept_share) * proof["service"])
+        negotiated = (
+            policy["service_premium"]
+            * (1 - earned)
+            * bounded(coverage)
+            * bounded(kept_share)
+            * proof["service"]
+        )
         premium += negotiated
     # Count the firm's usual segment discounts toward its savings commitment.
     concessions = concessions / ordered if ordered else 0

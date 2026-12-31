@@ -82,11 +82,15 @@ def commands(i, j, case, t):
     return orders
 
 
-def run(job):
+def run(job, *, commercial=False):
     i, j, case, seat = job
     section = competition.section_from_state(
         *json.loads(
-            opening(*([True] * 10), planning=case not in ("w19_engine", "w19_pair"))
+            opening(
+                *([True] * 10),
+                planning=case not in ("w19_engine", "w19_pair"),
+                commercial=commercial and case not in ("w19_engine", "w19_pair"),
+            )
         )
     )
     key = str(seat)
@@ -153,6 +157,17 @@ def run(job):
                 **{"idx_" + k: v for k, v in r["kpi_indices"].items()},
             )
         )
+        if commercial and "commercial" in r:
+            target = r["commercial"]["premium_ess"]
+            offers = [v.get("commitment") or {} for v in r["segment_offers"].values()]
+            rows[-1].update(
+                target_contribution=target["contribution_cents"] / 1e8,
+                target_share=target["penetration"],
+                target_offered=target["offered_milli"],
+                target_kept=target["retained_milli"],
+                releases=sum(bool(o.get("released")) for o in offers),
+                priced=sum(bool(o.get("innovation_premium")) for o in offers),
+            )
         assert isclose(
             rows[-1]["cumulative"], mean(x["score"] for x in rows), abs_tol=1e-9
         )

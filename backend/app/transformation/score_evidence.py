@@ -280,7 +280,7 @@ def model(pack, firm, record, supply, fill, prior=None, records=None):
             snapshot.records = records or [prior]
             delivery = Delivery(snapshot, record["round"], None, record["external_effects"].get("receipt_conditions"),
                                 continuity=pack.get(operations.CONTINUITY, False))
-            expected = process_rules.plan(snapshot, delivery, units, cap)
+            expected = process_rules.plan(snapshot, delivery, units, cap, cohort=pack.get(operations.COMMERCIAL, False))
             if pack.get(operations.CUSTOMERS):
                 customer_value.prioritize(expected["renewals"],prior)
             if pack.get(operations.SPECIALISTS):
@@ -313,7 +313,11 @@ def model(pack, firm, record, supply, fill, prior=None, records=None):
                     raise ValueError("Specialist policy differs from closed orders")
             if expected["renewals"] != record["processes"]["renewals"]:
                 raise ValueError("Renewal queue differs from prior orders")
-            if due:
+            if pack.get(operations.COMMERCIAL):
+                from .commercial import service as cohort_service
+                cohort = cohort_service(expected)
+                reliable, recovery = cohort["reliable"], cohort["recovered"]
+            elif due:
                 recovery = min(1-reliable, recovery + sum(row["resolved"] for row in expected["renewals"]["queue"]) / due)
         experience = reliable + recovery
         for k, v in dict(
@@ -531,6 +535,7 @@ def audit(section, firm, history):
             strategy = pack["strategies"][r["strategy"]]
             proof = market_evidence.evidence(
                 [rec for _, rec in window], strategy, q,
+                cohort=pack.get(operations.COMMERCIAL, False),
                 coverage=strategic_alignment.follow_up(r.get("option_meta", {})))
             proposed = 1 + proof["premium"] - proof["discount"]
             if proof != r.get("market_evidence"):
@@ -588,6 +593,10 @@ def audit(section, firm, history):
             )
             if expected != r["operating_value"]["agreements"][key]:
                 raise ValueError("Customer agreements do not reconcile")
+        if pack.get(operations.COMMERCIAL):
+            from .commercial import close
+            if r.get("commercial") != close(r, pack):
+                raise ValueError("Commercial outcomes differ from transactions")
         if not customer_value.reconciles(r["customers"], customer_value.close(history[-2][1], r)):
             raise ValueError("Customer contributions differ from transactions")
     p = r["payables"]

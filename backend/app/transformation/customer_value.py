@@ -50,8 +50,25 @@ def terms(previous, renewals, segment, budget, quote, reference, ceiling, period
         account = accounts.get(row["customer"], {})
         return (-account.get("tenure", 0), row["customer"])
 
+    queue.sort(key=rank)
+    niche = renewals.get("niche", {})
+    if niche.get("segment") == key and niche["availability"]:
+        # Only a proven share of the renewal desk can move from seniority
+        # to contribution per unit. Use whole appointments and never exceed
+        # the protected volume or the finite repeat market.
+        remaining = int(budget * niche["availability"])
+        selected = set()
+        for row in sorted(queue, key=lambda x: -niche["margin"].get(x["customer"], 0)):
+            if (
+                niche["margin"].get(row["customer"], 0) > 0
+                and row["status"] != "Unshipped"
+                and 1000 <= row["ordered"] <= remaining
+            ):
+                selected.add(row["customer"])
+                remaining -= row["ordered"]
+        queue.sort(key=lambda row: row["customer"] not in selected)
     result = []
-    for row in sorted(queue, key=rank):
+    for row in queue:
         if budget < 1000:  # minimum one unit for a quarterly agreement
             break
         customer = row["customer"]
