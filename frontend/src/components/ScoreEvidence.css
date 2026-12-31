@@ -56,3 +56,7 @@
 .se-index td { white-space:nowrap }
 .se-index tbody th { font-weight:inherit }
 .se-index tbody tr:first-child,.se-index tfoot { background:#f1f5fa; font-weight:700 }
+.se-pilot { margin:10px 0; border:1px solid #a5d1cd; border-radius:8px; overflow-wrap:anywhere }
+.se-pilot summary { cursor:pointer; padding:14px; color:#075954; font-weight:650 }
+.se-pilot .se-data { margin:0; background:#f1f9f8 }
+.se-pilot ul { padding-left:18px }

@@ -645,14 +645,20 @@ def tables():
     ]
 
 
-def publish():
+def publish(
+    data=None,
+    *,
+    prefix="w22g",
+    sheets=("Attribution", "Sensitivity", "KPI detail", "Strategy matrix"),
+):
     from openpyxl import Workbook, load_workbook
     from openpyxl.styles import Font, PatternFill, Alignment
     from openpyxl.utils import get_column_letter
 
     wb = Workbook()
     wb.remove(wb.active)
-    data = tables()
+    if data is None:
+        data = tables()
     for title, note, headers, rows in data:
         ws = wb.create_sheet(title)
         ws.sheet_view.showGridLines = False
@@ -688,14 +694,14 @@ def publish():
                 if isinstance(cell.value, float):
                     cell.number_format = "0.000;[Red](0.000);0.000"
         ws.auto_filter.ref = f"A4:{get_column_letter(len(headers))}{ws.max_row}"
-        if title in ("Attribution", "Sensitivity", "KPI detail", "Strategy matrix"):
-            with (ROOT / ("w22g-" + title.lower().replace(" ", "-") + ".csv")).open(
-                "w"
-            ) as f:
+        if title in sheets:
+            with (
+                ROOT / (prefix + "-" + title.lower().replace(" ", "-") + ".csv")
+            ).open("w") as f:
                 w = csv.writer(f, lineterminator="\n")
                 w.writerow(headers)
                 w.writerows(rows)
-    dest = ROOT / "MIS-Sim-W22G.xlsx"
+    dest = ROOT / f"MIS-Sim-{prefix.upper()}.xlsx"
     wb.save(dest)
     saved = load_workbook(dest, read_only=True)
     for title, _, headers, rows in data:

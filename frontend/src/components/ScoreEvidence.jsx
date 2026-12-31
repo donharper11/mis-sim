@@ -224,6 +224,40 @@ function Alignment({ latest }) {
   </details>;
 }
 
+function OutcomePilot({ pilot, official, target }) {
+  if (!pilot) return null;
+  const { cost, innovation, customers, segments } = pilot.outcomes;
+  const units = v => numeric.format(v / 1000);
+  const money = v => new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", maximumFractionDigits: 0,
+  }).format(v / 100);
+  const pct = v => v == null ? "No observations" : percent.format(v);
+  const metrics = { growth: "Revenue growth", margin: "Operating margin", profit: "Net income", unit_cost: "Unit cost" };
+  return <details className="se-pilot">
+    <summary>Experimental scorecard · Ungraded</summary>
+    <div className="se-data">
+      <p><strong>Cumulative {points(pilot.cumulative * 100)} / 100</strong> · This round {points(pilot.score * 100)} · Official round score {points(official * 100)}</p>
+      <p>Each perspective retains 25 points. Only Financial and Customer use different measures here. Grades and rankings still use the official score.</p>
+      <h4>Financial · {points(25 * pilot.perspectives.financial)} / 25</h4>
+      <ul>{Object.entries(metrics).map(([k, label]) =>
+        <li key={k}>{label} · {points(6.25 * pilot.financial[k])} / 6.25</li>)}</ul>
+      <p>Net income was {pct(pilot.net_income / pilot.base_sales)} of handover sales. The scale runs from −5% to 20%. Revenue uses 70–200% of handover sales and operating margin uses 0–25%.</p>
+      <h4>Customer · {points(25 * pilot.perspectives.customer)} / 25</h4>
+      <p>Renewal volume replaces modeled churn. {customers.rate == null
+        ? "Insufficient offers. Half credit applies."
+        : <>{units(customers.kept)} of {units(customers.offered)} units renewed ({pct(customers.rate)}) over up to four rounds.</>} The 60–100% scale gives {points(3.75 * pilot.retention_index)} / 3.75 points.</p>
+      <h4>Strategic outcomes this round</h4>
+      <p>These figures explain business results and earn no extra points.</p>
+      <p><strong>Cost Leadership</strong> · ${points(cost.unit_cost)} per good kWh · {pct(cost.production_yield)} yield</p>
+      <p><strong>Differentiation</strong> · {units(innovation.kept)} units kept from on-time spot shipments with a product release. Innovation premium {money(innovation.premium_cents)}. Shipment margin {money(innovation.shipment_margin_cents)} after materials, run and flex costs.</p>
+      <p><strong>Customer Intimacy</strong> · Renewed accounts contributed {money(customers.repeat_cents)} after materials, flex and account service.</p>
+      <p><strong>Focus</strong> · Change in segment share since handover and contribution after variable costs.</p>
+      <ul>{Object.entries(segments).map(([k, s]) =>
+        <li key={k}>{pilot.names[k]}{target === k && " · Target"} · {s.change == null ? "No market" : points(s.change * 100) + " percentage points"} · {money(s.contribution_cents)}</li>)}</ul>
+    </div>
+  </details>;
+}
+
 function Breakdown({ evidence, history, latest }) {
   const { weights, perspectives, rows } = evidence;
   const keys = Object.keys(perspectives);
@@ -233,6 +267,7 @@ function Breakdown({ evidence, history, latest }) {
   const records = rows.filter(row => Array.isArray(row.details));
   return <div className="se-body">
     <IndexBreakdown evidence={evidence} history={history}/>
+    <OutcomePilot pilot={evidence.shadow} official={evidence.firm_score} target={evidence.shadow?.target}/>
     <Alignment latest={latest}/>
     {(controls || evidence.profile === "invoice_operations_v8") && records.length > 0 && <div className="se-topics">
       <h3>Explore company records</h3>

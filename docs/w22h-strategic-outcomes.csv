@@ -1,0 +1,42 @@
+Comparison,First measure,First change,Second measure,Second change,Both,Pairs
+Cost Leadership paired,Unit cost $,-4.747764303708514,Yield pp,5.914160569651744,6,6
+Cost Leadership training,Unit cost $,-2.2799118415124795,Yield pp,2.848311929495369,6,6
+Cost Leadership redesign,Unit cost $,-2.26447030190811,Yield pp,2.894090682019796,6,6
+Cost Leadership BI objective,Unit cost $,-0.001044162163886142,Yield pp,0.0,0,6
+Differentiation paired,Premium $M,0.20738396166666664,Shipment margin $M,15.187563906666666,5,6
+Differentiation training,Premium $M,0.1881161133333333,Shipment margin $M,0.39208548333333315,3,6
+Differentiation redesign,Premium $M,0.20738396166666664,Shipment margin $M,15.187563906666666,5,6
+Differentiation BI objective,Premium $M,0.004865703333333331,Shipment margin $M,0.22653546500000044,4,6
+Customer Intimacy paired,Renewals pp,7.790091475767852,Repeat contribution $M,2.2419501600000005,6,6
+Customer Intimacy training,Renewals pp,4.188121888584149,Repeat contribution $M,1.7375005649999997,6,6
+Customer Intimacy redesign,Renewals pp,6.530760583629774,Repeat contribution $M,2.101934761666667,6,6
+Customer Intimacy BI objective,Renewals pp,0.6106564621043281,Repeat contribution $M,0.09850645166666656,4,6
+Focus paired,Share pp,0.9047733811639787,Contribution $M,0.7974433749999997,6,6
+Focus training,Share pp,1.2774600819264244,Contribution $M,1.0326585616666664,6,6
+Focus redesign,Share pp,1.348719730017405,Contribution $M,1.066943738333333,6,6
+Focus BI objective,Share pp,0.09505521178048577,Contribution $M,0.11456704666666588,5,6
+Launch vs CRM,Premium $M,0.16834218333333334,Shipment margin $M,11.189576196666668,5,6
+Launch vs full Knowledge,Premium $M,-0.03904177833333332,Shipment margin $M,-3.99798771,0,6
+Knowledge added,Premium $M,0.16834218333333334,Shipment margin $M,11.189576196666668,5,6
+Capacity vs full,Premium $M,-0.08946920666666665,Shipment margin $M,-4.715976101666667,0,6
+MES launch vs CRM,Premium $M,0.23560702833333333,Shipment margin $M,16.457530764999998,6,6
+Focus duo vs CRM,Share pp,1.023797305589382,Contribution $M,1.052959185,6,6
+Focus duo vs SCM,Share pp,0.5726902084967995,Contribution $M,0.6845436650000006,6,6
+Focus duo vs MES,Share pp,-1.0324232043975268,Contribution $M,-1.2859799116666666,1,6
+SCM premium_ess,Share pp,1.2062514652829026,Contribution $M,0.9158784433333331,6,6
+SCM innovation_ev,Share pp,0.23780573333507127,Contribution $M,0.13398564,6,6
+SCM volume_oem,Share pp,0.8754726963866853,Contribution $M,0.709858171666667,6,6
+SCM service_industrial,Share pp,0.5303050317848521,Contribution $M,0.25229741166666647,6,6
+SCM+CRM premium_ess,Share pp,1.1129376454011384,Contribution $M,0.8947298100000002,6,6
+SCM+CRM innovation_ev,Share pp,0.284172937689195,Contribution $M,0.17959123666666635,6,6
+SCM+CRM volume_oem,Share pp,0.938171912547983,Contribution $M,0.8417825483333331,6,6
+SCM+CRM service_industrial,Share pp,0.7035954351963729,Contribution $M,0.380491145,6,6
+Rivals launch vs CRM,Premium $M,0.13537927,Shipment margin $M,8.677980211666666,16,24
+Rivals Focus premium_ess,Share pp,0.9754635651776687,Contribution $M,1.0533473366666668,6,6
+Rivals Focus innovation_ev,Share pp,0.23957764478412605,Contribution $M,0.29425196666666636,5,6
+Rivals Focus volume_oem,Share pp,0.16370199176499522,Contribution $M,0.9852468149999997,6,6
+Rivals Focus service_industrial,Share pp,1.0427909786845964,Contribution $M,0.8134774216666667,6,6
+Cost Leadership league,Unit cost $,-4.841677654965603,Yield pp,5.859474209805211,6,6
+Differentiation league,Premium $M,0.17590344166666666,Shipment margin $M,12.744964363333334,5,6
+Customer Intimacy league,Renewals pp,7.522570589881586,Repeat contribution $M,1.7887039700000003,6,6
+Focus league,Share pp,0.7675314102063834,Contribution $M,0.6956168983333338,6,6

@@ -22,6 +22,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
     from playwright.async_api import async_playwright
 
     planning = os.getenv("WORKSPACE_PLANNING") == "1"
+    shadow = os.getenv("WORKSPACE_SHADOW") == "1"
     commercial = os.getenv("WORKSPACE_COMMERCIAL") == "1"
     if planning:
         # Exercise the research version in this disposable database only.
@@ -36,6 +37,7 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 operations.COMMITMENTS: True,
                 operations.CONTINUITY: True,
                 operations.PLANNING: True,
+                **({operations.SHADOW: True} if shadow else {}),
                 **({operations.COMMERCIAL: True} if commercial else {}),
             }
             return await create(session, instance, *args)
@@ -361,6 +363,16 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert f"{expected * 100:.1f}%" in await board.inner_text()
                 assert int(await board.locator(".dash-bar-rank").inner_text()) == grade(report)["rank"]
                 await button("View score evidence").click()
+                pilot_panel = page.locator(".se-pilot")
+                assert await pilot_panel.count() == int(shadow)
+                if shadow:
+                    await pilot_panel.locator("summary").click()
+                    assert "Strategic outcomes this round" in await pilot_panel.inner_text()
+                    assert "outcome scorecard pilot" in report["comparison_group"]
+                    await page.set_viewport_size({"width": 390, "height": 850})
+                    assert await pilot_panel.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+                    await page.set_viewport_size({"width": 1280, "height": 850})
+                    await pilot_panel.locator("summary").click()
                 alignment = page.locator(".se-alignment")
                 await alignment.locator("summary").click(timeout=5000)
                 assert "Round 10" in await alignment.inner_text()

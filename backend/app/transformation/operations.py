@@ -25,6 +25,7 @@ DELIVERY_PROFILES = (PROFILE, *WORKFORCE_PROFILES)
 CREDIT_PROFILES = (CREDIT_PROFILE, *DELIVERY_PROFILES)
 PROFILES = (OLD_PROFILE, *CREDIT_PROFILES)
 SETTING = "operations_profile"
+SHADOW = "outcome_scorecard_v1"
 COMMERCIAL = "commercial_execution_v1"
 PLANNING = "joint_planning_v1"
 CONTINUITY = "connector_recovery_v1"
@@ -172,6 +173,7 @@ def for_instance(content, instance):
                      implementation=settings.get("module_implementation", 0),
                      trained_use=settings.get(TRAINED_USE, False), workload_hosts=settings.get(WORKLOAD_HOSTS, False),
                      market_rules=settings.get(market_evidence.SETTING, False),
+                     shadow=settings.get(SHADOW, False),
                      commercial=settings.get(COMMERCIAL, False),
                      planning=settings.get(PLANNING, False),
                      continuity=settings.get(CONTINUITY, False),
@@ -185,7 +187,9 @@ def for_instance(content, instance):
                      erp_sharing=settings.get(ERP_SHARING, False))
 
 
-def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False, customers=False, specialists=False, commitments=False, continuity=False, planning=False, commercial=False):
+def configure(content, profile, *, limited=False, enterprise=False, implementation=0, trained_use=False, workload_hosts=False, market_rules=False, erp_sharing=False, operating_returns=False, strategic_alignment=False, family_priorities=False, processes=False, customers=False, specialists=False, commitments=False, continuity=False, planning=False, commercial=False, shadow=False):
+    if type(shadow) is not bool or (shadow and not commercial):
+        raise DecisionError("Outcome scorecard requires commercial execution.")
     if type(commercial) is not bool or (commercial and not planning):
         raise DecisionError("Commercial execution requires joint planning.")
     if type(planning) is not bool or (planning and not continuity):
@@ -259,6 +263,8 @@ def configure(content, profile, *, limited=False, enterprise=False, implementati
             block["module_implementation"] = implementation
     if workload_hosts:
         block = dict(block, **{WORKLOAD_HOSTS: True})
+    if shadow:
+        block = dict(block, **{SHADOW: True})
     if commercial:
         block = dict(block, **{COMMERCIAL: True})
     if planning:

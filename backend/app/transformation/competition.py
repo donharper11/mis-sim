@@ -2856,6 +2856,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             if pack.get(operations.COMMERCIAL):
                 from .commercial import close
                 record["commercial"] = close(record, pack)
+                if pack.get(operations.SHADOW):
+                    from . import shadow_score
+                    record["shadow_score"] = shadow_score.close([*team.records, record])
         records_by_team[team.key] = record
 
     team_records = [records_by_team[team.key] for team in section.teams]
@@ -2975,6 +2978,7 @@ def validate_team_round(pack: dict[str, Any], firm: FirmState, round_no: int,
 def section_to_state(section: SectionState) -> dict[str, Any]:
     """Compact JSON state for one section (ledger balances only; entries live in records)."""
     return {
+        **({operations.SHADOW: True} if section.pack.get(operations.SHADOW) else {}),
         **({operations.COMMERCIAL: True} if section.pack.get(operations.COMMERCIAL) else {}),
         **({operations.PLANNING: True} if section.pack.get(operations.PLANNING) else {}),
         **({operations.CONTINUITY: True} if section.pack.get(operations.CONTINUITY) else {}),
@@ -3005,6 +3009,8 @@ def section_to_state(section: SectionState) -> dict[str, Any]:
 
 def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_team: dict[str, Any] | None = None) -> SectionState:
     """Rebuild a section from compact JSON state plus optional per-team history records."""
+    if state.get(operations.SHADOW) != pack.get(operations.SHADOW):
+        raise DecisionError("Outcome scorecard cannot change during a simulation.")
     if state.get(operations.COMMERCIAL) != pack.get(operations.COMMERCIAL):
         raise DecisionError("Commercial execution cannot change during a simulation.")
     if state.get(operations.PLANNING) != pack.get(operations.PLANNING):
@@ -3077,6 +3083,11 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
                 receipt_delivery.validate(firm, int(state.get("round_no", 0)))
         if records_by_team is not None:
             firm.records = list(records_by_team.get(firm.key) or [])
+            if pack.get(operations.SHADOW) and firm.records:
+                from . import shadow_score
+                for i, saved in enumerate(firm.records):
+                    if saved["round"] > 0 and saved.get("shadow_score") != shadow_score.close(firm.records[:i+1]):
+                        raise DecisionError("Saved outcome scorecard differs from operating records.")
         if firm.focus_segment is not None and (
             not pack.get(operations.COMMITMENTS) or firm.strategy != "focus_strategy"
             or firm.focus_segment not in [s["key"] for s in pack["segments"]]

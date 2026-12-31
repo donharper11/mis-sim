@@ -128,6 +128,7 @@ def comparison_group(instance, size, mode, rounds):
     return (f"{instance.pack_key} {instance.pack_version} | {profile} | {market} | "
             f"{support} support | {mode} | {rounds} rounds"
             + (f" | module migration v{settings['module_implementation']}" if settings.get("module_implementation") else "")
+            + (" | outcome scorecard pilot" if settings.get(operations.SHADOW) else "")
             + (" | commercial execution v1" if settings.get(operations.COMMERCIAL) else "")
             + (" | joint planning v1" if settings.get(operations.PLANNING) else "")
             + (" | connector recovery v1" if settings.get(operations.CONTINUITY) else "")

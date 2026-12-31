@@ -867,7 +867,15 @@ def audit(section, firm, history):
         perspectives[group] = total
     score = sum(perspectives[g] * weights[g] for g in weights)
     check(r["firm_score"], score, "firm score")
+    extra = {}
+    if pack.get(operations.SHADOW) and t > 0:
+        from . import shadow_score
+        result = shadow_score.close([rec for _,rec in history])
+        if result != r.get("shadow_score"):
+            raise ValueError("Outcome scorecard differs from closed evidence")
+        extra["shadow"] = dict(result, target=r.get("focus_segment"), names={s["key"]:s["name"] for s in pack["segments"]})
     return dict(
+        **extra,
         **({"profile": pack[operations.SETTING]} if observations else {}),
         round_no=t,
         firm_score=score,
