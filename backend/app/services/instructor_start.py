@@ -90,6 +90,28 @@ async def inspect_start(session: AsyncSession, instance: SimulationInstance):
     return payload, pack
 
 
+def enterprise_settings():
+    """Pin the operating model verified in W23 when a company is created."""
+    return {
+        portfolio.SETTING: True,
+        "module_implementation": 4,
+        operations.TRAINED_USE: True,
+        operations.WORKLOAD_HOSTS: True,
+        market_evidence.SETTING: True,
+        operations.ERP_SHARING: True,
+        operations.OPERATING_RETURNS: True,
+        operations.STRATEGIC_ALIGNMENT: True,
+        operations.FAMILY_PRIORITIES: True,
+        operations.PROCESSES: True,
+        operations.CUSTOMERS: True,
+        operations.SPECIALISTS: True,
+        operations.COMMITMENTS: True,
+        operations.CONTINUITY: True,
+        operations.PLANNING: True,
+        operations.COMMERCIAL: True,
+    }
+
+
 async def start_instance(session: AsyncSession, instance_id: int, expected_pack_digest: str, strategies: dict[int, str], *, invoice_pilot: bool = False, workforce_pilot: bool = False, stock_pilot: bool = False, sales_pilot: bool = False, people_pilot: bool = False, measured_pilot: bool = False, control_pilot: bool = False, limited_support: bool = False, operating_history: bool = False, enterprise_catalogue: bool = False):
     section_id = await session.scalar(select(SimulationInstance.section_id).where(SimulationInstance.instance_id == instance_id))
     if section_id is None:
@@ -128,17 +150,7 @@ async def start_instance(session: AsyncSession, instance_id: int, expected_pack_
     if enterprise_catalogue:
         if not (control_pilot and operating_history and readiness.get("enterprise_available")):
             raise InvalidStart("The enterprise catalogue requires a compatible company with operating history.")
-        settings[portfolio.SETTING] = True
-        settings["module_implementation"] = 4
-        settings[operations.TRAINED_USE] = True
-        settings[operations.WORKLOAD_HOSTS] = True
-        settings[market_evidence.SETTING] = True
-        settings[operations.ERP_SHARING] = True
-        settings[operations.OPERATING_RETURNS] = True
-        settings[operations.STRATEGIC_ALIGNMENT] = True
-        settings[operations.CUSTOMERS] = True
-        settings[operations.PROCESSES] = True
-        settings[operations.FAMILY_PRIORITIES] = True
+        settings.update(enterprise_settings())
     settings.pop(operations.SETTING, None)
     settings.pop(operations.LIMITED_SUPPORT, None)
     if limited_support:

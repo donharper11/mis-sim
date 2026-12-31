@@ -21,25 +21,17 @@ from test_workforce_pilot import _section
 def test_workspace_journey(tmp_path, monkeypatch):
     from playwright.async_api import async_playwright
 
-    planning = os.getenv("WORKSPACE_PLANNING") == "1"
+    planning = True
     shadow = os.getenv("WORKSPACE_SHADOW") == "1"
-    commercial = os.getenv("WORKSPACE_COMMERCIAL") == "1"
-    if planning:
+    commercial = True
+    if shadow:
         # Exercise the research version in this disposable database only.
         from app.transformation import handover, operations
 
         create = handover.create
 
         async def pilot(session, instance, *args):
-            instance.settings = {
-                **instance.settings,
-                operations.SPECIALISTS: True,
-                operations.COMMITMENTS: True,
-                operations.CONTINUITY: True,
-                operations.PLANNING: True,
-                **({operations.SHADOW: True} if shadow else {}),
-                **({operations.COMMERCIAL: True} if commercial else {}),
-            }
+            instance.settings = {**instance.settings, operations.SHADOW: True}
             return await create(session, instance, *args)
 
         monkeypatch.setattr(handover, "create", pilot)

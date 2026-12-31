@@ -348,7 +348,7 @@ export default function InstructorSetup() {
                     {pilots.filter(([key]) => available(key, start.readiness)).map(([key, , label]) =>
                       <option key={key} value={key}>{label}</option>)}
                   </select>
-                  {flags.enterprise_catalogue && <strong>Recommended for groups. Explore CRM, ERP, supply chain, manufacturing, HR, analytics and databases in Workspace.</strong>}
+                  {flags.enterprise_catalogue && <strong>Recommended for groups. Includes specialist workflows, customer agreements, segment commitments, connection recovery and joint sales and production planning. The competitive index gives each perspective 25%.</strong>}
                   {flags.limited_support && <strong role="note">60 IT support hours per quarter. Teams may need to stagger rollouts or hire support staff. Grade this scenario separately.</strong>}
                   {flags.control_pilot && <span className="muted-copy">Firms inherit four quarters of transactions and outstanding balances before grading begins. The score rewards efficient handling of clean invoices, detection of discrepancies and time saved. A one-team section uses an adjusted market.</span>}
                   {flags.measured_pilot && <span className="muted-copy">Students can trace scorecard measures to company records and review forecast errors and AI decisions.</span>}
