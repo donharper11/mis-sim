@@ -11,7 +11,7 @@ const labels = {
   clv_cents: "Expected contribution · next 4 rounds", service_cost_cents: "Account costs",
   realized_cents: "Contribution to date", contribution_cents: "Round contribution",
   fulfillment_cents: "Flex costs", materials_cents: "Materials", prior_order: "Prior order",
-  committed_milli: "Units offered", next_review: "Next review", tenure: "Orders to date",
+  committed_milli: "Units offered", next_review: "Earliest review", tenure: "Orders to date",
   employee_id: "Employee ID", payslip_id: "Payslip ID", exit_period: "Left", entry_period: "Joined",
   employer_tax_cents: "Employer tax", net_pay_cents: "Net pay", turnover_rate: "Expected turnover",
   knowledge_bp: "Knowledge adoption", collab_bp: "Collaboration adoption", source_period: "Arrival round",
@@ -201,7 +201,8 @@ export function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalR
     const destination = links[table.key]?.[col];
     if (focus || !destination || !row[col]) return formatCell(col, row[col], invoices, table.key);
     const target = snapshot.tables.find(t => t.key === destination);
-    if (!target || !target.rows.some(item => item[col] === row[col])) return row[col];
+    const targetColumn = col === "prior_order" ? "order_id" : col;
+    if (!target || !target.rows.some(item => item[targetColumn] === row[col])) return row[col];
     return <button className="co-jump" disabled={downloading} title={"Show related " + target.label.toLowerCase()} onClick={() => {
       setKey(destination); setQuery(row[col]); move(0); results.current.scrollLeft = 0;
     }}>{row[col]}</button>;
@@ -281,7 +282,11 @@ export function CompanyRecords({ apiClient, instanceId, teamId, invoices, totalR
             ? "The simulation starts a fresh ledger at handover. It carries no earlier invoices, stock or outstanding payments. The first IT grant posts at the Round 1 close."
             : "These records describe the company at handover. Use the Table menu to explore your starting position."}</p> :
         !focus && <div className="co-summary">
-          {staffing ? <>
+          {table.key === "customer_value" ? <>
+            <span>{periodLabel(latest)} net sales · all accounts <strong>{money(quarterTotal(table.key, "sales_cents"))}</strong></span>
+            <span>Account costs <strong>{money(quarterTotal(table.key, "service_cost_cents"))}</strong></span>
+            <span>Contribution <strong>{money(quarterTotal(table.key, "contribution_cents"))}</strong></span>
+          </> : staffing ? <>
             <span>{periodLabel(latest)} opening staff <strong>{staffing.opening}</strong></span>
             <span>Hired <strong>{staffing.additions}</strong></span>
             <span>Departed <strong>{staffing.departures}</strong></span>

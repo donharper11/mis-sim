@@ -2,6 +2,7 @@
 
 import json
 from copy import deepcopy
+from datetime import date, timedelta
 
 import pytest
 
@@ -10,7 +11,10 @@ from app.transformation import (
     customer_value as cv,
     fulfillment,
     implementation,
+    observations,
+    operating_value,
     operations,
+    sales,
     score_evidence,
 )
 from scripts.w16_customers import competition, decisions, opening
@@ -123,6 +127,9 @@ def test_agreements_resume_and_reconcile_across_customer_lifecycle():
                     assert x["customer"] not in fresh and not x["clv_cents"]
     assert min(renewed, lost, express) > 0
     f = section.teams[0]
+    # Legacy activity lists depended on the writing process's hash seed.
+    activity = f.records[-1]["customers"]["activity"]
+    activity.reverse()
     data = company_snapshot.snapshot(
         f.records,
         section_id=1,
@@ -138,6 +145,78 @@ def test_agreements_resume_and_reconcile_across_customer_lifecycle():
     report = company_snapshot.scoped(data, last, scope, info, 8)
     export, _, _ = company_snapshot.download(report, "customer_value")
     assert b"clv_cents" in export and b"Renewed" in export
+    expected = cv.close(f.records[-2], last)
+    assert cv.reconciles(last["customers"], expected)
+    activity.append(activity[0])
+    assert not cv.reconciles(last["customers"], expected)
+    activity.pop()
     last["customers"]["activity"][0]["contribution_cents"] += 1
     with pytest.raises(ValueError, match="Customer contributions"):
         score_evidence.audit(section, f, list(enumerate(f.records, -3)))
+
+
+def test_priority_carry_preserves_express_by_order_and_replays_legacy():
+    state = dict(backlog=[], items=[], policy="standard")
+    records = []
+    ledger = sales.Ledger()
+    for t in (1, 2):
+        agreement = dict(
+            lot=1,
+            customer="C-1-a-001",
+            status="Renewed",
+            price_cents=110 if t == 1 else 100,
+            service_cents=10 if t == 1 else 0,
+            quantity_milli=4000,
+        )
+        value = dict(operating_value.work({}), agreements={"a": [agreement]})
+        available = 1000 if t == 1 else 7000
+        prior = records[-1]["payables"]["sales"]["priority_orders"] if records else ()
+        state, report = sales.calculate(
+            "1",
+            t,
+            state,
+            {"a": 4},
+            0.1,
+            available,
+            True,
+            None,
+            value=value,
+            prior_priority=prior,
+        )
+        sales.receivables.post(ledger, t, dict(report, items=state["items"]))
+        records.append(
+            dict(
+                round=t,
+                capabilities={},
+                operating_value=value,
+                demand_by_segment={"a": 4},
+                price=0.1,
+                payables=dict(
+                    sales=report,
+                    delivery=dict(route="integration"),
+                    stock=dict(
+                        finished_open_milli=0,
+                        produced_milli=available,
+                        sold_milli=report["shipped_milli"],
+                    ),
+                ),
+                ledger_entries=ledger.round_entries_json(t),
+                balance_sheet=dict(trade_receivable=ledger.balance("trade_receivable")),
+                income_statement=dict(revenue=report["revenue_cents"] / sales.SCALE),
+            )
+        )
+    first, second = [r["payables"]["sales"] for r in records]
+    assert second["priority_orders"] == [first["rows"][0]["order_id"]]
+    sales.history(records, "1")
+    a, b, c = date(2026, 1, 1), date(2026, 4, 1), date(2026, 7, 1)
+    carry, _ = observations._orders(first, {}, 1, a, b)
+    _, paid = observations._orders(second, carry.copy(), 2, b, c)
+    second["priority_orders"] = []
+    with pytest.raises(ValueError, match="Customer documents"):
+        sales.history(records, "1")
+    for r in (first, second):
+        del r["priority_carry"]
+    sales.history(records, "1")
+    _, old = observations._orders(second, carry, 2, b, c)
+    assert old[0][-1] - paid[0][-1] == timedelta(days=2)
+    assert old[1][-1] == paid[1][-1]

@@ -162,6 +162,19 @@ def allocate(amount, rows):
         paid = current
 
 
+def reconciles(saved, expected):
+    """Earlier saves appended expired accounts in process-dependent set order."""
+
+    def canonical(customers):
+        # Keep every row so duplicate, missing and altered transactions fail.
+        return dict(
+            customers,
+            activity=sorted(customers["activity"], key=lambda x: x["customer"]),
+        )
+
+    return canonical(saved) == canonical(expected)
+
+
 def close(previous, r):
     """A contribution subledger. Allocate posted expenses once, never post projected value."""
     s = r["payables"]["sales"]
@@ -214,7 +227,7 @@ def close(previous, r):
         x["fulfillment_cents"] += handling
     # A spot buyer leaves the active book after its single renewal window.
     expired = {x["customer"] for x in renewals["queue"]} - contracts.keys()
-    for c in expired:
+    for c in sorted(expired):
         if c in accounts:
             entry(c)
     for c, x in period.items():

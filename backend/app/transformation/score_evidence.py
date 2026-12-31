@@ -550,7 +550,7 @@ def audit(section, firm, history):
             )
             if expected != r["operating_value"]["agreements"][key]:
                 raise ValueError("Customer agreements do not reconcile")
-        if r["customers"] != customer_value.close(history[-2][1], r):
+        if not customer_value.reconciles(r["customers"], customer_value.close(history[-2][1], r)):
             raise ValueError("Customer contributions differ from transactions")
     p = r["payables"]
     sales, stock = p["sales"], p["stock"]

@@ -5,7 +5,7 @@ import copy
 from typing import Any
 
 from app.transformation import competition_explain as explain, invoice_register, competition_scoring
-from app.transformation import score_evidence, operations, workspace, portfolio, implementation
+from app.transformation import score_evidence, operations, workspace, portfolio, implementation, process_rules
 from app.transformation.competition import DecisionError, COMPANY_OPENING_PROFILES, new_section, section_from_state
 
 ATTR_LABELS = {
@@ -333,6 +333,38 @@ def _unit_kpi_report(block: dict[str, Any], firm: Any, record: dict[str, Any] | 
     return rows
 
 
+def _alignment_details(record, key, meta, labels):
+    """Specialists use the closed process result in place of a capability bonus."""
+    alignment = meta.get("alignment", {})
+    result = dict(objective=labels.get(alignment.get("objective")),
+                  blocked=alignment.get("blocked"), gains=alignment.get("gains", {}))
+    processes = record.get("processes")
+    if not processes or key not in (*process_rules.CRM, process_rules.MES):
+        return result
+
+    if key in process_rules.CRM:
+        if record[implementation.STATE]["books"]["orders"]["owner"] != key:
+            return result
+        objective = process_rules.INTIMACY
+        outcome = processes["renewals"]
+        result["process"] = dict(cases=outcome["used"] // process_rules.CASE_MINUTES,
+                                 minutes=outcome["used"])
+        if "customers" in record:
+            offered = {row["prior_order"] for row in record["customers"]["activity"] if row["prior_order"]}
+            result["process"]["agreement_cases"] = sum(
+                row["order"] in offered and row["resolved"] > 0 for row in outcome["queue"]
+            )
+    else:
+        objective = "operational_excellence"
+        outcome = processes["schedule"]
+        result["process"] = dict(changeovers=outcome["before"] - outcome["after"],
+                                 minutes=outcome["saved_minutes"])
+    if objective in record["objectives"]:
+        result["objective"] = labels.get(objective)
+    result["blocked"] = outcome["blocked"]
+    return result
+
+
 def build_competition_view(content: dict[str, Any], *, teams: list[Any], current_team: Any,
                            rows: list[Any], prior: Any, round_number: int,
                            commands: list[dict[str, Any]], strategies_by_id: dict[int, str],
@@ -542,9 +574,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
                      **(dict(family=meta["family"], priority=meta["priority"],
                              multiplier=meta["combined_mult"])
                         if "priority" in meta else {}),
-                     objective=objective_labels.get(meta.get("alignment", {}).get("objective")),
-                     blocked=meta.get("alignment", {}).get("blocked"),
-                     gains=meta.get("alignment", {}).get("gains", {}))
+                     **_alignment_details(latest, key, meta, objective_labels))
                 for key, meta in latest["option_meta"].items()
                 if (implementation.visible(latest, key) if block.get(operations.FAMILY_PRIORITIES)
                     else meta["offer"] and block["options"][key].get("objective_fit"))

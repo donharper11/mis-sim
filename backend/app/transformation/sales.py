@@ -115,7 +115,8 @@ def quantities(demand):
 
 
 def calculate(
-    key, t, state, demand, price, available, feed, interruption, first=1, value=None
+    key, t, state, demand, price, available, feed, interruption, first=1, value=None,
+    *, prior_priority=(),
 ):
     connected = feed and interruption is None
     orders = fulfillment.fulfill(
@@ -152,10 +153,16 @@ def calculate(
             for a in group
             if a["service_cents"]
         }
+        # Backlog is at most one quarter old. Match by order, since the
+        # same buyer can have an ordinary order and a priority renewal.
+        # None is reserved for replay of reports predating this rule.
+        if prior_priority is not None:
+            report["priority_carry"] = True
         report["priority_orders"] = [
             row["order_id"]
             for row in report["rows"]
-            if row["origin"] == t and row["customer"] in priority
+            if (row["origin"] == t and row["customer"] in priority)
+            or row["order_id"] in (prior_priority or ())
         ]
     return next_state, report
 
@@ -194,6 +201,10 @@ def process(team, t, demand, price, available, delivery, value=None):
         issue,
         team.register.get("first_period", 1),
         value,
+        prior_priority=(
+            team.records[-1]["payables"]["sales"].get("priority_orders", ())
+            if team.records and value is not None and "agreements" in value else ()
+        ),
     )
     return report
 
@@ -202,6 +213,8 @@ def history(records, key):
     """Rebuild orders from market demand, then reapply credit and collections once."""
     state = dict(backlog=[], items=[], policy="standard")
     tables = {name: [] for name in COLUMNS}
+    prior_priority = ()
+    carry_enabled = False
     for t, r in enumerate(records, periods.start(records)):
         p = r["payables"]
         s = p["sales"]
@@ -242,6 +255,7 @@ def history(records, key):
         price = r["price"]
         if "controls" in p:
             price = {k: offer["price"] for k, offer in r["segment_offers"].items()}
+        carry_enabled = carry_enabled or "priority_carry" in s
         state, expected = calculate(
             key,
             t,
@@ -253,7 +267,9 @@ def history(records, key):
             issue,
             periods.start(records),
             r.get("operating_value"),
+            prior_priority=prior_priority if carry_enabled else None,
         )
+        prior_priority = expected.get("priority_orders", ())
         if (
             s != expected
             or type(s["connected"]) is not bool

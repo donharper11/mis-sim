@@ -185,14 +185,14 @@ def snapshot(
                 "Tax payments and overhead show components already in the financial statements."
             )
         if records and "customers" in records[-1]:
-            from .customer_value import close
+            from .customer_value import close, reconciles
 
             activity = []
             for index, record in enumerate(records):
                 if record["round"] <= 0:
                     continue
                 expected = close(records[index - 1], record)
-                if expected != record["customers"]:
+                if not reconciles(record["customers"], expected):
                     raise ValueError("Customer history differs from sales or costs")
                 activity.extend(expected["activity"])
             if activity:

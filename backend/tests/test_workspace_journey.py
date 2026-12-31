@@ -203,6 +203,20 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 await page.locator(".wd-customer-review details[open]").first.wait_for()
                 await page.locator(".wd-review section:not(.wd-customer-review) summary").first.click()
                 await page.locator(".wd-case").first.wait_for()
+                detail = page.locator(".wd-customer-review details[open]").first
+                prior = (await detail.locator("p").first.inner_text()).split(" → ")[0]
+                await detail.get_by_role("button", name="Account history").click()
+                window = page.locator(".wd-window.active")
+                await window.locator(".co-summary").get_by_text(
+                    re.compile("net sales · all accounts")
+                ).wait_for()
+                await window.locator("tbody tr").last.get_by_role(
+                    "button", name=prior, exact=True
+                ).click()
+                await window.get_by_role(
+                    "region", name="Customer orders and shipments"
+                ).get_by_text(prior, exact=True).first.wait_for()
+                await window.locator("button[aria-label=Close]").click()
                 await page.locator(".wd-window.active button[aria-label=Close]").click()
                 await button("Registers").click()
                 await button(re.compile("Standby · Excel")).click()
