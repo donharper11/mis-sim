@@ -135,3 +135,34 @@ def adapt(plan, history, current, share):
         seasonal_error=seasonal_error,
         forecast_milli=round(base + weight * (alt - base)),
     )
+
+
+def capacity_review(prior, policy, requested, cash_limit):
+    """A pre-quote limit using only the last close and the current inspection plan."""
+    from .fulfillment import CONNECTED_LIMIT, MANUAL_LIMIT
+
+    sales = prior["payables"]["sales"]
+    stock = prior["payables"]["stock"]
+    # Receipts are a planning proxy, not guaranteed next-quarter supply.
+    raw = stock["recorded_milli"] + stock["received_milli"]
+    finished = stock["finished_milli"]
+    limits = dict(
+        materials=finished + int(raw * prior["kpis"]["yield"]),
+        plant=finished + int(1000 * prior["ops"]["capacity_effective"]),
+        dispatch=int(CONNECTED_LIMIT * (1 - 0.05 * policy["coverage"]))
+        if sales["connected"]
+        else MANUAL_LIMIT,
+    )
+    committed = prior["outlook"]["forecast_milli"] + sales["open_milli"]
+    room = {k: max(0, v - committed) for k, v in limits.items()}
+    room["cash"] = cash_limit
+    binding = min(room, key=room.get)
+    allowed = min(requested, room[binding])
+    return dict(
+        limits=limits,
+        committed=committed,
+        requested=requested,
+        allowed=allowed,
+        binding=binding if allowed < requested else "none",
+        share=allowed / requested if requested else 0,
+    )

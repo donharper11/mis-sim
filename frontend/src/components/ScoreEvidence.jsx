@@ -161,7 +161,11 @@ function JointPlanning({ plan }) {
   return <div>
     <h3>Sales and production planning</h3>
     <p>Inventory · {plan.stock === "legacy" ? "Spreadsheet" : plan.stock}
-      {plan.launch && <> · {plan.launch === "staged" ? "Staged" : "Full"} quality rollout</>}</p>
+      {plan.launch && <> · {plan.launch === "capacity" ? "Capacity-based" : plan.launch === "staged" ? "Staged" : "Full"} quality rollout</>}</p>
+    {plan.capacity && <p>Launch review · Forecast and backlog {units(plan.capacity.committed)} units.
+      {" "}Approved {units(plan.capacity.allowed)} of {units(plan.capacity.requested)} extra units.
+      {plan.capacity.binding !== "none" && <> Limited by {plan.capacity.binding}.</>}
+      {" "}Supply estimate uses last quarter’s receipts, stock and yield.</p>}
     <ul>{plan.actions.map(action => <li key={action.name}>
       <strong>{action.name}</strong>{action.source && <> · {action.source}</>}<br />
       {action.blocked ? (constraints[action.blocked] || action.blocked) :

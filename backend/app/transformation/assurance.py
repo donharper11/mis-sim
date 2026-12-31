@@ -54,4 +54,10 @@ def offer(previous, policy, segment, strategy):
     demonstrated = min(current, proof / shipped) * _performance(shipped, returned)
     quality = demonstrated * segment["ideals"]["quality"]
     premium = _headroom(previous, strategy) * segment["weights"]["quality"] * quality
+    if "capacity_review" in policy:
+        share = policy["capacity_review"]["share"]
+        if not share:
+            return empty
+        premium *= share
+        quality *= share
     return dict(premium=premium, quality=quality, proof_milli=proof)

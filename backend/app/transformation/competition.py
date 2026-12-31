@@ -958,8 +958,9 @@ def _apply_team_decisions(pack: dict[str, Any], firm: FirmState, round_no: int,
         if "assurance_launch" in dec:
             launch = dec["assurance_launch"]
             if (not pack.get(operations.PLANNING) or new_strategy != "differentiation"
-                    or launch not in ("full", "staged")):
-                raise DecisionError("Select full or staged assurance under Differentiation.")
+                    or launch not in ("full", "staged", "capacity")
+                    or (launch == "capacity" and not pack.get(operations.COMMERCIAL))):
+                raise DecisionError("Select an available assurance launch under Differentiation.")
             trace["assurance_launch"] = launch
         if new_strategy != firm.strategy or firm.focus_segment != target or firm.assurance_launch != launch:
             free_until = int(rule_s["free_through_round"])
@@ -3086,7 +3087,8 @@ def section_from_state(pack: dict[str, Any], state: dict[str, Any], records_by_t
             raise DecisionError("Saved Focus segment differs from last close.")
         if firm.assurance_launch != "full" and (
                 not pack.get(operations.PLANNING) or firm.strategy != "differentiation"
-                or firm.assurance_launch != "staged"):
+                or firm.assurance_launch not in ("staged", "capacity")
+                or (firm.assurance_launch == "capacity" and not pack.get(operations.COMMERCIAL))):
             raise DecisionError("Invalid saved assurance launch.")
         if pack.get(operations.PLANNING) and firm.records and firm.records[-1].get("assurance_launch", "full") != firm.assurance_launch:
             raise DecisionError("Saved assurance launch differs from last close.")

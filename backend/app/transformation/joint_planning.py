@@ -269,6 +269,14 @@ def prepare(pack, firm, delivery, units, specialist, processes):
     cost = round(prior["ops"]["material_per_unit"] * SCALE)
     cash = max(0, round(prior["balance_sheet"]["cash"] * SCALE))
     affordable = cash * 1000 // cost if cost > 0 else 0
+    if firm.assurance_launch == "capacity" and firm.strategy == "differentiation":
+        from .commercial import capacity_review
+
+        gate = capacity_review(prior, specialist, requests[INNOVATION], affordable)
+        specialist["capacity_review"] = gate
+        for project in specialist["development"].values():
+            project["released"] *= gate["share"]
+        requests[INNOVATION] = gate["allowed"]
     reserve = max(existing, min(affordable, max(requests.values())))
     return dict(
         period=delivery.t,
@@ -354,6 +362,7 @@ def summary(record, block, labels):
                 )
             )
         extra = dict(
+            capacity=specialist.get("capacity_review"),
             segments=segments,
             adjusted=outlook.get("adjusted_milli"),
             weight=outlook.get("seasonal_share"),
