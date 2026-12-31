@@ -527,8 +527,12 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
     }
 
     history_payload = []
+    company_total = 0.0
     for round_no, record in history:
+        card = scorecard_weights.company_card(record, block["perspectives"])
+        company_total += card["score"]
         history_payload.append({
+            "company_scorecard": {**card, "cumulative": company_total / (len(history_payload) + 1)},
             "round": round_no,
             "firm_score": record.get("firm_score"),
             "rank": record.get("rank"),
@@ -693,7 +697,7 @@ def build_competition_view(content: dict[str, Any], *, teams: list[Any], current
         },
         "common_yardstick": {
             "perspectives": block["perspectives"],
-            "note": "All firms use common KPI scales. Teams can set perspective weights through round 2.",
+            "note": "Each perspective counts 25% for competition. Team weights apply only to the company scorecard.",
         },
         "baseline": baseline,
         "industry_board": board,

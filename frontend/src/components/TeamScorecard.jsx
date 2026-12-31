@@ -18,6 +18,33 @@ const suggestions = {
   focus_strategy: [25, 35, 25, 15],
 };
 
+function Results({ history }) {
+  const latest = history.at(-1);
+  const points = value => (value * 100).toFixed(2);
+  const card = latest.company_scorecard;
+  return <section className="cc-card" aria-label="Score comparison">
+    <h2>Results through round {latest.round}</h2>
+    <div className="bsc-results">
+      <div>Company scorecard · Ungraded<strong>{points(card.cumulative)} / 100</strong>
+        Round {latest.round} · {points(card.score)}</div>
+      <div>Competitive index · Rank {latest.rank}<strong>{points(latest.cumulative_score)} / 100</strong>
+        Round {latest.round} · {points(latest.firm_score)}</div>
+    </div>
+    <p>Both averages use the same KPIs. Each closed round counts equally.</p>
+    {history.slice().reverse().map(r => {
+      const company = r.company_scorecard;
+      const legacy = groups.some(([k]) => r.perspective_weights[k] !== 0.25);
+      return <details key={r.round} className="bsc-round" open={r === latest}>
+        <summary>Round {r.round} · Company {points(company.score)} · Competitive {points(r.firm_score)}</summary>
+        {legacy && <p>This round closed under the previous rules. Its competitive score keeps the original team weights.</p>}
+        {groups.map(([k, label]) => <p key={k}><strong>{label}</strong> · {points(r.perspectives[k])} / 100<br />
+          Company {Math.round(company.weights[k]*100)}% → {points(r.perspectives[k]*company.weights[k])} pts
+          {" · "}Competitive {Math.round(r.perspective_weights[k]*100)}% → {points(r.perspectives[k]*r.perspective_weights[k])} pts</p>)}
+      </details>;
+    })}
+  </section>;
+}
+
 export default function TeamScorecard({ data, instanceId, onSave }) {
   const { scorecard, round, strategy_fit: fit, kpi_names, kpi_perspectives, history } = data.competition;
   const [draft, setDraft] = useState(scorecard.weights);
@@ -53,7 +80,8 @@ export default function TeamScorecard({ data, instanceId, onSave }) {
 
   return <div className="cc-cockpit team-bsc">
     <DesignPageHeader icon="strategy" title="Balanced scorecard"
-      subtitle="Decide how much each perspective contributes to your team’s performance index." />
+      subtitle="Set your company’s priorities. The competitive index uses 25% per perspective for every team." />
+    {locked && !!history?.length && <Results history={history} />}
     <form className="cc-card" onSubmit={save}>
       <div className="bsc-actions">
         <div><p className="cc-eyebrow">Round {round} · {fit.strategy_name}</p>
@@ -61,7 +89,7 @@ export default function TeamScorecard({ data, instanceId, onSave }) {
         <strong aria-live="polite" className={valid ? "bsc-ok" : "bsc-invalid"}>Total {total}% / 100%</strong>
       </div>
       <p>Give each perspective {minimum}% to {maximum}%. Weights lock at the start of round {scorecard.lock_round}, even if you keep the 25% defaults.
-        Changes apply from this round forward. All closed rounds count equally toward your cumulative index and rank.</p>
+        Changes apply to your company scorecard from this round forward. They do not affect rankings or grades.</p>
       {!locked && <div className="bsc-actions">
         {suggested && <button type="button" className="cc-button" disabled={busy} onClick={() => preset(suggested)}>Use strategy suggestion</button>}
         <button type="button" className="cc-button" disabled={busy} onClick={() => preset([25,25,25,25])}>Equal weights</button>
@@ -83,11 +111,6 @@ export default function TeamScorecard({ data, instanceId, onSave }) {
         <button type="submit" className="cc-button" disabled={!valid || !changed || busy}>{busy ? "Saving…" : "Save weights"}</button>
       </div>}
     </form>
-    {!!history?.length && <section className="cc-card"><h3>Weights used in closed rounds</h3>
-      {history.map(r => <p key={r.round}><strong>Round {r.round}</strong> · {groups.map(([key, title]) =>
-        title + " " + Math.round(100 * r.perspective_weights[key]) + "%").join(" · ")}
-        {r.weight_effect != null && <><br />Effect of reweighting alone at previous KPI levels: {(100 * r.weight_effect).toFixed(2)} points out of 100.</>}
-      </p>)}
-    </section>}
+    {!locked && !!history?.length && <Results history={history} />}
   </div>;
 }

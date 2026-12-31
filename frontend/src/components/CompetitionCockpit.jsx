@@ -694,7 +694,7 @@ export function IndustryBoard({ competition }) {
         </table>
       </div>
       <p className="cc-muted cc-small">
-        All firms use the same KPI scales. Teams choose their perspective weights through round 2.
+        Competition uses 25% per perspective for every firm. Team weights apply only to the company scorecard.
       </p>
     </section>
   );

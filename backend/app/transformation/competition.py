@@ -2689,8 +2689,9 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             team.start_share = kpis["share"]
             team.start_revenue = kpis["revenue_growth"]
         defaults = pack["perspectives"]
-        weights = scorecard_weights.fractions(team.bsc, defaults) if team.bsc else defaults
-        score = scoring.score_record(dict(pack, perspectives=weights), kpis, _firm_start(team))
+        # Rankings, grading and score evidence always use the shared pack rubric.
+        weights = defaults
+        score = scoring.score_record(pack, kpis, _firm_start(team))
         prev = team.records[-1] if team.records else None
         prev_score = prev["firm_score"] if prev else team.baseline_score["firm_score"]
         prev_indices = prev["kpi_indices"] if prev else team.baseline_score["kpi_indices"]
@@ -2791,7 +2792,7 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             **({"assurance_launch": team.assurance_launch} if pack.get(operations.PLANNING) else {}),
             **({"focus_segment": team.focus_segment} if pack.get(operations.COMMITMENTS) else {}),
             "kpis": kpis, "kpi_indices": score["kpi_indices"],
-            **({"perspective_weights": dict(weights)} if team.bsc else {}),
+
             "perspectives": score["perspectives"], "firm_score": score["firm_score"],
             "rank": None, "competitive_advantage": None,
             **({"outlook": outlook} if measured_enabled else {}),
@@ -2868,6 +2869,12 @@ def _run_round_impl(section: SectionState, decisions: dict[str, list[dict[str, A
             "budget_left": team.budget_left,
             "survival_warning": team.survival_warning,
         }
+        if team.bsc:
+            chosen = scorecard_weights.fractions(team.bsc, defaults)
+            record["company_scorecard"] = {
+                "weights": chosen,
+                "score": sum(chosen[g] * score["perspectives"][g] for g in chosen),
+            }
         if pack.get(operations.COMMITMENTS) and t > 0:
             connector = deliveries[team.key]
             issue = connector.link_issue(0) if "integration" in connector.modules["services"] else None

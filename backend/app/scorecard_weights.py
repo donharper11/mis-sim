@@ -20,3 +20,11 @@ def fractions(weights, defaults):
     if not valid(weights):
         raise ValueError(ERROR)
     return {k: weights[k] / 100 for k in defaults}
+
+
+def company_card(record, defaults):
+    """Older rounds stored team weights directly on the competitive result."""
+    return record.get("company_scorecard") or {
+        "weights": record.get("perspective_weights", defaults),
+        "score": record["firm_score"],
+    }

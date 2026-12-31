@@ -1,8 +1,20 @@
 # W23 | Stop weight calibration
 
-**Decision recommendation** — Freeze the operating model for an ungraded classroom pilot. Before grading, use one instructor-fixed set of weights across the class for comparative rank and grades. Keep the team's own Balanced Scorecard for setting priorities and explaining results. A single set of KPI observations supports both calculations. No new business model or strategy bonus is needed. Production still scores with team weights.
+**Decision recommendation** — Freeze the operating model for an ungraded classroom pilot. Before grading, use one instructor-fixed set of weights across the class for comparative rank and grades. Keep the team's own Balanced Scorecard for setting priorities and explaining results. A single set of KPI observations supports both calculations. No new business model or strategy bonus is needed. The original W23 tables below describe the previous scoring rules.
 
-## What a student can do
+## Exit test passed
+
+The engine now uses the shared 25% allocation for the four perspectives on new competitive closes. The same 21 KPI observations also produce the company scorecard using the team’s saved weights. Students can see both results and the contributions by round under Decisions → Balanced scorecard. Existing closed scores, instructor overrides and the instructor’s average or final grading setting are preserved. Use a fresh competition for graded comparisons if earlier rounds closed with different team weights.
+
+The replay covered all four weighting modes in 12 markets. Across 288 histories and 2,880 firm-rounds, changing team weights alone caused zero differences in official round scores, cumulative scores, ranks or derived grades. The company averages reproduced the original W23 weighted results. The ten-round browser journey verified both student results, the instructor grade, the lock and the cumulative breakdown. Calibration stops here.
+
+Run this check from backend without rewriting the historical W23 files.
+
+```sh
+python3 -c 'from scripts.w23 import league; league(verify_only=True)'
+```
+
+## What a student could do before the correction
 
 Using only round 1 results, assign 40% each to the two strongest perspectives and 10% to each remaining perspective in round 2. The existing lock then applies. All 72 simulated positions picked Financial 40%, Customer 10%, Internal 40%, Learning 10%. All gained points over equal weights, averaging +2.84. The same choice could be made in advance once students know the pattern.
 

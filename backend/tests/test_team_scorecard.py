@@ -46,16 +46,17 @@ def test_team_weights_survive_reload_and_lock_without_changing_prior_scores():
     competition.run_round(section, {})
     first, second = section.teams[:2]
     for r, weights in zip(first.records[-3:], [CL, CI, CI], strict=True):
-        assert r["perspective_weights"] == {k: v / 100 for k, v in weights.items()}
-        assert r["firm_score"] == pytest.approx(sum(
+        assert r["company_scorecard"]["weights"] == {k: v / 100 for k, v in weights.items()}
+        assert "perspective_weights" not in r
+        assert r["firm_score"] == pytest.approx(sum(r["perspectives"].values()) / 4)
+        assert r["company_scorecard"]["score"] == pytest.approx(sum(
             r["perspectives"][k] * v / 100 for k, v in weights.items()
         ))
         assert r["bridges"]["score"]["check"] < 1e-10
-    before, after, stable = first.records[-3:]
-    assert after["bridges"]["score"]["weight_effect"] == pytest.approx(
-        sum(before["perspectives"][k] * (CI[k] - CL[k]) / 100 for k in CI)
+        assert "weight_effect" not in r["bridges"]["score"]
+    assert first.records[-1]["cumulative_score"] == pytest.approx(
+        sum(sum(r["perspectives"].values()) / 4 for r in first.records[-3:]) / 3
     )
-    assert "weight_effect" not in stable["bridges"]["score"]
     assert not second.bsc
     for r in second.records[-3:]:
         assert r["firm_score"] == pytest.approx(sum(r["perspectives"].values()) / 4)

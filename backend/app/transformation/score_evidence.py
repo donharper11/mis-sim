@@ -757,10 +757,12 @@ def audit(section, firm, history):
         or set(r["perspectives"]) != set(weights)
     ):
         raise ValueError("Unexpected score definition")
-    if firm.bsc:
-        weights = scorecard_weights.fractions(firm.bsc, weights)
-    if r.get("perspective_weights", pack["perspectives"]) != weights:
+    chosen = scorecard_weights.fractions(firm.bsc, weights) if firm.bsc else weights
+    card = scorecard_weights.company_card(r, weights)
+    if card["weights"] != chosen or ("perspective_weights" in r and "company_scorecard" in r):
         raise ValueError("Scorecard weights differ from the closed decision")
+    # Historical results from before the split retain their original basis.
+    weights = r.get("perspective_weights", weights)
     deltas = r["external_effects"].get("kpi_deltas") or {}
     for group, items in SCALES.items():
         total = 0
@@ -872,6 +874,7 @@ def audit(section, firm, history):
         perspectives[group] = total
     score = sum(perspectives[g] * weights[g] for g in weights)
     check(r["firm_score"], score, "firm score")
+    check(card["score"], sum(perspectives[g] * chosen[g] for g in chosen), "company score")
     extra = {}
     if pack.get(operations.SHADOW) and t > 0:
         from . import shadow_score

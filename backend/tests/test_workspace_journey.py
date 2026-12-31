@@ -385,6 +385,21 @@ def test_workspace_journey(tmp_path, monkeypatch):
                 assert report["config"]["rounds_mode"] == "average"
                 assert grade(report)["final_grade"] == round(expected, 6)
                 assert outcomes[-1]["cumulative_score"] == expected
+                if os.getenv("WORKSPACE_WEIGHTS"):
+                    history = (await view(team))["competition"]["history"]
+                    company = 0
+                    for r in history:
+                        p = r["perspectives"]
+                        assert r["firm_score"] == pytest.approx(sum(p.values()) / 4)
+                        f, c = (35, 15) if r["round"] == 1 else (15, 35)
+                        company += (f*p["financial"] + c*p["customer"] + 25*p["internal"] + 25*p["learning"]) / 100
+                        assert r["company_scorecard"]["cumulative"] == pytest.approx(company / r["round"])
+                    assert company / 10 != pytest.approx(expected)
+                    await go("scorecard")
+                    comparison = page.get_by_label("Score comparison")
+                    assert f"{company * 10:.2f} / 100" in await comparison.inner_text()
+                    assert f"{expected * 100:.2f} / 100" in await comparison.inner_text()
+                    assert await comparison.locator("details").count() == 10
                 await go("")
                 card = page.locator(".dash-gauge-card")
                 await card.get_by_text("Cumulative performance index").wait_for()

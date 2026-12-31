@@ -128,7 +128,7 @@ function IndexBreakdown({ evidence, history }) {
   }
   return <details className="se-index">
     <summary>Cumulative performance index · {points(total / n)} / 100</summary>
-    <p>Each round uses its own saved weights and counts equally. Average points across rounds 1 to {n} add up to your index.
+    <p>Each round counts equally. Competitive scoring uses 25% per perspective. Earlier rounds retain their recorded weights. See the <a href="/scorecard">company scorecard</a> for your team’s priorities. Average points across rounds 1 to {n} add up to your index.
       {n > 1 && " Change shows how much this round moved each average."} Figures are rounded.</p>
     <table aria-label="Cumulative weighted points">
       <thead><tr><th>Measure</th><th>Round {n}</th><th>Average</th><th>Change</th></tr></thead>

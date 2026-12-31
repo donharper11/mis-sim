@@ -8,7 +8,8 @@ from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 from statistics import mean
 
-from app.scorecard_weights import GROUPS, valid
+from app.scorecard_weights import GROUPS, valid, company_card
+from app.services.grading import _firm_grade
 from app.transformation import competition_scoring as scoring
 from scripts.w22_league import commands, competition, opening, NAMES
 from scripts.w22g import APPS, STRATEGY, PAIRS, ST, pair, comparisons
@@ -63,7 +64,17 @@ def run_market(job):
                 for key in ("kpis", "income_statement", "perspectives", "share"):
                     assert r[key] == ref[key], (job, k, t, key)
                 w = weights(i, mode, hist[k][0]["perspectives"] if t > 1 else None)
-                assert abs(points(r["perspectives"], w) - 100 * r["firm_score"]) < 1e-8
+                card = company_card(r, s.pack["perspectives"])
+                assert abs(points(r["perspectives"], w) - 100 * card["score"]) < 1e-8
+                for key in ("firm_score", "cumulative_score", "rank", "round_rank"):
+                    assert r[key] == ref[key], (job, mode, k, t, key)
+                assert (
+                    abs(
+                        100 * r["firm_score"]
+                        - points(r["perspectives"], weights(i, "Equal"))
+                    )
+                    < 1e-8
+                )
                 assert (
                     abs(mean(x["firm_score"] for x in hist[k]) - r["cumulative_score"])
                     < 1e-9
@@ -83,6 +94,28 @@ def run_market(job):
                             cumulative=r["cumulative_score"] * 100,
                         )
                     )
+
+    def grade(rows, mode):
+        return _firm_grade([{"transformation": {"record": r}} for r in rows], mode)
+
+    # Verify official grades and solo ranks before recreating the old W23
+    # counterfactual table from ungraded company scores.
+    for h in histories.values():
+        for k, rows in h.items():
+            for basis in ("average", "final"):
+                assert grade(rows, basis) == grade(histories["Equal"][k], basis)
+            assert (
+                scoring.standings({**histories["Equal"], k: rows})[k]["rank"]
+                == histories["Equal"][k][-1]["rank"]
+            )
+    for h in histories.values():
+        for k, rows in h.items():
+            h[k] = [
+                dict(r, firm_score=company_card(r, s.pack["perspectives"])["score"])
+                for r in rows
+            ]
+        for k, standing in scoring.standings(h).items():
+            h[k][-1].update(standing)
     report = []
     for k, (i, j) in seats.items():
         for mode, h in histories.items():
@@ -117,7 +150,7 @@ def save(name, rows):
         writer.writerows(rows)
 
 
-def league():
+def league(verify_only=False):
     def key(r):
         return tuple(
             str(r[k]) for k in ("field", "shift", "firm", "period", "strategy", "app")
@@ -135,7 +168,17 @@ def league():
                     assert abs(float(ref[col]) - r[col]) < 1e-8
             report.extend(rows)
     assert not refs
-    save("league", report)
+    if verify_only:
+        prior = read("w23-league.csv")
+        assert len(prior) == len(report) == 288
+        for old, new in zip(prior, report, strict=True):
+            assert old["firm"] == new["firm"] and old["mode"] == new["mode"]
+            assert abs(float(old["index"]) - new["index"]) < 1e-8
+        print(
+            "PASS: 12 markets, 288 histories, 2880 firm-rounds. Official scores, ranks and grades invariant. Company scores match W23."
+        )
+    else:
+        save("league", report)
 
 
 def frozen():

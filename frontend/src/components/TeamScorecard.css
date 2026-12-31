@@ -7,3 +7,9 @@
 .team-bsc input:disabled { opacity:1; background:#eef3f8; }
 .team-bsc .bsc-ok { color:#147567; }
 .team-bsc .bsc-invalid, .team-bsc [role=alert] { color:#ad3e12; }
+.team-bsc .bsc-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:12px; }
+.team-bsc .bsc-results div { padding:16px; border-radius:10px; background:#eaf6f3; color:#115649; }
+.team-bsc .bsc-results div + div { background:#edf4fc; color:#204d85; }
+.team-bsc .bsc-results strong { display:block; margin:6px 0; font-size:24px; font-variant-numeric:tabular-nums; }
+.team-bsc .bsc-round { border-top:1px solid #dde5ec; padding:12px 0; }
+.team-bsc .bsc-round summary { cursor:pointer; font-weight:600; }

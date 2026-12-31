@@ -143,3 +143,26 @@ def test_late_save_before_scheduler_tick(tmp_path, monkeypatch):
             assert service.read(iid, next(iter(headers))).sheet == before
 
     asyncio.run(attempt())
+
+
+def test_closed_team_weighted_round_keeps_its_basis_on_upgrade(closed):
+    s = deepcopy(closed)
+    team = s.teams[0]
+    team.bsc = dict(financial=40, customer=15, internal=30, learning=15)
+    old = team.records[-1]
+    previous = {k: v / 100 for k, v in team.bsc.items()}
+    old["perspective_weights"] = previous
+    old["firm_score"] = sum(previous[k] * v for k, v in old["perspectives"].items())
+    assert view(s)["weights"] == previous
+    original = deepcopy(old)
+    run_round(s, {})
+    old, new = s.teams[0].records
+    assert old == original
+    assert view(s)["weights"] == dict.fromkeys(previous, 0.25)
+    assert new["company_scorecard"]["weights"] == previous
+    assert new["bridges"]["score"]["check"] < 1e-9
+    assert new["cumulative_score"] == pytest.approx(
+        (old["firm_score"] + new["firm_score"]) / 2
+    )
+    new["company_scorecard"]["score"] += 0.1
+    assert view(s)["unavailable"]
